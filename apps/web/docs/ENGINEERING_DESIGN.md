@@ -37,7 +37,7 @@ graph TD
     
     subgraph "Secure Enclave (Edge)"
         Edge[Edge Functions - Deno]
-        Edge -->|API| Gemini[Gemini 3.0 Flash]
+        Edge -->|API| Gemini[Gemini 3.8 Flash]
         Edge -->|API| Plaid[Plaid API]
     end
 
@@ -145,7 +145,7 @@ flowchart LR
 
 ### 5.1 AI Document Parser
 
-We use **Google Gemini 3.0 Flash** for document intelligence:
+We use **Google Gemini 3.8 Flash** for document intelligence:
 
 1. User uploads PDF/image
 2. Frontend converts to Base64 (client-side resize)
@@ -254,5 +254,5 @@ Dev/test pages (`DevTools.tsx`, `ExtractionTest.tsx`, `SankeyTest.tsx`) use hard
 | **PDF** | @react-pdf/renderer | Client-side PDF generation |
 | **Testing** | Playwright + Vitest | Modern, fast, flake-resistant |
 | **Backend** | Supabase (Postgres, Auth, Edge Functions) | Auth + DB + serverless in one platform |
-| **AI** | Google Gemini 3.0 Flash | Superior context window for tabular data extraction |
+| **AI** | Google Gemini 3.8 Flash | Superior context window for tabular data extraction |
 | **Icons** | Phosphor Icons | Consistent, accessible icon set |
