@@ -102,7 +102,7 @@ ZakatFlow covers every major wealth category:
 
 Upload bank statements, brokerage reports, or financial documents. AI extracts line items automatically.
 
-- **Powered by Google Gemini 3.0 Flash** — Superior context window for tabular financial data
+- **Powered by Google Gemini 3.8 Flash** — Superior context window for tabular financial data
 - **Smart Classification** — AI maps extracted items to the correct Zakat category
 - **Extraction Review** — Review and correct all values before accepting
 - **Ephemeral Processing** — Documents are processed in memory and immediately discarded; only extracted values are kept
