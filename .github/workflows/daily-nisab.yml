@@ -1,0 +1,23 @@
+name: Daily Nisab Price Refresh
+
+on:
+  schedule:
+    # Run daily at 00:15 UTC
+    - cron: '15 0 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  refresh-nisab:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Invoke fetch-daily-nisab edge function
+        run: |
+          RESPONSE=$(curl -fsS -X POST \
+            "https://pcwdpsoheoiiavkeyeyx.supabase.co/functions/v1/fetch-daily-nisab" \
+            -H "Content-Type: application/json" \
+            -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBjd2Rwc29oZW9paWF2a2V5ZXl4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY4NTc4NTksImV4cCI6MjA4MjQzMzg1OX0.rynCiAyR1LCfUzp2ytXPSAmpVm5AsSi0ta_1Y03uru4" \
+            -d '{"mode":"daily"}')
+          echo "$RESPONSE"
+          echo "$RESPONSE" | jq -e '.success == true' > /dev/null

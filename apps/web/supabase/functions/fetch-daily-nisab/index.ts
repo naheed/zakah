@@ -20,7 +20,7 @@ serve(async (req) => {
             Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
         );
 
-        const { mode = "daily" } = await req.json().catch(() => ({}));
+        const { mode = "daily", force = false } = await req.json().catch(() => ({}));
 
         let updates: NisabRow[];
 
@@ -51,6 +51,23 @@ serve(async (req) => {
             updates = Array.from(byDate.values());
         } else {
             console.log("Starting daily mode...");
+            if (!force) {
+                const { data: existing } = await supabaseClient
+                    .from("nisab_values")
+                    .select("*")
+                    .order("updated_at", { ascending: false })
+                    .limit(1)
+                    .maybeSingle();
+
+                const refreshedAt = existing?.meta?.fetched_at || existing?.updated_at || existing?.created_at;
+                const refreshedMs = refreshedAt ? Date.parse(refreshedAt) : NaN;
+                if (existing && Number.isFinite(refreshedMs) && Date.now() - refreshedMs < 60 * 60 * 1000) {
+                    return new Response(
+                        JSON.stringify({ success: true, cached: true, processed: 0, latest: existing }),
+                        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+                    );
+                }
+            }
             updates = [await fetchSpotPrices()];
         }
 
@@ -68,8 +85,9 @@ serve(async (req) => {
         );
 
     } catch (error: unknown) {
+        console.error("[fetch-daily-nisab] Failed to refresh nisab prices:", error);
         return new Response(
-            JSON.stringify({ error: error instanceof Error ? error.message : String(error) }),
+            JSON.stringify({ error: "Failed to refresh nisab prices" }),
             { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
     }
