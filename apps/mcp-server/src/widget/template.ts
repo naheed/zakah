@@ -82,6 +82,11 @@ const FALLBACK_WIDGET_HTML = `<!DOCTYPE html>
 
 let cachedWidgetHtml: string | null = null;
 
+/** Reset cached widget HTML (used for testing). */
+export function resetWidgetHtmlCache(): void {
+    cachedWidgetHtml = null;
+}
+
 /**
  * Returns the self-contained widget HTML built from apps/chatgpt-widget.
  * Caches the bundled file once loaded.

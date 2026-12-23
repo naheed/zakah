@@ -1,9 +1,18 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { createApp } from '../app.js';
+import { resetWidgetHtmlCache } from '../widget/template.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const WIDGET_DIR = path.resolve(__dirname, '../../../chatgpt-widget');
+const WIDGET_DIST_HTML = path.join(WIDGET_DIR, 'dist/index.html');
 
 let server: Server;
 let baseUrl: string;
@@ -18,10 +27,14 @@ const text = (result: unknown) =>
     (result as { content: { text: string }[] }).content[0].text;
 
 beforeAll(async () => {
+    if (!fs.existsSync(WIDGET_DIST_HTML)) {
+        execFileSync('npm', ['run', 'build'], { cwd: WIDGET_DIR, stdio: 'pipe' });
+        resetWidgetHtmlCache();
+    }
     server = createApp().listen(0);
     await new Promise((resolve) => server.once('listening', resolve));
     baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-});
+}, 30_000);
 
 afterAll(() => {
     server.close();
