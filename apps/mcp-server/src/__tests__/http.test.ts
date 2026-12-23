@@ -1,9 +1,18 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { createApp } from '../app.js';
+import { resetWidgetHtmlCache } from '../widget/template.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const WIDGET_DIR = path.resolve(__dirname, '../../../chatgpt-widget');
+const WIDGET_DIST_HTML = path.join(WIDGET_DIR, 'dist/index.html');
 
 let server: Server;
 let baseUrl: string;
@@ -18,10 +27,14 @@ const text = (result: unknown) =>
     (result as { content: { text: string }[] }).content[0].text;
 
 beforeAll(async () => {
+    if (!fs.existsSync(WIDGET_DIST_HTML)) {
+        execFileSync('npm', ['run', 'build'], { cwd: WIDGET_DIR, stdio: 'pipe' });
+        resetWidgetHtmlCache();
+    }
     server = createApp().listen(0);
     await new Promise((resolve) => server.once('listening', resolve));
     baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-});
+}, 30_000);
 
 afterAll(() => {
     server.close();
@@ -329,5 +342,40 @@ describe('Streamable HTTP server', () => {
             vi.useRealTimers();
             SessionStore.clear();
         }
+    });
+
+    it('serves self-contained bundled widget HTML with least-privilege CSP', async () => {
+        const client = await connect();
+        const resource = await client.readResource({ uri: 'ui://zakatflow/calculator-widget.html' });
+        expect(resource.contents).toHaveLength(1);
+
+        const content = resource.contents[0] as {
+            uri: string;
+            mimeType: string;
+            text: string;
+            _meta?: {
+                ui?: { csp?: { connectDomains?: string[]; resourceDomains?: string[] } };
+                'openai/widgetCSP'?: {
+                    connect_domains?: string[];
+                    resource_domains?: string[];
+                    redirect_domains?: string[];
+                };
+            };
+        };
+
+        expect(content.mimeType).toBe('text/html;profile=mcp-app');
+        expect(content.text).toContain('<div id="root"></div>');
+        expect(content.text).toContain('<script type="module">');
+        expect(content.text).toContain('<style>');
+        expect(content.text).not.toMatch(/<script\b[^>]*src=/i);
+        expect(content.text).not.toMatch(/<link\b[^>]*rel="stylesheet"/i);
+
+        expect(content._meta?.ui?.csp?.connectDomains).toEqual([]);
+        expect(content._meta?.ui?.csp?.resourceDomains).toEqual([]);
+        expect(content._meta?.['openai/widgetCSP']?.connect_domains).toEqual([]);
+        expect(content._meta?.['openai/widgetCSP']?.resource_domains).toEqual([]);
+        expect(content._meta?.['openai/widgetCSP']?.redirect_domains).toEqual(['https://zakatflow.org']);
+
+        await client.close();
     });
 });

@@ -7,6 +7,9 @@
  * (at your option) any later version.
  */
 
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import {
     registerAppResource,
@@ -18,140 +21,96 @@ import {
 // ---------------------------------------------------------------------------
 export const WIDGET_URI = "ui://zakatflow/calculator-widget.html";
 
-// ---------------------------------------------------------------------------
-// Placeholder HTML widget — will be replaced by apps/chatgpt-widget build output
-// ---------------------------------------------------------------------------
-const WIDGET_HTML = `<!DOCTYPE html>
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+// Resolves cleanly from both src/widget/template.ts and dist/widget/template.js,
+// and matches apps/mcp-server/Dockerfile runner layout.
+const BUNDLED_WIDGET_PATH = path.resolve(
+    __dirname,
+    "../../../chatgpt-widget/dist/index.html"
+);
+
+// Minimal, theme-aware fallback HTML if the widget bundle has not been built yet.
+const FALLBACK_WIDGET_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ZakatFlow Calculator</title>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      color: #1a1a2e;
-      background: transparent;
-      padding: 16px;
-    }
-    .card {
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 20px;
-      background: #ffffff;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-    }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .header h2 { font-size: 18px; font-weight: 600; }
-    .badge {
-      font-size: 12px; font-weight: 500;
-      padding: 4px 10px; border-radius: 999px;
-      background: #e8f5e9; color: #2e7d32;
-    }
-    .badge.warning { background: #fff3e0; color: #e65100; }
-    .amount { font-size: 32px; font-weight: 700; color: #1a1a2e; margin: 8px 0; }
-    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin: 16px 0; }
-    .detail-item { display: flex; justify-content: space-between; font-size: 14px; }
-    .detail-label { color: #64748b; }
-    .detail-value { font-weight: 500; }
-    .divider { border-top: 1px solid #e2e8f0; margin: 16px 0; }
-    .cta {
-      display: block; width: 100%; padding: 12px;
-      background: #1a1a2e; color: white;
-      border: none; border-radius: 8px;
-      font-size: 14px; font-weight: 500;
-      cursor: pointer; text-align: center; text-decoration: none;
-    }
-    .cta:hover { background: #2d2d4e; }
-    .disclaimer { font-size: 11px; color: #94a3b8; margin-top: 12px; text-align: center; }
+    :root { color-scheme: light dark; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 12px; color: CanvasText; background: transparent; }
+    .card { border: 1px solid color-mix(in srgb, CanvasText 15%, transparent); border-radius: 12px; padding: 16px; }
+    h2 { margin: 0 0 8px; font-size: 16px; }
+    .row { display: flex; justify-content: space-between; font-size: 14px; margin: 4px 0; }
+    .muted { opacity: 0.7; font-size: 12px; }
+    .disclaimer { margin-top: 12px; text-align: center; font-size: 11px; opacity: 0.7; }
   </style>
 </head>
 <body>
-  <div class="card" id="result-card">
-    <div class="header">
-      <h2>Zakat Calculation</h2>
-      <span class="badge" id="methodology-badge">Loading...</span>
-    </div>
-    <div id="amount-display" class="amount">—</div>
-    <div id="nisab-status" style="font-size:13px; color:#64748b;">Checking nisab...</div>
-    <div class="divider"></div>
-    <div class="detail-grid" id="breakdown"></div>
-    <div class="divider"></div>
-    <a class="cta" id="report-link" href="#" target="_blank">View Full Report on ZakatFlow.org</a>
-    <p class="disclaimer">
-      ZakatFlow provides calculations, not fatwas. Consult a qualified scholar for personal rulings.
-    </p>
+  <div class="card" id="app">
+    <h2>ZakatFlow</h2>
+    <p class="muted">Waiting for calculation results…</p>
   </div>
   <script type="module">
-    // MCP Apps bridge: listen for tool results
+    const fmt = (v) => '$' + Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     window.addEventListener('message', (event) => {
-      try {
-        const msg = JSON.parse(typeof event.data === 'string' ? event.data : JSON.stringify(event.data));
-
-        // Handle ui/notifications/tool-result
-        if (msg.method === 'ui/notifications/tool-result' && msg.params?.result?.structuredContent) {
-          renderResult(msg.params.result.structuredContent);
-        }
-      } catch (e) {
-        // Ignore non-JSON messages
+      let msg;
+      try { msg = typeof event.data === 'string' ? JSON.parse(event.data) : event.data; } catch { return; }
+      const data = msg?.method === 'ui/notifications/tool-result' ? msg?.params?.result?.structuredContent : null;
+      if (!data) return;
+      const el = document.getElementById('app');
+      if (data.type === 'comparison' && Array.isArray(data.comparisons)) {
+        el.innerHTML = '<h2>Methodology Comparison</h2>' + data.comparisons.map((c) =>
+          '<div class="row"><span>' + esc(c.methodologyName) + '</span><strong>' + (c.error ? esc(c.error) : fmt(c.zakatDue)) + '</strong></div>'
+        ).join('') + '<p class="disclaimer">ZakatFlow provides calculations, not fatwas. Consult a qualified scholar.</p>';
+      } else if (data.type === 'session_progress' && Array.isArray(data.assets)) {
+        el.innerHTML = '<h2>Session Progress</h2>' + data.assets.map((a) =>
+          '<div class="row"><span>' + esc(a.type) + '</span><strong>' + fmt(a.amount) + '</strong></div>'
+        ).join('') + (data.runningZakat !== undefined ? '<div class="row"><span>Estimated Zakat</span><strong>' + fmt(data.runningZakat) + '</strong></div>' : '');
+      } else if (typeof data.zakatDue === 'number') {
+        el.innerHTML = '<h2>' + esc(data.methodology || 'Zakat Calculation') + '</h2>' +
+          '<div class="row"><span>Zakat Due</span><strong>' + fmt(data.zakatDue) + '</strong></div>' +
+          '<div class="row"><span>Net Zakatable Wealth</span><span>' + fmt(data.netZakatableWealth) + '</span></div>' +
+          '<div class="row"><span>Nisab Threshold</span><span>' + fmt(data.nisab) + '</span></div>' +
+          '<p class="disclaimer">ZakatFlow provides calculations, not fatwas. Consult a qualified scholar.</p>';
       }
     });
-
-    function renderResult(data) {
-      // Amount
-      const amountEl = document.getElementById('amount-display');
-      amountEl.textContent = '$' + Number(data.zakatDue || 0).toLocaleString('en-US', { minimumFractionDigits: 2 });
-
-      // Methodology badge
-      const badge = document.getElementById('methodology-badge');
-      badge.textContent = data.methodology || 'Standard';
-
-      // Nisab status
-      const nisab = document.getElementById('nisab-status');
-      if (data.isAboveNisab) {
-        nisab.textContent = 'Above Nisab threshold ($' + Number(data.nisab || 0).toLocaleString() + ')';
-        badge.classList.remove('warning');
-      } else {
-        nisab.textContent = 'Below Nisab — no Zakat due';
-        badge.classList.add('warning');
-        badge.textContent = 'Below Nisab';
-      }
-
-      // Breakdown grid
-      const grid = document.getElementById('breakdown');
-      const items = [
-        ['Total Assets', data.totalAssets],
-        ['Deductible Liabilities', data.totalLiabilities],
-        ['Net Zakatable Wealth', data.netZakatableWealth],
-        ['Nisab Threshold', data.nisab],
-      ].filter(([, v]) => v !== undefined);
-
-      grid.innerHTML = items.map(([label, value]) =>
-        '<div class="detail-item"><span class="detail-label">' + label +
-        '</span><span class="detail-value">$' +
-        Number(value).toLocaleString('en-US', { minimumFractionDigits: 2 }) +
-        '</span></div>'
-      ).join('');
-
-      // Deep-link CTA
-      if (data.reportLink) {
-        document.getElementById('report-link').href = data.reportLink;
-      }
-    }
   </script>
 </body>
 </html>`;
 
-// ---------------------------------------------------------------------------
-// Registration
-// ---------------------------------------------------------------------------
+let cachedWidgetHtml: string | null = null;
+
+/** Reset cached widget HTML (used for testing). */
+export function resetWidgetHtmlCache(): void {
+    cachedWidgetHtml = null;
+}
+
+/**
+ * Returns the self-contained widget HTML built from apps/chatgpt-widget.
+ * Caches the bundled file once loaded.
+ */
+export function getWidgetHtml(): string {
+    if (cachedWidgetHtml) return cachedWidgetHtml;
+    try {
+        if (fs.existsSync(BUNDLED_WIDGET_PATH)) {
+            const html = fs.readFileSync(BUNDLED_WIDGET_PATH, "utf-8");
+            if (html.trim().length > 0) {
+                cachedWidgetHtml = html;
+                return cachedWidgetHtml;
+            }
+        }
+    } catch (error) {
+        console.warn("[Widget] Failed to load bundled widget HTML:", (error as Error).message);
+    }
+    console.warn(`[Widget] Bundled widget not found at ${BUNDLED_WIDGET_PATH}; serving minimal fallback.`);
+    return FALLBACK_WIDGET_HTML;
+}
 
 /**
  * Registers the ZakatFlow calculator widget template as an MCP App resource.
  * This template is referenced by tools via _meta.ui.resourceUri.
- *
- * @param server - McpServer instance to register the resource on
  */
 export function registerWidgetTemplate(server: McpServer) {
     registerAppResource(
@@ -159,28 +118,30 @@ export function registerWidgetTemplate(server: McpServer) {
         "ZakatFlow Calculator Widget",
         WIDGET_URI,
         {
-            description: "Interactive Zakat calculation result card rendered inside ChatGPT",
+            description: "Interactive Zakat calculation, methodology comparison, and session progress cards rendered inside ChatGPT",
         },
         async () => ({
             contents: [
                 {
                     uri: WIDGET_URI,
                     mimeType: RESOURCE_MIME_TYPE,
-                    text: WIDGET_HTML,
+                    text: getWidgetHtml(),
                     _meta: {
                         ui: {
                             prefersBorder: true,
                             domain: "https://mcp.zakatflow.org",
                             csp: {
-                                connectDomains: [
-                                    "https://pcwdpsoheoiiavkeyeyx.supabase.co",
-                                ],
-                                resourceDomains: [
-                                    "https://*.oaistatic.com",
-                                ],
+                                connectDomains: [],
+                                resourceDomains: [],
                             },
                         },
-                        "openai/widgetDescription": "Interactive Zakat calculation showing amount due, methodology breakdown, and link to full report on ZakatFlow.org.",
+                        "openai/widgetCSP": {
+                            connect_domains: [],
+                            resource_domains: [],
+                            redirect_domains: ["https://zakatflow.org"],
+                        },
+                        "openai/widgetDescription":
+                            "Interactive Zakat calculation showing amount due, methodology breakdown, methodology comparison, session progress, and link to full report on ZakatFlow.org.",
                     },
                 },
             ],

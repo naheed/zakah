@@ -4,12 +4,25 @@
  * AGPL-3.0-or-later
  */
 
-import { useApp, useHostStyleVariables } from '@modelcontextprotocol/ext-apps/react';
+import { useApp, useHostStyles } from '@modelcontextprotocol/ext-apps/react';
 import { ZakatResultCard } from './components/ZakatResultCard';
 import { MethodologyComparisonCard } from './components/MethodologyComparisonCard';
 import { SessionProgressCard } from './components/SessionProgressCard';
 import type { ZakatResult, ComparisonResult, SessionProgress } from './types';
 import { useState, useCallback } from 'react';
+
+interface OpenAiBridge {
+    openExternal?: (params: { href: string }) => Promise<void> | void;
+}
+
+function isSafeHttpUrl(url: string): boolean {
+    try {
+        const parsed = new URL(url);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    } catch {
+        return false;
+    }
+}
 
 /**
  * Root App component for the ZakatFlow ChatGPT widget.
@@ -37,6 +50,8 @@ export function App() {
             setSessionProgress(null);
         } else if (data.type === 'session_progress' && Array.isArray(data.assets)) {
             setSessionProgress(data as unknown as SessionProgress);
+            setZakatResult(null);
+            setComparison(null);
         } else if (typeof data.zakatDue === 'number') {
             setZakatResult(data as unknown as ZakatResult);
             setComparison(null);
@@ -47,25 +62,44 @@ export function App() {
     const { app, isConnected, error } = useApp({
         appInfo: {
             name: 'ZakatFlow Calculator',
-            version: '0.2.0',
+            version: '1.0.0',
         },
         capabilities: {},
-        onAppCreated: useCallback((app) => {
-            app.ontoolresult = (result) => {
+        onAppCreated: useCallback((appInstance) => {
+            appInstance.ontoolresult = (result) => {
                 handleToolResult(result);
             };
         }, [handleToolResult]),
     });
 
-    // Apply ChatGPT host styles (fonts, colors, spacing, theme)
-    useHostStyleVariables(app);
+    // Apply ChatGPT host CSS variables, theme (color-scheme), and fonts immediately
+    useHostStyles(app, app?.getHostContext());
+
+    const openExternalLink = useCallback(async (url: string): Promise<boolean> => {
+        if (!isSafeHttpUrl(url)) return false;
+
+        if (app && typeof app.openLink === 'function') {
+            const result = await app.openLink({ url });
+            return !result?.isError;
+        }
+
+        const openai = (typeof window !== 'undefined'
+            ? (window as Window & { openai?: OpenAiBridge }).openai
+            : undefined);
+        if (openai?.openExternal) {
+            await openai.openExternal({ href: url });
+            return true;
+        }
+
+        return false;
+    }, [app]);
 
     // Error state
     if (error) {
         return (
-            <div className="p-4 text-red-500 text-sm animate-fade-in">
-                <p className="font-medium">Widget Error</p>
-                <p className="text-xs mt-1 opacity-75">{error.message}</p>
+            <div className="p-4 text-sm animate-fade-in" style={{ color: 'var(--zf-danger-text)' }}>
+                <p className="font-medium">Unable to load widget</p>
+                <p className="text-xs mt-1 opacity-80">{error.message}</p>
             </div>
         );
     }
@@ -73,31 +107,28 @@ export function App() {
     // Connecting state
     if (!isConnected) {
         return (
-            <div className="p-4 flex items-center gap-2.5 text-[var(--zf-text-muted)] animate-fade-in">
+            <div className="p-4 flex items-center gap-2.5 text-sm animate-fade-in" style={{ color: 'var(--zf-text-muted)' }}>
                 <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                <span className="text-sm">Connecting to ZakatFlow...</span>
+                <span>Connecting…</span>
             </div>
         );
     }
 
-    // Waiting for first tool result
+    // Waiting for first tool result (no duplicate app logo per OpenAI UI guidelines)
     if (!zakatResult && !comparison && !sessionProgress) {
         return (
-            <div className="p-4 text-center text-[var(--zf-text-muted)] text-sm animate-fade-in">
-                <div className="w-10 h-10 mx-auto mb-2 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-lg font-bold">
-                    Z
-                </div>
-                <p className="font-medium text-[var(--zf-text)]">ZakatFlow Ready</p>
-                <p className="text-xs mt-0.5">Waiting for calculation...</p>
+            <div className="p-4 text-center text-sm animate-fade-in" style={{ color: 'var(--zf-text-muted)' }}>
+                <p className="font-medium" style={{ color: 'var(--zf-text)' }}>Ready for Zakat calculation</p>
+                <p className="text-xs mt-0.5">Waiting for calculation results…</p>
             </div>
         );
     }
 
     // Render appropriate card
     return (
-        <div className="p-2">
+        <div className="p-1">
             {sessionProgress && <SessionProgressCard session={sessionProgress} />}
-            {zakatResult && <ZakatResultCard result={zakatResult} />}
+            {zakatResult && <ZakatResultCard result={zakatResult} onOpenExternal={openExternalLink} />}
             {comparison && <MethodologyComparisonCard result={comparison} />}
         </div>
     );
