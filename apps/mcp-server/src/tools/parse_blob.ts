@@ -18,7 +18,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
-const AMOUNT_PATTERN = String.raw`\$?\s*(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?\s*([kKmM])?`;
+const AMOUNT_PATTERN = String.raw`\$?\s*(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(?:\s*([kKmM])(?![a-z]))?`;
 
 const CATEGORY_KEYWORDS: Record<string, string> = {
     cash: String.raw`(?:cash|checking|savings?|bank)`,

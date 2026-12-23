@@ -188,6 +188,17 @@ describe('Streamable HTTP server', () => {
             retirement: 1500000,
         });
 
+        // Words starting with m/k (e.g., monthly, kept) must not act as multipliers
+        const boundaryRes = await client.callTool({
+            name: 'parse_blob_input',
+            arguments: { blob: 'cash: $5,000 monthly savings and gold: $2,000 kept in vault' },
+        });
+        expect(boundaryRes.isError).toBeFalsy();
+        expect((boundaryRes.structuredContent as { assets: Record<string, number> }).assets).toMatchObject({
+            cash: 5000,
+            gold: 2000,
+        });
+
         await client.close();
     });
 
