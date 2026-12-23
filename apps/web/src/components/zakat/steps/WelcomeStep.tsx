@@ -190,7 +190,8 @@ export function WelcomeStep({ onNext, onLoadCalculation, onViewResults }: Welcom
       nisabData?.gold_price ?? GOLD_PRICE_PER_OUNCE
     )
     : null;
-  const displayZakatDue = latestCalculation ? latestCalculation.zakat_due : (localResult ? localResult.zakatDue : 0);
+  // The report that is open now (such as one from a report link) comes before older saved ones
+  const displayZakatDue = localResult?.zakatDue ?? latestCalculation?.zakat_due ?? 0;
 
   console.debug('[WelcomeStep] Render State:', {
     hasLocalSession,
@@ -310,7 +311,7 @@ export function WelcomeStep({ onNext, onLoadCalculation, onViewResults }: Welcom
                   ) : (
                     <Card
                       className="border-0 ring-1 ring-border/50 bg-gradient-to-br from-card to-muted/20 hover:to-muted/40 transition-all cursor-pointer group relative overflow-hidden shadow-xl shadow-primary/5"
-                      onClick={() => latestCalculation ? handleLoadCalculation(latestCalculation) : handleViewLocalReport()}
+                      onClick={() => !reportReady && latestCalculation ? handleLoadCalculation(latestCalculation) : handleViewLocalReport()}
                     >
                       <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
                         <Calculator size={120} weight="fill" />

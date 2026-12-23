@@ -101,6 +101,8 @@ export function useSavedCalculations() {
               // Local history stores { id, name, formData, createdAt, updatedAt }
               // We need to map it to SavedCalculation
               const decrypted = await decryptSession<LocalHistoryItem>(item);
+              // Saved in another tab, whose session key we don't have
+              if (!decrypted?.formData) return null;
 
               // Reconstruct calculation struct
               // We might not have zakat_due stored explicitly in local history payload in previous contexts?
