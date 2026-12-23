@@ -28,7 +28,7 @@
         "eventsource": "^4.1.0",
         "express": "^4.19.2",
         "uuid": "^14.0.0",
-        "zod": "^3.23.8"
+        "zod": "^4.6.6"
     },
     "devDependencies": {
         "@types/cors": "^2.8.17",
@@ -39,6 +39,6 @@
         "tsx": "^4.7.2",
         "typescript": "^5.4.5",
         "promptfoo": "^0.100.0",
-        "vitest": "^4.1.8"
+        "vitest": "^5.1.2"
     }
 }
