@@ -1,0 +1,53 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "zakatflow",
+  "version": "1.0.0",
+  "description": "Calculate Zakat accurately across 8 Islamic jurisprudence methodologies with live Nisab thresholds.",
+  "author": {
+    "name": "ZakatFlow",
+    "email": "privacy@vora.dev",
+    "url": "https://zakatflow.org"
+  },
+  "homepage": "https://zakatflow.org",
+  "repository": "https://github.com/naheed/zakah",
+  "license": "AGPL-3.0-or-later",
+  "keywords": [
+    "zakat",
+    "islamic-finance",
+    "nisab",
+    "charity",
+    "calculator"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "ZakatFlow",
+        "shortDescription": "Multi-madhab Zakat calculator",
+        "longDescription": "ZakatFlow helps you estimate your annual Zakat obligation using transparent, deterministic calculations across eight Islamic jurisprudence methodologies: Bradford Method, Hanafi, Shafi'i, Maliki, Hanbali, AMJA, Al-Qaradawi, and Tahir Anwar.\n\nCalculate across cash, precious metals (gold and silver by value or grams, with madhab-aware jewelry handling), stocks, index funds, ETFs, REITs, cryptocurrency, staking, retirement accounts (401k, Traditional IRA, Roth IRA contributions and earnings, HSA), trusts, real estate, business cash and inventory, receivables, and deductible liabilities. Compare 2 to 4 methodologies side-by-side in an interactive widget, look up current gold and silver Nisab thresholds, inspect detailed scholarly calculation rules, or generate a shareable ZakatFlow.org report link.\n\nPrivacy and scholarly integrity: Raw financial inputs entered through ChatGPT are processed statelessly in memory and are not stored on ZakatFlow servers. ZakatFlow provides mathematical calculations based on published scholarly methodologies, not fatwas, tax advice, or financial advice. Please consult a qualified scholar for personal rulings.",
+        "developerName": "ZakatFlow",
+        "category": "Finance",
+        "capabilities": [
+          "Calculate Zakat across cash, metals, stocks, crypto, retirement, real estate, and business assets",
+          "Compare Zakat outcomes side-by-side across 2 to 4 Islamic jurisprudence methodologies",
+          "Look up live gold and silver spot prices and methodology-specific Nisab thresholds",
+          "Inspect detailed scholarly calculation rules for all 8 supported methodologies",
+          "Build step-by-step calculations in an ephemeral session or parse unstructured asset notes",
+          "Generate shareable ZakatFlow.org report links without storing financial data on servers"
+        ],
+        "websiteURL": "https://zakatflow.org",
+        "privacyPolicyURL": "https://zakatflow.org/privacy",
+        "termsOfServiceURL": "https://zakatflow.org/terms",
+        "supportURL": "https://zakatflow.org/about",
+        "defaultPrompt": [
+          "Calculate my Zakat on $25,000 cash, $40,000 in stocks, and $3,000 in credit card debt using Bradford.",
+          "Compare my Zakat across Hanafi, Shafi'i, and Bradford for $15,000 cash and $50,000 in index funds.",
+          "What is today's gold and silver Nisab threshold for the Hanafi and Shafi'i methodologies?"
+        ],
+        "brandColor": "#0F766E",
+        "brandColorDark": "#2DD4BF",
+        "logo": "./assets/logo.png",
+        "composerIcon": "./assets/composer-icon.png"
+      }
+    }
+  }
+}

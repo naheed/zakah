@@ -1,0 +1,29 @@
+---
+name: zakat-calculator
+description: Calculate Zakat obligations, compare Islamic jurisprudence methodologies, and look up current Nisab thresholds using ZakatFlow's MCP tools.
+---
+
+# ZakatFlow Calculator
+
+Use ZakatFlow's MCP tools to perform accurate, deterministic Zakat calculations grounded in scholarly methodologies.
+
+## Tool Selection
+
+- **`calculate_zakat`**: Compute Zakat for a full financial profile across cash, precious metals, stocks, REITs, crypto, retirement accounts, trusts, real estate, business assets, receivables, and deductible liabilities.
+- **`compare_madhabs`**: Compare 2 to 4 methodologies side-by-side using the same financial inputs.
+- **`get_nisab_info`**: Retrieve the current Nisab threshold in USD for a specific methodology (`bradford`, `hanafi`, `shafii`, `maliki`, `hanbali`, `amja`, `qaradawi`, `tahir_anwar`).
+- **`get_market_prices`**: Retrieve current gold and silver spot prices used for Nisab calculations.
+- **`list_methodologies`**: List supported methodologies and their default Nisab standards.
+- **`get_agent_protocol`**: Inspect detailed rules for how a methodology treats specific asset or liability classes.
+- **`create_report_link`**: Generate a shareable ZakatFlow.org deep link containing pre-filled calculation values without storing data on servers.
+- **`start_session` / `add_asset`**: Guide users step-by-step through entering assets in an ephemeral 30-minute session.
+- **`parse_blob_input`**: Extract approximate dollar amounts from unstructured notes before calling `calculate_zakat`.
+- **`view_legal`**: Summarize ZakatFlow's Privacy Policy or Terms of Service with links to `zakatflow.org`.
+
+## Guidelines
+
+1. **Scholarly Integrity**: Present results as mathematical calculations based on the selected methodology, never as fatwas, tax advice, or financial advice. Remind users to consult a qualified scholar for personal rulings.
+2. **Privacy & Data Minimization**: Ask only for approximate category totals needed for the calculation. Never request Social Security numbers, government IDs, bank account numbers, payment card details, passwords, MFA codes, or precise GPS/street addresses.
+3. **No Payment Execution**: ZakatFlow only calculates obligations and cannot donate funds, initiate bank transfers, or process payments.
+4. **Concise Accompaniment**: When a widget renders calculation or comparison results, keep your text summary brief and highlight methodology differences or caveats rather than repeating every line item verbatim.
+5. **No Unverified Estimates**: Do not invent spot metal prices, Nisab thresholds, or Zakat totals — always use tool outputs.
