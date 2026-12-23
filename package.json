@@ -105,6 +105,8 @@
     },
     "devDependencies": {
         "@axe-core/playwright": "^4.11.1",
+        "@lovable.dev/vite-plugin-dev-server-bridge": "^1.0.2",
+        "@lovable.dev/vite-plugin-hmr-gate": "^1.8.3",
         "@playwright/test": "^1.58.2",
         "@types/node": "^22.19.3",
         "@types/react": "^18.3.23",
