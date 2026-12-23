@@ -1,0 +1,232 @@
+/*
+ * Copyright (C) 2026 ZakatFlow
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ */
+
+/**
+ * Golden dataset for evaluating parse-financial-document accuracy across models.
+ * Covers brokerage holdings, expense traps, 401(k) container override, mixed
+ * asset/liability classes, real sample CSV & PDF reports, and donation receipts.
+ */
+
+export interface GoldenLineItemExpectation {
+  category: string;
+  amount: number;
+  descriptionIncludes?: string;
+}
+
+export interface GoldenStatementCase {
+  id: string;
+  label: string;
+  extractionType: "financial_statement";
+  documentType: string;
+  mimeType: string;
+  textContent?: string;
+  filePath?: string; // relative to apps/web/
+  expected: {
+    documentDate?: string;
+    accountType?: string;
+    accountId?: string;
+    minLineItems?: number;
+    exactLineItems?: boolean;
+    lineItems: GoldenLineItemExpectation[];
+    forbiddenAmounts?: number[]; // expenses or summary totals that must NOT be extracted
+    legacyTotals?: Record<string, number>;
+  };
+}
+
+export interface GoldenReceiptCase {
+  id: string;
+  label: string;
+  extractionType: "donation_receipt";
+  documentType: string;
+  mimeType: string;
+  textContent?: string;
+  filePath?: string; // relative to apps/web/
+  expected: {
+    organizationNameIncludes: string;
+    donationAmount: number;
+    donationDate: string;
+    taxId: string;
+    donorNameIncludes: string;
+  };
+}
+
+export type GoldenExtractionCase = GoldenStatementCase | GoldenReceiptCase;
+
+export const GOLDEN_CASES: GoldenExtractionCase[] = [
+  {
+    id: "fidelity-brokerage",
+    label: "Fidelity Brokerage (ETF, mutual fund, cash sweep + expense traps)",
+    extractionType: "financial_statement",
+    documentType: "brokerage statement",
+    mimeType: "text/plain",
+    textContent: `Fidelity Investments
+Statement Date: October 31, 2026
+Account Name: Individual Brokerage
+Account Number: ****5678
+
+Holdings & Balances:
+- Cash Sweep (Core Money Market): $4,250.00
+- Vanguard Total Stock Market ETF (VTI): $42,000.00
+- Fidelity 500 Index Fund (FXAIX): $18,500.00
+
+Recent Activity (Do not include in holdings):
+- 2026-10-14 ATM Withdrawal: -$200.00
+- 2026-10-20 Wire Transfer Fee: -$25.00
+`,
+    expected: {
+      documentDate: "2026-10-31",
+      accountType: "BROKERAGE",
+      accountId: "5678",
+      exactLineItems: true,
+      lineItems: [
+        { category: "CASH_SAVINGS", amount: 4250, descriptionIncludes: "Sweep" },
+        { category: "INVESTMENT_STOCK", amount: 42000, descriptionIncludes: "VTI" },
+        { category: "INVESTMENT_MUTUAL_FUND", amount: 18500, descriptionIncludes: "FXAIX" },
+      ],
+      forbiddenAmounts: [200, 25],
+      legacyTotals: {
+        savingsAccounts: 4250,
+        passiveInvestmentsValue: 60500,
+      },
+    },
+  },
+  {
+    id: "vanguard-401k-container",
+    label: "Vanguard 401(k) (container override routes holdings to retirement)",
+    extractionType: "financial_statement",
+    documentType: "401k retirement statement",
+    mimeType: "text/plain",
+    textContent: `Vanguard Institutional
+Plan: Employer 401(k) Savings Plan
+Statement Period Ending: September 30, 2026
+Account #: XXX-9012
+
+Vested Investments:
+- S&P 500 Index Trust: $112,500.00
+- Total Bond Market Index: $37,500.00
+`,
+    expected: {
+      documentDate: "2026-09-30",
+      accountType: "RETIREMENT_401K",
+      accountId: "9012",
+      exactLineItems: true,
+      lineItems: [
+        { amount: 112500, category: "INVESTMENT_MUTUAL_FUND" },
+        { amount: 37500, category: "INVESTMENT_BOND" },
+      ],
+      legacyTotals: {
+        fourOhOneKVestedBalance: 150000,
+      },
+    },
+  },
+  {
+    id: "mixed-assets-and-liabilities",
+    label: "Mixed Assets & Liabilities (Roth, crypto, staked, metals, credit card)",
+    extractionType: "financial_statement",
+    documentType: "net worth summary statement",
+    mimeType: "text/plain",
+    textContent: `Personal Asset Summary
+As of: November 30, 2026
+Institution: Consolidated Holdings
+Account Name: Portfolio Overview
+
+Balances:
+- Roth IRA Balance: $28,000.00
+- Bitcoin (BTC) Holdings: $18,500.00
+- Staked Ethereum (stETH): $6,200.00
+- Physical Gold Bullion: $9,400.00
+- Physical Silver Coins: $1,800.00
+- Chase Sapphire Credit Card Balance: $3,150.00
+`,
+    expected: {
+      documentDate: "2026-11-30",
+      exactLineItems: true,
+      lineItems: [
+        { category: "RETIREMENT_ROTH", amount: 28000 },
+        { category: "CRYPTO", amount: 18500 },
+        { category: "CRYPTO_STAKED", amount: 6200 },
+        { category: "COMMODITY_GOLD", amount: 9400 },
+        { category: "COMMODITY_SILVER", amount: 1800 },
+        { category: "LIABILITY_CREDIT_CARD", amount: 3150 },
+      ],
+      legacyTotals: {
+        rothIRAContributions: 28000,
+        cryptoCurrency: 18500,
+        stakedAssets: 6200,
+        goldInvestmentValue: 9400,
+        silverInvestmentValue: 1800,
+        creditCardBalance: 3150,
+      },
+    },
+  },
+  {
+    id: "sample-zakat-report-csv",
+    label: "Real CSV Sample (sample-zakat-report.csv, no double-counted totals)",
+    extractionType: "financial_statement",
+    documentType: "CSV financial report",
+    mimeType: "text/csv",
+    filePath: "public/samples/sample-zakat-report.csv",
+    expected: {
+      documentDate: "2026-01-20",
+      exactLineItems: true,
+      lineItems: [
+        { category: "CASH_CHECKING", amount: 3934 },
+        { category: "INVESTMENT_ACTIVE", amount: 9948 },
+        { category: "LIABILITY_CREDIT_CARD", amount: 24 },
+      ],
+      forbiddenAmounts: [13882, 13858, 346.45],
+      legacyTotals: {
+        checkingAccounts: 3934,
+        activeInvestments: 9948,
+        creditCardBalance: 24,
+      },
+    },
+  },
+  {
+    id: "sample-zakat-report-pdf",
+    label: "Real PDF Sample (sample-zakat-report.pdf, 1.1 MB)",
+    extractionType: "financial_statement",
+    documentType: "financial statement",
+    mimeType: "application/pdf",
+    filePath: "public/samples/sample-zakat-report.pdf",
+    expected: {
+      documentDate: "2026-01-19",
+      minLineItems: 7,
+      lineItems: [
+        { category: "CASH_SAVINGS", amount: 16178 },
+        { category: "CRYPTO", amount: 8299 },
+      ],
+    },
+  },
+  {
+    id: "donation-receipt-islamic-relief",
+    label: "Donation Receipt (Islamic Relief USA)",
+    extractionType: "donation_receipt",
+    documentType: "donation receipt",
+    mimeType: "text/plain",
+    textContent: `Islamic Relief USA
+EIN: 95-4453134
+3655 Wheeler Ave, Alexandria, VA 22304
+Official Tax-Deductible Donation Receipt
+
+Donor: Ahmed Khan
+Date: November 15, 2026
+Amount: $1,250.00
+Payment Method: Credit Card
+Campaign: Ramadan / Zakat-Eligible Relief Fund
+`,
+    expected: {
+      organizationNameIncludes: "Islamic Relief",
+      donationAmount: 1250,
+      donationDate: "2026-11-15",
+      taxId: "95-4453134",
+      donorNameIncludes: "Ahmed Khan",
+    },
+  },
+];
