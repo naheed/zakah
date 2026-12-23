@@ -52,15 +52,16 @@ serve(async (req) => {
         } else {
             console.log("Starting daily mode...");
             if (!force) {
-                const todayUtc = new Date().toISOString().slice(0, 10);
                 const { data: existing } = await supabaseClient
                     .from("nisab_values")
                     .select("*")
-                    .eq("date", todayUtc)
+                    .order("updated_at", { ascending: false })
+                    .limit(1)
                     .maybeSingle();
 
-                const timestamp = existing?.updated_at || existing?.created_at;
-                if (existing && timestamp && Date.now() - new Date(timestamp).getTime() < 60 * 60 * 1000) {
+                const refreshedAt = existing?.meta?.fetched_at || existing?.updated_at || existing?.created_at;
+                const refreshedMs = refreshedAt ? Date.parse(refreshedAt) : NaN;
+                if (existing && Number.isFinite(refreshedMs) && Date.now() - refreshedMs < 60 * 60 * 1000) {
                     return new Response(
                         JSON.stringify({ success: true, cached: true, processed: 0, latest: existing }),
                         { headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -84,8 +85,9 @@ serve(async (req) => {
         );
 
     } catch (error: unknown) {
+        console.error("[fetch-daily-nisab] Failed to refresh nisab prices:", error);
         return new Response(
-            JSON.stringify({ error: error instanceof Error ? error.message : String(error) }),
+            JSON.stringify({ error: "Failed to refresh nisab prices" }),
             { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
     }

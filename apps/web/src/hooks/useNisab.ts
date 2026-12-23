@@ -23,7 +23,11 @@ interface NisabData {
     gold_price: number;
     silver_price: number;
     currency: string;
+    updated_at?: string;
+    meta?: { source?: string; ratio?: number; fetched_at?: string } | null;
 }
+
+const REFRESH_CACHE_MS = 60 * 60 * 1000;
 
 export function useNisab(date?: Date) {
     const isLiveLookup = !date;
@@ -43,8 +47,13 @@ export function useNisab(date?: Date) {
                 .limit(1)
                 .maybeSingle();
 
-            if (data && (!isLiveLookup || data.date >= dateStr)) {
-                return data as NisabData;
+            const row = data as NisabData | null;
+            const refreshedAt = row?.meta?.fetched_at || row?.updated_at;
+            const refreshedMs = refreshedAt ? Date.parse(refreshedAt) : NaN;
+            const recentlyRefreshed = Number.isFinite(refreshedMs) && Date.now() - refreshedMs < REFRESH_CACHE_MS;
+
+            if (row && (!isLiveLookup || row.date >= dateStr || recentlyRefreshed)) {
+                return row;
             }
 
             // 2. Empty DB or stale live row — ask the Edge Function to refresh

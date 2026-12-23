@@ -50,10 +50,11 @@ describe('fetchSpotPrices', () => {
             XAG: [{ spreadProfilePrices: [{ spreadProfile: 'prime', bid: 41.0, ask: 42.0 }], ts: Date.parse('2026-12-22T20:00:00Z') }],
         };
         vi.stubGlobal('fetch', vi.fn(async (url: string) => {
-            if (url.includes('api.gold-api.com')) {
+            const parsed = new URL(url);
+            if (parsed.hostname === 'api.gold-api.com') {
                 return new Response('unavailable', { status: 503 });
             }
-            const symbol = url.includes('/XAU/') ? 'XAU' : 'XAG';
+            const symbol = parsed.pathname.includes('/XAU/') ? 'XAU' : 'XAG';
             return new Response(JSON.stringify(swissquote[symbol]), { status: 200 });
         }));
 

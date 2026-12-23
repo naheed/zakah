@@ -107,4 +107,22 @@ describe('useNisab', () => {
         expect(result.current.data).toEqual(historical);
         expect(mockInvoke).not.toHaveBeenCalled();
     });
+
+    it('returns lagged weekend quote without refreshing when recently fetched', async () => {
+        const lagged = {
+            date: '2026-12-22',
+            gold_price: 3605,
+            silver_price: 41.6,
+            currency: 'USD',
+            updated_at: '2026-12-23T11:30:00Z',
+            meta: { source: 'gold-api.com', fetched_at: '2026-12-23T11:30:00Z' },
+        };
+        mockMaybeSingle.mockResolvedValue({ data: lagged, error: null });
+
+        const { result } = renderHook(() => useNisab(), { wrapper: createWrapper() });
+        await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+        expect(result.current.data).toEqual(lagged);
+        expect(mockInvoke).not.toHaveBeenCalled();
+    });
 });
