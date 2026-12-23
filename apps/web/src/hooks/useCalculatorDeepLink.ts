@@ -1,7 +1,7 @@
 import { useEffect, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useZakatPersistence } from '@/hooks/useZakatPersistence';
-import { ZAKAT_PRESETS } from '@zakatflow/core';
+import { ZAKAT_PRESETS, defaultFormData } from '@zakatflow/core';
 import { trackEvent, AnalyticsEvents } from '@/lib/analytics';
 import { Madhab } from '@zakatflow/core';
 
@@ -122,7 +122,8 @@ export function useCalculatorDeepLink() {
                 // TODO: Add Zod schema validation here for safety
 
                 console.log(`[DeepLink] Hydrating full state from URL`);
-                updateFormData(loadedData);
+                // Report links leave out the nisab standard when it is the form default
+                updateFormData({ nisabStandard: defaultFormData.nisabStandard, ...loadedData });
 
                 // If data provided, assume they want to see results
                 const resultsIndex = getStepIndexById('results');

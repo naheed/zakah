@@ -30,10 +30,12 @@ import {
   CalendarType,
   Madhab,
   MADHAB_RULES,
+  ZAKAT_PRESETS,
 } from "@zakatflow/core";
 import { getMadhhabDisplayName, MadhhabRules } from "@zakatflow/core";
 import { Helmet } from "react-helmet-async";
 import { useAuth } from "@/hooks/useAuth";
+import { useNisab } from "@/hooks/useNisab";
 import { supabase } from "@/integrations/supabase/runtimeClient";
 import { toast } from "sonner";
 import { usePrivacyVault } from "@/hooks/usePrivacyVault";
@@ -170,8 +172,12 @@ export default function Settings() {
     }
   };
 
-  const silverNisab = calculateNisab(SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE, 'silver');
-  const goldNisab = calculateNisab(SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE, 'gold');
+  const { data: nisabData } = useNisab();
+  const silverPrice = nisabData?.silver_price ?? SILVER_PRICE_PER_OUNCE;
+  const goldPrice = nisabData?.gold_price ?? GOLD_PRICE_PER_OUNCE;
+  const silverNisab = calculateNisab(silverPrice, goldPrice, 'silver');
+  const goldNisab = calculateNisab(silverPrice, goldPrice, 'gold');
+  const methodologyNisab = ZAKAT_PRESETS[formData.madhab]?.thresholds.nisab.default_standard;
 
   const handleBack = () => {
     navigate(-1);
@@ -286,7 +292,7 @@ export default function Settings() {
                     <div className="flex items-start space-x-3 p-4 rounded-xl border">
                       <RadioGroupItem value="silver" id="silver" className="mt-1" />
                       <label htmlFor="silver" className="flex-1 cursor-pointer">
-                        <div className="font-semibold">Silver Standard (Recommended)</div>
+                        <div className="font-semibold">Silver Standard{methodologyNisab === 'silver' && ` (${getMadhhabDisplayName(formData.madhab)} default)`}</div>
                         <div className="text-sm text-muted-foreground">Threshold: {formatCurrency(silverNisab)}</div>
                         <div className="text-xs text-muted-foreground mt-1">Historically the safer option to ensure Zakat is paid.</div>
                       </label>
@@ -294,7 +300,7 @@ export default function Settings() {
                     <div className="flex items-start space-x-3 p-4 rounded-xl border">
                       <RadioGroupItem value="gold" id="gold" className="mt-1" />
                       <label htmlFor="gold" className="flex-1 cursor-pointer">
-                        <div className="font-semibold">Gold Standard</div>
+                        <div className="font-semibold">Gold Standard{methodologyNisab === 'gold' && ` (${getMadhhabDisplayName(formData.madhab)} default)`}</div>
                         <div className="text-sm text-muted-foreground">Threshold: {formatCurrency(goldNisab)}</div>
                       </label>
                     </div>

@@ -58,6 +58,7 @@ import { useState, useEffect } from "react";
 import { AssetAccount } from "@/types/assets";
 import { ImpactStats } from "../ImpactStats";
 import { useSavedCalculations } from "@/hooks/useSavedCalculations";
+import { useNisab } from "@/hooks/useNisab";
 import { formatCurrency, calculateZakat, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE } from "@zakatflow/core";
 import { useReferral } from "@/hooks/useReferral";
 import { MiniReportWidget } from "../dashboard/MiniReportWidget";
@@ -181,7 +182,14 @@ export function WelcomeStep({ onNext, onLoadCalculation, onViewResults }: Welcom
   const latestCalculation = savedCalculations[0];
 
   // Calculate local results if report is ready (for Guest users)
-  const localResult = reportReady ? calculateZakat(formData, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE) : null;
+  const { data: nisabData } = useNisab();
+  const localResult = reportReady
+    ? calculateZakat(
+      formData,
+      nisabData?.silver_price ?? SILVER_PRICE_PER_OUNCE,
+      nisabData?.gold_price ?? GOLD_PRICE_PER_OUNCE
+    )
+    : null;
   const displayZakatDue = latestCalculation ? latestCalculation.zakat_due : (localResult ? localResult.zakatDue : 0);
 
   console.debug('[WelcomeStep] Render State:', {

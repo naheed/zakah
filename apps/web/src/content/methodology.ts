@@ -188,7 +188,7 @@ export const nisab = {
             { label: "Anfa' li'l-fuqara", text: "Most beneficial for the poor." },
             { label: "Ahwat", text: "Precautionary principle." }
         ],
-        note: "ZakatFlow uses the Silver Standard by default."
+        note: "ZakatFlow starts with the standard your chosen methodology uses: gold for Shafi'i, Maliki, and Al-Qaradawi, and silver for the others. You can change it in Settings."
     },
     guidance: "If you possess wealth exceeding the silver niṣāb, you are considered wealthy enough to contribute."
 };
