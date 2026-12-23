@@ -1,0 +1,30 @@
+# ZakatFlow Shared Roadmap
+
+Last reviewed: 2026-12-23. Source: [naheed/zakah](https://github.com/naheed/zakah/issues), read using Naheed's GitHub API connection. This is a reviewed snapshot, not automatic synchronization. GitHub issue state remains authoritative; proposed priorities below are not assigned deadlines.
+
+## Catch-up checks
+
+- [x] Review latest default-branch commits and all open issues: 3 issues and 3 pull requests after PR #101 merged during this review.
+- [x] Confirm merged PR #103 is present locally: Streamable HTTP MCP deployment, shared metal prices, methodology-specific nisab, and opt-in calculation logging.
+- [x] Confirm GitHub commit `2490e91` reached this project, including the TypeScript configuration correction and preview tooling dependencies.
+- [x] Catch dependency merge `f426c58` (PR #101) and refresh installed dependencies; missing PDF package files were restored.
+- [x] Verify root rebuild and full preview reload. Declared `jay-peg` and `restructure` in root/web manifests because existing Vite aliases require root-level package resolution. Root build passed; 15 focused nisab/MCP tests passed; landing page reload showed no uncaught page errors.
+
+## Prioritized open work
+
+| Priority | GitHub item | Current status | Next acceptance gate / dependency |
+| --- | --- | --- | --- |
+| P1 | [PR #104: Nisab fallback, refresh and daily cron](https://github.com/naheed/zakah/pull/104) | Open, unmerged; not part of the current default-branch code | Resolve review finding: cache by fetch timestamp when quote dates lag UTC. Triage CodeQL comments on test URL matching and exposed stack traces. After merge, explicitly deploy the function in Lovable Cloud and verify the daily workflow and stored prices. Git sync alone does not deploy Cloud functions. |
+| P1 | [Issue #24: ChatGPT app](https://github.com/naheed/zakah/issues/24) | Open; Cloud Run deployment reported in the owner's latest comment, not independently verified here | Verify retirement/REIT input mappings and report-link parity; connect the built widget rather than placeholder HTML; authenticate caller identity before enabling privileged gateway operations; cap session lifetime and size; verify end-to-end persistence and complete submission metadata. |
+| P2 | [PR #101: Grouped dependency updates](https://github.com/naheed/zakah/pull/101) | Merged during this review; root build, 15 focused tests and preview reload passed | Separate MCP/widget build and full-suite regression coverage are not established by this catch-up check, especially for major UUID/Vitest changes. |
+| P2 | [PR #102: Gemini model update](https://github.com/naheed/zakah/pull/102) | Open, unmerged | Verify the proposed model identifier is actually supported by the configured providers; run document extraction and agent evaluations before merge. PR claims about availability/pricing have not been independently verified. |
+| P2 | [PR #100: LangSmith update](https://github.com/naheed/zakah/pull/100) | Open, unmerged | Verify evaluation tooling compatibility and installation before merge. |
+| P3 | [Issue #10: Immutable frozen reports](https://github.com/naheed/zakah/issues/10) | Open; acceptance criteria not audited against current implementation | Audit saved-report behavior, then scope encrypted immutable snapshots, historical report listing and reproducible PDF downloads. Requires privacy review and any necessary Cloud migrations. |
+| P3 | [Issue #8: UK/Canada support](https://github.com/naheed/zakah/issues/8) | Open; acceptance criteria not audited against current implementation | Audit currency handling and regional accounts; define GBP/CAD calculation/report parity, regional retirement mappings and methodology review. |
+
+## Tracking rules
+
+- Keep GitHub issue/PR numbers with each roadmap item; distinguish merged code, deployed services, reported progress and verified behavior.
+- Review issue comments before marking old checkboxes complete; issue #24 still describes legacy SSE and direct service-role access, while newer work and its comment describe Streamable HTTP and a restricted gateway approach.
+- Do not close issues, merge pull requests, deploy functions or enable privileged MCP writes merely because code exists.
+- Update this snapshot when reviewing GitHub together; no continuous polling or background issue synchronization is configured.

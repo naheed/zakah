@@ -27,6 +27,7 @@ export type Database = {
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -74,6 +75,7 @@ export type Database = {
           zakat_category: string
           zakat_rule_override: number | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -120,6 +122,7 @@ export type Database = {
           total_value: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           created_at?: string
@@ -164,6 +167,7 @@ export type Database = {
           user_id: string
           zakat_due: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -207,6 +211,7 @@ export type Database = {
           preferred_madhab: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           chatgpt_user_id: string
           created_at?: string
@@ -246,6 +251,7 @@ export type Database = {
           source_type: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           account_type?: string | null
           apply_always?: boolean | null
@@ -298,6 +304,7 @@ export type Database = {
           source: string | null
           target_currency: string
         }
+        ComputedFields: never
         Insert: {
           base_currency?: string
           created_at?: string
@@ -333,6 +340,7 @@ export type Database = {
           user_id: string
           zakat_year_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -380,6 +388,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           calendar_type?: string
           created_at?: string
@@ -408,6 +417,7 @@ export type Database = {
           silver_price: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           currency?: string
@@ -448,6 +458,7 @@ export type Database = {
           type: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           asset_account_id?: string | null
@@ -522,6 +533,7 @@ export type Database = {
           unofficial_currency_code: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           cost_basis?: number | null
           created_at?: string | null
@@ -584,6 +596,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           access_token: string
           consent_expiration_time?: string | null
@@ -624,6 +637,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           currency?: string
@@ -650,6 +664,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -681,6 +696,7 @@ export type Database = {
           total_zakat_calculated: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           referral_code: string
@@ -716,6 +732,7 @@ export type Database = {
           total_assets: number | null
           zakat_due: number | null
         }
+        ComputedFields: never
         Insert: {
           converted_at?: string | null
           created_at?: string
@@ -751,6 +768,7 @@ export type Database = {
           persistence_mode: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           encrypted_master_key?: string | null
@@ -779,6 +797,7 @@ export type Database = {
           total_assets: number
           zakat_due: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_date?: string
@@ -811,6 +830,7 @@ export type Database = {
           shared_with_email: string
           shared_with_user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           calculation_id: string
@@ -847,7 +867,7 @@ export type Database = {
         Row: {
           created_at: string
           encryption_version: number | null
-          form_data: Json
+          form_data: NonNullable<Json>
           id: string
           is_above_nisab: boolean | null
           name: string
@@ -858,10 +878,11 @@ export type Database = {
           year_value: number
           zakat_due: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           encryption_version?: number | null
-          form_data: Json
+          form_data: NonNullable<Json>
           id?: string
           is_above_nisab?: boolean | null
           name: string
@@ -875,7 +896,7 @@ export type Database = {
         Update: {
           created_at?: string
           encryption_version?: number | null
-          form_data?: Json
+          form_data?: NonNullable<Json>
           id?: string
           is_above_nisab?: boolean | null
           name?: string
@@ -898,6 +919,7 @@ export type Database = {
           unique_sessions: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           calculation_count?: number
           period_type: string
@@ -931,6 +953,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           calculated_amount?: number
           calculation_id?: string | null
@@ -962,7 +985,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      get_authenticated_email: { Args: never; Returns: string }
+      get_authenticated_email: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       get_recursive_referral_stats: {
         Args: { p_referral_code: string; p_session_hash?: string }
         Returns: {
@@ -1025,12 +1051,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1054,11 +1080,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1079,11 +1105,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1104,11 +1130,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1121,11 +1147,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }

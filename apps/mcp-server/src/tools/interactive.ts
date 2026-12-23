@@ -19,6 +19,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { SessionStore } from "../session/store.js";
 import { calculateZakat } from "@zakatflow/core";
+import { getMetalPrices } from "../prices.js";
 
 export function registerInteractiveTools(server: McpServer) {
     // Tool to start a session
@@ -84,7 +85,8 @@ export function registerInteractiveTools(server: McpServer) {
                 };
             }
 
-            const calculation = calculateZakat(updatedSession.formData);
+            const prices = await getMetalPrices();
+            const calculation = calculateZakat(updatedSession.formData, prices.silver, prices.gold);
 
             return {
                 content: [{
