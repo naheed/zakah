@@ -19,8 +19,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import {
     ZAKAT_PRESETS,
-    calculateNisab,
-    AVAILABLE_PRESETS
+    calculateNisab
 } from "@zakatflow/core";
 import { describePrices, getMetalPrices } from "../prices.js";
 
@@ -55,8 +54,8 @@ export function registerDiscoveryTools(server: McpServer) {
             },
         },
         async () => {
-            const list = AVAILABLE_PRESETS.map(p => ({
-                id: p.meta.id,
+            const list = Object.entries(ZAKAT_PRESETS).map(([id, p]) => ({
+                id,
                 name: p.meta.name,
                 description: p.meta.description,
                 default_nisab: p.thresholds.nisab.default_standard,

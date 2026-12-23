@@ -1,0 +1,67 @@
+# ZakatFlow for Claude
+
+ZakatFlow calculates zakat inside a Claude conversation. Tell Claude what you own and owe, and it returns the amount due under the methodology you follow, with a breakdown you can check.
+
+ZakatFlow provides calculations, not fatwas, and it is not financial, tax or legal advice. Please consult a qualified scholar for a personal ruling.
+
+## Connect
+
+You don't need a ZakatFlow account, and there is nothing to sign in to.
+
+1. In Claude, open [**Customize > Connectors**](https://claude.ai/customize/connectors).
+2. Add a custom connector with this URL: `https://mcp.zakatflow.org/mcp`
+3. In a chat, turn on ZakatFlow from **+ > Connectors**.
+
+On Team and Enterprise plans, an Owner adds the connector for the organization first.
+
+## Try it
+
+- Calculate my zakat on $25,000 cash, $40,000 in stocks and $3,000 in credit card debt using the Bradford methodology.
+- Compare my zakat across Hanafi, Shafi'i and Bradford for $15,000 cash, $50,000 in index funds and $5,000 in gold jewelry I wear.
+- What is the nisab today for Hanafi and Shafi'i?
+- How does the Maliki school treat jewelry and debts?
+- Start a step-by-step zakat session. I have $20,000 in cash and $10,000 in gold.
+
+## What it can do
+
+| Tool | What it does | Changes anything? |
+| --- | --- | --- |
+| `calculate_zakat` | Calculates zakat across cash, metals, investments, retirement accounts, real estate, business assets and debts | No |
+| `compare_madhabs` | Runs the same figures through 2 to 4 methodologies side by side | No |
+| `get_nisab_info` | Gives the nisab threshold in USD for a methodology | No |
+| `get_market_prices` | Gives the gold and silver prices used for the nisab, with their date | No |
+| `list_methodologies` | Lists the supported methodologies | No |
+| `get_agent_protocol` | Gives a methodology's rules for each asset and debt type, with their scholarly basis | No |
+| `parse_blob_input` | Picks dollar amounts out of notes you paste | No |
+| `create_report_link` | Creates a link to the full report on zakatflow.org | No |
+| `view_legal` | Summarizes the privacy policy or terms | No |
+| `start_session` | Starts a temporary step-by-step calculation | Creates a session that expires after 30 minutes of inactivity |
+| `add_asset` | Adds an amount to that calculation | Updates the temporary session |
+
+ZakatFlow can't move money, make donations or connect to your bank.
+
+### Methodologies
+
+Bradford (the default), Hanafi, Shafi'i, Maliki, Hanbali, AMJA, Al-Qaradawi and Tahir Anwar. Each one uses its own nisab standard, gold or silver, unless you ask for the other. The rules are published at [zakatflow.org/methodology](https://zakatflow.org/methodology).
+
+## Your data
+
+- The amounts you give Claude are sent to ZakatFlow's server, used for the calculation and discarded. Step-by-step sessions stay in server memory and expire after 30 minutes of inactivity.
+- A report link contains your figures in the link itself. Anyone who has the link can see them, so share it with care.
+- Don't enter account numbers, passwords or government IDs. ZakatFlow never needs them.
+
+See the full [privacy policy](https://zakatflow.org/privacy) and [terms](https://zakatflow.org/terms).
+
+## Troubleshooting
+
+| What you see | What to do |
+| --- | --- |
+| Prices are marked out of date | The daily price update hasn't run. Check current gold and silver prices before relying on the nisab. |
+| "Session not found" | The session expired. Start a new one, or give Claude all your figures at once. |
+| "Too many requests" | Wait a minute and try again. |
+| An amount is rejected | Amounts must be zero or more, in US dollars. Enter debts as positive numbers. |
+| Claude doesn't use ZakatFlow | Check that it is turned on in **+ > Connectors**, or ask for it by name. |
+
+## Support
+
+Email [privacy@vora.dev](mailto:privacy@vora.dev) or [open an issue](https://github.com/naheed/zakah/issues). Report security problems as described in [SECURITY.md](../SECURITY.md). Leave your own financial figures out of public issues.

@@ -17,34 +17,25 @@
 
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import {
-    bradfordAgent,
-    amjaAgent,
-    tahirAnwarAgent,
-    qaradawiAgent,
-    hanafiAgent,
-    shafiiAgent,
-    malikiAgent,
-    hanbaliAgent
-} from "@zakatflow/core";
+import { ZAKAT_PRESETS } from "@zakatflow/core";
 
-const VALID_METHODOLOGY_IDS = [
-    'bradford',
-    'hanafi',
-    'shafii',
-    'maliki',
-    'hanbali',
-    'amja',
-    'qaradawi',
-    'tahir_anwar',
-] as const;
+const VALID_METHODOLOGY_IDS = Object.keys(ZAKAT_PRESETS);
+
+/** Accept both the tool IDs ("hanafi") and the ZMCS config IDs ("hanafi-standard"). */
+function findPreset(id: string) {
+    return Object.entries(ZAKAT_PRESETS).find(([key, preset]) => key === id || preset.meta.id === id);
+}
+
+/** JSON replacer that drops UI copy duplicating each rule's description. */
+const withoutUiCopy = (key: string, value: unknown) =>
+    key === "tooltip" || key === "ui_label" ? undefined : value;
 
 export function registerAgentProtocol(mcp: McpServer) {
     mcp.registerTool(
         "get_agent_protocol",
         {
             title: "Get Methodology Protocol",
-            description: "Retrieve the detailed Islamic jurisprudence calculation rules and guidance for a specific Zakat methodology. Use this when the user asks how a methodology treats specific assets or liabilities.",
+            description: "Retrieve the calculation rules for a specific Zakat methodology: how it treats each asset and liability type, its Nisab standard, and the scholarly basis. Use this when the user asks how a methodology treats specific assets or liabilities.",
             inputSchema: {
                 methodology_id: z.string().describe("Methodology ID: bradford, hanafi, shafii, maliki, hanbali, amja, qaradawi, or tahir_anwar."),
             },
@@ -60,55 +51,34 @@ export function registerAgentProtocol(mcp: McpServer) {
             },
         },
         async ({ methodology_id }: { methodology_id: string }) => {
-            const normalized = methodology_id.trim().toLowerCase();
-            let protocol;
-
-            switch (normalized) {
-                case 'bradford':
-                    protocol = bradfordAgent;
-                    break;
-                case 'amja':
-                case 'amja-standard':
-                    protocol = amjaAgent;
-                    break;
-                case 'tahir_anwar':
-                case 'tahir-anwar-hanafi':
-                    protocol = tahirAnwarAgent;
-                    break;
-                case 'qaradawi':
-                case 'qaradawi-fiqh-alzakah':
-                    protocol = qaradawiAgent;
-                    break;
-                case 'hanafi':
-                case 'hanafi-standard':
-                    protocol = hanafiAgent;
-                    break;
-                case 'shafii':
-                case 'shafii-standard':
-                    protocol = shafiiAgent;
-                    break;
-                case 'maliki':
-                case 'maliki-standard':
-                    protocol = malikiAgent;
-                    break;
-                case 'hanbali':
-                case 'hanbali-standard':
-                    protocol = hanbaliAgent;
-                    break;
-                default:
-                    return {
-                        isError: true,
-                        content: [{
-                            type: "text" as const,
-                            text: `Protocol not found for ID: ${methodology_id}. Available: ${VALID_METHODOLOGY_IDS.join(', ')}`,
-                        }],
-                    };
+            const match = findPreset(methodology_id.trim().toLowerCase());
+            if (!match) {
+                return {
+                    isError: true,
+                    content: [{
+                        type: "text" as const,
+                        text: `Protocol not found for ID: ${methodology_id}. Available: ${VALID_METHODOLOGY_IDS.join(', ')}`,
+                    }],
+                };
             }
+
+            // Only the published rules. The core package's interview scripts tell a model how to
+            // behave, which app directories do not allow in tool results.
+            const [id, { meta, thresholds, assets, liabilities }] = match;
+            const rules = {
+                methodology_id: id,
+                name: meta.name,
+                summary: meta.description,
+                reference: meta.reference,
+                thresholds,
+                assets,
+                liabilities,
+            };
 
             return {
                 content: [{
                     type: "text" as const,
-                    text: JSON.stringify(protocol, null, 2),
+                    text: JSON.stringify(rules, withoutUiCopy),
                 }],
             };
         }

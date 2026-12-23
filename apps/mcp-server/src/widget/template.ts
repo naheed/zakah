@@ -118,7 +118,7 @@ export function registerWidgetTemplate(server: McpServer) {
         "ZakatFlow Calculator Widget",
         WIDGET_URI,
         {
-            description: "Interactive Zakat calculation, methodology comparison, and session progress cards rendered inside ChatGPT",
+            description: "Interactive Zakat calculation, methodology comparison, and session progress cards rendered in the conversation",
         },
         async () => ({
             contents: [
@@ -129,12 +129,14 @@ export function registerWidgetTemplate(server: McpServer) {
                     _meta: {
                         ui: {
                             prefersBorder: true,
-                            domain: "https://mcp.zakatflow.org",
                             csp: {
                                 connectDomains: [],
                                 resourceDomains: [],
                             },
                         },
+                        // ChatGPT only. Leave the shared ui.domain key unset: Claude accepts nothing there but
+                        // its own {hash}.claudemcpcontent.com origin, and shows an error instead of the widget.
+                        "openai/widgetDomain": "https://mcp.zakatflow.org",
                         "openai/widgetCSP": {
                             connect_domains: [],
                             resource_domains: [],

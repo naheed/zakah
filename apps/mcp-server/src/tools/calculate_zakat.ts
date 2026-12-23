@@ -41,66 +41,66 @@ export function registerCalculateZakat(server: McpServer) {
             },
             inputSchema: {
                 // ─── Liquid Assets ───────────────────────────────────────
-                cash: z.number().describe("Total liquid cash: checking accounts, savings, cash on hand, digital wallets (PayPal/Venmo/CashApp), and foreign currency combined."),
+                cash: z.number().nonnegative().describe("Total liquid cash: checking accounts, savings, cash on hand, digital wallets (PayPal/Venmo/CashApp), and foreign currency combined."),
 
                 // ─── Precious Metals ─────────────────────────────────────
-                gold_value: z.number().optional().describe("Value of gold INVESTMENT (coins, bars, bullion) in USD. Always 100% zakatable."),
-                gold_grams: z.number().optional().describe("Weight of gold in grams (will be converted to USD if gold_value is missing)."),
-                gold_jewelry: z.number().optional().describe("Value of WEARABLE gold jewelry in USD. Zakatability depends on madhab: Hanafi = zakatable, Shafii/Maliki/Hanbali = exempt."),
-                silver_value: z.number().optional().describe("Value of silver INVESTMENT in USD."),
-                silver_grams: z.number().optional().describe("Weight of silver in grams (will be converted if silver_value is missing)."),
-                silver_jewelry: z.number().optional().describe("Value of wearable silver jewelry in USD."),
+                gold_value: z.number().nonnegative().optional().describe("Value of gold INVESTMENT (coins, bars, bullion) in USD. Always 100% zakatable."),
+                gold_grams: z.number().nonnegative().optional().describe("Weight of gold in grams (will be converted to USD if gold_value is missing)."),
+                gold_jewelry: z.number().nonnegative().optional().describe("Value of WEARABLE gold jewelry in USD. Zakatability depends on madhab: Hanafi = zakatable, Shafii/Maliki/Hanbali = exempt."),
+                silver_value: z.number().nonnegative().optional().describe("Value of silver INVESTMENT in USD."),
+                silver_grams: z.number().nonnegative().optional().describe("Weight of silver in grams (will be converted if silver_value is missing)."),
+                silver_jewelry: z.number().nonnegative().optional().describe("Value of wearable silver jewelry in USD."),
 
                 // ─── Crypto & Digital Assets ─────────────────────────────
-                crypto: z.number().optional().describe("Value of all cryptocurrency holdings (Bitcoin, Ethereum, etc). 100% zakatable. If you have detailed DeFi positions, use the fields below instead."),
-                crypto_trading: z.number().optional().describe("Value of altcoins, meme coins, NFTs held for active trading. 100% zakatable."),
-                staked_assets: z.number().optional().describe("Principal value of staked crypto (e.g., staked ETH). Zakatable at market value."),
-                staked_rewards: z.number().optional().describe("Vested staking rewards that can be claimed. Zakatable when vested."),
-                liquidity_pool: z.number().optional().describe("Current redeemable value of liquidity pool positions (e.g., Uniswap LP tokens)."),
+                crypto: z.number().nonnegative().optional().describe("Value of all cryptocurrency holdings (Bitcoin, Ethereum, etc). 100% zakatable. If you have detailed DeFi positions, use the fields below instead."),
+                crypto_trading: z.number().nonnegative().optional().describe("Value of altcoins, meme coins, NFTs held for active trading. 100% zakatable."),
+                staked_assets: z.number().nonnegative().optional().describe("Principal value of staked crypto (e.g., staked ETH). Zakatable at market value."),
+                staked_rewards: z.number().nonnegative().optional().describe("Vested staking rewards that can be claimed. Zakatable when vested."),
+                liquidity_pool: z.number().nonnegative().optional().describe("Current redeemable value of liquidity pool positions (e.g., Uniswap LP tokens)."),
 
                 // ─── Investments ─────────────────────────────────────────
-                stocks: z.number().optional().describe("Value of stocks, index funds, ETFs, mutual funds, or other equity investments. This is the most common investment type. Subject to methodology-specific rates (e.g., Bradford 30%, Hanafi 100%)."),
-                active_trading: z.number().optional().describe("Value of day-trading portfolios or short-term speculative investments. 100% zakatable."),
-                reits: z.number().optional().describe("Value of equity REIT investments (avoid mortgage REITs). Treated like passive stock investments."),
-                dividends: z.number().optional().describe("Total dividends received this year. May require purification if from non-halal sources."),
+                stocks: z.number().nonnegative().optional().describe("Value of stocks, index funds, ETFs, mutual funds, or other equity investments. This is the most common investment type. Subject to methodology-specific rates (e.g., Bradford 30%, Hanafi 100%)."),
+                active_trading: z.number().nonnegative().optional().describe("Value of day-trading portfolios or short-term speculative investments. 100% zakatable."),
+                reits: z.number().nonnegative().optional().describe("Value of equity REIT investments (avoid mortgage REITs). Treated like passive stock investments."),
+                dividends: z.number().nonnegative().optional().describe("Total dividends received this year. May require purification if from non-halal sources."),
 
                 // ─── Retirement ──────────────────────────────────────────
-                retirement_total: z.number().optional().describe("Total vested balance of ALL retirement accounts combined (401k, IRA, etc). Use this for simple entry, OR use the detailed fields below."),
-                roth_ira_contributions: z.number().optional().describe("Roth IRA principal contributions (always penalty-free to withdraw). Zakatable."),
-                roth_ira_earnings: z.number().optional().describe("Roth IRA earnings (may have early withdrawal penalty if under 59.5)."),
-                traditional_ira: z.number().optional().describe("Traditional IRA vested balance."),
-                four_oh_one_k: z.number().optional().describe("401(k) vested balance (employer-matched portion that has vested)."),
-                hsa_balance: z.number().optional().describe("Health Savings Account balance. Zakatable if accessible."),
-                age: z.number().optional().describe("User's age (crucial for retirement exemption rules — over 59.5 changes accessibility). Defaults to 30 if not provided."),
+                retirement_total: z.number().nonnegative().optional().describe("Total vested balance of ALL retirement accounts combined (401k, IRA, etc). Use this for simple entry, OR use the detailed fields below."),
+                roth_ira_contributions: z.number().nonnegative().optional().describe("Roth IRA principal contributions (always penalty-free to withdraw). Zakatable."),
+                roth_ira_earnings: z.number().nonnegative().optional().describe("Roth IRA earnings (may have early withdrawal penalty if under 59.5)."),
+                traditional_ira: z.number().nonnegative().optional().describe("Traditional IRA vested balance."),
+                four_oh_one_k: z.number().nonnegative().optional().describe("401(k) vested balance (employer-matched portion that has vested)."),
+                hsa_balance: z.number().nonnegative().optional().describe("Health Savings Account balance. Zakatable if accessible."),
+                age: z.number().nonnegative().optional().describe("User's age (crucial for retirement exemption rules — over 59.5 changes accessibility). Defaults to 30 if not provided."),
 
                 // ─── Trusts ──────────────────────────────────────────────
-                revocable_trust: z.number().optional().describe("Value of revocable (living) trusts. Grantor retains control — zakatable."),
-                irrevocable_trust: z.number().optional().describe("Value of irrevocable trusts where beneficiary has current access. Zakatable if accessible."),
+                revocable_trust: z.number().nonnegative().optional().describe("Value of revocable (living) trusts. Grantor retains control — zakatable."),
+                irrevocable_trust: z.number().nonnegative().optional().describe("Value of irrevocable trusts where beneficiary has current access. Zakatable if accessible."),
 
                 // ─── Real Estate ─────────────────────────────────────────
-                real_estate_for_sale: z.number().optional().describe("Market value of property held for flipping/sale. 100% zakatable as trade goods."),
-                land_banking: z.number().optional().describe("Value of undeveloped land held for future appreciation. 100% zakatable."),
-                rental_income: z.number().optional().describe("Net rental income received and currently in bank (not the property value itself)."),
+                real_estate_for_sale: z.number().nonnegative().optional().describe("Market value of property held for flipping/sale. 100% zakatable as trade goods."),
+                land_banking: z.number().nonnegative().optional().describe("Value of undeveloped land held for future appreciation. 100% zakatable."),
+                rental_income: z.number().nonnegative().optional().describe("Net rental income received and currently in bank (not the property value itself)."),
 
                 // ─── Business ────────────────────────────────────────────
-                business_cash: z.number().optional().describe("Business cash, accounts receivable, and liquid business assets."),
-                business_inventory: z.number().optional().describe("Value of business inventory/merchandise for sale. Zakatable as trade goods."),
+                business_cash: z.number().nonnegative().optional().describe("Business cash, accounts receivable, and liquid business assets."),
+                business_inventory: z.number().nonnegative().optional().describe("Value of business inventory/merchandise for sale. Zakatable as trade goods."),
 
                 // ─── Illiquid Assets ─────────────────────────────────────
-                illiquid_assets: z.number().optional().describe("Value of other illiquid assets (collectibles, equipment for trade, etc)."),
-                livestock: z.number().optional().describe("Value of livestock held for trade (not personal use animals)."),
+                illiquid_assets: z.number().nonnegative().optional().describe("Value of other illiquid assets (collectibles, equipment for trade, etc)."),
+                livestock: z.number().nonnegative().optional().describe("Value of livestock held for trade (not personal use animals)."),
 
                 // ─── Debt Owed TO You ────────────────────────────────────
-                good_debt_owed: z.number().optional().describe("Money owed TO the user that is collectible (borrower is willing and able to repay). Zakatable."),
-                bad_debt_recovered: z.number().optional().describe("Bad debt that was recovered this year. Zakatable in the year of recovery."),
+                good_debt_owed: z.number().nonnegative().optional().describe("Money owed TO the user that is collectible (borrower is willing and able to repay). Zakatable."),
+                bad_debt_recovered: z.number().nonnegative().optional().describe("Bad debt that was recovered this year. Zakatable in the year of recovery."),
 
                 // ─── Liabilities (Deductions) ────────────────────────────
-                loans: z.number().optional().describe("Start with 0. ONLY include immediate debts due NOW (credit cards, bills past due). DO NOT include long-term mortgage/student loan balances."),
-                unpaid_bills: z.number().optional().describe("Unpaid bills and invoices currently due."),
-                monthly_mortgage: z.number().optional().describe("Monthly payment for primary residence mortgage (deductible for 12 months)."),
-                student_loans: z.number().optional().describe("Current student loan payments due (not total balance — only current installments)."),
-                property_tax: z.number().optional().describe("Property tax payments due."),
-                living_expenses: z.number().optional().describe("Monthly basic living expenses (deductible in some methodologies)."),
+                loans: z.number().nonnegative().optional().describe("Start with 0. ONLY include immediate debts due NOW (credit cards, bills past due). DO NOT include long-term mortgage/student loan balances."),
+                unpaid_bills: z.number().nonnegative().optional().describe("Unpaid bills and invoices currently due."),
+                monthly_mortgage: z.number().nonnegative().optional().describe("Monthly payment for primary residence mortgage (deductible for 12 months)."),
+                student_loans: z.number().nonnegative().optional().describe("Current student loan payments due (not total balance — only current installments)."),
+                property_tax: z.number().nonnegative().optional().describe("Property tax payments due."),
+                living_expenses: z.number().nonnegative().optional().describe("Monthly basic living expenses (deductible in some methodologies)."),
 
                 // ─── Preferences ─────────────────────────────────────────
                 madhab: z.enum(ALL_MADHAB_IDS).optional().describe("School of thought for calculation rules. Available: bradford (modern synthesis), hanafi, shafii, maliki, hanbali, amja, qaradawi, tahir_anwar."),

@@ -81,7 +81,7 @@ export function registerInteractiveTools(server: McpServer) {
             inputSchema: {
                 sessionId: z.string().describe("The session ID returned by start_session."),
                 assetType: z.enum(SESSION_ASSET_ORDER),
-                amount: z.number().describe("The value or amount of the asset or liability in USD."),
+                amount: z.number().describe("Amount in USD to add to this category. Use a negative amount to correct an earlier entry."),
             },
             outputSchema: {
                 type: z.literal('session_progress'),
@@ -115,6 +115,19 @@ export function registerInteractiveTools(server: McpServer) {
             if (!session) {
                 return {
                     content: [{ type: "text" as const, text: "Session not found. Please start a new session." }],
+                    isError: true,
+                };
+            }
+
+            const currentTotal = session.assets
+                .filter((a) => a.type === assetType)
+                .reduce((sum, a) => sum + a.amount, 0);
+            if (currentTotal + amount < 0) {
+                return {
+                    content: [{
+                        type: "text" as const,
+                        text: `Cannot reduce ${assetType} below $0. The session currently has $${currentTotal} of ${assetType}.`,
+                    }],
                     isError: true,
                 };
             }
