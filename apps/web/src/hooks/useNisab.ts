@@ -26,15 +26,16 @@ interface NisabData {
 }
 
 export function useNisab(date?: Date) {
+    const isLiveLookup = !date;
     // ISO date string YYYY-MM-DD
     const dateStr = (date || new Date()).toISOString().split('T')[0];
 
     return useQuery({
-        queryKey: ['nisab', dateStr],
+        queryKey: ['nisab', dateStr, isLiveLookup ? 'live' : 'historical'],
         queryFn: async (): Promise<NisabData | null> => {
             // 1. Try to get most recent entry on or before the requested date
             // This handles weekends, holidays, and days before market updates
-            const { data, error } = await supabase
+            const { data } = await supabase
                 .from('nisab_values')
                 .select('*')
                 .lte('date', dateStr)
@@ -42,25 +43,34 @@ export function useNisab(date?: Date) {
                 .limit(1)
                 .maybeSingle();
 
-            if (data) {
+            if (data && (!isLiveLookup || data.date >= dateStr)) {
                 return data as NisabData;
             }
 
-            // 2. No data at all in DB — trigger Edge Function to seed initial data
-            const { data: funcData, error: funcError } = await supabase.functions.invoke('fetch-daily-nisab', {
-                body: { mode: 'daily' }
-            });
+            // 2. Empty DB or stale live row — ask the Edge Function to refresh
+            try {
+                const { data: funcData, error: funcError } = await supabase.functions.invoke('fetch-daily-nisab', {
+                    body: { mode: 'daily' }
+                });
 
-            if (funcError) {
-                console.error("Failed to fetch latest nisab from Edge Function", funcError);
-                return null;
+                if (funcError) {
+                    console.error("Failed to fetch latest nisab from Edge Function", funcError);
+                    return (data as NisabData) ?? null;
+                }
+
+                const latest = funcData?.latest;
+                if (
+                    latest &&
+                    typeof latest.gold_price === 'number' &&
+                    typeof latest.silver_price === 'number'
+                ) {
+                    return latest as NisabData;
+                }
+            } catch (err) {
+                console.error("Unexpected error refreshing nisab from Edge Function", err);
             }
 
-            if (funcData?.latest) {
-                return funcData.latest as NisabData;
-            }
-
-            return null;
+            return (data as NisabData) ?? null;
         },
         staleTime: 1000 * 60 * 60, // 1 hour
     });

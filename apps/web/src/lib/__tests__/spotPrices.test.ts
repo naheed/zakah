@@ -43,4 +43,26 @@ describe('fetchSpotPrices', () => {
         mockApi({ updatedAt: undefined });
         await expect(fetchSpotPrices()).rejects.toThrow('out of date');
     });
+
+    it('falls back to Swissquote when gold-api.com fails', async () => {
+        const swissquote = {
+            XAU: [{ spreadProfilePrices: [{ spreadProfile: 'prime', bid: 3600, ask: 3602 }], ts: Date.parse('2026-12-23T05:00:00Z') }],
+            XAG: [{ spreadProfilePrices: [{ spreadProfile: 'prime', bid: 41.0, ask: 42.0 }], ts: Date.parse('2026-12-22T20:00:00Z') }],
+        };
+        vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+            if (url.includes('api.gold-api.com')) {
+                return new Response('unavailable', { status: 503 });
+            }
+            const symbol = url.includes('/XAU/') ? 'XAU' : 'XAG';
+            return new Response(JSON.stringify(swissquote[symbol]), { status: 200 });
+        }));
+
+        expect(await fetchSpotPrices()).toMatchObject({
+            date: '2026-12-22',
+            gold_price: 3601,
+            silver_price: 41.5,
+            currency: 'USD',
+            meta: { source: 'swissquote' },
+        });
+    });
 });

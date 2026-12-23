@@ -20,7 +20,7 @@ serve(async (req) => {
             Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
         );
 
-        const { mode = "daily" } = await req.json().catch(() => ({}));
+        const { mode = "daily", force = false } = await req.json().catch(() => ({}));
 
         let updates: NisabRow[];
 
@@ -51,6 +51,22 @@ serve(async (req) => {
             updates = Array.from(byDate.values());
         } else {
             console.log("Starting daily mode...");
+            if (!force) {
+                const todayUtc = new Date().toISOString().slice(0, 10);
+                const { data: existing } = await supabaseClient
+                    .from("nisab_values")
+                    .select("*")
+                    .eq("date", todayUtc)
+                    .maybeSingle();
+
+                const timestamp = existing?.updated_at || existing?.created_at;
+                if (existing && timestamp && Date.now() - new Date(timestamp).getTime() < 60 * 60 * 1000) {
+                    return new Response(
+                        JSON.stringify({ success: true, cached: true, processed: 0, latest: existing }),
+                        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+                    );
+                }
+            }
             updates = [await fetchSpotPrices()];
         }
 
