@@ -11,7 +11,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
 // ---------------------------------------------------------------------------
-// Privacy Policy Summary (ChatGPT-readable version of zakatflow.org/privacy)
+// Privacy Policy Summary (readable version of zakatflow.org/privacy)
 // ---------------------------------------------------------------------------
 const PRIVACY_SUMMARY = `# ZakatFlow Privacy Policy Summary
 **Full policy:** https://zakatflow.org/privacy
@@ -22,17 +22,17 @@ const PRIVACY_SUMMARY = `# ZakatFlow Privacy Policy Summary
 - **Uploaded Documents**: Processed by AI in-memory, immediately discarded
 - **Usage Analytics**: Anonymized, aggregate statistics only
 
-## ChatGPT Integration (§4a)
-When you use ZakatFlow through ChatGPT:
+## AI Assistants (§4a)
+When you use ZakatFlow through ChatGPT, Claude or another AI assistant:
 - Your financial inputs are processed **in-memory** and immediately discarded
 - We do **NOT** store your raw financial data in plaintext
 - **Anonymized analytics only**: SHA-256 session hash + rounded totals (assets to $1K, Zakat to $100)
-- **Encrypted sessions**: AES-256-GCM if you use multi-step calculations
+- **Multi-step sessions**: Held in memory only, and deleted after 30 minutes of inactivity
 - We do **NOT** use your data to train AI models
 - We do **NOT** sell, share, or rent your data
 
 ## Data Deletion
-- **ChatGPT (Stateless)**: Raw financial inputs are processed in-memory and are not stored persistently on ZakatFlow servers
+- **AI assistants**: Raw financial inputs are processed in-memory and are not stored persistently on ZakatFlow servers
 - **Web users**: Settings → Danger Zone → Delete All Data / Delete Account
 - **Manual requests**: Contact privacy@vora.dev
 
@@ -42,7 +42,7 @@ When you use ZakatFlow through ChatGPT:
 - All data encrypted at rest and in transit (HTTPS)
 
 ## Children's Privacy
-- Not intended for users under 13 (consistent with OpenAI's requirements)
+- Not intended for users under 13. Your AI assistant may set a higher minimum age
 - Users under 18 should use under parental supervision
 
 ## Open Source
@@ -50,7 +50,7 @@ When you use ZakatFlow through ChatGPT:
 - Anyone can verify our encryption and privacy claims`;
 
 // ---------------------------------------------------------------------------
-// Terms of Service Summary (ChatGPT-readable version of zakatflow.org/terms)
+// Terms of Service Summary (readable version of zakatflow.org/terms)
 // ---------------------------------------------------------------------------
 const TERMS_SUMMARY = `# ZakatFlow Terms of Service Summary
 **Full terms:** https://zakatflow.org/terms
@@ -59,20 +59,20 @@ const TERMS_SUMMARY = `# ZakatFlow Terms of Service Summary
 ZakatFlow is a web-based tool that helps estimate Zakat obligations based on user-provided financial data. It supports 8 scholarly methodologies.
 
 ## Guidance, Not Advice
-**Important:** ZakatFlow does NOT provide financial, tax, legal, or religious advice — whether accessed via the web or ChatGPT. All calculations are for educational and informational purposes only.
+**Important:** ZakatFlow does NOT provide financial, tax, legal, or religious advice — whether accessed via the web or an AI assistant. All calculations are for educational and informational purposes only.
 
 We recommend you:
 - Consult qualified Islamic scholars for authoritative Zakat rulings
 - Consult tax professionals regarding tax implications
 - Verify calculations independently before making financial decisions
 
-## ChatGPT AI Integration (§8)
+## AI Assistant Integration (§8)
 - **Financial Disclaimer**: The AI may help organize your financial information, but calculations use scholarly methodologies — not AI judgment
 - **Multi-Methodology**: Supporting 8 methodologies does not constitute endorsement of any one approach
 - **Data Handling**: Inputs processed in-memory, immediately discarded (see Privacy Policy §4a)
-- **Age Restriction**: 13+ (OpenAI requirement), under 18 requires parental supervision
+- **Age Restriction**: 13+, or your AI assistant's minimum age if higher. Under 18 requires parental supervision
 - **Open Source**: AGPL v3 — inspect the code at github.com/naheed/zakah
-- **Third-Party**: Also subject to OpenAI's Terms of Use when using via ChatGPT
+- **Third-Party**: Also subject to your AI assistant provider's terms, such as OpenAI's or Anthropic's
 
 ## Warranties
 The Service is provided "AS IS" and "AS AVAILABLE." We cannot guarantee uninterrupted or error-free operation.

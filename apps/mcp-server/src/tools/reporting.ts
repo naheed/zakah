@@ -39,12 +39,12 @@ export function registerReportingTools(server: McpServer) {
             title: "Create Report Link",
             description: "Generate a shareable deep link to a full Zakat calculation breakdown on ZakatFlow.org with the user's asset figures pre-filled in the URL. No data is stored on ZakatFlow servers.",
             inputSchema: {
-                cash: z.number().optional().describe("Total liquid cash in USD."),
-                gold_value: z.number().optional().describe("Value of gold investment in USD."),
-                silver_value: z.number().optional().describe("Value of silver investment in USD."),
-                stocks: z.number().optional().describe("Value of stocks, index funds, or ETFs in USD."),
-                retirement: z.number().optional().describe("Total vested retirement balance in USD."),
-                loans: z.number().optional().describe("Immediate deductible debts due now in USD."),
+                cash: z.number().nonnegative().optional().describe("Total liquid cash in USD."),
+                gold_value: z.number().nonnegative().optional().describe("Value of gold investment in USD."),
+                silver_value: z.number().nonnegative().optional().describe("Value of silver investment in USD."),
+                stocks: z.number().nonnegative().optional().describe("Value of stocks, index funds, or ETFs in USD."),
+                retirement: z.number().nonnegative().optional().describe("Total vested retirement balance in USD."),
+                loans: z.number().nonnegative().optional().describe("Immediate deductible debts due now in USD."),
                 madhab: z.enum(REPORT_MADHAB_IDS).optional().describe("Methodology ID. Defaults to 'bradford'."),
             },
             outputSchema: {

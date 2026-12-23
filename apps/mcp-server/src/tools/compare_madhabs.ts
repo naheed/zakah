@@ -50,42 +50,42 @@ export function registerCompareMadhabs(server: McpServer) {
                 ).min(2).max(4).describe("List of methodology IDs to compare (2-4). Available: bradford, hanafi, shafii, maliki, hanbali, amja, qaradawi, tahir_anwar"),
 
                 // ─── Liquid Assets ───────────────────────────────────────
-                cash: z.number().describe("Total liquid cash: checking, savings, cash on hand, digital wallets, foreign currency."),
+                cash: z.number().nonnegative().describe("Total liquid cash: checking, savings, cash on hand, digital wallets, foreign currency."),
 
                 // ─── Precious Metals ─────────────────────────────────────
-                gold_value: z.number().optional().describe("Value of gold investment (coins, bars, bullion) in USD."),
-                gold_jewelry: z.number().optional().describe("Value of wearable gold jewelry in USD (zakatability varies by madhab)."),
-                silver_value: z.number().optional().describe("Value of silver investment in USD."),
-                silver_jewelry: z.number().optional().describe("Value of wearable silver jewelry in USD."),
+                gold_value: z.number().nonnegative().optional().describe("Value of gold investment (coins, bars, bullion) in USD."),
+                gold_jewelry: z.number().nonnegative().optional().describe("Value of wearable gold jewelry in USD (zakatability varies by madhab)."),
+                silver_value: z.number().nonnegative().optional().describe("Value of silver investment in USD."),
+                silver_jewelry: z.number().nonnegative().optional().describe("Value of wearable silver jewelry in USD."),
 
                 // ─── Crypto ──────────────────────────────────────────────
-                crypto: z.number().optional().describe("Value of all cryptocurrency holdings (Bitcoin, Ethereum, etc). 100% zakatable."),
-                crypto_trading: z.number().optional().describe("Value of altcoins, NFTs held for active trading."),
-                staked_assets: z.number().optional().describe("Principal value of staked crypto."),
+                crypto: z.number().nonnegative().optional().describe("Value of all cryptocurrency holdings (Bitcoin, Ethereum, etc). 100% zakatable."),
+                crypto_trading: z.number().nonnegative().optional().describe("Value of altcoins, NFTs held for active trading."),
+                staked_assets: z.number().nonnegative().optional().describe("Principal value of staked crypto."),
 
                 // ─── Investments ─────────────────────────────────────────
-                stocks: z.number().optional().describe("Value of stocks, index funds, ETFs, mutual funds."),
-                active_trading: z.number().optional().describe("Value of day-trading portfolios or short-term investments."),
-                reits: z.number().optional().describe("Value of equity REIT investments."),
+                stocks: z.number().nonnegative().optional().describe("Value of stocks, index funds, ETFs, mutual funds."),
+                active_trading: z.number().nonnegative().optional().describe("Value of day-trading portfolios or short-term investments."),
+                reits: z.number().nonnegative().optional().describe("Value of equity REIT investments."),
 
                 // ─── Retirement ──────────────────────────────────────────
-                retirement: z.number().optional().describe("Total vested retirement balance (401k, IRA, Roth combined)."),
+                retirement: z.number().nonnegative().optional().describe("Total vested retirement balance (401k, IRA, Roth combined)."),
 
                 // ─── Trusts ──────────────────────────────────────────────
-                revocable_trust: z.number().optional().describe("Value of revocable (living) trusts."),
-                irrevocable_trust: z.number().optional().describe("Value of accessible irrevocable trusts."),
+                revocable_trust: z.number().nonnegative().optional().describe("Value of revocable (living) trusts."),
+                irrevocable_trust: z.number().nonnegative().optional().describe("Value of accessible irrevocable trusts."),
 
                 // ─── Real Estate ─────────────────────────────────────────
-                real_estate_for_sale: z.number().optional().describe("Market value of property held for sale/flipping."),
-                rental_income: z.number().optional().describe("Net rental income in bank."),
+                real_estate_for_sale: z.number().nonnegative().optional().describe("Market value of property held for sale/flipping."),
+                rental_income: z.number().nonnegative().optional().describe("Net rental income in bank."),
 
                 // ─── Business ────────────────────────────────────────────
-                business_cash: z.number().optional().describe("Business cash and accounts receivable."),
-                business_inventory: z.number().optional().describe("Value of business inventory."),
+                business_cash: z.number().nonnegative().optional().describe("Business cash and accounts receivable."),
+                business_inventory: z.number().nonnegative().optional().describe("Value of business inventory."),
 
                 // ─── Liabilities ─────────────────────────────────────────
-                loans: z.number().optional().describe("Immediate debts (credit cards, bills due now)."),
-                monthly_mortgage: z.number().optional().describe("Monthly mortgage payment."),
+                loans: z.number().nonnegative().optional().describe("Immediate debts (credit cards, bills due now)."),
+                monthly_mortgage: z.number().nonnegative().optional().describe("Monthly mortgage payment."),
             },
             outputSchema: {
                 type: z.literal('comparison'),

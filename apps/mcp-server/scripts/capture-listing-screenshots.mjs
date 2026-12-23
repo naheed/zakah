@@ -1,0 +1,90 @@
+// Capture the Claude directory carousel screenshots from a running ZakatFlow MCP server.
+//
+//   node apps/mcp-server/scripts/capture-listing-screenshots.mjs <output-dir> [mcp-url]
+//
+// Renders the server's own widget with its own tool results in a minimal MCP Apps host.
+// Needs Playwright with Chromium (set CHROMIUM_PATH to use another build). Refuses to run on out-of-date metal prices unless
+// ALLOW_STALE_PRICES=1, because the nisab is visible in the pictures.
+import { createRequire } from "node:module";
+import fs from "node:fs";
+import path from "node:path";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+
+const [outDir, url = "https://mcp.zakatflow.org/mcp"] = process.argv.slice(2);
+if (!outDir) {
+    console.error("Usage: capture-listing-screenshots.mjs <output-dir> [mcp-url]");
+    process.exit(1);
+}
+
+async function rpc(method, params) {
+    const res = await fetch(url, {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+    });
+    const body = await res.json();
+    if (body.error || body.result?.isError) throw new Error(`${method}: ${JSON.stringify(body)}`);
+    return body.result;
+}
+const call = (name, args) => rpc("tools/call", { name, arguments: args });
+
+const { asOf } = (await call("get_market_prices", {})).structuredContent;
+const ageDays = asOf ? (Date.now() - Date.parse(asOf)) / 86_400_000 : Infinity;
+if (ageDays > 3 && process.env.ALLOW_STALE_PRICES !== "1") {
+    console.error(`Metal prices are from ${asOf}. Update them before capturing.`);
+    process.exit(1);
+}
+
+const { sessionId } = (await call("start_session", {})).structuredContent;
+await call("add_asset", { sessionId, assetType: "cash", amount: 20000 });
+await call("add_asset", { sessionId, assetType: "gold", amount: 10000 });
+
+const shots = {
+    "1-calculate": await call("calculate_zakat", { cash: 25000, stocks: 40000, loans: 3000, madhab: "bradford" }),
+    "2-compare": await call("compare_madhabs", {
+        methodologies: ["hanafi", "shafii", "bradford"], cash: 15000, stocks: 50000, gold_jewelry: 5000,
+    }),
+    "3-session": await call("add_asset", { sessionId, assetType: "stocks", amount: 15000 }),
+};
+const widget = (await rpc("resources/read", { uri: "ui://zakatflow/calculator-widget.html" })).contents[0].text;
+
+fs.mkdirSync(outDir, { recursive: true });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+// 720 CSS px at 2x gives 1440px images; the directory asks for at least 1000px.
+const page = await browser.newPage({ viewport: { width: 720, height: 1000 }, deviceScaleFactor: 2 });
+
+for (const [name, result] of Object.entries(shots)) {
+    await page.setContent('<body style="margin:0;background:#fff"><iframe style="border:0;width:720px;height:1000px"></iframe>');
+    await page.evaluate(({ widget, result }) => {
+        const frame = document.querySelector("iframe");
+        window.onmessage = ({ data, source }) => {
+            if (source !== frame.contentWindow || data?.jsonrpc !== "2.0") return;
+            const send = (message) => source.postMessage({ jsonrpc: "2.0", ...message }, "*");
+            if (data.method === "ui/initialize") {
+                send({
+                    id: data.id,
+                    result: {
+                        protocolVersion: data.params.protocolVersion,
+                        hostInfo: { name: "listing-screenshots", version: "1.0.0" },
+                        hostCapabilities: { openLinks: {} },
+                        hostContext: { theme: "light" },
+                    },
+                });
+            } else if (data.method === "ui/notifications/initialized") {
+                send({ method: "ui/notifications/tool-result", params: result });
+            } else if (data.id !== undefined && data.method) {
+                send({ id: data.id, result: {} });
+            }
+        };
+        frame.srcdoc = widget;
+    }, { widget, result });
+
+    const card = page.frameLocator("iframe").locator(".zf-card");
+    await card.waitFor({ timeout: 10_000 });
+    await page.waitForTimeout(700); // let the bars finish animating
+    await page.frameLocator("iframe").locator("#root").screenshot({ path: path.join(outDir, `${name}.png`) });
+    console.log(`${name}.png`);
+}
+await browser.close();

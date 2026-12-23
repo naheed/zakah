@@ -59,7 +59,7 @@ export const privacyHighlights: HighlightItem[] = [
     },
     {
         icon: ChatCircleDots,
-        text: "ChatGPT calculations are processed in-memory and discarded — only anonymized, rounded totals are stored for aggregate metrics"
+        text: "Calculations made through ChatGPT, Claude or another AI assistant are processed in-memory and discarded — only anonymized, rounded totals may be stored for aggregate metrics"
     }
 ];
 
@@ -174,27 +174,27 @@ export const privacySections: SectionContent[] = [
     },
     {
         id: "chatgpt",
-        title: "AI Assistant & MCP Server (ChatGPT Integration)",
-        content: `When you use ZakatFlow through ChatGPT or other AI assistants, your financial data is processed by our Model Context Protocol (MCP) server. This section describes how your data is handled in this context, including what we call the "privacy gap" — the distinction between data handled by OpenAI and data handled by ZakatFlow.`,
+        title: "AI Assistants & MCP Server (ChatGPT and Claude)",
+        content: `When you use ZakatFlow through ChatGPT, Claude or another AI assistant, your financial data is processed by our Model Context Protocol (MCP) server. This section describes how your data is handled in this context, including what we call the "privacy gap" — the distinction between data handled by your AI assistant's provider (such as OpenAI or Anthropic) and data handled by ZakatFlow.`,
         subsections: [
             {
                 title: "4a.1 Data Flow",
-                content: "When ChatGPT calls ZakatFlow to calculate your Zakat, the following data flow occurs:",
+                content: "When your AI assistant calls ZakatFlow to calculate your Zakat, the following data flow occurs:",
                 listItems: [
-                    "Your financial inputs (asset values, liabilities) are sent from ChatGPT to our MCP server",
+                    "Your financial inputs (asset values, liabilities) are sent from the assistant to our MCP server",
                     "Our server computes your Zakat obligation in-memory using our calculation engine",
-                    "The calculation result is returned to ChatGPT for display",
+                    "The calculation result is returned to the assistant for display",
                     "Your raw financial inputs are immediately discarded — they are NOT stored on our servers in any form"
                 ],
-                note: "Important: When ChatGPT sends your data to ZakatFlow, it leaves OpenAI's infrastructure. Our privacy protections (described below) apply, but OpenAI's privacy policies no longer govern this data. This is the 'privacy gap' you should be aware of."
+                note: "Important: When your assistant sends data to ZakatFlow, it leaves that provider's infrastructure. Our privacy protections (described below) apply to the data we receive, and the provider's own privacy policy applies to your conversation with the assistant. This is the 'privacy gap' you should be aware of."
             },
             {
                 title: "4a.2 What We Store",
-                content: "We store the following data from ChatGPT interactions:",
+                content: "We may store the following data from AI assistant interactions:",
                 listItems: [
                     "Anonymized Analytics: A cryptographic hash (SHA-256) of your session ID combined with the date — this cannot be reversed to identify you. Rounded asset totals (nearest $1,000) and Zakat amounts (nearest $100) for aggregate metrics only.",
-                    "ChatGPT User Identity: If provided by OpenAI, your ChatGPT user identifier may be stored to enable session continuity. This is an opaque ID that cannot identify you personally.",
-                    "Encrypted Session State: If you use multi-step calculations, your in-progress data is encrypted with AES-256-GCM before storage. We cannot read this data in plaintext."
+                    "Operational Logs: Our hosting provider (Google Cloud) keeps standard request logs, such as time, path and the connecting IP address. These logs do not contain your financial inputs.",
+                    "Multi-Step Sessions: If you build a calculation step by step, the amounts are held in server memory only and deleted after 30 minutes of inactivity. They are not written to a database."
                 ]
             },
             {
@@ -203,13 +203,13 @@ export const privacySections: SectionContent[] = [
                     "We do NOT store your raw financial inputs (cash, investments, debts, etc.) in plaintext",
                     "We do NOT use your data to train any AI models",
                     "We do NOT sell, share, or rent your data to third parties",
-                    "We do NOT track your IP address, browser, or device information from ChatGPT sessions",
-                    "We do NOT link ChatGPT calculations to any ZakatFlow web account"
+                    "We do NOT use IP addresses, browser, or device information to identify or profile you",
+                    "We do NOT link AI assistant calculations to any ZakatFlow web account"
                 ]
             },
             {
                 title: "4a.4 Session Data Deletion",
-                content: "You can delete your ChatGPT session data instantly by asking ChatGPT to use the 'delete_my_data' tool. This will permanently remove your user record and all saved calculation sessions. Alternatively, you may contact privacy@vora.dev. Anonymized aggregate analytics (rounded totals) cannot be deleted as they contain no personally identifiable information."
+                content: "We keep no user record or saved calculations from AI assistants, so there is nothing to delete after a session expires. To delete the conversation itself, use your assistant's own settings. For any other request, contact privacy@vora.dev. Anonymized aggregate analytics (rounded totals) cannot be deleted as they contain no personally identifiable information."
             },
             {
                 title: "4a.5 Source Tracking",
@@ -362,7 +362,7 @@ export const privacySections: SectionContent[] = [
     {
         id: "children",
         title: "Children's Privacy",
-        content: "The Service is not intended for use by individuals under the age of 13, consistent with OpenAI's age requirements for ChatGPT. Users under the age of 18 should use the Service only under the supervision of a parent or guardian, as Zakat calculations involve financial data that requires adult judgment. We do not knowingly collect personal information from children under 13."
+        content: "The Service is not intended for use by individuals under the age of 13, and your AI assistant may set a higher minimum age. Users under the age of 18 should use the Service only under the supervision of a parent or guardian, as Zakat calculations involve financial data that requires adult judgment. We do not knowingly collect personal information from children under 13."
     },
     {
         id: "changes",

@@ -542,15 +542,15 @@ describe('delete_my_data tool — logic validation', () => {
         expect(isGatewayConfigured()).toBe(false);
     });
 
-    it('privacy policy §4a.4 references delete_my_data tool', async () => {
-        // Verify the privacy content file references the self-service tool
+    it('privacy policy §4a.4 covers deletion without promising a tool the public server lacks', async () => {
         const fs = await import('fs');
         const path = await import('path');
         const privacyPath = path.resolve(process.cwd(), '../web/src/content/privacy.ts');
         if (fs.existsSync(privacyPath)) {
             const content = fs.readFileSync(privacyPath, 'utf-8');
-            expect(content).toContain("delete_my_data");
             expect(content).toContain("4a.4 Session Data Deletion");
+            // Restore this mention if delete_my_data is ever registered on the public server
+            expect(content).not.toContain("delete_my_data");
         }
     });
 

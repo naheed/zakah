@@ -60,5 +60,5 @@ export const a11y = {
 } as const;
 
 export const legal = {
-    lastUpdated: 'February 14, 2026',
+    lastUpdated: 'December 23, 2026',
 } as const;

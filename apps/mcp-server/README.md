@@ -125,14 +125,19 @@ npx @modelcontextprotocol/inspector --transport http --server-url http://localho
 
 ---
 
+## Claude connector
+
+Setup and usage for Claude users is in [docs/claude-connector.md](../../docs/claude-connector.md). To retake the directory screenshots from the live server, run `node apps/mcp-server/scripts/capture-listing-screenshots.mjs <output-dir>`.
+
+---
+
 ## Interactive Widgets & CSP (Apps SDK)
 
 The `calculate_zakat` tool returns `structuredContent` that is intended to be rendered interactively within the ChatGPT or Claude UI via the Apps SDK. The MCP server registers a `ui://zakatflow/calculator-widget.html` template.
 
 For maximum security, the widget enforces a strict Content Security Policy (CSP):
-- **`domain`**: `https://mcp.zakatflow.org`
-- **`connectDomains`**: Whitelists only the Supabase backend URL (`https://pcwdpsoheoiiavkeyeyx.supabase.co`).
-- **`resourceDomains`**: Whitelists `https://*.oaistatic.com` for OpenAI static asset interactions.
+- **`openai/widgetDomain`**: `https://mcp.zakatflow.org`, for ChatGPT only. The shared `ui.domain` key stays unset, because Claude rejects any value other than its own `claudemcpcontent.com` origin.
+- **`connectDomains`** and **`resourceDomains`**: Empty. The widget is self-contained and makes no network requests.
 
 The widget bridge securely receives messages via `window.addEventListener('message')` to render methodology badges, detailed breakdowns, and nisab checks without executing untrusted external scripts.
 

@@ -122,16 +122,16 @@ export const termsSections: TermSection[] = [
     {
         id: "chatgpt",
         number: 8,
-        title: "ChatGPT AI Integration",
+        title: "AI Assistant Integration (ChatGPT and Claude)",
         icon: ChatCircleDots,
-        content: "ZakatFlow is available as an integrated tool within ChatGPT and other AI assistants via the Model Context Protocol (MCP). By using ZakatFlow through these platforms:",
+        content: "ZakatFlow is available as an integrated tool within ChatGPT, Claude and other AI assistants via the Model Context Protocol (MCP). By using ZakatFlow through these platforms:",
         listItems: [
             "Financial Disclaimer: ZakatFlow does not provide personalized financial advice, whether accessed through the web or AI assistants. The AI may help you gather and organize your financial information, but the calculation is performed by our engine using scholarly methodologies \u2014 not by AI judgment.",
             "Multi-Methodology: ZakatFlow supports 8 scholarly methodologies. The inclusion of any methodology does not constitute an endorsement, recommendation, or fatwa. Users should follow the guidance of their trusted Islamic scholars.",
             "Data Handling: Your financial inputs are processed in-memory and immediately discarded. Only anonymized, rounded analytics are stored. See our Privacy Policy (Section 4a) for complete details.",
-            "Age Restriction: The ChatGPT integration is subject to OpenAI's age requirements (13+). Users under 18 should use ZakatFlow under parental supervision.",
+            "Age Restriction: You must be at least 13, or meet your AI assistant's minimum age if it is higher. Users under 18 should use ZakatFlow under parental supervision.",
             "Open Source: ZakatFlow's calculation engine and MCP server are open-source under AGPL v3. You may inspect the exact code that processes your data at github.com/naheed/zakah.",
-            "Third-Party Platforms: When you use ZakatFlow through ChatGPT, you are also subject to OpenAI's Terms of Use and Privacy Policy. ZakatFlow is not responsible for how OpenAI handles your data before it reaches or after it leaves our MCP server."
+            "Third-Party Platforms: When you use ZakatFlow through an AI assistant, you are also subject to its provider's terms and privacy policy, such as OpenAI's for ChatGPT or Anthropic's for Claude. ZakatFlow is not responsible for how the provider handles your data before it reaches or after it leaves our MCP server."
         ]
     },
     {

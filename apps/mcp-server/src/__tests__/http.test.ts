@@ -354,7 +354,8 @@ describe('Streamable HTTP server', () => {
             mimeType: string;
             text: string;
             _meta?: {
-                ui?: { csp?: { connectDomains?: string[]; resourceDomains?: string[] } };
+                ui?: { domain?: string; csp?: { connectDomains?: string[]; resourceDomains?: string[] } };
+                'openai/widgetDomain'?: string;
                 'openai/widgetCSP'?: {
                     connect_domains?: string[];
                     resource_domains?: string[];
@@ -370,12 +371,71 @@ describe('Streamable HTTP server', () => {
         expect(content.text).not.toMatch(/<script\b[^>]*src=/i);
         expect(content.text).not.toMatch(/<link\b[^>]*rel="stylesheet"/i);
 
+        // Claude refuses to render a widget whose ui.domain is not a claudemcpcontent.com origin
+        expect(content._meta?.ui?.domain).toBeUndefined();
+        expect(content._meta?.['openai/widgetDomain']).toBe('https://mcp.zakatflow.org');
         expect(content._meta?.ui?.csp?.connectDomains).toEqual([]);
         expect(content._meta?.ui?.csp?.resourceDomains).toEqual([]);
         expect(content._meta?.['openai/widgetCSP']?.connect_domains).toEqual([]);
         expect(content._meta?.['openai/widgetCSP']?.resource_domains).toEqual([]);
         expect(content._meta?.['openai/widgetCSP']?.redirect_domains).toEqual(['https://zakatflow.org']);
 
+        await client.close();
+    });
+
+    it('returns methodology rules without agent instructions', async () => {
+        const client = await connect();
+        const listed = (await client.callTool({ name: 'list_methodologies', arguments: {} })).structuredContent as {
+            methodologies: { id: string }[];
+        };
+        const ids = listed.methodologies.map((m) => m.id);
+        expect(ids).toHaveLength(8);
+
+        for (const id of ids) {
+            const res = await client.callTool({ name: 'get_agent_protocol', arguments: { methodology_id: id } });
+            const rules = JSON.parse(text(res));
+            expect(rules.methodology_id).toBe(id);
+            expect(rules.assets).toBeDefined();
+            expect(rules.liabilities).toBeDefined();
+            expect(text(res)).not.toMatch(/agent_persona|You are a/i);
+
+            // Every listed ID must work in the calculator
+            const calc = await client.callTool({ name: 'calculate_zakat', arguments: { cash: 50000, madhab: id } });
+            expect(calc.isError, id).toBeFalsy();
+        }
+
+        const alias = await client.callTool({ name: 'get_agent_protocol', arguments: { methodology_id: 'hanafi-standard' } });
+        expect(JSON.parse(text(alias)).methodology_id).toBe('hanafi');
+        await client.close();
+    });
+
+    it('rejects negative amounts with an error that names the field', async () => {
+        const client = await connect();
+        const calls = [
+            { name: 'calculate_zakat', arguments: { cash: 100, stocks: -5 }, field: 'stocks' },
+            { name: 'compare_madhabs', arguments: { methodologies: ['hanafi', 'shafii'], cash: -5 }, field: 'cash' },
+            { name: 'create_report_link', arguments: { cash: -5 }, field: 'cash' },
+        ];
+        for (const { field, ...call } of calls) {
+            const res = await client.callTool(call);
+            expect(res.isError, call.name).toBe(true);
+            expect(text(res)).toContain(field);
+        }
+        await client.close();
+    });
+
+    it('lets a session entry be corrected but not taken below zero', async () => {
+        const client = await connect();
+        const started = await client.callTool({ name: 'start_session', arguments: {} });
+        const { sessionId } = started.structuredContent as { sessionId: string };
+        const add = (amount: number) =>
+            client.callTool({ name: 'add_asset', arguments: { sessionId, assetType: 'cash', amount } });
+
+        expect((await add(20000)).isError).toBeFalsy();
+        expect((await add(-5000)).structuredContent).toMatchObject({ runningZakat: 375 });
+        const tooLow = await add(-20000);
+        expect(tooLow.isError).toBe(true);
+        expect(text(tooLow)).toContain('$15000');
         await client.close();
     });
 });
