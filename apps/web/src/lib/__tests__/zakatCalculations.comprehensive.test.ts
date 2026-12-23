@@ -652,6 +652,16 @@ describe('10. Debt Owed To You', () => {
         expect(result.zakatDue).toBe(0);
     });
 
+    it('Recovered bad debt: zakatable in the year it is recovered', () => {
+        const result = calculateZakat({
+            ...defaultFormData,
+            badDebtRecovered: 10000,
+            hasDebtOwedToYou: true,
+        }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
+
+        expect(result.zakatDue).toBe(250);
+    });
+
     it('Mixed: Good + bad debt', () => {
         const result = calculateZakat({
             ...defaultFormData,

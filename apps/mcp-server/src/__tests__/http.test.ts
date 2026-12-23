@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+import { calculateZakat, defaultFormData } from '@zakatflow/core';
 import { createApp } from '../app.js';
 import { resetWidgetHtmlCache } from '../widget/template.js';
 
@@ -436,6 +437,47 @@ describe('Streamable HTTP server', () => {
         const tooLow = await add(-20000);
         expect(tooLow.isError).toBe(true);
         expect(text(tooLow)).toContain('$15000');
+        await client.close();
+    });
+
+    it('counts gold, silver and stocks in a session the same way calculate_zakat does', async () => {
+        const client = await connect();
+        const started = await client.callTool({ name: 'start_session', arguments: {} });
+        const { sessionId } = started.structuredContent as { sessionId: string };
+        let last;
+        for (const [assetType, amount] of [['cash', 20000], ['gold', 10000], ['silver', 2000], ['stocks', 15000]]) {
+            last = await client.callTool({ name: 'add_asset', arguments: { sessionId, assetType, amount } });
+        }
+        // Bradford: 20,000 + 10,000 + 2,000 + 30% of 15,000
+        expect(last?.structuredContent).toMatchObject({ runningZakat: 912.5 });
+
+        const direct = await client.callTool({
+            name: 'calculate_zakat',
+            arguments: { cash: 20000, gold_value: 10000, silver_value: 2000, stocks: 15000 },
+        });
+        expect(direct.structuredContent).toMatchObject({ zakatDue: 912.5 });
+        await client.close();
+    });
+
+    it('makes report links that include gold and silver', async () => {
+        const client = await connect();
+        const res = await client.callTool({
+            name: 'create_report_link',
+            arguments: { cash: 20000, gold_value: 10000, madhab: 'hanafi' },
+        });
+        const { reportLink } = res.structuredContent as { reportLink: string };
+        const data = JSON.parse(atob(new URL(reportLink).searchParams.get('data')!));
+        expect(calculateZakat({ ...defaultFormData, ...data }, 42, 3600).zakatDue).toBe(750);
+        await client.close();
+    });
+
+    it('deducts property tax and counts recovered debts', async () => {
+        const client = await connect();
+        const res = await client.callTool({
+            name: 'calculate_zakat',
+            arguments: { cash: 50000, property_tax: 1000, bad_debt_recovered: 3000, madhab: 'hanafi' },
+        });
+        expect(res.structuredContent).toMatchObject({ totalAssets: 53000, totalLiabilities: 1000, zakatDue: 1300 });
         await client.close();
     });
 });
