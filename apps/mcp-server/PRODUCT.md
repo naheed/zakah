@@ -74,7 +74,7 @@ The server registers nine tools across five categories:
 
 | Tool | Parameters | Description |
 |------|-----------|-------------|
-| `get_market_prices` | `currency` (default: USD) | Get current gold and silver prices (per gram and per ounce). Note: Returns baseline prices used for Nisab calculation, not live market data. |
+| `get_market_prices` | `currency` (default: USD) | Get current gold and silver prices (per gram and per ounce). Uses the latest daily prices from the web app's price table, and says so when it has to use built-in approximate prices. |
 | `create_report_link` | `cash`, `gold_value`, `silver_value`, `stocks`, `retirement`, `loans`, `madhab` | Generate a deep link to `zakatflow.org` with the calculation pre-filled. The user can open the link to view, print, or export a full PDF report. |
 
 ---
@@ -203,7 +203,7 @@ The service is limited to one instance, which keeps the in-memory calculation se
 - **Per-request server instances.** Each HTTP request creates a new `McpServer` instance, so requests are isolated from each other.
 - **In-memory session store.** Interactive sessions (`start_session`, `add_asset`) are stored in a `Map` and scoped to the server process lifetime. Sessions are not persisted across restarts or shared between processes, so run a single instance until they are.
 - **Shared core library.** The server imports `@zakatflow/core` for all calculation and methodology logic. No Zakat logic is implemented in the MCP server itself.
-- **Baseline market prices.** `get_market_prices` returns the default gold and silver prices from `@zakatflow/core`. These are the same baseline prices used for Nisab calculation in the web app. Live market data integration is on the roadmap.
+- **Daily metal prices.** Nisab, gram conversion, and `get_market_prices` use the latest row in the Supabase `nisab_values` table, the same source as the web app, cached for an hour. Without `SUPABASE_URL` and `SUPABASE_ANON_KEY`, or if the table can't be reached, the server uses built-in approximate prices and says so in its answer.
 
 ---
 
@@ -213,6 +213,7 @@ The service is limited to one instance, which keeps the in-memory calculation se
 |----------|---------|-------------|
 | `NODE_ENV` | `development` | Set to `production` for deployed environments |
 | `PORT` | `8080` (Docker) / `3001` (local) | HTTP server port |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | *(none)* | Read access to the daily metal prices |
 | `CLIENT_URL` | `https://zakatflow.org` (prod) / `http://localhost:8080` (dev) | Base URL for generated report deep links |
 
 ---

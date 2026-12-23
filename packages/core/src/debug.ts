@@ -5,5 +5,5 @@
  */
 export function debugLog(...args: unknown[]): void {
     const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
-    if (env?.ZMCS_DEBUG) console.log(...args);
+    if (env?.ZMCS_DEBUG === '1') console.log(...args);
 }

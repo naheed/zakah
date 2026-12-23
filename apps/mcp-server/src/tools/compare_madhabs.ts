@@ -25,6 +25,7 @@ import {
     ZAKAT_PRESETS,
     AVAILABLE_PRESETS,
 } from "@zakatflow/core";
+import { describePrices, getMetalPrices } from "../prices.js";
 import { WIDGET_URI } from "../widget/template.js";
 import { recordAnonymousCalculation, getDefaultSessionId } from "../analytics.js";
 
@@ -104,6 +105,8 @@ export function registerCompareMadhabs(server: McpServer) {
                 loans, monthly_mortgage,
             } = params;
 
+            const prices = await getMetalPrices();
+
             const comparisons = methodologies.map((madhabId) => {
                 const preset = ZAKAT_PRESETS[madhabId];
                 if (!preset) {
@@ -144,7 +147,7 @@ export function registerCompareMadhabs(server: McpServer) {
                     hasPreciousMetals: !!(gold_value || gold_jewelry || silver_value || silver_jewelry),
                 };
 
-                const result = calculateZakat(formData);
+                const result = calculateZakat(formData, prices.silver, prices.gold);
 
                 return {
                     methodologyId: madhabId,
@@ -185,12 +188,13 @@ export function registerCompareMadhabs(server: McpServer) {
                 content: [
                     {
                         type: "text" as const,
-                        text: `Methodology Comparison:\n\n${textLines.join('\n\n')}\n\nNote: ZakatFlow provides calculations based on scholarly methodologies, not fatwas. Consult a qualified scholar for personal rulings.`
+                        text: `Methodology Comparison:\n\n${textLines.join('\n\n')}\n\nMetal Prices: ${describePrices(prices)}\n\nNote: ZakatFlow provides calculations based on scholarly methodologies, not fatwas. Consult a qualified scholar for personal rulings.`
                     }
                 ],
                 structuredContent: {
                     type: 'comparison',
                     comparisons,
+                    metalPrices: prices,
                 },
             };
         }

@@ -1,0 +1,86 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const row = { date: '2026-12-22', gold_price: 4000, silver_price: 50 };
+const reply = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+
+let fetchMock: ReturnType<typeof vi.fn>;
+
+async function load() {
+    vi.resetModules();
+    return import('../prices.js');
+}
+
+beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-23T12:00:00Z') });
+    vi.stubEnv('SUPABASE_URL', 'https://example.supabase.co');
+    vi.stubEnv('SUPABASE_ANON_KEY', 'anon');
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    fetchMock = vi.fn(async () => reply([row]));
+    vi.stubGlobal('fetch', fetchMock);
+});
+
+afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+});
+
+describe('getMetalPrices', () => {
+    it('reads the latest row and caches it for an hour', async () => {
+        const { getMetalPrices } = await load();
+        expect(await getMetalPrices()).toEqual({ gold: 4000, silver: 50, asOf: '2026-12-22' });
+        await getMetalPrices();
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(String(fetchMock.mock.calls[0][0])).toContain('date=lte.2026-12-23');
+
+        vi.setSystemTime(new Date('2026-12-23T13:01:00Z'));
+        await getMetalPrices();
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('keeps the last known prices when a refresh fails', async () => {
+        const { getMetalPrices } = await load();
+        await getMetalPrices();
+        fetchMock.mockImplementation(async () => reply({ message: 'down' }, 400));
+        vi.setSystemTime(new Date('2026-12-23T13:01:00Z'));
+        expect((await getMetalPrices()).gold).toBe(4000);
+    });
+
+    it.each([
+        ['the request fails', () => reply({ message: 'down' }, 400)],
+        ['the row is invalid', () => reply([{ ...row, silver_price: 0 }])],
+        ['the table is empty', () => reply([])],
+    ])('falls back to labelled built-in prices when %s', async (_name, response) => {
+        fetchMock.mockImplementation(async () => response());
+        const { getMetalPrices, describePrices } = await load();
+        const prices = await getMetalPrices();
+        expect(prices.asOf).toBeNull();
+        expect(prices.gold).toBeGreaterThan(0);
+        expect(describePrices(prices)).toContain('current prices are unavailable');
+    });
+
+    it('flags prices more than a week old', async () => {
+        const { describePrices } = await load();
+        expect(describePrices({ gold: 4000, silver: 50, asOf: '2026-12-18' })).toContain('as of 2026-12-18');
+        expect(describePrices({ gold: 4000, silver: 50, asOf: '2026-02-20' })).toContain('OUT OF DATE');
+    });
+
+    it('drives nisab and gram conversion in calculate_zakat', async () => {
+        await load();
+        const { createMcpServer } = await import('../app.js');
+        const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
+        const { InMemoryTransport } = await import('@modelcontextprotocol/sdk/inMemory.js');
+        const [a, b] = InMemoryTransport.createLinkedPair();
+        const client = new Client({ name: 'test', version: '1.0.0' });
+        await Promise.all([createMcpServer().connect(a), client.connect(b)]);
+
+        const result = await client.callTool({ name: 'calculate_zakat', arguments: { cash: 0, gold_grams: 100 } });
+        expect(result.isError, JSON.stringify(result.content)).toBeFalsy();
+        const content = result.structuredContent as { nisab: number; totalAssets: number };
+        expect(content.nisab).toBeCloseTo((595 / 31.1035) * 50, 0);
+        expect(content.totalAssets).toBeCloseTo((100 / 31.1035) * 4000, 0);
+        await client.close();
+    });
+});

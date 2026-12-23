@@ -9,6 +9,10 @@ REGION="${REGION:-europe-west1}"
 SERVICE="${SERVICE:-zakah-git}"
 REPOSITORY="${REPOSITORY:-zakatflow}"
 
+# Read access to the public metal price table. This is the publishable key the web app ships.
+SUPABASE_URL="${SUPABASE_URL:-https://pcwdpsoheoiiavkeyeyx.supabase.co}"
+SUPABASE_ANON_KEY="${SUPABASE_ANON_KEY:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBjd2Rwc29oZW9paWF2a2V5ZXl4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY4NTc4NTksImV4cCI6MjA4MjQzMzg1OX0.rynCiAyR1LCfUzp2ytXPSAmpVm5AsSi0ta_1Y03uru4}"
+
 cd "$(dirname "$0")/../.."
 REGISTRY="$REGION-docker.pkg.dev"
 IMAGE="$REGISTRY/$PROJECT/$REPOSITORY/mcp-server:$(git rev-parse --short HEAD)"
@@ -38,7 +42,7 @@ docker push "$IMAGE"
 gcloud run deploy "$SERVICE" --image "$IMAGE" \
     --project "$PROJECT" --region "$REGION" \
     --port 8080 --max-instances 1 --allow-unauthenticated \
-    --update-env-vars CLIENT_URL=https://zakatflow.org
+    --update-env-vars "CLIENT_URL=https://zakatflow.org,SUPABASE_URL=$SUPABASE_URL,SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY"
 
 URL="$(gcloud run services describe "$SERVICE" --project "$PROJECT" --region "$REGION" --format 'value(status.url)')"
 curl -fsS "$URL/health"

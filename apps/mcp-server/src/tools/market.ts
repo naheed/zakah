@@ -17,11 +17,8 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import {
-    GOLD_PRICE_PER_OUNCE,
-    SILVER_PRICE_PER_OUNCE,
-    GRAMS_PER_OUNCE
-} from "@zakatflow/core";
+import { GRAMS_PER_OUNCE } from "@zakatflow/core";
+import { describePrices, getMetalPrices, perGram } from "../prices.js";
 
 export function registerMarketTools(server: McpServer) {
     server.tool(
@@ -37,18 +34,16 @@ export function registerMarketTools(server: McpServer) {
             openWorldHint: false,
         },
         async () => {
-            const goldPerGram = GOLD_PRICE_PER_OUNCE / GRAMS_PER_OUNCE;
-            const silverPerGram = SILVER_PRICE_PER_OUNCE / GRAMS_PER_OUNCE;
+            const prices = await getMetalPrices();
 
             return {
                 content: [
                     {
                         type: "text",
-                        text: `Current Market Prices (Mock/Default):
-Gold: $${goldPerGram.toFixed(2)}/gram ($${GOLD_PRICE_PER_OUNCE.toFixed(2)}/oz)
-Silver: $${silverPerGram.toFixed(2)}/gram ($${SILVER_PRICE_PER_OUNCE.toFixed(2)}/oz)
-Grams per Ounce: ${GRAMS_PER_OUNCE}
-Note: These are baseline prices used for Nisab calculation.`
+                        text: `Metal prices used for Nisab: ${describePrices(prices)}
+Gold: $${perGram(prices.gold).toFixed(2)}/gram
+Silver: $${perGram(prices.silver).toFixed(2)}/gram
+Grams per Ounce: ${GRAMS_PER_OUNCE}`
                     }
                 ]
             };
