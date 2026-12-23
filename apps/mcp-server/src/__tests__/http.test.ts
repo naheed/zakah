@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -49,6 +49,20 @@ describe('Streamable HTTP server', () => {
         expect(result.isError).toBeFalsy();
         expect((result.structuredContent as { zakatDue: number }).zakatDue).toBeCloseTo(2500, 0);
         await client.close();
+    });
+
+    it('does not log financial figures', async () => {
+        const spies = (['log', 'info', 'warn', 'error'] as const).map((m) => vi.spyOn(console, m));
+        const client = await connect();
+        await client.callTool({
+            name: 'calculate_zakat',
+            arguments: { cash: 98765, credit_card_balance: 4321, monthly_mortgage: 1234, madhab: 'hanafi' },
+        });
+        await client.close();
+        const output = JSON.stringify(spies.flatMap((s) => s.mock.calls));
+        spies.forEach((s) => s.mockRestore());
+        expect(output).toContain('/mcp');
+        expect(output).not.toMatch(/98765|4321|1234|ZMCS/);
     });
 
     it('keeps a calculation session across separate connections', async () => {

@@ -44,6 +44,7 @@
 //
 // When no overrides are configured, the calculation is identical to v1.0.
 
+import { debugLog } from './debug';
 import { ZakatFormData, ZakatCalculationResult, AssetBreakdown, EnhancedAssetBreakdown } from './zakatTypes';
 import {
   calculateTotalAssets,
@@ -145,14 +146,14 @@ export function calculateZakat(
       for (const override of rateOverrides) {
         const contribution = override.amount * override.rate;
         overrideZakat += contribution;
-        console.log(
+        debugLog(
           `[ZMCS Multi-Rate] ${override.label}: $${override.amount.toFixed(2)} × ` +
           `${(override.rate * 100).toFixed(1)}% = $${contribution.toFixed(2)}`
         );
       }
 
       zakatDue = standardZakat + overrideZakat;
-      console.log(
+      debugLog(
         `[ZMCS Multi-Rate] Standard pool: $${standardPool.toFixed(2)} × ${(zakatRate * 100).toFixed(2)}% = $${standardZakat.toFixed(2)} | ` +
         `Override total: $${overrideZakat.toFixed(2)} | Total Zakat: $${zakatDue.toFixed(2)}`
       );
