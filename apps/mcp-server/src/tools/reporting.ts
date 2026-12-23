@@ -19,29 +19,54 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { defaultFormData, ZAKAT_PRESETS, ZakatFormData } from "@zakatflow/core";
 
+import { buildCompactReportLink } from "./report_link.js";
+
+const REPORT_MADHAB_IDS = [
+    'bradford',
+    'hanafi',
+    'shafii',
+    'maliki',
+    'hanbali',
+    'amja',
+    'qaradawi',
+    'tahir_anwar',
+] as const;
+
 export function registerReportingTools(server: McpServer) {
-    server.tool(
+    server.registerTool(
         "create_report_link",
-        "Generate a deep link to a full Zakat calculation report on ZakatFlow.org.",
-        {
-            cash: z.number().optional(),
-            gold_value: z.number().optional(),
-            silver_value: z.number().optional(),
-            stocks: z.number().optional(),
-            retirement: z.number().optional(),
-            loans: z.number().optional(),
-            madhab: z.enum(['bradford', 'hanafi', 'shafii', 'maliki', 'hanbali', 'amja', 'qaradawi']).optional(),
-        },
         {
             title: "Create Report Link",
-            readOnlyHint: true,
-            destructiveHint: false,
-            openWorldHint: false,
+            description: "Generate a shareable deep link to a full Zakat calculation breakdown on ZakatFlow.org with the user's asset figures pre-filled in the URL. No data is stored on ZakatFlow servers.",
+            inputSchema: {
+                cash: z.number().optional().describe("Total liquid cash in USD."),
+                gold_value: z.number().optional().describe("Value of gold investment in USD."),
+                silver_value: z.number().optional().describe("Value of silver investment in USD."),
+                stocks: z.number().optional().describe("Value of stocks, index funds, or ETFs in USD."),
+                retirement: z.number().optional().describe("Total vested retirement balance in USD."),
+                loans: z.number().optional().describe("Immediate deductible debts due now in USD."),
+                madhab: z.enum(REPORT_MADHAB_IDS).optional().describe("Methodology ID. Defaults to 'bradford'."),
+            },
+            outputSchema: {
+                reportLink: z.string(),
+                methodologyId: z.string(),
+                nisabStandard: z.enum(["silver", "gold"]),
+            },
+            annotations: {
+                readOnlyHint: true,
+                destructiveHint: false,
+                openWorldHint: false,
+                idempotentHint: true,
+            },
+            _meta: {
+                "openai/toolInvocation/invoking": "Generating report link…",
+                "openai/toolInvocation/invoked": "Report link ready",
+            },
         },
         async ({ cash, gold_value, silver_value, stocks, retirement, loans, madhab }) => {
+            const selectedMadhab = madhab || 'bradford';
+            const nisabStandard = ZAKAT_PRESETS[selectedMadhab].thresholds.nisab.default_standard;
 
-            // Reconstruct the form data (Simplified mapping)
-            // Ideally we would accept the full JSON blob from the agent, but this is safer for now.
             const formData: ZakatFormData = {
                 ...defaultFormData,
                 checkingAccounts: cash || 0,
@@ -50,29 +75,25 @@ export function registerReportingTools(server: McpServer) {
                 passiveInvestmentsValue: stocks || 0,
                 fourOhOneKVestedBalance: retirement || 0,
                 creditCardBalance: loans || 0,
-                madhab: madhab || 'bradford',
-                nisabStandard: ZAKAT_PRESETS[madhab || 'bradford'].thresholds.nisab.default_standard,
+                madhab: selectedMadhab,
+                nisabStandard,
             };
 
-            // Base64 Encode
-            const jsonString = JSON.stringify(formData);
-            const encoded = btoa(jsonString);
-
-            // Construct Link
-            // In dev: http://localhost:8080 or http://localhost:5173 
-            // In prod: https://zakatflow.org
-            const isDev = process.env.NODE_ENV === 'development';
-            const baseUrl = process.env.CLIENT_URL || (isDev ? 'http://localhost:8080' : 'https://zakatflow.org');
-            const link = `${baseUrl}?data=${encoded}`;
+            const link = buildCompactReportLink(formData);
 
             return {
                 content: [{
-                    type: "text",
+                    type: "text" as const,
                     text: `Here is your **ZakatFlow Official Report**:
 [View Full Breakdown](${link})
 
-*Note: This link contains your calculation data. You can save or print it from the website.*`
-                }]
+*Note: This link contains your calculation data. You can save or print it from the website.*`,
+                }],
+                structuredContent: {
+                    reportLink: link,
+                    methodologyId: selectedMadhab,
+                    nisabStandard,
+                },
             };
         }
     );

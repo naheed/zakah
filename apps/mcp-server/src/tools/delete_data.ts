@@ -12,72 +12,51 @@ import { z } from "zod";
 import { callGateway, isGatewayConfigured } from "../gateway.js";
 
 export function registerDeleteData(server: McpServer) {
-    server.tool(
+    server.registerTool(
         "delete_my_data",
-        "Permanently delete all your ZakatFlow data associated with your ChatGPT account. This removes your user record and all saved calculation sessions. Anonymized analytics (rounded totals with no identifying information) are retained as disclosed in our Privacy Policy §4a.3. This action is IRREVERSIBLE.",
-        {
-            chatgpt_user_id: z.string().describe("Your ChatGPT user ID (provided by OpenAI). Ask the user to confirm their identity before proceeding."),
-            confirm: z.boolean().describe("Must be true to execute deletion. Set to false to preview what would be deleted without actually deleting."),
-        },
         {
             title: "Delete My Data",
-            readOnlyHint: false,
-            destructiveHint: true,
-            openWorldHint: false,
+            description: "Permanently delete all your ZakatFlow data associated with your ChatGPT account. This removes your user record and all saved calculation sessions. Anonymized analytics (rounded totals with no identifying information) are retained as disclosed in our Privacy Policy §4a.3. This action is IRREVERSIBLE.",
+            inputSchema: {
+                chatgpt_user_id: z.string().describe("Your ChatGPT user ID (provided by OpenAI). Ask the user to confirm their identity before proceeding."),
+                confirm: z.boolean().describe("Must be true to execute deletion. Set to false to preview what would be deleted without actually deleting."),
+            },
+            annotations: {
+                readOnlyHint: false,
+                destructiveHint: true,
+                openWorldHint: false,
+                idempotentHint: true,
+            },
+            _meta: {
+                "openai/toolInvocation/invoking": "Processing data deletion…",
+                "openai/toolInvocation/invoked": "Data deletion processed",
+            },
         },
         async (params) => {
             const { chatgpt_user_id, confirm } = params;
 
             if (!isGatewayConfigured()) {
                 return {
+                    isError: true,
                     content: [{
                         type: "text" as const,
-                        text: "Data deletion is not available at this time (gateway not configured). Please contact privacy@vora.dev for manual deletion."
-                    }]
+                        text: "Data deletion is not available at this time (gateway not configured). Please contact privacy@vora.dev for manual deletion.",
+                    }],
                 };
             }
 
-            // Preview mode — check if user exists via gateway
-            let userData: { deleted?: boolean; reason?: string; user_id?: string } | null = null;
             try {
-                // Use find_or_create_user to check existence (it won't create if user exists)
-                const user = await callGateway<{ id: string; created_at: string }>('find_or_create_user', {
-                    chatgpt_user_id,
-                });
-
-                if (!user) {
-                    return {
-                        content: [{
-                            type: "text" as const,
-                            text: `No data found for ChatGPT user ID "${chatgpt_user_id}". You may not have any stored data with ZakatFlow, or the ID may be incorrect. No action was taken.`
-                        }]
-                    };
-                }
-
-                // Get session count for preview
-                let sessionCount = 0;
-                try {
-                    const sessions = await callGateway<unknown[]>('get_sessions', {
-                        user_id: user.id,
-                        limit: 50,
-                    });
-                    sessionCount = sessions?.length || 0;
-                } catch {
-                    // Ignore — session count is informational
-                }
-
-                // Preview mode
+                // Preview mode never queries find_or_create_user so nonexistent IDs never create records.
                 if (!confirm) {
                     return {
                         content: [{
                             type: "text" as const,
-                            text: `📋 **Data Deletion Preview** (no data was deleted)\n\nFound the following data for your ChatGPT account:\n- **1 user record** (created ${user.created_at})\n- **${sessionCount} calculation session(s)**\n\nTo proceed with permanent deletion, call this tool again with \`confirm: true\`.\n\n⚠️ This action is irreversible. Anonymized analytics (rounded totals) will be retained per our Privacy Policy §4a.3 as they contain no personally identifiable information.`
-                        }]
+                            text: `📋 **Data Deletion Preview** (no data was deleted)\n\nConfirming deletion for ChatGPT user ID "${chatgpt_user_id}" will permanently remove:\n- **1 user record** (if present)\n- **All saved calculation sessions** associated with that account\n\nTo proceed with permanent deletion, call this tool again with \`confirm: true\`.\n\n⚠️ This action is irreversible. Anonymized analytics (rounded totals) will be retained per our Privacy Policy §4a.3 as they contain no personally identifiable information.`,
+                        }],
                     };
                 }
 
-                // Execute deletion via gateway
-                userData = await callGateway<{ deleted: boolean; user_id: string }>('delete_user_data', {
+                const userData = await callGateway<{ deleted: boolean; user_id: string }>('delete_user_data', {
                     chatgpt_user_id,
                 });
 
@@ -85,24 +64,25 @@ export function registerDeleteData(server: McpServer) {
                     return {
                         content: [{
                             type: "text" as const,
-                            text: `✅ **Data Deletion Complete**\n\nThe following data has been permanently deleted:\n- **1 user record** for ChatGPT user "${chatgpt_user_id}"\n- **${sessionCount} calculation session(s)**\n\nAnonymized aggregate analytics (rounded asset/Zakat totals with no identifying information) are retained per our Privacy Policy §4a.3.\n\nIf you use ZakatFlow again through ChatGPT, a new user record will be created automatically.`
-                        }]
-                    };
-                } else {
-                    return {
-                        content: [{
-                            type: "text" as const,
-                            text: `No data found for ChatGPT user ID "${chatgpt_user_id}". No action was taken.`
-                        }]
+                            text: `✅ **Data Deletion Complete**\n\nThe following data has been permanently deleted:\n- **1 user record** for ChatGPT user "${chatgpt_user_id}"\n\nAnonymized aggregate analytics (rounded asset/Zakat totals with no identifying information) are retained per our Privacy Policy §4a.3.\n\nIf you use ZakatFlow again through ChatGPT, a new user record will be created automatically.`,
+                        }],
                     };
                 }
 
-            } catch (e) {
                 return {
                     content: [{
                         type: "text" as const,
-                        text: `Error during data deletion: ${(e as Error).message}. Please try again or contact privacy@vora.dev.`
-                    }]
+                        text: `No data found for ChatGPT user ID "${chatgpt_user_id}". No action was taken.`,
+                    }],
+                };
+            } catch (e) {
+                console.error("[DeleteData] Deletion failed:", (e as Error).message);
+                return {
+                    isError: true,
+                    content: [{
+                        type: "text" as const,
+                        text: "Unable to complete data deletion right now. Please try again later or contact privacy@vora.dev.",
+                    }],
                 };
             }
         }

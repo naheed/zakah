@@ -24,51 +24,105 @@ import {
 } from "@zakatflow/core";
 import { describePrices, getMetalPrices } from "../prices.js";
 
+const VALID_METHODOLOGY_IDS = Object.keys(ZAKAT_PRESETS);
+
 export function registerDiscoveryTools(server: McpServer) {
     // 1. List Methodologies
-    server.tool(
+    server.registerTool(
         "list_methodologies",
-        "List all available Zakat calculation methodologies supported by ZakatFlow.",
-        {},
         {
             title: "List Methodologies",
-            readOnlyHint: true,
-            destructiveHint: false,
-            openWorldHint: false,
+            description: "List all available Zakat calculation methodologies supported by ZakatFlow along with their default Nisab standard. Use this when the user wants to choose or compare supported schools of thought.",
+            outputSchema: {
+                methodologies: z.array(
+                    z.object({
+                        id: z.string(),
+                        name: z.string(),
+                        description: z.string(),
+                        default_nisab: z.enum(["silver", "gold"]),
+                    })
+                ),
+            },
+            annotations: {
+                readOnlyHint: true,
+                destructiveHint: false,
+                openWorldHint: false,
+                idempotentHint: true,
+            },
+            _meta: {
+                "openai/toolInvocation/invoking": "Listing methodologies…",
+                "openai/toolInvocation/invoked": "Methodologies listed",
+            },
         },
         async () => {
             const list = AVAILABLE_PRESETS.map(p => ({
                 id: p.meta.id,
                 name: p.meta.name,
                 description: p.meta.description,
-                default_nisab: p.thresholds.nisab.default_standard
+                default_nisab: p.thresholds.nisab.default_standard,
             }));
 
             return {
                 content: [{
-                    type: "text",
-                    text: `Available Zakat Methodologies:\n${JSON.stringify(list, null, 2)}`
-                }]
+                    type: "text" as const,
+                    text: `Available Zakat Methodologies:\n${JSON.stringify(list, null, 2)}`,
+                }],
+                structuredContent: {
+                    methodologies: list,
+                },
             };
         }
     );
 
     // 2. Get Nisab Info
-    server.tool(
+    server.registerTool(
         "get_nisab_info",
-        "Get the current Nisab threshold for a specific methodology.",
-        {
-            methodology_id: z.string().optional().describe("ID of the methodology to check. Defaults to 'bradford'."),
-        },
         {
             title: "Get Nisab Info",
-            readOnlyHint: true,
-            destructiveHint: false,
-            openWorldHint: false,
+            description: "Get the current Nisab threshold in USD for a specific Zakat methodology, including the gold or silver standard and gram requirement.",
+            inputSchema: {
+                methodology_id: z.string().optional().describe("ID of the methodology to check. Defaults to 'bradford'."),
+            },
+            outputSchema: {
+                methodologyId: z.string(),
+                methodologyName: z.string(),
+                standard: z.enum(["silver", "gold"]),
+                nisabValue: z.number(),
+                gramsRequired: z.number(),
+                metalPrices: z.object({
+                    gold: z.number(),
+                    silver: z.number(),
+                    asOf: z.string().nullable(),
+                }),
+            },
+            annotations: {
+                readOnlyHint: true,
+                destructiveHint: false,
+                openWorldHint: false,
+                idempotentHint: true,
+            },
+            _meta: {
+                "openai/toolInvocation/invoking": "Checking Nisab threshold…",
+                "openai/toolInvocation/invoked": "Nisab threshold retrieved",
+            },
         },
         async ({ methodology_id }) => {
-            const preset = ZAKAT_PRESETS[methodology_id || 'bradford'] || ZAKAT_PRESETS['bradford'];
+            const requestedId = methodology_id ? methodology_id.trim().toLowerCase() : 'bradford';
+            const preset = ZAKAT_PRESETS[requestedId];
+            if (!preset) {
+                return {
+                    isError: true,
+                    content: [{
+                        type: "text" as const,
+                        text: `Unknown methodology ID: ${methodology_id}. Available: ${VALID_METHODOLOGY_IDS.join(', ')}`,
+                    }],
+                };
+            }
+
             const standard = preset.thresholds.nisab.default_standard;
+            const gramsRequired = standard === 'gold'
+                ? preset.thresholds.nisab.gold_grams
+                : preset.thresholds.nisab.silver_grams;
 
             const prices = await getMetalPrices();
             const nisabValue = calculateNisab(
@@ -81,13 +135,21 @@ export function registerDiscoveryTools(server: McpServer) {
 
             return {
                 content: [{
-                    type: "text",
+                    type: "text" as const,
                     text: `Nisab Information for ${preset.meta.name}:
 - Standard: ${standard.toUpperCase()}
 - Current Value: $${nisabValue.toFixed(2)} USD
-- Grams Required: ${standard === 'gold' ? preset.thresholds.nisab.gold_grams : preset.thresholds.nisab.silver_grams}g
-- Market Data: ${describePrices(prices)}`
-                }]
+- Grams Required: ${gramsRequired}g
+- Market Data: ${describePrices(prices)}`,
+                }],
+                structuredContent: {
+                    methodologyId: requestedId,
+                    methodologyName: preset.meta.name,
+                    standard,
+                    nisabValue,
+                    gramsRequired,
+                    metalPrices: prices,
+                },
             };
         }
     );

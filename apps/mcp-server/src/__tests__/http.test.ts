@@ -112,6 +112,222 @@ describe('Streamable HTTP server', () => {
             arguments: { sessionId: id, assetType: 'cash', amount: 100000 },
         });
         expect(text(result)).toContain('New Zakat Due: $2500.00');
+        expect((result.structuredContent as { type: string; assets: unknown[] }).type).toBe('session_progress');
+        expect((result.structuredContent as { assets: unknown[] }).assets).toHaveLength(1);
         await second.close();
+    });
+
+    it('satisfies OpenAI MCP tool metadata, annotations, instructions, and outputSchema contracts', async () => {
+        const client = await connect();
+        const instructions = client.getInstructions();
+        expect(instructions).toBeTruthy();
+        expect(instructions!.length).toBeLessThanOrEqual(512);
+
+        const { tools } = await client.listTools();
+        const names = tools.map((t) => t.name);
+        expect(names).not.toContain('delete_my_data');
+
+        for (const tool of tools) {
+            expect(tool.title, `${tool.name} should have top-level title`).toBeTruthy();
+            expect(tool.description, `${tool.name} should have description`).toBeTruthy();
+            expect(typeof tool.annotations?.readOnlyHint, `${tool.name}.readOnlyHint`).toBe('boolean');
+            expect(typeof tool.annotations?.destructiveHint, `${tool.name}.destructiveHint`).toBe('boolean');
+            expect(typeof tool.annotations?.openWorldHint, `${tool.name}.openWorldHint`).toBe('boolean');
+        }
+
+        const expectedOutputSchema = [
+            'calculate_zakat',
+            'compare_madhabs',
+            'list_methodologies',
+            'get_nisab_info',
+            'get_market_prices',
+            'create_report_link',
+            'view_legal',
+            'parse_blob_input',
+            'start_session',
+            'add_asset',
+        ];
+        for (const name of expectedOutputSchema) {
+            const tool = tools.find((t) => t.name === name);
+            expect(tool?.outputSchema, `${name} should declare outputSchema`).toBeDefined();
+        }
+
+        // Exercise every read-only tool to verify runtime structuredContent matches outputSchema
+        const protoErr = await client.callTool({ name: 'get_agent_protocol', arguments: { methodology_id: 'nonexistent' } });
+        expect(protoErr.isError).toBe(true);
+        expect(text(protoErr)).toContain('hanafi');
+        expect(text(protoErr)).toContain('shafii');
+
+        const protoOk = await client.callTool({ name: 'get_agent_protocol', arguments: { methodology_id: 'hanafi' } });
+        expect(protoOk.isError).toBeFalsy();
+
+        const listRes = await client.callTool({ name: 'list_methodologies', arguments: {} });
+        expect(listRes.isError).toBeFalsy();
+
+        const nisabOk = await client.callTool({ name: 'get_nisab_info', arguments: { methodology_id: 'hanafi' } });
+        expect(nisabOk.isError).toBeFalsy();
+
+        const nisabErr = await client.callTool({ name: 'get_nisab_info', arguments: { methodology_id: 'invalid_id' } });
+        expect(nisabErr.isError).toBe(true);
+
+        const marketRes = await client.callTool({ name: 'get_market_prices', arguments: { currency: 'USD' } });
+        expect(marketRes.isError).toBeFalsy();
+
+        const legalRes = await client.callTool({ name: 'view_legal', arguments: { document: 'privacy' } });
+        expect(legalRes.isError).toBeFalsy();
+        expect(text(legalRes)).not.toContain('delete_my_data');
+
+        const parsedRes = await client.callTool({
+            name: 'parse_blob_input',
+            arguments: { blob: 'I have $50,000 in cash, $10k in gold, and $1.5m in retirement' },
+        });
+        expect(parsedRes.isError).toBeFalsy();
+        expect((parsedRes.structuredContent as { assets: Record<string, number> }).assets).toMatchObject({
+            cash: 50000,
+            gold: 10000,
+            retirement: 1500000,
+        });
+
+        // Words starting with m/k (e.g., monthly, kept) must not act as multipliers
+        const boundaryRes = await client.callTool({
+            name: 'parse_blob_input',
+            arguments: { blob: 'cash: $5,000 monthly savings and gold: $2,000 kept in vault' },
+        });
+        expect(boundaryRes.isError).toBeFalsy();
+        expect((boundaryRes.structuredContent as { assets: Record<string, number> }).assets).toMatchObject({
+            cash: 5000,
+            gold: 2000,
+        });
+
+        await client.close();
+    });
+
+    it('does not double-count detailed retirement fields and routes REITs via reits_rate', async () => {
+        const client = await connect();
+
+        const simple = (await client.callTool({
+            name: 'calculate_zakat',
+            arguments: { cash: 10000, retirement_total: 100000, age: 65, madhab: 'hanafi' },
+        })).structuredContent as { totalAssets: number; zakatDue: number };
+
+        // Same 100k split across pre-tax / earnings-subject-to-tax buckets must match simple total
+        const detailedPreTax = (await client.callTool({
+            name: 'calculate_zakat',
+            arguments: {
+                cash: 10000,
+                roth_ira_earnings: 20000,
+                traditional_ira: 30000,
+                four_oh_one_k: 50000,
+                age: 65,
+                madhab: 'hanafi',
+            },
+        })).structuredContent as { totalAssets: number; zakatDue: number };
+
+        expect(detailedPreTax.totalAssets).toBeCloseTo(simple.totalAssets, 2);
+        expect(detailedPreTax.zakatDue).toBeCloseTo(simple.zakatDue, 2);
+
+        // Adding post-tax Roth contributions (100% accessible, no 25% tax deduction) must add 20k, not 35k/40k
+        const detailedWithRoth = (await client.callTool({
+            name: 'calculate_zakat',
+            arguments: {
+                cash: 10000,
+                roth_ira_contributions: 20000,
+                roth_ira_earnings: 10000,
+                traditional_ira: 30000,
+                four_oh_one_k: 40000,
+                age: 65,
+                madhab: 'hanafi',
+            },
+        })).structuredContent as { totalAssets: number; zakatDue: number };
+
+        expect(detailedWithRoth.totalAssets).toBeCloseTo(simple.totalAssets + 20000 * 0.25, 2);
+
+        // AMJA sets reits_rate: 0.0 while Bradford sets reits_rate: 0.30
+        const amjaReits = (await client.callTool({
+            name: 'calculate_zakat',
+            arguments: { cash: 10000, reits: 100000, madhab: 'amja' },
+        })).structuredContent as { totalAssets: number };
+        const bradfordReits = (await client.callTool({
+            name: 'calculate_zakat',
+            arguments: { cash: 10000, reits: 100000, madhab: 'bradford' },
+        })).structuredContent as { totalAssets: number };
+
+        expect(amjaReits.totalAssets).toBeCloseTo(10000, 2);
+        expect(bradfordReits.totalAssets).toBeCloseTo(40000, 2);
+
+        // create_report_link supports tahir_anwar and returns compact link
+        const tahirReport = await client.callTool({
+            name: 'create_report_link',
+            arguments: { cash: 10000, madhab: 'tahir_anwar' },
+        });
+        expect(tahirReport.isError).toBeFalsy();
+        const tahirLink = (tahirReport.structuredContent as { reportLink: string }).reportLink;
+        expect(tahirLink.length).toBeLessThan(300);
+        expect(JSON.parse(atob(new URL(tahirLink).searchParams.get('data')!)).madhab).toBe('tahir_anwar');
+
+        await client.close();
+    });
+
+    it('serves OpenAI domain verification challenge and hides X-Powered-By', async () => {
+        const healthRes = await fetch(`${baseUrl}/health`);
+        expect(healthRes.headers.get('x-powered-by')).toBeNull();
+
+        const prev = process.env.OPENAI_APPS_CHALLENGE_TOKEN;
+        try {
+            delete process.env.OPENAI_APPS_CHALLENGE_TOKEN;
+            const missing = await fetch(`${baseUrl}/.well-known/openai-apps-challenge`);
+            expect(missing.status).toBe(404);
+
+            process.env.OPENAI_APPS_CHALLENGE_TOKEN = 'test-challenge-token-123';
+            const present = await fetch(`${baseUrl}/.well-known/openai-apps-challenge`);
+            expect(present.status).toBe(200);
+            expect(present.headers.get('content-type')).toContain('text/plain');
+            expect(await present.text()).toBe('test-challenge-token-123');
+        } finally {
+            if (prev === undefined) delete process.env.OPENAI_APPS_CHALLENGE_TOKEN;
+            else process.env.OPENAI_APPS_CHALLENGE_TOKEN = prev;
+        }
+    });
+
+    it('rate-limits excessive requests to /mcp', async () => {
+        const limitedServer = createApp({ rateLimitPerMinute: 2 }).listen(0);
+        await new Promise((resolve) => limitedServer.once('listening', resolve));
+        const limitedUrl = `http://127.0.0.1:${(limitedServer.address() as AddressInfo).port}/mcp`;
+        const payload = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} });
+        const headers = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' };
+
+        try {
+            expect((await fetch(limitedUrl, { method: 'POST', headers, body: payload })).status).toBe(200);
+            expect((await fetch(limitedUrl, { method: 'POST', headers, body: payload })).status).toBe(200);
+            const blocked = await fetch(limitedUrl, { method: 'POST', headers, body: payload });
+            expect(blocked.status).toBe(429);
+            expect(blocked.headers.get('retry-after')).toBeTruthy();
+        } finally {
+            limitedServer.close();
+        }
+    });
+
+    it('bounds SessionStore by MAX_SESSIONS and TTL', async () => {
+        const { SessionStore, MAX_SESSIONS, SESSION_TTL_MS } = await import('../session/store.js');
+        SessionStore.clear();
+
+        const first = SessionStore.create();
+        for (let i = 0; i < MAX_SESSIONS; i++) {
+            SessionStore.create();
+        }
+        expect(SessionStore.size()).toBe(MAX_SESSIONS);
+        expect(SessionStore.get(first.id)).toBeUndefined();
+
+        vi.useFakeTimers();
+        try {
+            SessionStore.clear();
+            const expiring = SessionStore.create();
+            vi.advanceTimersByTime(SESSION_TTL_MS + 1);
+            expect(SessionStore.get(expiring.id)).toBeUndefined();
+            expect(SessionStore.size()).toBe(0);
+        } finally {
+            vi.useRealTimers();
+            SessionStore.clear();
+        }
     });
 });
