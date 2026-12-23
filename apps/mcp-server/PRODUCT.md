@@ -149,15 +149,15 @@ The MCP endpoint will be available at `http://localhost:8080/mcp`.
 
 ### Cloud Run
 
-Build the image with Docker as above, push it to Artifact Registry, then deploy it:
+In [Cloud Shell](https://shell.cloud.google.com), or anywhere with Docker and a signed-in `gcloud`:
 
 ```bash
-gcloud run deploy SERVICE --image IMAGE_URL --region REGION \
-  --port 8080 --max-instances 1 --allow-unauthenticated \
-  --set-env-vars CLIENT_URL=https://zakatflow.org
+./apps/mcp-server/deploy.sh
 ```
 
-`--max-instances 1` keeps the in-memory calculation sessions on one instance. Without `MCP_GATEWAY_SECRET`, the server stores nothing in Supabase and data deletion is unavailable. Leave it unset on a public deployment until users are authenticated.
+The script builds the image, pushes it to Artifact Registry, and deploys it to the Cloud Run service. The project, region, and service name can be overridden from the environment.
+
+The service is limited to one instance, which keeps the in-memory calculation sessions in one place. Without `MCP_GATEWAY_SECRET`, the server stores nothing in Supabase and data deletion is unavailable. Leave it unset on a public deployment until users are authenticated.
 
 ---
 
