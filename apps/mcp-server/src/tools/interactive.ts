@@ -138,10 +138,12 @@ export function registerInteractiveTools(server: McpServer) {
                 case 'cash': updates.checkingAccounts = (session.formData.checkingAccounts || 0) + amount; break;
                 case 'gold': updates.goldInvestmentValue = (session.formData.goldInvestmentValue || 0) + amount; break;
                 case 'silver': updates.silverInvestmentValue = (session.formData.silverInvestmentValue || 0) + amount; break;
-                case 'stocks': updates.activeInvestments = (session.formData.activeInvestments || 0) + amount; break;
+                case 'stocks': updates.passiveInvestmentsValue = (session.formData.passiveInvestmentsValue || 0) + amount; break;
                 case 'retirement': updates.traditionalIRABalance = (session.formData.traditionalIRABalance || 0) + amount; break;
                 case 'loans': updates.unpaidBills = (session.formData.unpaidBills || 0) + amount; break;
             }
+
+            if (assetType === 'gold' || assetType === 'silver') updates.hasPreciousMetals = true;
 
             const updatedSession = SessionStore.update(sessionId, updates, { type: assetType, amount });
             if (!updatedSession) {

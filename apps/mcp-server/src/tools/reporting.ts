@@ -72,6 +72,7 @@ export function registerReportingTools(server: McpServer) {
                 checkingAccounts: cash || 0,
                 goldInvestmentValue: gold_value || 0,
                 silverInvestmentValue: silver_value || 0,
+                hasPreciousMetals: !!(gold_value || silver_value),
                 passiveInvestmentsValue: stocks || 0,
                 fourOhOneKVestedBalance: retirement || 0,
                 creditCardBalance: loans || 0,

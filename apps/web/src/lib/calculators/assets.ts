@@ -278,9 +278,8 @@ export function calculateTotalAssets(data: ZakatFormData, config: ZakatMethodolo
         total += data.goodDebtOwedToYou * debtRules.good_debt_rate;
 
         if (debtRules.bad_debt_on_recovery) {
-            // Apply bad_debt_rate to recovered amount (typically 1.0 for recovered funds)
-            const badDebtRate = debtRules.bad_debt_rate ?? 1.0;
-            total += data.badDebtRecovered * badDebtRate;
+            // bad_debt_rate covers debt still outstanding; once recovered it is ordinary wealth
+            total += data.badDebtRecovered;
         } else {
             // Bad debt is zakatable annually at the configured rate
             const badDebtRate = debtRules.bad_debt_rate ?? 0.0;

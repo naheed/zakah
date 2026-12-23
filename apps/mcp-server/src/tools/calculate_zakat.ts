@@ -228,6 +228,7 @@ export function registerCalculateZakat(server: McpServer) {
                 monthlyMortgage: monthly_mortgage || 0,
                 studentLoansDue: student_loans || 0,
                 propertyTax: property_tax || 0,
+                hasTaxPayments: !!property_tax,
                 monthlyLivingExpenses: living_expenses || 0,
 
                 // Preferences
