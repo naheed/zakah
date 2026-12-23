@@ -21,6 +21,7 @@ import { UploadedDocument, generateDocumentId, sanitizeDocumentForStorage } from
 import { encryptData, decryptData, isVaultEncrypted, shouldUpgradeToVault, reEncryptWithVault } from '@/lib/unifiedEncryption';
 import { isSessionEncrypted, deobfuscateLegacy } from '@/lib/sessionEncryption';
 import { applyFormUpdates } from '@/lib/formUpdates';
+import { getResultsStepIndex } from '@/lib/wizardSteps';
 
 const STORAGE_KEY = 'zakat-calculator-data';
 const HISTORY_STORAGE_KEY = 'zakat-guest-history';
@@ -89,8 +90,9 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
 
                         // Validate/Safety check? (Basic check)
                         if (loadedData && typeof loadedData === 'object') {
-                            setFormData({ ...defaultFormData, ...loadedData });
-                            setStepIndex(17); // Results Step Index
+                            const reportData = { ...defaultFormData, ...loadedData };
+                            setFormData(reportData);
+                            setStepIndex(getResultsStepIndex(reportData));
                             setReportReady(true);
                             setIsLoaded(true);
                             setHasExistingSession(false); // Disable welcome back

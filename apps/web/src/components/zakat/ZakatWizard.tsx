@@ -87,65 +87,7 @@ const stepTransition = {
 const SWIPE_THRESHOLD = 50; // Reduced for easier intent (was 100)
 const SWIPE_VELOCITY_THRESHOLD = 500; // Reduced (was 800)
 
-// ... (StepId, Step, allSteps interfaces remain unchanged) ...
-
-
-
-type StepId =
-  | 'welcome'
-  | 'setup'
-  | 'upload-first'
-  | 'currency'
-  | 'categories'
-  | 'simple-mode'
-  | 'liquid-assets'
-  | 'precious-metals'
-  | 'crypto'
-  | 'investments'
-  | 'retirement'
-  | 'trusts'
-  | 'real-estate'
-  | 'business'
-  | 'illiquid-assets'
-  | 'debt-owed-to-you'
-  | 'liabilities'
-  | 'tax'
-  | 'results';
-
-interface Step {
-  id: StepId;
-  title: string;
-  section: 'intro' | 'assets' | 'liabilities' | 'results';
-  condition?: (data: ZakatFormData) => boolean;
-}
-
-// Simplified steps: Settings are now in a separate /settings page
-const allSteps: Step[] = [
-  { id: 'welcome', title: c.wizard.stepTitles.welcome, section: 'intro' },
-  { id: 'setup', title: c.wizard.stepTitles.setup, section: 'intro' },
-  { id: 'upload-first', title: c.wizard.stepTitles.uploadFirst, section: 'intro', condition: (data) => data.entryMethod === 'upload' },
-  { id: 'categories', title: c.wizard.stepTitles.categories, section: 'intro', condition: (data) => !data.isSimpleMode },
-  // Simple mode step (replaces detailed steps when active)
-  { id: 'simple-mode', title: c.wizard.stepTitles.simpleMode, section: 'assets', condition: (data) => data.isSimpleMode },
-  // Core assets - get to the "aha moment" fast (hidden in simple mode)
-  { id: 'liquid-assets', title: c.wizard.stepTitles.liquidAssets, section: 'assets', condition: (data) => !data.isSimpleMode },
-  { id: 'investments', title: c.wizard.stepTitles.investments, section: 'assets', condition: (data) => !data.isSimpleMode },
-  { id: 'retirement', title: c.wizard.stepTitles.retirement, section: 'assets', condition: (data) => !data.isSimpleMode },
-  // Conditional assets (hidden in simple mode)
-  { id: 'precious-metals', title: c.wizard.stepTitles.preciousMetals, section: 'assets', condition: (data) => !data.isSimpleMode && data.hasPreciousMetals },
-  { id: 'crypto', title: c.wizard.stepTitles.crypto, section: 'assets', condition: (data) => !data.isSimpleMode && data.hasCrypto },
-  { id: 'trusts', title: c.wizard.stepTitles.trusts, section: 'assets', condition: (data) => !data.isSimpleMode && data.hasTrusts },
-  { id: 'real-estate', title: c.wizard.stepTitles.realEstate, section: 'assets', condition: (data) => !data.isSimpleMode && data.hasRealEstate },
-  { id: 'business', title: c.wizard.stepTitles.business, section: 'assets', condition: (data) => !data.isSimpleMode && data.hasBusiness },
-  { id: 'illiquid-assets', title: c.wizard.stepTitles.illiquidAssets, section: 'assets', condition: (data) => !data.isSimpleMode && data.hasIlliquidAssets },
-  { id: 'debt-owed-to-you', title: c.wizard.stepTitles.debtOwedToYou, section: 'assets', condition: (data) => !data.isSimpleMode && data.hasDebtOwedToYou },
-  // Liabilities (hidden in simple mode)
-  { id: 'liabilities', title: c.wizard.stepTitles.liabilities, section: 'liabilities', condition: (data) => !data.isSimpleMode },
-  { id: 'tax', title: c.wizard.stepTitles.tax, section: 'liabilities', condition: (data) => !data.isSimpleMode && data.hasTaxPayments },
-  // Results - the aha moment!
-  { id: 'results', title: c.wizard.stepTitles.results, section: 'results' },
-];
-
+import { getActiveSteps, getResultsStepIndex } from "@/lib/wizardSteps";
 import { useCalculatorDeepLink } from "@/hooks/useCalculatorDeepLink";
 
 export function ZakatWizard() {
@@ -200,11 +142,7 @@ export function ZakatWizard() {
         setCalculationName(calc.name);
         setSavedCalculationId(calc.id);
         // Go to results step
-        const activeSteps = getActiveSteps();
-        const resultsIndex = activeSteps.findIndex(s => s.id === 'results');
-        if (resultsIndex >= 0) {
-          setCurrentStepIndex(resultsIndex);
-        }
+        setCurrentStepIndex(getResultsStepIndex(calc.form_data));
       } catch (e) {
         console.error('Error loading calculation:', e);
       }
@@ -212,11 +150,7 @@ export function ZakatWizard() {
     }
   }, [setFormData, setCurrentStepIndex]);
 
-  const getActiveSteps = () => {
-    return allSteps.filter(step => !step.condition || step.condition(formData));
-  };
-
-  const activeSteps = getActiveSteps();
+  const activeSteps = getActiveSteps(formData);
   const currentStep = activeSteps[currentStepIndex] || activeSteps[0];
 
 
@@ -371,11 +305,7 @@ export function ZakatWizard() {
     setCalculationName(calc.name);
     setSavedCalculationId(calc.id);
     // Go to results step
-    const activeStepsNow = allSteps.filter(step => !step.condition || step.condition(calc.form_data));
-    const resultsIndex = activeStepsNow.findIndex(s => s.id === 'results');
-    if (resultsIndex >= 0) {
-      setCurrentStepIndex(resultsIndex);
-    }
+    setCurrentStepIndex(getResultsStepIndex(calc.form_data));
   };
 
   const handleViewResults = () => {
