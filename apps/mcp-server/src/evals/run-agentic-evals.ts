@@ -457,7 +457,7 @@ async function evaluateOpenAI(): Promise<{ passed: number, failed: number }> {
 
 async function evaluateGemini(): Promise<{ passed: number, failed: number }> {
     console.log("\n==========================================================");
-    console.log("🤖 Provider: Google Gemini (gemini-2.5-pro)");
+    console.log("🤖 Provider: Google Gemini (gemini-helium)");
     console.log("==========================================================");
 
     if (!process.env.GEMINI_API_KEY) {
@@ -474,7 +474,7 @@ async function evaluateGemini(): Promise<{ passed: number, failed: number }> {
 
         try {
             const response = await ai.models.generateContent({
-                model: 'gemini-2.5-pro',
+                model: 'gemini-helium',
                 contents: prompt,
                 config: {
                     temperature: 0.1,
