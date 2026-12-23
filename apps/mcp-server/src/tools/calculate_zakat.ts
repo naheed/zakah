@@ -22,6 +22,7 @@ import { calculateZakat, ZakatFormData, defaultFormData, ZAKAT_PRESETS } from "@
 import { describePrices, getMetalPrices, perGram } from "../prices.js";
 import { WIDGET_URI } from "../widget/template.js";
 import { recordAnonymousCalculation, getDefaultSessionId } from "../analytics.js";
+import { buildCompactReportLink } from "./report_link.js";
 
 const ALL_MADHAB_IDS = ['bradford', 'hanafi', 'shafii', 'maliki', 'hanbali', 'amja', 'qaradawi', 'tahir_anwar'] as const;
 
@@ -36,6 +37,7 @@ export function registerCalculateZakat(server: McpServer) {
                 readOnlyHint: true,
                 destructiveHint: false,
                 openWorldHint: false,
+                idempotentHint: true,
             },
             inputSchema: {
                 // ─── Liquid Assets ───────────────────────────────────────
@@ -104,10 +106,28 @@ export function registerCalculateZakat(server: McpServer) {
                 madhab: z.enum(ALL_MADHAB_IDS).optional().describe("School of thought for calculation rules. Available: bradford (modern synthesis), hanafi, shafii, maliki, hanbali, amja, qaradawi, tahir_anwar."),
                 nisab_standard: z.enum(['silver', 'gold']).optional().describe("Nisab threshold standard. Silver = lower threshold (more people owe Zakat), Gold = higher threshold. Only set this if the user asks for a specific standard. Defaults to the selected methodology's own standard."),
             },
+            outputSchema: {
+                zakatDue: z.number(),
+                totalAssets: z.number(),
+                totalLiabilities: z.number(),
+                netZakatableWealth: z.number(),
+                nisab: z.number(),
+                isAboveNisab: z.boolean(),
+                methodology: z.string(),
+                methodologyId: z.string(),
+                reportLink: z.string(),
+                metalPrices: z.object({
+                    gold: z.number(),
+                    silver: z.number(),
+                    asOf: z.string().nullable(),
+                }),
+            },
             _meta: {
                 ui: {
                     resourceUri: WIDGET_URI,
                 },
+                "openai/toolInvocation/invoking": "Calculating Zakat…",
+                "openai/toolInvocation/invoked": "Zakat calculated",
             },
         },
         async (params) => {
@@ -134,10 +154,12 @@ export function registerCalculateZakat(server: McpServer) {
 
             const selectedMadhab = madhab || 'bradford';
 
-            // Compute retirement: use detailed fields if provided, else fall back to single total
-            const retirementVested = (roth_ira_contributions || 0) + (roth_ira_earnings || 0) +
-                (traditional_ira || 0) + (four_oh_one_k || 0);
-            const retirementTotal = retirementVested > 0 ? retirementVested : (retirement_total || 0);
+            // Compute retirement: avoid double-counting when detailed fields are provided
+            const hasDetailedRetirement =
+                roth_ira_contributions !== undefined ||
+                roth_ira_earnings !== undefined ||
+                traditional_ira !== undefined ||
+                four_oh_one_k !== undefined;
 
             // Construct ZakatFormData from inputs — FULL parity with web app
             const formData: ZakatFormData = {
@@ -161,11 +183,12 @@ export function registerCalculateZakat(server: McpServer) {
 
                 // Investments
                 activeInvestments: active_trading || 0,
-                passiveInvestmentsValue: (stocks || 0) + (reits || 0),
+                passiveInvestmentsValue: stocks || 0,
+                reitsValue: reits || 0,
                 dividends: dividends || 0,
 
                 // Retirement
-                fourOhOneKVestedBalance: retirementTotal,
+                fourOhOneKVestedBalance: hasDetailedRetirement ? (four_oh_one_k || 0) : (retirement_total || 0),
                 rothIRAContributions: roth_ira_contributions || 0,
                 rothIRAEarnings: roth_ira_earnings || 0,
                 traditionalIRABalance: traditional_ira || 0,
@@ -215,28 +238,10 @@ export function registerCalculateZakat(server: McpServer) {
 
             const result = calculateZakat(formData, prices.silver, prices.gold);
 
-            // Generate compact deep-link — strip zero-value and default fields to minimize URL length
-            const isDev = process.env.NODE_ENV === 'development';
-            const baseUrl = process.env.CLIENT_URL || (isDev ? 'http://localhost:8080' : 'https://zakatflow.org');
-            const compactData: Record<string, unknown> = {};
-            for (const [key, value] of Object.entries(formData)) {
-                // Skip zero numbers, empty strings, false booleans, and default values
-                if (value === 0 || value === '' || value === false) continue;
-                if (key === 'entryMethod' && value === 'manual') continue;
-                if (key === 'isHousehold' && value === false) continue;
-                if (key === 'isSimpleMode' && value === false) continue;
-                if (key === 'calendarType' && value === 'lunar') continue;
-                if (key === 'nisabStandard' && value === 'silver') continue;
-                if (key === 'passiveInvestmentIntent' && value === 'mudir') continue;
-                if (key === 'estimatedTaxRate' && value === 0.25) continue;
-                if (key === 'age' && value === 30) continue;
-                if (key === 'retirementWithdrawalAllowed' && value === true) continue;
-                if (key === 'retirementWithdrawalLimit' && value === 1) continue;
-                if (key === 'householdMembers') continue; // Skip array — too large, re-created by web app
-                compactData[key] = value;
-            }
-            const encoded = btoa(JSON.stringify(compactData));
-            const reportLink = `${baseUrl}?data=${encoded}&utm_source=chatgpt&utm_medium=widget`;
+            const reportLink = buildCompactReportLink(formData, {
+                source: 'chatgpt',
+                medium: 'widget',
+            });
 
             // Get methodology display name
             const preset = ZAKAT_PRESETS[selectedMadhab];

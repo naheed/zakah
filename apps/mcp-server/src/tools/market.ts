@@ -21,31 +21,62 @@ import { GRAMS_PER_OUNCE } from "@zakatflow/core";
 import { describePrices, getMetalPrices, perGram } from "../prices.js";
 
 export function registerMarketTools(server: McpServer) {
-    server.tool(
+    server.registerTool(
         "get_market_prices",
-        "Get current gold and silver market prices used for Nisab threshold calculations.",
-        {
-            currency: z.string().default("USD").describe("Currency to return prices in (Currently only USD supported).")
-        },
         {
             title: "Get Market Prices",
-            readOnlyHint: true,
-            destructiveHint: false,
-            openWorldHint: false,
+            description: "Get the current gold and silver spot prices in USD used for ZakatFlow Nisab threshold calculations.",
+            inputSchema: {
+                currency: z.string().default("USD").describe("Currency to return prices in (currently only USD is supported)."),
+            },
+            outputSchema: {
+                goldPerOunce: z.number(),
+                silverPerOunce: z.number(),
+                goldPerGram: z.number(),
+                silverPerGram: z.number(),
+                gramsPerOunce: z.number(),
+                asOf: z.string().nullable(),
+                currency: z.string(),
+            },
+            annotations: {
+                readOnlyHint: true,
+                destructiveHint: false,
+                openWorldHint: false,
+                idempotentHint: true,
+            },
+            _meta: {
+                "openai/toolInvocation/invoking": "Fetching metal prices…",
+                "openai/toolInvocation/invoked": "Metal prices ready",
+            },
         },
-        async () => {
+        async ({ currency }) => {
             const prices = await getMetalPrices();
+            const goldPerGram = perGram(prices.gold);
+            const silverPerGram = perGram(prices.silver);
+            const normalizedCurrency = (currency || "USD").trim().toUpperCase();
+            const currencyNote = normalizedCurrency !== "USD"
+                ? `\nNote: ${normalizedCurrency} conversion is not yet supported; returning USD prices.`
+                : "";
 
             return {
                 content: [
                     {
-                        type: "text",
+                        type: "text" as const,
                         text: `Metal prices used for Nisab: ${describePrices(prices)}
-Gold: $${perGram(prices.gold).toFixed(2)}/gram
-Silver: $${perGram(prices.silver).toFixed(2)}/gram
-Grams per Ounce: ${GRAMS_PER_OUNCE}`
-                    }
-                ]
+Gold: $${goldPerGram.toFixed(2)}/gram
+Silver: $${silverPerGram.toFixed(2)}/gram
+Grams per Ounce: ${GRAMS_PER_OUNCE}${currencyNote}`,
+                    },
+                ],
+                structuredContent: {
+                    goldPerOunce: prices.gold,
+                    silverPerOunce: prices.silver,
+                    goldPerGram,
+                    silverPerGram,
+                    gramsPerOunce: GRAMS_PER_OUNCE,
+                    asOf: prices.asOf,
+                    currency: "USD",
+                },
             };
         }
     );

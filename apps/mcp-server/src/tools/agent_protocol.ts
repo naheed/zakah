@@ -28,16 +28,42 @@ import {
     hanbaliAgent
 } from "@zakatflow/core";
 
+const VALID_METHODOLOGY_IDS = [
+    'bradford',
+    'hanafi',
+    'shafii',
+    'maliki',
+    'hanbali',
+    'amja',
+    'qaradawi',
+    'tahir_anwar',
+] as const;
+
 export function registerAgentProtocol(mcp: McpServer) {
-    mcp.tool(
+    mcp.registerTool(
         "get_agent_protocol",
         {
-            methodology_id: z.string().describe("The ID of the Zakat methodology (e.g., 'bradford', 'amja', 'tahir-anwar-hanafi-v2')")
+            title: "Get Methodology Protocol",
+            description: "Retrieve the detailed Islamic jurisprudence calculation rules and guidance for a specific Zakat methodology. Use this when the user asks how a methodology treats specific assets or liabilities.",
+            inputSchema: {
+                methodology_id: z.string().describe("Methodology ID: bradford, hanafi, shafii, maliki, hanbali, amja, qaradawi, or tahir_anwar."),
+            },
+            annotations: {
+                readOnlyHint: true,
+                destructiveHint: false,
+                openWorldHint: false,
+                idempotentHint: true,
+            },
+            _meta: {
+                "openai/toolInvocation/invoking": "Loading methodology rules…",
+                "openai/toolInvocation/invoked": "Methodology rules loaded",
+            },
         },
         async ({ methodology_id }: { methodology_id: string }) => {
+            const normalized = methodology_id.trim().toLowerCase();
             let protocol;
 
-            switch (methodology_id) {
+            switch (normalized) {
                 case 'bradford':
                     protocol = bradfordAgent;
                     break;
@@ -71,18 +97,19 @@ export function registerAgentProtocol(mcp: McpServer) {
                     break;
                 default:
                     return {
+                        isError: true,
                         content: [{
-                            type: "text",
-                            text: `Protocol not found for ID: ${methodology_id}. Available: bradford, amja, tahir-anwar-hanafi, qaradawi-fiqh-alzakah`
-                        }]
+                            type: "text" as const,
+                            text: `Protocol not found for ID: ${methodology_id}. Available: ${VALID_METHODOLOGY_IDS.join(', ')}`,
+                        }],
                     };
             }
 
             return {
                 content: [{
-                    type: "text",
-                    text: JSON.stringify(protocol, null, 2)
-                }]
+                    type: "text" as const,
+                    text: JSON.stringify(protocol, null, 2),
+                }],
             };
         }
     );

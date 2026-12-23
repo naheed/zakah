@@ -30,13 +30,76 @@ import { registerCompareMadhabs } from "./tools/compare_madhabs.js";
 import { registerDeleteData } from "./tools/delete_data.js";
 import { registerLegalTools } from "./tools/legal.js";
 import { registerWidgetTemplate } from "./widget/template.js";
+import { isGatewayConfigured } from "./gateway.js";
 
-/** Build an MCP server with every ZakatFlow tool registered. */
+const SERVER_INSTRUCTIONS =
+    "Use calculate_zakat to compute Zakat across 8 Islamic jurisprudence methodologies and compare_madhabs to compare 2-4 schools side-by-side. " +
+    "Use list_methodologies, get_agent_protocol, get_nisab_info, get_market_prices, create_report_link, or view_legal for supporting lookups. " +
+    "ZakatFlow provides calculations, not fatwas; advise consulting a qualified scholar for personal rulings. " +
+    "When a widget renders results, keep accompanying text brief and avoid repeating every line item verbatim.";
+
+const DEFAULT_RATE_LIMIT_PER_MIN = 120;
+const RATE_WINDOW_MS = 60 * 1000;
+const MAX_RATE_BUCKETS = 10_000;
+
+export interface CreateAppOptions {
+    rateLimitPerMinute?: number;
+}
+
+interface RateBucket {
+    count: number;
+    resetAt: number;
+}
+
+function createMcpRateLimiter(limit: number): express.RequestHandler {
+    const buckets = new Map<string, RateBucket>();
+
+    return (req, res, next) => {
+        const now = Date.now();
+        if (buckets.size >= MAX_RATE_BUCKETS) {
+            for (const [key, bucket] of buckets) {
+                if (now >= bucket.resetAt) buckets.delete(key);
+            }
+            if (buckets.size >= MAX_RATE_BUCKETS) {
+                const oldestKey = buckets.keys().next().value;
+                if (oldestKey !== undefined) buckets.delete(oldestKey);
+            }
+        }
+
+        const key = req.ip || req.socket.remoteAddress || "unknown";
+        const existing = buckets.get(key);
+        const bucket = !existing || now >= existing.resetAt
+            ? { count: 0, resetAt: now + RATE_WINDOW_MS }
+            : existing;
+
+        bucket.count += 1;
+        buckets.set(key, bucket);
+
+        if (bucket.count > limit) {
+            const retryAfterSec = Math.max(1, Math.ceil((bucket.resetAt - now) / 1000));
+            res.set("Retry-After", String(retryAfterSec)).status(429).json({
+                jsonrpc: "2.0",
+                error: { code: -32000, message: "Too many requests. Please try again shortly." },
+                id: null,
+            });
+            return;
+        }
+
+        next();
+    };
+}
+
+/** Build an MCP server with every eligible ZakatFlow tool registered. */
 export function createMcpServer(): McpServer {
-    const mcp = new McpServer({
-        name: "ZakatFlow MCP Server",
-        version: "1.0.0"
-    });
+    const mcp = new McpServer(
+        {
+            name: "ZakatFlow",
+            version: "1.0.0",
+        },
+        {
+            instructions: SERVER_INSTRUCTIONS,
+        }
+    );
 
     // Register widget template (must be before tools that reference it)
     registerWidgetTemplate(mcp);
@@ -49,7 +112,10 @@ export function createMcpServer(): McpServer {
     registerDiscoveryTools(mcp);
     registerReportingTools(mcp);
     registerCompareMadhabs(mcp);
-    registerDeleteData(mcp);
+    // Only expose delete_my_data when persistent gateway storage is configured
+    if (isGatewayConfigured()) {
+        registerDeleteData(mcp);
+    }
     registerLegalTools(mcp);
 
     return mcp;
@@ -62,9 +128,11 @@ export function createMcpServer(): McpServer {
  * so no connection has to stay pinned to a process. Calculation sessions
  * (start_session / add_asset) are identified by the ID passed as a tool argument.
  */
-export function createApp(): express.Express {
+export function createApp(options: CreateAppOptions = {}): express.Express {
     const app = express();
-    app.use(cors());
+    app.disable("x-powered-by");
+    app.set("trust proxy", 1);
+    app.use(cors({ exposedHeaders: ["Mcp-Session-Id"] }));
     app.use(express.json({ limit: "1mb" }));
 
     app.use((req, _res, next) => {
@@ -80,7 +148,25 @@ export function createApp(): express.Express {
         res.json({ status: "ok" });
     });
 
-    app.post("/mcp", async (req, res) => {
+    // OpenAI Plugin Portal domain verification challenge
+    app.get("/.well-known/openai-apps-challenge", (_req, res) => {
+        const token = process.env.OPENAI_APPS_CHALLENGE_TOKEN?.trim();
+        if (!token) {
+            res.status(404).type("text/plain").send("Not configured");
+            return;
+        }
+        res.status(200)
+            .set("Cache-Control", "no-store")
+            .type("text/plain; charset=utf-8")
+            .send(token);
+    });
+
+    const envLimit = Number(process.env.MCP_RATE_LIMIT_PER_MIN);
+    const rateLimit = options.rateLimitPerMinute ??
+        (Number.isFinite(envLimit) && envLimit > 0 ? envLimit : DEFAULT_RATE_LIMIT_PER_MIN);
+    const mcpRateLimiter = createMcpRateLimiter(rateLimit);
+
+    app.post("/mcp", mcpRateLimiter, async (req, res) => {
         const mcp = createMcpServer();
         const transport = new StreamableHTTPServerTransport({
             sessionIdGenerator: undefined,

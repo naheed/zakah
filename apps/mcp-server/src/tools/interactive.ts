@@ -16,53 +16,106 @@
  */
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { z } from "zod";
 import { SessionStore } from "../session/store.js";
-import { calculateZakat } from "@zakatflow/core";
+import { calculateZakat, ZAKAT_PRESETS } from "@zakatflow/core";
 import { getMetalPrices } from "../prices.js";
+import { WIDGET_URI } from "../widget/template.js";
+
+const SESSION_ASSET_ORDER = ['cash', 'gold', 'silver', 'stocks', 'retirement', 'loans'] as const;
+
+function nextStepHint(completed: Set<string>): string {
+    const remaining = SESSION_ASSET_ORDER.filter((t) => !completed.has(t));
+    if (remaining.length === 0) {
+        return "All core categories added. Call calculate_zakat for your full breakdown and report link.";
+    }
+    return `Next you can add ${remaining[0]} (or call calculate_zakat when ready).`;
+}
 
 export function registerInteractiveTools(server: McpServer) {
     // Tool to start a session
-    server.tool(
+    server.registerTool(
         "start_session",
-        "Start a new interactive Zakat calculation session for step-by-step asset entry.",
-        {},
         {
             title: "Start Session",
-            readOnlyHint: false,
-            destructiveHint: false,
-            openWorldHint: false,
+            description: "Start a new ephemeral in-memory Zakat calculation session for step-by-step asset entry. Sessions expire after 30 minutes of inactivity.",
+            outputSchema: {
+                sessionId: z.string(),
+                methodology: z.string(),
+                expiresInMinutes: z.number(),
+            },
+            annotations: {
+                readOnlyHint: false,
+                destructiveHint: false,
+                openWorldHint: false,
+                idempotentHint: false,
+            },
+            _meta: {
+                "openai/toolInvocation/invoking": "Starting session…",
+                "openai/toolInvocation/invoked": "Session started",
+            },
         },
         async () => {
             const session = SessionStore.create();
+            const methodology = ZAKAT_PRESETS[session.formData.madhab]?.meta?.name || session.formData.madhab;
             return {
-                content: [{ type: "text", text: `Session started. ID: ${session.id}` }],
-                _meta: { widgetSessionId: session.id }
+                content: [{ type: "text" as const, text: `Session started. ID: ${session.id}` }],
+                structuredContent: {
+                    sessionId: session.id,
+                    methodology,
+                    expiresInMinutes: 30,
+                },
+                _meta: { widgetSessionId: session.id },
             };
         }
     );
 
     // Tool to add assets
-    server.tool(
+    registerAppTool(
+        server,
         "add_asset",
-        "Add an asset to an existing Zakat calculation session.",
-        {
-            sessionId: z.string().describe("The widget session ID received from previous turns."),
-            assetType: z.enum(['cash', 'gold', 'silver', 'stocks', 'retirement', 'loans']),
-            amount: z.number().describe("The value or amount of the asset."),
-        },
         {
             title: "Add Asset",
-            readOnlyHint: false,
-            destructiveHint: false,
-            openWorldHint: false,
+            description: "Add an asset or liability amount to an existing ephemeral Zakat calculation session and return the updated running estimate.",
+            inputSchema: {
+                sessionId: z.string().describe("The session ID returned by start_session."),
+                assetType: z.enum(SESSION_ASSET_ORDER),
+                amount: z.number().describe("The value or amount of the asset or liability in USD."),
+            },
+            outputSchema: {
+                type: z.literal('session_progress'),
+                sessionId: z.string(),
+                assets: z.array(
+                    z.object({
+                        type: z.enum(SESSION_ASSET_ORDER),
+                        amount: z.number(),
+                    })
+                ),
+                runningZakat: z.number(),
+                methodology: z.string(),
+                nextHint: z.string(),
+            },
+            annotations: {
+                readOnlyHint: false,
+                destructiveHint: false,
+                openWorldHint: false,
+                idempotentHint: false,
+            },
+            _meta: {
+                ui: {
+                    resourceUri: WIDGET_URI,
+                },
+                "openai/toolInvocation/invoking": "Adding asset to session…",
+                "openai/toolInvocation/invoked": "Session updated",
+            },
         },
         async ({ sessionId, assetType, amount }) => {
             const session = SessionStore.get(sessionId);
             if (!session) {
                 return {
-                    content: [{ type: "text", text: "Session not found. Please start a new session." }],
-                    isError: true
+                    content: [{ type: "text" as const, text: "Session not found. Please start a new session." }],
+                    isError: true,
                 };
             }
 
@@ -77,25 +130,35 @@ export function registerInteractiveTools(server: McpServer) {
                 case 'loans': updates.unpaidBills = (session.formData.unpaidBills || 0) + amount; break;
             }
 
-            const updatedSession = SessionStore.update(sessionId, updates);
+            const updatedSession = SessionStore.update(sessionId, updates, { type: assetType, amount });
             if (!updatedSession) {
                 return {
-                    content: [{ type: "text", text: "Failed to update session." }],
-                    isError: true
+                    content: [{ type: "text" as const, text: "Failed to update session." }],
+                    isError: true,
                 };
             }
 
             const prices = await getMetalPrices();
             const calculation = calculateZakat(updatedSession.formData, prices.silver, prices.gold);
+            const methodology = ZAKAT_PRESETS[updatedSession.formData.madhab]?.meta?.name || updatedSession.formData.madhab;
+            const completed = new Set(updatedSession.assets.map((a) => a.type));
 
             return {
                 content: [{
-                    type: "text",
-                    text: `Updated ${assetType} by adding $${amount}. New Zakat Due: $${calculation.zakatDue.toFixed(2)}`
+                    type: "text" as const,
+                    text: `Updated ${assetType} by adding $${amount}. New Zakat Due: $${calculation.zakatDue.toFixed(2)}`,
                 }],
+                structuredContent: {
+                    type: 'session_progress' as const,
+                    sessionId,
+                    assets: updatedSession.assets,
+                    runningZakat: calculation.zakatDue,
+                    methodology,
+                    nextHint: nextStepHint(completed),
+                },
                 _meta: {
                     widgetSessionId: sessionId,
-                }
+                },
             };
         }
     );

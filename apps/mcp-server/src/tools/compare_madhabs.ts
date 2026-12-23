@@ -42,6 +42,7 @@ export function registerCompareMadhabs(server: McpServer) {
                 readOnlyHint: true,
                 destructiveHint: false,
                 openWorldHint: false,
+                idempotentHint: true,
             },
             inputSchema: {
                 methodologies: z.array(
@@ -86,10 +87,39 @@ export function registerCompareMadhabs(server: McpServer) {
                 loans: z.number().optional().describe("Immediate debts (credit cards, bills due now)."),
                 monthly_mortgage: z.number().optional().describe("Monthly mortgage payment."),
             },
+            outputSchema: {
+                type: z.literal('comparison'),
+                comparisons: z.array(
+                    z.object({
+                        methodologyId: z.string(),
+                        methodologyName: z.string(),
+                        description: z.string().optional(),
+                        zakatDue: z.number().optional(),
+                        totalAssets: z.number().optional(),
+                        totalLiabilities: z.number().optional(),
+                        netZakatableWealth: z.number().optional(),
+                        nisab: z.number().optional(),
+                        isAboveNisab: z.boolean().optional(),
+                        keyRules: z.object({
+                            passiveInvestmentRate: z.number(),
+                            liabilityMethod: z.string(),
+                            nisabStandard: z.string(),
+                        }).optional(),
+                        error: z.string().optional(),
+                    })
+                ),
+                metalPrices: z.object({
+                    gold: z.number(),
+                    silver: z.number(),
+                    asOf: z.string().nullable(),
+                }),
+            },
             _meta: {
                 ui: {
                     resourceUri: WIDGET_URI,
                 },
+                "openai/toolInvocation/invoking": "Comparing methodologies…",
+                "openai/toolInvocation/invoked": "Comparison ready",
             },
         },
         async (params) => {
@@ -128,7 +158,8 @@ export function registerCompareMadhabs(server: McpServer) {
                     cryptoTrading: crypto_trading || 0,
                     stakedAssets: staked_assets || 0,
                     hasCrypto: !!(crypto || crypto_trading || staked_assets),
-                    passiveInvestmentsValue: (stocks || 0) + (reits || 0),
+                    passiveInvestmentsValue: stocks || 0,
+                    reitsValue: reits || 0,
                     activeInvestments: active_trading || 0,
                     fourOhOneKVestedBalance: retirement || 0,
                     revocableTrustValue: revocable_trust || 0,

@@ -32,9 +32,9 @@ When you use ZakatFlow through ChatGPT:
 - We do **NOT** sell, share, or rent your data
 
 ## Data Deletion
-- Use the \`delete_my_data\` tool to instantly delete all your ChatGPT session data
-- Web users: Settings → Danger Zone → Delete All Data / Delete Account
-- Contact: privacy@vora.dev
+- **ChatGPT (Stateless)**: Raw financial inputs are processed in-memory and are not stored persistently on ZakatFlow servers
+- **Web users**: Settings → Danger Zone → Delete All Data / Delete Account
+- **Manual requests**: Contact privacy@vora.dev
 
 ## Encryption
 - Session data: AES-256-GCM (key in browser sessionStorage)
@@ -87,22 +87,34 @@ State of California, United States.
 Email: privacy@vora.dev`;
 
 export function registerLegalTools(server: McpServer) {
-    server.tool(
+    server.registerTool(
         "view_legal",
-        "View ZakatFlow's Privacy Policy or Terms of Service. Returns a structured summary of the requested legal document with a link to the full version on zakatflow.org.",
-        {
-            document: z.enum(["privacy", "terms"]).describe("Which legal document to view: 'privacy' for Privacy Policy, 'terms' for Terms of Service."),
-        },
         {
             title: "View Legal Documents",
-            readOnlyHint: true,
-            destructiveHint: false,
-            openWorldHint: false,
+            description: "View ZakatFlow's Privacy Policy or Terms of Service. Returns a structured summary with a link to the full document on zakatflow.org.",
+            inputSchema: {
+                document: z.enum(["privacy", "terms"]).describe("Which legal document to view: 'privacy' for Privacy Policy, 'terms' for Terms of Service."),
+            },
+            outputSchema: {
+                document: z.enum(["privacy", "terms"]),
+                url: z.string(),
+                summary: z.string(),
+            },
+            annotations: {
+                readOnlyHint: true,
+                destructiveHint: false,
+                openWorldHint: false,
+                idempotentHint: true,
+            },
+            _meta: {
+                "openai/toolInvocation/invoking": "Loading legal document…",
+                "openai/toolInvocation/invoked": "Legal document loaded",
+            },
         },
         async (params) => {
             const { document } = params;
 
-            const content = document === "privacy" ? PRIVACY_SUMMARY : TERMS_SUMMARY;
+            const summary = document === "privacy" ? PRIVACY_SUMMARY : TERMS_SUMMARY;
             const url = document === "privacy"
                 ? "https://zakatflow.org/privacy#chatgpt"
                 : "https://zakatflow.org/terms#chatgpt";
@@ -110,8 +122,13 @@ export function registerLegalTools(server: McpServer) {
             return {
                 content: [{
                     type: "text" as const,
-                    text: `${content}\n\n---\n📄 **Read the full ${document === "privacy" ? "Privacy Policy" : "Terms of Service"}:** ${url}`
-                }]
+                    text: `${summary}\n\n---\n📄 **Read the full ${document === "privacy" ? "Privacy Policy" : "Terms of Service"}:** ${url}`,
+                }],
+                structuredContent: {
+                    document,
+                    url,
+                    summary,
+                },
             };
         }
     );
