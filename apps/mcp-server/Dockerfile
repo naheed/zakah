@@ -1,45 +1,34 @@
-# Use Node.js 20 slim image
-FROM node:20-slim AS builder
+# Build from the repository root:
+#   docker build -t zakatflow-mcp -f apps/mcp-server/Dockerfile .
+
+FROM node:22-slim AS manifests
 WORKDIR /app
-
-# Install dependencies needed for build (python/make for node-gyp if needed, though likely not for this project)
-# RUN apt-get update && apt-get install -y python3 make g++
-
-# Copy root package files
 COPY package.json package-lock.json ./
+# npm ci checks the lockfile against every workspace, so all manifests are needed
+COPY packages/core/package.json ./packages/core/
+COPY apps/mcp-server/package.json ./apps/mcp-server/
+COPY apps/web/package.json ./apps/web/
+COPY apps/chatgpt-widget/package.json ./apps/chatgpt-widget/
 
-# Copy package sources
+FROM manifests AS builder
+RUN npm ci --ignore-scripts --workspace=packages/core --workspace=apps/mcp-server
 COPY packages/core ./packages/core
 COPY apps/mcp-server ./apps/mcp-server
+RUN npm run build --workspace=packages/core \
+ && npm run build --workspace=apps/mcp-server
 
-# Install dependencies (including devDependencies for build)
-RUN npm ci
+FROM manifests AS runtime-deps
+RUN npm ci --ignore-scripts --omit=dev --workspace=packages/core --workspace=apps/mcp-server
 
-# Build packages
-WORKDIR /app/packages/core
-RUN npm run build
-
-WORKDIR /app/apps/mcp-server
-RUN npm run build
-
-# Runner stage
-FROM node:20-slim AS runner
-WORKDIR /app
-
-# Copy built artifacts and node_modules from builder
-COPY --from=builder /app/package.json ./package.json
-COPY --from=builder /app/package-lock.json ./package-lock.json
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/packages/core ./packages/core
-COPY --from=builder /app/apps/mcp-server ./apps/mcp-server
-
-# Environment variables
+FROM node:22-slim AS runner
 ENV NODE_ENV=production
 ENV PORT=8080
+WORKDIR /app
+COPY --from=runtime-deps /app ./
+COPY --from=builder /app/packages/core/dist ./packages/core/dist
+COPY --from=builder /app/apps/mcp-server/dist ./apps/mcp-server/dist
 
-# Expose port
+USER node
 EXPOSE 8080
-
-# Start command
 WORKDIR /app/apps/mcp-server
-CMD ["npm", "start"]
+CMD ["node", "dist/index.js"]
