@@ -15,6 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { debugLog } from '../debug';
 import { ZakatFormData } from '../zakatTypes';
 import { ZakatMethodologyConfig } from '../config/types';
 import { DEFAULT_CONFIG } from '../config/defaults';
@@ -56,7 +57,7 @@ export function calculateTotalLiabilities(
     // 1. Global Method Check
     // ═══════════════════════════════════════════════════════════════════════
     if (liabRules.method === 'no_deduction') {
-        console.log('[ZMCS Liabilities] Method: no_deduction → 0');
+        debugLog('[ZMCS Liabilities] Method: no_deduction → 0');
         return 0;
     }
 
@@ -97,42 +98,42 @@ export function calculateTotalLiabilities(
         const livingDeduction = calcRecurring(data.monthlyLivingExpenses, types.living_expenses);
         total += livingDeduction;
         if (livingDeduction > 0) {
-            console.log(`[ZMCS Liabilities] Living expenses: ${data.monthlyLivingExpenses}/mo × rule '${types.living_expenses}' = ${livingDeduction}`);
+            debugLog(`[ZMCS Liabilities] Living expenses: ${data.monthlyLivingExpenses}/mo × rule '${types.living_expenses}' = ${livingDeduction}`);
         }
 
         // ── Insurance ──
         const insuranceDeduction = calcLumpSum(data.insuranceExpenses, types.insurance);
         total += insuranceDeduction;
         if (insuranceDeduction > 0) {
-            console.log(`[ZMCS Liabilities] Insurance: ${data.insuranceExpenses} × rule '${types.insurance}' = ${insuranceDeduction}`);
+            debugLog(`[ZMCS Liabilities] Insurance: ${data.insuranceExpenses} × rule '${types.insurance}' = ${insuranceDeduction}`);
         }
 
         // ── Credit Cards ──
         const creditDeduction = calcLumpSum(data.creditCardBalance, types.credit_cards);
         total += creditDeduction;
         if (creditDeduction > 0) {
-            console.log(`[ZMCS Liabilities] Credit cards: ${data.creditCardBalance} × rule '${types.credit_cards}' = ${creditDeduction}`);
+            debugLog(`[ZMCS Liabilities] Credit cards: ${data.creditCardBalance} × rule '${types.credit_cards}' = ${creditDeduction}`);
         }
 
         // ── Unpaid Bills ──
         const billsDeduction = calcLumpSum(data.unpaidBills, types.unpaid_bills);
         total += billsDeduction;
         if (billsDeduction > 0) {
-            console.log(`[ZMCS Liabilities] Unpaid bills: ${data.unpaidBills} × rule '${types.unpaid_bills}' = ${billsDeduction}`);
+            debugLog(`[ZMCS Liabilities] Unpaid bills: ${data.unpaidBills} × rule '${types.unpaid_bills}' = ${billsDeduction}`);
         }
 
         // ── Housing / Mortgage ──
         const housingDeduction = calcRecurring(data.monthlyMortgage, types.housing);
         total += housingDeduction;
         if (housingDeduction > 0) {
-            console.log(`[ZMCS Liabilities] Housing: ${data.monthlyMortgage}/mo × rule '${types.housing}' = ${housingDeduction}`);
+            debugLog(`[ZMCS Liabilities] Housing: ${data.monthlyMortgage}/mo × rule '${types.housing}' = ${housingDeduction}`);
         }
 
         // ── Student Loans ──
         const studentDeduction = calcRecurring(data.studentLoansDue, types.student_loans);
         total += studentDeduction;
         if (studentDeduction > 0) {
-            console.log(`[ZMCS Liabilities] Student loans: ${data.studentLoansDue}/mo × rule '${types.student_loans}' = ${studentDeduction}`);
+            debugLog(`[ZMCS Liabilities] Student loans: ${data.studentLoansDue}/mo × rule '${types.student_loans}' = ${studentDeduction}`);
         }
 
         // ── Tax Payments ──
@@ -140,12 +141,12 @@ export function calculateTotalLiabilities(
             const taxDeduction = calcLumpSum(data.propertyTax + data.lateTaxPayments, types.taxes);
             total += taxDeduction;
             if (taxDeduction > 0) {
-                console.log(`[ZMCS Liabilities] Taxes: ${data.propertyTax + data.lateTaxPayments} × rule '${types.taxes}' = ${taxDeduction}`);
+                debugLog(`[ZMCS Liabilities] Taxes: ${data.propertyTax + data.lateTaxPayments} × rule '${types.taxes}' = ${taxDeduction}`);
             }
         }
     } else if (personalRules.deductible && !personalRules.types) {
         // If deductible but no per-type rules, fall back to global method
-        console.log('[ZMCS Liabilities] Deductible but no per-type rules; using global method fallback');
+        debugLog('[ZMCS Liabilities] Deductible but no per-type rules; using global method fallback');
         const isAnnual = liabRules.method === 'full_deduction' || liabRules.method === '12_month_rule';
         const multiplier = isAnnual ? 12 : 1;
 
@@ -170,9 +171,9 @@ export function calculateTotalLiabilities(
         // 'total_assets': total liabilities cannot exceed total assets
         // 'total_cash': total liabilities cannot exceed liquid cash
         // For now, log a warning if cap is set but not yet enforced.
-        console.warn(`[ZMCS Liabilities] Cap '${personalRules.cap}' is configured but not yet enforced. Total deduction: ${total}`);
+        debugLog(`[ZMCS Liabilities] Cap '${personalRules.cap}' is configured but not yet enforced. Total deduction: ${total}`);
     }
 
-    console.log(`[ZMCS Liabilities] Total deductible liabilities: ${total}`);
+    debugLog(`[ZMCS Liabilities] Total deductible liabilities: ${total}`);
     return total;
 }

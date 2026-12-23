@@ -17,7 +17,7 @@
 - [Transport Modes](#transport-modes)
 - [Quick Start](#quick-start)
   - [Claude Desktop (Stdio)](#claude-desktop-stdio)
-  - [ChatGPT Custom GPT (SSE)](#chatgpt-custom-gpt-sse)
+  - [ChatGPT and Claude (HTTP)](#chatgpt-and-claude-http)
   - [Docker Deployment](#docker-deployment)
 - [Architecture](#architecture)
 - [Configuration](#configuration)
@@ -35,7 +35,7 @@ The ZakatFlow MCP Server exposes the `@zakatflow/core` calculation engine as a s
 - **Real calculations** — The server imports `@zakatflow/core` and runs the full ZMCS engine. Results are not mocked or approximated.
 - **Methodology-aware** — Each of the eight scholarly presets has an agent protocol that guides AI behavior according to that methodology's rules.
 - **Stateful sessions** — The interactive tools maintain an in-memory session store, allowing users to build up a portfolio across multiple conversation turns.
-- **Two transports** — SSE (HTTP) for remote clients and Stdio for local MCP clients.
+- **Two transports** — Streamable HTTP for remote clients and Stdio for local MCP clients.
 
 ---
 
@@ -74,22 +74,22 @@ The server registers nine tools across five categories:
 
 | Tool | Parameters | Description |
 |------|-----------|-------------|
-| `get_market_prices` | `currency` (default: USD) | Get current gold and silver prices (per gram and per ounce). Note: Returns baseline prices used for Nisab calculation, not live market data. |
+| `get_market_prices` | `currency` (default: USD) | Get current gold and silver prices (per gram and per ounce). Uses the latest daily prices from the web app's price table, and says so when it has to use built-in approximate prices. |
 | `create_report_link` | `cash`, `gold_value`, `silver_value`, `stocks`, `retirement`, `loans`, `madhab` | Generate a deep link to `zakatflow.org` with the calculation pre-filled. The user can open the link to view, print, or export a full PDF report. |
 
 ---
 
 ## Transport Modes
 
-### SSE (Server-Sent Events)
+### Streamable HTTP
 
-The SSE transport runs over HTTP and is designed for remote clients, including ChatGPT Custom GPTs.
+The HTTP transport is designed for remote clients, including ChatGPT and Claude custom connectors.
 
-- **Endpoint:** `GET /mcp` or `GET /sse` — Establishes an SSE connection
-- **Messages:** `POST /messages?sessionId=<id>` — Sends MCP messages to a session
-- **Health check:** `GET /` — Returns a simple HTML status page
+- **Endpoint:** `POST /mcp` — Handles all MCP requests
+- **Health check:** `GET /health` — Returns `{"status":"ok"}`
+- **Status page:** `GET /` — Returns a simple HTML status page
 
-Each SSE connection creates a fresh `McpServer` instance with all tools registered, ensuring session isolation.
+The transport is stateless: each request gets a fresh `McpServer` instance, so clients don't hold a connection open. The older HTTP+SSE transport (`/sse` and `/messages`), which the MCP specification deprecates, is no longer served.
 
 ### Stdio
 
@@ -112,7 +112,7 @@ Add the following to your Claude Desktop MCP configuration:
   "mcpServers": {
     "zakatflow": {
       "command": "node",
-      "args": ["dist/apps/mcp-server/dist/stdio.js"],
+      "args": ["apps/mcp-server/dist/stdio.js"],
       "env": {
         "NODE_ENV": "development"
       }
@@ -123,13 +123,10 @@ Add the following to your Claude Desktop MCP configuration:
 
 > **Prerequisite:** Build the project first with `cd apps/mcp-server && npm run build`. The compiled output is at `dist/stdio.js`.
 
-### ChatGPT Custom GPT (SSE)
+### ChatGPT and Claude (HTTP)
 
 1. Deploy the MCP server (see [Docker Deployment](#docker-deployment) below).
-2. In ChatGPT's Custom GPT configuration, add the SSE endpoint as an MCP action:
-   - **URL:** `https://your-server.example.com/mcp`
-   - **Transport:** SSE
-3. The GPT can now call all nine ZakatFlow tools.
+2. Add a custom connector in ChatGPT or Claude with the URL `https://your-server.example.com/mcp`.
 
 ### Docker Deployment
 
@@ -148,7 +145,19 @@ docker run -d \
   zakatflow-mcp
 ```
 
-The SSE endpoint will be available at `http://localhost:8080/mcp`.
+The MCP endpoint will be available at `http://localhost:8080/mcp`.
+
+### Cloud Run
+
+In [Cloud Shell](https://shell.cloud.google.com), or anywhere with Docker and a signed-in `gcloud`:
+
+```bash
+./apps/mcp-server/deploy.sh
+```
+
+The script builds the image, pushes it to Artifact Registry, and deploys it to the Cloud Run service. The project, region, and service name can be overridden from the environment.
+
+The service is limited to one instance, which keeps the in-memory calculation sessions in one place. Without `MCP_GATEWAY_SECRET`, the server stores nothing in Supabase and data deletion is unavailable. Leave it unset on a public deployment until users are authenticated.
 
 ---
 
@@ -159,7 +168,7 @@ The SSE endpoint will be available at `http://localhost:8080/mcp`.
 │                  MCP Client                          │
 │         (ChatGPT, Claude, custom agent)              │
 └──────────────────────┬──────────────────────────────┘
-                       │  MCP Protocol (SSE or Stdio)
+                       │  MCP Protocol (HTTP or Stdio)
                        ▼
 ┌─────────────────────────────────────────────────────┐
 │              ZakatFlow MCP Server                    │
@@ -191,10 +200,10 @@ The SSE endpoint will be available at `http://localhost:8080/mcp`.
 
 ### Key Design Decisions
 
-- **Per-connection server instances.** Each SSE connection creates a new `McpServer` instance. This ensures session isolation and avoids SDK constraints around shared state.
-- **In-memory session store.** Interactive sessions (`start_session`, `add_asset`) are stored in a `Map` and scoped to the server process lifetime. Sessions are not persisted across restarts.
+- **Per-request server instances.** Each HTTP request creates a new `McpServer` instance, so requests are isolated from each other.
+- **In-memory session store.** Interactive sessions (`start_session`, `add_asset`) are stored in a `Map` and scoped to the server process lifetime. Sessions are not persisted across restarts or shared between processes, so run a single instance until they are.
 - **Shared core library.** The server imports `@zakatflow/core` for all calculation and methodology logic. No Zakat logic is implemented in the MCP server itself.
-- **Baseline market prices.** `get_market_prices` returns the default gold and silver prices from `@zakatflow/core`. These are the same baseline prices used for Nisab calculation in the web app. Live market data integration is on the roadmap.
+- **Daily metal prices.** Nisab, gram conversion, and `get_market_prices` use the latest row in the Supabase `nisab_values` table, the same source as the web app, cached for an hour. Without `SUPABASE_URL` and `SUPABASE_ANON_KEY`, or if the table can't be reached, the server uses built-in approximate prices and says so in its answer.
 
 ---
 
@@ -203,7 +212,8 @@ The SSE endpoint will be available at `http://localhost:8080/mcp`.
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `NODE_ENV` | `development` | Set to `production` for deployed environments |
-| `PORT` | `8080` (Docker) / `3001` (local) | HTTP server port for SSE transport |
+| `PORT` | `8080` (Docker) / `3001` (local) | HTTP server port |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | *(none)* | Read access to the daily metal prices |
 | `CLIENT_URL` | `https://zakatflow.org` (prod) / `http://localhost:8080` (dev) | Base URL for generated report deep links |
 
 ---
@@ -223,7 +233,7 @@ cd apps/mcp-server
 # Install dependencies (from repo root)
 cd ../.. && npm install && cd apps/mcp-server
 
-# Start development server (SSE transport, hot-reload)
+# Start development server (HTTP transport, hot-reload)
 npm run dev
 
 # Build for production
@@ -238,7 +248,8 @@ npm start
 ```
 apps/mcp-server/
 ├── src/
-│   ├── index.ts              # SSE transport entry point (Express server)
+│   ├── index.ts              # HTTP entry point
+│   ├── app.ts                # Express app and Streamable HTTP transport
 │   ├── stdio.ts              # Stdio transport entry point
 │   ├── session/
 │   │   └── store.ts          # In-memory session store
@@ -264,7 +275,7 @@ You can use the [MCP Inspector](https://github.com/modelcontextprotocol/inspecto
 npm run dev
 
 # In another terminal, connect the inspector
-npx @modelcontextprotocol/inspector http://localhost:3001/mcp
+npx @modelcontextprotocol/inspector --transport http --server-url http://localhost:3001/mcp
 ```
 
 ---

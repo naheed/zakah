@@ -15,6 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { debugLog } from '../debug';
 import { ZakatMethodologySchema } from './schema';
 import { ZakatMethodologyConfig } from './types';
 import { DEFAULT_CONFIG } from './defaults';
@@ -61,7 +62,7 @@ export function loadMethodologyConfig(input: unknown): ConfigLoadResult {
     const result = ZakatMethodologySchema.safeParse(input);
 
     if (result.success) {
-        console.log(`[ZMCS Loader] Successfully loaded config: ${result.data.meta.id} v${result.data.meta.version}`);
+        debugLog(`[ZMCS Loader] Successfully loaded config: ${result.data.meta.id} v${result.data.meta.version}`);
         return {
             config: result.data,
             errors: [],

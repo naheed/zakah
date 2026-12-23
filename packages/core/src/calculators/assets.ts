@@ -15,6 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { debugLog } from '../debug';
 import {
     ZakatFormData,
     AssetBreakdown,
@@ -56,13 +57,13 @@ export function calculateRetirementAccessible(
 
     // 1. Exempt — No Zakat on this account
     if (rules.zakatability === 'exempt') {
-        console.log('[ZMCS Retirement] Method: exempt → 0');
+        debugLog('[ZMCS Retirement] Method: exempt → 0');
         return 0;
     }
 
     // 2. Deferred Upon Access — Zakat only when funds are withdrawn
     if (rules.zakatability === 'deferred_upon_access') {
-        console.log('[ZMCS Retirement] Method: deferred_upon_access → 0');
+        debugLog('[ZMCS Retirement] Method: deferred_upon_access → 0');
         return 0;
     }
 
@@ -70,7 +71,7 @@ export function calculateRetirementAccessible(
     if (rules.zakatability === 'conditional_age') {
         const threshold = rules.exemption_age ?? 59.5;
         if (age < threshold) {
-            console.log(`[ZMCS Retirement] Method: conditional_age, age ${age} < ${threshold} → exempt (0)`);
+            debugLog(`[ZMCS Retirement] Method: conditional_age, age ${age} < ${threshold} → exempt (0)`);
             return 0;
         }
 
@@ -81,22 +82,22 @@ export function calculateRetirementAccessible(
             // Bradford post-59.5: (Market Value × proxy%) 
             const proxyRate = rules.post_threshold_rate ?? 0.30;
             const result = vestedBalance * proxyRate;
-            console.log(`[ZMCS Retirement] Method: conditional_age → proxy_rate (${proxyRate}), balance ${vestedBalance} → ${result}`);
+            debugLog(`[ZMCS Retirement] Method: conditional_age → proxy_rate (${proxyRate}), balance ${vestedBalance} → ${result}`);
             return result;
         }
 
         if (postMethod === 'full') {
-            console.log(`[ZMCS Retirement] Method: conditional_age → full, balance ${vestedBalance}`);
+            debugLog(`[ZMCS Retirement] Method: conditional_age → full, balance ${vestedBalance}`);
             return vestedBalance;
         }
 
         // Default: net_accessible (fall through to net_accessible logic below)
-        console.log(`[ZMCS Retirement] Method: conditional_age → net_accessible`);
+        debugLog(`[ZMCS Retirement] Method: conditional_age → net_accessible`);
     }
 
     // 4. Full Amount (Imam Tahir Anwar / Strong Ownership)
     if (rules.zakatability === 'full') {
-        console.log(`[ZMCS Retirement] Method: full → ${vestedBalance}`);
+        debugLog(`[ZMCS Retirement] Method: full → ${vestedBalance}`);
         return vestedBalance;
     }
 
@@ -105,7 +106,7 @@ export function calculateRetirementAccessible(
 
     // If withdrawal is strictly forbidden by employer/plan
     if (!withdrawalAllowed) {
-        console.log('[ZMCS Retirement] Method: net_accessible, withdrawal forbidden → 0');
+        debugLog('[ZMCS Retirement] Method: net_accessible, withdrawal forbidden → 0');
         return 0;
     }
 
@@ -127,7 +128,7 @@ export function calculateRetirementAccessible(
     const netFactor = Math.max(0, 1 - (effectiveTaxRate + penalty));
     const result = ratedPrincipal * netFactor;
 
-    console.log(`[ZMCS Retirement] Method: net_accessible, balance ${vestedBalance}, limit ${withdrawalLimit}, vestedRate ${pensionVestedRate}, tax ${effectiveTaxRate}, penalty ${penalty} → ${result}`);
+    debugLog(`[ZMCS Retirement] Method: net_accessible, balance ${vestedBalance}, limit ${withdrawalLimit}, vestedRate ${pensionVestedRate}, tax ${effectiveTaxRate}, penalty ${penalty} → ${result}`);
     return result;
 }
 
@@ -182,7 +183,7 @@ export function calculateTotalAssets(data: ZakatFormData, config: ZakatMethodolo
     const passiveTreatment = invRules.passive_investments.treatment;
     if (passiveTreatment === 'income_only') {
         // Income-only view: principal market value is exempt; only dividends (handled separately) are zakatable
-        console.log(`[ZMCS Assets] Passive investments: treatment=income_only → principal $${data.passiveInvestmentsValue} excluded`);
+        debugLog(`[ZMCS Assets] Passive investments: treatment=income_only → principal $${data.passiveInvestmentsValue} excluded`);
     } else {
         // market_value or underlying_assets: apply the rate to principal
         total += data.passiveInvestmentsValue * invRules.passive_investments.rate;
@@ -205,7 +206,7 @@ export function calculateTotalAssets(data: ZakatFormData, config: ZakatMethodolo
     // Config-driven rate: Bradford uses 0.30 (30% proxy), most others use 1.0 (fully zakatable)
     const rothContributionsRate = config.assets.retirement.roth_contributions_rate ?? 1.0;
     total += data.rothIRAContributions * rothContributionsRate;
-    console.log(`[ZMCS Assets] Roth contributions: ${data.rothIRAContributions} × ${rothContributionsRate} = ${data.rothIRAContributions * rothContributionsRate}`);
+    debugLog(`[ZMCS Assets] Roth contributions: ${data.rothIRAContributions} × ${rothContributionsRate} = ${data.rothIRAContributions * rothContributionsRate}`);
 
     // ── Roth IRA Earnings ──
     const rothFollowTraditional = config.assets.retirement.roth_earnings_follow_traditional ?? true;
@@ -229,7 +230,7 @@ export function calculateTotalAssets(data: ZakatFormData, config: ZakatMethodolo
         total += data.fiveTwentyNineWithdrawals;
         total += data.hsaBalance;
     } else {
-        console.log('[ZMCS Assets] distributions_always_zakatable=false → withdrawals excluded');
+        debugLog('[ZMCS Assets] distributions_always_zakatable=false → withdrawals excluded');
     }
 
     // Trusts
@@ -684,7 +685,7 @@ export function calculateRateOverrides(
             amount: data.rentalPropertyIncome,
             rate: rentalRateOverride,
         });
-        console.log(
+        debugLog(
             `[ZMCS Rate Override] Rental income: $${data.rentalPropertyIncome} ` +
             `at ${(rentalRateOverride * 100).toFixed(1)}% (instead of global rate)`
         );

@@ -19,6 +19,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { z } from "zod";
 import { calculateZakat, ZakatFormData, defaultFormData, ZAKAT_PRESETS } from "@zakatflow/core";
+import { describePrices, getMetalPrices, perGram } from "../prices.js";
 import { WIDGET_URI } from "../widget/template.js";
 import { recordAnonymousCalculation, getDefaultSessionId } from "../analytics.js";
 
@@ -101,7 +102,7 @@ export function registerCalculateZakat(server: McpServer) {
 
                 // ─── Preferences ─────────────────────────────────────────
                 madhab: z.enum(ALL_MADHAB_IDS).optional().describe("School of thought for calculation rules. Available: bradford (modern synthesis), hanafi, shafii, maliki, hanbali, amja, qaradawi, tahir_anwar."),
-                nisab_standard: z.enum(['silver', 'gold']).optional().describe("Nisab threshold standard. Silver = lower threshold (more people owe Zakat), Gold = higher threshold. Most methodologies default to silver."),
+                nisab_standard: z.enum(['silver', 'gold']).optional().describe("Nisab threshold standard. Silver = lower threshold (more people owe Zakat), Gold = higher threshold. Only set this if the user asks for a specific standard. Defaults to the selected methodology's own standard."),
             },
             _meta: {
                 ui: {
@@ -125,9 +126,11 @@ export function registerCalculateZakat(server: McpServer) {
                 madhab, nisab_standard,
             } = params;
 
+            const prices = await getMetalPrices();
+
             // Helper for gram conversion if value is missing
-            const goldVal = gold_value || (gold_grams ? (gold_grams * (2650 / 31.1035)) : 0);
-            const silverVal = silver_value || (silver_grams ? (silver_grams * (24.50 / 31.1035)) : 0);
+            const goldVal = gold_value || (gold_grams ? (gold_grams * perGram(prices.gold)) : 0);
+            const silverVal = silver_value || (silver_grams ? (silver_grams * perGram(prices.silver)) : 0);
 
             const selectedMadhab = madhab || 'bradford';
 
@@ -206,11 +209,11 @@ export function registerCalculateZakat(server: McpServer) {
 
                 // Preferences
                 madhab: selectedMadhab,
-                nisabStandard: nisab_standard || 'silver',
+                nisabStandard: nisab_standard || ZAKAT_PRESETS[selectedMadhab]?.thresholds.nisab.default_standard || 'silver',
                 hasPreciousMetals: !!(goldVal || gold_jewelry || silverVal || silver_jewelry),
             };
 
-            const result = calculateZakat(formData);
+            const result = calculateZakat(formData, prices.silver, prices.gold);
 
             // Generate compact deep-link — strip zero-value and default fields to minimize URL length
             const isDev = process.env.NODE_ENV === 'development';
@@ -250,6 +253,7 @@ export function registerCalculateZakat(server: McpServer) {
                 methodology: methodologyName,
                 methodologyId: selectedMadhab,
                 reportLink,
+                metalPrices: prices,
             };
 
             // Record anonymized event (fire-and-forget, never blocks response)
@@ -288,7 +292,8 @@ export function registerCalculateZakat(server: McpServer) {
 Total Assets: $${result.totalAssets.toLocaleString()}
 Total Liabilities (Deductible): $${result.totalLiabilities.toLocaleString()}
 Net Zakatable Wealth: $${result.netZakatableWealth.toLocaleString()}
-Nisab Threshold: $${result.nisab.toLocaleString()}
+Nisab Threshold: $${result.nisab.toLocaleString()} (${formData.nisabStandard} standard)
+Metal Prices: ${describePrices(prices)}
 Exceeds Nisab: ${result.isAboveNisab ? 'Yes' : 'No'}
 Zakat Due: $${result.zakatDue.toLocaleString()}
 Methodology: ${methodologyName}

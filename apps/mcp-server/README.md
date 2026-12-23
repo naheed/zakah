@@ -23,7 +23,8 @@ The ZakatFlow MCP Server exposes Islamic finance calculation tools via the [Mode
 ```
 apps/mcp-server/
 ├── src/
-│   ├── index.ts                  # Server bootstrap + tool registration
+│   ├── index.ts                  # HTTP entry point
+│   ├── app.ts                    # Streamable HTTP app + tool registration
 │   ├── stdio.ts                  # MCP stdio transport
 │   ├── crypto.ts                 # AES-256-GCM encryption (Privacy Vault)
 │   ├── supabase.ts               # Gateway client via edge functions
@@ -88,11 +89,14 @@ cp apps/mcp-server/.env.example apps/mcp-server/.env.local
 ### Running
 
 ```bash
+# Build the core package first
+npm run build --workspace=packages/core
+
 # Development (watch mode)
 npm run dev --workspace=apps/mcp-server
 
 # Connect via MCP Inspector
-npx @modelcontextprotocol/inspector node dist/index.js
+npx @modelcontextprotocol/inspector --transport http --server-url http://localhost:3001/mcp
 ```
 
 ---
