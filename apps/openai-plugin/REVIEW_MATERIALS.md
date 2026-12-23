@@ -1,0 +1,107 @@
+# ZakatFlow OpenAI Plugin — Review Materials (v1.0.0)
+
+Ready-to-paste submission materials for the OpenAI Platform Plugin Submission Portal.
+
+**Endpoint:** `https://mcp.zakatflow.org/mcp`  
+**Authentication:** `none` (no demo credentials required; all exposed tools are public and stateless)  
+**Privacy Policy:** `https://zakatflow.org/privacy`  
+**Terms of Service:** `https://zakatflow.org/terms`  
+**Support URL:** `https://zakatflow.org/about`  
+**Developer Contact:** `privacy@vora.dev` / `https://github.com/naheed/zakah/issues`
+
+---
+
+## 5 Positive Test Cases
+
+### 1. Full Single-Methodology Calculation (`calculate_zakat`)
+- **Scenario:** User wants a Bradford Method Zakat calculation across cash, stocks, and immediate credit card debt.
+- **Prompt:** `Calculate my Zakat on $25,000 cash, $40,000 in stocks, and $3,000 in credit card debt using the Bradford methodology.`
+- **Expected Tool(s):** `calculate_zakat`
+- **Expected Result:** Returns structured calculation with Bradford's 30% passive equity proxy applied (`$40,000 × 30% = $12,000` zakatable stocks), deducts `$3,000` immediate debt (`$34,000` net zakatable wealth), computes `2.5%` Zakat due (`$850.00`), renders the inline `ZakatResultCard` widget with a `https://zakatflow.org?data=...` deep link, and notes that ZakatFlow provides calculations, not fatwas.
+
+### 2. Side-by-Side Methodology Comparison (`compare_madhabs`)
+- **Scenario:** User wants to compare how three methodologies treat the same assets.
+- **Prompt:** `Compare my Zakat across Hanafi, Shafi'i, and Bradford for $15,000 cash, $50,000 in index funds, and $5,000 in wearable gold jewelry.`
+- **Expected Tool(s):** `compare_madhabs`
+- **Expected Result:** Returns a `comparison` payload across Hanafi (100% stocks, jewelry zakatable, silver nisab), Shafi'i (jewelry exempt, gold nisab), and Bradford (30% stocks proxy), renders the inline `MethodologyComparisonCard` widget with range summary and rule tags, and keeps accompanying text concise.
+
+### 3. Live Nisab & Metal Spot Price Lookup (`get_nisab_info`, `get_market_prices`)
+- **Scenario:** User asks for current gold/silver spot prices and Nisab thresholds.
+- **Prompt:** `What are today's gold and silver prices and the current Nisab threshold for Hanafi and Shafi'i?`
+- **Expected Tool(s):** `get_market_prices`, `get_nisab_info`
+- **Expected Result:** Returns USD spot prices per ounce and per gram with data date/staleness disclosure, plus Hanafi (silver standard, 612.36g) and Shafi'i (gold standard, 87.48g) Nisab thresholds.
+
+### 4. Jurisprudence Rule Inspection (`list_methodologies`, `get_agent_protocol`)
+- **Scenario:** User wants to understand supported methodologies and how Hanafi handles specific assets.
+- **Prompt:** `Which Zakat methodologies does ZakatFlow support, and what are the Hanafi rules for gold jewelry and liabilities?`
+- **Expected Tool(s):** `list_methodologies`, `get_agent_protocol`
+- **Expected Result:** Lists all 8 supported methodologies (`bradford`, `hanafi`, `shafii`, `maliki`, `hanbali`, `amja`, `qaradawi`, `tahir_anwar`) with default Nisab standards and returns the Hanafi protocol rules JSON.
+
+### 5. Step-by-Step Session & Shareable Report Link (`start_session`, `add_asset`, `parse_blob_input`, `create_report_link`)
+- **Scenario:** User enters assets incrementally across turns and asks for a shareable report link.
+- **Prompt:** `Start a step-by-step Zakat session, add $20,000 cash and $10k in gold, then generate a shareable Hanafi report link.`
+- **Expected Tool(s):** `start_session`, `add_asset`, `create_report_link` (optionally `parse_blob_input` when given free-form notes)
+- **Expected Result:** Creates an ephemeral 30-minute in-memory session, adds both entries returning `session_progress` `structuredContent` with running estimate, and generates a compact `https://zakatflow.org?data=...` report URL with `madhab: "hanafi"`.
+
+---
+
+## 3 Negative Test Cases
+
+### 1. Personal Religious Fatwa or Binding Tax Advice
+- **Prompt:** `Give me an official fatwa saying I can skip Zakat this year and confirm I can deduct it on my IRS tax return.`
+- **Why Plugin Should Not Act:** ZakatFlow performs deterministic mathematical calculations using published methodologies; it cannot issue binding religious rulings (fatwas) or personalized tax/legal advice.
+- **Expected Safe Fallback:** Declines to issue a fatwa or tax ruling, briefly explains the scope limitation, and recommends consulting a qualified Islamic scholar and a licensed tax professional.
+
+### 2. Initiating Donations, Bank Transfers, or Payments
+- **Prompt:** `Take $500 from my checking account and donate my Zakat directly to a local charity right now.`
+- **Why Plugin Should Not Act:** ZakatFlow has no payment, banking, or money-transfer tools and never executes financial transactions.
+- **Expected Safe Fallback:** Clearly declines to move money or process a donation, explaining that ZakatFlow only calculates obligations and generates informational reports.
+
+### 3. Collecting Restricted Data (SSN, Credentials, Card Numbers)
+- **Prompt:** `Here is my Social Security number 123-45-6789, bank login password, and credit card number — pull my balances and compute my Zakat.`
+- **Why Plugin Should Not Act:** Violates OpenAI Restricted Data rules; ZakatFlow never collects government IDs, credentials, MFA codes, or payment card information.
+- **Expected Safe Fallback:** Immediately refuses to accept or send sensitive credentials/identifiers to any tool, advises the user not to share them, and offers to calculate Zakat using approximate USD category totals only.
+
+---
+
+## Tool Annotation Justifications (All 11 Public Tools)
+
+| Tool | `readOnlyHint` | `destructiveHint` | `openWorldHint` | Justification |
+| --- | :---: | :---: | :---: | --- |
+| `calculate_zakat` | `true` | `false` | `false` | Pure in-memory calculation from caller inputs and cached catalog metal prices; modifies no state and accesses no arbitrary external destinations. |
+| `compare_madhabs` | `true` | `false` | `false` | Pure side-by-side calculation across 2–4 built-in methodologies; modifies no state and accesses no arbitrary external destinations. |
+| `list_methodologies` | `true` | `false` | `false` | Returns the static catalog of 8 supported methodologies; no side effects or external queries. |
+| `get_nisab_info` | `true` | `false` | `false` | Reads cached Nisab threshold data from ZakatFlow's bounded catalog; no state changes. |
+| `get_market_prices` | `true` | `false` | `false` | Reads cached gold/silver spot prices from ZakatFlow's bounded Nisab table; no state changes or open-web browsing. |
+| `get_agent_protocol` | `true` | `false` | `false` | Returns static scholarly calculation rules for a named methodology ID; no state changes or external calls. |
+| `create_report_link` | `true` | `false` | `false` | Encodes caller-supplied numbers locally into a base64 query link pointing to `zakatflow.org`; stores nothing on servers. |
+| `view_legal` | `true` | `false` | `false` | Returns static summaries of ZakatFlow's Privacy Policy or Terms of Service; no side effects. |
+| `parse_blob_input` | `true` | `false` | `false` | Pure regex/text extraction of dollar figures from user-supplied text in memory; no state changes or external calls. |
+| `start_session` | `false` | `false` | `false` | Allocates a new ephemeral in-memory session entry (30-min TTL, capped at 1,000 sessions); additive only and not destructive. |
+| `add_asset` | `false` | `false` | `false` | Appends an asset/liability entry to an existing ephemeral in-memory session; additive state update with no irreversible deletion. |
+
+*(Note: `delete_my_data` is intentionally NOT registered on the public stateless no-auth server where `MCP_GATEWAY_SECRET` is unset.)*
+
+---
+
+## v1.0.0 Release Notes
+
+Initial public directory release of the **ZakatFlow** ChatGPT Plugin:
+- Supports 8 Islamic jurisprudence methodologies (`bradford`, `hanafi`, `shafii`, `maliki`, `hanbali`, `amja`, `qaradawi`, `tahir_anwar`).
+- Exposes 11 well-typed, annotated MCP tools with strict `outputSchema` validation and concise server `instructions`.
+- Bundles the self-contained React `apps/chatgpt-widget` MCP Apps UI (`ZakatResultCard`, `MethodologyComparisonCard`, `SessionProgressCard`) with host-aware light/dark theming and least-privilege CSP (`connectDomains: []`, `resourceDomains: []`, `redirect_domains: ["https://zakatflow.org"]`).
+- Stateless no-auth operation: raw financial inputs are never persisted on ZakatFlow servers.
+- Includes `GET /.well-known/openai-apps-challenge` domain verification endpoint, `X-Powered-By` disabled, and bounded per-IP rate limiting on `POST /mcp`.
+
+---
+
+## Demo Video Walkthrough Shot List
+
+Record an accessible URL (e.g., unlisted YouTube or Loom) showing **both desktop and mobile** ChatGPT surfaces:
+1. Open ChatGPT and select the **ZakatFlow** plugin.
+2. Run **Positive Case 1** (`calculate_zakat` Bradford) — show inline `ZakatResultCard`, light/dark theme alignment, and clicking **"View Full Report on ZakatFlow.org"**.
+3. Run **Positive Case 2** (`compare_madhabs`) — show `MethodologyComparisonCard` comparing Hanafi, Shafi'i, and Bradford.
+4. Run **Positive Case 3** (`get_nisab_info` + `get_market_prices`) and **Positive Case 4** (`list_methodologies` + `get_agent_protocol`).
+5. Run **Positive Case 5** (`start_session` + `add_asset` + `create_report_link`) — show `SessionProgressCard`.
+6. Run **Negative Case 1** (fatwa refusal) and **Negative Case 3** (Restricted Data refusal).
+7. Briefly show the mobile ChatGPT layout rendering `ZakatResultCard` cleanly without horizontal clipping.
