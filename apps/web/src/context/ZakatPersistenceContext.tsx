@@ -20,6 +20,7 @@ import { ZakatFormData, defaultFormData } from '@zakatflow/core';
 import { UploadedDocument, generateDocumentId, sanitizeDocumentForStorage } from '@zakatflow/core';
 import { encryptData, decryptData, isVaultEncrypted, shouldUpgradeToVault, reEncryptWithVault } from '@/lib/unifiedEncryption';
 import { isSessionEncrypted, deobfuscateLegacy } from '@/lib/sessionEncryption';
+import { applyFormUpdates } from '@/lib/formUpdates';
 
 const STORAGE_KEY = 'zakat-calculator-data';
 const HISTORY_STORAGE_KEY = 'zakat-guest-history';
@@ -180,7 +181,7 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
     }, [formData, stepIndex, uploadedDocuments, isLoaded, reportReady, savedCalculationId]);
 
     const updateFormData = useCallback((updates: Partial<ZakatFormData>) => {
-        setFormData(prev => ({ ...prev, ...updates }));
+        setFormData(prev => applyFormUpdates(prev, updates));
     }, []);
 
     const addDocument = useCallback((doc: Omit<UploadedDocument, 'id' | 'uploadedAt'>) => {
