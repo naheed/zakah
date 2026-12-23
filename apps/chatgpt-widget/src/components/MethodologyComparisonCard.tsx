@@ -11,8 +11,8 @@ interface Props {
 }
 
 /**
- * Polished methodology comparison card with winner highlight,
- * animated entries, and key rule badges.
+ * Host-aware methodology comparison card showing side-by-side results
+ * and key calculation rules across Islamic jurisprudence methodologies.
  */
 export function MethodologyComparisonCard({ result }: Props) {
     const fmt = (v: number) =>
@@ -20,96 +20,92 @@ export function MethodologyComparisonCard({ result }: Props) {
 
     const fmtPct = (v: number) => `${(v * 100).toFixed(0)}%`;
 
-    // Find the lowest Zakat amount (most conservative)
-    const validEntries = result.comparisons.filter(e => !e.error);
-    const minZakat = Math.min(...validEntries.map(e => e.zakatDue));
-    const maxZakat = Math.max(...validEntries.map(e => e.zakatDue));
+    const validEntries = result.comparisons.filter((e) => !e.error && typeof e.zakatDue === 'number');
+    const minZakat = validEntries.length > 0 ? Math.min(...validEntries.map((e) => e.zakatDue)) : 0;
+    const maxZakat = validEntries.length > 0 ? Math.max(...validEntries.map((e) => e.zakatDue)) : 0;
 
     return (
         <div className="zf-card animate-fade-in">
-            {/* Header */}
-            <div className="flex items-center gap-2 mb-1">
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-sm font-bold">
-                    ⚖
-                </div>
-                <div>
-                    <h2 className="text-base font-semibold text-[var(--zf-text)]">
-                        Methodology Comparison
-                    </h2>
-                    <p className="text-xs text-[var(--zf-text-muted)]">
-                        {result.comparisons.length} schools of thought
-                    </p>
-                </div>
+            {/* Header (no duplicate logo per OpenAI UI guidelines) */}
+            <div className="mb-3">
+                <h2 className="text-base font-semibold" style={{ color: 'var(--zf-text)' }}>
+                    Methodology Comparison
+                </h2>
+                <p className="text-xs" style={{ color: 'var(--zf-text-muted)' }}>
+                    {result.comparisons.length} schools of thought
+                </p>
             </div>
 
             {/* Range summary */}
             {validEntries.length >= 2 && (
-                <div className="flex items-center gap-2 mb-4 px-3 py-2 rounded-lg bg-blue-50 dark:bg-blue-950/20 text-xs text-[var(--zf-text-muted)]">
+                <div className="zf-surface flex items-center gap-2 mb-3 px-3 py-2 text-xs" style={{ color: 'var(--zf-text-muted)' }}>
                     <span>Range:</span>
-                    <span className="font-semibold text-[var(--zf-text)]">{fmt(minZakat)}</span>
+                    <span className="font-semibold tabular-nums" style={{ color: 'var(--zf-text)' }}>{fmt(minZakat)}</span>
                     <span>→</span>
-                    <span className="font-semibold text-[var(--zf-text)]">{fmt(maxZakat)}</span>
+                    <span className="font-semibold tabular-nums" style={{ color: 'var(--zf-text)' }}>{fmt(maxZakat)}</span>
                 </div>
             )}
 
             {/* Comparison Entries */}
             <div className="space-y-2.5">
-                {result.comparisons.map((entry: MethodologyEntry, i: number) => {
-                    const isLowest = entry.zakatDue === minZakat && !entry.error;
-                    const barWidth = maxZakat > 0 ? (entry.zakatDue / maxZakat) * 100 : 0;
+                {result.comparisons.map((entry: MethodologyEntry) => {
+                    const isLowest = validEntries.length > 0 && entry.zakatDue === minZakat && !entry.error;
+                    const barWidth = maxZakat > 0 ? Math.min(100, Math.max(0, (entry.zakatDue / maxZakat) * 100)) : 0;
 
                     return (
                         <div
                             key={entry.methodologyId}
-                            className={`relative border rounded-lg p-3 transition-all animate-slide-up ${isLowest
-                                    ? 'border-emerald-300 dark:border-emerald-700 bg-emerald-50/50 dark:bg-emerald-950/10'
-                                    : 'border-[var(--zf-border)]'
-                                }`}
-                            style={{ animationDelay: `${i * 100}ms` }}
+                            className="rounded-lg p-3"
+                            style={{
+                                border: `1px solid ${isLowest ? 'var(--zf-accent-border)' : 'var(--zf-border)'}`,
+                                background: isLowest ? 'var(--zf-accent-soft)' : 'transparent',
+                            }}
                         >
                             {entry.error ? (
-                                <div className="text-sm text-red-500">{entry.error}</div>
+                                <div className="text-sm" style={{ color: 'var(--zf-danger-text)' }}>{entry.error}</div>
                             ) : (
                                 <>
-                                    <div className="flex justify-between items-center mb-2">
-                                        <div className="flex items-center gap-1.5">
-                                            <span className="font-medium text-sm text-[var(--zf-text)]">
+                                    <div className="flex justify-between items-center gap-2 mb-2">
+                                        <div className="flex items-center gap-1.5 flex-wrap">
+                                            <span className="font-medium text-sm" style={{ color: 'var(--zf-text)' }}>
                                                 {entry.methodologyName}
                                             </span>
-                                            {isLowest && (
-                                                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
+                                            {isLowest && validEntries.length >= 2 && (
+                                                <span className="zf-badge zf-badge--success">
                                                     Lowest
                                                 </span>
                                             )}
                                         </div>
-                                        <span className="text-lg font-bold tabular-nums text-[var(--zf-text)]">
+                                        <span className="text-base font-bold tabular-nums" style={{ color: 'var(--zf-text)' }}>
                                             {fmt(entry.zakatDue)}
                                         </span>
                                     </div>
 
                                     {/* Relative bar */}
-                                    <div className="h-1.5 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden mb-2">
+                                    <div className="zf-track h-1.5 mb-2">
                                         <div
-                                            className={`h-full rounded-full transition-all duration-700 ease-out ${isLowest
-                                                    ? 'bg-gradient-to-r from-emerald-400 to-teal-400'
-                                                    : 'bg-gradient-to-r from-blue-400 to-indigo-400'
-                                                }`}
-                                            style={{ width: `${barWidth}%` }}
+                                            className="h-full rounded-full transition-all duration-500 ease-out"
+                                            style={{
+                                                width: `${barWidth}%`,
+                                                background: isLowest ? 'var(--zf-accent)' : 'var(--zf-bar-muted)',
+                                            }}
                                         />
                                     </div>
 
                                     {/* Key Rules */}
-                                    <div className="flex gap-1.5 flex-wrap">
-                                        <span className="zf-rule-tag">
-                                            Stocks {fmtPct(entry.keyRules.passiveInvestmentRate)}
-                                        </span>
-                                        <span className="zf-rule-tag">
-                                            {entry.keyRules.liabilityMethod.replace(/_/g, ' ')}
-                                        </span>
-                                        <span className="zf-rule-tag">
-                                            {entry.keyRules.nisabStandard} nisab
-                                        </span>
-                                    </div>
+                                    {entry.keyRules && (
+                                        <div className="flex gap-1.5 flex-wrap">
+                                            <span className="zf-rule-tag">
+                                                Stocks {fmtPct(entry.keyRules.passiveInvestmentRate)}
+                                            </span>
+                                            <span className="zf-rule-tag">
+                                                {entry.keyRules.liabilityMethod.replace(/_/g, ' ')}
+                                            </span>
+                                            <span className="zf-rule-tag">
+                                                {entry.keyRules.nisabStandard} nisab
+                                            </span>
+                                        </div>
+                                    )}
                                 </>
                             )}
                         </div>

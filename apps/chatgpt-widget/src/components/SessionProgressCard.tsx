@@ -10,15 +10,6 @@ interface Props {
     session: SessionProgress;
 }
 
-const ASSET_ICONS: Record<string, string> = {
-    cash: '💵',
-    gold: '🥇',
-    silver: '🥈',
-    stocks: '📈',
-    retirement: '🏦',
-    loans: '📋',
-};
-
 const ASSET_LABELS: Record<string, string> = {
     cash: 'Cash & Checking',
     gold: 'Gold Investments',
@@ -29,57 +20,50 @@ const ASSET_LABELS: Record<string, string> = {
 };
 
 /**
- * Interactive session progress card.
- * Shows the running state of a multi-turn Zakat calculation session,
- * including added assets, a running total, and the "next step" hint.
+ * Host-aware session progress card for step-by-step Zakat calculation sessions.
  */
 export function SessionProgressCard({ session }: Props) {
     const fmt = (v: number) =>
         new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(v);
 
     const totalAssets = session.assets
-        .filter(a => a.type !== 'loans')
+        .filter((a) => a.type !== 'loans')
         .reduce((sum, a) => sum + a.amount, 0);
 
     const totalLiabilities = session.assets
-        .filter(a => a.type === 'loans')
+        .filter((a) => a.type === 'loans')
         .reduce((sum, a) => sum + a.amount, 0);
 
     const progressSteps: SessionAsset['type'][] = ['cash', 'gold', 'stocks', 'retirement', 'loans'];
-    const completedTypes = new Set(session.assets.map(a => a.type));
-    const completedCount = progressSteps.filter(s => completedTypes.has(s)).length;
+    const completedTypes = new Set(session.assets.map((a) => a.type));
+    const completedCount = progressSteps.filter((s) => completedTypes.has(s)).length;
 
     return (
         <div className="zf-card animate-fade-in">
             {/* Header */}
-            <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white text-sm font-bold">
-                        ✦
-                    </div>
-                    <div>
-                        <h2 className="text-base font-semibold text-[var(--zf-text)]">
-                            Session Progress
-                        </h2>
-                        <p className="text-xs text-[var(--zf-text-muted)]">
-                            {session.assets.length} asset{session.assets.length !== 1 ? 's' : ''} added
-                        </p>
-                    </div>
+            <div className="flex items-center justify-between gap-2 mb-3">
+                <div>
+                    <h2 className="text-base font-semibold" style={{ color: 'var(--zf-text)' }}>
+                        Session Progress
+                    </h2>
+                    <p className="text-xs" style={{ color: 'var(--zf-text-muted)' }}>
+                        {session.assets.length} item{session.assets.length !== 1 ? 's' : ''} added · {session.methodology}
+                    </p>
                 </div>
                 <span className="zf-badge zf-badge--info">
                     {completedCount}/{progressSteps.length} categories
                 </span>
             </div>
 
-            {/* Progress dots */}
-            <div className="flex gap-1.5 mb-4">
+            {/* Progress segments */}
+            <div className="flex gap-1.5 mb-3">
                 {progressSteps.map((step) => (
                     <div
                         key={step}
-                        className={`flex-1 h-1.5 rounded-full transition-colors duration-500 ${completedTypes.has(step as SessionAsset['type'])
-                            ? 'bg-gradient-to-r from-violet-400 to-purple-500'
-                            : 'bg-gray-200 dark:bg-gray-700'
-                            }`}
+                        className="flex-1 h-1.5 rounded-full transition-colors duration-300"
+                        style={{
+                            background: completedTypes.has(step) ? 'var(--zf-accent)' : 'var(--zf-track-bg)',
+                        }}
                         title={ASSET_LABELS[step] || step}
                     />
                 ))}
@@ -87,23 +71,19 @@ export function SessionProgressCard({ session }: Props) {
 
             {/* Assets List */}
             {session.assets.length > 0 && (
-                <div className="space-y-1.5 mb-4">
+                <div className="space-y-1.5 mb-3">
                     {session.assets.map((asset: SessionAsset, i: number) => (
                         <div
                             key={`${asset.type}-${i}`}
-                            className="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-gray-50 dark:bg-gray-800/50 animate-slide-up"
-                            style={{ animationDelay: `${i * 60}ms` }}
+                            className="zf-surface flex items-center justify-between py-1.5 px-2.5"
                         >
-                            <div className="flex items-center gap-2">
-                                <span className="text-base">{ASSET_ICONS[asset.type] || '💰'}</span>
-                                <span className="text-sm text-[var(--zf-text)]">
-                                    {ASSET_LABELS[asset.type] || asset.type}
-                                </span>
-                            </div>
-                            <span className={`text-sm font-medium tabular-nums ${asset.type === 'loans'
-                                ? 'text-red-500'
-                                : 'text-[var(--zf-text)]'
-                                }`}>
+                            <span className="text-sm" style={{ color: 'var(--zf-text)' }}>
+                                {ASSET_LABELS[asset.type] || asset.type}
+                            </span>
+                            <span
+                                className="text-sm font-medium tabular-nums"
+                                style={{ color: asset.type === 'loans' ? 'var(--zf-danger-text)' : 'var(--zf-text)' }}
+                            >
                                 {asset.type === 'loans' ? '−' : ''}{fmt(asset.amount)}
                             </span>
                         </div>
@@ -112,25 +92,25 @@ export function SessionProgressCard({ session }: Props) {
             )}
 
             {/* Running Totals */}
-            <div className="border-t border-[var(--zf-border)] pt-3 space-y-1.5">
+            <div className="pt-3 space-y-1.5" style={{ borderTop: '1px solid var(--zf-border)' }}>
                 <div className="flex justify-between text-sm">
-                    <span className="text-[var(--zf-text-muted)]">Total Assets</span>
-                    <span className="font-semibold tabular-nums text-[var(--zf-text)]">
+                    <span style={{ color: 'var(--zf-text-muted)' }}>Total Assets</span>
+                    <span className="font-semibold tabular-nums" style={{ color: 'var(--zf-text)' }}>
                         {fmt(totalAssets)}
                     </span>
                 </div>
                 {totalLiabilities > 0 && (
                     <div className="flex justify-between text-sm">
-                        <span className="text-[var(--zf-text-muted)]">Liabilities</span>
-                        <span className="font-semibold tabular-nums text-red-500">
+                        <span style={{ color: 'var(--zf-text-muted)' }}>Liabilities</span>
+                        <span className="font-semibold tabular-nums" style={{ color: 'var(--zf-danger-text)' }}>
                             −{fmt(totalLiabilities)}
                         </span>
                     </div>
                 )}
                 {session.runningZakat !== undefined && (
-                    <div className="flex justify-between text-sm pt-1 border-t border-dashed border-[var(--zf-border)]">
-                        <span className="text-[var(--zf-text-muted)]">Estimated Zakat</span>
-                        <span className="font-bold tabular-nums text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-600">
+                    <div className="flex justify-between text-sm pt-1.5" style={{ borderTop: '1px dashed var(--zf-border)' }}>
+                        <span style={{ color: 'var(--zf-text-muted)' }}>Estimated Zakat</span>
+                        <span className="font-bold tabular-nums" style={{ color: 'var(--zf-accent-text)' }}>
                             {fmt(session.runningZakat)}
                         </span>
                     </div>
@@ -139,8 +119,8 @@ export function SessionProgressCard({ session }: Props) {
 
             {/* Next step hint */}
             {session.nextHint && (
-                <div className="mt-3 px-3 py-2 rounded-lg bg-violet-50 dark:bg-violet-950/20 text-xs text-[var(--zf-text-muted)]">
-                    💡 {session.nextHint}
+                <div className="zf-surface mt-3 px-3 py-2 text-xs" style={{ color: 'var(--zf-text-muted)' }}>
+                    {session.nextHint}
                 </div>
             )}
         </div>

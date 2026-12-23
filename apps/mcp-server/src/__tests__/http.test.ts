@@ -330,4 +330,39 @@ describe('Streamable HTTP server', () => {
             SessionStore.clear();
         }
     });
+
+    it('serves self-contained bundled widget HTML with least-privilege CSP', async () => {
+        const client = await connect();
+        const resource = await client.readResource({ uri: 'ui://zakatflow/calculator-widget.html' });
+        expect(resource.contents).toHaveLength(1);
+
+        const content = resource.contents[0] as {
+            uri: string;
+            mimeType: string;
+            text: string;
+            _meta?: {
+                ui?: { csp?: { connectDomains?: string[]; resourceDomains?: string[] } };
+                'openai/widgetCSP'?: {
+                    connect_domains?: string[];
+                    resource_domains?: string[];
+                    redirect_domains?: string[];
+                };
+            };
+        };
+
+        expect(content.mimeType).toBe('text/html;profile=mcp-app');
+        expect(content.text).toContain('<div id="root"></div>');
+        expect(content.text).toContain('<script type="module">');
+        expect(content.text).toContain('<style>');
+        expect(content.text).not.toMatch(/<script\b[^>]*src=/i);
+        expect(content.text).not.toMatch(/<link\b[^>]*rel="stylesheet"/i);
+
+        expect(content._meta?.ui?.csp?.connectDomains).toEqual([]);
+        expect(content._meta?.ui?.csp?.resourceDomains).toEqual([]);
+        expect(content._meta?.['openai/widgetCSP']?.connect_domains).toEqual([]);
+        expect(content._meta?.['openai/widgetCSP']?.resource_domains).toEqual([]);
+        expect(content._meta?.['openai/widgetCSP']?.redirect_domains).toEqual(['https://zakatflow.org']);
+
+        await client.close();
+    });
 });
