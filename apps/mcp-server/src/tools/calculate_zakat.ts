@@ -102,7 +102,7 @@ export function registerCalculateZakat(server: McpServer) {
 
                 // ─── Preferences ─────────────────────────────────────────
                 madhab: z.enum(ALL_MADHAB_IDS).optional().describe("School of thought for calculation rules. Available: bradford (modern synthesis), hanafi, shafii, maliki, hanbali, amja, qaradawi, tahir_anwar."),
-                nisab_standard: z.enum(['silver', 'gold']).optional().describe("Nisab threshold standard. Silver = lower threshold (more people owe Zakat), Gold = higher threshold. Most methodologies default to silver."),
+                nisab_standard: z.enum(['silver', 'gold']).optional().describe("Nisab threshold standard. Silver = lower threshold (more people owe Zakat), Gold = higher threshold. Only set this if the user asks for a specific standard. Defaults to the selected methodology's own standard."),
             },
             _meta: {
                 ui: {
@@ -209,7 +209,7 @@ export function registerCalculateZakat(server: McpServer) {
 
                 // Preferences
                 madhab: selectedMadhab,
-                nisabStandard: nisab_standard || 'silver',
+                nisabStandard: nisab_standard || ZAKAT_PRESETS[selectedMadhab]?.thresholds.nisab.default_standard || 'silver',
                 hasPreciousMetals: !!(goldVal || gold_jewelry || silverVal || silver_jewelry),
             };
 
@@ -292,7 +292,7 @@ export function registerCalculateZakat(server: McpServer) {
 Total Assets: $${result.totalAssets.toLocaleString()}
 Total Liabilities (Deductible): $${result.totalLiabilities.toLocaleString()}
 Net Zakatable Wealth: $${result.netZakatableWealth.toLocaleString()}
-Nisab Threshold: $${result.nisab.toLocaleString()}
+Nisab Threshold: $${result.nisab.toLocaleString()} (${formData.nisabStandard} standard)
 Metal Prices: ${describePrices(prices)}
 Exceeds Nisab: ${result.isAboveNisab ? 'Yes' : 'No'}
 Zakat Due: $${result.zakatDue.toLocaleString()}

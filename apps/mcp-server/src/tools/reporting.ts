@@ -17,7 +17,7 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { defaultFormData, ZakatFormData } from "@zakatflow/core";
+import { defaultFormData, ZAKAT_PRESETS, ZakatFormData } from "@zakatflow/core";
 
 export function registerReportingTools(server: McpServer) {
     server.tool(
@@ -51,6 +51,7 @@ export function registerReportingTools(server: McpServer) {
                 fourOhOneKVestedBalance: retirement || 0,
                 creditCardBalance: loans || 0,
                 madhab: madhab || 'bradford',
+                nisabStandard: ZAKAT_PRESETS[madhab || 'bradford'].thresholds.nisab.default_standard,
             };
 
             // Base64 Encode

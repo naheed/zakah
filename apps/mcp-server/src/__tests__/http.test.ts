@@ -65,6 +65,42 @@ describe('Streamable HTTP server', () => {
         expect(output).not.toMatch(/98765|4321|1234|ZMCS/);
     });
 
+    it("applies each methodology's own nisab standard", async () => {
+        type Result = { zakatDue: number; isAboveNisab: boolean; nisab: number; reportLink: string };
+        const client = await connect();
+        // Between the silver and gold thresholds
+        const calculate = async (args: Record<string, unknown>) =>
+            (await client.callTool({ name: 'calculate_zakat', arguments: { cash: 5000, ...args } }))
+                .structuredContent as Result;
+        const linkData = (link: string) => JSON.parse(atob(new URL(link).searchParams.get('data')!));
+
+        const hanafi = await calculate({ madhab: 'hanafi' });
+        expect(hanafi.isAboveNisab).toBe(true);
+
+        for (const madhab of ['shafii', 'maliki', 'qaradawi']) {
+            const result = await calculate({ madhab });
+            expect(result.isAboveNisab).toBe(false);
+            expect(result.zakatDue).toBe(0);
+            expect(linkData(result.reportLink).nisabStandard).toBe('gold');
+        }
+
+        // An explicit choice still wins
+        expect((await calculate({ madhab: 'shafii', nisab_standard: 'silver' })).isAboveNisab).toBe(true);
+
+        const comparison = (await client.callTool({
+            name: 'compare_madhabs',
+            arguments: { cash: 5000, methodologies: ['hanafi', 'shafii'] },
+        })).structuredContent as { comparisons: Result[] };
+        expect(comparison.comparisons.map((c) => c.isAboveNisab)).toEqual([true, false]);
+
+        const report = text(await client.callTool({
+            name: 'create_report_link',
+            arguments: { cash: 5000, madhab: 'maliki' },
+        }));
+        expect(linkData(report.match(/\((http[^)]+)\)/)![1]).nisabStandard).toBe('gold');
+        await client.close();
+    });
+
     it('keeps a calculation session across separate connections', async () => {
         const first = await connect();
         const id = text(await first.callTool({ name: 'start_session', arguments: {} })).split('ID: ')[1];

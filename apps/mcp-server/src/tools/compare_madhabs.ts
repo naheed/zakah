@@ -144,6 +144,7 @@ export function registerCompareMadhabs(server: McpServer) {
                     creditCardBalance: loans || 0,
                     monthlyMortgage: monthly_mortgage || 0,
                     madhab: madhabId,
+                    nisabStandard: preset.thresholds.nisab.default_standard,
                     hasPreciousMetals: !!(gold_value || gold_jewelry || silver_value || silver_jewelry),
                 };
 

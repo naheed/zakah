@@ -77,7 +77,7 @@ function buildFormDataFromToolInput(input: {
         monthlyMortgage: input.monthly_mortgage || 0,
         studentLoansDue: input.student_loans || 0,
         madhab: (input.madhab || 'bradford') as ZakatFormData['madhab'],
-        nisabStandard: input.nisab_standard || 'silver',
+        nisabStandard: input.nisab_standard || ZAKAT_PRESETS[input.madhab || 'bradford'].thresholds.nisab.default_standard,
         hasPreciousMetals: !!(input.gold_value || input.gold_jewelry || input.silver_value || input.silver_jewelry),
     };
 }
