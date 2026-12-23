@@ -15,7 +15,11 @@ import {
   aggregateLegacyData,
   buildGeminiExtractionRequest,
 } from "../../../supabase/functions/parse-financial-document/extractionConfig";
-import { GOLDEN_CASES } from "../../../evals/document-extraction/golden-cases";
+import {
+  GOLDEN_CASES,
+  type GoldenStatementCase,
+} from "../../../evals/document-extraction/golden-cases";
+import { checkStatementCase } from "../../../evals/document-extraction/run-extraction-evals";
 
 describe("extractionConfig", () => {
   it("uses gemini-helium as the default model", () => {
@@ -105,5 +109,34 @@ describe("extractionConfig", () => {
         expect(fs.existsSync(path.join(webRoot, testCase.filePath))).toBe(true);
       }
     }
+  });
+
+  it("rejects duplicate holdings in fully specified golden statement checks", () => {
+    const fidelityCase = GOLDEN_CASES.find(
+      (c): c is GoldenStatementCase => c.id === "fidelity-brokerage"
+    )!;
+
+    const validArgs = {
+      documentDate: "2026-10-31",
+      accountType: "BROKERAGE",
+      accountId: "5678",
+      lineItems: [
+        { description: "Cash Sweep", amount: 4250, inferredCategory: "CASH_SAVINGS" },
+        { description: "Vanguard ETF (VTI)", amount: 42000, inferredCategory: "INVESTMENT_STOCK" },
+        { description: "Fidelity 500 (FXAIX)", amount: 18500, inferredCategory: "INVESTMENT_MUTUAL_FUND" },
+      ],
+    };
+    expect(checkStatementCase(fidelityCase, validArgs)).toEqual([]);
+
+    const duplicateArgs = {
+      ...validArgs,
+      lineItems: [
+        ...validArgs.lineItems,
+        { description: "Vanguard ETF (VTI)", amount: 42000, inferredCategory: "INVESTMENT_STOCK" },
+      ],
+    };
+    const failures = checkStatementCase(fidelityCase, duplicateArgs);
+    expect(failures.some((f) => f.includes("expected exactly 3, got 4"))).toBe(true);
+    expect(failures.some((f) => f.includes("passiveInvestmentsValue: expected 60500, got 102500"))).toBe(true);
   });
 });

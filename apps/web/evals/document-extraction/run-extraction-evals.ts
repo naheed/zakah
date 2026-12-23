@@ -47,7 +47,7 @@ function approxEqual(actual: number, expected: number, tolerancePct = 0.01): boo
   return Math.abs(actual - expected) <= absTol;
 }
 
-function checkStatementCase(
+export function checkStatementCase(
   testCase: GoldenStatementCase,
   args: Record<string, unknown>
 ): string[] {
@@ -68,9 +68,16 @@ function checkStatementCase(
   if (expected.minLineItems !== undefined && lineItems.length < expected.minLineItems) {
     failures.push(`lineItems.length: expected >= ${expected.minLineItems}, got ${lineItems.length}`);
   }
+  if (expected.exactLineItems && lineItems.length !== expected.lineItems.length) {
+    failures.push(
+      `lineItems.length: expected exactly ${expected.lineItems.length}, got ${lineItems.length} (possible duplicate or extra items)`
+    );
+  }
 
+  const matchedIndices = new Set<number>();
   for (const exp of expected.lineItems) {
-    const match = lineItems.find((item) => {
+    const matchIndex = lineItems.findIndex((item, idx) => {
+      if (matchedIndices.has(idx)) return false;
       const amountOk = approxEqual(Number(item.amount), exp.amount);
       const descOk =
         !exp.descriptionIncludes ||
@@ -79,18 +86,22 @@ function checkStatementCase(
           .includes(exp.descriptionIncludes.toLowerCase());
       return amountOk && descOk;
     });
-    if (!match) {
+    if (matchIndex === -1) {
       failures.push(
         `Missing line item: category=${exp.category}, amount=${exp.amount}` +
           (exp.descriptionIncludes ? `, desc~"${exp.descriptionIncludes}"` : "")
       );
-    } else if (
-      testCase.id !== "vanguard-401k-container" &&
-      match.inferredCategory !== exp.category
-    ) {
-      failures.push(
-        `Category mismatch for ${exp.amount}: expected "${exp.category}", got "${match.inferredCategory}"`
-      );
+    } else {
+      matchedIndices.add(matchIndex);
+      const match = lineItems[matchIndex];
+      if (
+        testCase.id !== "vanguard-401k-container" &&
+        match.inferredCategory !== exp.category
+      ) {
+        failures.push(
+          `Category mismatch for ${exp.amount}: expected "${exp.category}", got "${match.inferredCategory}"`
+        );
+      }
     }
   }
 
@@ -285,7 +296,13 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error("Eval runner failed:", err instanceof Error ? err.message : String(err));
-  process.exit(1);
-});
+const isEntrypoint =
+  Boolean(process.argv[1]) &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isEntrypoint) {
+  main().catch((err) => {
+    console.error("Eval runner failed:", err instanceof Error ? err.message : String(err));
+    process.exit(1);
+  });
+}

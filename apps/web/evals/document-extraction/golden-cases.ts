@@ -32,6 +32,7 @@ export interface GoldenStatementCase {
     accountType?: string;
     accountId?: string;
     minLineItems?: number;
+    exactLineItems?: boolean;
     lineItems: GoldenLineItemExpectation[];
     forbiddenAmounts?: number[]; // expenses or summary totals that must NOT be extracted
     legacyTotals?: Record<string, number>;
@@ -82,12 +83,17 @@ Recent Activity (Do not include in holdings):
       documentDate: "2026-10-31",
       accountType: "BROKERAGE",
       accountId: "5678",
+      exactLineItems: true,
       lineItems: [
         { category: "CASH_SAVINGS", amount: 4250, descriptionIncludes: "Sweep" },
         { category: "INVESTMENT_STOCK", amount: 42000, descriptionIncludes: "VTI" },
         { category: "INVESTMENT_MUTUAL_FUND", amount: 18500, descriptionIncludes: "FXAIX" },
       ],
       forbiddenAmounts: [200, 25],
+      legacyTotals: {
+        savingsAccounts: 4250,
+        passiveInvestmentsValue: 60500,
+      },
     },
   },
   {
@@ -109,6 +115,7 @@ Vested Investments:
       documentDate: "2026-09-30",
       accountType: "RETIREMENT_401K",
       accountId: "9012",
+      exactLineItems: true,
       lineItems: [
         { amount: 112500, category: "INVESTMENT_MUTUAL_FUND" },
         { amount: 37500, category: "INVESTMENT_BOND" },
@@ -139,6 +146,7 @@ Balances:
 `,
     expected: {
       documentDate: "2026-11-30",
+      exactLineItems: true,
       lineItems: [
         { category: "RETIREMENT_ROTH", amount: 28000 },
         { category: "CRYPTO", amount: 18500 },
@@ -166,12 +174,18 @@ Balances:
     filePath: "public/samples/sample-zakat-report.csv",
     expected: {
       documentDate: "2026-01-20",
+      exactLineItems: true,
       lineItems: [
         { category: "CASH_CHECKING", amount: 3934 },
         { category: "INVESTMENT_ACTIVE", amount: 9948 },
         { category: "LIABILITY_CREDIT_CARD", amount: 24 },
       ],
       forbiddenAmounts: [13882, 13858, 346.45],
+      legacyTotals: {
+        checkingAccounts: 3934,
+        activeInvestments: 9948,
+        creditCardBalance: 24,
+      },
     },
   },
   {
