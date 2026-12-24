@@ -4,7 +4,8 @@
  * Every Supabase request is answered here, so this never reaches the real backend.
  */
 
-import { test, expect, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 const USER_ID = '00000000-0000-4000-8000-000000000001';
 const REPORT = `/?data=${Buffer.from(JSON.stringify({ checkingAccounts: 50000, madhab: 'bradford' })).toString('base64')}`;

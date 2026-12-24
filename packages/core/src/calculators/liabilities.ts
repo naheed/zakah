@@ -16,7 +16,7 @@
  */
 
 import { debugLog } from '../debug';
-import { ZakatFormData } from '../zakatTypes';
+import { LiabilityItem, ZakatFormData } from '../zakatTypes';
 import { ZakatMethodologyConfig } from '../config/types';
 import { DEFAULT_CONFIG } from '../config/defaults';
 
@@ -24,8 +24,9 @@ import { DEFAULT_CONFIG } from '../config/defaults';
 // Liability Calculation Engine (ZMCS v1.0)
 // =============================================================================
 //
-// This function calculates total deductible liabilities based on the methodology
-// config. It supports 4 deduction methods:
+// calculateLiabilityDeductions lists what each debt deducts under the methodology
+// config, and calculateTotalLiabilities adds it up, so the itemized report and the
+// total can't disagree. It supports 4 deduction methods:
 //
 //   1. 'no_deduction'     — Return 0 (Shafi'i: debts don't prevent Zakat)
 //   2. 'full_deduction'   — All debts fully deductible (Hanafi/Hanbali)
@@ -45,135 +46,74 @@ import { DEFAULT_CONFIG } from '../config/defaults';
 //   - Tax liabilities now governed by config (were outside personal_debt.types check)
 //
 
+/** Monthly amounts: an annual rule deducts 12 payments, 'current_due' deducts one. */
+function calcRecurring(monthlyAmount: number, rule: string | undefined): number {
+    switch (rule) {
+        case 'full':
+        case '12_months':
+            return monthlyAmount * 12;
+        case 'current_due':
+            return monthlyAmount;
+        default:
+            return 0;
+    }
+}
+
+/** Lump sums are deducted as entered unless the methodology excludes them. */
+function calcLumpSum(amount: number, rule: string | undefined): number {
+    return rule === 'full' || rule === '12_months' || rule === 'current_due' ? amount : 0;
+}
+
+/** What each debt deducts from zakatable wealth. Debts that deduct nothing are left out. */
+export function calculateLiabilityDeductions(
+    data: ZakatFormData,
+    config: ZakatMethodologyConfig = DEFAULT_CONFIG
+): LiabilityItem[] {
+    const { method, personal_debt: personalRules } = config.liabilities;
+    if (method === 'no_deduction' || !personalRules.deductible) return [];
+
+    // Without per-type rules, the global method decides whether monthly costs are annualized
+    const isAnnual = method === 'full_deduction' || method === '12_month_rule';
+    const monthlyRule = isAnnual ? '12_months' : 'current_due';
+    const types = personalRules.types ?? {
+        living_expenses: monthlyRule,
+        insurance: 'full',
+        credit_cards: 'full',
+        unpaid_bills: 'full',
+        housing: monthlyRule,
+        student_loans: 'current_due',
+        taxes: 'full',
+    };
+
+    const items: LiabilityItem[] = [
+        { name: 'Living Expenses', value: calcRecurring(data.monthlyLivingExpenses, types.living_expenses) },
+        { name: 'Insurance', value: calcLumpSum(data.insuranceExpenses, types.insurance) },
+        { name: 'Credit Card', value: calcLumpSum(data.creditCardBalance, types.credit_cards) },
+        { name: 'Unpaid Bills', value: calcLumpSum(data.unpaidBills, types.unpaid_bills) },
+        { name: 'Mortgage', value: calcRecurring(data.monthlyMortgage, types.housing) },
+        { name: 'Student Loans', value: calcRecurring(data.studentLoansDue, types.student_loans) },
+    ];
+    if (data.hasTaxPayments) {
+        items.push(
+            { name: 'Property Tax', value: calcLumpSum(data.propertyTax, types.taxes) },
+            { name: 'Late Taxes', value: calcLumpSum(data.lateTaxPayments, types.taxes) },
+        );
+    }
+    return items.filter((item) => item.value > 0);
+}
+
 export function calculateTotalLiabilities(
     data: ZakatFormData,
     config: ZakatMethodologyConfig = DEFAULT_CONFIG
 ): number {
-    let total = 0;
-    const liabRules = config.liabilities;
-    const personalRules = liabRules.personal_debt;
+    const items = calculateLiabilityDeductions(data, config);
+    const total = items.reduce((sum, item) => sum + item.value, 0);
 
-    // ═══════════════════════════════════════════════════════════════════════
-    // 1. Global Method Check
-    // ═══════════════════════════════════════════════════════════════════════
-    if (liabRules.method === 'no_deduction') {
-        debugLog('[ZMCS Liabilities] Method: no_deduction → 0');
-        return 0;
+    const { cap } = config.liabilities.personal_debt;
+    if (cap && cap !== 'none') {
+        debugLog(`[ZMCS Liabilities] Cap '${cap}' is configured but not yet enforced. Total deduction: ${total}`);
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
-    // 2. Personal Debts
-    // ═══════════════════════════════════════════════════════════════════════
-    if (personalRules.deductible && personalRules.types) {
-        const types = personalRules.types;
-
-        // ── Helper: Calculate deduction amount for a monthly recurring expense ──
-        const calcRecurring = (monthlyAmount: number, rule: string | undefined): number => {
-            switch (rule) {
-                case 'full':
-                case '12_months':
-                    return monthlyAmount * 12; // Annual approximation
-                case 'current_due':
-                    return monthlyAmount * 1;  // Just this month
-                case 'none':
-                default:
-                    return 0;
-            }
-        };
-
-        // ── Helper: Calculate deduction for a lump-sum debt ──
-        const calcLumpSum = (amount: number, rule: string | undefined): number => {
-            switch (rule) {
-                case 'full':
-                case 'current_due':
-                case '12_months':
-                    return amount; // Full outstanding balance currently due
-                case 'none':
-                default:
-                    return 0;
-            }
-        };
-
-        // ── Living Expenses ──
-        const livingDeduction = calcRecurring(data.monthlyLivingExpenses, types.living_expenses);
-        total += livingDeduction;
-        if (livingDeduction > 0) {
-            debugLog(`[ZMCS Liabilities] Living expenses: ${data.monthlyLivingExpenses}/mo × rule '${types.living_expenses}' = ${livingDeduction}`);
-        }
-
-        // ── Insurance ──
-        const insuranceDeduction = calcLumpSum(data.insuranceExpenses, types.insurance);
-        total += insuranceDeduction;
-        if (insuranceDeduction > 0) {
-            debugLog(`[ZMCS Liabilities] Insurance: ${data.insuranceExpenses} × rule '${types.insurance}' = ${insuranceDeduction}`);
-        }
-
-        // ── Credit Cards ──
-        const creditDeduction = calcLumpSum(data.creditCardBalance, types.credit_cards);
-        total += creditDeduction;
-        if (creditDeduction > 0) {
-            debugLog(`[ZMCS Liabilities] Credit cards: ${data.creditCardBalance} × rule '${types.credit_cards}' = ${creditDeduction}`);
-        }
-
-        // ── Unpaid Bills ──
-        const billsDeduction = calcLumpSum(data.unpaidBills, types.unpaid_bills);
-        total += billsDeduction;
-        if (billsDeduction > 0) {
-            debugLog(`[ZMCS Liabilities] Unpaid bills: ${data.unpaidBills} × rule '${types.unpaid_bills}' = ${billsDeduction}`);
-        }
-
-        // ── Housing / Mortgage ──
-        const housingDeduction = calcRecurring(data.monthlyMortgage, types.housing);
-        total += housingDeduction;
-        if (housingDeduction > 0) {
-            debugLog(`[ZMCS Liabilities] Housing: ${data.monthlyMortgage}/mo × rule '${types.housing}' = ${housingDeduction}`);
-        }
-
-        // ── Student Loans ──
-        const studentDeduction = calcRecurring(data.studentLoansDue, types.student_loans);
-        total += studentDeduction;
-        if (studentDeduction > 0) {
-            debugLog(`[ZMCS Liabilities] Student loans: ${data.studentLoansDue}/mo × rule '${types.student_loans}' = ${studentDeduction}`);
-        }
-
-        // ── Tax Payments ──
-        if (data.hasTaxPayments) {
-            const taxDeduction = calcLumpSum(data.propertyTax + data.lateTaxPayments, types.taxes);
-            total += taxDeduction;
-            if (taxDeduction > 0) {
-                debugLog(`[ZMCS Liabilities] Taxes: ${data.propertyTax + data.lateTaxPayments} × rule '${types.taxes}' = ${taxDeduction}`);
-            }
-        }
-    } else if (personalRules.deductible && !personalRules.types) {
-        // If deductible but no per-type rules, fall back to global method
-        debugLog('[ZMCS Liabilities] Deductible but no per-type rules; using global method fallback');
-        const isAnnual = liabRules.method === 'full_deduction' || liabRules.method === '12_month_rule';
-        const multiplier = isAnnual ? 12 : 1;
-
-        total += data.monthlyLivingExpenses * multiplier;
-        total += data.insuranceExpenses;
-        total += data.creditCardBalance;
-        total += data.unpaidBills;
-        total += data.monthlyMortgage * multiplier;
-        total += data.studentLoansDue;
-
-        if (data.hasTaxPayments) {
-            total += data.propertyTax;
-            total += data.lateTaxPayments;
-        }
-    }
-
-    // ═══════════════════════════════════════════════════════════════════════
-    // 3. Cap Check (if configured)
-    // ═══════════════════════════════════════════════════════════════════════
-    if (personalRules.cap && personalRules.cap !== 'none') {
-        // Future: Implement cap logic.
-        // 'total_assets': total liabilities cannot exceed total assets
-        // 'total_cash': total liabilities cannot exceed liquid cash
-        // For now, log a warning if cap is set but not yet enforced.
-        debugLog(`[ZMCS Liabilities] Cap '${personalRules.cap}' is configured but not yet enforced. Total deduction: ${total}`);
-    }
-
-    debugLog(`[ZMCS Liabilities] Total deductible liabilities: ${total}`);
+    debugLog('[ZMCS Liabilities] Deductions:', items, 'total:', total);
     return total;
 }

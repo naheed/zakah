@@ -162,7 +162,7 @@ export function AssetStepWrapper({
     }
 
     // Merge line items into form data (cross-question mapping)
-    const updatedData = mergeAccountIntoFormData(data, account.lineItems);
+    const updatedData = mergeAccountIntoFormData(data, account.lineItems, account.type);
     updateData(updatedData);
 
     toast({

@@ -39,7 +39,8 @@ import {
     Path,
 } from "@react-pdf/renderer";
 import { DOMAIN_CONFIG } from "@/lib/domainConfig";
-import { EnhancedAssetBreakdown, AssetCategory, ZakatFormData, ZakatReport, Madhab, ZAKAT_PRESETS, DEFAULT_CONFIG } from "@zakatflow/core";
+import { getLiabilityRows, getReportAssets } from "@/lib/reportRows";
+import { EnhancedAssetBreakdown, AssetCategory, ZakatFormData, ZakatReport, Madhab } from "@zakatflow/core";
 // QR code removed for cleaner reports
 import { getAssetRuleExplanations, getMethodologyDisplayName } from "@zakatflow/core";
 
@@ -504,18 +505,11 @@ export function ZakatPDFDocumentV2({
     // Let's assume I will do TWO edits. One for imports, one for usage.
     // THIS EDIT IS FOR USAGE.
 
-    const rules = getAssetRuleExplanations(data.madhab as Madhab || 'bradford');
+    const rules = getAssetRuleExplanations(data.madhab as Madhab || 'bradford', data.formData);
 
-    const categories = [
-        { key: 'liquidAssets', cat: data.enhancedBreakdown.liquidAssets, sub: rules.liquidAssets.sub, ruling: rules.liquidAssets.ruling },
-        { key: 'investments', cat: data.enhancedBreakdown.investments, sub: rules.investments.sub, ruling: rules.investments.ruling },
-        { key: 'retirement', cat: data.enhancedBreakdown.retirement, sub: rules.retirement.sub, ruling: rules.retirement.ruling },
-        { key: 'preciousMetals', cat: data.enhancedBreakdown.preciousMetals, sub: rules.preciousMetals.sub, ruling: rules.preciousMetals.ruling },
-        { key: 'crypto', cat: data.enhancedBreakdown.crypto, sub: rules.crypto.sub, ruling: rules.crypto.ruling },
-        { key: 'realEstate', cat: data.enhancedBreakdown.realEstate, sub: rules.realEstate.sub, ruling: rules.realEstate.ruling },
-        { key: 'business', cat: data.enhancedBreakdown.business, sub: rules.business.sub, ruling: rules.business.ruling },
-        { key: 'debtOwedToYou', cat: data.enhancedBreakdown.debtOwedToYou, sub: rules.debtOwedToYou.sub, ruling: rules.debtOwedToYou.ruling },
-    ].filter(c => c.cat.total > 0);
+    const categories = getReportAssets(data.enhancedBreakdown).map(({ key, cat }) => ({ key, cat, ...rules[key] }));
+
+    const liabilityRows = data.formData ? getLiabilityRows(data.formData) : [];
 
     const totalPurification = data.interestToPurify + data.dividendsToPurify;
 
@@ -639,97 +633,34 @@ export function ZakatPDFDocumentV2({
                     )}
 
                     {/* Liabilities Table */}
-                    {data.formData && (() => {
-                        const hasAnyInputs = [
-                            'monthlyLivingExpenses', 'insuranceExpenses', 'creditCardBalance',
-                            'unpaidBills', 'monthlyMortgage', 'studentLoansDue',
-                            'propertyTax', 'lateTaxPayments'
-                        ].some(key => {
-                            const val = data.formData![key as keyof ZakatFormData] as number | undefined;
-                            return val && val > 0;
-                        });
-
-                        if (!hasAnyInputs) return null;
-
-                        return (
-                            <View style={{ marginTop: 16 }}>
-                                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 8 }}>
-                                    <Text style={[styles.dateLabel, { color: COLORS.danger }]}>LIABILITIES DEDUCTED</Text>
-                                </View>
-                                <View style={styles.tableHeaderRow}>
-                                    <Text style={[styles.tableHeaderCell, styles.col1]}>Debt Category</Text>
-                                    <Text style={[styles.tableHeaderCell, styles.col2]}>Amount</Text>
-                                    <Text style={[styles.tableHeaderCell, styles.col3]}>Rule</Text>
-                                    <Text style={[styles.tableHeaderCell, styles.col4]}>Deduction</Text>
-                                </View>
-
-                                {(() => {
-                                    const effectiveConfig = ZAKAT_PRESETS[data.madhab || 'bradford'] || DEFAULT_CONFIG;
-                                    const liabRules = effectiveConfig.liabilities;
-                                    const personalRules = liabRules.personal_debt;
-                                    const types = (personalRules.types || {}) as Record<string, string>;
-
-                                    const liabilityFields = [
-                                        { key: 'monthlyLivingExpenses', label: 'Living Expenses', ruleType: types.living_expenses, isRecurring: true },
-                                        { key: 'insuranceExpenses', label: 'Insurance', ruleType: types.insurance, isRecurring: false },
-                                        { key: 'creditCardBalance', label: 'Credit Card Balance', ruleType: types.credit_cards, isRecurring: false },
-                                        { key: 'unpaidBills', label: 'Unpaid Bills', ruleType: types.unpaid_bills, isRecurring: false },
-                                        { key: 'monthlyMortgage', label: 'Housing/Mortgage', ruleType: types.housing, isRecurring: true },
-                                        { key: 'studentLoansDue', label: 'Student Loans', ruleType: types.student_loans, isRecurring: true },
-                                        { key: 'propertyTax', label: 'Property Tax', ruleType: types.taxes, isRecurring: false },
-                                        { key: 'lateTaxPayments', label: 'Late Tax Payments', ruleType: types.taxes, isRecurring: false },
-                                    ];
-
-                                    return liabilityFields.map((l, idx) => {
-                                        const val = data.formData![l.key as keyof ZakatFormData] as number | undefined;
-                                        if (!val || val <= 0) return null;
-
-                                        let ruleDesc = l.ruleType || "Global Fallback";
-                                        let deduction = 0;
-                                        let multiplier = 1;
-
-                                        if (liabRules.method === 'no_deduction') {
-                                            deduction = 0;
-                                            ruleDesc = "Not Deductible";
-                                        } else if (personalRules.deductible) {
-                                            if (personalRules.types) {
-                                                const rule = l.ruleType;
-                                                if (rule === 'full' || rule === '12_months') multiplier = l.isRecurring ? 12 : 1;
-                                                else if (rule === 'none') multiplier = 0;
-                                                else multiplier = 1; // current_due
-                                            } else {
-                                                const isAnnual = liabRules.method === 'full_deduction' || liabRules.method === '12_month_rule';
-                                                multiplier = isAnnual && l.isRecurring ? 12 : 1;
-                                            }
-                                            deduction = val * multiplier;
-                                            if (l.isRecurring && multiplier === 12) ruleDesc = "Annualized (12 Mo.)";
-                                            else if (multiplier === 1) ruleDesc = l.isRecurring ? "Current Mo." : "Full Value";
-                                            else if (multiplier === 0) ruleDesc = "Not Deductible";
-                                        }
-
-                                        // Always render the row if they inputted a value to show it wasn't lost
-                                        // if (deduction <= 0) return null;
-
-                                        return (
-                                            <View key={`liab-${idx}`} style={styles.tableRow}>
-                                                <View style={[styles.col1, { flexDirection: 'row', alignItems: 'center' }]}>
-                                                    <View>
-                                                        <Text style={styles.categoryLabel}>{l.label}</Text>
-                                                        <Text style={styles.categorySub}>Personal Debt</Text>
-                                                    </View>
-                                                </View>
-                                                <Text style={[styles.col2, styles.cellMono]}>{formatCurrency(val, data.currency, 0)}</Text>
-                                                <View style={[styles.col3, { alignItems: 'center' }]}>
-                                                    <Text style={[styles.weightBadge, { backgroundColor: COLORS.dangerBg, color: COLORS.danger }]}>{ruleDesc}</Text>
-                                                </View>
-                                                <Text style={[styles.col4, styles.cellBold]}>{deduction > 0 ? `-${formatCurrency(deduction, data.currency, 0)}` : formatCurrency(0, data.currency, 0)}</Text>
-                                            </View>
-                                        );
-                                    });
-                                })()}
+                    {liabilityRows.length > 0 && (
+                        <View style={{ marginTop: 16 }}>
+                            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 8 }}>
+                                <Text style={[styles.dateLabel, { color: COLORS.danger }]}>LIABILITIES DEDUCTED</Text>
                             </View>
-                        );
-                    })()}
+                            <View style={styles.tableHeaderRow}>
+                                <Text style={[styles.tableHeaderCell, styles.col1]}>Debt Category</Text>
+                                <Text style={[styles.tableHeaderCell, styles.col2]}>Amount</Text>
+                                <Text style={[styles.tableHeaderCell, styles.col3]}>Rule</Text>
+                                <Text style={[styles.tableHeaderCell, styles.col4]}>Deduction</Text>
+                            </View>
+                            {liabilityRows.map(row => (
+                                <View key={row.label} style={styles.tableRow}>
+                                    <View style={[styles.col1, { flexDirection: 'row', alignItems: 'center' }]}>
+                                        <View>
+                                            <Text style={styles.categoryLabel}>{row.label}</Text>
+                                            <Text style={styles.categorySub}>Personal Debt</Text>
+                                        </View>
+                                    </View>
+                                    <Text style={[styles.col2, styles.cellMono]}>{formatCurrency(row.amount, data.currency, 0)}</Text>
+                                    <View style={[styles.col3, { alignItems: 'center' }]}>
+                                        <Text style={[styles.weightBadge, { backgroundColor: COLORS.dangerBg, color: COLORS.danger }]}>{row.rule}</Text>
+                                    </View>
+                                    <Text style={[styles.col4, styles.cellBold]}>{row.deduction > 0 ? `-${formatCurrency(row.deduction, data.currency, 0)}` : formatCurrency(0, data.currency, 0)}</Text>
+                                </View>
+                            ))}
+                        </View>
+                    )}
                 </View>
 
                 {/* Footer Cards */}

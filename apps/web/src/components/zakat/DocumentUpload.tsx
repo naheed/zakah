@@ -27,7 +27,7 @@ import { ExtractionReview } from "./ExtractionReview";
 import { ExtractionLineItem } from "@/hooks/useDocumentParsingV2";
 import { AccountChip } from "./AccountChip";
 import { AssetAccount, AssetLineItem } from "@/types/assets";
-import { getAffectedQuestionLabels } from "@/lib/accountImportMapper";
+import { LOAN_BALANCE_NOTICE, hasLoanBalance, mapExtractionToFormData } from "@/lib/accountImportMapper";
 import { Button } from "@/components/ui/button";
 
 /** Account with line items for selection */
@@ -197,34 +197,7 @@ export function DocumentUpload({
 
     const { result, file } = reviewData;
 
-    // Build legacy extractedData from confirmed line items for form compatibility
-    const extractedFields: Partial<ZakatFormData> = {};
-    confirmed.lineItems.forEach(item => {
-      // Map categories to legacy form fields
-      const mapping: Record<string, keyof ZakatFormData> = {
-        'CASH_CHECKING': 'checkingAccounts',
-        'CASH_SAVINGS': 'savingsAccounts',
-        'CASH_ON_HAND': 'cashOnHand',
-        'INVESTMENT_EQUITY': 'passiveInvestmentsValue',
-        'INVESTMENT_MUTUAL_FUND': 'passiveInvestmentsValue',
-        'INVESTMENT_BOND': 'passiveInvestmentsValue',
-        'INCOME_DIVIDEND': 'dividends',
-        'RETIREMENT_401K': 'fourOhOneKVestedBalance',
-        'RETIREMENT_ROTH': 'rothIRAContributions',
-        'RETIREMENT_IRA': 'traditionalIRABalance',
-        'RETIREMENT_HSA': 'hsaBalance',
-        'CRYPTO': 'cryptoCurrency',
-        'CRYPTO_STAKED': 'stakedAssets',
-        'COMMODITY_GOLD': 'goldInvestmentValue',
-        'COMMODITY_SILVER': 'silverInvestmentValue',
-      };
-
-      const field = mapping[item.inferredCategory];
-      if (field) {
-        const current = (extractedFields[field] as number | undefined) ?? 0;
-        (extractedFields as Record<keyof ZakatFormData, unknown>)[field] = current + item.amount;
-      }
-    });
+    const extractedFields = mapExtractionToFormData(confirmed.lineItems, confirmed.accountType);
 
     // Update wizard form values
     onDataExtracted(extractedFields);
@@ -252,7 +225,9 @@ export function DocumentUpload({
 
     toast({
       title: "Document processed",
-      description: `Data extracted from ${confirmed.institutionName}`,
+      description: hasLoanBalance(confirmed.lineItems)
+        ? LOAN_BALANCE_NOTICE
+        : `Data extracted from ${confirmed.institutionName}`,
     });
   };
 

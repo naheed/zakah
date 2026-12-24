@@ -93,12 +93,12 @@ describe('assumptions stated in results', () => {
 it('gives every client the rules without the ChatGPT plugin', async () => {
     const instructions = client.getInstructions()!;
     expect(instructions.length).toBeLessThanOrEqual(512);
-    expect(instructions).toContain('Ask only what is unclear. Unknown is not zero.');
+    expect(instructions).toContain('Never ask about unmentioned debts. Unknown is not zero.');
 
     const { tools } = await client.listTools();
     for (const name of ['calculate_zakat', 'compare_madhabs']) {
         const tool = tools.find((t) => t.name === name)!;
-        expect(tool.description).toMatch(/only the user knows.*left out is not counted.*needs every confirmed amount again.*previous estimate valid/);
+        expect(tool.description).toMatch(/only the user knows.*did not mention, including debts, are optional.*makes the result a subtotal.*needs every confirmed amount again.*previous estimate valid/);
         const fields = tool.inputSchema.properties as Record<string, { description: string }>;
         expect(fields.stocks.description).toContain('may belong here, in active_trading or partly in each');
         expect(fields.gold_value.description).toContain('a weight in gold_grams');

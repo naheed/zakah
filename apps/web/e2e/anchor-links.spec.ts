@@ -1,81 +1,43 @@
-import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { expect, test } from './fixtures';
 
-test.describe('Methodology Page Anchors', () => {
-    test('should have all critical anchor sections present', async ({ page }) => {
-        // Navigate to Methodology page
+/** Every section of the methodology page that the app links to, read from the source so new links are covered. */
+const linkedSections = [...new Set(
+    ['../src/content/zakatGuide.ts', '../../../packages/core/src/madhahRules.ts']
+        .flatMap(file => [...readFileSync(new URL(file, import.meta.url), 'utf8').matchAll(/\/methodology#([\w-]+)/g)])
+        .map(match => match[1]),
+)];
+
+test.describe('Methodology page', () => {
+    test('has every section the app links to', async ({ page }) => {
+        expect(linkedSections.length).toBeGreaterThan(8);
         await page.goto('/methodology');
-
-        // List of anchors that must exist (from TOC and application usage)
-        const requiredAnchors = [
-            'explorer',
-            'principles',
-            'nisab',
-            'hawl',
-            'liquid',
-            'cash', // Alias for liquid
-            'retirement',
-            'investments',
-            'crypto',
-            'realestate',
-            'business',
-            'metals',
-            'debts',
-            'trusts',
-            'glossary',
-            'references',
-        ];
-
-        for (const anchor of requiredAnchors) {
-            const element = page.locator(`#${anchor}`);
-            await expect(element).toBeAttached({ timeout: 5000 });
-            // We check if it's attached (present in DOM). 
-            // Visibility might be affected by ScrollReveal but usually they are present.
-        }
+        await expect(page.locator('#principles')).toBeAttached();
+        for (const id of linkedSections) await expect(page.locator(`#${id}`), `#${id}`).toHaveCount(1);
     });
 
-    test('TOC links should be active and point to valid targets', async ({ page }) => {
-        await page.goto('/methodology');
-        // Check if TOC items render
-        const tocLinks = page.locator('nav[aria-label="Table of Contents"] a');
-        await expect(tocLinks.first()).toBeVisible();
+    test('a "learn more" link scrolls to its section', async ({ page }) => {
+        await page.goto('/?step=investments');
+        await page.getByRole('link', { name: /Learn more about this ruling/ }).first().click();
+        await expect(page).toHaveURL(/\/methodology\?methodology=\w+#stocks$/);
+        await expect(page.locator('#stocks')).toBeInViewport({ timeout: 10000 });
     });
 
-    test('Ahmed Family Case Study should render correctly', async ({ page }) => {
+    test('shows the Ahmed example, with both tables', async ({ page }) => {
         await page.goto('/methodology');
-
-        // Check case study header
-        const caseStudy = page.locator('#case-study');
-        await expect(caseStudy).toBeVisible();
-        await expect(caseStudy.locator('h2')).toContainText('The Ahmed Family');
-
-        // Test tabs
-        const assetsTab = page.locator('button[role="tab"]:has-text("Assets")');
-        const liabilitiesTab = page.locator('button[role="tab"]:has-text("Liabilities")');
-
-        await expect(assetsTab).toBeVisible();
-        await expect(liabilitiesTab).toBeVisible();
-
-        // Switch to liabilities
-        await liabilitiesTab.click();
-        await expect(page.locator('th:has-text("Liability Description")')).toBeVisible();
+        const example = page.locator('#case-study');
+        await expect(example.locator('h2')).toContainText('The Ahmed Family');
+        await expect(example.getByRole('row', { name: /Total Gross/ })).toContainText('$700,000');
+        await example.getByRole('tab', { name: 'Liabilities' }).click();
+        await expect(example.getByText('Liability Description')).toBeVisible();
     });
 });
 
-test.describe('ZMCS Page', () => {
-    test('should render methodology registry', async ({ page }) => {
-        await page.goto('/methodology/zmcs');
-
-        await expect(page.locator('#registry')).toBeVisible();
-        await expect(page.locator('table')).toBeVisible();
-        await expect(page.locator('text=Hanafi (Standard)')).toBeVisible();
-    });
-
-    test('schema reference tabs should be interactive', async ({ page }) => {
-        await page.goto('/methodology/zmcs');
-
-        const thresholdsTab = page.locator('button[role="tab"]:has-text("Thresholds")');
-        await thresholdsTab.click();
-
-        await expect(page.locator('h3:has-text("Thresholds Schema")')).toBeVisible();
-    });
+test('ZMCS page lists every methodology and switches schema tabs', async ({ page }) => {
+    await page.goto('/methodology/zmcs');
+    for (const name of ['Bradford', 'Hanafi', "Shafi'i", 'Maliki', 'Hanbali', 'AMJA', 'Tahir Anwar', 'Qaradawi']) {
+        await expect(page.locator('#registry').getByText(name).first()).toBeAttached();
+    }
+    await page.getByRole('tab', { name: 'Thresholds' }).click();
+    await expect(page.getByRole('heading', { name: /Thresholds/ }).first()).toBeVisible();
 });

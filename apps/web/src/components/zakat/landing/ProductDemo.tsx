@@ -33,7 +33,7 @@ export function ProductDemo() {
                                     <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full" />
                                     <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">ZakatFlow Statement</span>
                                 </div>
-                                <span className="text-[10px] items-center gap-1 text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full font-medium hidden sm:flex">
+                                <span className="text-[10px] items-center gap-1 text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-medium hidden sm:flex">
                                     <Lock className="w-3 h-3" /> {reportCard.privacyBadge}
                                 </span>
                             </div>
@@ -43,7 +43,7 @@ export function ProductDemo() {
                                 {/* Title & Meta */}
                                 <div className="space-y-1">
                                     <h3 className="font-serif text-xl text-slate-900">{reportCard.title}</h3>
-                                    <p className="text-xs text-slate-400 font-medium">{reportCard.period} • {reportCard.userName}</p>
+                                    <p className="text-xs text-slate-500 font-medium">{reportCard.period} • {reportCard.userName}</p>
                                 </div>
 
                                 {/* The Math */}
@@ -54,7 +54,7 @@ export function ProductDemo() {
                                     </div>
                                     <div className="flex justify-between text-xs text-slate-500">
                                         <span>{reportCard.liabilitiesLabel}</span>
-                                        <span className="font-mono text-red-500/80">{reportCard.liabilitiesValue}</span>
+                                        <span className="font-mono text-red-600">{reportCard.liabilitiesValue}</span>
                                     </div>
                                     <div className="h-px bg-slate-100 my-2" />
                                     <div className="flex justify-between text-sm font-medium">

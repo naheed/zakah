@@ -194,7 +194,7 @@ const Methodology = () => {
                   {condition.description}
                 </p>
                 {condition.example && (
-                  <p className="mt-3 text-xs italic text-primary/80">
+                  <p className="mt-3 text-xs italic text-primary">
                     {condition.example}
                   </p>
                 )}
@@ -223,7 +223,7 @@ const Methodology = () => {
                   <div className="flex items-center gap-3 mb-2">
                     <div className={cn(
                       "p-2 rounded-lg",
-                      idx === 0 ? "bg-amber-500/20 text-amber-600" : "bg-slate-500/20 text-slate-600"
+                      idx === 0 ? "bg-amber-500/20 text-amber-700 dark:text-amber-300" : "bg-slate-500/20 text-slate-600 dark:text-slate-300"
                     )}>
                       {idx === 0 ? <Coins size={24} weight="duotone" /> : <CurrencyCircleDollar size={24} weight="duotone" />}
                     </div>
@@ -236,7 +236,7 @@ const Methodology = () => {
                     <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider mb-1">Modern Standard</p>
                     <p className={cn(
                       "text-2xl font-black",
-                      idx === 0 ? "text-amber-600" : "text-slate-700 dark:text-slate-300"
+                      idx === 0 ? "text-amber-700 dark:text-amber-300" : "text-slate-700 dark:text-slate-300"
                     )}>{idx === 0 ? "85 grams Gold" : "595 grams Silver"}</p>
                   </div>
                 </CardContent>
@@ -349,8 +349,8 @@ const Methodology = () => {
       <section id={metals.id} className="pt-20">
         <SectionHeader icon={metals.icon} number={metals.number} title={metals.title} intro={metals.intro} />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <Card className="border-amber-200 bg-amber-50/30">
-            <CardHeader><CardTitle className="text-base text-amber-800">{metals.alwaysZakatable.title}</CardTitle></CardHeader>
+          <Card className="border-amber-200 bg-amber-50/30 dark:bg-amber-950/10">
+            <CardHeader><CardTitle className="text-base text-amber-800 dark:text-amber-300">{metals.alwaysZakatable.title}</CardTitle></CardHeader>
             <CardContent>
               <ul className="space-y-3">
                 {metals.alwaysZakatable.list.map((m: any, i: number) => (
@@ -503,8 +503,8 @@ const Methodology = () => {
       <section id={business.id} className="pt-20">
         <SectionHeader icon={business.icon} number={business.number} title={business.title} intro={business.intro} />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <Card className="border-emerald-100 bg-emerald-50/20">
-            <CardHeader><CardTitle className="text-base text-emerald-700">Include (Zakatable)</CardTitle></CardHeader>
+          <Card className="border-emerald-100 bg-emerald-50/20 dark:border-emerald-900 dark:bg-emerald-950/20">
+            <CardHeader><CardTitle className="text-base text-emerald-700 dark:text-emerald-300">Include (Zakatable)</CardTitle></CardHeader>
             <CardContent>
               <ul className="space-y-2">
                 {business.zakatable.list.map((item: any, i: number) => (
@@ -517,7 +517,7 @@ const Methodology = () => {
             </CardContent>
           </Card>
           <Card className="border-slate-200">
-            <CardHeader><CardTitle className="text-base text-slate-500">Exclude (Exempt)</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-base text-muted-foreground">Exclude (Exempt)</CardTitle></CardHeader>
             <CardContent>
               <ul className="space-y-2">
                 {business.notZakatable.list.map((item: any, i: number) => (
@@ -538,12 +538,12 @@ const Methodology = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="space-y-6">
             <Heading level={4} className="text-base">Receivables (Owed to You)</Heading>
-            <div className="p-5 rounded-xl border border-emerald-100 bg-emerald-50/50 space-y-2">
-              <p className="font-bold text-sm text-emerald-800">{debts.receivables.good.title}</p>
+            <div className="p-5 rounded-xl border border-emerald-100 bg-emerald-50/50 dark:border-emerald-900 dark:bg-emerald-950/20 space-y-2">
+              <p className="font-bold text-sm text-emerald-800 dark:text-emerald-300">{debts.receivables.good.title}</p>
               <p className="text-xs text-muted-foreground">{debts.receivables.good.text}</p>
             </div>
             <div className="p-5 rounded-xl border bg-muted/50 space-y-2">
-              <p className="font-bold text-sm text-slate-700">{debts.receivables.bad.title}</p>
+              <p className="font-bold text-sm text-foreground">{debts.receivables.bad.title}</p>
               <p className="text-xs text-muted-foreground">{debts.receivables.bad.text}</p>
             </div>
           </div>
@@ -561,7 +561,7 @@ const Methodology = () => {
                 <AccordionContent>
                   <div className="grid grid-cols-2 gap-4 pt-2">
                     <div>
-                      <p className="text-[10px] font-black uppercase text-emerald-600 mb-2 tracking-widest">Deductible</p>
+                      <p className="text-[10px] font-black uppercase text-emerald-700 dark:text-emerald-300 mb-2 tracking-widest">Deductible</p>
                       <ul className="text-xs space-y-1 text-muted-foreground list-disc pl-4">
                         {debts.deductible.list.map((l: string, i: number) => <li key={i}>{l}</li>)}
                       </ul>
@@ -587,7 +587,7 @@ const Methodology = () => {
           <Card className="border-emerald-100">
             <CardHeader><CardTitle className="text-base">{trusts.revocable.title}</CardTitle></CardHeader>
             <CardContent className="space-y-4">
-              <Badge className="bg-emerald-500 hover:bg-emerald-600">{trusts.revocable.ruling}</Badge>
+              <Badge className="bg-emerald-700 text-white hover:bg-emerald-800">{trusts.revocable.ruling}</Badge>
               <p className="text-xs text-muted-foreground leading-relaxed">{trusts.revocable.text}</p>
             </CardContent>
           </Card>
@@ -652,12 +652,12 @@ const Methodology = () => {
                     <div key={term.term} className="p-5 rounded-2xl bg-muted/20 border border-border/50 hover:border-primary/30 transition-all group flex flex-col h-full">
                       <div className="flex items-baseline justify-between mb-3">
                         <h4 className="font-bold text-lg text-foreground group-hover:text-primary transition-colors">{term.term}</h4>
-                        {term.phonetic && <span className="text-xs font-mono text-muted-foreground opacity-70 italic">{term.phonetic}</span>}
+                        {term.phonetic && <span className="text-xs font-mono text-muted-foreground italic">{term.phonetic}</span>}
                       </div>
                       <p className="text-sm text-balance leading-relaxed text-muted-foreground mb-4 flex-grow">{term.definition}</p>
                       {term.scholarly_note && (
                         <div className="mt-auto pt-3 border-t border-border/30">
-                          <p className="text-[10px] leading-tight italic text-primary/70">{term.scholarly_note}</p>
+                          <p className="text-[10px] leading-tight italic text-primary">{term.scholarly_note}</p>
                         </div>
                       )}
                     </div>

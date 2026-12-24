@@ -63,7 +63,7 @@ function FieldPath({ path }: { path: string }) {
     return (
         <div id={path} className="font-mono text-sm scroll-mt-28 group">
             {breadcrumb && (
-                <span className="text-muted-foreground/50 text-xs">
+                <span className="text-muted-foreground text-xs">
                     {breadcrumb}
                     <span className="mx-0.5">›</span>
                 </span>
@@ -100,7 +100,7 @@ function FieldRow({ field }: { field: ZMCSField }) {
                         required
                     </span>
                 ) : (
-                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground/40">
+                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
                         optional
                     </span>
                 )}
@@ -154,7 +154,7 @@ function FieldRow({ field }: { field: ZMCSField }) {
 
             {/* Row 5: Help text cross-reference */}
             {field.helpText && (
-                <p className="text-xs text-muted-foreground/60 flex items-center gap-1.5">
+                <p className="text-xs text-muted-foreground flex items-center gap-1.5">
                     <Lightbulb className="w-3.5 h-3.5 shrink-0" weight="fill" />
                     <span className="italic">
                         Related guidance: <code className="bg-muted px-1 py-0.5 rounded text-[10px] not-italic">{field.helpText}</code>
@@ -194,10 +194,10 @@ function GroupedFields({ fields }: { fields: ZMCSField[] }) {
             >
                 {showContentFields ? <EyeSlash className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                 {showContentFields ? "Hide" : "Show"} UI content fields
-                <span className="text-[10px] text-muted-foreground/50">({contentFields.length})</span>
+                <span className="text-[10px] text-muted-foreground">({contentFields.length})</span>
             </button>
             {!showContentFields && (
-                <span className="text-[10px] text-muted-foreground/40 italic">
+                <span className="text-[10px] text-muted-foreground italic">
                     ZMCS configs include UI content fields (tooltips) that drive the calculator interface.
                 </span>
             )}
@@ -230,10 +230,10 @@ function GroupedFields({ fields }: { fields: ZMCSField[] }) {
                                 <group.icon className="w-4 h-4 text-primary" weight="duotone" />
                             </div>
                         )}
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-primary/70">
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-primary">
                             {group.name}
                         </h4>
-                        <span className="text-[10px] text-muted-foreground/50 ml-auto">
+                        <span className="text-[10px] text-muted-foreground ml-auto">
                             {group.fields.length} {group.fields.length === 1 ? "param" : "params"}
                         </span>
                     </div>
@@ -492,8 +492,8 @@ export function MethodologyZMCS() {
                         </p>
                         <p className="text-sm text-muted-foreground mt-2">
                             We are actively seeking scholars and Islamic bodies to audit and verify existing methodology presets. To contribute a preset or submit a verification,
-                            see our <a href="https://www.github.com/naheed/zakah" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">GitHub repository</a> and the{' '}
-                            <Link to="/methodology/zmcs/contributing" className="text-primary hover:underline">ZMCS Contributor Guide</Link>.
+                            see our <a href="https://www.github.com/naheed/zakah" target="_blank" rel="noopener noreferrer" className="text-primary underline hover:no-underline">GitHub repository</a> and the{' '}
+                            <Link to="/methodology/zmcs/contributing" className="text-primary underline hover:no-underline">ZMCS Contributor Guide</Link>.
                         </p>
                     </div>
                 </div>
@@ -619,22 +619,22 @@ export function MethodologyZMCS() {
                         </p>
                         {selectedConfig.meta.tooltip && (
                             <div className="flex gap-2 items-start p-2 bg-muted/40 rounded text-xs text-muted-foreground border border-border/50">
-                                <span className="shrink-0 font-bold uppercase tracking-wider text-[10px] pt-0.5 text-primary/70">Tooltip:</span>
+                                <span className="shrink-0 font-bold uppercase tracking-wider text-[10px] pt-0.5 text-primary">Tooltip:</span>
                                 <span>{selectedConfig.meta.tooltip}</span>
                             </div>
                         )}
                         {/* Quick comparison stats */}
                         <div className="pt-2 border-t border-border/40 grid grid-cols-3 gap-4 text-xs">
                             <div>
-                                <span className="text-muted-foreground/60">Jewelry</span>
+                                <span className="text-muted-foreground">Jewelry</span>
                                 <p className="font-semibold mt-0.5">{selectedConfig.assets.precious_metals.jewelry.zakatable ? "Zakatable" : "Exempt"}</p>
                             </div>
                             <div>
-                                <span className="text-muted-foreground/60">Debt Method</span>
+                                <span className="text-muted-foreground">Debt Method</span>
                                 <p className="font-semibold mt-0.5">{selectedConfig.liabilities.method.replace(/_/g, ' ')}</p>
                             </div>
                             <div>
-                                <span className="text-muted-foreground/60">401k</span>
+                                <span className="text-muted-foreground">401k</span>
                                 <p className="font-semibold mt-0.5">
                                     {selectedConfig.assets.retirement.zakatability === 'net_accessible' ? "Net accessible" :
                                         selectedConfig.assets.retirement.zakatability === 'exempt' ? "Exempt" :

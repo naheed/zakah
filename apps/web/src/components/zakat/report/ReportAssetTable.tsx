@@ -15,19 +15,18 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { formatCurrency, formatPercent, EnhancedAssetBreakdown, CalculatedAssetCategory, Madhab } from "@zakatflow/core";
+import { formatCurrency, formatPercent, EnhancedAssetBreakdown, ZakatFormData } from "@zakatflow/core";
 import { getAssetRuleExplanations } from "@zakatflow/core";
-import type { IconProps } from "@phosphor-icons/react";
 import {
     Wallet, TrendUp, PiggyBank, Coins, CurrencyBtc,
     HouseLine, Storefront, HandCoins, Scroll, TreasureChest
 } from "@phosphor-icons/react";
-import { cn } from "@/lib/utils";
+import { getReportAssets } from "@/lib/reportRows";
 
 interface ReportAssetTableProps {
     enhancedBreakdown: EnhancedAssetBreakdown;
     currency: string;
-    madhab?: Madhab | string;
+    formData: ZakatFormData;
 }
 
 // Icon mapping
@@ -47,23 +46,15 @@ const getAssetIcon = (key: string) => {
     }
 };
 
-export function ReportAssetTable({ enhancedBreakdown, currency, madhab }: ReportAssetTableProps) {
-    const rules = getAssetRuleExplanations((madhab as Madhab) || 'bradford');
+export function ReportAssetTable({ enhancedBreakdown, currency, formData }: ReportAssetTableProps) {
+    const rules = getAssetRuleExplanations(formData.madhab || 'bradford', formData);
 
-    const assetKeys = [
-        'liquidAssets', 'investments', 'retirement', 'preciousMetals',
-        'crypto', 'realEstate', 'business', 'debtOwedToYou', 'trusts'
-    ] as const;
-
-    const rows = assetKeys.map(key => {
-        const cat = enhancedBreakdown[key as keyof EnhancedAssetBreakdown] as CalculatedAssetCategory;
-        if (!cat) return null;
-        const ruleInfo = rules[key as keyof typeof rules];
-        const ruling = ruleInfo ? ruleInfo.ruling : `${formatPercent(cat.zakatablePercent)} Weighted`;
-        return { key, cat, Icon: getAssetIcon(key), ruling };
-    }).filter((item): item is NonNullable<typeof item> =>
-        item !== null && item.cat && item.cat.total > 0
-    ) as { key: string; cat: CalculatedAssetCategory; Icon: React.ComponentType<any>; ruling: string }[];
+    const rows = getReportAssets(enhancedBreakdown).map(({ key, cat }) => ({
+        key,
+        cat,
+        Icon: getAssetIcon(key),
+        ruling: rules[key].ruling,
+    }));
 
     return (
         <section className="flex-grow mt-8">

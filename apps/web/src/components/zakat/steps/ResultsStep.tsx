@@ -416,12 +416,11 @@ export function ResultsStep({
         <ReportAssetTable
           enhancedBreakdown={enhancedBreakdown}
           currency={currency}
-          madhab={data.madhab || 'bradford'}
+          formData={data}
         />
 
         <ReportLiabilitiesTable
           formData={data}
-          madhab={data.madhab || 'bradford'}
           totalLiabilities={totalLiabilities}
           currency={currency}
         />

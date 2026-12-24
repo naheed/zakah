@@ -30,5 +30,8 @@ Use standard prompt commands (e.g., `/product-manager`) to invoke these workflow
 
 *For the complete Agile iteration loop, refer to the [Orchestrator Workflow](.agent/workflows/orchestrate.md).*
 
+## Workspace Skills
+- **`zakatflow-technical-writing`** ([`.agents/skills/zakatflow-technical-writing/SKILL.md`](.agents/skills/zakatflow-technical-writing/SKILL.md)): Mandatory standard for authoring or auditing READMEs, specifications, methodology guides, and AI-agent copy (Google/Stripe documentation bar + Islamic jurisprudence precision).
+
 ## Browser cryptography
 - Use `@scure/bip39` with the English wordlist for vault recovery phrases; it preserves BIP-39 compatibility without Node Buffer polyfills.

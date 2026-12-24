@@ -24,6 +24,8 @@
 
 import { ZakatFormData } from '@zakatflow/core';
 import { AssetLineItem, AccountType } from '@/types/assets';
+import type { ExtractionLineItem } from '@/hooks/useDocumentParsingV2';
+import { getCategoryFlags } from '@/lib/categoryFlags';
 
 /**
  * Maps Plaid account subtype strings to our internal AccountType enum.
@@ -86,6 +88,8 @@ export const ACCOUNT_TYPE_ZAKAT_FIELD_OVERRIDE: Partial<Record<AccountType, keyo
     'SAVINGS': 'savingsAccounts',
 };
 
+const RETIREMENT_CONTAINERS: AccountType[] = ['RETIREMENT_401K', 'RETIREMENT_IRA', 'ROTH_IRA', 'HSA'];
+
 /**
  * Question context types used in the wizard
  */
@@ -125,7 +129,9 @@ const CATEGORY_TO_FIELDS: Record<string, keyof ZakatFormData | null> = {
     'COMMODITY_GOLD': 'goldInvestmentValue',
     'COMMODITY_SILVER': 'silverInvestmentValue',
     'LIABILITY_CREDIT_CARD': 'creditCardBalance',
-    'LIABILITY_LOAN': 'studentLoansDue',
+    // Statements show the whole balance, but the form asks for one month's payment, which some
+    // methodologies then multiply by 12. The person has to enter that payment themselves.
+    'LIABILITY_LOAN': null,
     'OTHER': 'cashOnHand',
 
     // Legacy category IDs (backward compat with old extractions)
@@ -178,7 +184,7 @@ const CATEGORY_TO_FIELDS: Record<string, keyof ZakatFormData | null> = {
     'RECEIVABLES': 'goodDebtOwedToYou',
     'CREDIT_CARD': 'creditCardBalance',
     'DEBT': 'unpaidBills',
-    'LOAN': 'studentLoansDue',
+    'LOAN': null,
     'EXPENSE': 'monthlyLivingExpenses',
     'LIABILITY': 'unpaidBills',
     'EXEMPT': null,
@@ -281,24 +287,42 @@ export function filterRelevantAccounts<T extends {
 }
 
 /**
- * Map line items from an account to form field updates
+ * Sum categorized amounts into form fields. Everything held inside a retirement account or HSA
+ * counts towards that account, whatever it is invested in.
  */
-export function mapLineItemsToFormData(
-    lineItems: AssetLineItem[]
-): Partial<ZakatFormData> {
-    const updates: Partial<ZakatFormData> = {};
+function sumIntoFields(items: { category?: string | null; amount: number }[], accountType?: string): Partial<ZakatFormData> {
+    const container = RETIREMENT_CONTAINERS.includes(accountType as AccountType)
+        ? ACCOUNT_TYPE_ZAKAT_FIELD_OVERRIDE[accountType as AccountType]
+        : undefined;
+    const updates: Partial<Record<keyof ZakatFormData, number>> = {};
 
-    for (const item of lineItems) {
-        const category = (item.zakat_category || item.inferred_category || 'OTHER').toUpperCase();
-        const fieldName = CATEGORY_TO_FIELDS[category];
-
-        if (!fieldName) continue;
-
-        const currentValue = (updates as Record<string, number | undefined>)[fieldName] || 0;
-        (updates as Record<string, number>)[fieldName] = currentValue + item.amount;
+    for (const { category, amount } of items) {
+        const id = (category || 'OTHER').toUpperCase();
+        const field = (!id.startsWith('LIABILITY') && container) || CATEGORY_TO_FIELDS[id];
+        if (field) updates[field] = (updates[field] ?? 0) + amount;
     }
 
-    return updates;
+    return updates as Partial<ZakatFormData>;
+}
+
+/** Form fields filled by the line items of a saved account. */
+export function mapLineItemsToFormData(lineItems: AssetLineItem[], accountType?: string): Partial<ZakatFormData> {
+    return sumIntoFields(
+        lineItems.map(item => ({ category: item.zakat_category || item.inferred_category, amount: item.amount })),
+        accountType
+    );
+}
+
+/** Form fields filled by the line items the AI read from a statement. */
+export function mapExtractionToFormData(lineItems: ExtractionLineItem[], accountType?: string): Partial<ZakatFormData> {
+    return sumIntoFields(lineItems.map(item => ({ category: item.inferredCategory, amount: item.amount })), accountType);
+}
+
+export const LOAN_BALANCE_NOTICE = "Loan balances aren't added for you. Enter your monthly payment in the debts step.";
+
+/** Whether a statement lists a loan, which the person has to enter as a monthly payment. */
+export function hasLoanBalance(lineItems: ExtractionLineItem[]): boolean {
+    return lineItems.some(item => ['LIABILITY_LOAN', 'LOAN'].includes((item.inferredCategory || '').toUpperCase()));
 }
 
 /**
@@ -306,9 +330,10 @@ export function mapLineItemsToFormData(
  */
 export function mergeAccountIntoFormData(
     currentFormData: ZakatFormData,
-    lineItems: AssetLineItem[]
+    lineItems: AssetLineItem[],
+    accountType?: string
 ): ZakatFormData {
-    const updates = mapLineItemsToFormData(lineItems);
+    const updates = mapLineItemsToFormData(lineItems, accountType);
 
     const merged = { ...currentFormData };
 
@@ -319,7 +344,7 @@ export function mergeAccountIntoFormData(
         }
     }
 
-    return merged;
+    return { ...merged, ...getCategoryFlags(updates) };
 }
 
 /**

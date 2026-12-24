@@ -57,6 +57,7 @@ export function HeroSection({ onNext, ctaRef }: HeroSectionProps) {
                             ref={ctaRef}
                             size="lg"
                             onClick={onNext}
+                            data-testid="start-calculating-button"
                             className="gap-2 text-lg h-14 px-8 shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 transition-all font-semibold"
                         >
                             {hero.cta}
@@ -110,7 +111,7 @@ export function HeroSection({ onNext, ctaRef }: HeroSectionProps) {
                     repeat: Infinity,
                     repeatType: "reverse"
                 }}
-                className="absolute bottom-8 left-1/2 -translate-x-1/2 text-muted-foreground/50 hidden md:block"
+                className="absolute bottom-8 left-1/2 -translate-x-1/2 text-muted-foreground hidden md:block"
             >
                 <div className="flex flex-col items-center gap-1">
                     <span className="text-[10px] uppercase tracking-widest font-medium">Scroll</span>
