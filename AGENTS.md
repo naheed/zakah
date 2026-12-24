@@ -24,6 +24,8 @@ Check the provider's own model, pricing and deprecation pages, not memory. Apply
 
 A test of a model that ZakatFlow itself runs in production uses that same model.
 
+To change a model, edit `apps/web/supabase/functions/_shared/models.ts`, which the live site and the tests share. A test then names the files that still have the old one, including this table. The **Model retirement check** workflow runs every Monday and fails if a model is deprecated or has a retirement date within 90 days.
+
 ## Available Personas
 Use standard prompt commands (e.g., `/product-manager`) to invoke these workflows. The source code for these personas lives in `.agent/workflows/`.
 
