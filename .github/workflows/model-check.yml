@@ -1,0 +1,27 @@
+# Warns before an AI model that ZakatFlow uses is retired. It reads public pages, so it needs no secret.
+# GitHub notifies the person who last changed the schedule when a scheduled run fails.
+name: Model retirement check
+on:
+  schedule:
+    - cron: '30 14 * * 1' # Mondays
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - apps/web/supabase/functions/_shared/models.ts
+      - apps/mcp-server/evals/models/**
+      - .github/workflows/model-check.yml
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-fund --no-audit
+      - run: npm run -s check:models -w apps/mcp-server

@@ -5,13 +5,11 @@ import { z } from 'zod';
 import * as dotenv from 'dotenv';
 import * as fs from 'fs';
 import * as path from 'path';
+import { MODELS } from '../../../web/supabase/functions/_shared/models.js';
 
 // Load environment variables (.env and .env.local at monorepo root)
 dotenv.config({ path: '../../.env' });
 dotenv.config({ path: '../../.env.local', override: true });
-
-// Chosen with the rubric in AGENTS.md: current, fast and cheap, like the models most users are likely to have.
-const MODELS = { anthropic: 'claude-haiku-5-5', openai: 'gpt-6-luna', gemini: 'gemini-helium' };
 
 const anthropic = new Anthropic({
     apiKey: process.env.ANTHROPIC_API_KEY || 'skip',
@@ -469,7 +467,7 @@ async function evaluateOpenAI(): Promise<{ passed: number, failed: number }> {
 
 async function evaluateGemini(): Promise<{ passed: number, failed: number }> {
     console.log("\n==========================================================");
-    console.log(`🤖 Provider: Google Gemini (${MODELS.gemini})`);
+    console.log(`🤖 Provider: Google Gemini (${MODELS.google})`);
     console.log("==========================================================");
 
     if (!process.env.GEMINI_API_KEY) {
@@ -486,7 +484,7 @@ async function evaluateGemini(): Promise<{ passed: number, failed: number }> {
 
         try {
             const response = await ai.models.generateContent({
-                model: MODELS.gemini,
+                model: MODELS.google,
                 contents: prompt,
                 config: {
                     temperature: 0.1,

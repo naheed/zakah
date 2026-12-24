@@ -13,7 +13,9 @@
  * the golden document extraction eval suite.
  */
 
-export const GEMINI_MODEL = "gemini-helium";
+import { MODELS } from "../_shared/models.ts";
+
+export const GEMINI_MODEL = MODELS.google;
 
 // --- Types & Interfaces ---
 
