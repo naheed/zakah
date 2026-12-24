@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-Merged, and live after the next MCP server deploy.
+Merged, and live after the next MCP server release.
 
 ### Added
 - **Every asset in guided sessions**: `add_asset` accepts every amount that `calculate_zakat` does, such as crypto, jewelry, metal by weight and a monthly mortgage payment. `reclassify` moves an amount between categories in one step. An amount that may already be part of another balance stays out of the subtotal until the user settles it.
