@@ -2,6 +2,10 @@
 
 Last reviewed: 2026-12-23. Source: [naheed/zakah](https://github.com/naheed/zakah/issues), read using Naheed's GitHub API connection. This is a reviewed snapshot, not automatic synchronization. GitHub issue state remains authoritative; proposed priorities below are not assigned deadlines.
 
+## Current repair
+
+- [x] Repair browser-native BIP-39 setup and compatible key recovery; commit setup only after phrase/key wrapping succeeds; show retry feedback. Root build and 36 focused tests passed. Browser verified device-only setup, history reload, assets, donations, and account sign-in redirect. History reads both vault and legacy session formats; no existing records were rewritten during verification. Signed-in Cloud setup and real historical records were not exercised.
+
 ## Catch-up checks
 
 - [x] Review latest default-branch commits and all open issues: 3 issues and 3 pull requests after PR #101 merged during this review.

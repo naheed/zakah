@@ -75,9 +75,25 @@ describe('CryptoService', () => {
             const phrase = generateRecoveryPhrase();
             expect(validateRecoveryPhrase(phrase)).toBe(true);
         });
+
+        it('should generate and validate without the Node Buffer global', () => {
+            vi.stubGlobal('Buffer', undefined);
+            try {
+                const phrase = generateRecoveryPhrase();
+                expect(phrase.split(' ')).toHaveLength(12);
+                expect(validateRecoveryPhrase(phrase)).toBe(true);
+            } finally {
+                vi.unstubAllGlobals();
+            }
+        });
     });
 
     describe('validateRecoveryPhrase', () => {
+        it('should preserve the standard English BIP-39 checksum', () => {
+            const prefix = Array(11).fill('abandon').join(' ');
+            expect(validateRecoveryPhrase(`${prefix} about`)).toBe(true);
+            expect(validateRecoveryPhrase(`${prefix} abandon`)).toBe(false);
+        });
         it('should validate correct phrases', () => {
             const phrase = generateRecoveryPhrase();
             expect(validateRecoveryPhrase(phrase)).toBe(true);

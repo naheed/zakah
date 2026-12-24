@@ -189,13 +189,6 @@ export function usePrivacyVault(): UsePrivacyVaultReturn {
         // Generate new DEK
         const dek = await generateDEK();
 
-        // Cache DEK for immediate use
-        await cacheDEK(dek);
-
-        // Store based on mode
-        await setPersistenceMode(mode);
-        setPersistenceModeState(mode);
-
         if (mode === 'managed') {
             // Managed Mode: Store raw DEK (encrypted by RLS) in Supabase
             // We need to export it to string first
@@ -220,6 +213,8 @@ export function usePrivacyVault(): UsePrivacyVaultReturn {
             }
 
             // Allow immediate use without phrase
+            await setPersistenceMode(mode);
+            setPersistenceModeState(mode);
             await vault.setRawKey(dek);
             setStatus('unlocked');
             return {}; // No phrase needed
@@ -249,6 +244,9 @@ export function usePrivacyVault(): UsePrivacyVaultReturn {
             }
 
             // Activate
+            // Commit setup only after phrase generation and key wrapping succeed.
+            await setPersistenceMode(mode);
+            setPersistenceModeState(mode);
             if (mode === 'local' || mode === 'cloud' || mode === 'sovereign') {
                 // For sovereign modes, we need to restore using the phrase content implicitly
                 // ensuring the vault instance has the key

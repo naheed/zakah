@@ -139,6 +139,8 @@ export function VaultGuard({
                     open={setupStep === 'choice'}
                     onSelect={handlePersistenceChoice}
                     onDismiss={handleDismissSetup}
+                    isInitializing={isInitializing}
+                    error={initError}
                 />
 
                 {/* Step 2: Display and confirm recovery phrase */}

@@ -23,7 +23,7 @@ import { useEncryptionKeys } from './useEncryptionKeys';
 import { ZakatFormData, Madhab, defaultFormData, calculateZakat, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE } from '@zakatflow/core';
 import { useNisab } from './useNisab';
 import { useToast } from './use-toast';
-import { encryptSession, decryptSession } from '@/lib/sessionEncryption';
+import { encryptData as encryptHistory, decryptData as decryptHistory } from '@/lib/unifiedEncryption';
 // UUID removed in favor of crypto.randomUUID()
 
 const HISTORY_STORAGE_KEY = 'zakat-guest-history';
@@ -103,7 +103,7 @@ export function useSavedCalculations() {
             try {
               // Local history stores { id, name, formData, createdAt, updatedAt }
               // We need to map it to SavedCalculation
-              const decrypted = await decryptSession<LocalHistoryItem>(item);
+              const decrypted = await decryptHistory<LocalHistoryItem>(item);
               // Saved in another tab, whose session key we don't have
               if (!decrypted?.formData) return null;
 
@@ -314,8 +314,8 @@ export function useSavedCalculations() {
           updatedAt: now // In a real update, we'd preserve created? Yes, but simplicity first.
         };
 
-        // Encrypt with Session Key (not Cloud Key)
-        const encrypted = await encryptSession(payload);
+        // Use the same vault/session format as the calculator history writer
+        const encrypted = await encryptHistory(payload);
 
         // Load + Append/Update
         const historyRaw = localStorage.getItem(HISTORY_STORAGE_KEY);
@@ -334,7 +334,7 @@ export function useSavedCalculations() {
 
         // Decrypt all
         const decryptedItems = await Promise.all(history.map(async h => {
-          try { return await decryptSession<LocalHistoryItem>(h); } catch { return null; }
+          try { return await decryptHistory<LocalHistoryItem>(h); } catch { return null; }
         }));
 
         const cleanItems = decryptedItems.filter((i): i is LocalHistoryItem => i !== null);
@@ -347,7 +347,7 @@ export function useSavedCalculations() {
         }
 
         // Encrypt all
-        updatedHistory = await Promise.all(cleanItems.map(i => encryptSession(i)));
+        updatedHistory = await Promise.all(cleanItems.map(i => encryptHistory(i)));
 
         const savedRecord: SavedCalculation = {
           id,
@@ -474,12 +474,12 @@ export function useSavedCalculations() {
         // Complexity: O(N) decryption to delete.
 
         const decryptedItems = await Promise.all(history.map(async (h: string) => {
-          try { return await decryptSession<LocalHistoryItem>(h); } catch { return null; }
+          try { return await decryptHistory<LocalHistoryItem>(h); } catch { return null; }
         }));
 
         const filtered = decryptedItems.filter((i): i is LocalHistoryItem => i !== null && i.id !== id);
 
-        const reEncrypted = await Promise.all(filtered.map(i => encryptSession(i)));
+        const reEncrypted = await Promise.all(filtered.map(i => encryptHistory(i)));
 
         localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(reEncrypted));
         await fetchCalculations();

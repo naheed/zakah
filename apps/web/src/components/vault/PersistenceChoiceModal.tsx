@@ -39,9 +39,11 @@ interface PersistenceChoiceModalProps {
     open: boolean;
     onSelect: (mode: PersistenceMode) => void;
     onDismiss?: () => void;
+    isInitializing?: boolean;
+    error?: string | null;
 }
 
-export function PersistenceChoiceModal({ open, onSelect, onDismiss }: PersistenceChoiceModalProps) {
+export function PersistenceChoiceModal({ open, onSelect, onDismiss, isInitializing = false, error }: PersistenceChoiceModalProps) {
     const [selected, setSelected] = useState<PersistenceMode>(null);
 
     return (
@@ -61,6 +63,7 @@ export function PersistenceChoiceModal({ open, onSelect, onDismiss }: Persistenc
                     {/* Local Option */}
                     <button
                         type="button"
+                        disabled={isInitializing}
                         onClick={() => setSelected('local')}
                         className={cn(
                             "w-full p-4 rounded-lg border-2 text-left transition-all",
@@ -88,6 +91,7 @@ export function PersistenceChoiceModal({ open, onSelect, onDismiss }: Persistenc
                     {/* Cloud Option */}
                     <button
                         type="button"
+                        disabled={isInitializing}
                         onClick={() => setSelected('cloud')}
                         className={cn(
                             "w-full p-4 rounded-lg border-2 text-left transition-all",
@@ -119,13 +123,19 @@ export function PersistenceChoiceModal({ open, onSelect, onDismiss }: Persistenc
                     Your data is <strong>end-to-end encrypted</strong>. We don&apos;t have access to your decrypted financial information.
                 </div>
 
+                {error && (
+                    <p role="alert" className="text-sm text-destructive text-center mt-3">
+                        We couldn't finish setting up secure storage. Please try again. Your existing saved data has not been deleted.
+                    </p>
+                )}
+
                 <Button
                     onClick={() => selected && onSelect(selected)}
-                    disabled={!selected}
+                    disabled={!selected || isInitializing}
                     className="w-full mt-4"
                     size="lg"
                 >
-                    Continue
+                    {isInitializing ? 'Setting up…' : 'Continue'}
                     <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
             </DialogContent>

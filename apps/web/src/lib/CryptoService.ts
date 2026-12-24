@@ -27,7 +27,8 @@
  */
 
 import * as jose from 'jose';
-import * as bip39 from 'bip39';
+import { generateMnemonic, validateMnemonic } from '@scure/bip39';
+import { wordlist } from '@scure/bip39/wordlists/english.js';
 import { get, set, del } from 'idb-keyval';
 
 // Constants
@@ -66,15 +67,14 @@ export async function generateDEK(): Promise<CryptoKey> {
  * Uses 128 bits of entropy for 12 words
  */
 export function generateRecoveryPhrase(): string {
-    // bip39.generateMnemonic() generates 12 words with 128-bit entropy by default
-    return bip39.generateMnemonic(128);
+    return generateMnemonic(wordlist, 128);
 }
 
 /**
  * Validate a recovery phrase
  */
 export function validateRecoveryPhrase(phrase: string): boolean {
-    return bip39.validateMnemonic(phrase.trim().toLowerCase());
+    return validateMnemonic(phrase.trim().toLowerCase(), wordlist);
 }
 
 /**
@@ -109,6 +109,7 @@ export async function unwrapDEK(wrappedDEK: string, phrase: string): Promise<Cry
             {
                 keyManagementAlgorithms: [KEY_ENCRYPTION_ALG],
                 contentEncryptionAlgorithms: [DATA_ENCRYPTION_ALG],
+                maxPBES2Count: PBES2_ITERATIONS,
             }
         );
 

@@ -29,3 +29,6 @@ Use standard prompt commands (e.g., `/product-manager`) to invoke these workflow
 - **`/product-counsel`**: Ensures Secular (Privacy/GDPR) and Fiqh (Islamic Jurisprudence) compliance. Audits methodology shifts and triggers "ZMCS Audit Requests".
 
 *For the complete Agile iteration loop, refer to the [Orchestrator Workflow](.agent/workflows/orchestrate.md).*
+
+## Browser cryptography
+- Use `@scure/bip39` with the English wordlist for vault recovery phrases; it preserves BIP-39 compatibility without Node Buffer polyfills.

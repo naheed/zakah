@@ -116,6 +116,12 @@ export default function AddAccount() {
         }
     };
 
+    useEffect(() => {
+        if (!authLoading && !user) {
+            navigate('/auth', { state: { returnTo: '/assets/add' } });
+        }
+    }, [authLoading, user, navigate]);
+
     if (authLoading) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-background">
@@ -123,12 +129,6 @@ export default function AddAccount() {
             </div>
         );
     }
-
-    useEffect(() => {
-        if (!authLoading && !user) {
-            navigate('/auth', { state: { returnTo: '/assets/add' } });
-        }
-    }, [authLoading, user, navigate]);
 
     if (!user) {
         return (

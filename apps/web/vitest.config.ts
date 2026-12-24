@@ -14,6 +14,7 @@ export default defineConfig({
         css: false, // Disable CSS processing
         alias: {
             "@": path.resolve(__dirname, "./src"),
+            "@zakatflow/core": path.resolve(__dirname, "../../packages/core/src/index.ts"),
         },
     },
 });
