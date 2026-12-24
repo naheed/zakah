@@ -1,4 +1,7 @@
 // AGPL-3.0-or-later
+import type { App as McpApp } from '@modelcontextprotocol/ext-apps';
+import { AssetMatrix } from './AssetMatrix';
+import type { FollowUp } from './Actions';
 import { useEffect, useState } from 'react';
 import { Explanation } from './Explanation';
 import { PriceDate } from './Nisab';
@@ -16,7 +19,7 @@ function threshold(entry: MethodologyEntry) {
     return <small>{entry.isAboveNisab ? 'Meets' : 'Below'} {metal}nisab of {money(entry.nisab)}</small>;
 }
 
-export function MethodologyComparisonCard({ result }: { result: ComparisonResult }) {
+export function MethodologyComparisonCard({ result, app, send }: { result: ComparisonResult; app?: McpApp | null; send?: FollowUp }) {
     const rows = result.comparisons;
     const valid = rows.filter(available);
     const [referenceId, setReference] = useState('');
@@ -62,6 +65,7 @@ export function MethodologyComparisonCard({ result }: { result: ComparisonResult
             <Explanation result={result} referenceId={reference?.methodologyId}/>
             <PriceDate details={valid[0]?.nisabDetails}/>
             {valid.length < rows.length && <p role="status">Ask in chat to retry the unavailable methods.</p>}
+            {valid.length > 1 && <AssetMatrix rows={rows} app={app} send={send} referenceId={reference?.methodologyId}/>}
             <p className="zf-disclaimer">For a personal ruling, consult a qualified scholar.</p>
         </section>
     );

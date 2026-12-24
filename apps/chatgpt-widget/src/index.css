@@ -222,3 +222,18 @@ body {
     .animate-fade-in { animation: none; }
     .zf-cta { transition: none; }
 }
+
+.zf-expanded { padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
+.zf-matrix { table-layout: fixed; width: 100%; font-size: .875rem; }
+.zf-matrix caption { padding: 1rem 0; text-align: left; font-weight: 600; }
+.zf-matrix :is(th,td) { border-bottom: 1px solid var(--zf-border); text-align: right; padding: .6rem .25rem; }
+.zf-matrix tr th:first-child { text-align: left; }
+.zf-matrix b { font-weight: 500; }
+.zf-matrix td span { display: none; }
+@media (max-width: 760px) {
+    .zf-matrix thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+    .zf-matrix :is(tbody,tr,tbody th) { display: block; }
+    .zf-matrix tbody th { background: var(--zf-surface-subtle); }
+    .zf-matrix td { display: flex; flex-wrap: wrap; gap: .25rem; justify-content: space-between; }
+    .zf-matrix td span { display: inline; text-align: left; }
+}

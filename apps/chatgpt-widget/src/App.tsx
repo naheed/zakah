@@ -93,7 +93,7 @@ export function App() {
             {view.kind === 'nisab' && <NisabCard name={view.name} details={view.details}/>}
             {view.kind === 'session' && <SessionProgressCard send={send} session={view.data} />}
             {view.kind === 'result' && <ZakatResultCard send={send} result={view.data} onOpenExternal={app?.openLink || (window as Window & { openai?: OpenAiBridge }).openai?.openExternal ? openExternalLink : undefined} />}
-            {view.kind === 'comparison' && <MethodologyComparisonCard result={view.data} />}
+            {view.kind === 'comparison' && <MethodologyComparisonCard app={app} send={send} result={view.data} />}
         </div>
     );
 }
