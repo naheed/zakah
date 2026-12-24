@@ -23,6 +23,7 @@ export interface ZakatResult {
     breakdown?: Breakdown;
     review?: Review;
     reportLink: string;
+    change?: Change;
 }
 
 /** Single methodology comparison entry */
@@ -80,6 +81,17 @@ export interface SessionProgress {
     handoff?: { amounts: Record<string, number> };
     expiresAt?: string;
     calculationInput?: unknown;
+    change?: Change;
+}
+
+/** How a corrected result differs from the one it replaces. The server writes the sentences for every client. */
+export interface Change {
+    /** False when the earlier estimate could not be reproduced. There is no difference to show then. */
+    verified: boolean;
+    previousZakatDue?: number;
+    zakatChange?: number;
+    changed: string[];
+    notes: string[];
 }
 
 export interface NisabDetails {

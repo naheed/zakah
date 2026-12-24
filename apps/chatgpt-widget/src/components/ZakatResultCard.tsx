@@ -4,6 +4,7 @@
  * AGPL-3.0-or-later
  */
 
+import { ChangeSummary } from './ChangeSummary';
 import { CountedAssets } from './Explanation';
 import { Assumptions, InputReview } from './InputReview';
 import { ReportLink } from './ReportLink';
@@ -36,6 +37,7 @@ export function ZakatResultCard({ result, onOpenExternal, send }: Props) {
             </p>
             <Basis details={result.nisabDetails}/>
             <PriceDate details={result.nisabDetails}/>
+            <ChangeSummary change={result.change} now={result.zakatDue}/>
             <dl className="zf-surface p-3 my-3 space-y-2 text-sm">
                 <div className="zf-pair"><dt>Assets counted before deductions</dt><dd>{money(result.totalAssets)}</dd></div>
                 <div className="zf-pair"><dt>Deductible liabilities</dt><dd>{result.totalLiabilities > 0 && '−'}{money(result.totalLiabilities)}</dd></div>

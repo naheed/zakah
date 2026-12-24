@@ -23,6 +23,7 @@ import { nisabDetails, nisabDetailsSchema } from './nisab_details.js';
 import { describePrices, getMetalPrices } from "../prices.js";
 import { breakdownSchema, explainResult } from './explanation.js';
 import { describeInputs, reviewInputs, reviewSchema } from './review.js';
+import { changeSchema, describeChange, estimateRef, explainChange, readEstimateRef, UNVERIFIED } from './change.js';
 import { WIDGET_URI } from "../widget/template.js";
 import { recordAnonymousCalculation, getDefaultSessionId } from "../analytics.js";
 import { financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toFormData, treatmentNotes, INPUT_RULES } from "./financial_input.js";
@@ -34,7 +35,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
         "calculate_zakat",
         {
             title: "Calculate Zakat",
-            description: `Calculate Zakat obligation based on Islamic jurisprudence. Supports ALL asset categories: cash, precious metals, crypto, investments, retirement, trusts, real estate, business, illiquid assets, and detailed liabilities. Use this once the user has given their amounts, or to correct an earlier estimate using the other amounts already in the conversation. It counts only the amounts sent, so a changed balance on its own is not enough: without the earlier amounts, the user has to give them again first. ${INPUT_RULES} Returns structured calculation data, rendered as an interactive widget where supported. The result lists each amount entered, how much of it counted, the total deducted and any assumptions, to answer what was counted. NOTE: ZakatFlow provides calculations, not fatwas. Users should consult a qualified scholar for personal rulings.`,
+            description: `Calculate Zakat obligation based on Islamic jurisprudence. Supports ALL asset categories: cash, precious metals, crypto, investments, retirement, trusts, real estate, business, illiquid assets, and detailed liabilities. Use this once the user has given their amounts, or to correct an earlier estimate using the other amounts already in the conversation. It counts only the amounts sent, so a changed balance on its own is not enough: without the earlier amounts, the user has to give them again first. Only the user knows whether a new amount replaces an earlier one, adds to it or is a what-if. ${INPUT_RULES} Returns structured calculation data, rendered as an interactive widget where supported. The result lists each amount entered, how much of it counted, the total deducted and any assumptions, to answer what was counted. NOTE: ZakatFlow provides calculations, not fatwas. Users should consult a qualified scholar for personal rulings.`,
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -47,6 +48,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 // ─── Preferences ─────────────────────────────────────────
                 madhab: z.enum(MADHAB_IDS).optional().describe("School of thought for calculation rules. Use the one the user named in this conversation, not one inferred from anything else about them. Defaults to bradford when omitted, and the result names the methodology used. Available: bradford (modern synthesis), hanafi, shafii, maliki, hanbali, amja, qaradawi, tahir_anwar."),
                 nisab_standard: z.enum(['silver', 'gold']).optional().describe("Nisab threshold standard. Silver = lower threshold (more people owe Zakat), Gold = higher threshold. Only set this if the user asks for a specific standard. Defaults to the selected methodology's own standard."),
+                corrects: z.string().max(4000).optional().describe("Only when the user's real numbers or method changed. Omit for a what-if ('what if I had…'), because the earlier estimate then stays current. The value is the estimateRef of the estimate this call replaces, copied exactly. The result then gives the earlier total, the difference and what changed. It does not fill in amounts, so this call still needs all of them."),
             }),
             outputSchema: {
                 zakatDue: z.number(),
@@ -61,6 +63,8 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 reportLink: z.string(),
                 breakdown: breakdownSchema,
                 review: reviewSchema.optional(),
+                estimateRef: z.string().describe("Identifies this estimate if it is really corrected later, not for a what-if. Contains the amounts entered."),
+                change: changeSchema.optional().describe("Only when this estimate corrects an earlier one."),
                 metalPrices: z.object({
                     gold: z.number(),
                     silver: z.number(),
@@ -76,7 +80,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
             },
         },
         async (params) => {
-            const { madhab, nisab_standard, ...input } = params;
+            const { madhab, nisab_standard, corrects, ...input } = params;
 
             const conflict = findConflict(input);
             if (conflict) {
@@ -101,6 +105,11 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
             const review = reviewInputs(input, madhab ? 'requested' : 'default');
             const breakdown = explainResult(input, formData, result);
 
+            const basis = { input, madhab: selectedMadhab, nisabStandard: nisab_standard, prices };
+            const reference = estimateRef(basis, result.zakatDue);
+            const earlier = corrects === undefined ? undefined : readEstimateRef(corrects);
+            const change = earlier === undefined ? undefined : earlier ? explainChange(earlier, basis) : UNVERIFIED;
+
             // Structured content for both ChatGPT narration and widget rendering
             const structuredContent = {
                 zakatDue: result.zakatDue,
@@ -115,6 +124,8 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 reportLink,
                 breakdown,
                 review,
+                estimateRef: reference,
+                ...(change && { change }),
                 metalPrices: prices,
             };
 
@@ -156,7 +167,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                     {
                         type: "text" as const,
                         text: `Zakat Calculation Results:
-Total Assets: $${result.totalAssets.toLocaleString()}
+${change ? describeChange(change, result.zakatDue) + '\n\n' : ''}Total Assets: $${result.totalAssets.toLocaleString()}
 Total Liabilities (Deductible): $${result.totalLiabilities.toLocaleString()}
 Net Zakatable Wealth: $${result.netZakatableWealth.toLocaleString()}
 Nisab Threshold: $${result.nisab.toLocaleString()} (${formData.nisabStandard} standard, ${nisab_standard ? 'user override' : 'method default'})
@@ -169,6 +180,7 @@ ${describeInputs(review, breakdown)}
 ${methodologyNote}
 Full Report: ${reportLink}
 ${REPORT_LINK_PRIVACY_NOTE}
+estimateRef, for a correction but not a what-if (contains the amounts entered): ${reference}
 
 Note: ZakatFlow provides calculations based on scholarly methodologies, not fatwas. Consult a qualified scholar for personal rulings.`
                     }
