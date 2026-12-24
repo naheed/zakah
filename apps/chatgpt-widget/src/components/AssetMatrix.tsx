@@ -1,13 +1,13 @@
 // AGPL-3.0-or-later
-import { useEffect, useRef, useState } from 'react';
-import type { App as McpApp } from '@modelcontextprotocol/ext-apps';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { Host } from '../host';
 import { isAmount, money } from '../format';
 import type { MethodologyEntry } from '../types';
 import { Actions, type FollowUp } from './Actions';
 
 interface Props {
     rows: MethodologyEntry[];
-    app?: McpApp | null;
+    app?: Host | null;
     send?: FollowUp;
     referenceId?: string;
 }
@@ -43,7 +43,7 @@ export function AssetMatrix({rows, app, send, referenceId}: Props) {
     const toggle = useRef<HTMLButtonElement>(null);
     const full = mode === 'fullscreen';
     const wasFull = useRef(full);
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (wasFull.current && !full) toggle.current?.focus();
         wasFull.current = full;
     }, [full]);
