@@ -73,11 +73,19 @@ export async function getMetalPrices(): Promise<MetalPrices> {
 
 export const perGram = (perOunce: number): number => perOunce / GRAMS_PER_OUNCE;
 
+/** Shared by text summaries and the embedded cards. */
+export function priceFreshness(asOf: string | null): 'current' | 'stale' | 'fallback' {
+    if (!asOf) return 'fallback';
+    const age = Date.now() - Date.parse(asOf);
+    return age >= 0 && age <= STALE_AFTER_MS ? 'current' : 'stale';
+}
+
 /** One line telling the reader which prices were used and how current they are. */
 export function describePrices({ gold, silver, asOf }: MetalPrices): string {
     const prices = `Gold $${gold.toFixed(2)}/oz, Silver $${silver.toFixed(2)}/oz`;
-    if (!asOf) return `${prices} (approximate built-in prices; current prices are unavailable)`;
-    if (Date.now() - Date.parse(asOf) > STALE_AFTER_MS) {
+    const freshness = priceFreshness(asOf);
+    if (freshness === 'fallback') return `${prices} (approximate built-in prices; current prices are unavailable)`;
+    if (freshness === 'stale') {
         return `${prices} (OUT OF DATE: from ${asOf} UTC. Today's prices and Nisab may differ a lot; tell the user to check current prices)`;
     }
     return `${prices} (as of ${asOf} UTC, updated daily)`;

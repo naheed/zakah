@@ -1,95 +1,77 @@
-import { ZakatFormData, defaultFormData } from "@zakatflow/core";
+// AGPL-3.0-or-later
+import { defaultFormData, type ZakatFormData } from '@zakatflow/core';
 import { v4 as uuidv4 } from 'uuid';
 
-export type SessionAssetType = 'cash' | 'gold' | 'silver' | 'stocks' | 'retirement' | 'loans';
-
-export interface SessionAssetEntry {
-    type: SessionAssetType;
-    amount: number;
-}
+export const SESSION_ASSET_ORDER = ['cash', 'gold', 'silver', 'stocks', 'retirement', 'loans'] as const;
+export type SessionAssetType = typeof SESSION_ASSET_ORDER[number];
 
 export interface ZakatSessionState {
     id: string;
-    formData: ZakatFormData;
-    assets: SessionAssetEntry[];
+    revision: number;
     lastUpdated: number;
-    /** Set once the user has said whether they are under 59½. */
-    retirementAccessKnown?: boolean;
+    madhab: ZakatFormData['madhab'];
+    balances: Record<SessionAssetType, number>;
+    review: Partial<Record<SessionAssetType, 'reviewed' | 'skipped'>>;
+    over_59_half?: boolean;
+    first_retirement_access_year?: boolean;
+    // Signed changes for existing widget clients. Periodically compact to current balances.
+    assets: { type: SessionAssetType; amount: number }[];
 }
 
 export const SESSION_TTL_MS = 30 * 60 * 1000;
 export const MAX_SESSIONS = 1000;
+const MAX_ENTRIES = 64;
 
-// In-memory store (insertion order tracks oldest → newest)
 const sessions = new Map<string, ZakatSessionState>();
 
 function pruneExpired(now = Date.now()): void {
     for (const [id, session] of sessions) {
-        if (now - session.lastUpdated > SESSION_TTL_MS) {
-            sessions.delete(id);
-        }
+        if (now - session.lastUpdated >= SESSION_TTL_MS) sessions.delete(id);
     }
 }
 
 export const SessionStore = {
-    create: (): ZakatSessionState => {
+    create: (madhab = defaultFormData.madhab): ZakatSessionState => {
         const now = Date.now();
         pruneExpired(now);
+        while (sessions.size >= MAX_SESSIONS) sessions.delete(sessions.keys().next().value!);
 
-        while (sessions.size >= MAX_SESSIONS) {
-            const oldestKey = sessions.keys().next().value;
-            if (oldestKey === undefined) break;
-            sessions.delete(oldestKey);
-        }
-
-        const id = uuidv4();
         const session: ZakatSessionState = {
-            id,
-            formData: { ...defaultFormData },
-            assets: [],
+            id: uuidv4(),
+            revision: 0,
             lastUpdated: now,
+            madhab,
+            balances: { cash: 0, gold: 0, silver: 0, stocks: 0, retirement: 0, loans: 0 },
+            review: {},
+            assets: [],
         };
-        sessions.set(id, session);
+        sessions.set(session.id, session);
         return session;
     },
 
     get: (id: string): ZakatSessionState | undefined => {
-        const now = Date.now();
-        pruneExpired(now);
+        pruneExpired();
         return sessions.get(id);
     },
 
-    update: (
-        id: string,
-        updates: Partial<ZakatFormData>,
-        assetEntry?: SessionAssetEntry
-    ): ZakatSessionState | undefined => {
+    // Compare-and-swap: no stale edits after a concurrent update or expiry.
+    update: (next: ZakatSessionState): ZakatSessionState | undefined => {
         const now = Date.now();
         pruneExpired(now);
-        const session = sessions.get(id);
-        if (!session) return undefined;
-
-        session.formData = { ...session.formData, ...updates };
-        if (assetEntry) {
-            session.assets = [...session.assets, assetEntry];
-        }
-        session.lastUpdated = now;
-        // Refresh insertion order so recently used sessions are evicted last
-        sessions.delete(id);
-        sessions.set(id, session);
-        return session;
+        if (sessions.get(next.id)?.revision !== next.revision) return undefined;
+        const assets = next.assets.length <= MAX_ENTRIES ? next.assets : SESSION_ASSET_ORDER
+            .filter(type => next.balances[type] > 0)
+            .map(type => ({ type, amount: next.balances[type] }));
+        const updated = { ...next, assets, revision: next.revision + 1, lastUpdated: now };
+        sessions.delete(next.id);
+        sessions.set(next.id, updated);
+        return updated;
     },
 
-    delete: (id: string): boolean => {
-        return sessions.delete(id);
-    },
-
+    delete: (id: string): boolean => sessions.delete(id),
     size: (): number => {
         pruneExpired();
         return sessions.size;
     },
-
-    clear: (): void => {
-        sessions.clear();
-    },
+    clear: (): void => sessions.clear(),
 };
