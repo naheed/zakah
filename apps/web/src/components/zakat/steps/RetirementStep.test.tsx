@@ -54,4 +54,12 @@ describe('RetirementStep over-59½ switch', () => {
     expect(ageSwitch()).not.toBeChecked();
     expect(calculateZakat(latest).zakatDue).toBe(0);
   });
+
+  it.each([
+    ['bradford', /30% of what you put in is Zakatable/],
+    ['hanafi', /Always accessible, fully Zakatable/],
+  ] as const)('describes Roth contributions at the rate %s uses', (madhab, text) => {
+    render(<Harness initial={{ madhab }} />);
+    expect(screen.getByText(text)).toBeInTheDocument();
+  });
 });

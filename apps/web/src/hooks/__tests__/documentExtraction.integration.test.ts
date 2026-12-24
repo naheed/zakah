@@ -198,7 +198,9 @@ describe('Document Extraction - End-to-End Calculation Flow', () => {
         const result = calculateZakat(formData);
         expect(result.enhancedBreakdown.liquidAssets.zakatableAmount).toBe(20000);
         expect(result.enhancedBreakdown.investments.zakatableAmount).toBe(15000);
-        expect(result.enhancedBreakdown.retirement.zakatableAmount).toBe(15000);
+        // Bradford counts Roth contributions at 30%
+        expect(result.enhancedBreakdown.retirement.zakatableAmount).toBe(4500);
+        expect(result.totalAssets).toBe(20000 + 15000 + 4500);
     });
 
 });
