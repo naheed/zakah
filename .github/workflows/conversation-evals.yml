@@ -56,9 +56,10 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           set -o pipefail
+          # The conversations are synthetic, so the log can show their wording. The record never holds it.
           only=()
           for id in $CASES; do only+=(--case "$id"); done
-          npm run -s eval:conversations -- run --model "$MODEL" --instructions "$INSTRUCTIONS" --attempts "$ATTEMPTS" "${only[@]}" $THROUGH | tee -a "$GITHUB_STEP_SUMMARY"
+          npm run -s eval:conversations -- run --model "$MODEL" --instructions "$INSTRUCTIONS" --attempts "$ATTEMPTS" "${only[@]}" $THROUGH --show-text | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
