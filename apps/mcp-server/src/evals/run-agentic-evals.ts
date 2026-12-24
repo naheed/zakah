@@ -1,4 +1,5 @@
 import { Anthropic } from '@anthropic-ai/sdk';
+import { requestMapping, SONNET_MODEL } from './anthropic-eval';
 import OpenAI from 'openai';
 import { GoogleGenAI } from '@google/genai';
 import { z } from 'zod';
@@ -338,7 +339,7 @@ function validateToolArgs(args: Record<string, any>, testCase: any): AssertionRe
 
 async function evaluateAnthropic(): Promise<{ passed: number, failed: number }> {
     console.log("\n==========================================================");
-    console.log("🤖 Provider: Anthropic (Claude 3.5 Sonnet)");
+    console.log(`🤖 Provider: Anthropic (${SONNET_MODEL})`);
     console.log("==========================================================");
 
     if (!process.env.ANTHROPIC_API_KEY) {
@@ -354,24 +355,7 @@ async function evaluateAnthropic(): Promise<{ passed: number, failed: number }> 
         const prompt = buildPromptFromMatrixCase(testCase);
 
         try {
-            const response = await anthropic.messages.create({
-                model: 'claude-3-5-sonnet-20241022',
-                max_tokens: 1024,
-                tools: [mcpToolSchema],
-                tool_choice: { type: "auto" },
-                temperature: 0.1,
-                messages: [{ role: 'user', content: prompt }]
-            });
-
-            const toolCall = response.content.find(block => block.type === 'tool_use');
-
-            if (!toolCall || toolCall.type !== 'tool_use') {
-                console.error(`  ❌ Failed: LLM did not call the calculate_zakat tool.`);
-                failed++;
-                continue;
-            }
-
-            const args = toolCall.input as Record<string, any>;
+            const args = await requestMapping(anthropic, mcpToolSchema, prompt) as Record<string, unknown>;
             const result = validateToolArgs(args, testCase);
 
             if (result.passed) {
@@ -384,7 +368,13 @@ async function evaluateAnthropic(): Promise<{ passed: number, failed: number }> 
                 failed++;
             }
         } catch (error) {
-            console.error(`  ❌ Error hitting Anthropic API:`, error);
+            // A missing model affects every case. Avoid repeating the same failing request.
+            if (error instanceof Anthropic.APIError && error.status === 404) {
+                const remaining = MASTER_MATRIX.length - passed - failed;
+                console.error(`  ❌ Anthropic returned 404 for ${SONNET_MODEL}. Stopping this provider. ${remaining} cases failed or blocked.`);
+                return { passed, failed: failed + remaining };
+            }
+            console.error('  ❌ Anthropic evaluation failed:', error instanceof Error ? error.message : 'Unknown error');
             failed++;
         }
     }
@@ -534,8 +524,8 @@ async function runAllEvaluations() {
     const totalPassed = anthropicResults.passed + openaiResults.passed + geminiResults.passed;
     const totalFailed = anthropicResults.failed + openaiResults.failed + geminiResults.failed;
 
-    if (totalPassed === 0) {
-        console.error("\n❌ FATAL: No evaluations were successfully run. Please configure at least one API key (.env) to prove execution.");
+    if (totalPassed === 0 && totalFailed === 0) {
+        console.error("\n❌ FATAL: No providers were configured. Set at least one API key to run the evaluations.");
         process.exit(1);
     }
 
