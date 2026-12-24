@@ -25,6 +25,7 @@ jobs:
       - run: npm run build -w packages/core && npm run build
       - run: npm run build -w apps/chatgpt-widget && npm run build -w apps/mcp-server
       - run: node_modules/.bin/tsc -p apps/chatgpt-widget --noEmit
+      - run: node_modules/.bin/tsc -p apps/mcp-server/evals --noEmit
       - run: npm test -w packages/core
       - run: npm test -w apps/web -- --maxWorkers=3
       - run: node apps/openai-plugin/scripts/build-zip.mjs --validate-only

@@ -30,3 +30,17 @@ it('uses the authoritative snapshot and separates zero from skipped and unreview
     expect(screen.queryByText(/Silver/)).toBeNull();
     screen.getByRole('button',{name:'Confirm estimate'});
 });
+it('shows amounts held for the full calculation apart from the provisional subtotal',()=>{
+    const held = {...base,provisional:true,runningZakat:625,balances:{cash:25000,stocks:0,gold:0,silver:0,retirement:0,loans:0},
+        handoff:{amounts:{active_trading:40000,gold_grams:100,four_oh_one_k:80000}}};
+    const {rerender} = render(<SessionProgressCard session={held}/>);
+    screen.getByText('Not in the subtotal yet');
+    screen.getByText('Active trading'); screen.getByText('$40,000.00');
+    screen.getByText('Gold by weight'); screen.getByText('100 g'); screen.getByText('401(k)');
+    screen.getByText(/Provisional subtotal/);
+    screen.getByText(/1 category entered/);
+    screen.getByRole('button',{name:'Continue to full estimate'});
+    expect(screen.queryByRole('button',{name:'Finish estimate'})).toBeNull();
+    rerender(<SessionProgressCard session={{...held,calculationInput:{}}}/>);
+    screen.getByRole('button',{name:'Confirm estimate'});
+});

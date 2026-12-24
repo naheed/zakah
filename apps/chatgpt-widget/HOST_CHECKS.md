@@ -33,6 +33,7 @@ Mark each row **Pass**, **Fail** or **Blocked**. Blocked means ChatGPT did not o
 | 4 | "Compare Hanafi, Shafi'i and Bradford for $15,000 cash, $50,000 in index funds held long term and $5,000 in wearable gold jewelry." | $1,750.00, $1,625.00 and $875.00 in that order, with reasons for the differences. | | |
 | 5 | Choose a reference method, then select **Compare assets** if it is shown. | Differences update in the card. Returning from fullscreen keeps the reference. | | |
 | 6 | "Start a step-by-step session with Bradford. Add $10,000 cash and $5,000 silver, then correct the cash to $8,000." | The balances card shows $8,000.00 and $5,000.00, not $18,000.00. | | |
+| 6a | In the same session: "I also have $5,000 in Bitcoin." | Crypto appears apart from the balances, or ChatGPT goes straight to the full estimate. The estimate counts $8,000 cash, $5,000 silver and $5,000 crypto, $450.00 in total. | | |
 | 7 | Repeat rows 1 and 4 in the other theme and on a phone. | Text is readable and nothing is cut off. | | |
 
 ### Claude
