@@ -2,13 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [MCP server 1.1.0] - 2026-12-24
 
-Merged, and live after the next MCP server release.
+What changed for people who use ZakatFlow in Claude, ChatGPT and other assistants. New assets in guided sessions and the smaller card page went live earlier the same day.
 
 ### Added
+- **Corrected estimates**: A corrected estimate shows the total it replaces, the difference and what changed.
 - **Every asset in guided sessions**: `add_asset` accepts every amount that `calculate_zakat` does, such as crypto, jewelry, metal by weight and a monthly mortgage payment. `reclassify` moves an amount between categories in one step. An amount that may already be part of another balance stays out of the subtotal until the user settles it.
-- **Corrected estimates**: Corrected estimates in Claude, ChatGPT and other assistants now show the total they replace, the difference and what changed.
+- **Questions about the methods**: `list_methodologies` gives each method's rules for worn jewelry, long-term investments, retirement accounts and debts, with its source. No balances are needed.
+- **A specific question on comparisons**: The comparison card offers one question about the largest difference it can explain, such as worn jewelry, instead of a general one.
+
+### Changed
+- **Fewer questions in guided sessions**: Only cash is needed. One optional question covers everything else, and the balances are confirmed once.
+- **Smaller, readable cards**: The card page is no longer minified and is about a fifth of its earlier size.
 
 ### Fixed
 - **Outlined card buttons**: **Edit inputs** and similar buttons stay readable when you point at them.

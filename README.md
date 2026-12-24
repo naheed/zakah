@@ -79,7 +79,7 @@ If you prefer running locally over Stdio (for example, in Claude Desktop or a lo
 Instead of walls of plain text, ZakatFlow serves a self-contained widget (`ui://zakatflow/calculator-widget.html`) rendered natively inside **ChatGPT** and **Claude** via the MCP Apps bridge, adapting automatically to the host's light/dark theme and typography:
 
 - **`ZakatResultCard`**: Displays the Zakat obligation hero figure, Nisab status with the pricing date, expandable **Review inputs** audit (`InputReview`), ruling explanations (`Explanation`), one-click **Edit inputs** chat follow-ups (`Actions`), and a privacy-warned link (`ReportLink`) to open the full report on `zakatflow.org`.
-- **`MethodologyComparisonCard`**: Compares 2 to 4 scholarly methodologies side-by-side with a selectable reference method, expandable **Compare assets** matrix (`AssetMatrix`), difference explanations, and fullscreen state persistence.
+- **`MethodologyComparisonCard`**: Compares 2 to 4 scholarly methodologies side-by-side with a selectable reference method, expandable **Compare assets** matrix (`AssetMatrix`), difference explanations, one chat question about the largest difference it can explain, and fullscreen state persistence.
 - **`SessionProgressCard`**: Guides multi-turn conversational intake with add, correct, remove, and skip actions, provisional subtotal badges when a category is unanswered or skipped, or an amount may already be part of another balance, and out-of-order revision protection. Like the estimate card, it shows what a correction replaced and why the total changed.
 - **`NisabCard`**: Displays methodology-specific gold or silver Nisab thresholds with live spot prices and pricing dates.
 
@@ -166,7 +166,7 @@ zakah/
 ├── apps/
 │   ├── web/                # React 18 / Vite web app (zakatflow.org), wizard, reports, methodology explorer
 │   ├── mcp-server/         # Streamable HTTP + Stdio MCP server (mcp.zakatflow.org), 11+ tools, conversation evals
-│   ├── chatgpt-widget/     # Self-contained MCP Apps React cards (Result, Comparison, Session, Nisab) + E2E checks
+│   ├── chatgpt-widget/     # Self-contained MCP Apps cards (Result, Comparison, Session, Nisab) + E2E checks
 │   └── openai-plugin/      # OpenAI Portable Agent Plugin manifest, companion SKILL.md, ZIP validator/builder
 ├── supabase/               # Edge Functions for the MCP gateway and daily metal prices
 │                           # (web migrations, Gemini extraction, and Plaid functions are in apps/web/supabase/)
