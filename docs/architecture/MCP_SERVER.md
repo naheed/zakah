@@ -71,7 +71,7 @@ Every tool validates inputs strictly with Zod (`src/tools/financial_input.ts` re
 
 | Tool | File | Behavior |
 | :--- | :--- | :--- |
-| `calculate_zakat` | `tools/calculate_zakat.ts` | Full deterministic calculation across all asset classes & liabilities; returns narrated summary, `structuredContent` for `ZakatResultCard` (with `InputReview` and `Explanation`), and optional deep link. |
+| `calculate_zakat` | `tools/calculate_zakat.ts` | Full deterministic calculation across all asset classes & liabilities; returns narrated summary, `structuredContent` for `ZakatResultCard` (with `InputReview`, `ChangeSummary` and `Explanation`), and optional deep link. A correction sends the earlier `estimateRef` as `corrects` and gets `change` back. See [Corrections](../../apps/mcp-server/README.md#corrections). |
 | `compare_madhabs` | `tools/compare_madhabs.ts` | Runs identical inputs through 2–4 methodologies; returns `MethodologyComparisonCard` payload with `AssetMatrix` and difference explanations. |
 | `parse_blob_input` | `tools/parse_blob.ts`, `extract_amounts.ts` | Deterministic extractor that parses approximate dollar amounts from unstructured notes and flags ambiguous items for user confirmation. |
 | `start_session`, `add_asset` | `tools/interactive.ts`, `session/coverage.ts` | Manages ephemeral 30-minute in-memory step-by-step intake (add, correct, reclassify, remove, skip, finish) across six basic categories and every other `calculate_zakat` amount. See [guided session coverage](GUIDED_SESSIONS.md). |

@@ -75,9 +75,12 @@ export function reviewInputs(input: FinancialInput, methodologyBasis?: Review['m
 
 const usd = (value: number) => '$' + value.toLocaleString('en-US', { maximumFractionDigits: 2 });
 
-function describeEntry({ label, value, unit, provenance }: Review['inputs'][number]) {
-    const amount = unit === 'grams' ? `${value.toLocaleString('en-US')} g` : usd(value) + (unit === 'usd_per_month' ? ' per month' : '');
-    return `${label}: ${amount}${provenance ? ' (this may only mean that cash was not mentioned)' : ''}`;
+export const formatEntry = ({ value, unit }: Pick<Review['inputs'][number], 'value' | 'unit'>) =>
+    unit === 'grams' ? `${value.toLocaleString('en-US')} g` : usd(value) + (unit === 'usd_per_month' ? ' per month' : '');
+
+function describeEntry(entry: Review['inputs'][number]) {
+    const { label, provenance } = entry;
+    return `${label}: ${formatEntry(entry)}${provenance ? ' (this may only mean that cash was not mentioned)' : ''}`;
 }
 
 /** How the breakdown treated one entered asset. A missing item is unavailable, never zero. */
