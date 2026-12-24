@@ -48,7 +48,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 // ─── Preferences ─────────────────────────────────────────
                 madhab: z.enum(MADHAB_IDS).optional().describe("School of thought for calculation rules. Use the one the user named in this conversation, not one inferred from anything else about them. Defaults to bradford when omitted, and the result names the methodology used. Available: bradford (modern synthesis), hanafi, shafii, maliki, hanbali, amja, qaradawi, tahir_anwar."),
                 nisab_standard: z.enum(['silver', 'gold']).optional().describe("Nisab threshold standard. Silver = lower threshold (more people owe Zakat), Gold = higher threshold. Only set this if the user asks for a specific standard. Defaults to the selected methodology's own standard."),
-                corrects: z.string().max(4000).optional().describe("The estimateRef of the earlier estimate that this call corrects, copied exactly. The result then gives the earlier total, the difference and what changed. It does not fill in amounts, so this call still needs all of them. Not for a what-if, which leaves the earlier estimate current."),
+                corrects: z.string().max(4000).optional().describe("The estimateRef of the earlier estimate that this call replaces after a correction or a change of method, copied exactly. The result then gives the earlier total, the difference and what changed. It does not fill in amounts, so this call still needs all of them. Not for a what-if, which leaves the earlier estimate current."),
             }),
             outputSchema: {
                 zakatDue: z.number(),
