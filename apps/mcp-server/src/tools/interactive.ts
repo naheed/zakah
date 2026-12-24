@@ -18,7 +18,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { z } from "zod";
-import { SESSION_ASSET_ORDER, SESSION_TTL_MS, SessionStore, type ZakatSessionState } from "../session/store.js";
+import { SESSION_ASSET_ORDER, SESSION_TTL_MS, SessionStore, type SessionAssetType, type ZakatSessionState } from "../session/store.js";
 import { calculateZakat, ZAKAT_PRESETS } from "@zakatflow/core";
 import { isOutside, OUTSIDE_FIELDS, possibleOverlaps, SESSION_CATEGORIES, type OutsideField } from "../session/coverage.js";
 import { getMetalPrices } from "../prices.js";
@@ -116,6 +116,22 @@ function progress(session: ZakatSessionState, finish: boolean) {
         ...(outside.length && { handoff: { tool: 'calculate_zakat' as const, amounts: session.outside, confirmedInput: confirmed, possibleOverlaps: overlaps } }),
         ...(ready && { calculationInput: { cash: 0, ...confirmed, ...session.outside } }),
     };
+}
+
+/** Everything needed for the next call, because some clients give the model only this text and never structuredContent. */
+function sessionText(session: ZakatSessionState, state: ReturnType<typeof progress>) {
+    const list = (types: SessionAssetType[]) => types.join(', ') || 'none';
+    const balances = SESSION_ASSET_ORDER.filter(type => session.review[type] === 'reviewed')
+        .map(type => `${type} $${session.balances[type]}`).join(', ') || 'none';
+    const lines = [
+        `Confirmed: ${balances}. Skipped: ${list(state.skipped)}. Not answered: ${list(state.unanswered)}.`,
+        `Methodology: ${session.madhab}. Session revision: ${session.revision} (send as expectedRevision with the next edit).`,
+    ];
+    if (state.calculationInput) lines.push(`calculate_zakat input: ${JSON.stringify(state.calculationInput)}`);
+    else if (state.handoff) {
+        lines.push(`Held for calculate_zakat: ${JSON.stringify(state.handoff.amounts)}. Confirmed input: ${JSON.stringify(state.handoff.confirmedInput)}`);
+    }
+    return lines.join('\n');
 }
 
 const stale = "This session changed. Review its latest balances and confirm your edit before trying again.";
@@ -246,12 +262,13 @@ export function registerInteractiveTools(server: McpServer) {
         if (!current) return failure(stale);
 
         const accessNote = retirementAccessNote({ ...input, ...current.outside });
-        const { unanswered, skipped, provisional, nextHint, ...handoff } = progress(current, request.operation === 'finish');
+        const state = progress(current, request.operation === 'finish');
+        const { unanswered, skipped, provisional, nextHint, ...handoff } = state;
         const label = provisional ? 'Provisional subtotal, not a final estimate' : 'New Zakat Due';
         return {
             content: [{
                 type: "text" as const,
-                text: `${label}: $${calculation.zakatDue.toFixed(2)}\n${nextHint}${accessNote ? '\n\n' + accessNote : ''}`,
+                text: `${label}: $${calculation.zakatDue.toFixed(2)}\n${sessionText(current, state)}\n${nextHint}${accessNote ? '\n\n' + accessNote : ''}`,
             }],
             structuredContent: {
                 type: 'session_progress' as const,

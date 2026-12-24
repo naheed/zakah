@@ -286,4 +286,25 @@ describe('amounts a guided session cannot represent', () => {
         expect(legacy).toMatchObject({ runningZakat: 375, balances: { cash: 10000, stocks: 5000 } });
         expect(legacy).not.toHaveProperty('handoff');
     });
+
+    it('works for an assistant that only reads the text of each result', async () => {
+        const text = async (args: Args) => {
+            const result = await call('add_asset', args);
+            expect(result.isError).toBeFalsy();
+            return (result.content as { text: string }[])[0].text;
+        };
+        const start = (await call('start_session', { madhab: 'hanafi' })).content as { text: string }[];
+        const sessionId = start[0].text.split('ID: ')[1];
+        const revision = (reply: string) => Number(reply.match(/revision: (\d+)/)![1]);
+        let reply = await text({ sessionId, operation: 'review' });
+        reply = await text({ sessionId, operation: 'set', assetType: 'cash', amount: 20000, expectedRevision: revision(reply) });
+        expect(reply).toContain('Confirmed: cash $20000');
+        reply = await text({ sessionId, operation: 'set', assetType: 'stocks', amount: 5000, expectedRevision: revision(reply) });
+        reply = await text({ sessionId, operation: 'set', assetType: 'active_trading', amount: 5000, expectedRevision: revision(reply) });
+        expect(reply).toContain('Held for calculate_zakat: {"active_trading":5000}');
+        expect(reply).toContain('already part of the $5000 in stocks');
+        reply = await text({ sessionId, operation: 'set', assetType: 'stocks', amount: 0, expectedRevision: revision(reply) });
+        const input = JSON.parse(reply.match(/calculate_zakat input: (.*)/)![1]);
+        expect((await ok('calculate_zakat', input)).zakatDue).toBe(625);
+    });
 });
