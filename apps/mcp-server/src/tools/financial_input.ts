@@ -42,7 +42,7 @@ export const financialFields = {
     crypto_trading: z.number().nonnegative().optional().describe("Value of altcoins, meme coins, NFTs held for active trading. 100% zakatable."),
     staked_assets: z.number().nonnegative().optional().describe("Principal value of staked crypto (e.g., staked ETH). Zakatable at market value."),
     staked_rewards: z.number().nonnegative().optional().describe("Vested staking rewards that can be claimed. Zakatable when vested."),
-    liquidity_pool: z.number().nonnegative().optional().describe("Current redeemable value of liquidity pool positions (e.g., Uniswap LP tokens)."),
+    liquidity_pool: z.number().nonnegative().optional().describe("Current redeemable value of liquidity pool positions (e.g., Uniswap LP tokens; 100% in most methodologies, 0% principal while held under Bradford where only yield/sale proceeds are zakatable)."),
 
     // ─── Investments ─────────────────────────────────────────
     stocks: z.number().nonnegative().optional().describe("Value of stocks, index funds, ETFs, mutual funds, or other equity investments. This is the most common investment type. Subject to methodology-specific rates (e.g., Bradford 30%, Hanafi 100%)."),

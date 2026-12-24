@@ -227,19 +227,30 @@ describe('3. Cryptocurrency - All Types', () => {
         expect(result.zakatDue).toBe(125);
     });
 
-    it('Liquidity pool value: All madhabs 100%', () => {
-        const result = calculateZakat({
+    it('Liquidity pool value: Exempt while held under Bradford, 100% under other madhabs', () => {
+        const bradfordResult = calculateZakat({
             ...defaultFormData,
+            madhab: 'bradford',
             liquidityPoolValue: 8000,
             hasCrypto: true,
         }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
 
-        expect(result.zakatDue).toBe(200);
+        expect(bradfordResult.zakatDue).toBe(0); // Simple Zakat Guide pp. 75-76: only yield/sale proceeds zakatable
+
+        const hanafiResult = calculateZakat({
+            ...defaultFormData,
+            madhab: 'hanafi',
+            liquidityPoolValue: 8000,
+            hasCrypto: true,
+        }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
+
+        expect(hanafiResult.zakatDue).toBe(200);
     });
 
     it('Mixed crypto portfolio', () => {
-        const result = calculateZakat({
+        const bradfordResult = calculateZakat({
             ...defaultFormData,
+            madhab: 'bradford',
             cryptoCurrency: 10000,
             cryptoTrading: 5000,
             stakedAssets: 3000,
@@ -248,8 +259,22 @@ describe('3. Cryptocurrency - All Types', () => {
             hasCrypto: true,
         }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
 
-        // Total: $20K → $500
-        expect(result.zakatDue).toBe(500);
+        // Bradford: $19K zakatable ($1K LP principal excluded while held) → $475
+        expect(bradfordResult.zakatDue).toBe(475);
+
+        const hanafiResult = calculateZakat({
+            ...defaultFormData,
+            madhab: 'hanafi',
+            cryptoCurrency: 10000,
+            cryptoTrading: 5000,
+            stakedAssets: 3000,
+            stakedRewardsVested: 1000,
+            liquidityPoolValue: 1000,
+            hasCrypto: true,
+        }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
+
+        // Hanafi: $20K zakatable → $500
+        expect(hanafiResult.zakatDue).toBe(500);
     });
 });
 

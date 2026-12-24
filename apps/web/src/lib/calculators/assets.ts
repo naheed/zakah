@@ -208,7 +208,8 @@ export function calculateTotalAssets(data: ZakatFormData, config: ZakatMethodolo
             total += data.stakedRewardsVested * cryptoRules.staking.rewards_rate;
         }
 
-        total += data.liquidityPoolValue * cryptoRules.trading_rate;
+        const lpRate = cryptoRules.liquidity_pool_rate ?? cryptoRules.trading_rate;
+        total += data.liquidityPoolValue * lpRate;
     }
 
     // Module B: Investments
@@ -399,7 +400,8 @@ export function calculateEnhancedAssetBreakdown(
         if (data.cryptoTrading > 0) cryptoItems.push({ name: 'Trading Altcoins', value: data.cryptoTrading, zakatablePercent: crypto.trading_rate, zakatableAmount: data.cryptoTrading * crypto.trading_rate });
         if (data.stakedAssets > 0) cryptoItems.push({ name: 'Staked Assets', value: data.stakedAssets, zakatablePercent: crypto.staking.principal_rate, zakatableAmount: data.stakedAssets * crypto.staking.principal_rate });
         if (data.stakedRewardsVested > 0) cryptoItems.push({ name: 'Staking Rewards', value: data.stakedRewardsVested, zakatablePercent: crypto.staking.rewards_rate, zakatableAmount: data.stakedRewardsVested * crypto.staking.rewards_rate });
-        if (data.liquidityPoolValue > 0) cryptoItems.push({ name: 'Liquidity Pools', value: data.liquidityPoolValue, zakatablePercent: crypto.trading_rate, zakatableAmount: data.liquidityPoolValue * crypto.trading_rate });
+        const lpRate = crypto.liquidity_pool_rate ?? crypto.trading_rate;
+        if (data.liquidityPoolValue > 0) cryptoItems.push({ name: 'Liquidity Pools', value: data.liquidityPoolValue, zakatablePercent: lpRate, zakatableAmount: data.liquidityPoolValue * lpRate });
     }
     const cryptoTotal = cryptoItems.reduce((s, i) => s + i.value, 0);
     const cryptoZakatable = cryptoItems.reduce((s, i) => s + (i.zakatableAmount || 0), 0);

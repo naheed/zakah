@@ -372,6 +372,15 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 helpText: "stakedAssets",
             },
             {
+                path: "assets.crypto.liquidity_pool_rate",
+                type: "number (0-1)",
+                description: "Optional Zakat rate on DeFi liquidity pool (LP) token principal. Omit to inherit trading_rate (1.0). Bradford sets 0.0 (only yield/dividends received or gross proceeds upon sale are zakatable).",
+                default: "trading_rate",
+                required: false,
+                group: "Cryptocurrency",
+                helpText: "defiLiquidity",
+            },
+            {
                 path: "assets.crypto.description",
                 type: "string",
                 description: "Methodology-specific notes on the treatment of cryptocurrency and digital assets.",

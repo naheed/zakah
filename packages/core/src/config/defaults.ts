@@ -100,13 +100,14 @@ export const DEFAULT_CONFIG: ZakatMethodologyConfig = {
         crypto: {
             currency_rate: 1.0,
             trading_rate: 1.0,
+            liquidity_pool_rate: 0.0,
             staking: {
                 principal_rate: 1.0,
                 rewards_rate: 1.0,
                 vested_only: true,
             },
-            description: 'Cryptocurrency is treated as equivalent to gold/silver: a store of value and medium of exchange subject to 2.5% Zakat on full market value.',
-            scholarly_basis: 'Bradford treats crypto as analogous to gold and silver based on thamaniyya (recognition as currency) and store-of-value function.',
+            description: 'Cryptocurrency (BTC, ETH, stablecoins, staked principal & distributed rewards) is zakatable at 2.5% on full market value. DeFi LP tokens represent ongoing project equity: principal is not taxed annually while held—only yield/dividends received and gross proceeds upon sale are zakatable.',
+            scholarly_basis: 'Simple Zakat Guide (3rd ed., pp. 69–76) & "Zakat on Cryptocurrency" (Feb 2026): Fungible crypto acts as currency/store of value (100% market value). Non-currency LP tokens representing project stakes are assessed on dividends/yield when received and on sales price when sold.',
         },
 
         // ── Investments ──
