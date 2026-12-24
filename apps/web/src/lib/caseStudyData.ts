@@ -1,5 +1,11 @@
-import { ZakatFormData } from '@zakatflow/core';
-import { defaultFormData } from '@zakatflow/core';
+import {
+    ZAKAT_PRESETS,
+    ZakatFormData,
+    ZakatMethodologyConfig,
+    calculateZakat,
+    defaultFormData,
+    formatCurrency,
+} from '@zakatflow/core';
 
 export const AHMED_PROFILE: ZakatFormData = {
     ...defaultFormData,
@@ -26,6 +32,7 @@ export const AHMED_PROFILE: ZakatFormData = {
     reitsValue: 30000,               // "REITs"
 
     // Real Estate / Land
+    hasRealEstate: true,             // Without this the engine skips land and rental income
     landBankingValue: 75000,         // "Land Banking"
 
     // Metals
@@ -35,4 +42,64 @@ export const AHMED_PROFILE: ZakatFormData = {
     // Liabilities
     monthlyMortgage: 3000,           // $36k / 12 months = $3,000/mo
     creditCardBalance: 5000,         // "Credit Card"
+};
+
+/** Principal due after the next 12 months. Shown for context: the engine only takes payments coming due. */
+const REMAINING_MORTGAGE = 200000;
+
+export interface CaseStudyRow {
+    label: string;
+    amount: number;
+    note?: string;
+}
+
+const withTotal = (rows: CaseStudyRow[], label: string): CaseStudyRow[] => [
+    ...rows,
+    { label, amount: rows.reduce((sum, row) => sum + row.amount, 0) },
+];
+
+export const AHMED_ASSETS: CaseStudyRow[] = withTotal([
+    { label: 'Cash & Savings', amount: AHMED_PROFILE.checkingAccounts },
+    { label: 'Rental Income', amount: AHMED_PROFILE.rentalPropertyIncome },
+    { label: '401k (Vested)', amount: AHMED_PROFILE.fourOhOneKVestedBalance },
+    { label: 'Roth Contributions', amount: AHMED_PROFILE.rothIRAContributions },
+    { label: 'Passive ETFs', amount: AHMED_PROFILE.passiveInvestmentsValue },
+    { label: 'REITs', amount: AHMED_PROFILE.reitsValue },
+    { label: 'Land Banking', amount: AHMED_PROFILE.landBankingValue },
+    { label: 'Gold Jewelry', amount: AHMED_PROFILE.goldJewelryValue },
+], 'Total Gross');
+
+export const AHMED_LIABILITIES: CaseStudyRow[] = withTotal([
+    { label: 'Mortgage (Next 12 Months)', amount: AHMED_PROFILE.monthlyMortgage * 12 },
+    { label: 'Mortgage (Remaining)', amount: REMAINING_MORTGAGE, note: 'Not yet due, so not deducted' },
+    { label: 'Credit Card', amount: AHMED_PROFILE.creditCardBalance },
+], 'Total Liabilities');
+
+const summarize = (rows: CaseStudyRow[]) =>
+    rows.slice(0, -1).map(row => `${formatCurrency(row.amount)} ${row.label}`).join(', ');
+
+export const AHMED_PROFILE_ITEMS = [
+    `Ahmed (${AHMED_PROFILE.age}), Fatima (40)`,
+    `Assets: ${summarize(AHMED_ASSETS)}`,
+    `Liabilities: ${summarize(AHMED_LIABILITIES)}`,
+];
+
+export const calculateAhmed = (config: ZakatMethodologyConfig) =>
+    calculateZakat(AHMED_PROFILE, undefined, undefined, config);
+
+/** Ahmed's Zakat under every official methodology, lowest first. */
+export const getAhmedResults = () =>
+    Object.values(ZAKAT_PRESETS)
+        .filter(config => config.meta.tier === 'official')
+        .map(config => ({
+            label: config.meta.ui_label ?? config.meta.name,
+            zakatDue: calculateAhmed(config).zakatDue,
+        }))
+        .sort((a, b) => a.zakatDue - b.zakatDue);
+
+export const getAhmedSummary = () => {
+    const results = getAhmedResults();
+    const lowest = results[0];
+    const highest = results[results.length - 1];
+    return `Methodology matters. The same financial situation can result in Zakat ranging from ${formatCurrency(lowest.zakatDue)} (${lowest.label}) to ${formatCurrency(highest.zakatDue)} (${highest.label}) depending on how retirement accounts, investments, jewelry and debts are treated.`;
 };

@@ -27,6 +27,8 @@ import {
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { example } from '@/content/methodology';
+import { AHMED_ASSETS, AHMED_LIABILITIES, AHMED_PROFILE_ITEMS, getAhmedSummary } from '@/lib/caseStudyData';
+import { formatCurrency } from '@zakatflow/core';
 import {
     Users,
     Briefcase,
@@ -35,6 +37,8 @@ import {
     Info
 } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
+
+const summary = getAhmedSummary();
 
 export const CaseStudy = () => {
     return (
@@ -57,12 +61,12 @@ export const CaseStudy = () => {
                             <CardHeader>
                                 <CardTitle className="flex items-center gap-2">
                                     <Users size={20} />
-                                    {example.profile.title}
+                                    Profile
                                 </CardTitle>
                             </CardHeader>
                             <CardContent>
                                 <ul className="space-y-4">
-                                    {example.profile.items.map((item, i) => (
+                                    {AHMED_PROFILE_ITEMS.map((item, i) => (
                                         <li key={i} className="flex gap-3 text-sm leading-relaxed">
                                             <div className="mt-1.5 w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0" />
                                             {item}
@@ -97,13 +101,13 @@ export const CaseStudy = () => {
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
-                                            {example.assets.table.map((item: any, i: number) => (
+                                            {AHMED_ASSETS.map((item, i) => (
                                                 <TableRow key={i}>
                                                     <TableCell>
                                                         <div className="font-medium">{item.label}</div>
                                                         {item.note && <div className="text-xs text-muted-foreground italic">{item.note}</div>}
                                                     </TableCell>
-                                                    <TableCell className="text-right font-mono">{item.value}</TableCell>
+                                                    <TableCell className="text-right font-mono">{formatCurrency(item.amount)}</TableCell>
                                                 </TableRow>
                                             ))}
                                         </TableBody>
@@ -121,13 +125,13 @@ export const CaseStudy = () => {
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
-                                            {example.liabilities.table.map((item: any, i: number) => (
+                                            {AHMED_LIABILITIES.map((item, i) => (
                                                 <TableRow key={i}>
                                                     <TableCell>
                                                         <div className="font-medium">{item.label}</div>
                                                         {item.note && <div className="text-xs text-muted-foreground italic">{item.note}</div>}
                                                     </TableCell>
-                                                    <TableCell className="text-right font-mono text-red-500">{item.value}</TableCell>
+                                                    <TableCell className="text-right font-mono text-red-500">{formatCurrency(item.amount)}</TableCell>
                                                 </TableRow>
                                             ))}
                                         </TableBody>
@@ -138,14 +142,11 @@ export const CaseStudy = () => {
                     </div>
                 </div>
 
-                {/* Bottom: Detailed Calculation Comparison */}
-
-
                 <Card className="bg-primary/5 border-primary/10">
                     <CardContent className="py-4 flex items-start gap-3">
                         <Info size={20} className="text-primary mt-0.5" />
                         <p className="text-sm text-balance">
-                            <span className="font-bold">Interpretation Breakdown:</span> {example.summary.text}
+                            <span className="font-bold">Interpretation Breakdown:</span> {summary}
                         </p>
                     </CardContent>
                 </Card>

@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest';
+import { ZAKAT_PRESETS } from '@zakatflow/core';
+import {
+    AHMED_ASSETS,
+    AHMED_LIABILITIES,
+    calculateAhmed,
+    getAhmedResults,
+    getAhmedSummary,
+} from '@/lib/caseStudyData';
+
+// Worked out by hand from each methodology's published rules, so that a change to
+// a rule or to the profile has to be reviewed here before the page shows it.
+const EXPECTED = {
+    // 45,000 cash + 87,000 land and rent + 8,000 jewelry + 30% of (180,000 + 60,000) - 41,000
+    bradford: 4275,
+    // 45,000 + 87,000 + 268,000 net retirement - 8,000 (one mortgage payment + card)
+    amja: 9800,
+    // (45,000 + 87,000 + 54,000 + 268,000 - 41,000) at 2.5%, with rent at 10%
+    qaradawi: 11225,
+    // 45,000 + 87,000 + 180,000 + 268,000 - 41,000
+    maliki: 13475,
+    hanbali: 13475,
+    // as above, plus 8,000 jewelry
+    hanafi: 13675,
+    // no debts deducted
+    shafii: 14500,
+    // 700,000 - 8,000
+    tahir_anwar: 17300,
+};
+
+describe('Ahmed case study', () => {
+    it('covers every official methodology', () => {
+        const official = Object.entries(ZAKAT_PRESETS).filter(([, c]) => c.meta.tier === 'official').map(([k]) => k);
+        expect(Object.keys(EXPECTED).sort()).toEqual(official.sort());
+    });
+
+    it.each(Object.entries(EXPECTED))('%s owes $%d', (key, due) => {
+        expect(calculateAhmed(ZAKAT_PRESETS[key]).zakatDue).toBeCloseTo(due, 2);
+    });
+
+    it.each(Object.keys(EXPECTED))('%s sees every asset in the table', key => {
+        const { liabilities: _liabilities, exempt: _exempt, ...assets } = calculateAhmed(ZAKAT_PRESETS[key]).enhancedBreakdown;
+        const counted = Object.values(assets).reduce((sum, category) => sum + category.total, 0);
+        expect(counted).toBe(700000);
+        expect(AHMED_ASSETS[AHMED_ASSETS.length - 1].amount).toBe(700000);
+    });
+
+    it('totals the liabilities table', () => {
+        expect(AHMED_LIABILITIES[AHMED_LIABILITIES.length - 1].amount).toBe(241000);
+    });
+
+    it('quotes the lowest and highest results in the summary', () => {
+        const results = getAhmedResults();
+        expect(results.map(r => r.zakatDue)).toEqual([...results.map(r => r.zakatDue)].sort((a, b) => a - b));
+        expect(getAhmedSummary()).toContain('from $4,275 (Sheikh Joe Bradford) to $17,300 (Imam Tahir Anwar)');
+    });
+});

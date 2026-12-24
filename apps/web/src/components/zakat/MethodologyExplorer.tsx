@@ -24,8 +24,8 @@ import { cn } from '@/lib/utils';
 import { Check, Info, ListNumbers, Coins, TrendUp, ShieldCheck, ArrowsLeftRight, Calculator, BookOpen } from '@phosphor-icons/react';
 import { ZAKAT_PRESETS } from '@zakatflow/core';
 import { ZakatMethodologyConfig } from '@zakatflow/core';
-import { calculateZakat, ZakatCalculationResult, formatCurrency } from '@zakatflow/core';
-import { AHMED_PROFILE } from '@/lib/caseStudyData';
+import { ZakatCalculationResult, formatCurrency } from '@zakatflow/core';
+import { calculateAhmed } from '@/lib/caseStudyData';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import {
@@ -72,13 +72,11 @@ const RuleCard = ({ title, icon: Icon, config, type, className, viewMode, calcul
 
         // Practice
         if (calculationResult) {
-            // Ahmed has $8,000 in jewelry
-            const zakatableAmount = calculationResult.enhancedBreakdown.preciousMetals.zakatableAmount;
-            // Since Ahmed's only PM is jewelry ($8k), we can infer:
-            const isZakatable = zakatableAmount > 0;
-            practiceValue = formatCurrency(isZakatable ? 8000 : 0);
-            practiceLabel = "Ahmed's $8,000 Gold";
-            practiceExplanation = isZakatable
+            // Jewelry is Ahmed's only precious metal
+            const { total, zakatableAmount } = calculationResult.enhancedBreakdown.preciousMetals;
+            practiceValue = formatCurrency(zakatableAmount);
+            practiceLabel = `Ahmed's ${formatCurrency(total)} Gold`;
+            practiceExplanation = zakatableAmount > 0
                 ? "Full value is included in calculation."
                 : "Excluded from calculation (personal use).";
         }
@@ -87,6 +85,9 @@ const RuleCard = ({ title, icon: Icon, config, type, className, viewMode, calcul
         // Theory
         if (rule.zakatability === 'exempt' || rule.zakatability === 'deferred_upon_access') {
             status = "Exempt / Deferred";
+            statusColor = "text-emerald-600 bg-emerald-50 border-emerald-200";
+        } else if (rule.zakatability === 'conditional_age') {
+            status = `Exempt Under ${rule.exemption_age ?? 59.5}`;
             statusColor = "text-emerald-600 bg-emerald-50 border-emerald-200";
         } else {
             status = rule.zakatability === 'full' ? "100% Zakatable" : "Net Accessible";
@@ -97,13 +98,19 @@ const RuleCard = ({ title, icon: Icon, config, type, className, viewMode, calcul
 
         // Practice
         if (calculationResult) {
-            // Ahmed has $320k 401k + $60k Roth = $380k
-            const zakatableAmount = calculationResult.enhancedBreakdown.retirement.zakatableAmount;
+            const { total, zakatableAmount } = calculationResult.enhancedBreakdown.retirement;
             practiceValue = formatCurrency(zakatableAmount);
-            practiceLabel = "Ahmed's $380,000 Retirement";
-            practiceExplanation = zakatableAmount === 0
-                ? "Exempt because Ahmed is under 59½."
-                : `Assessable amount after deductions/rules.`;
+            practiceLabel = `Ahmed's ${formatCurrency(total)} Retirement`;
+            const rothRate = `${(rule.roth_contributions_rate * 100).toFixed(0)}%`;
+            if (rule.zakatability === 'conditional_age') {
+                practiceExplanation = `The 401(k) is exempt because Ahmed is under 59½. Roth contributions are assessed at ${rothRate}.`;
+            } else if (rule.zakatability === 'net_accessible') {
+                practiceExplanation = `The 401(k) is assessed after estimated taxes and the early withdrawal penalty. Roth contributions are assessed at ${rothRate}.`;
+            } else if (rule.zakatability === 'full') {
+                practiceExplanation = "The full balance is assessed.";
+            } else {
+                practiceExplanation = "Exempt until the money is withdrawn.";
+            }
         }
     } else if (type === 'stocks') {
         const rule = config.assets.investments.passive_investments;
@@ -123,14 +130,16 @@ const RuleCard = ({ title, icon: Icon, config, type, className, viewMode, calcul
 
         // Practice
         if (calculationResult) {
-            // Ahmed has $150k Passive + $30k REITs = $180k
-            // We use the investments category zakatable amount
-            const zakatableAmount = calculationResult.enhancedBreakdown.investments.zakatableAmount;
+            const { total, zakatableAmount } = calculationResult.enhancedBreakdown.investments;
             practiceValue = formatCurrency(zakatableAmount);
-            practiceLabel = "Ahmed's $180,000 Investments";
-            practiceExplanation = (rule.treatment as string) === 'percentage'
-                ? `Only ${(rule.rate * 100).toFixed(0)}% is assessed (proxy for underlying assets).`
-                : "Full market value is assessed.";
+            practiceLabel = `Ahmed's ${formatCurrency(total)} Investments`;
+            if (rule.treatment === 'income_only') {
+                practiceExplanation = "Only dividends received are assessed, not the value of the shares.";
+            } else if (rule.treatment === 'underlying_assets') {
+                practiceExplanation = `Only ${(rule.rate * 100).toFixed(0)}% is assessed (proxy for underlying assets).`;
+            } else {
+                practiceExplanation = "Full market value is assessed.";
+            }
         }
     }
 
@@ -209,8 +218,8 @@ export const MethodologyExplorer = ({ initialMode = 'bradford' }: MethodologyExp
     const configB = ZAKAT_PRESETS[modeB] || ZAKAT_PRESETS['hanafi'];
 
     // Real-time calculation using engine
-    const resultsA = useMemo(() => calculateZakat(AHMED_PROFILE, undefined, undefined, configA), [modeA]);
-    const resultsB = useMemo(() => calculateZakat(AHMED_PROFILE, undefined, undefined, configB), [modeB]);
+    const resultsA = useMemo(() => calculateAhmed(configA), [modeA]);
+    const resultsB = useMemo(() => calculateAhmed(configB), [modeB]);
 
     return (
         <div className="max-w-6xl mx-auto space-y-8">
