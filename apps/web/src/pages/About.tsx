@@ -213,6 +213,36 @@ export default function About() {
         <StaggerItem variant="slide-up">
           <div className="space-y-8 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px before:h-full before:w-0.5 before:bg-gradient-to-b before:from-border before:to-transparent text-left">
 
+            {/* Item - MCP Server */}
+            <div className="relative flex items-start group">
+              <div className="absolute left-0 ml-5 -translate-x-1/2 mt-1.5 w-3 h-3 bg-primary rounded-full border-2 border-background ring-4 ring-background" />
+              <div className="ml-12">
+                <span className="text-xs font-mono text-primary uppercase tracking-wider mb-1 block">Dec 2026</span>
+                <h3 className="text-lg font-medium">ZakatFlow in Claude & ChatGPT</h3>
+                <p className="text-muted-foreground mt-1 text-sm">Our MCP server is now live at mcp.zakatflow.org. Calculate your Zakat, compare methodologies, and open your full report on ZakatFlow, right from your AI assistant.</p>
+              </div>
+            </div>
+
+            {/* Item - Gemini Helium */}
+            <div className="relative flex items-start group">
+              <div className="absolute left-0 ml-5 -translate-x-1/2 mt-1.5 w-3 h-3 bg-primary rounded-full border-2 border-background ring-4 ring-background" />
+              <div className="ml-12">
+                <span className="text-xs font-mono text-primary uppercase tracking-wider mb-1 block">Dec 2026</span>
+                <h3 className="text-lg font-medium">Document Extraction on Gemini Helium</h3>
+                <p className="text-muted-foreground mt-1 text-sm">Google's Gemini Helium model now reads the statements and receipts you upload.</p>
+              </div>
+            </div>
+
+            {/* Item - Accuracy Fixes */}
+            <div className="relative flex items-start group">
+              <div className="absolute left-0 ml-5 -translate-x-1/2 mt-1.5 w-3 h-3 bg-primary rounded-full border-2 border-background ring-4 ring-background" />
+              <div className="ml-12">
+                <span className="text-xs font-mono text-primary uppercase tracking-wider mb-1 block">Dec 2026</span>
+                <h3 className="text-lg font-medium">Nisab & Report Fixes</h3>
+                <p className="text-muted-foreground mt-1 text-sm">Gold and silver prices refresh daily again, and Nisab now follows your chosen methodology. Recovered debts now count toward your total, report links open the full report every time, and reports save automatically when you are signed in.</p>
+              </div>
+            </div>
+
             {/* Item - Open Source Community v0.32.0 */}
             <div className="relative flex items-start group">
               <div className="absolute left-0 ml-5 -translate-x-1/2 mt-1.5 w-3 h-3 bg-primary rounded-full border-2 border-background ring-4 ring-background" />
