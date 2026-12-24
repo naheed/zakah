@@ -18,18 +18,14 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { z } from "zod";
-import {
-    calculateZakat,
-    defaultFormData,
-    ZakatFormData,
-    ZAKAT_PRESETS,
-    AVAILABLE_PRESETS,
-} from "@zakatflow/core";
+import { calculateZakat, ZAKAT_PRESETS } from "@zakatflow/core";
 import { describePrices, getMetalPrices } from "../prices.js";
 import { WIDGET_URI } from "../widget/template.js";
 import { recordAnonymousCalculation, getDefaultSessionId } from "../analytics.js";
+import { financialFields, findConflict, MADHAB_IDS, retirementAgeNote, toFormData } from "./financial_input.js";
 
-const MADHAB_IDS = ['bradford', 'hanafi', 'shafii', 'maliki', 'hanbali', 'amja', 'qaradawi', 'tahir_anwar'] as const;
+// This tool has always called the combined balance `retirement`, and callers cache tool schemas.
+const { retirement_total: retirement, ...sharedFields } = financialFields;
 
 export function registerCompareMadhabs(server: McpServer) {
     registerAppTool(
@@ -51,43 +47,8 @@ export function registerCompareMadhabs(server: McpServer) {
                     .refine((ids) => new Set(ids).size === ids.length, "Choose different methodologies to compare")
                     .describe("List of different methodology IDs to compare (2-4). Available: bradford, hanafi, shafii, maliki, hanbali, amja, qaradawi, tahir_anwar"),
 
-                // ─── Liquid Assets ───────────────────────────────────────
-                cash: z.number().nonnegative().describe("Total liquid cash: checking, savings, cash on hand, digital wallets, foreign currency."),
-
-                // ─── Precious Metals ─────────────────────────────────────
-                gold_value: z.number().nonnegative().optional().describe("Value of gold investment (coins, bars, bullion) in USD."),
-                gold_jewelry: z.number().nonnegative().optional().describe("Value of wearable gold jewelry in USD (zakatability varies by madhab)."),
-                silver_value: z.number().nonnegative().optional().describe("Value of silver investment in USD."),
-                silver_jewelry: z.number().nonnegative().optional().describe("Value of wearable silver jewelry in USD."),
-
-                // ─── Crypto ──────────────────────────────────────────────
-                crypto: z.number().nonnegative().optional().describe("Value of all cryptocurrency holdings (Bitcoin, Ethereum, etc). 100% zakatable."),
-                crypto_trading: z.number().nonnegative().optional().describe("Value of altcoins, NFTs held for active trading."),
-                staked_assets: z.number().nonnegative().optional().describe("Principal value of staked crypto."),
-
-                // ─── Investments ─────────────────────────────────────────
-                stocks: z.number().nonnegative().optional().describe("Value of stocks, index funds, ETFs, mutual funds."),
-                active_trading: z.number().nonnegative().optional().describe("Value of day-trading portfolios or short-term investments."),
-                reits: z.number().nonnegative().optional().describe("Value of equity REIT investments."),
-
-                // ─── Retirement ──────────────────────────────────────────
-                retirement: z.number().nonnegative().optional().describe("Total vested retirement balance (401k, IRA, Roth combined)."),
-
-                // ─── Trusts ──────────────────────────────────────────────
-                revocable_trust: z.number().nonnegative().optional().describe("Value of revocable (living) trusts."),
-                irrevocable_trust: z.number().nonnegative().optional().describe("Value of accessible irrevocable trusts."),
-
-                // ─── Real Estate ─────────────────────────────────────────
-                real_estate_for_sale: z.number().nonnegative().optional().describe("Market value of property held for sale/flipping."),
-                rental_income: z.number().nonnegative().optional().describe("Net rental income in bank."),
-
-                // ─── Business ────────────────────────────────────────────
-                business_cash: z.number().nonnegative().optional().describe("Business cash and accounts receivable."),
-                business_inventory: z.number().nonnegative().optional().describe("Value of business inventory."),
-
-                // ─── Liabilities ─────────────────────────────────────────
-                loans: z.number().nonnegative().optional().describe("Immediate debts (credit cards, bills due now)."),
-                monthly_mortgage: z.number().nonnegative().optional().describe("Monthly mortgage payment."),
+                ...sharedFields,
+                retirement,
             }),
             outputSchema: {
                 type: z.literal('comparison'),
@@ -125,17 +86,13 @@ export function registerCompareMadhabs(server: McpServer) {
             },
         },
         async (params) => {
-            const {
-                methodologies, cash,
-                gold_value, gold_jewelry, silver_value, silver_jewelry,
-                crypto, crypto_trading, staked_assets,
-                stocks, active_trading, reits,
-                retirement,
-                revocable_trust, irrevocable_trust,
-                real_estate_for_sale, rental_income,
-                business_cash, business_inventory,
-                loans, monthly_mortgage,
-            } = params;
+            const { methodologies, retirement: retirementTotal, ...shared } = params;
+            const input = { ...shared, retirement_total: retirementTotal };
+
+            const conflict = findConflict(input, 'retirement');
+            if (conflict) {
+                return { isError: true, content: [{ type: "text" as const, text: conflict }] };
+            }
 
             const prices = await getMetalPrices();
 
@@ -149,38 +106,7 @@ export function registerCompareMadhabs(server: McpServer) {
                     };
                 }
 
-                const formData: ZakatFormData = {
-                    ...defaultFormData,
-                    checkingAccounts: cash,
-                    goldInvestmentValue: gold_value || 0,
-                    goldJewelryValue: gold_jewelry || 0,
-                    silverInvestmentValue: silver_value || 0,
-                    silverJewelryValue: silver_jewelry || 0,
-                    cryptoCurrency: crypto || 0,
-                    cryptoTrading: crypto_trading || 0,
-                    stakedAssets: staked_assets || 0,
-                    hasCrypto: !!(crypto || crypto_trading || staked_assets),
-                    passiveInvestmentsValue: stocks || 0,
-                    reitsValue: reits || 0,
-                    activeInvestments: active_trading || 0,
-                    fourOhOneKVestedBalance: retirement || 0,
-                    revocableTrustValue: revocable_trust || 0,
-                    irrevocableTrustValue: irrevocable_trust || 0,
-                    irrevocableTrustAccessible: !!(irrevocable_trust && irrevocable_trust > 0),
-                    hasTrusts: !!(revocable_trust || irrevocable_trust),
-                    realEstateForSale: real_estate_for_sale || 0,
-                    rentalPropertyIncome: rental_income || 0,
-                    hasRealEstate: !!(real_estate_for_sale || rental_income),
-                    businessCashAndReceivables: business_cash || 0,
-                    businessInventory: business_inventory || 0,
-                    hasBusiness: !!(business_cash || business_inventory),
-                    creditCardBalance: loans || 0,
-                    monthlyMortgage: monthly_mortgage || 0,
-                    madhab: madhabId,
-                    nisabStandard: preset.thresholds.nisab.default_standard,
-                    hasPreciousMetals: !!(gold_value || gold_jewelry || silver_value || silver_jewelry),
-                };
-
+                const formData = toFormData(input, prices, madhabId);
                 const result = calculateZakat(formData, prices.silver, prices.gold);
 
                 return {
@@ -212,6 +138,8 @@ export function registerCompareMadhabs(server: McpServer) {
   Liability Method: ${c.keyRules?.liabilityMethod}`;
             });
 
+            const ageNote = retirementAgeNote(input);
+
             // Record anonymized event using first valid result (fire-and-forget)
             const firstValid = comparisons.find(c => !('error' in c && c.error) && c.totalAssets !== undefined);
             if (firstValid && firstValid.totalAssets !== undefined && firstValid.zakatDue !== undefined) {
@@ -222,7 +150,7 @@ export function registerCompareMadhabs(server: McpServer) {
                 content: [
                     {
                         type: "text" as const,
-                        text: `Methodology Comparison:\n\n${textLines.join('\n\n')}\n\nMetal Prices: ${describePrices(prices)}\n\nNote: ZakatFlow provides calculations based on scholarly methodologies, not fatwas. Consult a qualified scholar for personal rulings.`
+                        text: `Methodology Comparison:\n\n${textLines.join('\n\n')}\n\nMetal Prices: ${describePrices(prices)}${ageNote ? `\n\n${ageNote}` : ''}\n\nNote: ZakatFlow provides calculations based on scholarly methodologies, not fatwas. Consult a qualified scholar for personal rulings.`
                     }
                 ],
                 structuredContent: {

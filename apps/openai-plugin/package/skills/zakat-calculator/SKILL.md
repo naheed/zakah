@@ -27,3 +27,4 @@ Use ZakatFlow's MCP tools to calculate Zakat deterministically from published sc
 3. **No Payment Execution**: ZakatFlow only calculates obligations and cannot donate funds, initiate bank transfers, or process payments.
 4. **Concise Accompaniment**: When a widget renders calculation or comparison results, keep your text summary brief and highlight methodology differences or caveats rather than repeating every line item verbatim.
 5. **No Unverified Estimates**: Do not invent spot metal prices, Nisab thresholds, or Zakat totals — always use tool outputs.
+6. **Retirement Accounts**: Before calculating or comparing with a 401(k) or IRA balance, ask the user's age. If they are over 59½, also ask whether this is their first Zakat year since then. Send the same answers to `calculate_zakat`, `compare_madhabs`, and `create_report_link` so the amounts agree.

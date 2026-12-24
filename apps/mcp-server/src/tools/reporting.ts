@@ -19,18 +19,8 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { defaultFormData, ZAKAT_PRESETS, ZakatFormData } from "@zakatflow/core";
 
+import { financialFields, MADHAB_IDS, retirementAccess } from "./financial_input.js";
 import { buildCompactReportLink, REPORT_LINK_PRIVACY_NOTE } from "./report_link.js";
-
-const REPORT_MADHAB_IDS = [
-    'bradford',
-    'hanafi',
-    'shafii',
-    'maliki',
-    'hanbali',
-    'amja',
-    'qaradawi',
-    'tahir_anwar',
-] as const;
 
 export function registerReportingTools(server: McpServer) {
     server.registerTool(
@@ -44,8 +34,10 @@ export function registerReportingTools(server: McpServer) {
                 silver_value: z.number().nonnegative().optional().describe("Value of silver investment in USD."),
                 stocks: z.number().nonnegative().optional().describe("Value of stocks, index funds, or ETFs in USD."),
                 retirement: z.number().nonnegative().optional().describe("Total vested retirement balance in USD."),
+                age: financialFields.age,
+                first_retirement_access_year: financialFields.first_retirement_access_year,
                 loans: z.number().nonnegative().optional().describe("Immediate deductible debts due now in USD."),
-                madhab: z.enum(REPORT_MADHAB_IDS).optional().describe("Methodology ID. Defaults to 'bradford'."),
+                madhab: z.enum(MADHAB_IDS).optional().describe("Methodology ID. Defaults to 'bradford'."),
             }),
             outputSchema: {
                 reportLink: z.string(),
@@ -63,7 +55,7 @@ export function registerReportingTools(server: McpServer) {
                 "openai/toolInvocation/invoked": "Report link ready",
             },
         },
-        async ({ cash, gold_value, silver_value, stocks, retirement, loans, madhab }) => {
+        async ({ cash, gold_value, silver_value, stocks, retirement, age, first_retirement_access_year, loans, madhab }) => {
             const selectedMadhab = madhab || 'bradford';
             const nisabStandard = ZAKAT_PRESETS[selectedMadhab].thresholds.nisab.default_standard;
 
@@ -75,6 +67,7 @@ export function registerReportingTools(server: McpServer) {
                 hasPreciousMetals: !!(gold_value || silver_value),
                 passiveInvestmentsValue: stocks || 0,
                 fourOhOneKVestedBalance: retirement || 0,
+                ...retirementAccess({ age, first_retirement_access_year }),
                 creditCardBalance: loans || 0,
                 madhab: selectedMadhab,
                 nisabStandard,

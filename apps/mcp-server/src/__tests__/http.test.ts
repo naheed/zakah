@@ -235,7 +235,7 @@ describe('Streamable HTTP server', () => {
         const client = await connect();
         const calls = [
             { name: 'calculate_zakat', arguments: { cash: 25000, stocks: 40000, credit_card_balance: 3000 } },
-            { name: 'compare_madhabs', arguments: { methodologies: ['hanafi', 'shafii'], cash: 15000, gold_grams: 100 } },
+            { name: 'compare_madhabs', arguments: { methodologies: ['hanafi', 'shafii'], cash: 15000, credit_card_balance: 3000 } },
             { name: 'create_report_link', arguments: { cash: 15000, crypto: 5000 } },
         ];
         for (const call of calls) {
