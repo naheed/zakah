@@ -89,7 +89,7 @@ Defines the baseline numbers for Zakat liability.
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `nisab.default_standard` | `"gold"` \| `"silver"` | Yes | Default metal standard. Silver (~$400) is safer for the poor; Gold (~$6,000) exempts more people. |
+| `nisab.default_standard` | `"gold"` \| `"silver"` | Yes | Default metal standard. Silver has the lower threshold (about $800 at December 2026 prices), so more people give. Gold (about $10,000) exempts more people. |
 | `nisab.gold_grams` | number | Yes | Nisab in grams of gold. Classical: 85g (20 Mithqal). |
 | `nisab.silver_grams` | number | Yes | Nisab in grams of silver. Classical: 595g (200 Dirhams). |
 | `nisab.description` | string | No | Methodology-specific notes. |
@@ -402,7 +402,8 @@ Defines how debts are deducted from wealth.
 ### Debt Deduction
 | Methodology | Method | Mortgage Treatment | Credit Card |
 |-------------|--------|--------------------|-------------|
-| **Hanafi/Hanbali/Tahir** | Full deduction | 12 months | Full balance |
+| **Hanafi/Hanbali** | Full deduction | 12 months | Full balance |
+| **Imam Tahir Anwar** | Full deduction | This month only | Full balance |
 | **Bradford** | Current due only | This month only | Full balance |
 | **Al-Qaradawi** | 12-month rule | 12 months | Full balance |
 | **Maliki** | 12-month rule | 12 months | Full balance |

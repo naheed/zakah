@@ -2,12 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+Merged, and live after the next MCP server deploy.
+
+### Added
+- **Every asset in guided sessions**: `add_asset` accepts every amount that `calculate_zakat` does, such as crypto, jewelry, metal by weight and a monthly mortgage payment. `reclassify` moves an amount between categories in one step. An amount that may already be part of another balance stays out of the subtotal until the user settles it.
+
 ## [0.33.0] - 2026-12-24
 
 ### Added
 - **ZMCS v1.1.0 Specification**: Backward-compatible optional schema fields `assets.retirement.first_access_method` (`"net_of_tax"`) and `assets.crypto.liquidity_pool_rate` (defaults to `trading_rate` when omitted, preserving zero cascading impact on all `1.0.0` presets).
 - **MCP Production Launch**: Live Streamable HTTP MCP server (`mcp.zakatflow.org`) with Claude & ChatGPT integration and OpenAI Portable Agent Plugin support.
 - **Gemini Helium Document Extraction**: Upgraded statement and receipt extraction pipeline to Google Gemini Helium.
+- **Review inputs**: The estimate card in Claude and ChatGPT shows each amount you entered and how much of it counted. Clients without cards get the same facts as text.
+- **Clearer comparisons in chat**: Choose a reference methodology, see why the amounts differ and compare each asset.
 
 ### Changed
 - **Sheikh Joe Bradford Methodology Audit (*Simple Zakat Guide*, 3rd Ed.)**:
@@ -17,9 +26,19 @@ All notable changes to this project will be documented in this file.
   - Retirement over 59½: one-time net-of-tax assessment on first penalty-free access, 30% proxy in later years
   - Updated AAOIFI citations to Standard No. 35, clarified HSA cash vs. invested guidance and FSA/HRA exclusion, and linked `simplezakatguide.com`
 - **Documentation Sync**: Updated website pages (`/methodology`, `/methodology/zmcs`, `/methodology/zmcs/contributing`, `/jurisprudence`, `/about`, `/changelog`), wizard copy, and GitHub markdown docs to match ZMCS `v1.1.0` and audited presets.
+- **First requests in chat**: A complete list of amounts gets an estimate right away. Unclear amounts, such as "investments" or "jewelry", get a question first.
+- **No age needed**: The MCP tools ask only whether you are under 59½, and reject an age.
 
 ### Fixed
 - **Nisab & Report Parity**: Daily metal price refresh, methodology-aware Nisab defaults, recovered bad-debt inclusion, full report deep-links, and engine-backed Ahmed Family case study calculations.
+- **Quick Estimate**: Gold, long-term stocks, crypto, retirement and jewelry now each follow the methodology's own rule. Before, gold was skipped and long-term stocks counted in full.
+- **Over 59½ switch**: Turning it on now changes the retirement total.
+- **Roth contributions**: The itemized breakdown uses the same rate as the total (30% under Bradford).
+- **Statement uploads**: Stocks, REITs, digital wallets, credit cards, metals, land and property tax from uploaded statements are no longer dropped.
+- **PDF and CSV reports**: Now include trusts and illiquid assets.
+- **Report links and saving**: Links open the full report every time, and reports save automatically when you are signed in.
+- **Amounts in pasted text**: `parse_blob_input` accounts for every amount it finds, or flags it with a question.
+- **Unknown inputs**: The MCP tools reject fields they do not have, instead of ignoring them.
 
 ## [0.32.0] - 2026-02-17
 

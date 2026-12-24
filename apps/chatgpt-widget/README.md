@@ -10,6 +10,10 @@ The MCP server returns structured results. The host sends them to the bundled Re
 | Guided session | Six optional categories, net corrections, reviewed zeroes, skipped categories and expiry. Details such as crypto, jewelry, metal by weight and a monthly mortgage payment are listed with their own unit. Amounts that may already be part of another balance are listed apart from the subtotal until the user settles them. Users confirm balances before the final calculation. |
 | Nisab | Metal, weight, threshold and price freshness for the selected method. |
 
+<img src="../../docs/images/review-inputs.png" alt="Estimate card with Review inputs open, listing each entered amount and how much of it counted" width="480">
+
+*Example amounts. More cards: [comparison](../../docs/images/comparison.png), [guided session](../../docs/images/guided-session.png), [nisab](../../docs/images/nisab.png).*
+
 ## Development
 
 Use Node 22 and run `npm ci` from the repository root. During development, run `npm run dev -w apps/chatgpt-widget`. A host connection is required to render results. Run `npm test -w apps/chatgpt-widget` for the component and bridge tests.

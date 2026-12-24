@@ -29,6 +29,7 @@ When building features, refer to these strict guidelines:
 - [System Design](apps/web/docs/architecture/system-design.md) — End-to-end architecture diagrams and transport protocols.
 - [MCP Server Architecture](docs/architecture/MCP_SERVER.md) — Streamable HTTP/Stdio transport, tool registry, env vars, and Cloud Run deployment.
 - [Interactive Chat Widgets Architecture](docs/architecture/CHATGPT_APPS_SDK.md) — MCP Apps SDK bridge, 4 widget cards, CSP, and E2E verification.
+- [Guided Session Coverage](docs/architecture/GUIDED_SESSIONS.md) — How each amount is entered and counted in `start_session` and `add_asset`.
 - [ZMCS Specification](apps/web/docs/ZMCS_SPECIFICATION.md) — The core methodology configuration schema rules (`v1.1.0`).
 - [Zakat Jurisprudence](apps/web/docs/ZAKAT_JURISPRUDENCE.md) — Scholarly basis and fiqh foundations for calculations.
 
