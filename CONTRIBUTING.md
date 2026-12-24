@@ -12,7 +12,7 @@ Thank you for considering a contribution to ZakatFlow. Every improvement — whe
 - [Getting Started](#getting-started)
 - [Rules & Standards Index](#rules--standards-index)
 - [Contributing a Methodology Preset (ZMCS)](#contributing-a-methodology-preset-zmcs)
-- [Pull Request Process](#pull-request-process)
+- [Pull Request Process & Local Testing Principle](#pull-request-process--local-testing-principle)
 - [Community](#community)
 
 ---
@@ -25,7 +25,7 @@ ZakatFlow is organized as a monorepo with three primary contribution tracks (`ap
 Build features that users interact with directly on [zakatflow.org](https://zakatflow.org).
 
 **Key references:**
-- [Product Guide](apps/web/PRODUCT.md) — Feature overview
+- [Web App Sub-PRD](docs/PRDs/web-app.md) — Product requirements and user journeys
 - [React & Styling Rules](apps/web/docs/rules/react-style.md) 
 - [Voice & Tone Standards](apps/web/docs/rules/content-voice.md)
 
@@ -33,13 +33,15 @@ Build features that users interact with directly on [zakatflow.org](https://zaka
 Build tools that connect ZakatFlow to AI assistants via the Model Context Protocol.
 
 **Key references:**
-- [MCP Server Guide](apps/mcp-server/PRODUCT.md)
+- [AI Assistants (MCP) Sub-PRD](docs/PRDs/mcp-ai-assistants.md)
+- [MCP Server Architecture](docs/architecture/MCP_SERVER.md)
 - [Backend & Security Rules](apps/web/docs/rules/backend-architecture.md)
 
 ### Track 3: ZMCS Methodology Presets (`packages/core`)
 Author, audit, or verify scholarly methodology configurations. 
 
 **Key references:**
+- [ZMCS Standard Sub-PRD](docs/PRDs/zmcs-standard.md)
 - [ZMCS Specification](apps/web/docs/ZMCS_SPECIFICATION.md)
 - [Contributing a Methodology](apps/web/docs/CONTRIBUTING_METHODOLOGY.md)
 - [Zakat Jurisprudence](apps/web/docs/ZAKAT_JURISPRUDENCE.md)

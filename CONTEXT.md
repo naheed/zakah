@@ -16,11 +16,13 @@ When building features, refer to these strict guidelines:
 - [Backend & Security](apps/web/docs/rules/backend-architecture.md) — Supabase Edge Functions, Row Level Security, Plaid handling.
 - [Monorepo Contract](apps/web/docs/rules/monorepo.md) — Rules for dependencies, Lovable build constraints, and workspace resolution.
 
-## Product Strategy & Guides
-- [Product Strategy](docs/PRODUCT_STRATEGY.md) — First-principles vision, target users, key decisions, and explicit non-goals.
-- [Web Product Guide](apps/web/PRODUCT.md) — User journeys, product decisions, and non-goals for `zakatflow.org`.
-- [AI Assistants Product Guide](apps/mcp-server/PRODUCT.md) — Conversational UX principles, experiences, and guardrails for ChatGPT, Claude, and Gemini.
-- [Evaluation PRD](docs/PRDs/eval-infrastructure.md) — Product requirements and success metrics for conversational & multi-host evaluations.
+## Product Strategy & PRDs
+- [Product Strategy](docs/PRODUCT_STRATEGY.md) — First-principles vision, target users, core "Even Over" principles, and explicit non-goals.
+- [Canonical Master PRD](docs/PRDs/ZAKATFLOW_PRD.md) — Ecosystem requirements, cross-product constraints, and sub-PRD directory:
+  - [Web App Sub-PRD](docs/PRDs/web-app.md) — Requirements, user journeys, and trade-offs for `zakatflow.org`.
+  - [AI Assistants (MCP) Sub-PRD](docs/PRDs/mcp-ai-assistants.md) — Conversational UX requirements, interactive widgets, and guardrails for ChatGPT, Claude, and Gemini.
+  - [ZMCS Standard Sub-PRD](docs/PRDs/zmcs-standard.md) — Schema governance, methodology audit workflow, and scholarly adoption goals.
+  - [Evaluation Sub-PRD](docs/PRDs/eval-infrastructure.md) — Requirements and success metrics for conversational & multi-host evaluations.
 - [Claude Connector Guide](docs/claude-connector.md) — Setup, tools, and data handling for Claude users.
 
 ## Architecture & Fiqh
