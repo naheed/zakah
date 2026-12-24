@@ -128,7 +128,7 @@ Both tools return an optional `review` object (`version: 1`) next to the existin
 - **Confirmation** is never implied. The server knows what it was sent, not what a person agreed to.
 - Edits must start from `review.inputs`, never from `counted` or a report link.
 
-The data is in `structuredContent` and not in `_meta`, because ChatGPT has been reported to drop `_meta` before it reaches the widget. It is not repeated in the text result, stored or logged.
+The data is in `structuredContent` and not in `_meta`, because ChatGPT has been reported to drop `_meta` before it reaches the widget. The text result states the same facts in words. MCP Apps hosts may give the model only the text, while Claude Code gives it only the structured result, so keep both complete. Put guidance that every assistant needs in tool descriptions or results, because the OpenAI plugin's `SKILL.md` never reaches Claude. Nothing is stored or logged.
 
 ### Document Analysis
 - **`parse_blob`**: Extracts and structures data from OCR'd financial documents into zakatable line items.

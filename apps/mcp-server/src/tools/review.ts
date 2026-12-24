@@ -1,6 +1,6 @@
 /* Copyright (C) 2026 ZakatFlow · AGPL-3.0-or-later */
 import { z } from 'zod';
-import { categoryLabel } from './explanation.js';
+import { categoryLabel, type Breakdown } from './explanation.js';
 import { financialFields, retirementAccessNote, type FinancialInput } from './financial_input.js';
 
 /**
@@ -71,4 +71,41 @@ export function reviewInputs(input: FinancialInput, methodologyBasis?: Review['m
         qualifiers.unshift({ id: 'over_59_half', value: false, basis: 'assumed' });
     }
     return { version: 1, ...(methodologyBasis && { methodologyBasis }), inputs, qualifiers };
+}
+
+const usd = (value: number) => '$' + value.toLocaleString('en-US', { maximumFractionDigits: 2 });
+
+function describeEntry({ label, value, unit, provenance }: Review['inputs'][number]) {
+    const amount = unit === 'grams' ? `${value.toLocaleString('en-US')} g` : usd(value) + (unit === 'usd_per_month' ? ' per month' : '');
+    return `${label}: ${amount}${provenance ? ' (this may only mean that cash was not mentioned)' : ''}`;
+}
+
+/** How the breakdown treated one entered asset. A missing item is unavailable, never zero. */
+function describeCounted(input: Review['inputs'][number], breakdown: Breakdown) {
+    const item = breakdown.reconciled ? breakdown.items.find(other => other.id === input.id) : undefined;
+    if (!item) return 'counted amount unavailable';
+    const worth = input.unit === 'grams' ? `worth ${usd(item.gross)}, ` : '';
+    return worth + (item.gross > 0 && item.counted === 0 ? 'excluded by this method' : `${usd(item.counted)} counted`);
+}
+
+/**
+ * The same facts as the card, for the text result. Some clients give the model only the text and
+ * others only the structured result, so neither can be the single place where these appear.
+ */
+export function describeInputs(review: Review, breakdown?: Breakdown): string {
+    const lines = review.inputs.map(input => '- ' + describeEntry(input)
+        + (breakdown && input.kind === 'asset' && input.value ? ` (${describeCounted(input, breakdown)})` : ''));
+    if (review.methodologyBasis === 'default') lines.push('- No methodology was chosen, so the default was used.');
+    return ['Inputs as entered, not confirmed. Anything not listed was not included:', ...lines].join('\n');
+}
+
+/** Only the assets a method does not count in full, because a comparison lists the inputs once. */
+export function describeAdjustments(review: Review, breakdown: Breakdown): string {
+    if (!breakdown.reconciled) return 'counted amounts unavailable';
+    const adjusted = review.inputs.filter(input => {
+        if (input.kind !== 'asset' || !input.value) return false;
+        const item = breakdown.items.find(other => other.id === input.id);
+        return !item || Math.round(item.gross * 100) !== Math.round(item.counted * 100);
+    });
+    return adjusted.map(input => `${input.label} ${describeCounted(input, breakdown)}`).join('; ') || 'none, all assets counted in full';
 }

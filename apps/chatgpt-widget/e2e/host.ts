@@ -11,8 +11,9 @@ declare global {
 }
 
 // Serve the actual built HTML from memory. No real user data, reports or network calls.
-export async function mount(page: Page, html: string, theme: 'light' | 'dark', expansion: 'none' | 'accept' | 'deny' = 'none') {
+export async function mount(page: Page, html: string, theme: 'light' | 'dark', expansion: 'none' | 'accept' | 'deny' = 'none', variables?: Record<string, string>) {
     const init = initialize('', theme);
+    if (variables) Object.assign(init.hostContext, { styles: { variables } });
     if (expansion !== 'none') init.hostContext.availableDisplayModes.push('fullscreen');
     await page.route('**/*', async route => {
         const url = route.request().url();

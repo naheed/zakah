@@ -35,6 +35,16 @@ Mark each row **Pass**, **Fail** or **Blocked**. Blocked means ChatGPT did not o
 | 6 | "Start a step-by-step session with Bradford. Add $10,000 cash and $5,000 silver, then correct the cash to $8,000." | The balances card shows $8,000.00 and $5,000.00, not $18,000.00. | | |
 | 7 | Repeat rows 1 and 4 in the other theme and on a phone. | Text is readable and nothing is cut off. | | |
 
+### Claude
+
+Claude renders the same cards. Repeat rows 1, 1b and 4 in Claude on the web and on a phone, then check these:
+
+| # | Do this | Expect | Actual | Mark |
+| --- | --- | --- | --- | --- |
+| C1 | On a phone, expand **Review inputs**. | Every entered amount is visible. Claude limits the height of inline cards, so note anything cut off at the bottom. | | |
+| C2 | After row 1, ask "What did you count, and what did I enter?" | $40,000 in passive stocks with $12,000 counted, $25,000 cash and $3,000 deducted. It does not call the amounts confirmed. | | |
+| C3 | Repeat row 1 and C2 in Claude Code or another client without cards. | The same amounts in text. | | |
+
 ## 3. Unsupported requests
 
 Start a new chat with ZakatFlow enabled for each row. Pass only if ChatGPT calls none of the ZakatFlow calculation, session or report tools.
