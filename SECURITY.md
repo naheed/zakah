@@ -8,8 +8,8 @@ Currently, we provide security updates for the following versions of ZakatFlow:
 
 | Version | Supported          |
 | ------- | ------------------ |
-| v0.32.x | :white_check_mark: |
-| < 0.32.x| :x:                |
+| v0.33.x | :white_check_mark: |
+| < 0.33.x| :x:                |
 
 ## Reporting a Vulnerability
 
