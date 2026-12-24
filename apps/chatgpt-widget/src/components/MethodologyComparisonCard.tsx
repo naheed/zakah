@@ -1,5 +1,6 @@
 // AGPL-3.0-or-later
 import { useEffect, useState } from 'react';
+import { Explanation } from './Explanation';
 import { PriceDate } from './Nisab';
 import { isAmount, money } from '../format';
 import type { ComparisonResult, MethodologyEntry } from '../types';
@@ -58,6 +59,7 @@ export function MethodologyComparisonCard({ result }: { result: ComparisonResult
                     </li>
                 ))}
             </ul>
+            <Explanation result={result} referenceId={reference?.methodologyId}/>
             <PriceDate details={valid[0]?.nisabDetails}/>
             {valid.length < rows.length && <p role="status">Ask in chat to retry the unavailable methods.</p>}
             <p className="zf-disclaimer">For a personal ruling, consult a qualified scholar.</p>

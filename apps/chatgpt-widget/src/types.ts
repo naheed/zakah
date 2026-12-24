@@ -20,6 +20,7 @@ export interface ZakatResult {
     methodology: string;
     methodologyId: string;
     nisabDetails?: NisabDetails;
+    breakdown?: Breakdown;
     reportLink: string;
 }
 
@@ -27,6 +28,7 @@ export interface ZakatResult {
 export interface MethodologyEntry {
     methodologyId: string;
     nisabDetails?: NisabDetails;
+    breakdown?: Breakdown;
     methodologyName: string;
     description?: string;
     zakatDue?: number;
@@ -47,6 +49,7 @@ export interface MethodologyEntry {
 export interface ComparisonResult {
     type: 'comparison';
     comparisons: MethodologyEntry[];
+    differences?: Difference[];
 }
 
 /** Individual asset added during an interactive session */
@@ -78,4 +81,22 @@ export interface NisabDetails {
     freshness: 'current' | 'stale' | 'fallback';
     basis: 'default' | 'override';
     asOf: string | null;
+}
+
+export interface Breakdown {
+    reconciled: boolean;
+    items: {id: string; label: string; gross: number; counted: number}[];
+    deductions: number;
+    rate: number | null;
+    rateOverrides?: {label: string; amount: number; rate: number}[];
+    assumptions: string[];
+}
+
+export interface Difference {
+    from: string;
+    to: string;
+    kind: 'assets' | 'deductions' | 'threshold' | 'rate' | 'combined';
+    itemIds: string[];
+    netChange: number;
+    zakatChange: number;
 }

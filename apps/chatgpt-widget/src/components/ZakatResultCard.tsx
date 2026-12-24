@@ -4,6 +4,7 @@
  * AGPL-3.0-or-later
  */
 
+import { CountedAssets } from './Explanation';
 import { ReportLink } from './ReportLink';
 import type { ZakatResult } from '../types';
 
@@ -40,6 +41,7 @@ export function ZakatResultCard({ result, onOpenExternal, send }: Props) {
                 <div className="zf-pair font-semibold"><dt>Net zakatable wealth</dt><dd>{money(result.netZakatableWealth)}</dd></div>
             </dl>
 
+            <CountedAssets breakdown={result.breakdown}/>
             <Actions send={send} actions={resultActions} />
             <ReportLink key={result.reportLink} url={result.reportLink} open={onOpenExternal} />
             {/* Disclaimer */}

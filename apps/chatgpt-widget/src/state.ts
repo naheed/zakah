@@ -39,6 +39,15 @@ function validNisab(d: unknown): d is NisabDetails {
         && (d.basis === 'default' || d.basis === 'override');
 }
 
+function validBreakdown(b: unknown) {
+    if (b === undefined) return true;
+    return record(b) && typeof b.reconciled === 'boolean' && Array.isArray(b.items) &&
+        b.items.every(i => record(i) && named(i.id) && named(i.label) && isAmount(i.counted) && isAmount(i.gross)) &&
+        Array.isArray(b.assumptions) && b.assumptions.every(named) && isAmount(b.deductions) &&
+        (b.rateOverrides === undefined || (Array.isArray(b.rateOverrides) &&
+            b.rateOverrides.every(x => record(x) && named(x.label) && isAmount(x.amount) && isAmount(x.rate))));
+}
+
 export function readView(result: unknown): View {
     if (!record(result)) return malformed;
     if (result.isError) {
@@ -47,14 +56,18 @@ export function readView(result: unknown): View {
     }
     const d = result.structuredContent;
     if (!record(d)) return malformed;
+    if (!validBreakdown(d.breakdown)) return malformed;
     if (d.nisabDetails !== undefined && !validNisab(d.nisabDetails)) return malformed;
     if (d.type === 'nisab_info') {
         if (typeof d.methodologyName !== 'string' || !validNisab(d.nisabDetails)) return malformed;
         return { kind: 'nisab', name: d.methodologyName, details: d.nisabDetails };
     }
     if (d.type === 'comparison') {
+        if (d.differences !== undefined && (!Array.isArray(d.differences) ||
+            !d.differences.every(diff=>record(diff) && named(diff.to) && named(diff.from) &&
+                Number.isFinite(diff.netChange) && Number.isFinite(diff.zakatChange) && Array.isArray(diff.itemIds)))) return malformed;
         if (!Array.isArray(d.comparisons) || d.comparisons.length < 2 || d.comparisons.length > 4 ||
-            !d.comparisons.every(r => record(r) && named(r.methodologyId) && named(r.methodologyName) &&
+            !d.comparisons.every(r => record(r) && named(r.methodologyId) && named(r.methodologyName) && validBreakdown(r.breakdown) &&
                 (r.nisabDetails === undefined || validNisab(r.nisabDetails))) ||
             new Set(d.comparisons.map(r => r.methodologyId)).size !== d.comparisons.length) return malformed;
         return { kind: 'comparison', data: d as unknown as ComparisonResult };
