@@ -127,7 +127,7 @@ Non-goals are product spaces we consciously decline to enter (distinct from Cons
 
 ## Related Documents
 
-- **Surface Product Docs:** [Web App Product Guide](../apps/web/PRODUCT.md) · [AI Assistants (MCP) Product Guide](../apps/mcp-server/PRODUCT.md)
-- **Product Requirements:** [Conversational & Multi-Host Evaluation PRD](PRDs/eval-infrastructure.md)
+- **Canonical Master PRD:** [ZakatFlow Master PRD](PRDs/ZAKATFLOW_PRD.md)
+- **Sub-Product PRDs:** [Web App](PRDs/web-app.md) · [AI Assistants (MCP)](PRDs/mcp-ai-assistants.md) · [ZMCS Standard](PRDs/zmcs-standard.md) · [Conversational & Multi-Host Evaluation](PRDs/eval-infrastructure.md)
 - **Architecture & Technical Design:** [System Design](../apps/web/docs/architecture/system-design.md) · [ZMCS Architecture](architecture/ZMCS.md) · [Compute Pipeline](architecture/COMPUTE_PIPELINE.md) · [Presentation & Export](architecture/PRESENTATION_DATA.md) · [MCP Server Architecture](architecture/MCP_SERVER.md) · [Interactive Chat Widgets Architecture](architecture/CHATGPT_APPS_SDK.md)
 - **Jurisprudence & Specification:** [ZMCS v1.1.0 Specification](../apps/web/docs/ZMCS_SPECIFICATION.md) · [Zakat Jurisprudence](../apps/web/docs/ZAKAT_JURISPRUDENCE.md)

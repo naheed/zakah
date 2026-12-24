@@ -8,7 +8,7 @@
 
 ZakatFlow is an open-source Zakat calculation platform built on a deterministic, schema-driven jurisprudence engine (`ZMCS v1.1.0`). Calculate your annual Zakat obligation across **eight scholarly methodologies** on the web at [zakatflow.org](https://zakatflow.org) or directly inside **ChatGPT, Claude, and Gemini** via the Model Context Protocol (MCP).
 
-[Live Web App](https://zakatflow.org) · [Methodology Explorer](https://zakatflow.org/methodology) · [ZMCS v1.1.0 Spec](apps/web/docs/ZMCS_SPECIFICATION.md) · [Claude Connector](docs/claude-connector.md) · [MCP Guide](apps/mcp-server/PRODUCT.md) · [Issues](https://github.com/naheed/zakah/issues)
+[Live Web App](https://zakatflow.org) · [Methodology Explorer](https://zakatflow.org/methodology) · [ZMCS v1.1.0 Spec](apps/web/docs/ZMCS_SPECIFICATION.md) · [Claude Connector](docs/claude-connector.md) · [Master PRD](docs/PRDs/ZAKATFLOW_PRD.md) · [Issues](https://github.com/naheed/zakah/issues)
 
 > **Scholarly Boundary:** ZakatFlow provides mathematical calculations based on published Islamic jurisprudence methodologies — not fatwas, tax advice, or legal advice. Consult a qualified scholar for personal rulings.
 
@@ -214,11 +214,13 @@ npm run build
 
 ZakatFlow separates **first-principles Product Strategy** (who we solve for, product bets, and explicit non-goals) from **Technical Architecture & Specifications**.
 
-### Product Strategy & Guides
-- **[Product Strategy](docs/PRODUCT_STRATEGY.md)** — First-principles vision, target users, core product decisions, and what we explicitly chose not to do.
-- **[Web App Product Guide](apps/web/PRODUCT.md)** — User journeys, trade-offs, and non-goals for `zakatflow.org`.
-- **[AI Assistants (MCP) Product Guide](apps/mcp-server/PRODUCT.md)** — Conversational UX principles, user experiences, and guardrails for ChatGPT, Claude, and Gemini.
-- **[Conversational & Multi-Host Evaluation PRD](docs/PRDs/eval-infrastructure.md)** — Product requirements and quality metrics for AI assistant evaluations.
+### Product Strategy & PRDs
+- **[Product Strategy](docs/PRODUCT_STRATEGY.md)** — First-principles vision, target users, core product principles, and explicit non-goals.
+- **[Canonical Master PRD](docs/PRDs/ZAKATFLOW_PRD.md)** — Single entry point for ecosystem requirements, principles, constraints, and sub-product PRDs:
+  - **[Web App Sub-PRD](docs/PRDs/web-app.md)** — User journeys, requirements, trade-offs, and non-goals for `zakatflow.org`.
+  - **[AI Assistants (MCP) Sub-PRD](docs/PRDs/mcp-ai-assistants.md)** — Conversational UX requirements, interactive widgets, and guardrails for ChatGPT, Claude, and Gemini.
+  - **[ZMCS Standard & Scholar Audit Sub-PRD](docs/PRDs/zmcs-standard.md)** — Configuration schema product requirements, scholarly governance, and audit program.
+  - **[Conversational & Multi-Host Evaluation Sub-PRD](docs/PRDs/eval-infrastructure.md)** — Quality metrics and evaluation harness requirements for AI assistants.
 - **[Claude Connector Guide](docs/claude-connector.md)** — End-user setup, example prompts, and privacy notes for Claude.
 
 ### Architecture, Specifications & Jurisprudence

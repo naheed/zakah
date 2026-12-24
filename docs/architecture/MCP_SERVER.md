@@ -2,7 +2,7 @@
 
 Technical architecture, transport design, configuration, and deployment reference for `apps/mcp-server` (`mcp.zakatflow.org`).
 
-> For the product strategy, user personas, conversational UX principles, and explicit non-goals, see [AI Assistants Product Doc](../../apps/mcp-server/PRODUCT.md). For end-user Claude setup, see [Claude Connector Guide](../claude-connector.md).
+> For the product requirements, user personas, conversational UX principles, and explicit non-goals, see [AI Assistants (MCP) Sub-PRD](../PRDs/mcp-ai-assistants.md). For end-user Claude setup, see [Claude Connector Guide](../claude-connector.md).
 
 ---
 

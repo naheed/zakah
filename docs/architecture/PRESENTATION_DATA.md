@@ -2,7 +2,7 @@
 
 Technical reference for how `apps/web` renders calculation results, persists encrypted user data, and maintains strict parity across Web UI, PDF, and CSV exports.
 
-> For user-facing product capabilities and design trade-offs, see [Web App Product Doc](../../apps/web/PRODUCT.md).
+> For user-facing product requirements and design trade-offs, see [Web App Sub-PRD](../PRDs/web-app.md).
 
 ---
 

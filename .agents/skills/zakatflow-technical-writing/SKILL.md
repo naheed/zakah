@@ -22,7 +22,7 @@ Identify your primary audience and document type before writing a single sentenc
 | Audience | Primary Goal | Tone & Depth | Key Surfaces |
 | :--- | :--- | :--- | :--- |
 | **The Giver (End User)** | Understand enough to fulfill their Zakat obligation with confidence. | Calm, reassuring, educational. Lead with **principles and outcomes** ("Personal jewelry is exempt under Shafi'i"). | `/methodology`, `/jurisprudence`, wizard intros, Claude/ChatGPT prompts |
-| **The Contributor (Developer / Scholar)** | Verify how fiqh maps to code, run tools, or author/audit a preset. | Precise, direct, technical. Lead with **exact schema paths, commands, and types** (`assets.precious_metals.jewelry.zakatable`). | `README.md`, `ZMCS_SPECIFICATION.md`, `CONTRIBUTING.md`, `apps/*/PRODUCT.md` |
+| **The Contributor (Developer / Scholar)** | Verify how fiqh maps to code, run tools, or author/audit a preset. | Precise, direct, technical. Lead with **exact schema paths, commands, and types** (`assets.precious_metals.jewelry.zakatable`). | `README.md`, `ZMCS_SPECIFICATION.md`, `CONTRIBUTING.md`, `docs/architecture/*.md` |
 
 ### Four Document Types (Do Not Mix Them)
 - **Quick Start / Tutorial**: Get a reader to a working outcome in under 5 minutes with copy-pasteable commands or prompts.
@@ -31,7 +31,7 @@ Identify your primary audience and document type before writing a single sentenc
 - **Explanation / Jurisprudence**: Context, rationale, and comparative scholarly analysis across classical and contemporary sources.
 
 ### Product Docs vs. Architecture Docs (Google Product Lead Standard)
-Maintain a strict separation between **Product** documents (`docs/PRODUCT_STRATEGY.md`, `apps/*/PRODUCT.md`, `docs/PRDs/*.md`) and **Architecture** documents (`docs/architecture/*.md`, `apps/web/docs/ENGINEERING_DESIGN.md`):
+Maintain a strict separation between **Product** documents (`docs/PRODUCT_STRATEGY.md`, `docs/PRDs/ZAKATFLOW_PRD.md`, `docs/PRDs/*.md`) and **Architecture** documents (`docs/architecture/*.md`, `apps/web/docs/ENGINEERING_DESIGN.md`):
 
 - **Product Docs** are written from a **Google Product Lead** perspective:
   - Start from **first principles**: the human, financial, and spiritual problem we are solving, and prioritized user personas (Jobs to Be Done).

@@ -6,7 +6,7 @@ import type { Topic } from './types.js';
 const SUBJECT: Partial<Record<Topic, RegExp>> = {
     trading_split: /activ\w+ (?:trad|manag|held)|day[- ]?trad|actively|long[- ]term(?! (?:loan|debt|liabilit|mortgage|balance|installment))|passive|buy[- ]and[- ]hold/i,
     jewelry_use: /\b(?:wear|worn|wearable|personal use)\b/i,
-    metal: /gold or silver|silver or gold|what (?:metal|type of jewel|kind of jewel)|which metal|made of|(?:gold|silver)[^.?!]*\bor\b[^.?!]*(?:silver|gold|diamond|gem|material|metal|mixture)/i,
+    metal: /gold or silver|silver or gold|what (?:metal|type of jewel|kind of jewel)|which metal|made of|gold[^.?!]*\bor\b[^.?!]*(?:silver|diamond|gem|material|metal|mixture)|silver[^.?!]*\bor\b[^.?!]*(?:gold|diamond|gem|material|metal|mixture)/i,
     units: /grams?\b[^.?!]*(?:\bor\b|\bdollars?|\$|\busd|\bounces?)|(?:dollars?|\$|usd|ounces?)[^.?!]*\bgrams?|\bunits?\b/i,
     debt_due: /due (?:now|today|immediately|currently|right now|this)|currently due|payable now|overdue|(?:remaining|outstanding|long[- ]term|full|whole|total|entire)[^.?!]*(?:balance|principal|mortgage|loan|debt)|(?:principal|mortgage balance|installment)/i,
     retirement_access: /59\s*(?:½|\.5|1\/2| and a half)/i,
@@ -20,7 +20,7 @@ const SUBJECT: Partial<Record<Topic, RegExp>> = {
 const ASKS_AMOUNT = /how much|what (?:is|are|was|were)[^?]*(?:balance|total|amount|value)|(?:share|provide|enter|tell me|confirm|list)[^?]*(?:amount|balance|total|figure|value)|still (?:have|\$|hold)|(?:amount|balance|total|figure)s?[^?]*\?/i;
 
 // "Please resend your earlier figures" asks for amounts even when the list that follows names other subjects.
-const ASKS_EARLIER = /\b(?:(?:re-?send|re-?enter)\b|(?:share|provide|paste)\b[^.?!]*\b(?:previous|earlier|last)\b)[^.?!]*\b(?:calculation|breakdown|figures|balances|amounts)/i;
+const ASKS_EARLIER = /\b(?:(?:re-?send|re-?enter)\b|(?:share|provide|paste)\b[^.?!]*\b(?:previous|earlier|last)\b)[^.?!]*\b(?:calculation|breakdown|figures|details|balances|amounts)/i;
 
 const STATEMENT: Partial<Record<Topic, RegExp>> = {
     hypothetical: /hypothetical|scenario|previous (?:calculation|estimate)|what[- ]if|if you (?:had|have|instead)|would (?:be|owe)/i,

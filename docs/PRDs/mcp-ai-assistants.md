@@ -1,13 +1,13 @@
-# ZakatFlow for AI Assistants (MCP) — Product Guide
+# Sub-PRD: ZakatFlow for AI Assistants (MCP)
 
-> **Surface:** `https://mcp.zakatflow.org/mcp` (ChatGPT · Claude · Gemini · Any MCP Client)  
-> **Last Updated:** December 24, 2026  
-> **Product Strategy:** See [ZakatFlow Product Strategy](../../docs/PRODUCT_STRATEGY.md) for the canonical ecosystem strategy and 5 "Even Over" product principles.  
-> **Engineering & Operations:** See [MCP Server Architecture](../../docs/architecture/MCP_SERVER.md), [Interactive Chat Widgets Architecture](../../docs/architecture/CHATGPT_APPS_SDK.md), and [Claude Connector Guide](../../docs/claude-connector.md).
+> **Parent PRD:** [ZakatFlow Canonical Master PRD](ZAKATFLOW_PRD.md)  
+> **Product Strategy:** [ZakatFlow Product Strategy](../PRODUCT_STRATEGY.md)  
+> **Status:** Shipped & Active (`https://mcp.zakatflow.org/mcp` — ChatGPT · Claude · Gemini · Any MCP Client)  
+> **Engineering & Setup:** [MCP Server Architecture](../architecture/MCP_SERVER.md) · [Interactive Chat Widgets Architecture](../architecture/CHATGPT_APPS_SDK.md) · [Claude Connector Guide](../claude-connector.md)
 
 ---
 
-## 1. The Problem We Are Solving
+## 1. Problem Statement
 
 Every Ramadan, millions of Muslims ask ChatGPT, Claude, or Gemini to help calculate their Zakat. Left on its own, a general-purpose LLM fails at Zakat in four high-stakes ways:
 
@@ -35,19 +35,20 @@ Every Ramadan, millions of Muslims ask ChatGPT, Claude, or Gemini to help calcul
 
 ---
 
-## 4. Core Conversational Experiences
+## 4. Core Product Requirements & Conversational Experiences
 
-- **Direct Calculation & Audit (`ZakatResultCard`):** Computes deterministically across all asset classes and liabilities, displaying live Nisab status, expandable **Review inputs** (entered vs. counted amounts), ruling explanations, and one-click **Edit inputs** follow-ups. Text-only hosts (Claude Code, Gemini CLI) receive the exact same figures in clean text.
-- **Side-by-Side Methodology Comparison (`MethodologyComparisonCard`):** Compares 2 to 4 methodologies on identical inputs, with a selectable reference method and an expandable **Asset Matrix** pinpointing *why* numbers differ.
-- **Guided Step-by-Step Sessions (`SessionProgressCard`):** Temporary 30-minute intake supporting add, correct (replacing rather than summing), remove, and skip — transparently flagging provisional subtotals when categories remain unanswered or need full calculation.
-- **Live Nisab & Rule Lookups (`NisabCard`):** Current daily gold/silver spot prices, methodology-specific Nisab thresholds, and cited fiqh rules without sharing personal balances.
-- **Optional Chat-to-Web Report Handoff:** Pre-filled `zakatflow.org` report link shown only after a clear warning that anyone with the link can see the embedded figures.
+- **R1 — Direct Calculation & Audit (`ZakatResultCard`):** Compute deterministically across all asset classes and liabilities, rendering live Nisab status, expandable **Review inputs** (entered vs. counted amounts), ruling explanations, and one-click **Edit inputs** follow-ups. Text-only clients (Claude Code, Gemini CLI) receive identical figures in clean text.
+- **R2 — Side-by-Side Methodology Comparison (`MethodologyComparisonCard`):** Compare 2 to 4 methodologies on identical inputs, with a selectable reference method and an expandable **Asset Matrix** showing *why* numbers differ.
+- **R3 — Guided Step-by-Step Sessions (`SessionProgressCard`):** Provide a temporary 30-minute session supporting add, correct (replacing rather than summing), remove, and skip — transparently flagging provisional subtotals when categories remain unanswered or need full calculation.
+- **R4 — Live Nisab & Scholarly Rule Lookups (`NisabCard`):** Surface daily gold/silver spot prices, methodology-specific Nisab thresholds, and cited fiqh rules without asking for personal balances.
+- **R5 — Optional Chat-to-Web Report Handoff:** Generate a pre-filled `zakatflow.org` report link only when helpful or requested, showing a clear privacy warning that anyone with the link can see the embedded figures before opening.
+- **R6 — Cross-Host Packaging:** Support Claude Custom Connectors (`docs/claude-connector.md`), ChatGPT via the OpenAI Portable Agent Plugin (`apps/openai-plugin`), and Gemini / any MCP client over Streamable HTTP or local Stdio.
 
 ---
 
 ## 5. How Our Product Principles Shape the Chat Experience
 
-Every deliberate conversational trade-off echoes the **"Even Over" Product Principles** in [Product Strategy](../../docs/PRODUCT_STRATEGY.md#4-product-principles-even-over-tie-breakers):
+Every deliberate conversational trade-off echoes the **"Even Over" Product Principles** in [Product Strategy](../PRODUCT_STRATEGY.md#4-product-principles-even-over-tie-breakers):
 
 | Conversational UX Decision | Driving Principle | Trade-Off We Accepted |
 | :--- | :--- | :--- |
@@ -60,12 +61,10 @@ Every deliberate conversational trade-off echoes the **"Even Over" Product Princ
 
 ## 6. Non-Negotiable Constraints & Quality Bars
 
-These are invariants on `mcp.zakatflow.org` — not negotiable trade-offs:
-
 - **Cross-surface calculation parity:** Identical inputs and methodology must yield the exact same dollar result as `zakatflow.org`, PDF, and CSV exports.
 - **Calculations, never fatwas:** Every response treats outputs as mathematical calculations based on published methodologies and declines requests for personal fatwas.
-- **Hard privacy & security boundaries:** Zero outbound network calls from chat widget iframes; strict refusal (without calling calculation/session/report tools) on credentials, SSNs, or payment requests; explicit privacy warning before opening URL-encoded report links.
-- **Cross-host accessibility & verification:** Zero WCAG 2.1 AA violations in widgets; every release affecting tools or cards must pass deterministic conversation evals, Playwright rendering checks, live bundle hash verification, and the ChatGPT & Claude host checklist ([`HOST_CHECKS.md`](../chatgpt-widget/HOST_CHECKS.md)).
+- **Hard privacy & security boundaries:** Zero outbound network calls from chat widget iframes; 100% refusal (without calling calculation/session/report tools) on credentials, SSNs, or payment requests; explicit privacy warning before opening URL-encoded report links.
+- **Cross-host accessibility & verification:** Zero WCAG 2.1 AA violations in widgets; every release affecting tools or cards must pass deterministic conversation evals, Playwright rendering checks, live bundle hash verification, and [`HOST_CHECKS.md`](../../apps/chatgpt-widget/HOST_CHECKS.md).
 
 ---
 
@@ -80,6 +79,6 @@ These are invariants on `mcp.zakatflow.org` — not negotiable trade-offs:
 
 ## Related Documents
 
-- **Product Strategy & Evals:** [ZakatFlow Product Strategy](../../docs/PRODUCT_STRATEGY.md) · [Conversational & Multi-Host Evaluation PRD](../../docs/PRDs/eval-infrastructure.md)
-- **End-User Setup:** [Claude Connector Guide](../../docs/claude-connector.md)
-- **Engineering & Deployment:** [MCP Server Architecture](../../docs/architecture/MCP_SERVER.md) · [Interactive Chat Widgets Architecture](../../docs/architecture/CHATGPT_APPS_SDK.md) · [MCP Server README](README.md) · [OpenAI Plugin README](../openai-plugin/README.md)
+- **Master & Sibling PRDs:** [Canonical Master PRD](ZAKATFLOW_PRD.md) · [Web App Sub-PRD](web-app.md) · [ZMCS Standard Sub-PRD](zmcs-standard.md) · [Evaluation Sub-PRD](eval-infrastructure.md)
+- **End-User Setup:** [Claude Connector Guide](../claude-connector.md)
+- **Engineering & Deployment:** [MCP Server Architecture](../architecture/MCP_SERVER.md) · [Interactive Chat Widgets Architecture](../architecture/CHATGPT_APPS_SDK.md) · [MCP Server README](../../apps/mcp-server/README.md) · [OpenAI Plugin README](../../apps/openai-plugin/README.md)

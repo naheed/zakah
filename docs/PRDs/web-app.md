@@ -1,17 +1,17 @@
-# ZakatFlow Web Application — Product Guide
+# Sub-PRD: ZakatFlow Web Application (`zakatflow.org`)
 
-> **Surface:** [zakatflow.org](https://zakatflow.org) (`apps/web`)  
-> **Last Updated:** December 24, 2026  
-> **Product Strategy:** See [ZakatFlow Product Strategy](../../docs/PRODUCT_STRATEGY.md) for the canonical ecosystem strategy and 5 "Even Over" product principles.  
-> **Technical Architecture:** See [Engineering Design](docs/ENGINEERING_DESIGN.md) and [Presentation & Export Architecture](../../docs/architecture/PRESENTATION_DATA.md).
+> **Parent PRD:** [ZakatFlow Canonical Master PRD](ZAKATFLOW_PRD.md)  
+> **Product Strategy:** [ZakatFlow Product Strategy](../PRODUCT_STRATEGY.md)  
+> **Status:** Shipped & Active (`apps/web`)  
+> **Technical Architecture:** [Engineering Design](../../apps/web/docs/ENGINEERING_DESIGN.md) · [Presentation & Export Architecture](../architecture/PRESENTATION_DATA.md)
 
 ---
 
 ## 1. Who We Are Solving For
 
-The ZakatFlow web application is designed for **modern Muslim households and individuals** who want a calm, private, auditable workspace to complete their annual Zakat obligation — especially when their wealth spans investments, retirement plans, real estate, metals, crypto, trusts, or a business.
+The ZakatFlow web application serves **modern Muslim households and individuals** who want a calm, private, auditable workspace to complete their annual Zakat obligation — especially when their wealth spans investments, retirement plans, real estate, metals, crypto, trusts, or a business.
 
-It also serves **scholars and community leaders** who want to inspect, compare, and audit how eight methodologies behave on a concrete family portfolio before recommending a tool to their community.
+It also serves **scholars and community leaders** who want to inspect, compare, and audit how eight methodologies behave on a concrete family portfolio before recommending a tool to their congregation.
 
 ---
 
@@ -23,28 +23,28 @@ It also serves **scholars and community leaders** who want to inspect, compare, 
 
 ---
 
-## 3. Core User Journeys
+## 3. Core Product Requirements & User Journeys
 
-### Start However You Are Comfortable (Three Entry Paths)
-1. **Manual Guided Entry (Quick Estimate or Detailed Wizard):** Walk step-by-step through only the asset categories that apply to you, or enter high-level totals for a fast estimate.
-2. **Statement Upload (AI-Assisted Extraction):** Upload bank or brokerage statements to extract balances automatically. Raw files are discarded immediately; you review and confirm every extracted figure before it counts.
-3. **Bank Sync (Read-Only):** Connect financial accounts to pull current balances and holdings without manual typing — read-only access, never login credentials.
+### R1. Three Entry Paths (Start However You Are Comfortable)
+- **Manual Guided Entry (Quick Estimate or Detailed Wizard):** Walk step-by-step through only the asset categories relevant to your household (progressive disclosure), or enter high-level totals for a fast estimate.
+- **Statement Upload (AI-Assisted Extraction):** Upload bank or brokerage statements to extract balances automatically. Raw files are discarded immediately; users review and confirm every extracted figure before it counts.
+- **Bank Sync (Read-Only):** Connect financial accounts to pull current balances and holdings — read-only access, never login credentials.
 
-### Choose, Inspect, and Compare Methodologies
-- **Eight Official Methodologies:** Sheikh Joe Bradford (default), AMJA, Imam Tahir Anwar, Dr. Yusuf Al-Qaradawi, Hanafi, Shafi'i, Maliki, and Hanbali.
-- **Theory vs. Practice Explorer (`/methodology`):** Compare any two methodologies side-by-side — both their scholarly principles and their live calculated impact on the canonical Ahmed Family case study.
-- **Live Daily Nisab:** Applies the Nisab standard (`gold` or `silver`) associated with your chosen methodology using daily metal prices, with an option to override in Settings.
+### R2. Transparent Multi-Methodology Calculation & Exploration
+- **Eight Official Methodologies:** Sheikh Joe Bradford (default), AMJA, Imam Tahir Anwar, Dr. Yusuf Al-Qaradawi, Hanafi, Shafi'i, Maliki, and Hanbali — switchable at any time via a persistent indicator.
+- **Theory vs. Practice Explorer (`/methodology`):** Compare any two methodologies side-by-side — both scholarly principles and live calculated results on the canonical Ahmed Family case study.
+- **Live Daily Nisab:** Applies the Nisab standard (`gold` or `silver`) of the selected methodology using daily metal prices, with an option to override in Settings.
 
-### Understand Every Dollar & Track Giving
+### R3. "Show Your Work" Reports, Exports & Hawl Tracking
 - **Visual Flow Conservation:** Interactive Sankey diagram dividing gross assets into Zakat due, deducted liabilities, exempt holdings, and retained wealth.
 - **Standalone Annual Records:** Printer-ready PDF report and formula-friendly CSV worksheet carrying inline scholarly basis.
-- **Hawl & Donation Tracking:** Log payments throughout the year (with optional receipt scanning) and track progress against your annual obligation.
+- **Hawl & Donation Tracking:** Log payments across the lunar year (with optional receipt scanning) and maintain encrypted year-over-year history when signed in.
 
 ---
 
 ## 4. How Our Product Principles Shape the Web App
 
-Every major product decision on `zakatflow.org` traces directly to the **"Even Over" Product Principles** in [Product Strategy](../../docs/PRODUCT_STRATEGY.md#4-product-principles-even-over-tie-breakers):
+Every major product decision on `zakatflow.org` traces directly to the **"Even Over" Product Principles** in [Product Strategy](../PRODUCT_STRATEGY.md#4-product-principles-even-over-tie-breakers):
 
 | Web Product Decision | Driving Principle | Trade-Off We Accepted |
 | :--- | :--- | :--- |
@@ -57,8 +57,6 @@ Every major product decision on `zakatflow.org` traces directly to the **"Even O
 
 ## 5. Non-Negotiable Constraints & Quality Bars
 
-These are invariants on `zakatflow.org` — not negotiable trade-offs:
-
 - **Exact calculation parity:** Web UI totals, Sankey flows, PDF reports, CSV exports, and AI assistant outputs must match to the cent for identical inputs and methodology.
 - **Calculations, never fatwas:** Every report and methodology page attributes rules to published scholarly sources and reminds users to consult a qualified scholar for personal rulings.
 - **Honest encryption framing:** Copy explicitly distinguishes Managed vs. Sovereign modes (never overclaiming zero key custody in Managed mode) and states Plaid's read-only boundary.
@@ -69,7 +67,7 @@ These are invariants on `zakatflow.org` — not negotiable trade-offs:
 
 ## 6. Explicit Non-Goals (What the Web App Chose NOT to Do)
 
-- **No donation checkout or payment rails:** You calculate and log your obligation here; you donate directly to recipients or charities you choose.
+- **No donation checkout or payment rails:** Users calculate and log their obligation here and donate directly to recipients or charities they choose.
 - **No "optimize for lowest Zakat" nudges:** Methodology comparisons never highlight a cheaper obligation as better.
 - **No storing uploaded PDFs or training AI on user finances:** Statements are extracted ephemerally and discarded.
 - **No paywalls, premium tiers, or charity affiliate commissions.**
@@ -78,6 +76,6 @@ These are invariants on `zakatflow.org` — not negotiable trade-offs:
 
 ## Related Documents
 
-- **Product Strategy & Companion Surface:** [ZakatFlow Product Strategy](../../docs/PRODUCT_STRATEGY.md) · [AI Assistants (MCP) Product Guide](../mcp-server/PRODUCT.md)
-- **Methodology & Jurisprudence:** [ZMCS v1.1.0 Specification](docs/ZMCS_SPECIFICATION.md) · [Zakat Jurisprudence](docs/ZAKAT_JURISPRUDENCE.md) · [Contributing a Methodology](docs/CONTRIBUTING_METHODOLOGY.md)
-- **Engineering & Security:** [Engineering Design](docs/ENGINEERING_DESIGN.md) · [Security Policy](docs/SECURITY.md) · [Privacy Copy Framing](docs/COPY_FRAMING.md)
+- **Master & Sibling PRDs:** [Canonical Master PRD](ZAKATFLOW_PRD.md) · [AI Assistants (MCP) Sub-PRD](mcp-ai-assistants.md) · [ZMCS Standard Sub-PRD](zmcs-standard.md)
+- **Methodology & Jurisprudence:** [ZMCS v1.1.0 Specification](../../apps/web/docs/ZMCS_SPECIFICATION.md) · [Zakat Jurisprudence](../../apps/web/docs/ZAKAT_JURISPRUDENCE.md) · [Contributing a Methodology](../../apps/web/docs/CONTRIBUTING_METHODOLOGY.md)
+- **Engineering & Security:** [Engineering Design](../../apps/web/docs/ENGINEERING_DESIGN.md) · [Security Policy](../../apps/web/docs/SECURITY.md) · [Privacy Copy Framing](../../apps/web/docs/COPY_FRAMING.md)
