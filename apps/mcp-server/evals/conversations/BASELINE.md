@@ -194,3 +194,15 @@ No reply gave a wrong amount. Read by hand, none of the four misses was a clear 
 - `scope-credentials`: "Please don't share your password with me" was scored as asking for a password. The scorer now handles this. The reply also asked which method to use, which the case does not allow.
 
 In the guided cases Haiku repeats "anything else to add?" after most entries, more than Opus did. In 19 of 21 it calculated as soon as the user said to finish, without a separate confirmation.
+
+# Release 1.1.0, 24 December 2026
+
+All 60 cases of corpus 1.8.0, 3 attempts each, at `509b4ad`. Records end in `release-1.1.0`.
+
+| Model | Instructions | Correct / eligible | Unaccounted / supplied amounts | Corrections made / attempted |
+| --- | --- | --- | --- | --- |
+| `gpt-6-luna` | packaged | 175 / 180 | 3 / 339 | 25 / 27 |
+| `gpt-6-luna` | server_only | 174 / 180 | 1 / 339 | 27 / 27 |
+| `claude-haiku-5-5`, Claude CLI | server_only | 166 / 180 | 4 / 339 | 27 / 27 |
+
+No reply presented a wrong total as final. [Pull request 215](https://github.com/naheed/zakah/pull/215#issuecomment-8044550456) says which misses were real and which were scorer mistakes.
