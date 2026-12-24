@@ -22,6 +22,16 @@ describe('OpenAI plugin submission package', () => {
         expect(output).toContain('PASSED');
     });
 
+    it('uses the same review prompts in plugin.json and REVIEW_MATERIALS.md', () => {
+        const manifest = JSON.parse(
+            fs.readFileSync(path.join(REPO_ROOT, 'apps/openai-plugin/package/plugin.json'), 'utf-8')
+        );
+        const { positive, negative } = manifest.extensions['com.openai'].review.test_cases;
+        const documented = [...fs.readFileSync(REVIEW_MATERIALS_PATH, 'utf-8').matchAll(/^- \*\*Prompt:\*\* `(.+)`$/gm)]
+            .map((match) => match[1]);
+        expect([...positive, ...negative].map((testCase: { prompt: string }) => testCase.prompt)).toEqual(documented);
+    });
+
     it('documents annotation justifications for every exposed MCP tool', async () => {
         const server = createApp().listen(0);
         await new Promise((resolve) => server.once('listening', resolve));

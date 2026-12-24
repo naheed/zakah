@@ -48,14 +48,16 @@ function validBreakdown(b: unknown) {
             b.rateOverrides.every(x => record(x) && named(x.label) && isAmount(x.amount) && isAmount(x.rate))));
 }
 
+const validEntry = (i: Record<string, unknown>) => named(i.label) && isAmount(i.value) &&
+    (i.kind === 'asset' || i.kind === 'deduction') &&
+    (i.unit === 'usd' || i.unit === 'usd_per_month' || i.unit === 'grams');
+
 /** Review data is optional detail. Hide it when it is malformed or from a newer version, and keep the estimate. */
 function validReview(r: unknown): r is Review {
     const unique = (list: Record<string, unknown>[]) => new Set(list.map(x => x.id)).size === list.length;
     return record(r) && r.version === 1 &&
         (r.methodologyBasis === undefined || r.methodologyBasis === 'requested' || r.methodologyBasis === 'default') &&
-        Array.isArray(r.inputs) && r.inputs.every(i => record(i) && named(i.id) && named(i.label) && isAmount(i.value) &&
-            (i.kind === 'asset' || i.kind === 'deduction') &&
-            (i.unit === 'usd' || i.unit === 'usd_per_month' || i.unit === 'grams') &&
+        Array.isArray(r.inputs) && r.inputs.every(i => record(i) && named(i.id) && validEntry(i) &&
             (i.provenance === undefined || i.provenance === 'unknown')) && unique(r.inputs) &&
         Array.isArray(r.qualifiers) && r.qualifiers.every(q => record(q) && typeof q.value === 'boolean' &&
             (q.id === 'over_59_half' || q.id === 'first_retirement_access_year') &&
@@ -95,6 +97,7 @@ export function readView(result: unknown): View {
             if (list !== undefined && (!Array.isArray(list) || !list.every(validCategory))) return malformed;
         }
         if (d.expiresAt !== undefined && (typeof d.expiresAt !== 'string' || !Number.isFinite(Date.parse(d.expiresAt)))) return malformed;
+        if (d.details !== undefined && (!Array.isArray(d.details) || !d.details.every(i => record(i) && named(i.field) && validEntry(i)))) return malformed;
         if (d.handoff !== undefined && (!record(d.handoff) || !record(d.handoff.amounts) ||
             !Object.values(d.handoff.amounts).every(isAmount))) return malformed;
         if (d.revision !== undefined && (typeof d.revision !== 'number' || !Number.isSafeInteger(d.revision) || d.revision < 0)) return malformed;

@@ -30,7 +30,19 @@ it('uses the authoritative snapshot and separates zero from skipped and unreview
     expect(screen.queryByText(/Silver/)).toBeNull();
     screen.getByRole('button',{name:'Confirm estimate'});
 });
-it('shows amounts held for the full calculation apart from the provisional subtotal',()=>{
+it('lists each detail with its own unit and sign, and counts it as an entry',()=>{
+    render(<SessionProgressCard session={{...base,runningZakat:100,balances:{cash:25000,stocks:0,gold:0,silver:0,retirement:0,loans:0},details:[
+        {field:'active_trading',label:'Active trading',kind:'asset',unit:'usd',value:40000},
+        {field:'gold_grams',label:'Gold Investment',kind:'asset',unit:'grams',value:100},
+        {field:'monthly_mortgage',label:'Mortgage payment',kind:'deduction',unit:'usd_per_month',value:1800}]}}/>);
+    screen.getByText('Active trading'); screen.getByText('$40,000.00');
+    screen.getByText('Gold Investment'); screen.getByText('100 g');
+    screen.getByText('Mortgage payment, per month'); screen.getByText('−$1,800.00');
+    screen.getByText(/4 categories entered/);
+    expect(screen.queryByText('Not in the subtotal yet')).toBeNull();
+    screen.getByRole('button',{name:'Finish estimate'});
+});
+it('shows amounts that may be a double count apart from the provisional subtotal',()=>{
     const held = {...base,provisional:true,runningZakat:625,balances:{cash:25000,stocks:0,gold:0,silver:0,retirement:0,loans:0},
         handoff:{amounts:{active_trading:40000,gold_grams:100,four_oh_one_k:80000}}};
     const {rerender} = render(<SessionProgressCard session={held}/>);

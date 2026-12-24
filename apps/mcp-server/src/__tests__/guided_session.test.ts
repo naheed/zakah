@@ -1,9 +1,10 @@
 // AGPL-3.0-or-later
+import fs from 'node:fs';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createMcpServer } from '../app.js';
-import { OUTSIDE_FIELDS } from '../session/coverage.js';
+import { DETAIL_FIELDS } from '../session/coverage.js';
 import { SESSION_TTL_MS, SessionStore } from '../session/store.js';
 import { financialFields, MADHAB_IDS } from '../tools/financial_input.js';
 
@@ -144,7 +145,24 @@ describe('guided sessions', () => {
     });
 });
 
-describe('amounts a guided session cannot represent', () => {
+/** A plausible amount for every field that is not one of the six basics, and the basic category it relates to. */
+const DETAILS: Record<string, [amount: number, related?: string]> = {
+    gold_grams: [100, 'gold'], gold_jewelry: [5000, 'gold'], silver_grams: [2500, 'silver'], silver_jewelry: [900, 'silver'],
+    crypto: [12000], crypto_trading: [4000], staked_assets: [7000], staked_rewards: [300], liquidity_pool: [6000],
+    active_trading: [40000, 'stocks'], reits: [9000, 'stocks'], dividends: [800, 'cash'],
+    roth_ira_contributions: [15000, 'retirement'], roth_ira_earnings: [5000, 'retirement'],
+    traditional_ira: [60000, 'retirement'], four_oh_one_k: [80000, 'retirement'], hsa_balance: [3000],
+    revocable_trust: [50000], irrevocable_trust: [20000],
+    real_estate_for_sale: [250000], land_banking: [90000], rental_income: [6000, 'cash'],
+    business_cash: [11000, 'cash'], business_inventory: [22000], illiquid_assets: [4000], livestock: [3500],
+    good_debt_owed: [2000], bad_debt_recovered: [1500, 'cash'],
+    unpaid_bills: [700, 'loans'], monthly_mortgage: [1800, 'loans'], student_loans: [400, 'loans'],
+    property_tax: [2500, 'loans'], living_expenses: [3000],
+};
+const ALTERNATIVES = ['gold_grams', 'silver_grams', 'roth_ira_contributions', 'roth_ira_earnings', 'traditional_ira', 'four_oh_one_k'];
+const BASIC_FIELDS: Record<string, string> = { gold: 'gold_value', silver: 'silver_value', retirement: 'retirement_total' };
+
+describe('detailed amounts in a guided session', () => {
     const confirmed = { cash: 25000, loans: 3000 };
     async function started(madhab = 'bradford') {
         const session = await newSession(madhab);
@@ -152,103 +170,223 @@ describe('amounts a guided session cannot represent', () => {
         await session.edit({ assetType: 'loans', amount: 3000 });
         return session;
     }
+    const refused = async (args: Args) => {
+        const result = await call('add_asset', args);
+        expect(result.isError).toBe(true);
+        return (result.content as { text: string }[])[0].text;
+    };
 
-    it('accounts for every calculate_zakat amount, inside or outside the session', () => {
-        const inside = ['cash', 'gold_value', 'silver_value', 'stocks', 'retirement_total', 'loans'];
+    it('accounts for every calculate_zakat amount, as a basic category or a detail', () => {
+        const basic = ['cash', 'gold_value', 'silver_value', 'stocks', 'retirement_total', 'loans'];
         const answers = ['over_59_half', 'first_retirement_access_year'];
-        expect([...inside, ...answers, ...OUTSIDE_FIELDS].sort()).toEqual(Object.keys(financialFields).sort());
+        expect([...basic, ...answers, ...DETAIL_FIELDS].sort()).toEqual(Object.keys(financialFields).sort());
+        expect(Object.keys(DETAILS).sort()).toEqual([...DETAIL_FIELDS].sort());
     });
 
-    it('says what it covers before the first entry', async () => {
-        const session = await ok('start_session', {});
-        expect(Object.keys(session.supportedCategories as object)).toEqual(['cash', 'gold', 'silver', 'stocks', 'retirement', 'loans']);
+    it('publishes the same coverage in the docs', () => {
+        const table = fs.readFileSync(new URL('../../../../docs/architecture/GUIDED_SESSIONS.md', import.meta.url), 'utf8');
+        for (const field of Object.keys(financialFields)) expect(table, field).toContain(`| \`${field}\` |`);
     });
 
-    describe.each([
-        ['active_trading', 40000],
-        ['crypto', 12000],
-        ['gold_jewelry', 5000],
-        ['silver_jewelry', 900],
-        ['gold_grams', 100],
-        ['silver_grams', 2500],
-        ['four_oh_one_k', 80000],
-        ['traditional_ira', 60000],
-        ['roth_ira_contributions', 15000],
-    ])('%s', (field, amount) => {
-        it.each(['bradford', 'hanafi'])('mid-session under %s keeps balances and matches a direct calculation', async madhab => {
-            const { edit, review } = await started(madhab);
+    describe.each(MADHAB_IDS)('under %s', madhab => {
+        it.each(DETAIL_FIELDS)('counts %s exactly as a direct calculation does', async field => {
+            const [amount] = DETAILS[field];
+            const { edit } = await newSession(madhab);
+            await edit({ assetType: 'cash', amount: 25000 });
+            const after = await edit({ operation: 'set', assetType: field, amount, expectedRevision: 1, separateHolding: true });
+            const direct = await ok('calculate_zakat', { cash: 25000, madhab, [field]: amount });
+            expect(after).toMatchObject({ balances: { cash: 25000 }, details: [{ field, value: amount }], runningZakat: direct.zakatDue });
+            expect(after).not.toHaveProperty('handoff');
+            const { calculationInput } = await edit({ operation: 'finish' });
+            expect(calculationInput).toEqual({ cash: 25000, madhab, [field]: amount });
+            expect(await ok('calculate_zakat', calculationInput as Args)).toEqual(direct);
+        });
+
+        it('matches a direct calculation through every kind of edit to a mixed portfolio', async () => {
+            const { edit, sessionId, review } = await started('hanafi');
+            let revision = 2;
+            const step = async (args: Args) => {
+                const result = await edit({ ...args, expectedRevision: revision++ });
+                expect(result.revision).toBe(revision);
+                return result;
+            };
+            await step({ operation: 'set', assetType: 'stocks', amount: 40000 });
+            await step({ operation: 'reclassify', fromType: 'stocks', assetType: 'active_trading', amount: 10000 });
+            await step({ operation: 'set', assetType: 'gold_grams', amount: 100 });
+            await step({ operation: 'set', assetType: 'gold_jewelry', amount: 5000 });
+            await step({ operation: 'add', assetType: 'crypto', amount: 5000 });
+            await step({ operation: 'add', assetType: 'crypto', amount: -1000 });
+            await step({ operation: 'set', assetType: 'monthly_mortgage', amount: 1800, separateHolding: true });
+            await step({ operation: 'set', assetType: 'four_oh_one_k', amount: 80000, over_59_half: true });
+            await step({ operation: 'set', assetType: 'traditional_ira', amount: 20000 });
+            await step({ operation: 'set', assetType: 'livestock', amount: 3500 });
+            await step({ operation: 'remove', assetType: 'livestock' });
+            await step({ operation: 'skip', assetType: 'silver' });
+            await step({ operation: 'change_method', madhab });
             const before = await review();
-            const after = await edit({ operation: 'add', assetType: field, amount, expectedRevision: 2 });
-            expect(after).toMatchObject({
-                balances: before.balances, assets: before.assets, runningZakat: before.runningZakat, provisional: true,
-                handoff: { amounts: { [field]: amount }, confirmedInput: { ...confirmed, madhab }, possibleOverlaps: [] },
+            // A stale write is refused and nothing is lost.
+            await refused({ sessionId, operation: 'set', assetType: 'crypto', amount: 1, expectedRevision: revision - 1 });
+            expect(await review()).toEqual(before);
+
+            const input = { ...confirmed, madhab, stocks: 30000, active_trading: 10000, gold_grams: 100, gold_jewelry: 5000,
+                crypto: 4000, monthly_mortgage: 1800, four_oh_one_k: 80000, traditional_ira: 20000, over_59_half: true };
+            const finished = await edit({ operation: 'finish' });
+            expect(finished).toMatchObject({ calculationInput: input, skippedCategories: ['silver'], unansweredCategories: [], provisional: true });
+            const direct = await ok('calculate_zakat', input);
+            expect(finished.runningZakat).toBe(direct.zakatDue);
+            expect(await ok('calculate_zakat', finished.calculationInput as Args)).toEqual(direct);
+        });
+    });
+
+    it('labels each detail the way the final estimate does', async () => {
+        const { edit } = await started();
+        await edit({ assetType: 'gold_grams', amount: 100 });
+        const { details } = await edit({ assetType: 'monthly_mortgage', amount: 1800, separateHolding: true });
+        expect(details).toEqual([
+            { field: 'gold_grams', label: 'Gold Investment', kind: 'asset', unit: 'grams', value: 100 },
+            { field: 'monthly_mortgage', label: 'Mortgage payment', kind: 'deduction', unit: 'usd_per_month', value: 1800 },
+        ]);
+    });
+
+    it('asks for cash on finish instead of assuming zero', async () => {
+        const { edit } = await newSession();
+        await edit({ assetType: 'crypto', amount: 12000 });
+        const early = await edit({ operation: 'finish' });
+        expect(early).not.toHaveProperty('calculationInput');
+        expect(early.nextHint).toContain('Cash has not been answered');
+    });
+
+    describe.each(Object.entries(DETAILS).filter(([field, [, related]]) => related && !ALTERNATIVES.includes(field)))(
+        '%s, which may already be in a basic balance', (field, [amount, related]) => {
+            const basicField = BASIC_FIELDS[related!] ?? related!;
+            async function unsettled() {
+                const { edit, sessionId } = await newSession('hanafi');
+                await edit({ assetType: 'cash', amount: 25000 });
+                await edit({ operation: 'set', assetType: related, amount: 50000, expectedRevision: 1 });
+                const before = await edit({ operation: 'review' });
+                const after = await edit({ operation: 'set', assetType: field, amount, expectedRevision: 2 });
+                return { edit, sessionId, before, after };
+            }
+
+            it('stays out of the subtotal until the user says', async () => {
+                const { edit, before, after } = await unsettled();
+                expect(after).toMatchObject({ balances: before.balances, runningZakat: before.runningZakat, provisional: true, details: [],
+                    handoff: { amounts: { [field]: amount }, possibleOverlaps: [{ category: related, fields: [field] }] } });
+                expect(after.nextHint).toMatch(/no total that includes it has been calculated.*Only the user knows/);
+                expect(await edit({ operation: 'finish' })).not.toHaveProperty('calculationInput');
             });
-            expect(after.calculationInput).toEqual({ ...confirmed, madhab, [field]: amount });
-            expect(after.nextHint).toMatch(/no total that includes it has been calculated.*Next step: calculate_zakat/);
-            expect(after.nextHint).not.toContain('Confirm these balances');
-            expect((await ok('calculate_zakat', after.calculationInput as Args)).zakatDue)
-                .toBe((await ok('calculate_zakat', { ...confirmed, madhab, [field]: amount })).zakatDue);
-            // A later finish cannot lose it.
-            expect((await edit({ operation: 'finish' })).calculationInput).toEqual(after.calculationInput);
+
+            it.each([
+                ['separate', () => ({ assetType: field, amount }), 50000],
+                ['partly the same money', () => ({ assetType: related, amount: 45000 }), 45000],
+            ])('counts both once settled as %s', async (_, answer, remaining) => {
+                const { edit } = await unsettled();
+                const settled = await edit({ operation: 'set', ...answer(), separateHolding: true, expectedRevision: 3 });
+                expect(settled).not.toHaveProperty('handoff');
+                const { calculationInput } = await edit({ operation: 'finish' });
+                expect(calculationInput).toMatchObject({ [basicField]: remaining, [field]: amount });
+                expect((await ok('calculate_zakat', calculationInput as Args)).zakatDue).toBe(settled.runningZakat);
+            });
+
+            it('counts alone once the basic balance is zero, and asks again if a new one appears', async () => {
+                const { edit } = await unsettled();
+                await edit({ operation: 'set', assetType: related, amount: 50000, separateHolding: true, expectedRevision: 3 });
+                const alone = await edit({ operation: 'set', assetType: related, amount: 0, expectedRevision: 4 });
+                expect(alone).toMatchObject({ details: [{ field }] });
+                expect(await edit({ operation: 'set', assetType: related, amount: 100, expectedRevision: 5 })).toHaveProperty('handoff');
+            });
         });
 
-        it('as the first entry asks for cash instead of assuming zero', async () => {
-            const { edit } = await newSession();
-            const first = await edit({ assetType: field, amount });
-            expect(first).toMatchObject({ handoff: { amounts: { [field]: amount } }, reviewedCategories: [] });
-            expect(first).not.toHaveProperty('calculationInput');
-            expect((first.handoff as Args).confirmedInput).toEqual({ madhab: 'bradford' });
-            expect(first.nextHint).toContain('Cash has not been answered');
-            const answered = await edit({ operation: 'set', assetType: 'cash', amount: 20000, expectedRevision: 1 });
-            expect(answered.calculationInput).toEqual({ madhab: 'bradford', cash: 20000, [field]: amount });
-        });
+    it.each(ALTERNATIVES)('rejects %s next to the basic balance it replaces, in either order', async field => {
+        const [amount, related] = DETAILS[field];
+        for (const [first, second] of [[related!, field], [field, related!]]) {
+            const { edit, review, sessionId } = await started();
+            await edit({ operation: 'set', assetType: first, amount: 700, expectedRevision: 2 });
+            const before = await review();
+            const entry = { sessionId, operation: 'set', assetType: second, amount, expectedRevision: 3 };
+            expect(await refused(entry)).toMatch(new RegExp(`not saved.*still has the earlier amounts.*remove ${first} and then set ${second}`));
+            expect(await review()).toEqual(before);
+            await edit({ operation: 'remove', assetType: first, expectedRevision: 3 });
+            await edit({ ...entry, expectedRevision: 4 });
+        }
+    });
+
+    it('reclassifies the Bradford stocks as active trades in one edit, in full or in part', async () => {
+        const { edit } = await started();
+        expect((await edit({ assetType: 'stocks', amount: 40000 })).runningZakat).toBe(850);
+        const half = await edit({ operation: 'reclassify', fromType: 'stocks', assetType: 'active_trading', amount: 20000, expectedRevision: 3 });
+        expect(half).toMatchObject({ runningZakat: 1200, balances: { stocks: 20000 }, details: [{ field: 'active_trading', value: 20000 }] });
+        const all = await edit({ operation: 'reclassify', fromType: 'stocks', assetType: 'active_trading', expectedRevision: 4 });
+        expect(all).toMatchObject({ runningZakat: 1550, balances: { stocks: 0 }, details: [{ value: 40000 }] });
+        const back = await edit({ operation: 'reclassify', fromType: 'active_trading', assetType: 'stocks', expectedRevision: 5 });
+        expect(back).toMatchObject({ runningZakat: 850, balances: { stocks: 40000 }, details: [] });
+    });
+
+    it('keeps the 59½ answer when a combined balance turns out to be one account', async () => {
+        const { edit } = await started();
+        await edit({ operation: 'set', assetType: 'retirement', amount: 80000, over_59_half: true, expectedRevision: 2 });
+        await edit({ operation: 'reclassify', fromType: 'retirement', assetType: 'four_oh_one_k', expectedRevision: 3 });
+        expect((await edit({ operation: 'finish' })).calculationInput).toMatchObject({ four_oh_one_k: 80000, retirement_total: 0, over_59_half: true });
     });
 
     it.each([
-        ['active_trading', 'stocks'],
-        ['gold_jewelry', 'gold'],
-        ['silver_grams', 'silver'],
-        ['four_oh_one_k', 'retirement'],
-        ['monthly_mortgage', 'loans'],
-    ])('does not count %s and %s twice while they may be the same money', async (field, category) => {
-        const { edit } = await newSession();
-        await edit({ assetType: 'cash', amount: 25000 });
-        await edit({ assetType: category, amount: 4000 });
-        const unsure = await edit({ operation: 'set', assetType: field, amount: 4000, expectedRevision: 2 });
-        expect(unsure).toMatchObject({ handoff: { possibleOverlaps: [{ category, fields: [field] }] } });
-        expect(unsure).not.toHaveProperty('calculationInput');
-        expect(await edit({ operation: 'finish' })).not.toHaveProperty('calculationInput');
-        const settled = await edit({ operation: 'set', assetType: category, amount: 0, expectedRevision: 3 });
-        expect(settled.calculationInput).toMatchObject({ cash: 25000, [field]: 4000 });
+        { fromType: 'stocks', assetType: 'stocks' },
+        { fromType: 'stocks', assetType: 'active_trading', amount: 40001 },
+        { fromType: 'stocks', assetType: 'active_trading', amount: -5 },
+        { fromType: 'gold', assetType: 'gold_jewelry' },
+        { fromType: 'stocks', assetType: 'gold_grams' },
+        { fromType: 'loans', assetType: 'monthly_mortgage' },
+        { fromType: 'loans', assetType: 'cash' },
+        { fromType: 'retirement', assetType: 'four_oh_one_k', amount: 100 },
+        { fromType: 'stocks', assetType: 'dividends', separateHolding: true },
+        { fromType: 'stocks' },
+        { assetType: 'active_trading' },
+    ])('refuses an unsafe reclassification %# without changing anything', async args => {
+        const { edit, review, sessionId } = await started();
+        await edit({ assetType: 'stocks', amount: 40000 });
+        await edit({ assetType: 'retirement', amount: 9000 });
+        const before = await review();
+        await refused({ sessionId, operation: 'reclassify', expectedRevision: 4, ...args });
+        expect(await review()).toEqual(before);
     });
 
-    it('reclassifies the Bradford stocks as active trades without losing or doubling them', async () => {
-        const { edit } = await started();
-        expect((await edit({ assetType: 'stocks', amount: 40000 })).runningZakat).toBe(850);
-        await edit({ operation: 'set', assetType: 'active_trading', amount: 40000, expectedRevision: 3 });
-        const { calculationInput } = await edit({ operation: 'set', assetType: 'stocks', amount: 0, expectedRevision: 4 });
-        expect((await ok('calculate_zakat', calculationInput as Args)).zakatDue).toBe(1550);
+    it('does not reclassify into a detail that may already be the same money', async () => {
+        const { edit, sessionId } = await started();
+        await edit({ assetType: 'stocks', amount: 40000 });
+        await edit({ assetType: 'active_trading', amount: 10000 });
+        expect(await refused({ sessionId, operation: 'reclassify', fromType: 'stocks', assetType: 'active_trading', amount: 10000, expectedRevision: 4 }))
+            .toContain('may be the same money');
     });
 
-    it('accumulates, corrects and removes held amounts under the same revision checks', async () => {
+    it('leaves a specific nisab standard to calculate_zakat, which takes the session input unchanged', async () => {
+        const { edit, sessionId } = await started('hanafi');
+        await refused({ sessionId, operation: 'review', nisab_standard: 'gold' });
+        await edit({ assetType: 'crypto', amount: 1000 });
+        const { calculationInput } = await edit({ operation: 'finish' });
+        const direct = { ...confirmed, crypto: 1000, madhab: 'hanafi', nisab_standard: 'gold' };
+        expect(await ok('calculate_zakat', { ...calculationInput as Args, nisab_standard: 'gold' })).toEqual(await ok('calculate_zakat', direct));
+    });
+
+    it('accumulates, corrects and removes a detail under the same revision checks', async () => {
         const { sessionId, edit, review } = await started();
         await edit({ operation: 'add', assetType: 'crypto', amount: 5000, expectedRevision: 2 });
         const second = { sessionId, operation: 'add', assetType: 'crypto', amount: 3000, expectedRevision: 3 };
-        expect(await ok('add_asset', second)).toMatchObject({ handoff: { amounts: { crypto: 8000 } } });
-        expect((await call('add_asset', second)).isError).toBe(true);
-        expect((await call('add_asset', { ...second, amount: -9000, expectedRevision: 4 })).isError).toBe(true);
-        expect((await call('add_asset', { sessionId, operation: 'skip', assetType: 'crypto', expectedRevision: 4 })).isError).toBe(true);
-        expect(await review()).toMatchObject({ revision: 4, handoff: { amounts: { crypto: 8000 } } });
-        expect(await edit({ operation: 'remove', assetType: 'crypto', expectedRevision: 4 })).not.toHaveProperty('handoff');
+        expect(await ok('add_asset', second)).toMatchObject({ details: [{ field: 'crypto', value: 8000 }] });
+        await refused(second);
+        await refused({ ...second, amount: -9000, expectedRevision: 4 });
+        await refused({ sessionId, operation: 'skip', assetType: 'crypto', expectedRevision: 4 });
+        expect(await review()).toMatchObject({ revision: 4, details: [{ field: 'crypto', value: 8000 }] });
+        expect(await edit({ operation: 'remove', assetType: 'crypto', expectedRevision: 4 })).toMatchObject({ details: [], runningZakat: 550 });
     });
 
     it('keeps the 59½ answer with an individual retirement account', async () => {
-        const { edit } = await started();
-        const unasked = await call('add_asset', { sessionId: (await edit({ operation: 'review' })).sessionId,
-            operation: 'set', assetType: 'four_oh_one_k', amount: 80000, expectedRevision: 2 });
+        const { edit, sessionId } = await started();
+        const unasked = await call('add_asset', { sessionId, operation: 'set', assetType: 'four_oh_one_k', amount: 80000, expectedRevision: 2 });
         expect(JSON.stringify(unasked.content)).toContain('Are you under 59½, or not?');
-        const result = await edit({ operation: 'set', assetType: 'four_oh_one_k', amount: 80000, expectedRevision: 3, over_59_half: true });
+        await edit({ operation: 'set', assetType: 'four_oh_one_k', amount: 80000, expectedRevision: 3, over_59_half: true });
+        const result = await edit({ operation: 'finish' });
         expect(result.calculationInput).toEqual({ ...confirmed, madhab: 'bradford', four_oh_one_k: 80000, over_59_half: true });
+        expect(result.unansweredCategories).not.toContain('retirement');
         await edit({ operation: 'remove', assetType: 'four_oh_one_k', expectedRevision: 4 });
         expect((await edit({ operation: 'finish' })).calculationInput).not.toHaveProperty('over_59_half');
     });
@@ -256,9 +394,9 @@ describe('amounts a guided session cannot represent', () => {
     it('respects a declined cash balance and says that it was left out', async () => {
         const { edit } = await newSession();
         await edit({ operation: 'skip', assetType: 'cash', expectedRevision: 0 });
-        const result = await edit({ operation: 'set', assetType: 'crypto', amount: 40000, expectedRevision: 1 });
+        await edit({ operation: 'set', assetType: 'crypto', amount: 40000, expectedRevision: 1 });
+        const result = await edit({ operation: 'finish' });
         expect(result).toMatchObject({ provisional: true, skippedCategories: ['cash'], calculationInput: { cash: 0, crypto: 40000 } });
-        expect((result.handoff as Args).confirmedInput).not.toHaveProperty('cash');
         expect(result.nextHint).toContain('Left out by choice: cash');
     });
 
@@ -287,6 +425,7 @@ describe('amounts a guided session cannot represent', () => {
         const legacy = await edit({ assetType: 'stocks', amount: 5000 });
         expect(legacy).toMatchObject({ runningZakat: 375, balances: { cash: 10000, stocks: 5000 } });
         expect(legacy).not.toHaveProperty('handoff');
+        expect(legacy.details).toEqual([]);
     });
 
     it('works for an assistant that only reads the text of each result', async () => {
@@ -303,9 +442,11 @@ describe('amounts a guided session cannot represent', () => {
         expect(reply).toContain('Confirmed: cash $20000');
         reply = await text({ sessionId, operation: 'set', assetType: 'stocks', amount: 5000, expectedRevision: revision(reply) });
         reply = await text({ sessionId, operation: 'set', assetType: 'active_trading', amount: 5000, expectedRevision: revision(reply) });
-        expect(reply).toContain('Held for calculate_zakat: {"active_trading":5000}');
+        expect(reply).toContain('Not counted yet: {"active_trading":5000}');
         expect(reply).toContain('already part of the $5000 in stocks');
         reply = await text({ sessionId, operation: 'set', assetType: 'stocks', amount: 0, expectedRevision: revision(reply) });
+        expect(reply).toContain('active_trading $5000');
+        reply = await text({ sessionId, operation: 'finish' });
         const input = JSON.parse(reply.match(/calculate_zakat input: (.*)/)![1]);
         expect((await ok('calculate_zakat', input)).zakatDue).toBe(625);
     });

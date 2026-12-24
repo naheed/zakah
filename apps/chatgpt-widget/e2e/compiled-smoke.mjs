@@ -67,6 +67,8 @@ try {
     await show(server.edit, '$1,263.00');
     await show(server.handoff, 'Not in the subtotal yet');
     assert.ok(document.body.textContent.includes('$40,000.00') && document.body.textContent.includes('$1,263.00'));
+    await show(server.details, 'Mortgage payment, per month');
+    assert.ok(document.body.textContent.includes('100 g') && !document.body.textContent.includes('Not in the subtotal yet'));
     await show(result(estimate), '$850.00');
     assert.ok(document.body.textContent.includes('Anyone with this link'));
     const compare = [...document.querySelectorAll('button')].find(el => el.textContent === 'Compare methods');
@@ -86,7 +88,7 @@ try {
     await show(result(estimate), '$850.00');
     assert.doesNotMatch(JSON.stringify(debugOutput), /synthetic|structuredContent|reportLink/,
         'The compiled SDK should not emit raw financial inputs or outputs to console.debug');
-    console.log('Packaged MCP resource and five server results passed rendering, simulated MCP handshake, disclosure, follow-up, comparison, tie, session, expiry and recovery.');
+    console.log('Packaged MCP resource and seven server results passed rendering, simulated MCP handshake, disclosure, follow-up, comparison, tie, session, expiry and recovery.');
 } finally {
     window.close();
 }
