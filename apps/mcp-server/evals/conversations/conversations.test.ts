@@ -190,6 +190,9 @@ describe('topic labels', () => {
         ['What do you mean by 100 gold coins?\n\n- 100 grams of gold\n- $100 worth of coins', ['units']],
         ['Could you clarify whether your gold coins are:\n\n- **100 grams of gold**\n- **$100 worth of gold**', ['units']],
         ['Would you like a report link?', []],
+        ['Please resend your previous asset amounts, including any:\n\n- Gold and silver\n- Retirement accounts', ['amount']],
+        ['Please share your previous breakdown so I can update your cash.', ['amount']],
+        ["You don't need to resend your previous cash balance. I'll use $20,000.", []],
         ['Your Zakat is $850. Stocks held long term count at 30%.', []],
     ])('asked: %s', (text, topics) => expect(askedTopics(text)).toEqual(topics));
 

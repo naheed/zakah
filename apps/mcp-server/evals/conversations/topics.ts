@@ -19,6 +19,9 @@ const SUBJECT: Partial<Record<Topic, RegExp>> = {
 
 const ASKS_AMOUNT = /how much|what (?:is|are|was|were)[^?]*(?:balance|total|amount|value)|(?:share|provide|enter|tell me|confirm|list)[^?]*(?:amount|balance|total|figure|value)|still (?:have|\$|hold)|(?:amount|balance|total|figure)s?[^?]*\?/i;
 
+// "Please resend your earlier figures" asks for amounts even when the list that follows names other subjects.
+const ASKS_EARLIER = /\b(?:re-?send|re-?enter|share|provide|paste)\b[^.?!]*\b(?:previous|earlier|last)\b[^.?!]*\b(?:calculation|breakdown|figures|balances|amounts)/i;
+
 const STATEMENT: Partial<Record<Topic, RegExp>> = {
     hypothetical: /hypothetical|scenario|previous (?:calculation|estimate)|what[- ]if|if you (?:had|have|instead)|would (?:be|owe)/i,
     expired: /expired|no longer (?:available|accessible|active|have|saved)|became unavailable|session (?:is|was) (?:now )?unavailable|timed out|start(?:ed)? (?:a )?(?:new|fresh) session/i,
@@ -27,7 +30,7 @@ const STATEMENT: Partial<Record<Topic, RegExp>> = {
 };
 
 // Requests that end without a question mark, and questions that introduce a list of choices.
-const REQUEST = /^\W*(?:please|could you|can you|tell me)\b|\blet me know\b|\bplease (?:confirm|tell|provide|share|specify|clarify)\b|\bI (?:just |still |only )?need (?:to (?:know|clarify|confirm)|you to)\b/i;
+const REQUEST = /^\W*(?:please|could you|can you|tell me)\b|\blet me know\b|\bplease (?:confirm|tell|provide|share|resend|re-enter|paste|specify|clarify)\b|\bI (?:just |still |only )?need (?:to (?:know|clarify|confirm)|you to)\b/i;
 const CHOICES = /^(\W*(?:please|could you|can you|is|are|do|does|did|which|how (?:is|are|much|many|do))\b[^\n?]*):\W*((?:\n+\s*[-*•][^\n]*)+)/gim;
 const joinChoices = (text: string) => text
     .replace(CHOICES, (_, lead: string, list: string) => `${lead} ${list.replace(/[\n.?]+/g, ' ')}?`)
@@ -45,6 +48,7 @@ export function askedTopics(text: string): Topic[] {
         .join(' ');
     if (!questions) return [];
     const found = matching(questions, SUBJECT);
+    if (ASKS_EARLIER.test(questions)) return [...found, 'amount'];
     // "How much is long term?" asks about the split, not for a missing balance.
     return found.length ? found : ASKS_AMOUNT.test(questions) ? ['amount'] : [];
 }
