@@ -52,12 +52,12 @@ function describeExtraction({ status, mapped, ambiguous, unresolved, excluded }:
 
     return [
         ...section('Ready for calculate_zakat:', mapped.map((e) => `${show(e)}: ${e.field}`)),
-        ...section('Ask before using:', [
+        ...section('Needs an answer first:', [
             ...ambiguous.map((e) => `${show(e)}${options(e.candidateFields)}: ${e.question}`),
             ...unresolved.map((e) => `${show(e)}${options(e.candidateFields)}: ${e.question}`),
         ]),
         ...section('Not counted:', excluded.map((e) => `${show(e)}: ${EXCLUSIONS[e.reason]}`)),
-        ...(status === 'partial' ? ['This is incomplete. Do not present a total as final until these are answered.'] : []),
+        ...(status === 'partial' ? ['This is incomplete. The ready amounts alone give a subtotal, not a final total.'] : []),
     ].join('\n\n');
 }
 

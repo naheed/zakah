@@ -49,7 +49,7 @@ export function detectMcpClientSource(headers: {
 const SERVER_INSTRUCTIONS =
     "Estimates, not fatwas. For vague help, offer once: share approximate balances or go step by step. Given amounts, calculate without a menu. Explain rules without calculating. Never assume a school. " +
     "Clarify passive vs active trading, wearable jewelry vs bullion, debt currently due. Ask if under 59½, never their exact age. " +
-    "Sessions total six basics; never relabel others. Do not recommend a method by amount. Never auto-retry edits.";
+    "Sessions total six basics; never relabel others. Do not recommend a method by amount. Never auto-retry edits. Ask only about unclear amounts. Never treat an unknown as zero.";
 
 const DEFAULT_RATE_LIMIT_PER_MIN = 120;
 const RATE_WINDOW_MS = 60 * 1000;

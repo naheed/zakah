@@ -145,7 +145,7 @@ describe('parse_blob_input reply', () => {
         const { text, data } = await parse('$25k cash and $40k in stocks for active trading');
         expect(data).toMatchObject({ assets: { cash: 25000, stocks: 40000 }, found: true, extraction: { status: 'complete' } });
         expect(text).toContain('$40,000: active_trading');
-        expect(text).not.toContain('Ask before using');
+        expect(text).not.toContain('Needs an answer first');
     });
 
     it('asks about what is unclear and says the result is incomplete', async () => {
