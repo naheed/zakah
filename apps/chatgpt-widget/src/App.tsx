@@ -13,6 +13,7 @@ import { failure, readView, type View } from './state';
 import { useState, useCallback, useRef } from 'react';
 
 interface OpenAiBridge {
+    sendFollowUpMessage?: (params: {prompt: string}) => Promise<void>;
     openExternal?: (params: { href: string }) => Promise<void> | void;
 }
 
@@ -59,6 +60,17 @@ export function App() {
         return false;
     }, [app]);
 
+    const send = useCallback(async (text: string) => {
+        const native = (window as Window & {openai?: OpenAiBridge}).openai;
+        if (native?.sendFollowUpMessage) {
+            await native.sendFollowUpMessage({prompt: text});
+            return true;
+        }
+        if (!app?.sendMessage) return false;
+        const response = await app.sendMessage({role:'user',content:[{type:'text',text}]});
+        return !response.isError;
+    }, [app]);
+
     if (error || view.kind === 'error') {
         return <div role="alert" className="zf-card">
             <h2>Estimate unavailable</h2>
@@ -72,7 +84,7 @@ export function App() {
         <div className="p-1">
             <span role="status" className="sr-only">Zakat results updated</span>
             {view.kind === 'session' && <SessionProgressCard session={view.data} />}
-            {view.kind === 'result' && <ZakatResultCard result={view.data} onOpenExternal={app?.openLink || (window as Window & { openai?: OpenAiBridge }).openai?.openExternal ? openExternalLink : undefined} />}
+            {view.kind === 'result' && <ZakatResultCard send={send} result={view.data} onOpenExternal={app?.openLink || (window as Window & { openai?: OpenAiBridge }).openai?.openExternal ? openExternalLink : undefined} />}
             {view.kind === 'comparison' && <MethodologyComparisonCard result={view.data} />}
         </div>
     );

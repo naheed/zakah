@@ -7,14 +7,17 @@
 import { ReportLink } from './ReportLink';
 import type { ZakatResult } from '../types';
 
+import { Actions, resultActions, type FollowUp } from './Actions';
+
 interface Props {
+    send?: FollowUp;
     result: ZakatResult;
     onOpenExternal?: (url: string) => Promise<boolean>;
 }
 
 import { money } from '../format';
 
-export function ZakatResultCard({ result, onOpenExternal }: Props) {
+export function ZakatResultCard({ result, onOpenExternal, send }: Props) {
     const remaining = result.nisab - result.netZakatableWealth;
     const gap = remaining < 0.01 ? 'Less than $0.01' : money(remaining);
 
@@ -34,6 +37,7 @@ export function ZakatResultCard({ result, onOpenExternal }: Props) {
                 <div className="zf-pair font-semibold"><dt>Net zakatable wealth</dt><dd>{money(result.netZakatableWealth)}</dd></div>
             </dl>
 
+            <Actions send={send} actions={resultActions} />
             <ReportLink key={result.reportLink} url={result.reportLink} open={onOpenExternal} />
             {/* Disclaimer */}
             <p className="zf-disclaimer">
