@@ -141,7 +141,7 @@ export const madhahSchools = {
                 evidence: "Settling debts takes precedence."
             }
         ],
-        zakatFlowApproach: "ZakatFlow applies the Maliki/Bradford standard (12-month deduction) for the Sheikh Joe Bradford mode. The Shafi'i position—that debt does not reduce Zakatable wealth—is implemented separately. Imam Al-Nawawi (Shafi'i school) argues that Zakat is a right attached to the specific asset, not a personal liability, so debts owed to others do not diminish it."
+        zakatFlowApproach: "The Sheikh Joe Bradford mode deducts only what is due now: this month's mortgage and living expenses, the current loan installment, and credit cards and bills. The Maliki mode deducts the next 12 months of mortgage payments. The Shafi'i position—that debt does not reduce Zakatable wealth—is implemented separately. Imam Al-Nawawi (Shafi'i school) argues that Zakat is a right attached to the specific asset, not a personal liability, so debts owed to others do not diminish it."
     },
     practicalGuidance: {
         title: "Choosing Your Mode",
@@ -509,7 +509,7 @@ export const realEstate = {
             title: "Land Banking / Speculation",
             ruling: "Full Market Value (Majority)",
             text: "Undeveloped land held for appreciation is a trade asset. Zakatable annually at 2.5% of market value.",
-            detail: "NZF UK Position: If land was purchased with intent to sell for profit, Zakat is due annually on its approximate sale price. Alternative: Some scholars permit deferring payment until sale—then pay for all past years.",
+            detail: "NZF UK Position: If land was purchased with intent to sell for profit, Zakat is due annually on its approximate sale price. Alternative: Some scholars permit deferring payment until sale—then pay for all past years. Sheikh Joe Bradford: land with no active plan to sell is exempt each year; pay Zakat once, when it is sold (Simple Zakat Guide, 3rd ed., p. 64).",
             malikiView: "Maliki View: If held as Muhtakir (speculator), Zakat may be due only for one year upon sale. Majority view of annual payment is considered safer."
         },
         {
@@ -640,13 +640,13 @@ export const debts = {
     },
     liabilities: {
         title: "Owed BY You",
-        intro: "Deduct immediate debts (due within 12 months).",
+        intro: "Deduct immediate debts. How far ahead that reaches depends on the methodology.",
         views: [] as string[],
-        zakatFlowView: "ZakatFlow follows the Maliki/Bradford view: only immediate obligations (due within 12 months) reduce your Zakatable wealth. The Shafi'i mode applies no deduction at all."
+        zakatFlowView: "In the Sheikh Joe Bradford mode, only what is due now reduces your Zakatable wealth: one month of mortgage and living expenses, not the next 12. The Maliki mode counts 12 months of mortgage payments, and the Shafi'i mode applies no deduction at all."
     },
     deductible: {
         title: "Deductible",
-        list: ["Unpaid bills", "Upcoming year's mortgage payments", "Credit card balances"]
+        list: ["Unpaid bills", "Mortgage payments due now, or for the coming year, depending on the methodology", "Credit card balances"]
     },
     notDeductible: {
         title: "Not Deductible",

@@ -18,8 +18,8 @@ test.describe('Report links', () => {
     for (const [name, data, zakatDue] of [
         ['Ahmed, Hanafi', { ...AHMED, madhab: 'hanafi' }, '$8,125'],
         ['Ahmed, Shafi\'i', { ...AHMED, madhab: 'shafii' }, '$9,500'],
-        ['Ahmed, Bradford', { ...AHMED, madhab: 'bradford', isOver59Half: false }, '$2,250'],
-        ['Ahmed, Bradford over 59½', { ...AHMED, madhab: 'bradford', isOver59Half: true }, '$3,750'],
+        ['Ahmed, Bradford', { ...AHMED, madhab: 'bradford', isOver59Half: false }, '$3,625'],
+        ['Ahmed, Bradford over 59½', { ...AHMED, madhab: 'bradford', isOver59Half: true }, '$5,125'],
         ['Ahmed, AMJA', { ...AHMED, madhab: 'amja' }, '$5,500'],
         ['below the nisab', { checkingAccounts: 100, madhab: 'bradford' }, '$0'],
     ] as const) {

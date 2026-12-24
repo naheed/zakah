@@ -78,7 +78,7 @@
 
 # ──────────────────────────────────────────────────────────
 # AHMED-BRADFORD-01: Bradford — 30% equity proxy, 401k exempt (age < 59.5)
-# Expected: Total Assets $155k, Liabilities $65k, Net $90k, Zakat $2,250
+# Expected: Total Assets $155k, Liabilities $10k, Net $145k, Zakat $3,625
 # ──────────────────────────────────────────────────────────
 
 - description: "AHMED-BRADFORD-01: Super Ahmed Bradford Rule"
@@ -107,7 +107,7 @@
 
 # ──────────────────────────────────────────────────────────
 # AHMED-BRADFORD-RETIRED: Age 60 — Retirement proxy activates
-# Expected: Total Assets $215k, Liabilities $65k, Net $150k, Zakat $3,750
+# Expected: Total Assets $215k, Liabilities $10k, Net $205k, Zakat $5,125
 # ──────────────────────────────────────────────────────────
 
 - description: "AHMED-BRADFORD-RETIRED: Ahmed at age 60 (retirement proxy)"

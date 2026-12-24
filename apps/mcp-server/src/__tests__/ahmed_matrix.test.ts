@@ -30,8 +30,8 @@ describe('Ahmed example through calculate_zakat', () => {
     it.each([
         ['hanafi', {}, 390000, 65000, 8125],
         ['shafii', {}, 380000, 0, 9500],
-        ['bradford', {}, 155000, 65000, 2250],
-        ['bradford', { over_59_half: true }, 215000, 65000, 3750],
+        ['bradford', {}, 155000, 10000, 3625],
+        ['bradford', { over_59_half: true }, 215000, 10000, 5125],
         ['amja', {}, 230000, 10000, 5500],
         ['qaradawi', { rental_income: 24000 }, 299000, 65000, 7650],
     ])('%s %o', async (madhab, changes, totalAssets, totalLiabilities, zakatDue) => {

@@ -46,7 +46,7 @@ const ahmedBase: Partial<ZakatFormData> = {
 
 describe('Ahmed Benchmark - Madhab Comparisons', () => {
 
-    it('Ahmed - Balanced: Conservative approach = $0 zakat', () => {
+    it('Ahmed - Balanced (Bradford): immediately-due liabilities = $625 zakat', () => {
         const formData: ZakatFormData = {
             ...defaultFormData,
             ...ahmedBase,
@@ -55,12 +55,12 @@ describe('Ahmed Benchmark - Madhab Comparisons', () => {
 
         const result = calculateZakat(formData);
 
-        // Bradford: Jewelry (5k) is Zakatable. But 401k (100k) is Excluded.
+        // Bradford: Jewelry (5k) is Zakatable. 401k (100k) is Excluded.
         // Assets: 10k(Cash) + 5k(Jewelry) + 15k(Passive Stocks 30%) = 30k
-        // Liabil: 38k
-        // Net: 0
-        expect(result.zakatDue).toBe(0);
-        expect(result.netZakatableWealth).toBe(0);
+        // Liabil (immediately due): 2k(CC) + 2k(1mo Mortgage) + 1k(1mo Living) = 5k
+        // Net: 25k -> Zakat = 625
+        expect(result.netZakatableWealth).toBe(25000);
+        expect(result.zakatDue).toBe(625);
     });
 
     it('Ahmed - Hanafi: Includes everything = high zakat', () => {

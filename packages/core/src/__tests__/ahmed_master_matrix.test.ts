@@ -100,9 +100,10 @@ export const MASTER_MATRIX: AhmedMatrixCase[] = [
         inputs: COMMON_AHMED_INPUTS,
         expected: {
             totalAssets: 155000,
-            totalLiabilities: 65000,
-            netZakatableWealth: 90000,
-            zakatDue: 90000 * 0.025, // 2250
+            // Immediately due: CC(5k) + 1mo Mortgage(2k) + 1mo Living(3k) = 10,000
+            totalLiabilities: 10000,
+            netZakatableWealth: 145000,
+            zakatDue: 145000 * 0.025, // 3625
             breakdown: { retirement: 0, investments: 45000, jewelry: 10000 }
         }
     },
@@ -115,9 +116,9 @@ export const MASTER_MATRIX: AhmedMatrixCase[] = [
             // Retirement now uses proxy: 200k * 0.3 = 60k
             // Total: Cash(100k) + Jewelry(10k) + Retirement(60k) + Stocks(45k) = 215,000
             totalAssets: 215000,
-            totalLiabilities: 65000,
-            netZakatableWealth: 150000,
-            zakatDue: 150000 * 0.025,
+            totalLiabilities: 10000,
+            netZakatableWealth: 205000,
+            zakatDue: 205000 * 0.025, // 5125
             breakdown: { retirement: 60000 }
         }
     },

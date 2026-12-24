@@ -52,7 +52,7 @@ export const MADHAB_RULES: Record<Madhab, MadhhabRules> = {
         displayName: 'Sheikh Joe Bradford',
         description: 'Contemporary rulings optimized for modern assets (401k, Crypto) where classical texts are silent',
         jewelryZakatable: true, // Bradford: all gold/silver jewelry is zakatable
-        debtDeductionMethod: 'twelve_month',
+        debtDeductionMethod: 'current_due',
         retirementMethod: 'bradford_exempt',
         passiveInvestmentRate: 0.30,
     },

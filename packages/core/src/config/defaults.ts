@@ -31,7 +31,7 @@ import { ZakatMethodologyConfig } from './types';
 //   - Retirement accounts exempt under age 59.5 (Māl ḍimār / inaccessible wealth)
 //   - After 59.5, retirement uses 30% proxy on market value
 //   - Jewelry IS zakatable (all gold/silver regardless of form)
-//   - 12-month debt deduction rule (debts due within the coming year)
+//   - Immediately-due debt deduction rule (current month mortgage/living expenses & callable debts)
 //   - Roth IRA contributions at 30% proxy
 //
 // SOURCES:
@@ -49,7 +49,7 @@ export const DEFAULT_CONFIG: ZakatMethodologyConfig = {
         version: '1.0.0',
         zmcs_version: '1.0.0',
         author: 'ZakatFlow Official',
-        description: 'Modern synthesis by Sheikh Joe Bradford: 30% proxy for passive investments, retirement exempt under 59.5, jewelry zakatable, 12-month debt deduction.',
+        description: 'Modern synthesis by Sheikh Joe Bradford: 30% proxy for passive investments, retirement exempt under 59.5, jewelry zakatable, immediately-due debt deduction.',
         ui_label: 'Balanced (Bradford)',
         scholar_url: 'https://joebradford.net',
         tier: 'official',
@@ -162,11 +162,11 @@ export const DEFAULT_CONFIG: ZakatMethodologyConfig = {
                 description: 'Property listed for sale is trade goods: 2.5% on full market value.',
             },
             land_banking: {
-                zakatable: true,
-                rate: 1.0,
-                description: 'Undeveloped land held for appreciation: zakatable annually on market value (majority scholarly view — trade goods by intent).',
+                zakatable: false,
+                rate: 0.0,
+                description: 'Inactive/undeveloped land held without active sale plans is exempt annually; pay Zakat once upon sale (Simple Zakat Guide, 3rd ed., p. 64). Property actively listed for sale uses Real Estate for Sale.',
             },
-            description: 'Personal property = no Zakat. Rental = 2.5% of income. For sale / land banking = 2.5% of value.',
+            description: 'Personal property = no Zakat. Rental = 2.5% of net income. Active property for sale = 2.5% of value. Inactive land banking = exempt until sold.',
         },
 
         // ── Business ──
@@ -189,22 +189,22 @@ export const DEFAULT_CONFIG: ZakatMethodologyConfig = {
     },
 
     liabilities: {
-        method: '12_month_rule',
+        method: 'current_due_only',
         commercial_debt: 'fully_deductible',
         personal_debt: {
             deductible: true,
             types: {
-                housing: '12_months',
+                housing: 'current_due',
                 student_loans: 'current_due',
                 credit_cards: 'full',
-                living_expenses: '12_months',
+                living_expenses: 'current_due',
                 insurance: 'current_due',
                 unpaid_bills: 'full',
                 taxes: 'full',
             },
-            description: '12-month rule: Deduct debts due within the coming year. Credit cards and unpaid bills are immediately due, so fully deductible. Mortgage and living expenses annualized (12 months).',
-            scholarly_basis: 'Bradford synthesizes the Maliki 12-month framework with modern financial realities. Monthly recurring expenses annualized for practical calculation.',
+            description: 'Immediately due rule: Deduct only debts and expenses due right now (1 month of mortgage/rent and living expenses, current installment of student/car loans, due insurance/taxes, and full credit card / unpaid bill balances). Future installments are not deductible.',
+            scholarly_basis: 'Simple Zakat Guide (3rd ed., pp. 96–99) & "Deducting Debt from Your Zakat Calculation" (Feb 2026): Only debts a creditor can presently demand reduce zakatable wealth. For monthly mortgages, student loans, and living expenses, deduct only the single payment immediately due—do not project 12 months forward.',
         },
-        description: 'Debts due within the coming year reduce zakatable wealth. Beyond that, future debts are not deductible.',
+        description: 'Only immediately due debts and expenses reduce zakatable wealth. Future installments and long-term loan balances are not deductible.',
     },
 };

@@ -97,7 +97,7 @@ const MASTER_MATRIX = [
         madhab: 'bradford',
         inputs: COMMON_AHMED_INPUTS,
         expected: {
-            zakatDue: 2250,
+            zakatDue: 3625,
         }
     },
     {
@@ -106,7 +106,7 @@ const MASTER_MATRIX = [
         madhab: 'bradford',
         inputs: { ...COMMON_AHMED_INPUTS, isOver59Half: true },
         expected: {
-            zakatDue: 3750,
+            zakatDue: 5125,
         }
     },
     {

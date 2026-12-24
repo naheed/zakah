@@ -20,6 +20,8 @@ const everyone = (value: number) => row(value, value, value, value, value, value
 //                          bradford hanafi shafii maliki hanbali amja tahir qaradawi
 const JEWELRY = row(1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0);
 const LONG_TERM_STOCK = row(0.3, 1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 0.3);
+// Bradford: zakat once, when the land is sold
+const LAND_BANKING = row(0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0);
 // 25% tax, plus the 10% early withdrawal penalty under 59½
 const RETIREMENT_UNDER = row(0.0, 0.65, 0.65, 0.65, 0.65, 0.65, 1.0, 0.65);
 const RETIREMENT_OVER = row(0.3, 0.75, 0.75, 0.75, 0.75, 0.75, 1.0, 0.75);
@@ -55,7 +57,7 @@ export const ASSET_SHARES = {
     revocableTrustValue: [everyone(1), everyone(1)],
     irrevocableTrustValue: [everyone(1), everyone(1)],
     realEstateForSale: [everyone(1), everyone(1)],
-    landBankingValue: [everyone(1), everyone(1)],
+    landBankingValue: [LAND_BANKING, LAND_BANKING],
     rentalPropertyIncome: [everyone(1), everyone(1)],
     businessCashAndReceivables: [everyone(1), everyone(1)],
     businessInventory: [everyone(1), everyone(1)],
@@ -69,8 +71,8 @@ export const ASSET_SHARES = {
 const DEDUCTED_ONCE = row(1, 1, 0, 1, 1, 1, 1, 1);
 export const LIABILITY_MULTIPLIERS = {
     //                     bradford hanafi shafii maliki hanbali amja tahir qaradawi
-    monthlyLivingExpenses: row(12, 12, 0, 1, 12, 1, 1, 12),
-    monthlyMortgage: row(12, 12, 0, 12, 12, 1, 1, 12),
+    monthlyLivingExpenses: row(1, 12, 0, 1, 12, 1, 1, 12),
+    monthlyMortgage: row(1, 12, 0, 12, 12, 1, 1, 12),
     studentLoansDue: row(1, 12, 0, 1, 12, 1, 1, 1),
     insuranceExpenses: DEDUCTED_ONCE,
     creditCardBalance: DEDUCTED_ONCE,

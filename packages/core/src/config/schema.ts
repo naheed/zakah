@@ -504,7 +504,7 @@ export const LiabilitiesSchema = z.object({
      * Global debt deduction philosophy.
      * - 'full_deduction': All debts fully deductible from zakatable wealth (Hanafi/Hanbali).
      * - 'no_deduction': Debts do not reduce Zakat liability (Shafi'i — Al-Nawawi's Al-Majmu').
-     * - '12_month_rule': Debts due within the coming 12 months reduce liability (Maliki/Bradford modern synthesis).
+     * - '12_month_rule': Debts due within the coming 12 months reduce liability (Maliki/Al-Qaradawi).
      * - 'current_due_only': Only payments currently due (this month) are deductible (AMJA strict interpretation).
      */
     method: z.enum(['full_deduction', 'no_deduction', '12_month_rule', 'current_due_only'])

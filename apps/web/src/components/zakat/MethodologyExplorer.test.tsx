@@ -12,7 +12,7 @@ const openPractice = async (mode: string) => {
 
 describe('MethodologyExplorer case study', () => {
     it.each([
-        ['bradford', 'Total Zakat: $4,275', 'Only 30% is assessed (proxy for underlying assets).'],
+        ['bradford', 'Total Zakat: $3,225', 'Only 30% is assessed (proxy for underlying assets).'],
         ['qaradawi', 'Total Zakat: $11,225', 'Only 30% is assessed (proxy for underlying assets).'],
         ['amja', 'Total Zakat: $9,800', 'Only dividends received are assessed, not the value of the shares.'],
     ])('explains how %s treats stocks', async (mode, total, explanation) => {

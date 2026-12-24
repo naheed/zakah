@@ -118,15 +118,19 @@ export const nisabContent: StepContent = {
       deepLink: "/methodology#nisab",
     },
     shafii: {
-      summary: "Shafi'i view uses silver standard (~$550 USD) for all assets, maximizing charity following the majority scholarly opinion.",
+      summary: "Shafi'i view uses the gold standard (85g of gold). The silver standard is lower, so choosing it means more people pay.",
       deepLink: "/methodology#nisab",
     },
     maliki: {
-      summary: "Maliki view uses silver standard for most wealth. This lower threshold ensures more people fulfill their Zakat obligation.",
+      summary: "Maliki view uses the gold standard (85g of gold). The silver standard is lower, so choosing it means more people pay.",
       deepLink: "/methodology#nisab",
     },
     hanbali: {
       summary: "Hanbali view uses silver standard (~595g ≈ $550). Ensures the obligation is met using the more conservative threshold.",
+      deepLink: "/methodology#nisab",
+    },
+    qaradawi: {
+      summary: "Dr. Al-Qaradawi's view uses the gold standard (85g of gold), so that people with modest savings don't owe Zakat.",
       deepLink: "/methodology#nisab",
     },
   },
@@ -377,6 +381,14 @@ export const investmentsContent: StepContent = {
       summary: "Hanbali view: Stocks are Zakatable at 100% market value. Intent (Niyyah) is key—trade stocks vs. investment stocks.",
       deepLink: "/methodology#stocks",
     },
+    amja: {
+      summary: "AMJA view: Long-term shares are not Zakatable themselves; pay Zakat on the dividends you keep. Active traders pay on full market value.",
+      deepLink: "/methodology#stocks",
+    },
+    tahir_anwar: {
+      summary: "Imam Tahir Anwar's view: All shares are Zakatable at 100% of market value, whether held long term or traded.",
+      deepLink: "/methodology#stocks",
+    },
   },
   learnMore: {
     title: "Stocks & The Mudir/Muḥtakir Distinction",
@@ -490,6 +502,14 @@ export const preciousMetalsContent: StepContent = {
     },
     hanbali: {
       summary: "Hanbali view: Investment bullion is Zakatable. Personal jewelry for permissible use is EXEMPT. Jewelry held for investment or hoarding (Kanz) is Zakatable.",
+      deepLink: "/methodology#metals",
+    },
+    amja: {
+      summary: "AMJA view: Investment bullion is Zakatable. Personal jewelry for permissible use is EXEMPT.",
+      deepLink: "/methodology#metals",
+    },
+    qaradawi: {
+      summary: "Dr. Al-Qaradawi's view: Investment bullion is Zakatable. Personal jewelry is EXEMPT, though paying on it is recommended; hoarded or excessive jewelry is Zakatable.",
       deepLink: "/methodology#metals",
     },
   },
@@ -638,6 +658,10 @@ export const realEstateContent: StepContent = {
     },
     shafii: {
       summary: "Shafi'i/Majority view: No Zakat on the value of rental property. Zakat is only due on the rental income designated for savings.",
+      deepLink: "/methodology#realestate",
+    },
+    qaradawi: {
+      summary: "Dr. Al-Qaradawi's view: Pay 10% of net rental income, by analogy with farmland, and nothing on the property's value. Property held for sale is Zakatable at full market value.",
       deepLink: "/methodology#realestate",
     },
   },
@@ -792,11 +816,11 @@ export const liabilitiesContent: StepContent = {
   subtitle: "Debts and expenses that reduce your Zakatable amount.",
   introByMethodology: {
     balanced: {
-      summary: "Only immediate debts due within 12 months are deductible. Long-term mortgage principal and deferred loans don't reduce your Zakatable wealth.",
+      summary: "Only debts due now are deductible: this month's mortgage and living expenses, the current loan installment, and credit cards and bills. Future payments don't reduce your Zakatable wealth.",
       deepLink: "/methodology#debts",
     },
     hanafi: {
-      summary: "Hanafi view: All debts are fully deductible from Zakatable wealth. Include mortgage principal, student loans, and all outstanding obligations.",
+      summary: "Hanafi view: Debts reduce your Zakatable wealth. Enter one month's mortgage, student loan and living costs, and we deduct the next 12 months of each, plus cards and bills in full.",
       deepLink: "/methodology#debts",
     },
     shafii: {
@@ -804,11 +828,15 @@ export const liabilitiesContent: StepContent = {
       deepLink: "/methodology#debts",
     },
     maliki: {
-      summary: "Maliki view: Only immediate debts (12 months) are deductible—and only if you lack fixed assets to cover them.",
+      summary: "Maliki view: Only debts due soon are deductible. We deduct the next 12 months of mortgage payments, one month of living costs, and cards and bills in full.",
       deepLink: "/methodology#debts",
     },
     hanbali: {
-      summary: "Hanbali view: Debts are fully deductible from Zakatable wealth (similar to Hanafi). Pay Zakat on net wealth.",
+      summary: "Hanbali view: Debts reduce your Zakatable wealth, as in the Hanafi school. Enter one month's payments, and we deduct the next 12 months, plus cards and bills in full.",
+      deepLink: "/methodology#debts",
+    },
+    qaradawi: {
+      summary: "Dr. Al-Qaradawi's view: Debts due within the coming year are deductible. Enter one month's mortgage and living costs, and we deduct the next 12 months of each.",
       deepLink: "/methodology#debts",
     },
   },
@@ -828,7 +856,7 @@ This prevents *dayn al-mustaghriq* (overwhelming debt) from eliminating Zakat ob
 **Deductible (Immediate Obligations):**
 • Credit card balances (due in full)
 • Unpaid bills (utility, medical) due immediately
-• Next 12 months of mortgage/rent payments
+• Mortgage/rent payments: this month's, or the next 12, depending on the methodology
 • Current student loan payments due
 
 **NOT Deductible (Future Obligations):**
