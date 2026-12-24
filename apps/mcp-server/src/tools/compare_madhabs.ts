@@ -19,6 +19,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { z } from "zod";
 import { calculateZakat, ZAKAT_PRESETS } from "@zakatflow/core";
+import { nisabDetails, nisabDetailsSchema } from './nisab_details.js';
 import { describePrices, getMetalPrices } from "../prices.js";
 import { breakdownSchema, differenceSchema, explainDifferences, explainResult } from './explanation.js';
 import { WIDGET_URI } from "../widget/template.js";
@@ -34,7 +35,7 @@ export function registerCompareMadhabs(server: McpServer) {
         "compare_madhabs",
         {
             title: "Compare Methodologies",
-            description: "Compare Zakat calculations across 2-4 Islamic jurisprudence methodologies side-by-side. Supports ALL asset categories for accurate comparison. Shows how different schools of thought affect the Zakat obligation for the same financial inputs. NOTE: ZakatFlow provides calculations, not fatwas.",
+            description: "Compare Zakat calculations across 2-4 Islamic jurisprudence methodologies side-by-side. Uses each method’s default Nisab standard. If the user previously chose an override, confirm a switch to defaults or use separate calculate_zakat calls to retain it. Shows how different schools of thought affect the Zakat obligation for the same financial inputs. NOTE: ZakatFlow provides calculations, not fatwas.",
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -64,6 +65,7 @@ export function registerCompareMadhabs(server: McpServer) {
                         totalLiabilities: z.number().optional(),
                         netZakatableWealth: z.number().optional(),
                         nisab: z.number().optional(),
+                        nisabDetails: nisabDetailsSchema.optional(),
                         isAboveNisab: z.boolean().optional(),
                         breakdown: breakdownSchema.optional(),
                         keyRules: z.object({
@@ -121,6 +123,7 @@ export function registerCompareMadhabs(server: McpServer) {
                     totalLiabilities: result.totalLiabilities,
                     netZakatableWealth: result.netZakatableWealth,
                     nisab: result.nisab,
+                    nisabDetails: nisabDetails(preset, result.nisab, prices),
                     isAboveNisab: result.isAboveNisab,
                     breakdown: explainResult(input, formData, result),
                     keyRules: {
@@ -137,7 +140,7 @@ export function registerCompareMadhabs(server: McpServer) {
                 return `${c.methodologyName}:
   Zakat Due: $${c.zakatDue?.toLocaleString()}
   Net Zakatable: $${c.netZakatableWealth?.toLocaleString()}
-  Nisab: $${c.nisab?.toLocaleString()} (${c.keyRules?.nisabStandard})
+  Nisab: $${c.nisab?.toLocaleString()} (${c.keyRules?.nisabStandard}, method default)
   Investment Rate: ${((c.keyRules?.passiveInvestmentRate ?? 1) * 100)}%
   Liability Method: ${c.keyRules?.liabilityMethod}`;
             });

@@ -15,12 +15,15 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
+import { WIDGET_URI } from "../widget/template.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import {
     ZAKAT_PRESETS,
     calculateNisab
 } from "@zakatflow/core";
+import { nisabDetails, nisabDetailsSchema } from './nisab_details.js';
 import { describePrices, getMetalPrices } from "../prices.js";
 
 const VALID_METHODOLOGY_IDS = Object.keys(ZAKAT_PRESETS);
@@ -74,15 +77,18 @@ export function registerDiscoveryTools(server: McpServer) {
     );
 
     // 2. Get Nisab Info
-    server.registerTool(
+    registerAppTool(
+        server,
         "get_nisab_info",
         {
             title: "Get Nisab Info",
-            description: "Get the current Nisab threshold in USD for a specific Zakat methodology, including the gold or silver standard and gram requirement.",
+            description: "Get the default Nisab threshold in USD for a specific Zakat methodology, including the gold or silver standard and gram requirement.",
             inputSchema: z.strictObject({
                 methodology_id: z.string().optional().describe("ID of the methodology to check. Defaults to 'bradford'."),
             }),
             outputSchema: {
+                type: z.literal("nisab_info"),
+                nisabDetails: nisabDetailsSchema,
                 methodologyId: z.string(),
                 methodologyName: z.string(),
                 standard: z.enum(["silver", "gold"]),
@@ -101,6 +107,7 @@ export function registerDiscoveryTools(server: McpServer) {
                 idempotentHint: true,
             },
             _meta: {
+                ui: { resourceUri: WIDGET_URI },
                 "openai/toolInvocation/invoking": "Checking Nisab threshold…",
                 "openai/toolInvocation/invoked": "Nisab threshold retrieved",
             },
@@ -108,7 +115,7 @@ export function registerDiscoveryTools(server: McpServer) {
         async ({ methodology_id }) => {
             const requestedId = methodology_id ? methodology_id.trim().toLowerCase() : 'bradford';
             const preset = ZAKAT_PRESETS[requestedId];
-            if (!preset) {
+            if (!VALID_METHODOLOGY_IDS.includes(requestedId) || !preset) {
                 return {
                     isError: true,
                     content: [{
@@ -119,9 +126,6 @@ export function registerDiscoveryTools(server: McpServer) {
             }
 
             const standard = preset.thresholds.nisab.default_standard;
-            const gramsRequired = standard === 'gold'
-                ? preset.thresholds.nisab.gold_grams
-                : preset.thresholds.nisab.silver_grams;
 
             const prices = await getMetalPrices();
             const nisabValue = calculateNisab(
@@ -131,22 +135,25 @@ export function registerDiscoveryTools(server: McpServer) {
                 preset.thresholds.nisab.gold_grams,
                 preset.thresholds.nisab.silver_grams
             );
+            const details = nisabDetails(preset, nisabValue, prices);
 
             return {
                 content: [{
                     type: "text" as const,
                     text: `Nisab Information for ${preset.meta.name}:
 - Standard: ${standard.toUpperCase()}
-- Current Value: $${nisabValue.toFixed(2)} USD
-- Grams Required: ${gramsRequired}g
+- Threshold: $${nisabValue.toFixed(2)} USD
+- Grams Required: ${details.gramsRequired}g
 - Market Data: ${describePrices(prices)}`,
                 }],
                 structuredContent: {
+                    type: "nisab_info" as const,
+                    nisabDetails: details,
                     methodologyId: requestedId,
                     methodologyName: preset.meta.name,
                     standard,
                     nisabValue,
-                    gramsRequired,
+                    gramsRequired: details.gramsRequired,
                     metalPrices: prices,
                 },
             };

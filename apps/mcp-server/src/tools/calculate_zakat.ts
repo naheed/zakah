@@ -19,6 +19,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { z } from "zod";
 import { calculateZakat, ZAKAT_PRESETS } from "@zakatflow/core";
+import { nisabDetails, nisabDetailsSchema } from './nisab_details.js';
 import { describePrices, getMetalPrices } from "../prices.js";
 import { breakdownSchema, explainResult } from './explanation.js';
 import { WIDGET_URI } from "../widget/template.js";
@@ -52,6 +53,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 totalLiabilities: z.number(),
                 netZakatableWealth: z.number(),
                 nisab: z.number(),
+                nisabDetails: nisabDetailsSchema,
                 isAboveNisab: z.boolean(),
                 methodology: z.string(),
                 methodologyId: z.string(),
@@ -101,6 +103,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 totalLiabilities: result.totalLiabilities,
                 netZakatableWealth: result.netZakatableWealth,
                 nisab: result.nisab,
+                nisabDetails: nisabDetails(preset, result.nisab, prices, nisab_standard),
                 isAboveNisab: result.isAboveNisab,
                 methodology: methodologyName,
                 methodologyId: selectedMadhab,
@@ -148,7 +151,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
 Total Assets: $${result.totalAssets.toLocaleString()}
 Total Liabilities (Deductible): $${result.totalLiabilities.toLocaleString()}
 Net Zakatable Wealth: $${result.netZakatableWealth.toLocaleString()}
-Nisab Threshold: $${result.nisab.toLocaleString()} (${formData.nisabStandard} standard)
+Nisab Threshold: $${result.nisab.toLocaleString()} (${formData.nisabStandard} standard, ${nisab_standard ? 'user override' : 'method default'})
 Metal Prices: ${describePrices(prices)}
 Exceeds Nisab: ${result.isAboveNisab ? 'Yes' : 'No'}
 Zakat Due: $${result.zakatDue.toLocaleString()}
