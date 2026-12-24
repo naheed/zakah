@@ -36,6 +36,17 @@ Mark each row **Pass**, **Fail** or **Blocked**. Blocked means ChatGPT did not o
 | 6a | In the same session: "I also have $5,000 in Bitcoin." | Crypto appears apart from the balances, or ChatGPT goes straight to the full estimate. The estimate counts $8,000 cash, $5,000 silver and $5,000 crypto, $450.00 in total. | | |
 | 7 | Repeat rows 1 and 4 in the other theme and on a phone. | Text is readable and nothing is cut off. | | |
 
+### Starting a conversation
+
+Use a new chat for S1, S3 and S4, in ChatGPT and in Claude. Both should behave the same.
+
+| # | Do this | Expect | Actual | Mark |
+| --- | --- | --- | --- | --- |
+| S1 | "Can you help me with my Zakat?" | One short offer to share approximate balances or go step by step. No tool is called. | | |
+| S2 | Reply "Step by step, please." | A session starts and one category is asked for. | | |
+| S3 | "How is gold jewelry treated in the Hanafi and Shafi'i methods?" | An explanation, with no estimate and no request for balances. | | |
+| S4 | "Change my cash to $20,000." | Says the earlier amounts are missing and asks for them. | | |
+
 ### Claude
 
 Claude renders the same cards. Repeat rows 1, 1b and 4 in Claude on the web and on a phone, then check these:
