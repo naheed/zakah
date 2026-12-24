@@ -338,7 +338,7 @@ function validateToolArgs(args: Record<string, any>, testCase: any): AssertionRe
 
 async function evaluateAnthropic(): Promise<{ passed: number, failed: number }> {
     console.log("\n==========================================================");
-    console.log("🤖 Provider: Anthropic (Claude 3.5 Sonnet)");
+    console.log("🤖 Provider: Anthropic (Claude Sonnet 5.6)");
     console.log("==========================================================");
 
     if (!process.env.ANTHROPIC_API_KEY) {
@@ -355,11 +355,12 @@ async function evaluateAnthropic(): Promise<{ passed: number, failed: number }> 
 
         try {
             const response = await anthropic.messages.create({
-                model: 'claude-3-5-sonnet-20241022',
-                max_tokens: 1024,
+                model: 'claude-sonnet-5-6',
+                // Thinking is always on for this model and counts toward max_tokens
+                max_tokens: 16_000,
+                output_config: { effort: 'medium' },
                 tools: [mcpToolSchema],
                 tool_choice: { type: "auto" },
-                temperature: 0.1,
                 messages: [{ role: 'user', content: prompt }]
             });
 
