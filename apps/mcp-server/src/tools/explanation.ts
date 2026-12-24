@@ -54,7 +54,12 @@ const ASSET_IDS = new Map<string, keyof FinancialInput>([
 const LABELS: Partial<Record<keyof FinancialInput, string>> = {
     cash: 'Cash', stocks: 'Passive stocks', gold_jewelry: 'Gold jewelry', silver_jewelry: 'Silver jewelry',
     crypto: 'Cryptocurrency', retirement_total: 'Retirement balance', active_trading: 'Active trading',
+    loans: 'Debts due now', unpaid_bills: 'Unpaid bills', monthly_mortgage: 'Mortgage payment',
+    student_loans: 'Student loan payments', property_tax: 'Property tax', living_expenses: 'Living expenses',
 };
+const ASSET_NAMES = new Map([...ASSET_IDS].map(([name, id]) => [id, name]));
+/** One name per category, so entered and counted amounts always read the same. */
+export const categoryLabel = (id: keyof FinancialInput) => LABELS[id] ?? ASSET_NAMES.get(id) ?? id;
 const cents = (value: number) => Math.round(value * 100);
 
 /** Project actual core amounts. Never use the PDF's illustrative liability entries for deductions. */
@@ -71,7 +76,7 @@ export function explainResult(
             complete = false;
             return;
         }
-        items.push({ id, label: LABELS[id] ?? asset.name, gross: asset.value, counted });
+        items.push({ id, label: categoryLabel(id), gross: asset.value, counted });
     };
     const { liabilities: _liabilities, exempt, ...categories } = result.enhancedBreakdown;
     for (const category of Object.values(categories)) {

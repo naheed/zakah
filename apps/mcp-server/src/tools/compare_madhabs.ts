@@ -22,6 +22,7 @@ import { calculateZakat, ZAKAT_PRESETS } from "@zakatflow/core";
 import { nisabDetails, nisabDetailsSchema } from './nisab_details.js';
 import { describePrices, getMetalPrices } from "../prices.js";
 import { breakdownSchema, differenceSchema, explainDifferences, explainResult } from './explanation.js';
+import { reviewInputs, reviewSchema } from './review.js';
 import { WIDGET_URI } from "../widget/template.js";
 import { recordAnonymousCalculation, getDefaultSessionId } from "../analytics.js";
 import { financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toFormData } from "./financial_input.js";
@@ -55,6 +56,7 @@ export function registerCompareMadhabs(server: McpServer) {
             outputSchema: {
                 type: z.literal('comparison'),
                 differences: z.array(differenceSchema),
+                review: reviewSchema.optional(),
                 comparisons: z.array(
                     z.object({
                         methodologyId: z.string(),
@@ -164,6 +166,8 @@ export function registerCompareMadhabs(server: McpServer) {
                     type: 'comparison',
                     comparisons,
                     differences: explainDifferences(comparisons),
+                    // Every method was given the same inputs, so they are listed once.
+                    review: reviewInputs(input),
                     metalPrices: prices,
                 },
             };
