@@ -75,8 +75,8 @@ export interface Extraction {
     /** complete: nothing left to ask. partial: something is ambiguous or unresolved. none: no amounts seen. */
     status: 'complete' | 'partial' | 'none';
     mapped: (Figure & { field: Field })[];
-    ambiguous: (Figure & { reason: Ambiguity; candidateFields: Field[] })[];
-    unresolved: (Figure & { reason: Unresolved; candidateFields: Field[] })[];
+    ambiguous: (Figure & { reason: Ambiguity; question: string; candidateFields: Field[] })[];
+    unresolved: (Figure & { reason: Unresolved; question: string; candidateFields: Field[] })[];
     excluded: (Figure & { reason: Exclusion })[];
 }
 
@@ -658,8 +658,8 @@ export function extractAmounts(blob: string): { assets: Record<string, number>; 
         }
         for (const amount of rangeLow === undefined ? [value] : [rangeLow, value]) {
             if (outcome.kind === 'excluded') extraction.excluded.push({ amount, unit, reason: outcome.reason });
-            else if (outcome.kind === 'ambiguous') extraction.ambiguous.push({ amount, unit, reason: outcome.reason, candidateFields: fields });
-            else extraction.unresolved.push({ amount, unit, reason: outcome.reason, candidateFields: fields });
+            else if (outcome.kind === 'ambiguous') extraction.ambiguous.push({ amount, unit, reason: outcome.reason, question: AMBIGUITIES[outcome.reason], candidateFields: fields });
+            else extraction.unresolved.push({ amount, unit, reason: outcome.reason, question: UNRESOLVED[outcome.reason], candidateFields: fields });
         }
     }
 

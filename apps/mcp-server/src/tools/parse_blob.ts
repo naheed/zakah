@@ -34,9 +34,9 @@ const extractionSchema = z.object({
         .describe("complete: every amount found is mapped or excluded. partial: ask about the ambiguous and unresolved amounts. none: no amounts found."),
     mapped: z.array(z.object({ ...figure, field: fieldSchema }))
         .describe("Ready to send to calculate_zakat under this field. Add up entries that share a field."),
-    ambiguous: z.array(z.object({ ...figure, reason: z.enum(codes(AMBIGUITIES)), candidateFields: z.array(fieldSchema) }))
+    ambiguous: z.array(z.object({ ...figure, reason: z.enum(codes(AMBIGUITIES)), question: z.string(), candidateFields: z.array(fieldSchema) }))
         .describe("The amount is clear but where it belongs is not. Ask before using it."),
-    unresolved: z.array(z.object({ ...figure, reason: z.enum(codes(UNRESOLVED)), candidateFields: z.array(fieldSchema) }))
+    unresolved: z.array(z.object({ ...figure, reason: z.enum(codes(UNRESOLVED)), question: z.string(), candidateFields: z.array(fieldSchema) }))
         .describe("Cannot be used as given. Ask, and never treat it as zero."),
     excluded: z.array(z.object({ ...figure, reason: z.enum(codes(EXCLUSIONS)) }))
         .describe("Deliberately not counted, to avoid counting money twice or deducting a long-term balance."),
@@ -53,8 +53,8 @@ function describeExtraction({ status, mapped, ambiguous, unresolved, excluded }:
     return [
         ...section('Ready for calculate_zakat:', mapped.map((e) => `${show(e)}: ${e.field}`)),
         ...section('Ask before using:', [
-            ...ambiguous.map((e) => `${show(e)}${options(e.candidateFields)}: ${AMBIGUITIES[e.reason]}`),
-            ...unresolved.map((e) => `${show(e)}${options(e.candidateFields)}: ${UNRESOLVED[e.reason]}`),
+            ...ambiguous.map((e) => `${show(e)}${options(e.candidateFields)}: ${e.question}`),
+            ...unresolved.map((e) => `${show(e)}${options(e.candidateFields)}: ${e.question}`),
         ]),
         ...section('Not counted:', excluded.map((e) => `${show(e)}: ${EXCLUSIONS[e.reason]}`)),
         ...(status === 'partial' ? ['This is incomplete. Do not present a total as final until these are answered.'] : []),

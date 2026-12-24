@@ -152,7 +152,10 @@ describe('parse_blob_input reply', () => {
         const { text, data } = await parse('$10k cash, $40k stocks and $20k in my hajj fund');
         expect(data).toMatchObject({ found: true, extraction: { status: 'partial' } });
         expect(data.extraction.ambiguous).toEqual([
-            { amount: 40000, unit: 'USD', reason: 'active_or_passive', candidateFields: ['stocks', 'active_trading'] },
+            {
+                amount: 40000, unit: 'USD', reason: 'active_or_passive', candidateFields: ['stocks', 'active_trading'],
+                question: 'How much is actively traded, and how much is held long term?',
+            },
         ]);
         expect(text).toContain('$40,000 (stocks or active_trading): How much is actively traded');
         expect(text).toContain('$20,000: What kind of asset or debt is this?');
