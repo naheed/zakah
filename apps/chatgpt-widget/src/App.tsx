@@ -16,15 +16,6 @@ interface OpenAiBridge {
     openExternal?: (params: { href: string }) => Promise<void> | void;
 }
 
-function isSafeHttpUrl(url: string): boolean {
-    try {
-        const parsed = new URL(url);
-        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
-    } catch {
-        return false;
-    }
-}
-
 export function App() {
     const [view, setView] = useState<View>({ kind: 'pending' });
     const bridge = useRef<McpApp | null>(null);
@@ -51,7 +42,6 @@ export function App() {
     useHostStyles(app, app?.getHostContext());
 
     const openExternalLink = useCallback(async (url: string): Promise<boolean> => {
-        if (!isSafeHttpUrl(url)) return false;
 
         if (app && typeof app.openLink === 'function') {
             const result = await app.openLink({ url });
@@ -82,7 +72,7 @@ export function App() {
         <div className="p-1">
             <span role="status" className="sr-only">Zakat results updated</span>
             {view.kind === 'session' && <SessionProgressCard session={view.data} />}
-            {view.kind === 'result' && <ZakatResultCard result={view.data} onOpenExternal={openExternalLink} />}
+            {view.kind === 'result' && <ZakatResultCard result={view.data} onOpenExternal={app?.openLink || (window as Window & { openai?: OpenAiBridge }).openai?.openExternal ? openExternalLink : undefined} />}
             {view.kind === 'comparison' && <MethodologyComparisonCard result={view.data} />}
         </div>
     );
