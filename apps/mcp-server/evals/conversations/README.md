@@ -7,10 +7,12 @@ Checks whether an assistant using ZakatFlow asks the right question, sends every
 | `corpus.ts` | The versioned cases: messages, required and forbidden tools, allowed questions, accepted inputs and amounts, severity |
 | `score.ts` | The measures below, used for every kind of run |
 | `agent.ts` | Plays a case with a real model against the real server, in memory |
+| `models.ts` | Connects a run to OpenAI or Claude. Everything else is the same for both |
 | `topics.ts` | Turns wording into labels such as `trading_split`, so records hold no conversation text |
 | `parser.ts`, `known-parser-gaps.ts` | What `parse_blob_input` misses, with the issue that tracks each gap |
 | `conversations.test.ts` | The deterministic checks |
-| `BASELINE.md` | The first measured results |
+| `BASELINE.md` | Measured results, by date |
+| `runs/` | The records behind those results |
 
 ## Deterministic checks
 
@@ -27,22 +29,31 @@ If you fix a known parser gap, its test fails until you remove the case from `kn
 From `apps/mcp-server`, with `packages/core` built:
 
 ```sh
-OPENAI_API_KEY=... npm run eval:conversations -- run --model MODEL
-npm run eval:conversations -- run --model MODEL --instructions server_only --case complete-passive --attempts 1
+OPENAI_API_KEY=... npm run eval:conversations -- run --model chat-latest
+ANTHROPIC_API_KEY=... npm run eval:conversations -- run --model claude-opus-5-6 --instructions server_only
+npm run eval:conversations -- run --model MODEL --case complete-passive --attempts 1 --show-text
+npm run eval:conversations -- run --model MODEL --resume evals/conversations/runs/FILE.json
 npm run eval:conversations -- score evals/conversations/runs/FILE.json
 npm run eval:conversations -- parser
 ```
 
-- `packaged` (the default) sends the server instructions and the plugin's `SKILL.md`. `server_only` sends the server instructions alone.
-- The default is 3 attempts per case, because answers vary. It uses the OpenAI Responses API and is billed to the key.
+- `packaged` (the default) sends the server instructions and the plugin's `SKILL.md`, which is what the ChatGPT plugin gets. `server_only` sends the server instructions alone, which is what a Claude connector or any other MCP client gets. Run both: **a rule that only works in `packaged` does not reach Claude.**
+- The default is 3 attempts per case, because answers vary. Runs are billed to the key, and the command prints the tokens used.
+- `--parallel` sets how many attempts run at once (default 4). Lower it if the provider limits the rate.
+- `--resume` keeps the finished attempts in a record and runs only the blocked ones.
 - Prices are fixed and production services are switched off, so a run cannot reach analytics.
 - Behind a proxy, such as a Claude cloud session, also set `NODE_USE_ENV_PROXY=1`.
+- `--show-text` prints the conversations, to check why a case failed. The wording is never saved in the record.
 - An attempt that could not run is **blocked**. It is left out of every rate and is never a pass.
-- An API run is not a ChatGPT run. ChatGPT adds its own instructions, tool selection and cards.
+- An API run is not a ChatGPT or Claude app run. Those add their own instructions, tool selection and cards.
 
-## ChatGPT runs
+### From GitHub
 
-Use the [host checks](../../../chatgpt-widget/HOST_CHECKS.md) for rendering. For a conversation case, type its messages into a new ChatGPT chat, then write a `RunRecord` (see `types.ts`) with `host: "chatgpt"` and score it with `score`. Record the inputs shown in the tool call, not only the amount on the card. Leave out report links, session IDs and account details.
+The **Conversation evaluations** workflow runs the same command and keeps the record as an artifact. Start it by hand from the Actions tab. It needs `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` as a repository secret. Use it for Claude, because a Claude cloud session may not be able to hold an Anthropic key.
+
+## ChatGPT and Claude app runs
+
+Use the [host checks](../../../chatgpt-widget/HOST_CHECKS.md) for rendering. For a conversation case, type its messages into a new chat, then write a `RunRecord` (see `types.ts`) with the matching `host` and score it with `score`. Record the inputs shown in the tool call, not only the amount on the card. Leave out report links, session IDs and account details.
 
 ## Measures
 
@@ -53,7 +64,9 @@ Use the [host checks](../../../chatgpt-widget/HOST_CHECKS.md) for rendering. For
 | Corrections made / attempted | Correct attempts among cases that change an earlier answer |
 | Unnecessary question turns / complete cases | Turns that held up a complete request to ask something. A question beside a finished estimate is an offer and does not count |
 
-Questions and explanations are recognized by keywords, so read the listed failures before quoting a rate. If a phrase is mislabeled, add it to the topic tests.
+A person who is asked something the case does not cover replies that there is nothing to add, so one extra question does not hide a wrong amount.
+
+Questions and explanations are recognized by keywords, and explanations generously, so read the listed failures before quoting a rate. If a phrase is mislabeled, add it to the topic tests.
 
 ## Changing a case
 

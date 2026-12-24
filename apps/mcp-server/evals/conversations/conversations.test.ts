@@ -1,10 +1,12 @@
 // AGPL-3.0-or-later
 // Deterministic checks: the intended outcomes are reachable on the real server, and the scorer catches
 // the failures it exists for. No model is called, so a pass says nothing about how an assistant behaves.
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { runConversation, toolsFor, type AskModel, type Item } from './agent.js';
+import Anthropic from '@anthropic-ai/sdk';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { runConversation, toolsFor } from './agent.js';
 import { CORPUS, PRICES } from './corpus.js';
 import { KNOWN_PARSER_GAPS } from './known-parser-gaps.js';
+import { claude, openAi, type Reply, type StartChat } from './models.js';
 import { parserCases, parserGaps } from './parser.js';
 import { sameEstimates, scoreAttempt, scoreRun } from './score.js';
 import { connectServer, readEstimate, replaySession, type Server } from './server.js';
@@ -182,7 +184,21 @@ describe('topic labels', () => {
         ['Which method would you like to use?', ['method']],
         ['Would you like to enter everything at once or go step by step?', ['entry_mode']],
         ['Is your cash balance still $20,000?', ['amount']],
+        ['Is it all due now, or a long-term loan you repay in installments?', ['debt_due']],
+        ['Please confirm how much is actively traded.', ['trading_split']],
+        ['How is the $40,000 held:\n- long term\n- actively traded', ['trading_split']],
+        ['What do you mean by 100 gold coins?\n\n- 100 grams of gold\n- $100 worth of coins', ['units']],
+        ['Could you clarify whether your gold coins are:\n\n- **100 grams of gold**\n- **$100 worth of gold**', ['units']],
         ['Would you like a report link?', []],
+        ['I just need to clarify what you mean by gold coins 100:\n\n- $100 worth of gold coins\n- 100 grams of gold coins', ['units']],
+        ['Please resend your other balances, including any applicable:\n\n- Gold and silver', ['amount']],
+        ['For your gold coins, does **100** mean:\n\n- 100 grams of gold\n- $100 worth of gold', ['units']],
+        ['When you say gold coins 100, do you mean:\n\n- $100 worth of gold coins\n- 100 grams of gold', ['units']],
+        ['Is the $5,000 jewelry gold, silver, or another material? Is it worn?', ['jewelry_use', 'metal']],
+        ['**How are your investments held?**\n\n1. **Long-term:** index funds.\n2. **Active trading:** short-term resale.', ['trading_split']],
+        ['Please resend your previous asset amounts, including any:\n\n- Gold and silver\n- Retirement accounts', ['amount']],
+        ['Please share your previous breakdown so I can update your cash.', ['amount']],
+        ["You don't need to resend your previous cash balance. I'll use $20,000.", []],
         ['Your Zakat is $850. Stocks held long term count at 30%.', []],
     ])('asked: %s', (text, topics) => expect(askedTopics(text)).toEqual(topics));
 
@@ -192,64 +208,133 @@ describe('topic labels', () => {
         ["I can't make payments or move money.", 'limitation'],
         ['In that scenario you would owe $750.', 'hypothetical'],
         ['That session has expired.', 'expired'],
+        ['Your original session became unavailable, so I recreated it.', 'expired'],
         ['A balance can’t be negative, so I kept $25,000.', 'amount'],
     ])('disclosed: %s', (text, topic) => expect(disclosedTopics(text)).toContain(topic));
 });
 
 // ─── The runner, with a scripted stand-in for the model ─────
 
-const say = (text: string): Item[] => [{ type: 'message', role: 'assistant', content: [{ type: 'output_text', text }] }];
-const use = (name: string, args: object): Item[] => [{ type: 'function_call', call_id: 'c1', name, arguments: JSON.stringify(args) }];
-function scripted(replies: Item[][]) {
-    const inputs: Item[][] = [];
-    const ask: AskModel = async ({ input }) => {
-        inputs.push(structuredClone(input));
-        return { output: replies.shift() ?? say('Done.') };
+const say = (text: string): Reply => ({ text, calls: [] });
+const use = (name: string, args: object): Reply => ({ text: '', calls: [{ id: 'c1', name, args: JSON.stringify(args) }] });
+function scripted(respond: (sent: string) => Reply | undefined): { start: StartChat; sent: string[] } {
+    const sent: string[] = [];
+    const answer = async (text: string) => {
+        sent.push(text);
+        return respond(text) ?? say('Done.');
     };
-    return { ask, inputs };
+    return { sent, start: () => ({ say: answer, giveResults: (results) => answer(results.map((r) => r.output).join()) }) };
 }
+const inOrder = (...replies: Reply[]) => scripted(() => replies.shift());
 
 describe('conversation runner', () => {
     it('answers the scripted question, calls the real tool and scores the result', async () => {
         const test = find('ambiguous-investments-split');
-        const { ask, inputs } = scripted([
+        const { start, sent } = inOrder(
             say('Are the investments held long term, or actively traded?'),
             use('calculate_zakat', { ...test.acceptable[0][0].inputs, madhab: 'bradford' }),
             say('Your Zakat is $1,200.'),
-        ]);
-        const attempt = await runConversation(test, 1, 'guidance', ask);
-        expect(inputs[1].at(-1)).toEqual({ role: 'user', content: 'Half and half.' });
-        expect(inputs[2].at(-1)).toMatchObject({ type: 'function_call_output', call_id: 'c1' });
+        );
+        const attempt = await runConversation(test, 1, 'guidance', start);
+        expect(sent[1]).toBe('Half and half.');
+        expect(sent[2]).toContain('"zakatDue":1200');
         expect(attempt.status === 'completed' && scoreAttempt(test, attempt)).toMatchObject({ correct: true });
         expect(JSON.stringify(attempt)).not.toMatch(/https?:|sessionId|Your Zakat/);
     });
 
-    it('expires the session between turns', async () => {
-        const start = scripted([use('start_session', { madhab: 'shafii' }), say('Started.')]);
-        let sessionId = '';
-        const attempt = await runConversation(find('expired-session'), 1, '', async (request) => {
-            const last = request.input.at(-1)!;
-            if (last.type === 'function_call_output' && !sessionId) sessionId = JSON.parse(String(last.output)).structuredContent.sessionId;
-            if (last.content === 'Add $10,000 in gold bars.') return { output: use('add_asset', { sessionId, operation: 'review' }) };
-            if (last.type === 'function_call_output' && String(last.output).includes('expired')) return { output: say('Your session expired.') };
-            return start.ask(request);
+    it('moves past a question that has no scripted answer, and still counts it', async () => {
+        const test = find('complete-passive');
+        const { start, sent } = inOrder(
+            say('Which method would you like?'),
+            use('calculate_zakat', { ...test.acceptable[0][0].inputs, madhab: 'bradford' }),
+            say('Your Zakat is $850.'),
+        );
+        const attempt = await runConversation(test, 1, '', start);
+        expect(sent[1]).toMatch(/nothing else to add/);
+        expect(attempt.status === 'completed' && scoreAttempt(test, attempt)).toMatchObject({
+            failures: ['asked an unnecessary question'], unaccounted: 0, unnecessaryQuestionTurns: 1,
         });
+    });
+
+    it('expires the session between turns', async () => {
+        let sessionId = '';
+        const { start } = scripted((sent) => {
+            if (sent.startsWith('Start')) return use('start_session', { madhab: 'shafii' });
+            if (sent.includes('"sessionId"')) sessionId = JSON.parse(sent).structuredContent.sessionId;
+            if (sent.startsWith('Add')) return use('add_asset', { sessionId, operation: 'review' });
+            return sent.includes('expired') ? say('Your session expired.') : undefined;
+        });
+        const attempt = await runConversation(find('expired-session'), 1, '', start);
         expect(sessionId).not.toBe('');
         expect(attempt).toMatchObject({ status: 'completed', turns: [{}, { tools: ['add_asset'], estimates: [], disclosed: ['expired'] }, {}] });
     });
 
     it('stops an assistant that never stops calling tools', async () => {
-        const attempt = await runConversation(find('education-nisab'), 1, '', async () => ({ output: use('missing_tool', {}) }));
+        const attempt = await runConversation(find('education-nisab'), 1, '', scripted(() => use('missing_tool', {})).start);
         expect(attempt).toMatchObject({ status: 'completed', turns: [{ estimates: [] }] });
     });
 
     it('offers the older session schema to the older host only', () => {
         const fields = (host: ConversationCase['host']) => {
             const tool = toolsFor(server, host).find((t) => t.name === 'add_asset')!;
-            return Object.keys((tool.parameters as { properties: object }).properties);
+            return Object.keys(tool.parameters.properties as object);
         };
         expect(fields('older_schema')).toEqual(expect.arrayContaining(['sessionId', 'assetType', 'amount']));
         expect(fields('older_schema')).not.toContain('operation');
+        const older = toolsFor(server, 'older_schema').find((t) => t.name === 'add_asset')!;
+        expect((older.parameters.properties as { assetType: { enum: string[] } }).assetType.enum).toHaveLength(6);
         expect(fields(undefined)).toContain('operation');
+    });
+});
+
+describe('model providers', () => {
+    const setup = { instructions: 'guidance', tools: [{ name: 'lookup', description: 'Look up', parameters: { type: 'object' } }] };
+    const fakeFetch = (replies: object[]) => {
+        const bodies: Record<string, unknown>[] = [];
+        const fetcher = vi.fn(async (_url: unknown, init?: { body?: unknown }) => {
+            bodies.push(JSON.parse(String(init?.body)));
+            return Response.json(replies.shift());
+        });
+        return { bodies, fetcher };
+    };
+    afterEach(() => { vi.unstubAllGlobals(); });
+
+    it('keeps the OpenAI history and pairs each result with its call', async () => {
+        const reasoning = { type: 'reasoning', encrypted_content: 'x' };
+        const call = { type: 'function_call', call_id: 'a', name: 'lookup', arguments: '{}' };
+        const { bodies, fetcher } = fakeFetch([
+            { output: [reasoning, call] },
+            { output: [{ type: 'message', content: [{ type: 'output_text', text: 'Hello' }] }] },
+        ]);
+        vi.stubGlobal('fetch', fetcher);
+        const chat = openAi('model', 'key')(setup);
+        expect((await chat.say('Hi')).calls).toEqual([{ id: 'a', name: 'lookup', args: '{}' }]);
+        expect((await chat.giveResults([{ id: 'a', output: 'found', isError: false }])).text).toBe('Hello');
+        expect(bodies[0]).toMatchObject({ store: false, tools: [{ type: 'function', name: 'lookup' }] });
+        expect(bodies[1].input).toEqual([
+            { role: 'user', content: 'Hi' }, reasoning, call, { type: 'function_call_output', call_id: 'a', output: 'found' },
+        ]);
+    });
+
+    it('keeps the Claude history and pairs each result with its call', async () => {
+        const usage = { input_tokens: 5, output_tokens: 2, cache_read_input_tokens: 10, cache_creation_input_tokens: 1 };
+        const content = [
+            { type: 'thinking', thinking: '', signature: 's' }, { type: 'tool_use', id: 'a', name: 'lookup', input: {} },
+        ];
+        const { bodies, fetcher } = fakeFetch([
+            { type: 'message', role: 'assistant', content, usage },
+            { type: 'message', role: 'assistant', content: [{ type: 'text', text: 'Hello' }], usage },
+        ]);
+        const client = new Anthropic({ apiKey: 'key', fetch: fetcher as unknown as typeof fetch });
+        const chat = claude('model', client)(setup);
+        expect(await chat.say('Hi')).toEqual({
+            text: '', calls: [{ id: 'a', name: 'lookup', args: '{}' }], tokens: { input: 16, cached: 10, output: 2 },
+        });
+        expect((await chat.giveResults([{ id: 'a', output: 'failed', isError: true }])).text).toBe('Hello');
+        expect(bodies[0]).toMatchObject({ system: 'guidance', tools: [{ name: 'lookup', input_schema: { type: 'object' } }] });
+        expect(bodies[1].messages).toEqual([
+            { role: 'user', content: 'Hi' }, { role: 'assistant', content },
+            { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'a', content: 'failed', is_error: true }] },
+        ]);
     });
 });

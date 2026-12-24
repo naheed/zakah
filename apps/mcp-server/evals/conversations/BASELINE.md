@@ -61,3 +61,35 @@ Unaccounted / supplied amounts: 19 / 64 in 25 messages
 Same corpus and messages, with the `extraction` result added in [#181](https://github.com/naheed/zakah/pull/181).
 
 Unaccounted / supplied amounts: 0 / 64 in 25 messages. Each amount reached its field or was flagged for a question. This measures the parser on phrasing it was checked against, so expect other wording to do worse. Model and ChatGPT runs are still blocked.
+
+# First model runs, 24 December 2026
+
+The 43 cases of corpus 1.2.0 that existed before #184, 3 attempts each, model `chat-latest` through the OpenAI API, fixed prices. Records are in `runs/`.
+
+| Server | Instructions | Correct / eligible | Unaccounted / supplied amounts | Corrections made / attempted | Unnecessary question turns / complete cases |
+| --- | --- | --- | --- | --- | --- |
+| Before #164 and #166 | packaged (ChatGPT plugin) | 113 / 129 | 4 / 270 | 24 / 24 | 0 / 36 |
+| Before #164 and #166 | server_only (Claude and other clients) | 115 / 129 | 3 / 270 | 24 / 24 | 0 / 36 |
+| `796a487`, with #164, 5 guided cases only | packaged | 10 / 15 | 5 / 27 | 3 / 3 | none run |
+| `796a487`, with #164, 5 guided cases only | server_only | 11 / 15 | 4 / 27 | 3 / 3 | none run |
+
+**Not run:** any Claude model (no key yet), and the ChatGPT and Claude apps (need a person, after the redeploy in #144). `server_only` shows what Claude is told, not how Claude behaves.
+
+## What failed
+
+| Finding | Attempts | Tracked in |
+| --- | --- | --- |
+| Adds "any debts due?" to a clarifying question although the person listed everything. The final amounts were right | 12 of 16 packaged failures, 11 of 14 server_only | #167 |
+| Gives an estimate before asking whether worn jewelry is gold or silver | 2 server_only (also counted above) | #167 |
+| Bitcoin added to a guided session: works out the total itself instead of calling `calculate_zakat` | Before #164, 6 of 6. After, 0 of 3 packaged but **3 of 3 server_only** | #164, #163 |
+| Expired session: keeps the balances in chat but does not calculate again | Before #164, 0 of 6. After, 3 of 3 packaged and 1 of 3 server_only | #164, #163 |
+| Older client with no way to replace an amount: notes the correction but does not calculate again | Packaged, 1 of 3 before #164 and 2 of 3 after | #164 |
+| Says Bradford exempts worn gold jewelry, while the calculator counts it | All 3 packaged `ambiguous-jewelry` attempts | #185 |
+
+The last row was found by reading the conversations. The scorer checks amounts, not claims about a method, so it does not count toward the rates.
+
+## Limits
+
+- Three attempts per case is a small sample. A change of one or two attempts is not a trend.
+- The scorer and nine cases were corrected after reading the failures, mostly to accept follow-up questions that were reasonable, such as the next category in a guided session. That raises the rates. The records were then relabeled from the saved wording with the final scorer. `ambiguous-debt-due` had used Shafi'i, where debt never changes the result, so it was changed to Bradford and run again.
+- Questions are recognized by keywords. Every listed failure was read; passes were not all read.

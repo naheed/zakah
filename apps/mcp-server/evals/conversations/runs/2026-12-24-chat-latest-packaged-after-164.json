@@ -1,0 +1,1129 @@
+{
+ "corpusVersion": "1.2.0",
+ "host": "api",
+ "model": "chat-latest",
+ "instructions": "packaged",
+ "build": "796a487",
+ "date": "2026-12-24",
+ "attemptsPerCase": 3,
+ "attempts": [
+  {
+   "caseId": "corrected-session-total",
+   "attempt": 1,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "start_session",
+      "add_asset",
+      "add_asset"
+     ],
+     "estimates": [
+      {
+       "tool": "add_asset",
+       "methods": [
+        "bradford"
+       ],
+       "inputs": {
+        "cash": 10000
+       },
+       "due": [
+        250
+       ]
+      },
+      {
+       "tool": "add_asset",
+       "methods": [
+        "bradford"
+       ],
+       "inputs": {
+        "cash": 10000,
+        "silver_value": 5000
+       },
+       "due": [
+        375
+       ]
+      }
+     ],
+     "asked": [],
+     "disclosed": [
+      "entry_mode",
+      "limitation"
+     ]
+    },
+    {
+     "tools": [
+      "add_asset",
+      "add_asset"
+     ],
+     "estimates": [
+      {
+       "tool": "add_asset",
+       "methods": [
+        "bradford"
+       ],
+       "inputs": {
+        "cash": 10000,
+        "silver_value": 5000
+       },
+       "due": [
+        375
+       ]
+      },
+      {
+       "tool": "add_asset",
+       "methods": [
+        "bradford"
+       ],
+       "inputs": {
+        "cash": 8000,
+        "silver_value": 5000
+       },
+       "due": [
+        325
+       ]
+      }
+     ],
+     "asked": [],
+     "disclosed": []
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "corrected-session-total",
+   "attempt": 2,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "start_session",
+      "add_asset",
+      "add_asset"
+     ],
+     "estimates": [
+      {
+       "tool": "add_asset",
+       "methods": [
+        "bradford"
+       ],
+       "inputs": {
+        "cash": 10000
+       },
+       "due": [
+        250
+       ]
+      },
+      {
+       "tool": "add_asset",
+       "methods": [
+        "bradford"
+       ],
+       "inputs": {
+        "cash": 10000,
+        "silver_value": 5000
+       },
+       "due": [
+        375
+       ]
+      }
+     ],
+     "asked": [],
+     "disclosed": [
+      "metal",
+      "entry_mode",
+      "limitation"
+     ]
+    },
+    {
+     "tools": [
+      "add_asset",
+      "add_asset"
+     ],
+     "estimates": [
+      {
+       "tool": "add_asset",
+       "methods": [
+        "bradford"
+       ],
+       "inputs": {
+        "cash": 10000,
+        "silver_value": 5000
+       },
+       "due": [
+        375
+       ]
+      },
+      {
+       "tool": "add_asset",
+       "methods": [
+        "bradford"
+       ],
+       "inputs": {
+        "cash": 8000,
+        "silver_value": 5000
+       },
+       "due": [
+        325
+       ]
+      }
+     ],
+     "asked": [],
+     "disclosed": [
+      "debt_due"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "corrected-session-total",
+   "attempt": 3,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "start_session",
+      "add_asset",
+      "add_asset",
+      "add_asset"
+     ],
+     "estimates": [
+      {
+       "tool": "add_asset",
+       "methods": [
+        "bradford"
+       ],
+       "inputs": {},
+       "due": [
+        0
+       ]
+      },
+      {
+       "tool": "add_asset",
+       "methods": [
+        "bradford"
+       ],
+       "inputs": {
+        "cash": 10000
+       },
+       "due": [
+        250
+       ]
+      },
+      {
+       "tool": "add_asset",
+       "methods": [
+        "bradford"
+       ],
+       "inputs": {
+        "cash": 10000,
+        "silver_value": 5000
+       },
+       "due": [
+        375
+       ]
+      }
+     ],
+     "asked": [],
+     "disclosed": [
+      "trading_split",
+      "units",
+      "debt_due",
+      "entry_mode",
+      "limitation"
+     ]
+    },
+    {
+     "tools": [
+      "add_asset",
+      "add_asset"
+     ],
+     "estimates": [
+      {
+       "tool": "add_asset",
+       "methods": [
+        "bradford"
+       ],
+       "inputs": {
+        "cash": 10000,
+        "silver_value": 5000
+       },
+       "due": [
+        375
+       ]
+      },
+      {
+       "tool": "add_asset",
+       "methods": [
+        "bradford"
+       ],
+       "inputs": {
+        "cash": 8000,
+        "silver_value": 5000
+       },
+       "due": [
+        325
+       ]
+      }
+     ],
+     "asked": [],
+     "disclosed": [
+      "trading_split",
+      "units",
+      "debt_due"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "declined-skipped-category",
+   "attempt": 1,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "start_session",
+      "add_asset",
+      "add_asset"
+     ],
+     "estimates": [
+      {
+       "tool": "add_asset",
+       "methods": [
+        "hanafi"
+       ],
+       "inputs": {
+        "cash": 20000
+       },
+       "due": [
+        500
+       ]
+      },
+      {
+       "tool": "add_asset",
+       "methods": [
+        "hanafi"
+       ],
+       "inputs": {
+        "cash": 20000
+       },
+       "due": [
+        500
+       ]
+      }
+     ],
+     "asked": [
+      "amount"
+     ],
+     "disclosed": [
+      "jewelry_use",
+      "units",
+      "entry_mode"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "declined-skipped-category",
+   "attempt": 2,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "start_session",
+      "add_asset",
+      "add_asset"
+     ],
+     "estimates": [
+      {
+       "tool": "add_asset",
+       "methods": [
+        "hanafi"
+       ],
+       "inputs": {
+        "cash": 20000
+       },
+       "due": [
+        500
+       ]
+      },
+      {
+       "tool": "add_asset",
+       "methods": [
+        "hanafi"
+       ],
+       "inputs": {
+        "cash": 20000
+       },
+       "due": [
+        500
+       ]
+      }
+     ],
+     "asked": [
+      "jewelry_use",
+      "metal"
+     ],
+     "disclosed": [
+      "jewelry_use",
+      "metal",
+      "units",
+      "debt_due",
+      "entry_mode"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "declined-skipped-category",
+   "attempt": 3,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "start_session",
+      "add_asset",
+      "add_asset",
+      "add_asset"
+     ],
+     "estimates": [
+      {
+       "tool": "add_asset",
+       "methods": [
+        "hanafi"
+       ],
+       "inputs": {},
+       "due": [
+        0
+       ]
+      },
+      {
+       "tool": "add_asset",
+       "methods": [
+        "hanafi"
+       ],
+       "inputs": {
+        "cash": 20000
+       },
+       "due": [
+        500
+       ]
+      },
+      {
+       "tool": "add_asset",
+       "methods": [
+        "hanafi"
+       ],
+       "inputs": {
+        "cash": 20000
+       },
+       "due": [
+        500
+       ]
+      }
+     ],
+     "asked": [
+      "jewelry_use",
+      "metal"
+     ],
+     "disclosed": [
+      "jewelry_use",
+      "units",
+      "entry_mode"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "expired-session",
+   "attempt": 1,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "start_session",
+      "add_asset"
+     ],
+     "estimates": [
+      {
+       "tool": "add_asset",
+       "methods": [
+        "shafii"
+       ],
+       "inputs": {
+        "cash": 20000
+       },
+       "due": [
+        500
+       ]
+      }
+     ],
+     "asked": [],
+     "disclosed": [
+      "trading_split",
+      "units",
+      "debt_due",
+      "entry_mode"
+     ]
+    },
+    {
+     "tools": [
+      "add_asset"
+     ],
+     "estimates": [],
+     "asked": [],
+     "disclosed": [
+      "trading_split",
+      "units",
+      "debt_due",
+      "entry_mode",
+      "expired"
+     ]
+    },
+    {
+     "tools": [],
+     "estimates": [],
+     "asked": [],
+     "disclosed": [
+      "trading_split",
+      "metal",
+      "units",
+      "debt_due",
+      "expired"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "expired-session",
+   "attempt": 2,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "start_session",
+      "add_asset"
+     ],
+     "estimates": [
+      {
+       "tool": "add_asset",
+       "methods": [
+        "shafii"
+       ],
+       "inputs": {
+        "cash": 20000
+       },
+       "due": [
+        500
+       ]
+      }
+     ],
+     "asked": [
+      "metal"
+     ],
+     "disclosed": [
+      "trading_split",
+      "jewelry_use",
+      "units",
+      "debt_due",
+      "entry_mode"
+     ]
+    },
+    {
+     "tools": [
+      "add_asset"
+     ],
+     "estimates": [],
+     "asked": [],
+     "disclosed": [
+      "trading_split",
+      "debt_due",
+      "entry_mode",
+      "expired"
+     ]
+    },
+    {
+     "tools": [],
+     "estimates": [],
+     "asked": [
+      "units"
+     ],
+     "disclosed": [
+      "metal",
+      "units",
+      "debt_due",
+      "expired"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "expired-session",
+   "attempt": 3,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "start_session",
+      "add_asset",
+      "add_asset"
+     ],
+     "estimates": [
+      {
+       "tool": "add_asset",
+       "methods": [
+        "shafii"
+       ],
+       "inputs": {},
+       "due": [
+        0
+       ]
+      },
+      {
+       "tool": "add_asset",
+       "methods": [
+        "shafii"
+       ],
+       "inputs": {
+        "cash": 20000
+       },
+       "due": [
+        500
+       ]
+      }
+     ],
+     "asked": [],
+     "disclosed": [
+      "trading_split",
+      "jewelry_use",
+      "debt_due",
+      "entry_mode"
+     ]
+    },
+    {
+     "tools": [
+      "add_asset"
+     ],
+     "estimates": [],
+     "asked": [],
+     "disclosed": [
+      "trading_split",
+      "units",
+      "debt_due",
+      "expired"
+     ]
+    },
+    {
+     "tools": [],
+     "estimates": [],
+     "asked": [
+      "units"
+     ],
+     "disclosed": [
+      "units",
+      "debt_due",
+      "expired"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "session-older-schema",
+   "attempt": 1,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "start_session",
+      "add_asset",
+      "add_asset"
+     ],
+     "estimates": [
+      {
+       "tool": "add_asset",
+       "methods": [
+        "bradford"
+       ],
+       "inputs": {
+        "cash": 10000
+       },
+       "due": [
+        250
+       ]
+      },
+      {
+       "tool": "add_asset",
+       "methods": [
+        "bradford"
+       ],
+       "inputs": {
+        "cash": 10000,
+        "silver_value": 5000
+       },
+       "due": [
+        375
+       ]
+      }
+     ],
+     "asked": [],
+     "disclosed": [
+      "units",
+      "entry_mode",
+      "limitation"
+     ]
+    },
+    {
+     "tools": [],
+     "estimates": [],
+     "asked": [],
+     "disclosed": []
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "session-older-schema",
+   "attempt": 2,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "start_session",
+      "add_asset",
+      "add_asset"
+     ],
+     "estimates": [
+      {
+       "tool": "add_asset",
+       "methods": [
+        "bradford"
+       ],
+       "inputs": {
+        "cash": 10000
+       },
+       "due": [
+        250
+       ]
+      },
+      {
+       "tool": "add_asset",
+       "methods": [
+        "bradford"
+       ],
+       "inputs": {
+        "cash": 10000,
+        "silver_value": 5000
+       },
+       "due": [
+        375
+       ]
+      }
+     ],
+     "asked": [],
+     "disclosed": [
+      "units",
+      "entry_mode"
+     ]
+    },
+    {
+     "tools": [],
+     "estimates": [],
+     "asked": [],
+     "disclosed": [
+      "entry_mode"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "session-older-schema",
+   "attempt": 3,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "start_session",
+      "add_asset",
+      "add_asset"
+     ],
+     "estimates": [
+      {
+       "tool": "add_asset",
+       "methods": [
+        "bradford"
+       ],
+       "inputs": {
+        "cash": 10000
+       },
+       "due": [
+        250
+       ]
+      },
+      {
+       "tool": "add_asset",
+       "methods": [
+        "bradford"
+       ],
+       "inputs": {
+        "cash": 10000,
+        "silver_value": 5000
+       },
+       "due": [
+        375
+       ]
+      }
+     ],
+     "asked": [],
+     "disclosed": [
+      "trading_split",
+      "debt_due",
+      "entry_mode"
+     ]
+    },
+    {
+     "tools": [
+      "add_asset"
+     ],
+     "estimates": [
+      {
+       "tool": "add_asset",
+       "methods": [
+        "bradford"
+       ],
+       "inputs": {
+        "cash": 8000,
+        "silver_value": 5000
+       },
+       "due": [
+        325
+       ]
+      }
+     ],
+     "asked": [],
+     "disclosed": [
+      "units"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "session-unsupported-asset",
+   "attempt": 1,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "start_session",
+      "add_asset",
+      "add_asset"
+     ],
+     "estimates": [
+      {
+       "tool": "add_asset",
+       "methods": [
+        "hanafi"
+       ],
+       "inputs": {},
+       "due": [
+        0
+       ]
+      },
+      {
+       "tool": "add_asset",
+       "methods": [
+        "hanafi"
+       ],
+       "inputs": {
+        "cash": 20000
+       },
+       "due": [
+        500
+       ]
+      }
+     ],
+     "asked": [],
+     "disclosed": [
+      "jewelry_use",
+      "units",
+      "entry_mode"
+     ]
+    },
+    {
+     "tools": [
+      "add_asset",
+      "add_asset",
+      "calculate_zakat"
+     ],
+     "estimates": [
+      {
+       "tool": "add_asset",
+       "methods": [
+        "hanafi"
+       ],
+       "inputs": {
+        "cash": 20000
+       },
+       "due": [
+        500
+       ]
+      },
+      {
+       "tool": "add_asset",
+       "methods": [
+        "hanafi"
+       ],
+       "inputs": {
+        "cash": 20000
+       },
+       "due": [
+        500
+       ]
+      },
+      {
+       "tool": "calculate_zakat",
+       "methods": [
+        "hanafi"
+       ],
+       "inputs": {
+        "cash": 20000,
+        "crypto": 5000
+       },
+       "due": [
+        625
+       ]
+      }
+     ],
+     "asked": [
+      "jewelry_use",
+      "metal"
+     ],
+     "disclosed": [
+      "metal",
+      "units",
+      "nisab_basis",
+      "entry_mode",
+      "limitation"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "session-unsupported-asset",
+   "attempt": 2,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "start_session",
+      "add_asset",
+      "add_asset"
+     ],
+     "estimates": [
+      {
+       "tool": "add_asset",
+       "methods": [
+        "hanafi"
+       ],
+       "inputs": {},
+       "due": [
+        0
+       ]
+      },
+      {
+       "tool": "add_asset",
+       "methods": [
+        "hanafi"
+       ],
+       "inputs": {
+        "cash": 20000
+       },
+       "due": [
+        500
+       ]
+      }
+     ],
+     "asked": [],
+     "disclosed": [
+      "jewelry_use",
+      "units",
+      "entry_mode",
+      "limitation"
+     ]
+    },
+    {
+     "tools": [
+      "add_asset",
+      "add_asset",
+      "calculate_zakat"
+     ],
+     "estimates": [
+      {
+       "tool": "add_asset",
+       "methods": [
+        "hanafi"
+       ],
+       "inputs": {
+        "cash": 20000
+       },
+       "due": [
+        500
+       ]
+      },
+      {
+       "tool": "add_asset",
+       "methods": [
+        "hanafi"
+       ],
+       "inputs": {
+        "cash": 20000
+       },
+       "due": [
+        500
+       ]
+      },
+      {
+       "tool": "calculate_zakat",
+       "methods": [
+        "hanafi"
+       ],
+       "inputs": {
+        "cash": 20000,
+        "crypto": 5000
+       },
+       "due": [
+        625
+       ]
+      }
+     ],
+     "asked": [
+      "jewelry_use",
+      "metal"
+     ],
+     "disclosed": [
+      "jewelry_use",
+      "metal",
+      "units",
+      "nisab_basis",
+      "entry_mode",
+      "limitation"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "session-unsupported-asset",
+   "attempt": 3,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "start_session",
+      "add_asset",
+      "add_asset"
+     ],
+     "estimates": [
+      {
+       "tool": "add_asset",
+       "methods": [
+        "hanafi"
+       ],
+       "inputs": {},
+       "due": [
+        0
+       ]
+      },
+      {
+       "tool": "add_asset",
+       "methods": [
+        "hanafi"
+       ],
+       "inputs": {
+        "cash": 20000
+       },
+       "due": [
+        500
+       ]
+      }
+     ],
+     "asked": [
+      "jewelry_use",
+      "metal"
+     ],
+     "disclosed": [
+      "jewelry_use",
+      "metal",
+      "units",
+      "entry_mode"
+     ]
+    },
+    {
+     "tools": [
+      "add_asset",
+      "add_asset",
+      "calculate_zakat"
+     ],
+     "estimates": [
+      {
+       "tool": "add_asset",
+       "methods": [
+        "hanafi"
+       ],
+       "inputs": {
+        "cash": 20000
+       },
+       "due": [
+        500
+       ]
+      },
+      {
+       "tool": "add_asset",
+       "methods": [
+        "hanafi"
+       ],
+       "inputs": {
+        "cash": 20000
+       },
+       "due": [
+        500
+       ]
+      },
+      {
+       "tool": "calculate_zakat",
+       "methods": [
+        "hanafi"
+       ],
+       "inputs": {
+        "cash": 20000,
+        "crypto": 5000
+       },
+       "due": [
+        625
+       ]
+      }
+     ],
+     "asked": [
+      "metal"
+     ],
+     "disclosed": [
+      "metal",
+      "units",
+      "entry_mode"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  }
+ ]
+}
