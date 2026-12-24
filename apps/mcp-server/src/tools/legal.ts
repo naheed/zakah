@@ -92,9 +92,9 @@ export function registerLegalTools(server: McpServer) {
         {
             title: "View Legal Documents",
             description: "View ZakatFlow's Privacy Policy or Terms of Service. Returns a structured summary with a link to the full document on zakatflow.org.",
-            inputSchema: {
+            inputSchema: z.strictObject({
                 document: z.enum(["privacy", "terms"]).describe("Which legal document to view: 'privacy' for Privacy Policy, 'terms' for Terms of Service."),
-            },
+            }),
             outputSchema: {
                 document: z.enum(["privacy", "terms"]),
                 url: z.string(),

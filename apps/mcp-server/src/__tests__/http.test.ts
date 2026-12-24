@@ -70,7 +70,7 @@ describe('Streamable HTTP server', () => {
         const client = await connect();
         await client.callTool({
             name: 'calculate_zakat',
-            arguments: { cash: 98765, credit_card_balance: 4321, monthly_mortgage: 1234, madhab: 'hanafi' },
+            arguments: { cash: 98765, loans: 4321, monthly_mortgage: 1234, madhab: 'hanafi' },
         });
         await client.close();
         const output = JSON.stringify(spies.flatMap((s) => s.mock.calls));
@@ -213,6 +213,67 @@ describe('Streamable HTTP server', () => {
             gold: 2000,
         });
 
+        await client.close();
+    });
+
+    it('rejects unknown fields instead of ignoring them', async () => {
+        const client = await connect();
+        const calls = [
+            { name: 'calculate_zakat', arguments: { cash: 25000, stocks: 40000, credit_card_balance: 3000 } },
+            { name: 'compare_madhabs', arguments: { methodologies: ['hanafi', 'shafii'], cash: 15000, gold_grams: 100 } },
+            { name: 'create_report_link', arguments: { cash: 15000, crypto: 5000 } },
+        ];
+        for (const call of calls) {
+            const result = await client.callTool(call);
+            expect(result.isError, call.name).toBe(true);
+            expect(JSON.stringify(result.content)).toContain(Object.keys(call.arguments).at(-1));
+        }
+        const { tools } = await client.listTools();
+        for (const tool of tools.filter((t) => Object.keys(t.inputSchema.properties ?? {}).length > 0)) {
+            expect(tool.inputSchema.additionalProperties, tool.name).toBe(false);
+        }
+        await client.close();
+    });
+
+    it('rejects overlapping amounts, but accepts a zero alongside a real one', async () => {
+        const client = await connect();
+        const calculate = (args: Record<string, unknown>) =>
+            client.callTool({ name: 'calculate_zakat', arguments: { cash: 0, age: 65, ...args } });
+
+        for (const args of [
+            { gold_value: 10000, gold_grams: 1000 },
+            { silver_value: 10000, silver_grams: 1000 },
+            { retirement_total: 100000, traditional_ira: 50000 },
+        ]) {
+            const result = await calculate(args);
+            expect(result.isError).toBe(true);
+            expect(JSON.stringify(result.content)).toContain('not both');
+        }
+
+        const total = async (args: Record<string, unknown>) =>
+            ((await calculate(args)).structuredContent as { totalAssets: number }).totalAssets;
+        expect(await total({ retirement_total: 100000, four_oh_one_k: 0 })).toBe(await total({ retirement_total: 100000 }));
+        expect(await total({ gold_value: 0, gold_grams: 100 })).toBeGreaterThan(0);
+        await client.close();
+    });
+
+    it('requires different methodologies to compare', async () => {
+        const client = await connect();
+        const result = await client.callTool({
+            name: 'compare_madhabs',
+            arguments: { methodologies: ['hanafi', 'hanafi'], cash: 15000 },
+        });
+        expect(result.isError).toBe(true);
+        expect(JSON.stringify(result.content)).toContain('different methodologies');
+        await client.close();
+    });
+
+    it('says that report links reveal the amounts', async () => {
+        const client = await connect();
+        for (const name of ['calculate_zakat', 'create_report_link']) {
+            const result = await client.callTool({ name, arguments: { cash: 15000 } });
+            expect(JSON.stringify(result.content), name).toContain('anyone who has it can see them');
+        }
         await client.close();
     });
 

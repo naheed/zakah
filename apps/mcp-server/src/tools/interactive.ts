@@ -78,11 +78,11 @@ export function registerInteractiveTools(server: McpServer) {
         {
             title: "Add Asset",
             description: "Add an asset or liability amount to an existing ephemeral Zakat calculation session and return the updated running estimate.",
-            inputSchema: {
+            inputSchema: z.strictObject({
                 sessionId: z.string().describe("The session ID returned by start_session."),
                 assetType: z.enum(SESSION_ASSET_ORDER),
                 amount: z.number().describe("Amount in USD to add to this category. Use a negative amount to correct an earlier entry."),
-            },
+            }),
             outputSchema: {
                 type: z.literal('session_progress'),
                 sessionId: z.string(),

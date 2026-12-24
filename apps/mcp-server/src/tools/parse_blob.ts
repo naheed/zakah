@@ -115,9 +115,9 @@ export function registerParseBlob(server: McpServer) {
         {
             title: "Parse Financial Text",
             description: "Extract structured asset and liability dollar amounts (cash, gold, silver, stocks, crypto, retirement, loans) from unstructured text, supporting both 'cash: $50,000' and '$50,000 in cash' plus k/m shorthand.",
-            inputSchema: {
+            inputSchema: z.strictObject({
                 blob: z.string().describe("The unstructured user text describing their financial assets and liabilities."),
-            },
+            }),
             outputSchema: {
                 assets: z.record(z.string(), z.number()),
                 found: z.boolean(),

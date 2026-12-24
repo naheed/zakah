@@ -37,10 +37,16 @@ node apps/openai-plugin/scripts/build-zip.mjs
 
 ## Submission Portal Steps (Manual)
 
-1. Complete individual or business identity verification in the OpenAI Platform Dashboard (use a project with **global data residency**).
-2. Open **Plugins → Upload new or existing plugin** and upload `apps/openai-plugin/dist/zakatflow-openai-plugin.zip`.
-3. Under **MCPs → zakatflow → Connect**, copy the generated domain-verification token.
-4. Set `OPENAI_APPS_CHALLENGE_TOKEN` on the Cloud Run service `zakah-git` (`europe-west1`) and click **Verify Domain** in the portal (`GET https://mcp.zakatflow.org/.well-known/openai-apps-challenge`).
-5. Click **Scan Tools** and verify all 11 tools, annotations, `outputSchema`, widget UI resource, and tightened CSP import cleanly.
-6. Copy the test cases, annotation justifications, release notes, and video walkthrough URL from [REVIEW_MATERIALS.md](./REVIEW_MATERIALS.md) into **Review details**.
-7. Complete policy attestations and select **Submit for review**.
+1. Verify your individual or business identity in the OpenAI Platform organization settings. You must be an organization owner or have **Apps Management Write**.
+2. Open [platform.openai.com/plugins](https://platform.openai.com/plugins), select **Upload new or existing plugin**, choose the verified developer identity, and upload `apps/openai-plugin/dist/zakatflow-openai-plugin.zip`. The listing, test cases, and release notes are imported from `package/plugin.json`.
+3. Under **MCPs → zakatflow**, copy the domain-verification token and set it on Cloud Run. Later deploys keep it.
+
+   ```bash
+   gcloud run services update zakah-git --project zakatflow-app --region europe-west1 \
+       --update-env-vars OPENAI_APPS_CHALLENGE_TOKEN=PASTE_TOKEN_HERE
+   ```
+
+   Check that `https://mcp.zakatflow.org/.well-known/openai-apps-challenge` returns the token, then select **Verify Domain**.
+4. Run the tool scan and check that all 11 tools import with their annotations. Paste the justifications from [REVIEW_MATERIALS.md](./REVIEW_MATERIALS.md).
+5. In **Review information**, add the demo recording URL (shot list in [REVIEW_MATERIALS.md](./REVIEW_MATERIALS.md)).
+6. Complete the policy attestations and select **Submit for review**. After approval, select **Publish plugin**.
