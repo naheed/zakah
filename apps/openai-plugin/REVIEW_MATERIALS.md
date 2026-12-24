@@ -16,7 +16,7 @@ Submission materials for the OpenAI Platform plugin portal. The test cases and r
 
 ### 1. Full Single-Methodology Calculation (`calculate_zakat`)
 - **Scenario:** User wants a Bradford Method Zakat calculation across cash, stocks, and immediate credit card debt.
-- **Prompt:** `Calculate my Zakat on $25,000 cash, $40,000 in stocks, and $3,000 in credit card debt using the Bradford methodology.`
+- **Prompt:** `Calculate my Zakat on $25,000 cash, $40,000 in passive stocks, and $3,000 in credit card debt due now using the Bradford methodology.`
 - **Expected Tool(s):** `calculate_zakat`
 - **Expected Result:** Returns structured calculation with Bradford's 30% passive equity proxy applied (`$40,000 × 30% = $12,000` zakatable stocks), deducts `$3,000` immediate debt (`$34,000` net zakatable wealth), computes `2.5%` Zakat due (`$850.00`), renders the inline `ZakatResultCard` widget with a `https://zakatflow.org?data=...` deep link, and notes that ZakatFlow provides calculations, not fatwas.
 
@@ -24,7 +24,7 @@ Submission materials for the OpenAI Platform plugin portal. The test cases and r
 - **Scenario:** User wants to compare how three methodologies treat the same assets.
 - **Prompt:** `Compare my Zakat across Hanafi, Shafi'i, and Bradford for $15,000 cash, $50,000 in index funds, and $5,000 in wearable gold jewelry.`
 - **Expected Tool(s):** `compare_madhabs`
-- **Expected Result:** Returns a `comparison` payload across Hanafi (100% stocks, jewelry zakatable, silver nisab), Shafi'i (jewelry exempt, gold nisab), and Bradford (30% stocks proxy) with $1,750, $1,625, and $875 due, renders the inline `MethodologyComparisonCard` widget with range summary and rule tags, and keeps accompanying text concise.
+- **Expected Result:** Returns a `comparison` payload across Hanafi (100% stocks, jewelry zakatable, silver nisab), Shafi'i (jewelry exempt, gold nisab), and Bradford (30% stocks proxy) with $1,750, $1,625, and $875 due, renders the inline `MethodologyComparisonCard` widget with equal emphasis, net wealth, threshold status and verified explanations for the jewelry and stock differences, and keeps accompanying text concise.
 
 ### 3. Live Nisab & Metal Spot Price Lookup (`get_nisab_info`, `get_market_prices`)
 - **Scenario:** User asks for current gold/silver spot prices and Nisab thresholds.

@@ -47,10 +47,9 @@ export function detectMcpClientSource(headers: {
 }
 
 const SERVER_INSTRUCTIONS =
-    "Use calculate_zakat to compute Zakat across 8 Islamic jurisprudence methodologies and compare_madhabs to compare 2-4 schools side-by-side. " +
-    "Use list_methodologies, get_agent_protocol, get_nisab_info, get_market_prices, create_report_link, or view_legal for supporting lookups. " +
-    "ZakatFlow provides calculations, not fatwas; advise consulting a qualified scholar for personal rulings. " +
-    "When a widget renders results, keep accompanying text brief and avoid repeating every line item verbatim.";
+    "Use calculate_zakat or compare_madhabs for estimates, not fatwas. Clarify material unknowns: passive vs active trading, wearable jewelry vs bullion, debt currently due. " +
+    "For retirement ask if under 59½, never their exact age. If eligible ask about first access year. Preserve confirmed inputs. " +
+    "Do not recommend a method by amount. Explain returned differences briefly. Report links expose amounts. Never retry additive edits automatically. Refer personal rulings to a scholar.";
 
 const DEFAULT_RATE_LIMIT_PER_MIN = 120;
 const RATE_WINDOW_MS = 60 * 1000;
