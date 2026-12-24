@@ -46,7 +46,7 @@ describe('calculate_zakat and compare_madhabs', () => {
     it('accept the same financial fields', async () => {
         const { tools } = await client.listTools();
         const fields = (name: string) => Object.keys(tools.find((tool) => tool.name === name)!.inputSchema.properties!);
-        const shared = fields('calculate_zakat').filter((field) => !['madhab', 'nisab_standard', 'retirement_total'].includes(field));
+        const shared = fields('calculate_zakat').filter((field) => !['madhab', 'nisab_standard', 'corrects', 'retirement_total'].includes(field));
         expect(fields('compare_madhabs').sort()).toEqual([...shared, 'retirement', 'methodologies'].sort());
     });
 

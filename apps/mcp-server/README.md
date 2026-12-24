@@ -130,6 +130,29 @@ Both tools return an optional `review` object (`version: 1`) next to the existin
 
 The data is in `structuredContent` and not in `_meta`, because ChatGPT has been reported to drop `_meta` before it reaches the widget. The text result states the same facts in words. MCP Apps hosts may give the model only the text, while Claude Code gives it only the structured result, so keep both complete. Put guidance that every assistant needs in tool descriptions or results, because the OpenAI plugin's `SKILL.md` never reaches Claude. Nothing is stored or logged.
 
+#### Corrections
+
+A corrected estimate says what it replaces, because an earlier card can stay visible in the chat.
+
+1. Every `calculate_zakat` result has an `estimateRef`: the inputs, method, nisab choice, prices and total in readable form, with a checksum.
+2. A correction sends all of its amounts as usual, plus that value as `corrects`.
+3. The result then has a `change` object, and its text says the same.
+
+<img src="../../docs/images/corrected-estimate.png" width="380" alt="Estimate card after a correction. It shows $850.00 earlier, $1,550.00 now, a difference of +$700.00 and that $40,000 moved from passive stocks to active trading.">
+
+| `change` field | Meaning |
+| --- | --- |
+| `verified` | `false` when the reference was altered or this server no longer reaches the same total. There is no difference then, only the new estimate |
+| `previousZakatDue`, `zakatChange` | The earlier total as it was shown, and the signed difference |
+| `changed` | Every amount, answer, method, nisab basis or price that differs. An amount left out by mistake appears here as removed |
+| `notes` | Whether several causes are combined, whether prices changed without an effect, and whether the nisab was crossed |
+
+- **Nothing is stored.** The server recalculates the earlier estimate from the reference at its original prices. The checksum catches copying mistakes. It is not a signature.
+- `corrects` never fills in amounts, and a report link is not accepted.
+- A what-if must not send `corrects`, because it does not replace anything.
+- `add_asset` returns `change` when an edit corrects or reclassifies an entered amount, or changes the method. It compares the two session revisions, so it needs no reference. A first entry has no `change`.
+- The logic is in `src/tools/change.ts`. `explainChange` takes any two estimates.
+
 ### Document Analysis
 - **`parse_blob_input`**: Reads dollar amounts from typed or pasted text. `extraction` says which `calculate_zakat` field each amount belongs to, or why it needs a question first. `found: true` does not mean everything was understood.
 

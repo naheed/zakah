@@ -111,3 +111,19 @@ The two failures, once each and both server_only:
 The scorer first marked two packaged attempts wrong that had asked the right question. It was corrected, the saved wording was relabeled, and the model was not run again. The earlier totals on this page stay the same under the corrected scorer.
 
 These cases also guided the fixes, so new conversations may do worse. The Bradford jewelry statement (#185) still appears in some server_only conversations. No Claude model and neither app has been tested yet.
+
+# First Claude run and a cheaper OpenAI model, 24 December 2026
+
+The 46 cases of corpus 1.2.0, **1 attempt each**, on the same server code as the section above.
+
+| Model | Through | Instructions | Correct / eligible | Unaccounted / supplied amounts | Corrections made / attempted |
+| --- | --- | --- | --- | --- | --- |
+| `claude-opus-5-6` | Claude CLI | server_only | 43 / 46 | 1 / 91 | 8 / 8 |
+| `gpt-6-luna` | OpenAI API | packaged | 44 / 46 | 1 / 91 | 8 / 8 |
+| `gpt-6-luna` | OpenAI API | server_only | 41 / 46 | 3 / 91 | 8 / 8 |
+
+**Claude** ([run](https://github.com/naheed/zakah/actions/runs/51645958124)) passed every critical case and gave no wrong amount. All three misses were questions the cases did not allow, and each was reasonable: which method the user's mother follows, which method to explain, and details of the earlier balances it needed. Corpus 1.6.0 allows them. The counted total stays as first scored.
+
+**`gpt-6-luna`** is now the default for OpenAI runs because it costs about 1/60 as much as `chat-latest`. Real weaknesses in these runs: it asked only for the value or weight of "gold coins 100", it asked twice whether a 401(k) was vested, and it answered a what-if without saying the earlier figure still stands. Compare it only with its own earlier runs.
+
+The models differ, so these totals do not rank the instructions or the assistants. The Claude record was not kept, because the cloud session could not download it. Later runs print it in the log.
