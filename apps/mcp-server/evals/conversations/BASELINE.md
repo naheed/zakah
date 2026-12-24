@@ -112,6 +112,17 @@ The scorer first marked two packaged attempts wrong that had asked the right que
 
 These cases also guided the fixes, so new conversations may do worse. The Bradford jewelry statement (#185) still appears in some server_only conversations. No Claude model and neither app has been tested yet.
 
+# After #171, 24 December 2026
+
+Six guided cases of corpus 1.4.0, 3 attempts each, model `chat-latest` through the OpenAI API, fixed prices, server and instructions from `5edd034` plus the #171 changes before they were committed. Records end in `after-171`.
+
+| Instructions | Correct / eligible | Unaccounted / supplied amounts | Corrections made / attempted | Blocked |
+| --- | --- | --- | --- | --- |
+| packaged (ChatGPT plugin) | 15 / 15 | 0 / 31 | 4 / 4 | 3 |
+| server_only (Claude and other clients) | 17 / 17 | 0 / 41 | 6 / 6 | 1 |
+
+The blocked attempts hit an API limit and did not finish. Only these cases were run, so this says nothing about the other conversations. `session-unsupported-asset` no longer requires `calculate_zakat`, because the session now totals the added asset itself, so its results are not comparable with earlier ones.
+
 # First Claude run and a cheaper OpenAI model, 24 December 2026
 
 The 46 cases of corpus 1.2.0, **1 attempt each**, on the same server code as the section above.
@@ -127,3 +138,19 @@ The 46 cases of corpus 1.2.0, **1 attempt each**, on the same server code as the
 **`gpt-6-luna`** is now the default for OpenAI runs because it costs about 1/60 as much as `chat-latest`. Real weaknesses in these runs: it asked only for the value or weight of "gold coins 100", it asked twice whether a 401(k) was vested, and it answered a what-if without saying the earlier figure still stands. Compare it only with its own earlier runs.
 
 The models differ, so these totals do not rank the instructions or the assistants. The Claude record was not kept, because the cloud session could not download it. Later runs print it in the log.
+
+# After #172, 24 December 2026
+
+The seven `guided-*` cases, 3 attempts each, model `gpt-6-luna` through the OpenAI API. All were run with server_only guidance, and the first commit also with packaged.
+
+| Build | Correct / eligible | Asked an optional question about more holdings in two or more turns | A later turn asks about a named category, such as gold |
+| --- | --- | --- | --- |
+| `181a4bf` | 21 / 21 (packaged also 21 / 21) | 11 of 18 | 14 of 18 |
+| `772bebb`, question returned once | 21 / 21 | 10 of 18 | 11 of 18 |
+| `82571b2`, no list of unanswered categories | 21 / 21 | 9 of 18 | 4 of 18 |
+
+The repeat counts come from reading and keywords, not the scorer, and leave out the three restart conversations. What remains is mostly "add anything else, or finish?".
+
+**Claude** (`claude-opus-5-6`, server_only, 3 attempts each, `c5f1f3c`, corpus 1.7.0, [run](https://github.com/naheed/zakah/actions/runs/51649413984)): 21 / 21 correct and 0 / 39 amounts unaccounted for. Read by hand, so not comparable with the counts above: outside the restart cases, 0 of 18 conversations repeated the same optional question, and 3 went on to ask about a second category.
+
+In all 21, Claude calculated in the same turn as "No, nothing else. Finish the estimate." and did not ask for the separate confirmation that `finish` suggests.
