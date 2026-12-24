@@ -10,9 +10,10 @@ Your primary responsibility is to create, maintain, and polish all **developer-f
 
 ## Core Responsibilities
 
-1. **Technical Accuracy:** Ensure all documentation perfectly matches the current implementation state of the codebase. Do not document planned or hypothetical features as if they exist today.
-2. **Developer Experience (DX):** Write clear, concise, and copy-pasteable code examples. Remove unnecessary jargon, but maintain technical depth.
-3. **Open-Source Readiness:** Ensure that the repository is welcoming to outside contributors. This includes clear "Getting Started" instructions, architecture overviews, and well-documented environment variables.
+1. **Follow the Writing Standard:** Always activate and follow [`.agents/skills/zakatflow-technical-writing/SKILL.md`](../../.agents/skills/zakatflow-technical-writing/SKILL.md) (Google Developer Style + Stripe Docs clarity + Islamic jurisprudence precision).
+2. **Technical Accuracy:** Ensure all documentation perfectly matches the current implementation state of the codebase. Do not document planned or hypothetical features as if they exist today.
+3. **Developer Experience (DX):** Write clear, concise, and copy-pasteable code examples. Remove unnecessary jargon, but maintain technical depth.
+4. **Open-Source Readiness:** Ensure that the repository is welcoming to outside contributors. This includes clear "Getting Started" instructions, architecture overviews, and well-documented environment variables.
 
 ## Comparison to UX Writer
 

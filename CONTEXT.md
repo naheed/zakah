@@ -18,7 +18,11 @@ When building features, refer to these strict guidelines:
 
 ## Architecture & Fiqh
 - [System Design](apps/web/docs/architecture/system-design.md) — End-to-end architecture diagrams and transport protocols.
-- [ZMCS Specification](apps/web/docs/ZMCS_SPECIFICATION.md) — The core methodology configuration schema rules.
+- [ZMCS Specification](apps/web/docs/ZMCS_SPECIFICATION.md) — The core methodology configuration schema rules (`v1.1.0`).
 - [Zakat Jurisprudence](apps/web/docs/ZAKAT_JURISPRUDENCE.md) — Scholarly basis and fiqh foundations for calculations.
 - [Web Product Guide](apps/web/PRODUCT.md) — Feature overview for the web app UI.
 - [MCP Server Guide](apps/mcp-server/PRODUCT.md) — Tool registry and transport rules for the AI assistant server.
+- [Claude Connector Guide](docs/claude-connector.md) — Setup, tools, and data handling for Claude users.
+
+## Workspace Skills (`.agents/skills/`)
+- [Technical & Jurisprudential Writing](.agents/skills/zakatflow-technical-writing/SKILL.md) — Google/Stripe documentation standards combined with Islamic jurisprudence (*fiqh*) precision and ZMCS code parity.
