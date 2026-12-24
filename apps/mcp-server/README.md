@@ -131,7 +131,7 @@ Both tools return an optional `review` object (`version: 1`) next to the existin
 The data is in `structuredContent` and not in `_meta`, because ChatGPT has been reported to drop `_meta` before it reaches the widget. The text result states the same facts in words. MCP Apps hosts may give the model only the text, while Claude Code gives it only the structured result, so keep both complete. Put guidance that every assistant needs in tool descriptions or results, because the OpenAI plugin's `SKILL.md` never reaches Claude. Nothing is stored or logged.
 
 ### Document Analysis
-- **`parse_blob`**: Extracts and structures data from OCR'd financial documents into zakatable line items.
+- **`parse_blob_input`**: Reads dollar amounts from typed or pasted text. `extraction` says which `calculate_zakat` field each amount belongs to, or why it needs a question first. `found: true` does not mean everything was understood.
 
 ### Market & Reference
 - **`marketTools`**: Fetches real-time precious metals and currency exchange rates.

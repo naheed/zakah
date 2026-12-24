@@ -17,96 +17,48 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-
-const KEYWORDS: [category: string, pattern: string][] = [
-    // Monthly costs, not assets or debts due now. Matched so their amounts are not given to a neighbour.
-    ['ignored', String.raw`mortgage(?:\s+(?:loan|payment)s?)?|rent|salary|expenses`],
-    ['retirement', String.raw`40[13]\s*\(?[kb]\)?|(?:roth\s+|traditional\s+)?ira|retirement`],
-    ['loans', String.raw`loans?|debts?|credit\s+cards?`],
-    ['cash', String.raw`cash|checking|savings?|bank`],
-    ['gold', 'gold'],
-    ['silver', 'silver'],
-    ['stocks', String.raw`stocks?|investments?|shares?|etfs?|index\s+funds?`],
-    ['crypto', String.raw`crypto(?:currency)?|bitcoins?|btc|eth(?:ereum)?`],
-];
-const KEYWORD_PATTERN = new RegExp(KEYWORDS.map(([, p]) => String.raw`(?<!\w)(${p})(?!\w)`).join('|'), 'g');
-const AMOUNT_PATTERN =
-    /(?<![\w.,])(\$\s*)?(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(?:\s*(k|m|thousand|million)(?!\w))?(?![\d,]*\d)/g;
-// A bare number before one of these counts or weighs something; it is not a dollar figure.
-const NOT_DOLLARS =
-    /^\s*(?:%|(?:percent|g|gm|grams?|kg|oz|ounces?|tolas?|shares?|btc|bitcoins?|eth(?:ereum)?|years?|yrs?|months?)(?!\w))/;
-const CLAUSE_BREAK = /[;\n+]|,(?!\d{3})|\.(?=\s|$)|\s(?:and|plus|with)\s/;
-
-interface Amount { value: number; marked: boolean; usable: boolean; start: number; end: number }
-interface Keyword { category: string; start: number; end: number }
-
-function findKeywords(clause: string): Keyword[] {
-    return [...clause.matchAll(KEYWORD_PATTERN)].map((m) => ({
-        category: KEYWORDS[m.slice(1).findIndex((group) => group !== undefined)][0],
-        start: m.index,
-        end: m.index + m[0].length,
-    }));
-}
-
-function findAmounts(clause: string, keywords: Keyword[]): Amount[] {
-    return [...clause.matchAll(AMOUNT_PATTERN)]
-        .map((m) => {
-            const [match, dollar, whole, fraction = '', suffix] = m;
-            const scale = !suffix ? 1 : suffix.startsWith('m') ? 1_000_000 : 1_000;
-            const end = m.index + match.length;
-            const marked = !!(dollar || suffix);
-            return {
-                value: Math.round(parseFloat(whole.replace(/,/g, '') + fraction) * scale * 100) / 100,
-                marked,
-                usable: marked || !NOT_DOLLARS.test(clause.slice(end)),
-                start: m.index,
-                end,
-            };
-        })
-        // "401k" is an account, not $401,000
-        .filter((a) => !keywords.some((k) => a.start < k.end && k.start < a.end));
-}
-
-function pairAmounts(amounts: Amount[], keywords: Keyword[]): [Amount, Keyword][] {
-    // "$2k in credit card debt" names one category twice, so keep the first of each run
-    const distinct = keywords.filter((k, i) => {
-        const prev = keywords[i - 1];
-        return prev?.category !== k.category || amounts.some((a) => a.start >= prev.end && a.end <= k.start);
-    });
-    if (amounts.length === distinct.length) return amounts.map((a, i) => [a, distinct[i]]);
-
-    const distance = (a: Amount, k: Keyword) => (k.start >= a.end ? k.start - a.end : a.start - k.end);
-    const candidates = amounts.some((a) => a.marked) ? amounts.filter((a) => a.marked) : amounts;
-    return candidates.map((a) => [a, distinct.reduce((best, k) => (distance(a, k) < distance(a, best) ? k : best))]);
-}
+import { AMBIGUITIES, EXCLUSIONS, extractAmounts, type Extraction, UNITS, UNRESOLVED } from "./extract_amounts.js";
+import { type FinancialInput, financialFields } from "./financial_input.js";
 
 /** Dollar amounts by category. Several amounts in one category (checking and savings) are added up. */
 export function extractAssetsFromText(blob: string): Record<string, number> {
-    const assets: Record<string, number> = {};
-    let pending: Keyword[] = [];
+    return extractAmounts(blob).assets;
+}
 
-    for (const clause of blob.toLowerCase().split(CLAUSE_BREAK)) {
-        let keywords = findKeywords(clause);
-        const amounts = findAmounts(clause, keywords);
-        if (amounts.length === 0) {
-            if (clause.trim()) pending = keywords;
-            continue;
-        }
-        // An amount alone on its line belongs to the heading before it
-        if (keywords.length === 0 && !/[a-z]/.test(clause.replace(AMOUNT_PATTERN, ''))) {
-            keywords = pending.slice(-1).map((k) => ({ ...k, start: 0, end: 0 }));
-        }
-        pending = [];
-        if (keywords.length === 0) continue;
+const codes = <T extends object>(table: T) => Object.keys(table) as [keyof T & string, ...(keyof T & string)[]];
+const fieldSchema = z.enum(codes(financialFields) as [keyof FinancialInput, ...(keyof FinancialInput)[]]);
+const figure = { amount: z.number(), unit: z.enum(UNITS) };
 
-        for (const [amount, { category }] of pairAmounts(amounts, keywords)) {
-            if (amount.usable && category !== 'ignored') {
-                assets[category] = (assets[category] ?? 0) + amount.value;
-            }
-        }
-    }
+const extractionSchema = z.object({
+    status: z.enum(['complete', 'partial', 'none'])
+        .describe("complete: every amount found is mapped or excluded. partial: ask about the ambiguous and unresolved amounts. none: no amounts found."),
+    mapped: z.array(z.object({ ...figure, field: fieldSchema }))
+        .describe("Ready to send to calculate_zakat under this field. Add up entries that share a field."),
+    ambiguous: z.array(z.object({ ...figure, reason: z.enum(codes(AMBIGUITIES)), question: z.string(), candidateFields: z.array(fieldSchema) }))
+        .describe("The amount is clear but where it belongs is not. Ask before using it."),
+    unresolved: z.array(z.object({ ...figure, reason: z.enum(codes(UNRESOLVED)), question: z.string(), candidateFields: z.array(fieldSchema) }))
+        .describe("Cannot be used as given. Ask, and never treat it as zero."),
+    excluded: z.array(z.object({ ...figure, reason: z.enum(codes(EXCLUSIONS)) }))
+        .describe("Deliberately not counted, to avoid counting money twice or deducting a long-term balance."),
+}).describe("Accounts for each amount found, once.");
 
-    return assets;
+/** Says in words exactly what the structured result says. */
+function describeExtraction({ status, mapped, ambiguous, unresolved, excluded }: Extraction): string {
+    const show = ({ amount, unit }: { amount: number; unit: string }) =>
+        unit === 'USD' ? `$${amount.toLocaleString('en-US')}`
+            : `${amount.toLocaleString('en-US')} ${unit === 'count' ? 'units' : unit === 'other_currency' ? 'in another currency' : unit}`;
+    const section = (title: string, lines: string[]) => (lines.length ? [`${title}\n${lines.map((l) => `- ${l}`).join('\n')}`] : []);
+    const options = (fields: string[]) => (fields.length ? ` (${fields.join(' or ')})` : '');
+
+    return [
+        ...section('Ready for calculate_zakat:', mapped.map((e) => `${show(e)}: ${e.field}`)),
+        ...section('Ask before using:', [
+            ...ambiguous.map((e) => `${show(e)}${options(e.candidateFields)}: ${e.question}`),
+            ...unresolved.map((e) => `${show(e)}${options(e.candidateFields)}: ${e.question}`),
+        ]),
+        ...section('Not counted:', excluded.map((e) => `${show(e)}: ${EXCLUSIONS[e.reason]}`)),
+        ...(status === 'partial' ? ['This is incomplete. Do not present a total as final until these are answered.'] : []),
+    ].join('\n\n');
 }
 
 export function registerParseBlob(server: McpServer) {
@@ -114,13 +66,14 @@ export function registerParseBlob(server: McpServer) {
         "parse_blob_input",
         {
             title: "Parse Financial Text",
-            description: "Extract structured asset and liability dollar amounts (cash, gold, silver, stocks, crypto, retirement, loans) from unstructured text, supporting both 'cash: $50,000' and '$50,000 in cash' plus k/m shorthand.",
+            description: "Extract structured asset and liability dollar amounts (cash, gold, silver, stocks, crypto, retirement, loans) from unstructured text, supporting both 'cash: $50,000' and '$50,000 in cash' plus k/m shorthand. Use the extraction result: send mapped amounts to calculate_zakat, and ask about ambiguous and unresolved ones. found only means at least one category was recognized, not that the text was fully understood. Compare the result with what the user wrote.",
             inputSchema: z.strictObject({
                 blob: z.string().describe("The unstructured user text describing their financial assets and liabilities."),
             }),
             outputSchema: {
-                assets: z.record(z.string(), z.number()),
-                found: z.boolean(),
+                assets: z.record(z.string(), z.number()).describe("Totals by broad category. Does not separate active from passive stocks or flag unclear amounts; use extraction for that."),
+                found: z.boolean().describe("At least one category was recognized. Not proof that every amount was."),
+                extraction: extractionSchema,
             },
             annotations: {
                 readOnlyHint: true,
@@ -134,19 +87,22 @@ export function registerParseBlob(server: McpServer) {
             },
         },
         async ({ blob }: { blob: string }) => {
-            const assets = extractAssetsFromText(blob);
+            const { assets, extraction } = extractAmounts(blob);
             const found = Object.keys(assets).length > 0;
+            const text = [
+                ...(found ? [`Parsed assets from text: ${JSON.stringify(assets, null, 2)}`] : []),
+                ...(extraction.status === 'none' ? [] : [describeExtraction(extraction)]),
+            ].join('\n\n');
 
             return {
                 content: [{
                     type: "text" as const,
-                    text: found
-                        ? `Parsed assets from text: ${JSON.stringify(assets, null, 2)}`
-                        : "Could not identify any specific assets in the text. Please try listing them like 'I have $50,000 in cash and $10k in gold'.",
+                    text: text || "Could not identify any specific assets in the text. Please try listing them like 'I have $50,000 in cash and $10k in gold'.",
                 }],
                 structuredContent: {
                     assets,
                     found,
+                    extraction,
                 },
             };
         }

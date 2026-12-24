@@ -20,7 +20,7 @@ npm test -w apps/mcp-server
 
 These run on pull requests. They confirm that each intended outcome is reachable on the real server at fixed prices and that the scorer catches dropped, misplaced and double-counted amounts. **They do not call a model, so a pass says nothing about how an assistant behaves.**
 
-If you fix a known parser gap, its test fails until you remove the case from `known-parser-gaps.ts`. If the parser gains a way to flag an amount, read it in `readParser` in `parser.ts`.
+If you fix a known parser gap, its test fails until you remove the case from `known-parser-gaps.ts`. If the parser gains a new reason for flagging an amount, map it to a topic in `parser.ts`.
 
 ## Model runs
 
