@@ -31,7 +31,13 @@ export function App() {
         onAppCreated: useCallback((appInstance: McpApp) => {
             bridge.current = appInstance;
             const publish = (next: View) => {
-                if (bridge.current === appInstance) setView(next);
+                if (bridge.current !== appInstance) return;
+                setView(previous => {
+                    if (previous.kind === 'session' && next.kind === 'session' &&
+                        previous.data.sessionId === next.data.sessionId &&
+                        (previous.data.revision ?? 0) > (next.data.revision ?? 0)) return previous;
+                    return next;
+                });
             };
             appInstance.ontoolinput = () => publish({kind: 'pending'});
             appInstance.ontoolinputpartial = () => publish({kind: 'pending'});
@@ -85,7 +91,7 @@ export function App() {
         <div className="p-1">
             <span role="status" className="sr-only">Zakat results updated</span>
             {view.kind === 'nisab' && <NisabCard name={view.name} details={view.details}/>}
-            {view.kind === 'session' && <SessionProgressCard session={view.data} />}
+            {view.kind === 'session' && <SessionProgressCard send={send} session={view.data} />}
             {view.kind === 'result' && <ZakatResultCard send={send} result={view.data} onOpenExternal={app?.openLink || (window as Window & { openai?: OpenAiBridge }).openai?.openExternal ? openExternalLink : undefined} />}
             {view.kind === 'comparison' && <MethodologyComparisonCard result={view.data} />}
         </div>

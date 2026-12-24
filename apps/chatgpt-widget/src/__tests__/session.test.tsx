@@ -21,3 +21,12 @@ it('renders a liability correction with one minus sign',()=>{
     render(<SessionProgressCard session={{...base,assets:[{type:'loans',amount:2000},{type:'loans',amount:-300}]}}/>);
     screen.getByText('−$1,700.00');
 });
+it('uses the authoritative snapshot and separates zero from skipped and unreviewed',()=>{
+    render(<SessionProgressCard session={{...base,balances:{cash:3000,stocks:0,gold:0,silver:0,retirement:0,loans:0},
+        skippedCategories:['gold'],reviewedCategories:['cash','stocks'],calculationInput:{cash:3000}}}/>);
+    screen.getByText('$3,000.00');
+    screen.getByText(/Reviewed at zero.*Stocks/);
+    screen.getByText(/Skipped.*Gold/);
+    expect(screen.queryByText(/Silver/)).toBeNull();
+    screen.getByRole('button',{name:'Confirm estimate'});
+});

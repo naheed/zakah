@@ -63,6 +63,12 @@ export interface SessionProgress {
     runningZakat?: number;
     methodology: string;
     nextHint?: string;
+    revision?: number;
+    balances?: Record<SessionAsset['type'],number>;
+    reviewedCategories?: SessionAsset['type'][];
+    skippedCategories?: SessionAsset['type'][];
+    expiresAt?: string;
+    calculationInput?: unknown;
 }
 
 export interface NisabDetails {

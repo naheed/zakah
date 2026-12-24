@@ -18,6 +18,8 @@ const named = (value: unknown) => typeof value === 'string' && !!value.trim();
 
 // Only display known guidance. Raw protocol errors may contain financial inputs.
 function recovery(detail: string) {
+    if (/session changed|expectedRevision/i.test(detail))
+        return failure('This session changed. Review the latest balances in chat before confirming your correction.');
     if (/session not found|expired session|session has expired/i.test(detail))
         return failure('This session is unavailable. Start a new session in chat and confirm your balances.');
     if (/choose different|duplicate method/i.test(detail))
@@ -58,8 +60,17 @@ export function readView(result: unknown): View {
         return { kind: 'comparison', data: d as unknown as ComparisonResult };
     }
     if (d.type === 'session_progress') {
+        const categories = ['cash','gold','silver','stocks','loans','retirement'];
+        const validCategory = (value: unknown) => typeof value === 'string' && categories.includes(value);
+        const balances = d.balances;
+        if (balances !== undefined && (!record(balances) || !categories.every(k=>isAmount(balances[k])))) return malformed;
+        for (const list of [d.reviewedCategories,d.skippedCategories]) {
+            if (list !== undefined && (!Array.isArray(list) || !list.every(validCategory))) return malformed;
+        }
+        if (d.expiresAt !== undefined && (typeof d.expiresAt !== 'string' || !Number.isFinite(Date.parse(d.expiresAt)))) return malformed;
+        if (d.revision !== undefined && !Number.isSafeInteger(d.revision)) return malformed;
         if (!named(d.sessionId) || !named(d.methodology) || !Array.isArray(d.assets) ||
-            !d.assets.every(a => record(a) && ['cash','gold','silver','stocks','loans','retirement'].includes(String(a.type))
+            !d.assets.every(a => record(a) && validCategory(a.type)
                 && Number.isFinite(a.amount)) ||
             (d.runningZakat !== undefined && !isAmount(d.runningZakat))) return malformed;
         return {kind:'session', data: d as unknown as SessionProgress};
