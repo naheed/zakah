@@ -42,3 +42,12 @@ it('changes reference locally, excludes failed rows and resets when the method d
     ui.rerender(<MethodologyComparisonCard result={{type:'comparison',comparisons:[row('A',3),row('B',5)]}}/>);
     expect(screen.queryByText('Reference method')).toBeNull();
 });
+it('distinguishes the actual standard from conflicting legacy rule tags', () => {
+    const details = {standard:'silver', gramsRequired:595, nisabValue:800, basis:'default',
+        asOf:'2026-12-24', freshness:'current'} as const;
+    show({...row('Hanafi',125), nisabDetails: details},
+        {...row('Shafi’i',0), nisab:800, isAboveNisab:true, zakatDue:125, nisabDetails:{...details,basis:'override'}});
+    screen.getByText(/Meets silver nisab.*595 g.*Method default/);
+    screen.getByText(/Meets silver nisab.*595 g.*Your selected standard/);
+    expect(screen.queryByText(/gold nisab/)).toBeNull();
+});

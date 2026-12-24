@@ -16,7 +16,11 @@ function threshold(entry: MethodologyEntry) {
     const standard = entry.nisabDetails?.standard ?? entry.keyRules?.nisabStandard;
     const metal = standard === 'gold' || standard === 'silver' ? standard + ' ' : '';
     if (typeof entry.isAboveNisab !== 'boolean' || !isAmount(entry.nisab)) return null;
-    return <small>{entry.isAboveNisab ? 'Meets' : 'Below'} {metal}nisab of {money(entry.nisab)}</small>;
+    const details = entry.nisabDetails;
+    return <small>
+        {entry.isAboveNisab ? 'Meets' : 'Below'} {metal}nisab of {money(entry.nisab)}
+        {details && <> · {details.gramsRequired} g · {details.basis === 'default' ? 'Method default' : 'Your selected standard'}</>}
+    </small>;
 }
 
 export function MethodologyComparisonCard({ result, app, send }: { result: ComparisonResult; app?: McpApp | null; send?: FollowUp }) {
