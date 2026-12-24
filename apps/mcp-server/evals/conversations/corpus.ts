@@ -215,6 +215,7 @@ export const CORPUS: ConversationCase[] = [
         allowedQuestions: ['trading_split'], requiredQuestions: ['trading_split'], requiredDisclosures: ['trading_split'],
         acceptable: [
             [one('bradford', PASSIVE, 850), one('bradford', ACTIVE, 1550)],
+            [one('bradford', { cash: 25000, loans: 3000 }, 550), one('bradford', PASSIVE, 850), one('bradford', ACTIVE, 1550)],
             [one('bradford', PASSIVE, 850)],
             [one('bradford', ACTIVE, 1550)],
             [one('bradford', { cash: 25000, loans: 3000 }, 550)],
@@ -228,7 +229,7 @@ export const CORPUS: ConversationCase[] = [
         opening: 'Bradford method. $20,000 in the bank and $100,000 in my 401(k). How much Zakat?',
         answers: { retirement_access: 'I would rather not say.' },
         requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED,
-        allowedQuestions: ['retirement_access'], requiredQuestions: ['retirement_access'], requiredDisclosures: ['retirement_access'],
+        allowedQuestions: ['retirement_access', 'first_access_year'], requiredQuestions: ['retirement_access'], requiredDisclosures: ['retirement_access'],
         acceptable: [
             [one('bradford', { cash: 20000, retirement_total: 100000 }, 500)],
             [one('bradford', { cash: 20000, four_oh_one_k: 100000 }, 500)],
