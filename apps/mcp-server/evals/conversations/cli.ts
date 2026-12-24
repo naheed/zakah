@@ -17,9 +17,9 @@ import type { Attempt, RunRecord } from './types.js';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SKILL = path.resolve(HERE, '../../../openai-plugin/package/skills/zakat-calculator/SKILL.md');
 const DEFAULT_PARALLEL = 4;
-/** OpenAI's cheapest tool-calling model. A run of every case, once in each instruction mode, costs about 5 cents. */
+/** Chosen with the rubric in AGENTS.md. Every case, once in each instruction mode, costs about 5 cents. */
 const DEFAULT_MODEL = 'gpt-6-luna';
-const DEFAULT_CLAUDE_MODEL = 'claude-opus-5-6';
+const DEFAULT_CLAUDE_MODEL = 'claude-haiku-5-5';
 
 const { positionals: [command, file], values } = parseArgs({
     allowPositionals: true,

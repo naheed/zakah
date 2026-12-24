@@ -1,9 +1,9 @@
 // AGPL-3.0-or-later
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { App } from '@modelcontextprotocol/ext-apps';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MethodologyComparisonCard } from '../components/MethodologyComparisonCard';
 import { contextualQuestion } from '../followUp';
+import type { Host } from '../host';
 import type { ComparisonResult, Difference } from '../types';
 afterEach(cleanup);
 
@@ -95,7 +95,7 @@ describe('on the card', () => {
     });
 
     it('sits beside Compare assets where the host can expand the card', () => {
-        const app = { getHostContext: () => ({ availableDisplayModes: ['fullscreen', 'inline'] }), addEventListener: vi.fn(), removeEventListener: vi.fn() } as unknown as App;
+        const app = { getHostContext: () => ({ availableDisplayModes: ['fullscreen', 'inline'] }), addEventListener: vi.fn(), removeEventListener: vi.fn() } as unknown as Host;
         render(<MethodologyComparisonCard result={result} app={app}/>);
         expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual(['Compare assets', INVESTMENTS]);
     });

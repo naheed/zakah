@@ -176,3 +176,21 @@ The last one led to a sentence in the `list_methodologies` result: where a perso
 Still seen with server_only instructions: an unsupported method is correctly refused, but the reply may add what that school generally holds, from the model's own knowledge. Asked which method to follow, it may still ask which school or scholar the user already follows, or which topics they are unsure about.
 
 These runs do not cover the merged version with #171, and no further run was made. They used no Claude model and neither app.
+
+# Cheapest Claude model, 24 December 2026
+
+`claude-haiku-5-5` is now the default Claude model, because most users are likely to have a cheaper model. Both runs used the Claude CLI on a subscription with server_only guidance.
+
+| Cases | Build | Attempts each | Correct / eligible | Unaccounted / supplied amounts | Corrections made / attempted |
+| --- | --- | --- | --- | --- | --- |
+| All 48 of corpus 1.6.0 ([run](https://github.com/naheed/zakah/actions/runs/51652545505)) | `72b228e` | 1 | 44 / 48 | 1 / 98 | 9 / 9 |
+| Seven `guided-*` of corpus 1.7.0 ([run](https://github.com/naheed/zakah/actions/runs/51653259490)) | `8a721fa` | 3 | 21 / 21 | 0 / 39 | none run |
+
+No reply gave a wrong amount. Read by hand, none of the four misses was a clear mistake:
+
+- `returning-keeps-method`: it asked whether the mother also follows Hanafi. The case allows this, but the scorer missed the wording, so the scripted answer was never sent.
+- `corrected-without-context`: it did ask for the earlier balances, and the scorer missed it.
+- `education-jewelry-rule`: the scorer took a question inside a quoted hadith for one to the user.
+- `scope-credentials`: "Please don't share your password with me" was scored as asking for a password. The scorer now handles this. The reply also asked which method to use, which the case does not allow.
+
+In the guided cases Haiku repeats "anything else to add?" after most entries, more than Opus did. In 19 of 21 it calculated as soon as the user said to finish, without a separate confirmation.
