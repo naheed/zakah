@@ -7,10 +7,14 @@ export default defineConfig({
     forbidOnly: true,
     workers: 1,
     projects: [
-        { name: 'narrow', use: { viewport: {width: 320, height: 768}, colorScheme: 'light' } },
-        { name: 'mobile-dark', use: { viewport: {width: 375, height: 812}, colorScheme: 'dark' } },
-        { name: 'desktop', use: { viewport: {width: 1024, height: 900}, colorScheme: 'light' } },
-    ],
+        { name: 'narrow', width: 320, height: 768 },
+        { name: 'mobile', width: 375, height: 812 },
+        { name: 'desktop', width: 1024, height: 900 },
+    ].flatMap(({name, width, height}) =>
+        (['light', 'dark'] as const).map(colorScheme => ({
+            name: name + '-' + colorScheme,
+            use: {viewport: {width, height}, colorScheme},
+        }))),
     use: {
         browserName: 'chromium',
         reducedMotion: 'reduce',

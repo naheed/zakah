@@ -24,7 +24,8 @@ Run these checks from the repository root.
 npm run build -w packages/core && npm run build
 npm run build -w apps/chatgpt-widget && npm run build -w apps/mcp-server
 node_modules/.bin/tsc -p apps/chatgpt-widget --noEmit
-npm test -w packages/core && npm test -w apps/chatgpt-widget && npm test -w apps/mcp-server
+npm test -w packages/core && npm test -w apps/web -- --maxWorkers=3
+npm test -w apps/chatgpt-widget && npm test -w apps/mcp-server
 node apps/openai-plugin/scripts/build-zip.mjs --validate-only
 node --experimental-vm-modules apps/chatgpt-widget/e2e/compiled-smoke.mjs
 node_modules/.bin/playwright install chromium

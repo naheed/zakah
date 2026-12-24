@@ -35,11 +35,16 @@ export async function serverFixtures() {
         const comparison = await call('compare_madhabs', {...assets, methodologies: ['hanafi', 'shafii', 'bradford']});
         assert.deepEqual(comparison.structuredContent.comparisons.map(x => x.zakatDue), [1750, 1625, 875]);
         const estimate = await call('calculate_zakat', {...assets, madhab: 'bradford'});
+        const common = {madhab: 'bradford', cash: 25000, loans: 3000};
+        const passive = await call('calculate_zakat', {...common, stocks: 40000});
+        const trading = await call('calculate_zakat', {...common, active_trading: 40000});
+        assert.equal(passive.structuredContent.zakatDue, 850);
+        assert.equal(trading.structuredContent.zakatDue, 1550);
         const nisab = await call('get_nisab_info', {methodology_id: 'hanafi'});
         const start = await call('start_session', {madhab: 'bradford'});
         const edit = await call('add_asset', {sessionId: start.structuredContent.sessionId,
             operation: 'set', assetType: 'silver', amount: 1263, expectedRevision: 0});
-        return { html: resource.text, comparison, estimate, nisab, edit };
+        return { html: resource.text, comparison, estimate, nisab, edit, passive, trading };
     } finally {
         await client.close();
         await server.close();

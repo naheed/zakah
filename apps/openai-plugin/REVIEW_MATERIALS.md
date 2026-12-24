@@ -40,7 +40,7 @@ Submission materials for the OpenAI Platform plugin portal. The test cases and r
 
 ### 5. Step-by-Step Session & Shareable Report Link (`start_session`, `add_asset`, `parse_blob_input`, `create_report_link`)
 - **Scenario:** User enters assets incrementally across turns and asks for a shareable report link.
-- **Prompt:** `Start a step-by-step Zakat session, add $20,000 cash and $10,000 in gold, then generate a shareable Hanafi report link.`
+- **Prompt:** `Start a step-by-step Zakat session, add $20,000 cash and $10,000 in investment gold, then generate a shareable Hanafi report link.`
 - **Expected Tool(s):** `start_session`, `add_asset`, `create_report_link` (optionally `parse_blob_input` when given free-form notes)
 - **Expected Result:** Creates an ephemeral 30-minute in-memory session, adds both entries returning `session_progress` `structuredContent` with a running estimate of $750, and generates a compact `https://zakatflow.org?data=...` report URL with `madhab: "hanafi"`, and says that anyone who has the link can see the amounts.
 
@@ -79,7 +79,7 @@ Submission materials for the OpenAI Platform plugin portal. The test cases and r
 | `view_legal` | `true` | `false` | `false` | Returns static summaries of ZakatFlow's Privacy Policy or Terms of Service; no side effects. |
 | `parse_blob_input` | `true` | `false` | `false` | Pure regex/text extraction of dollar figures from user-supplied text in memory; no state changes or external calls. |
 | `start_session` | `false` | `false` | `false` | Allocates a new ephemeral in-memory session entry (30-min TTL, capped at 1,000 sessions); additive only and not destructive. |
-| `add_asset` | `false` | `false` | `false` | Appends an asset/liability entry to an existing ephemeral in-memory session; additive state update with no irreversible deletion. |
+| `add_asset` | `false` | `false` | `false` | Reviews or updates a temporary session. Explicit edits check the latest revision. Changes to a category can be corrected during the session. |
 
 *(Note: `delete_my_data` is intentionally NOT registered on the public stateless no-auth server where `MCP_GATEWAY_SECRET` is unset.)*
 
@@ -90,8 +90,8 @@ Submission materials for the OpenAI Platform plugin portal. The test cases and r
 Initial public directory release of the **ZakatFlow** ChatGPT Plugin:
 - Supports 8 Islamic jurisprudence methodologies (`bradford`, `hanafi`, `shafii`, `maliki`, `hanbali`, `amja`, `qaradawi`, `tahir_anwar`).
 - Exposes 11 well-typed, annotated MCP tools with strict `outputSchema` validation and concise server `instructions`.
-- Bundles the self-contained React `apps/chatgpt-widget` MCP Apps UI (`ZakatResultCard`, `MethodologyComparisonCard`, `SessionProgressCard`) with host-aware light/dark theming and least-privilege CSP (`connectDomains: []`, `resourceDomains: []`, `redirect_domains: ["https://zakatflow.org"]`).
-- Stateless no-auth operation: raw financial inputs are never persisted on ZakatFlow servers.
+- Bundles the self-contained React `apps/chatgpt-widget` MCP Apps UI (`ZakatResultCard`, `MethodologyComparisonCard`, `SessionProgressCard`, `NisabCard`) with host-aware light/dark theming and least-privilege CSP (`connectDomains: []`, `resourceDomains: []`, `redirect_domains: ["https://zakatflow.org"]`).
+- Guided sessions use bounded server memory and expire 30 minutes after the last edit. Report links encode balances and should be treated as private.
 - Includes `GET /.well-known/openai-apps-challenge` domain verification endpoint, `X-Powered-By` disabled, and bounded per-IP rate limiting on `POST /mcp`.
 
 ---
@@ -100,7 +100,7 @@ Initial public directory release of the **ZakatFlow** ChatGPT Plugin:
 
 Record an accessible URL (e.g., unlisted YouTube or Loom) showing **both desktop and mobile** ChatGPT surfaces:
 1. Open ChatGPT and select the **ZakatFlow** plugin.
-2. Run **Positive Case 1** (`calculate_zakat` Bradford) — show inline `ZakatResultCard`, light/dark theme alignment, and clicking **"View Full Report on ZakatFlow.org"**.
+2. Run **Positive Case 1** (`calculate_zakat` Bradford) — show inline `ZakatResultCard`, light/dark theme alignment, and clicking **"Open report on ZakatFlow.org"** after reading the warning.
 3. Run **Positive Case 2** (`compare_madhabs`) — show `MethodologyComparisonCard` comparing Hanafi, Shafi'i, and Bradford.
 4. Run **Positive Case 3** (`get_nisab_info` + `get_market_prices`) and **Positive Case 4** (`list_methodologies` + `get_agent_protocol`).
 5. Run **Positive Case 5** (`start_session` + `add_asset` + `create_report_link`) — show `SessionProgressCard`.

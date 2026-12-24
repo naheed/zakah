@@ -15,10 +15,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 18
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 22
       - run: npm ci --ignore-scripts --no-fund --no-audit
@@ -26,6 +26,7 @@ jobs:
       - run: npm run build -w apps/chatgpt-widget && npm run build -w apps/mcp-server
       - run: node_modules/.bin/tsc -p apps/chatgpt-widget --noEmit
       - run: npm test -w packages/core
+      - run: npm test -w apps/web -- --maxWorkers=3
       - run: node apps/openai-plugin/scripts/build-zip.mjs --validate-only
       - run: npm test -w apps/chatgpt-widget && npm test -w apps/mcp-server
       - run: node --experimental-vm-modules apps/chatgpt-widget/e2e/compiled-smoke.mjs

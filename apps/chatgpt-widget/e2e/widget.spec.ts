@@ -79,7 +79,10 @@ test('keyboard actions are single-shot and sensitive report links require an exp
     await expect.poll(() => page.evaluate(() => window.calls.filter(c => c.method === 'ui/open-link').length)).toBe(0);
     await compare.focus();
     await page.keyboard.press('Tab');
-    await expect(ui.getByRole('button', {name:'Edit inputs'})).toBeFocused();
+    const edit = ui.getByRole('button', {name:'Edit inputs'});
+    await expect(edit).toBeFocused();
+    await expect(edit).toHaveCSS('outline-style', 'solid');
+    await expect(ui.locator('.zf-card')).toHaveCSS('animation-name', 'none');
     await page.keyboard.press('Tab');
     await expect(report).toBeFocused();
     await page.keyboard.press('Enter');
@@ -144,6 +147,16 @@ test('actual MCP comparison keeps the reference and focus across expansion', asy
     await expect(select).toHaveValue('shafii');
     await expect(matrix).toHaveCount(0);
     expect(await page.evaluate(() => window.calls.filter(c => c.method === 'tools/call'))).toHaveLength(0);
+    const original = server.comparison.structuredContent;
+    const comparisons = [...original.comparisons, {methodologyId:'missing', error:'unavailable'}]
+        .map((row, index) => ({...row, methodologyName: 'A very long methodology name for layout testing ' + index}));
+    await send(page, result({...original, comparisons}));
+    await expect(ui.getByText('Unavailable', {exact:true})).toBeVisible();
+    await expand.click();
+    await expect(matrix).toBeVisible();
+    await expect(matrix.getByText('Unavailable', {exact:true}).first()).toBeVisible();
+    await audit(page);
+    await ui.getByRole('button', {name:'Return to summary'}).click();
     await send(page, server.nisab);
     await expect(ui.getByText(/595 g silver/)).toBeVisible();
     await audit(page);
@@ -158,4 +171,16 @@ test('declined fullscreen leaves the inline estimate and chat action available',
     await ui.getByRole('button', {name:'Explain in chat'}).click();
     await expect(ui.getByText(/Request sent/)).toBeVisible();
     expect(await page.evaluate(() => window.calls.filter(c => c.method === 'ui/message'))).toHaveLength(1);
+});
+
+test('a corrected investment replaces the passive holding and its explanation', async ({page, colorScheme}) => {
+    const ui = await mount(page, colorScheme === 'dark' ? 'dark' : 'light');
+    await send(page, server.passive);
+    await expect(ui.getByText('$850.00', {exact:true})).toBeVisible();
+    await expect(ui.getByText(/12,000.00 of .*40,000.00 counted/)).toBeVisible();
+    await send(page, server.trading);
+    await expect(ui.getByText('$1,550.00', {exact:true})).toBeVisible();
+    await expect(ui.getByText(/12,000.00 of .*40,000.00 counted/)).toHaveCount(0);
+    await expect(ui.getByText('$850.00', {exact:true})).toHaveCount(0);
+    await audit(page);
 });
