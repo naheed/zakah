@@ -419,7 +419,8 @@ export function calculateEnhancedAssetBreakdown(
     // Retirement
     const retirementItems: AssetItem[] = [];
     // Contributions
-    if (data.rothIRAContributions > 0) retirementItems.push({ name: 'Roth IRA Contributions', value: data.rothIRAContributions, zakatablePercent: 1.0, zakatableAmount: data.rothIRAContributions }); // Rule: Contributions always accessible
+    const rothContributionsRate = config.assets.retirement.roth_contributions_rate ?? 1.0;
+    if (data.rothIRAContributions > 0) retirementItems.push({ name: 'Roth IRA Contributions', value: data.rothIRAContributions, zakatablePercent: rothContributionsRate, zakatableAmount: data.rothIRAContributions * rothContributionsRate });
 
     // Earnings
     const rothEarningsZakatable = config.assets.retirement.roth_earnings_follow_traditional === false ? data.rothIRAEarnings : calculateRetirementAccessible(data.rothIRAEarnings, getRetirementAge(data), data.estimatedTaxRate, config, data.retirementWithdrawalAllowed, data.retirementWithdrawalLimit);

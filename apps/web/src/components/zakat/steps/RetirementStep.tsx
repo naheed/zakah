@@ -40,12 +40,14 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
   const accessibleIRA = calculateRetirementAccessible(data.traditionalIRABalance, retirementAge, data.estimatedTaxRate, effectiveConfig, data.retirementWithdrawalAllowed, data.retirementWithdrawalLimit);
   const isHousehold = data.isHousehold;
   const isBradfordMode = data.madhab === 'bradford';
+  const rothContributionsPercent = Math.round((effectiveConfig.assets.retirement.roth_contributions_rate ?? 1) * 100);
   const amountNote = isBradfordMode ? '(30% of market value)' : '(After tax/penalty)';
   const showBradfordExempt = isBradfordMode && isUnder59Half;
 
   return (
     <AssetStepWrapper
       content={retirementContent}
+      introMadhab={data.madhab}
       stepId="retirement"
       questionNumber={questionNumber}
       data={data}
@@ -69,7 +71,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
               ) : (
                 "counted at 30% of market value"
               )} under this mode.
-              {isUnder59Half && " Roth IRA contributions remain 100% zakatable."}
+              {` Roth IRA contributions count at ${rothContributionsPercent}% at any age.`}
             </p>
           </div>
         </div>
@@ -198,7 +200,9 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
         </div>
         <CurrencyInput
           label="Contributions (Principal)"
-          description="Always accessible, fully Zakatable"
+          description={rothContributionsPercent === 100
+            ? "Always accessible, fully Zakatable"
+            : `Always accessible. ${rothContributionsPercent}% of what you put in is Zakatable.`}
           householdDescription="Combined Roth IRA contributions for all family members"
           isHousehold={isHousehold}
           value={data.rothIRAContributions}

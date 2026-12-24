@@ -324,7 +324,7 @@ export const retirement = {
             basis: "Scholarly Basis: Sheikh Joe Bradford argues in his book \"Simple Zakat Guide\" that the combined effect of the 10% penalty + income taxes (often 30-40% total) creates a substantial barrier similar to māl ḍimār (inaccessible wealth). The penalty is a government-imposed legal barrier, not merely a cost of access.",
             steps: [
                 "Under 59½: $0 Zakat (exempt)",
-                "Over 59½: Zakatable on accessible amount",
+                "Over 59½: Zakatable on 30% of market value while you stay invested",
                 "Age 55 exception: If separated from service after 55, 401(k)/403(b) may be accessible"
             ],
             principles: [
@@ -363,7 +363,7 @@ export const retirement = {
         title: "Roth IRA & Roth 401(k)",
         intro: "Roth accounts have a split treatment due to contribution accessibility:",
         points: [
-            { label: "Contributions", text: "Always 100% Zakatable—you can withdraw anytime without penalty or tax" },
+            { label: "Contributions", text: "Accessible at any age without penalty or tax. Bradford: Zakatable on 30% of what you put in. Other methodologies: 100%" },
             { label: "Earnings", text: "Follows same rules as Traditional (Exempt in Bradford mode under 59½, Net Value in AMJA mode)" },
             { label: "5-Year Rule", text: "Qualified distributions require 5-year holding. Before that, earnings may have penalties." }
         ]

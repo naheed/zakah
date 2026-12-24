@@ -157,14 +157,6 @@ const staticExplanations = {
     },
 
     // ── Retirement (static entries) ──
-    rothIRA: {
-        title: "Roth IRA Treatment",
-        explanation: "Contributions: accessible tax-free anytime, fully zakatable. Earnings: subject to penalty under 59½, exempt until you reach that age.",
-    },
-    rothContributions: {
-        title: "Roth Contributions (Principal)",
-        explanation: "Your after-tax contributions can be withdrawn anytime without penalty. This represents complete ownership—fully zakatable regardless of methodology.",
-    },
     hsaAccount: {
         title: "Why is HSA zakatable?",
         explanation: "HSA funds are fully yours and accessible for qualified medical expenses at any time. Complete ownership (milk tām) applies.",
@@ -248,6 +240,7 @@ const staticExplanations = {
  * | `calculationModes` | `config.meta.name`                                 | Methodology name in title               |
  * | `thirtyPercentRule` | `config.assets.investments.passive_investments.rate`| Actual rate percentage                  |
  * | `retirementAccounts`| `config.assets.retirement.zakatability`            | exempt / conditional / full treatment   |
+ * | `rothContributions`| `config.assets.retirement.roth_contributions_rate` | Percentage of contributions zakatable   |
  * | `rothEarnings`     | `config.assets.retirement.roth_earnings_follow_traditional` | Follows traditional or always zakatable |
  * | `traditional401k`  | `config.assets.retirement.zakatability`            | exempt / net_accessible / full          |
  * | `jewelryExemption` | `config.assets.precious_metals.jewelry.zakatable`  | Zakatable vs exempt                     |
@@ -273,6 +266,8 @@ export function getFiqhExplanations(config: ZakatMethodologyConfig): FiqhExplana
     const passivePercent = Math.round(passiveRate * 100);
     const jewelryZakatable = config.assets.precious_metals.jewelry.zakatable;
     const retirementMethod = config.assets.retirement.zakatability;
+    const rothContributionsPercent = Math.round((config.assets.retirement.roth_contributions_rate ?? 1) * 100);
+    const rothContributionsShare = rothContributionsPercent === 100 ? 'they are fully' : `${rothContributionsPercent}% of what you put in is`;
     const methodologyName = config.meta.name;
 
     return {
@@ -307,6 +302,14 @@ export function getFiqhExplanations(config: ZakatMethodologyConfig): FiqhExplana
                         : retirementMethod === 'net_accessible'
                             ? "Zakatable at net accessible value: vested balance minus applicable taxes and early withdrawal penalties."
                             : "Retirement accounts are subject to Zakat only when funds are actually withdrawn (deferred approach).",
+        },
+        rothIRA: {
+            title: "Roth IRA Treatment",
+            explanation: `Contributions: accessible tax-free anytime, so ${rothContributionsShare} zakatable at any age. Earnings: follow this methodology's rules for traditional retirement accounts.`,
+        },
+        rothContributions: {
+            title: "Roth Contributions (Principal)",
+            explanation: `Your after-tax contributions can be withdrawn anytime without penalty, so you have complete ownership. Under this methodology, ${rothContributionsShare} zakatable.`,
         },
         rothEarnings: {
             title: "Roth Earnings (Growth)",

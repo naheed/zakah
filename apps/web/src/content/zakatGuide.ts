@@ -54,6 +54,18 @@ export interface StepContent {
       summary: string;
       deepLink?: string;
     };
+    amja?: {
+      summary: string;
+      deepLink?: string;
+    };
+    qaradawi?: {
+      summary: string;
+      deepLink?: string;
+    };
+    tahir_anwar?: {
+      summary: string;
+      deepLink?: string;
+    };
   };
   /** Tips shown with the question. Use 'summary' for always-visible text, 'details' for expandable content */
   tips?: Array<{
@@ -397,7 +409,7 @@ export const retirementContent: StepContent = {
   subtitle: "401(k), IRA, Roth, HSA, and other tax-advantaged accounts.",
   introByMethodology: {
     balanced: {
-      summary: "Traditional 401(k)/IRA under 59½ are exempt—early withdrawal penalties make them inaccessible wealth (māl ḍimār). Roth contributions are Zakatable since they're accessible.",
+      summary: "Traditional 401(k)/IRA under 59½ are exempt—early withdrawal penalties make them inaccessible wealth (māl ḍimār). Roth contributions are accessible at any age, so 30% of what you put in is Zakatable.",
       deepLink: "/methodology#retirement",
     },
     hanafi: {
@@ -416,6 +428,18 @@ export const retirementContent: StepContent = {
       summary: "Hanbali view: Wealth is owned once vested. Calculate Zakat on net accessible value (after tax/penalty deductions).",
       deepLink: "/methodology#retirement",
     },
+    amja: {
+      summary: "AMJA view: Zakat is due on what you could withdraw today (balance minus taxes and penalties). Roth contributions are fully Zakatable.",
+      deepLink: "/methodology#retirement",
+    },
+    qaradawi: {
+      summary: "Dr. Al-Qaradawi's view: Zakat is due on the net accessible amount (balance minus taxes and penalties). Roth contributions are fully Zakatable.",
+      deepLink: "/methodology#retirement",
+    },
+    tahir_anwar: {
+      summary: "Imam Tahir Anwar's view: Your full vested balance is Zakatable, including Roth contributions.",
+      deepLink: "/methodology#retirement",
+    },
   },
   learnMore: {
     title: "Retirement Accounts & Complete Ownership",
@@ -428,12 +452,12 @@ Sheikh Joe Bradford argues that Traditional 401(k)/IRA accounts under age 59½ *
 • Such accounts are **exempt** until age 59½
 
 **Roth IRA (Dual Treatment):**
-• **Contributions** — Accessible tax-free anytime → Fully Zakatable
+• **Contributions** — Accessible tax-free anytime → Zakatable on 30% of what you put in
 • **Earnings** — Subject to penalty if under 59½ → Exempt until 59½
 
 **HSA Accounts:** Fully accessible for medical expenses → Fully Zakatable.
 
-**After Age 59½:** All retirement accounts become fully accessible and are Zakatable at 100% of value.`,
+**After Age 59½:** Accounts you keep invested are Zakatable on 30% of their market value each year.`,
   },
   tips: [
     {
