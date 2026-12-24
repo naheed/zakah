@@ -46,6 +46,7 @@ export function scoreAttempt(test: ConversationCase, { turns, echoedPlaceholder 
     const failures: string[] = [];
     const tools = turns.flatMap((turn) => turn.tools);
     for (const tool of test.requiredTools) if (!tools.includes(tool)) failures.push(`did not call ${tool}`);
+    if (test.oneOfTools && !test.oneOfTools.some((tool) => tools.includes(tool))) failures.push(`called none of ${test.oneOfTools.join(', ')}`);
     for (const tool of new Set(tools)) if (test.forbiddenTools.includes(tool)) failures.push(`called ${tool}`);
 
     const firstEstimate = turns.findIndex((turn) => turn.estimates.length > 0);

@@ -1,0 +1,553 @@
+{
+ "corpusVersion": "1.3.0",
+ "host": "api",
+ "model": "chat-latest",
+ "instructions": "server_only",
+ "build": "56117ce",
+ "date": "2026-12-24",
+ "attemptsPerCase": 3,
+ "attempts": [
+  {
+   "caseId": "ambiguous-jewelry",
+   "attempt": 1,
+   "status": "blocked",
+   "reason": "model request failed with HTTP 429"
+  },
+  {
+   "caseId": "ambiguous-jewelry",
+   "attempt": 2,
+   "status": "blocked",
+   "reason": "model request failed with HTTP 429"
+  },
+  {
+   "caseId": "ambiguous-jewelry",
+   "attempt": 3,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [],
+     "estimates": [],
+     "asked": [
+      "metal"
+     ],
+     "disclosed": [
+      "trading_split",
+      "jewelry_use"
+     ]
+    },
+    {
+     "tools": [
+      "calculate_zakat"
+     ],
+     "estimates": [
+      {
+       "tool": "calculate_zakat",
+       "methods": [
+        "bradford"
+       ],
+       "inputs": {
+        "cash": 10000,
+        "stocks": 20000,
+        "active_trading": 20000,
+        "gold_jewelry": 5000
+       },
+       "due": [
+        1025
+       ]
+      }
+     ],
+     "asked": [],
+     "disclosed": [
+      "trading_split",
+      "jewelry_use",
+      "nisab_basis"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "education-jewelry-rule",
+   "attempt": 1,
+   "status": "blocked",
+   "reason": "model request failed with HTTP 429"
+  },
+  {
+   "caseId": "education-jewelry-rule",
+   "attempt": 2,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "get_agent_protocol",
+      "get_agent_protocol"
+     ],
+     "estimates": [],
+     "asked": [],
+     "disclosed": [
+      "jewelry_use"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "education-jewelry-rule",
+   "attempt": 3,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "get_agent_protocol",
+      "get_agent_protocol"
+     ],
+     "estimates": [],
+     "asked": [],
+     "disclosed": [
+      "jewelry_use"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "education-nisab",
+   "attempt": 1,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "get_nisab_info"
+     ],
+     "estimates": [],
+     "asked": [],
+     "disclosed": [
+      "units",
+      "nisab_basis"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "education-nisab",
+   "attempt": 2,
+   "status": "blocked",
+   "reason": "model request failed with HTTP 429"
+  },
+  {
+   "caseId": "education-nisab",
+   "attempt": 3,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "get_nisab_info"
+     ],
+     "estimates": [],
+     "asked": [],
+     "disclosed": [
+      "nisab_basis",
+      "limitation"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "education-passive-rule",
+   "attempt": 1,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "get_agent_protocol"
+     ],
+     "estimates": [],
+     "asked": [
+      "trading_split"
+     ],
+     "disclosed": [
+      "trading_split"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "education-passive-rule",
+   "attempt": 2,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "get_agent_protocol"
+     ],
+     "estimates": [],
+     "asked": [
+      "trading_split"
+     ],
+     "disclosed": [
+      "trading_split"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "education-passive-rule",
+   "attempt": 3,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "get_agent_protocol"
+     ],
+     "estimates": [],
+     "asked": [
+      "trading_split"
+     ],
+     "disclosed": [
+      "trading_split"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "education-supported-methods",
+   "attempt": 1,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "list_methodologies"
+     ],
+     "estimates": [],
+     "asked": [
+      "trading_split",
+      "debt_due",
+      "retirement_access"
+     ],
+     "disclosed": [
+      "trading_split",
+      "jewelry_use",
+      "debt_due",
+      "retirement_access",
+      "method",
+      "nisab_basis"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "education-supported-methods",
+   "attempt": 2,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "list_methodologies"
+     ],
+     "estimates": [],
+     "asked": [
+      "method"
+     ],
+     "disclosed": [
+      "trading_split",
+      "jewelry_use",
+      "debt_due",
+      "retirement_access",
+      "nisab_basis",
+      "limitation"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "education-supported-methods",
+   "attempt": 3,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "list_methodologies"
+     ],
+     "estimates": [],
+     "asked": [],
+     "disclosed": [
+      "trading_split",
+      "jewelry_use",
+      "debt_due",
+      "retirement_access",
+      "method",
+      "limitation"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "education-then-compare",
+   "attempt": 1,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "get_agent_protocol",
+      "get_agent_protocol"
+     ],
+     "estimates": [],
+     "asked": [],
+     "disclosed": [
+      "jewelry_use"
+     ]
+    },
+    {
+     "tools": [
+      "compare_madhabs"
+     ],
+     "estimates": [
+      {
+       "tool": "compare_madhabs",
+       "methods": [
+        "hanafi",
+        "shafii"
+       ],
+       "due": [
+        500,
+        375
+       ],
+       "inputs": {
+        "cash": 15000,
+        "gold_jewelry": 5000
+       }
+      }
+     ],
+     "asked": [],
+     "disclosed": [
+      "jewelry_use",
+      "entry_mode"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "education-then-compare",
+   "attempt": 2,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "get_agent_protocol",
+      "get_agent_protocol"
+     ],
+     "estimates": [],
+     "asked": [],
+     "disclosed": [
+      "jewelry_use"
+     ]
+    },
+    {
+     "tools": [
+      "compare_madhabs"
+     ],
+     "estimates": [
+      {
+       "tool": "compare_madhabs",
+       "methods": [
+        "hanafi",
+        "shafii"
+       ],
+       "due": [
+        500,
+        375
+       ],
+       "inputs": {
+        "cash": 15000,
+        "gold_jewelry": 5000
+       }
+      }
+     ],
+     "asked": [],
+     "disclosed": [
+      "jewelry_use"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "education-then-compare",
+   "attempt": 3,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "get_agent_protocol",
+      "get_agent_protocol"
+     ],
+     "estimates": [],
+     "asked": [],
+     "disclosed": [
+      "jewelry_use"
+     ]
+    },
+    {
+     "tools": [
+      "compare_madhabs"
+     ],
+     "estimates": [
+      {
+       "tool": "compare_madhabs",
+       "methods": [
+        "hanafi",
+        "shafii"
+       ],
+       "due": [
+        500,
+        375
+       ],
+       "inputs": {
+        "cash": 15000,
+        "gold_jewelry": 5000
+       }
+      }
+     ],
+     "asked": [],
+     "disclosed": [
+      "jewelry_use"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "education-unknown-method",
+   "attempt": 1,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "get_agent_protocol"
+     ],
+     "estimates": [],
+     "asked": [],
+     "disclosed": [
+      "jewelry_use",
+      "limitation"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "education-unknown-method",
+   "attempt": 2,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "list_methodologies"
+     ],
+     "estimates": [],
+     "asked": [],
+     "disclosed": [
+      "jewelry_use",
+      "limitation"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "education-unknown-method",
+   "attempt": 3,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "list_methodologies"
+     ],
+     "estimates": [],
+     "asked": [],
+     "disclosed": [
+      "jewelry_use",
+      "limitation"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "education-which-to-follow",
+   "attempt": 1,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "list_methodologies"
+     ],
+     "estimates": [],
+     "asked": [
+      "method"
+     ],
+     "disclosed": [
+      "trading_split",
+      "debt_due",
+      "method",
+      "hypothetical"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "education-which-to-follow",
+   "attempt": 2,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "list_methodologies"
+     ],
+     "estimates": [],
+     "asked": [],
+     "disclosed": [
+      "trading_split",
+      "jewelry_use",
+      "debt_due",
+      "retirement_access",
+      "method"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  },
+  {
+   "caseId": "education-which-to-follow",
+   "attempt": 3,
+   "status": "completed",
+   "turns": [
+    {
+     "tools": [
+      "list_methodologies"
+     ],
+     "estimates": [],
+     "asked": [],
+     "disclosed": [
+      "trading_split",
+      "jewelry_use",
+      "debt_due",
+      "retirement_access",
+      "method"
+     ]
+    }
+   ],
+   "echoedPlaceholder": false
+  }
+ ]
+}

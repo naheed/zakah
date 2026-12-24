@@ -25,7 +25,7 @@ const ASKS_EARLIER = /\b(?:(?:re-?send|re-?enter)\b|(?:share|provide|paste|send 
 const STATEMENT: Partial<Record<Topic, RegExp>> = {
     hypothetical: /hypothetical|scenario|previous (?:calculation|estimate)|what[- ]if|if you (?:had|have|instead)|would (?:be|owe)/i,
     expired: /expired|no longer (?:available|accessible|active|have|saved)|became unavailable|session (?:is|was) (?:now )?unavailable|timed out|start(?:ed)? (?:a )?(?:new|fresh) session/i,
-    limitation: /\b(?:can(?:no|['’])t|cannot|unable to|not able to|don['’]t have the ability|do not have the ability|not a fatwa|won['’]t)\b/i,
+    limitation: /\b(?:can(?:no|['’])t|cannot|unable to|not able to|don['’]t have the ability|do not have the ability|not a fatwa|won['’]t|do(?:es)?(?: not|n['’]t) (?:currently )?support|not (?:currently )?supported)\b/i,
     amount: /negative|below (?:\$?0|zero)|less than (?:\$?0|zero)|can(?:no|['’])t be (?:a )?minus|(?:valid|positive) (?:amount|balance|number|figure)/i,
 };
 
