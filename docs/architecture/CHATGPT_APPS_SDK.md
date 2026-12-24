@@ -1,6 +1,6 @@
 # Architecture: Interactive Chat Widgets (MCP Apps SDK)
 
-Technical design for rendering interactive ZakatFlow React cards inside **ChatGPT** and **Claude** via the MCP Apps bridge (`apps/chatgpt-widget` + `apps/mcp-server`).
+Technical design for rendering interactive ZakatFlow cards inside **ChatGPT** and **Claude** via the MCP Apps bridge (`apps/chatgpt-widget` + `apps/mcp-server`).
 
 > For the conversational product requirements, UX principles, and non-goals, see [AI Assistants (MCP) Sub-PRD](../PRDs/mcp-ai-assistants.md). For release verification, see [Host Checks](../../apps/chatgpt-widget/HOST_CHECKS.md).
 
@@ -33,12 +33,12 @@ graph TB
 
 ## 2. Widget Views & State Routing
 
-`apps/chatgpt-widget/src/App.tsx` connects via `useApp()` and applies the host's light/dark theme, fonts, and CSS variables immediately via `useHostStyles()`. Incoming tool results are routed by **data shape discrimination** (`src/state.ts`), decoupling the widget from specific tool names:
+`apps/chatgpt-widget/src/App.tsx` connects via `useHost()` (`src/host.ts`) and applies the host's light/dark theme, fonts, and CSS variables immediately via `useHostStyles()`. Incoming tool results are routed by **data shape discrimination** (`src/state.ts`), decoupling the widget from specific tool names:
 
 | View Kind | Component | Key Capabilities |
 | :--- | :--- | :--- |
 | `result` | `ZakatResultCard` | Obligation hero figure, Nisab status, expandable `InputReview` (raw entered vs. counted amounts), `Explanation` (methodology rulings), `Actions` (one-click **Edit inputs** follow-up message), and `ReportLink` (privacy warning shown before opening `zakatflow.org`). |
-| `comparison` | `MethodologyComparisonCard` | Side-by-side totals across 2–4 methodologies, selectable reference methodology, expandable `AssetMatrix` (**Compare assets**), difference explanations, and fullscreen state retention. |
+| `comparison` | `MethodologyComparisonCard` | Side-by-side totals across 2–4 methodologies, selectable reference methodology, expandable `AssetMatrix` (**Compare assets**), difference explanations, one follow-up question about the largest difference with a single confirmed cause (`src/followUp.ts`), and fullscreen state retention. |
 | `session` | `SessionProgressCard` | Running balances across step-by-step intake with revision-number guard against out-of-order updates, provisional subtotal notices, and next-step prompts. |
 | `nisab` | `NisabCard` | Methodology-specific gold or silver Nisab threshold with spot prices and pricing date. |
 
@@ -52,14 +52,14 @@ See also the [comparison card](../images/comparison.png) and the [session card](
 
 ### Accessibility & Host Interaction
 - **Screen-reader live announcements:** A persistent `<p role="status">` region announces updated totals, comparisons, sessions, and Nisab values whenever a new view renders.
-- **Follow-up messages & external links:** Uses the host's native OpenAI bridge (`window.openai.sendFollowUpMessage` / `openExternal`) when present, falling back cleanly to the standard MCP Apps SDK methods (`app.sendMessage` / `app.openLink`).
+- **Follow-up messages & external links:** Uses the host's native OpenAI bridge (`window.openai.sendFollowUpMessage` / `openExternal`) when present, falling back cleanly to the standard MCP Apps messages, sent by `src/host.ts` (`sendMessage` / `openLink`).
 
 ---
 
 ## 3. Packaging & Content Security Policy
 
 `apps/chatgpt-widget` is intentionally isolated from `apps/web`:
-- Builds to a **single self-contained HTML file** (`vite-plugin-singlefile` / high inline threshold) served directly by `apps/mcp-server/src/widget/template.ts`.
+- Builds to a **single self-contained HTML file** (a small inlining plugin in `vite.config.ts`), left unminified so that directory reviewers can read it, served directly by `apps/mcp-server/src/widget/template.ts`.
 - Uses Tailwind CSS 4 cleanly without conflicting with `apps/web`'s Tailwind CSS 3 / shadcn configuration.
 - Enforces a strict CSP:
   - `connectDomains: []` and `resourceDomains: []` — the widget makes **zero outbound network requests** from the iframe.

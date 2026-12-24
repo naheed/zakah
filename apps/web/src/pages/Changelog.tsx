@@ -38,7 +38,10 @@ const RELEASES: Release[] = [
             "ZMCS v1.1.0 Specification: Optional backward-compatible fields for first-access retirement assessment (first_access_method) and DeFi liquidity pool principal rate (liquidity_pool_rate), with zero breaking impact on 1.0.x configs",
             "Live MCP Server (mcp.zakatflow.org): Streamable HTTP connector for Claude and ChatGPT, plus OpenAI Portable Agent Plugin support",
             "Gemini Helium Document Extraction: Upgraded statement and receipt extraction pipeline",
-            "Review Inputs: The estimate card in Claude and ChatGPT shows each amount you entered and how much of it counted"
+            "Review Inputs: The estimate card in Claude and ChatGPT shows each amount you entered and how much of it counted",
+            "Clearer Corrections in Claude and ChatGPT: A corrected estimate shows the total it replaces, the difference and what changed",
+            "Questions About the Methods: Ask Claude or ChatGPT how the methodologies differ, without sharing any balances",
+            "Shorter Step-by-Step Sessions: Only cash is needed, everything else is one optional question, and every asset type is accepted"
         ],
         changed: [
             "Sheikh Joe Bradford Audit (Simple Zakat Guide, 3rd Ed.): Aligned debt deduction to currently due payments, exempted inactive land banking annually (paid once upon sale), exempted DeFi LP principal while held, added one-time net-of-tax first-access retirement assessment, and updated AAOIFI Standard No. 35 citations and HSA guidance",
