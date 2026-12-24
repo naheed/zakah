@@ -211,7 +211,7 @@ body {
 
 .zf-actions { display: flex; gap: .5rem; margin-block: .75rem .35rem; flex-wrap: wrap; }
 .zf-actions button { flex: 1 1 8rem; padding: .5rem; min-height: 44px; cursor: pointer; }
-.zf-actions button + button { background: var(--zf-surface-subtle); color: var(--zf-text); border: 1px solid var(--zf-border); }
+.zf-actions button + button, .zf-follow-up button { background: var(--zf-surface-subtle); color: var(--zf-text); border: 1px solid var(--zf-border); }
 .zf-actions button[aria-disabled="true"] { cursor: wait; }
 .zf-card :is(a, select, button):focus-visible { outline: 2px solid var(--zf-accent-text); outline-offset: 2px; }
 .zf-disclosure { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 44px;

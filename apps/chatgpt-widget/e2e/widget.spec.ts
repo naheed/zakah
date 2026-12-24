@@ -116,9 +116,36 @@ test('declined fullscreen leaves the inline estimate and chat action available',
     await ui.getByRole('button', {name:'Compare assets'}).click();
     await expect(ui.getByRole('table')).toHaveCount(0);
     await expect(ui.getByText('$875.00', {exact:true})).toBeVisible();
-    await ui.getByRole('button', {name:'Explain in chat'}).click();
+    await ui.getByRole('button', {name:'Why are long-term investments counted differently?'}).click();
     await expect(ui.getByText(/Request sent/)).toBeVisible();
     expect(await page.evaluate(() => window.calls.filter(c => c.method === 'ui/message'))).toHaveLength(1);
+});
+
+test('one question follows the reference and sends no amounts', async ({page, colorScheme}) => {
+    const ui = await mount(page, colorScheme === 'dark' ? 'dark' : 'light', 'accept');
+    await send(page, server.comparison);
+    const select = ui.getByRole('combobox', {name: /Compare with/});
+    const question = ui.getByRole('button', {name: /^Why/});
+    const investments = 'Why are long-term investments counted differently?';
+    for (const [reference, label] of [
+        ['', investments], ['hanafi', investments], ['shafii', 'Why is worn jewelry treated differently?'], ['bradford', investments],
+    ]) {
+        await select.selectOption(reference);
+        await expect(question).toHaveText(label);
+        await audit(page);
+    }
+    await select.selectOption('shafii');
+    await ui.getByRole('button', {name:'Compare assets'}).focus();
+    await page.keyboard.press('Tab');
+    await expect(question).toBeFocused();
+    await expect(question).toHaveCSS('outline-style', 'solid');
+    await page.keyboard.press('Enter');
+    await expect(ui.getByText(/Request sent/)).toBeVisible();
+    await expect(question).toBeFocused();
+    const calls = await page.evaluate(() => window.calls.filter(c => c.method === 'ui/message' || c.method === 'tools/call'));
+    expect(calls).toHaveLength(1);
+    expect(JSON.stringify(calls[0].params)).toContain('treat worn jewelry differently?');
+    expect(JSON.stringify(calls[0].params)).not.toMatch(/\d|\$|http|session/);
 });
 
 test('a corrected investment replaces the passive holding and its explanation', async ({page, colorScheme}) => {
