@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       model:
-        description: claude-opus-5-6 on the Claude plan, or gpt-6-luna for a cheap OpenAI run
+        description: claude-haiku-5-5 or gpt-6-luna, unless a decision depends on another (see AGENTS.md)
         required: true
-        default: claude-opus-5-6
+        default: claude-haiku-5-5
       claude_access:
         description: How to pay for claude-* models
         type: choice

@@ -1,5 +1,5 @@
 {
- "version": "1.0.0",
+ "version": "1.1.0",
  "resources": [
   "ui://zakatflow/calculator-widget.html"
  ],
@@ -980,6 +980,38 @@
        "madhab"
       ],
       "additionalProperties": false
+     },
+     "change": {
+      "type": "object",
+      "properties": {
+       "verified": {
+        "type": "boolean"
+       },
+       "previousZakatDue": {
+        "type": "number"
+       },
+       "zakatChange": {
+        "type": "number"
+       },
+       "changed": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "notes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "required": [
+       "verified",
+       "changed",
+       "notes"
+      ],
+      "additionalProperties": false
      }
     },
     "required": [
@@ -1195,6 +1227,10 @@
        "silver",
        "gold"
       ]
+     },
+     "corrects": {
+      "type": "string",
+      "maxLength": 4000
      }
     },
     "required": [
@@ -1458,6 +1494,41 @@
       ],
       "additionalProperties": false
      },
+     "estimateRef": {
+      "type": "string"
+     },
+     "change": {
+      "type": "object",
+      "properties": {
+       "verified": {
+        "type": "boolean"
+       },
+       "previousZakatDue": {
+        "type": "number"
+       },
+       "zakatChange": {
+        "type": "number"
+       },
+       "changed": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "notes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "required": [
+       "verified",
+       "changed",
+       "notes"
+      ],
+      "additionalProperties": false
+     },
      "metalPrices": {
       "type": "object",
       "properties": {
@@ -1494,6 +1565,7 @@
      "methodologyId",
      "reportLink",
      "breakdown",
+     "estimateRef",
      "metalPrices"
     ],
     "additionalProperties": false
@@ -2397,6 +2469,45 @@
           "silver",
           "gold"
          ]
+        },
+        "rules": {
+         "type": "object",
+         "properties": {
+          "worn_jewelry": {
+           "type": "string"
+          },
+          "long_term_investments": {
+           "type": "string"
+          },
+          "retirement_accounts": {
+           "type": "string"
+          },
+          "debts": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "worn_jewelry",
+          "long_term_investments",
+          "retirement_accounts",
+          "debts"
+         ],
+         "additionalProperties": false
+        },
+        "source": {
+         "type": "object",
+         "properties": {
+          "authority": {
+           "type": "string"
+          },
+          "url": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "authority"
+         ],
+         "additionalProperties": false
         }
        },
        "required": [
@@ -2407,6 +2518,9 @@
        ],
        "additionalProperties": false
       }
+     },
+     "scope": {
+      "type": "string"
      }
     },
     "required": [
