@@ -31,6 +31,20 @@ import { registerDeleteData } from "./tools/delete_data.js";
 import { registerLegalTools } from "./tools/legal.js";
 import { registerWidgetTemplate } from "./widget/template.js";
 import { isGatewayConfigured } from "./gateway.js";
+import type { McpClientSource } from "./tools/report_link.js";
+
+/** Infer the MCP client platform for report-link attribution. */
+export function detectMcpClientSource(headers: {
+    "user-agent"?: string | string[];
+    origin?: string | string[];
+}): McpClientSource {
+    const ua = Array.isArray(headers["user-agent"]) ? headers["user-agent"].join(" ") : (headers["user-agent"] ?? "");
+    const origin = Array.isArray(headers.origin) ? headers.origin.join(" ") : (headers.origin ?? "");
+    const combined = `${ua} ${origin}`;
+    if (/claude|anthropic/i.test(combined)) return "claude";
+    if (/chatgpt|openai/i.test(combined)) return "chatgpt";
+    return "mcp";
+}
 
 const SERVER_INSTRUCTIONS =
     "Use calculate_zakat to compute Zakat across 8 Islamic jurisprudence methodologies and compare_madhabs to compare 2-4 schools side-by-side. " +
@@ -90,7 +104,7 @@ function createMcpRateLimiter(limit: number): express.RequestHandler {
 }
 
 /** Build an MCP server with every eligible ZakatFlow tool registered. */
-export function createMcpServer(): McpServer {
+export function createMcpServer(options: { clientSource?: McpClientSource } = {}): McpServer {
     const mcp = new McpServer(
         {
             name: "ZakatFlow",
@@ -104,7 +118,7 @@ export function createMcpServer(): McpServer {
     // Register widget template (must be before tools that reference it)
     registerWidgetTemplate(mcp);
 
-    registerCalculateZakat(mcp);
+    registerCalculateZakat(mcp, { utmSource: options.clientSource });
     registerParseBlob(mcp);
     registerInteractiveTools(mcp);
     registerAgentProtocol(mcp);
@@ -167,7 +181,7 @@ export function createApp(options: CreateAppOptions = {}): express.Express {
     const mcpRateLimiter = createMcpRateLimiter(rateLimit);
 
     app.post("/mcp", mcpRateLimiter, async (req, res) => {
-        const mcp = createMcpServer();
+        const mcp = createMcpServer({ clientSource: detectMcpClientSource(req.headers) });
         const transport = new StreamableHTTPServerTransport({
             sessionIdGenerator: undefined,
             enableJsonResponse: true,
