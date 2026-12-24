@@ -57,7 +57,7 @@ Do not edit `released.json` to make the tests pass. It changes only in a release
 2. Deploy the release branch to the test server. Connect its address privately in Claude and ChatGPT, and run the [host checks](../../apps/chatgpt-widget/HOST_CHECKS.md) in both.
 3. Open a pull request from the release branch to `production`. CI compares it with the version it replaces. Merge it with **Create a merge commit**. A squash makes the two branches drift apart.
 4. When the build finishes, check that `/health` shows the new version.
-5. Merge `production` back to `main`, also with a merge commit. Open that pull request from a copy of `production`. GitHub deletes the source branch of a merged pull request here, and deleting `production` would break the next release.
+5. Merge `production` back to `main`, also with a merge commit. Open that pull request from a copy of `production`, so that nobody deletes `production` when they tidy up the merged branch.
 
 Sessions are held in memory, so a release ends any guided session that is open.
 
