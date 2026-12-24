@@ -1,6 +1,6 @@
 // AGPL-3.0-or-later
 import { isAmount } from './format';
-import type { NisabDetails, Review, ComparisonResult, SessionProgress, ZakatResult } from './types';
+import type { Change, NisabDetails, Review, ComparisonResult, SessionProgress, ZakatResult } from './types';
 
 export type View =
     | { kind: 'nisab'; name: string; details: NisabDetails }
@@ -62,6 +62,14 @@ function validReview(r: unknown): r is Review {
             (q.basis === 'entered' || q.basis === 'assumed')) && unique(r.qualifiers);
 }
 
+/** Hide a change that does not lead to the total on the same card. A wrong difference is worse than none. */
+function validChange(c: unknown, due: unknown): c is Change {
+    if (!record(c) || ![c.changed, c.notes].every(list => Array.isArray(list) && list.every(named))) return false;
+    if (c.verified === false) return true;
+    return c.verified === true && isAmount(due) && isAmount(c.previousZakatDue) && Number.isFinite(c.zakatChange) &&
+        Math.abs(c.previousZakatDue + (c.zakatChange as number) - due) < 0.015;
+}
+
 export function readView(result: unknown): View {
     if (!record(result)) return malformed;
     if (result.isError) {
@@ -102,11 +110,12 @@ export function readView(result: unknown): View {
             !d.assets.every(a => record(a) && validCategory(a.type)
                 && Number.isFinite(a.amount)) ||
             (d.runningZakat !== undefined && !isAmount(d.runningZakat))) return malformed;
-        return {kind:'session', data: d as unknown as SessionProgress};
+        return {kind:'session', data: {...d, change: validChange(d.change, d.runningZakat) ? d.change : undefined} as unknown as SessionProgress};
     }
     if (named(d.methodology) && named(d.methodologyId) && typeof d.isAboveNisab === 'boolean' &&
         [d.zakatDue, d.nisab, d.totalAssets, d.totalLiabilities, d.netZakatableWealth].every(isAmount)) {
-        return {kind:'result', data: {...d, review: validReview(d.review) ? d.review : undefined} as unknown as ZakatResult};
+        return {kind:'result', data: {...d, review: validReview(d.review) ? d.review : undefined,
+            change: validChange(d.change, d.zakatDue) ? d.change : undefined} as unknown as ZakatResult};
     }
     return malformed;
 }

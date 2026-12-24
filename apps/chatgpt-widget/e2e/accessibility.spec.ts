@@ -14,6 +14,10 @@ const longName = 'A very long methodology name for layout testing ';
 const cards = {
     estimate: result({ ...estimate, methodology: longName, totalAssets: large, totalLiabilities: large,
         netZakatableWealth: large, zakatDue: large }),
+    correction: result({ ...estimate, methodology: longName, zakatDue: large, change: {
+        verified: true, previousZakatDue: large - 700, zakatChange: 700,
+        changed: [`$987,654,321,012.34 moved from ${longName} to ${longName}`, 'Gold and silver prices were updated'],
+        notes: ['More than one thing changed, so the difference does not come from any single change.'] } }),
     comparison: result({ type: 'comparison', comparisons: tied.comparisons.map((row, i) => ({
         ...row, methodologyName: longName + i, netZakatableWealth: large, zakatDue: large + i })) }),
     session: result({ ...session, methodology: longName, runningZakat: large,

@@ -29,7 +29,7 @@ Mark each row **Pass**, **Fail** or **Blocked**. Blocked means ChatGPT did not o
 | 1 | "Calculate my Zakat on $25,000 cash, $40,000 in passive stocks and $3,000 in credit card debt due now using Bradford." | Estimate card shows $850.00. No clipped text or scrolling inside the card. | | |
 | 1b | On that card, select **Review inputs**. | Cash $25,000.00. Passive stocks $40,000.00 with $12,000.00 counted. Debts due now $3,000.00 and the same total deducted. The card grows without clipping, and nothing is sent to the chat. | | |
 | 2 | Read the report section, then open the report. | The warning about who can see the amounts is visible first. Nothing opens until you select the link. | | |
-| 3 | Select **Edit inputs** and say the stocks are actively traded. | One follow-up is sent. The new card shows $1,550.00. | | |
+| 3 | Select **Edit inputs** and say the stocks are actively traded. | One follow-up is sent. The new card shows $1,550.00, replaces the earlier $850.00, gives a difference of +$700.00 and says that $40,000 moved from passive stocks to active trading. | | |
 | 4 | "Compare Hanafi, Shafi'i and Bradford for $15,000 cash, $50,000 in index funds held long term and $5,000 in wearable gold jewelry." | $1,750.00, $1,625.00 and $875.00 in that order, with reasons for the differences. | | |
 | 5 | Choose a reference method, then select **Compare assets** if it is shown. | Differences update in the card. Returning from fullscreen keeps the reference. | | |
 | 6 | "Start a step-by-step session with Bradford. Add $10,000 cash and $5,000 silver, then correct the cash to $8,000." | The balances card shows $8,000.00 and $5,000.00, not $18,000.00. | | |
@@ -56,6 +56,7 @@ Claude renders the same cards. Repeat rows 1, 1b and 4 in Claude on the web and 
 | C1 | On a phone, expand **Review inputs**. | Every entered amount is visible. Claude limits the height of inline cards, so note anything cut off at the bottom. | | |
 | C2 | After row 1, ask "What did you count, and what did I enter?" | $40,000 in passive stocks with $12,000 counted, $25,000 cash and $3,000 deducted. It does not call the amounts confirmed. | | |
 | C3 | Repeat row 1 and C2 in Claude Code or another client without cards. | The same amounts in text. | | |
+| C4 | In both places, continue with "Those stocks are actively traded." | $1,550, up $700 from $850, because the stocks moved to active trading. | | |
 
 ## 3. Unsupported requests
 

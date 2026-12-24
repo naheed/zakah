@@ -1,5 +1,6 @@
 // AGPL-3.0-or-later
 import { Actions, type FollowUp } from './Actions';
+import { ChangeSummary } from './ChangeSummary';
 import { isAmount, money } from '../format';
 import type { SessionProgress, SessionAsset } from '../types';
 
@@ -55,6 +56,7 @@ export function SessionProgressCard({ session, send }: {session: SessionProgress
             {!!skipped?.length && <p className="zf-muted">Skipped · {skipped.map(k=>categories[k]).join(', ')}</p>}
             {isAmount(session.runningZakat) &&
                 <div className="zf-pair zf-surface p-3">{session.provisional ? 'Provisional subtotal' : 'Current estimate'} <strong>{money(session.runningZakat)}</strong></div>}
+            <ChangeSummary change={session.change} now={session.runningZakat}/>
             <Actions key={session.revision} send={send} actions={[
                 outside.length && !finished ? ['Continue to full estimate','Ask whether the amounts not in the subtotal are already part of my other balances, and for my cash if it is missing. Then calculate the full estimate with everything I confirmed.'] :
                 finished ? ['Confirm estimate','I confirm the reviewed balances. Calculate the final estimate using the confirmed session inputs.'] :

@@ -21,8 +21,9 @@ import { z } from "zod";
 import { SESSION_ASSET_ORDER, SESSION_TTL_MS, SessionStore, type SessionAssetType, type ZakatSessionState } from "../session/store.js";
 import { calculateZakat, ZAKAT_PRESETS } from "@zakatflow/core";
 import { isOutside, OUTSIDE_FIELDS, possibleOverlaps, SESSION_CATEGORIES, type OutsideField } from "../session/coverage.js";
-import { getMetalPrices } from "../prices.js";
+import { getMetalPrices, type MetalPrices } from "../prices.js";
 import { financialFields, MADHAB_IDS, retirementAccessNote, toFormData } from "./financial_input.js";
+import { changeSchema, describeChange, explainChange } from './change.js';
 import { WIDGET_URI } from "../widget/template.js";
 
 const category = z.enum(SESSION_ASSET_ORDER);
@@ -82,6 +83,18 @@ function confirmedInput(session: ZakatSessionState) {
             first_retirement_access_year: session.first_retirement_access_year,
         }),
     };
+}
+
+/** A first entry is progress, not a correction, so it has no earlier estimate to compare with. */
+function correction(before: ZakatSessionState, after: ZakatSessionState) {
+    const corrected = before.madhab !== after.madhab ? Object.keys(before.review).length > 0
+        : SESSION_ASSET_ORDER.some(type => before.review[type] === 'reviewed' && before.balances[type] !== after.balances[type]);
+    if (!corrected || !before.prices || !after.prices) return undefined;
+    const basis = (session: ZakatSessionState, prices: MetalPrices) => {
+        const { madhab, ...input } = confirmedInput(session);
+        return { input: { cash: 0, ...input }, madhab, prices };
+    };
+    return explainChange(basis(before, before.prices), basis(after, after.prices));
 }
 
 /** Says what still separates this session from an estimate of everything the user reported. */
@@ -239,6 +252,7 @@ export function registerInteractiveTools(server: McpServer) {
                 possibleOverlaps: z.array(z.object({ category, fields: z.array(z.enum(OUTSIDE_FIELDS)) })),
             }).optional(),
             calculationInput: z.object({ ...financialFields, madhab: method }).optional(),
+            change: changeSchema.optional().describe("Only when this edit corrects a reviewed balance or the method."),
         },
         annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false, idempotentHint: false },
         _meta: {
@@ -259,17 +273,18 @@ export function registerInteractiveTools(server: McpServer) {
         const input = { cash: 0, ...confirmedInput(candidate) };
         const calculation = calculateZakat(toFormData(input, prices, candidate.madhab), prices.silver, prices.gold);
         if (!Number.isFinite(calculation.zakatDue)) return failure("Check the amounts before continuing.");
-        const current = candidate === session ? session : SessionStore.update(candidate);
+        const current = candidate === session ? session : SessionStore.update({ ...candidate, prices });
         if (!current) return failure(stale);
 
         const accessNote = retirementAccessNote({ ...input, ...current.outside });
         const state = progress(current, request.operation === 'finish');
         const { unanswered, skipped, provisional, nextHint, ...handoff } = state;
+        const change = correction(session, current);
         const label = provisional ? 'Provisional subtotal, not a final estimate' : 'New Zakat Due';
         return {
             content: [{
                 type: "text" as const,
-                text: `${label}: $${calculation.zakatDue.toFixed(2)}\n${sessionText(current, state)}\n${nextHint}${accessNote ? '\n\n' + accessNote : ''}`,
+                text: `${label}: $${calculation.zakatDue.toFixed(2)}\n${change ? describeChange(change, calculation.zakatDue) + '\n' : ''}${sessionText(current, state)}\n${nextHint}${accessNote ? '\n\n' + accessNote : ''}`,
             }],
             structuredContent: {
                 type: 'session_progress' as const,
@@ -283,6 +298,7 @@ export function registerInteractiveTools(server: McpServer) {
                 provisional,
                 nextHint,
                 ...handoff,
+                ...(change && { change }),
             },
             _meta: { widgetSessionId: current.id },
         };

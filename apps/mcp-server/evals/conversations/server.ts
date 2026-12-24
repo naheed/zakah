@@ -44,7 +44,7 @@ export function readEstimate(tool: string, args: Record<string, unknown>, result
     const data = result.structuredContent;
     if (result.isError || !data) return null;
     if (tool === 'calculate_zakat') {
-        const { madhab: _madhab, nisab_standard, ...inputs } = args;
+        const { madhab: _madhab, corrects: _corrects, nisab_standard, ...inputs } = args;
         return {
             tool, methods: [data.methodologyId], inputs: inputs as Inputs, due: [data.zakatDue],
             ...(nisab_standard ? { nisab: nisab_standard as 'gold' | 'silver' } : {}),
