@@ -212,9 +212,9 @@ Retirement accounts present a novel challenge: they represent wealth that is tec
 
 ### 7.5.1 Sheikh Joe Bradford — Conditional Age Exemption
 
-> **Position**: Traditional 401(k)/IRA assets are **exempt** from Zakat for account holders under age 59½. Once the age threshold is reached, a **30% proxy rate** applies on market value.
+> **Position**: Traditional 401(k)/IRA assets are **exempt** from Zakat for account holders under age 59½. In the first year of penalty-free access, Zakat is due **once on the full balance after income tax**. In later years, a **30% proxy rate** applies on market value.
 
-**ZMCS Config**: `zakatability: 'conditional_age'`, `exemption_age: 59.5`, `post_threshold_method: 'proxy_rate'`, `post_threshold_rate: 0.30`
+**ZMCS Config**: `zakatability: 'conditional_age'`, `exemption_age: 59.5`, `post_threshold_method: 'proxy_rate'`, `post_threshold_rate: 0.30`, `first_access_method: 'net_of_tax'`
 
 **Scholarly Basis (Sheikh Joe Bradford, "Simple Zakat Guide")**:
 

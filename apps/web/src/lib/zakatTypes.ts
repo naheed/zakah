@@ -118,6 +118,7 @@ export interface ZakatFormData {
     retirementWithdrawalAllowed: boolean; // Does employer allow early withdrawal?
     retirementWithdrawalLimit: number; // Max % allowed to withdraw (0-1)
     isOver59Half: boolean;
+    isFirstRetirementAccessYear?: boolean; // First Zakat year since the accounts became penalty-free
 
     // Trusts
     revocableTrustValue: number;

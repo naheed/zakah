@@ -70,6 +70,7 @@ export const fieldToStepMapping: Partial<Record<keyof ZakatFormData, string>> = 
   fiveTwentyNineWithdrawals: "retirement",
   hsaBalance: "retirement",
   isOver59Half: "retirement",
+  isFirstRetirementAccessYear: "retirement",
 
   // Precious Metals
   goldInvestmentValue: "precious-metals",

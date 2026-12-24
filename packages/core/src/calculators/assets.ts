@@ -140,6 +140,36 @@ export function getRetirementAge(data: Pick<ZakatFormData, 'age' | 'isOver59Half
     return data.isOver59Half ? Math.max(data.age, 59.5) : data.age;
 }
 
+/**
+ * Whether the one-time assessment on newly accessible retirement funds applies (Bradford).
+ * It replaces the yearly method for that year only.
+ */
+export function isFirstAccessAssessment(data: ZakatFormData, config: ZakatMethodologyConfig): boolean {
+    const rules = config.assets.retirement;
+    return rules.zakatability === 'conditional_age'
+        && rules.first_access_method === 'net_of_tax'
+        && !!data.isFirstRetirementAccessYear
+        && getRetirementAge(data) >= (rules.exemption_age ?? 59.5);
+}
+
+/**
+ * Zakatable amount of a tax-deferred balance, or of Roth earnings (taxFree: no income tax is
+ * owed on them once they are accessible).
+ */
+export function calculateRetirementZakatable(
+    balance: number,
+    data: ZakatFormData,
+    config: ZakatMethodologyConfig,
+    { taxFree = false }: { taxFree?: boolean } = {}
+): number {
+    if (isFirstAccessAssessment(data, config)) {
+        if (taxFree) return balance;
+        const taxRate = config.assets.retirement.tax_rate_source === 'flat_rate' ? 0.30 : data.estimatedTaxRate;
+        return balance * Math.max(0, 1 - taxRate);
+    }
+    return calculateRetirementAccessible(balance, getRetirementAge(data), data.estimatedTaxRate, config, data.retirementWithdrawalAllowed, data.retirementWithdrawalLimit);
+}
+
 export function calculateTotalAssets(data: ZakatFormData, config: ZakatMethodologyConfig = DEFAULT_CONFIG): number {
     let total = 0;
 
@@ -220,15 +250,15 @@ export function calculateTotalAssets(data: ZakatFormData, config: ZakatMethodolo
     const rothFollowTraditional = config.assets.retirement.roth_earnings_follow_traditional ?? true;
     if (rothFollowTraditional) {
         // Roth earnings follow same rules as Traditional/401k retirement
-        total += calculateRetirementAccessible(data.rothIRAEarnings, getRetirementAge(data), data.estimatedTaxRate, config, data.retirementWithdrawalAllowed, data.retirementWithdrawalLimit);
+        total += calculateRetirementZakatable(data.rothIRAEarnings, data, config, { taxFree: true });
     } else {
         // Roth earnings are always fully zakatable (accessible wealth)
         total += data.rothIRAEarnings;
     }
 
     // Traditional 401k & IRA
-    total += calculateRetirementAccessible(data.fourOhOneKVestedBalance, getRetirementAge(data), data.estimatedTaxRate, config, data.retirementWithdrawalAllowed, data.retirementWithdrawalLimit);
-    total += calculateRetirementAccessible(data.traditionalIRABalance, getRetirementAge(data), data.estimatedTaxRate, config, data.retirementWithdrawalAllowed, data.retirementWithdrawalLimit);
+    total += calculateRetirementZakatable(data.fourOhOneKVestedBalance, data, config);
+    total += calculateRetirementZakatable(data.traditionalIRABalance, data, config);
 
     // Withdrawals (already net) — guarded by distributions_always_zakatable config
     const distAlwaysZakatable = config.assets.retirement.distributions_always_zakatable ?? true;
@@ -424,7 +454,7 @@ export function calculateEnhancedAssetBreakdown(
     if (data.rothIRAContributions > 0) retirementItems.push({ name: 'Roth IRA Contributions', value: data.rothIRAContributions, zakatablePercent: rothContributionsRate, zakatableAmount: data.rothIRAContributions * rothContributionsRate });
 
     // Earnings
-    const rothEarningsZakatable = config.assets.retirement.roth_earnings_follow_traditional === false ? data.rothIRAEarnings : calculateRetirementAccessible(data.rothIRAEarnings, getRetirementAge(data), data.estimatedTaxRate, config, data.retirementWithdrawalAllowed, data.retirementWithdrawalLimit);
+    const rothEarningsZakatable = config.assets.retirement.roth_earnings_follow_traditional === false ? data.rothIRAEarnings : calculateRetirementZakatable(data.rothIRAEarnings, data, config, { taxFree: true });
     if (data.rothIRAEarnings > 0) retirementItems.push({
         name: 'Roth IRA Earnings',
         value: data.rothIRAEarnings,
@@ -432,7 +462,7 @@ export function calculateEnhancedAssetBreakdown(
         zakatablePercent: rothEarningsZakatable / data.rothIRAEarnings
     });
 
-    const fourOhOneKZakatable = calculateRetirementAccessible(data.fourOhOneKVestedBalance, getRetirementAge(data), data.estimatedTaxRate, config, data.retirementWithdrawalAllowed, data.retirementWithdrawalLimit);
+    const fourOhOneKZakatable = calculateRetirementZakatable(data.fourOhOneKVestedBalance, data, config);
     if (data.fourOhOneKVestedBalance > 0) retirementItems.push({
         name: '401(k) Vested',
         value: data.fourOhOneKVestedBalance,
@@ -440,7 +470,7 @@ export function calculateEnhancedAssetBreakdown(
         zakatablePercent: fourOhOneKZakatable / data.fourOhOneKVestedBalance
     });
 
-    const iraZakatable = calculateRetirementAccessible(data.traditionalIRABalance, getRetirementAge(data), data.estimatedTaxRate, config, data.retirementWithdrawalAllowed, data.retirementWithdrawalLimit);
+    const iraZakatable = calculateRetirementZakatable(data.traditionalIRABalance, data, config);
     if (data.traditionalIRABalance > 0) retirementItems.push({
         name: 'Traditional IRA',
         value: data.traditionalIRABalance,

@@ -321,6 +321,14 @@ export const AssetsSchema = z.object({
         post_threshold_rate: z.number().min(0).max(1).optional()
             .describe("Proxy rate for 'proxy_rate' post-threshold method (e.g., 0.30 for Bradford's 30% rule)."),
 
+        /**
+         * One-time assessment for the year the funds first become accessible (for 'conditional_age' method).
+         * - 'net_of_tax': the full balance minus income tax, instead of post_threshold_method for that year.
+         * Omit it to use post_threshold_method from the first year.
+         */
+        first_access_method: z.enum(['net_of_tax']).optional()
+            .describe("One-time method for the year 'conditional_age' funds first become accessible. 'net_of_tax' = full balance minus income tax, replacing post_threshold_method for that year only. Omit for no one-time assessment."),
+
         /** Rate applied to vested pension/401k balance. */
         pension_vested_rate: z.number().min(0).max(1).optional()
             .describe("Rate applied to vested pension/401k balance when accessible. Usually 1.0."),

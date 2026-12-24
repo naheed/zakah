@@ -65,6 +65,21 @@ describe('Streamable HTTP server', () => {
         await client.close();
     });
 
+    it('applies the one-time retirement assessment only when asked to', async () => {
+        const client = await connect();
+        const due = async (args: Record<string, unknown>) => {
+            const result = await client.callTool({
+                name: 'calculate_zakat',
+                arguments: { cash: 0, four_oh_one_k: 100000, madhab: 'bradford', ...args },
+            });
+            return (result.structuredContent as { zakatDue: number }).zakatDue;
+        };
+        expect(await due({ age: 60 })).toBeCloseTo(750);
+        expect(await due({ age: 60, first_retirement_access_year: true })).toBeCloseTo(1875);
+        expect(await due({ first_retirement_access_year: true })).toBeCloseTo(1875);
+        await client.close();
+    });
+
     it('does not log financial figures', async () => {
         const spies = (['log', 'info', 'warn', 'error'] as const).map((m) => vi.spyOn(console, m));
         const client = await connect();
