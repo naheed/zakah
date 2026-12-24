@@ -15,7 +15,7 @@ const DAY = 24 * 60 * 60 * 1000;
 
 const cells = (line: string) => line.trim().replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim());
 /** Compares whole model names, so gpt-6 does not match gpt-6-luna. */
-const names = (cell: string, model: string) => (cell.match(/[\w.-]+/g) ?? []).includes(model);
+const names = (cell: string, model: string) => !!cell.match(/[\w.-]+/g)?.some((name) => name === model);
 
 /** Google writes its tables in HTML inside the Markdown page. */
 const htmlTablesToMarkdown = (page: string) => page.replace(/<table[\s\S]*?<\/table>/gi, (table) => {
