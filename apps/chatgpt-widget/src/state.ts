@@ -1,8 +1,9 @@
 // AGPL-3.0-or-later
 import { isAmount } from './format';
-import type { ComparisonResult, SessionProgress, ZakatResult } from './types';
+import type { NisabDetails, ComparisonResult, SessionProgress, ZakatResult } from './types';
 
 export type View =
+    | { kind: 'nisab'; name: string; details: NisabDetails }
     | { kind: 'pending' }
     | { kind: 'error'; message: string }
     | { kind: 'session'; data: SessionProgress }
@@ -28,6 +29,14 @@ function recovery(detail: string) {
     return failure('The update could not be confirmed. Check your balances in chat before trying again.');
 }
 
+function validNisab(d: unknown): d is NisabDetails {
+    return record(d) && (d.standard === 'gold' || d.standard === 'silver')
+        && isAmount(d.gramsRequired) && isAmount(d.nisabValue)
+        && (d.asOf === null || typeof d.asOf === 'string')
+        && (d.freshness === 'current' || d.freshness === 'stale' || d.freshness === 'fallback')
+        && (d.basis === 'default' || d.basis === 'override');
+}
+
 export function readView(result: unknown): View {
     if (!record(result)) return malformed;
     if (result.isError) {
@@ -36,9 +45,15 @@ export function readView(result: unknown): View {
     }
     const d = result.structuredContent;
     if (!record(d)) return malformed;
+    if (d.nisabDetails !== undefined && !validNisab(d.nisabDetails)) return malformed;
+    if (d.type === 'nisab_info') {
+        if (typeof d.methodologyName !== 'string' || !validNisab(d.nisabDetails)) return malformed;
+        return { kind: 'nisab', name: d.methodologyName, details: d.nisabDetails };
+    }
     if (d.type === 'comparison') {
         if (!Array.isArray(d.comparisons) || d.comparisons.length < 2 || d.comparisons.length > 4 ||
-            !d.comparisons.every(r => record(r) && named(r.methodologyId) && named(r.methodologyName)) ||
+            !d.comparisons.every(r => record(r) && named(r.methodologyId) && named(r.methodologyName) &&
+                (r.nisabDetails === undefined || validNisab(r.nisabDetails))) ||
             new Set(d.comparisons.map(r => r.methodologyId)).size !== d.comparisons.length) return malformed;
         return { kind: 'comparison', data: d as unknown as ComparisonResult };
     }

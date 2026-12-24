@@ -1,4 +1,5 @@
 // AGPL-3.0-or-later
+import { PriceDate } from './Nisab';
 import { isAmount, money } from '../format';
 import type { ComparisonResult, MethodologyEntry } from '../types';
 
@@ -7,7 +8,7 @@ export function available(entry: MethodologyEntry): entry is MethodologyEntry & 
 }
 
 function threshold(entry: MethodologyEntry) {
-    const standard = entry.keyRules?.nisabStandard;
+    const standard = entry.nisabDetails?.standard ?? entry.keyRules?.nisabStandard;
     const metal = standard === 'gold' || standard === 'silver' ? standard + ' ' : '';
     if (typeof entry.isAboveNisab !== 'boolean' || !isAmount(entry.nisab)) return null;
     return <small>{entry.isAboveNisab ? 'Meets' : 'Below'} {metal}nisab of {money(entry.nisab)}</small>;
@@ -37,6 +38,7 @@ export function MethodologyComparisonCard({ result }: { result: ComparisonResult
                     </li>
                 ))}
             </ul>
+            <PriceDate details={valid[0]?.nisabDetails}/>
             {valid.length < rows.length && <p role="status">Ask in chat to retry the unavailable methods.</p>}
             <p className="zf-disclaimer">For a personal ruling, consult a qualified scholar.</p>
         </section>

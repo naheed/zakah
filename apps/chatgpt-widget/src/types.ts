@@ -19,12 +19,14 @@ export interface ZakatResult {
     isAboveNisab: boolean;
     methodology: string;
     methodologyId: string;
+    nisabDetails?: NisabDetails;
     reportLink: string;
 }
 
 /** Single methodology comparison entry */
 export interface MethodologyEntry {
     methodologyId: string;
+    nisabDetails?: NisabDetails;
     methodologyName: string;
     description?: string;
     zakatDue?: number;
@@ -61,4 +63,13 @@ export interface SessionProgress {
     runningZakat?: number;
     methodology: string;
     nextHint?: string;
+}
+
+export interface NisabDetails {
+    standard: 'gold' | 'silver';
+    gramsRequired: number;
+    nisabValue: number;
+    freshness: 'current' | 'stale' | 'fallback';
+    basis: 'default' | 'override';
+    asOf: string | null;
 }

@@ -5,6 +5,7 @@
  */
 
 import { useApp, useHostStyles } from '@modelcontextprotocol/ext-apps/react';
+import { NisabCard } from './components/Nisab';
 import { ZakatResultCard } from './components/ZakatResultCard';
 import { MethodologyComparisonCard } from './components/MethodologyComparisonCard';
 import { SessionProgressCard } from './components/SessionProgressCard';
@@ -83,6 +84,7 @@ export function App() {
     return (
         <div className="p-1">
             <span role="status" className="sr-only">Zakat results updated</span>
+            {view.kind === 'nisab' && <NisabCard name={view.name} details={view.details}/>}
             {view.kind === 'session' && <SessionProgressCard session={view.data} />}
             {view.kind === 'result' && <ZakatResultCard send={send} result={view.data} onOpenExternal={app?.openLink || (window as Window & { openai?: OpenAiBridge }).openai?.openExternal ? openExternalLink : undefined} />}
             {view.kind === 'comparison' && <MethodologyComparisonCard result={view.data} />}

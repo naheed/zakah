@@ -15,6 +15,7 @@ interface Props {
     onOpenExternal?: (url: string) => Promise<boolean>;
 }
 
+import { Basis, PriceDate } from './Nisab';
 import { money } from '../format';
 
 export function ZakatResultCard({ result, onOpenExternal, send }: Props) {
@@ -31,6 +32,8 @@ export function ZakatResultCard({ result, onOpenExternal, send }: Props) {
             <p className="zf-muted">
                 {result.isAboveNisab ? 'Nisab met' : gap + ' below nisab'} · Threshold {money(result.nisab)}
             </p>
+            <Basis details={result.nisabDetails}/>
+            <PriceDate details={result.nisabDetails}/>
             <dl className="zf-surface p-3 my-3 space-y-2 text-sm">
                 <div className="zf-pair"><dt>Assets counted before deductions</dt><dd>{money(result.totalAssets)}</dd></div>
                 <div className="zf-pair"><dt>Deductible liabilities</dt><dd>{result.totalLiabilities > 0 && '−'}{money(result.totalLiabilities)}</dd></div>
