@@ -113,7 +113,7 @@ const OPTIONAL_LABELS: Record<SessionAssetType, string> = {
 };
 
 const OFFER = "One optional question covers the rest: is there anything else to include";
-const NOTHING_MORE = "The user can edit a balance or finish. Nothing else is required.";
+const NOTHING_MORE = "The user can edit a balance or finish. Nothing else is required. The optional question about anything else was already returned in this session, so a reply is complete with the subtotal and the choice to edit or finish.";
 
 /** The next step when nothing is unclear. It never walks through the categories one by one. */
 function nextStep(session: ZakatSessionState, unanswered: SessionAssetType[]) {
@@ -169,7 +169,7 @@ function sessionText(session: ZakatSessionState, state: ReturnType<typeof progre
         ...state.details.map(({ field, value }) => `${field} ${inUnits(field, value)}`),
     ].join(', ') || 'none';
     const lines = [
-        `Confirmed: ${balances}. Skipped: ${list(state.skipped)}. Not answered: ${list(state.unanswered)}.`,
+        `Confirmed: ${balances}. Skipped: ${list(state.skipped)}.`,
         `Methodology: ${session.madhab}. Session revision: ${session.revision} (send as expectedRevision with the next edit).`,
     ];
     if (state.calculationInput) lines.push(`calculate_zakat input: ${JSON.stringify(state.calculationInput)}`);
@@ -301,7 +301,7 @@ const failure = (text: string) => ({ isError: true, content: [{ type: "text" as 
 export function registerInteractiveTools(server: McpServer) {
     server.registerTool("start_session", {
         title: "Start Session",
-        description: "Start an ephemeral in-memory Zakat session for step-by-step entry. Use this when the user chooses to go step by step. It covers the same assets and deductions as calculate_zakat, starting with six basics: cash, investment gold and silver by value, long-term stocks, one combined retirement balance and debts due now. A specific nisab standard is only available in calculate_zakat. Balances expire 30 minutes after the last update.",
+        description: "Start an ephemeral in-memory Zakat session for step-by-step entry. Use this when the user chooses to go step by step. It covers the same assets and deductions as calculate_zakat, each under its own field. Only cash is needed, and everything else is optional. A specific nisab standard is only available in calculate_zakat. Balances expire 30 minutes after the last update.",
         inputSchema: z.strictObject({ madhab: method.optional() }),
         outputSchema: { ...sessionInfo, expiresInMinutes: z.number(), supportedCategories: z.record(category, z.string()) },
         annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false, idempotentHint: false },
@@ -331,7 +331,7 @@ export function registerInteractiveTools(server: McpServer) {
                 .describe("Counted amounts beyond the six basic categories. Edit each one by its field."),
             reviewedCategories: z.array(category),
             skippedCategories: z.array(category),
-            unansweredCategories: z.array(category),
+            unansweredCategories: z.array(category).describe("Never mentioned, so not counted. Only cash is needed. The rest are optional, not a list of questions to ask."),
             runningZakat: z.number().describe("Zakat on the balances and details listed here. Amounts in handoff are left out."),
             provisional: z.boolean().describe("True while anything is unanswered, skipped or left out in handoff."),
             nextHint: z.string(),

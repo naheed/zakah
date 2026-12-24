@@ -163,7 +163,7 @@ const ALTERNATIVES = ['gold_grams', 'silver_grams', 'roth_ira_contributions', 'r
 const BASIC_FIELDS: Record<string, string> = { gold: 'gold_value', silver: 'silver_value', retirement: 'retirement_total' };
 
 describe('the next step in a guided session', () => {
-    const NOTHING_MORE = 'The user can edit a balance or finish. Nothing else is required.';
+    const NOTHING_MORE = expect.stringMatching(/^The user can edit a balance or finish\. Nothing else is required\./);
     const hint = (result: Args) => result.nextHint as string;
     async function entered(entries: [string, number][], madhab = 'bradford') {
         const session = await newSession(madhab);
@@ -181,7 +181,10 @@ describe('the next step in a guided session', () => {
     ] as [string, [string, number][]][])('offers a %s user one optional question, once, and never works through the list', async (_, entries) => {
         const { hints, edit, review } = await entered(entries);
         expect(hints[0]).toMatch(/finish now.*such as gold, silver, investments, retirement accounts, debts due now\?/);
-        for (const text of [...hints.slice(1), hint(await review())]) expect(text).toBe(NOTHING_MORE);
+        for (const text of [...hints.slice(1), hint(await review())]) {
+            expect(text).toEqual(NOTHING_MORE);
+            expect(text).not.toMatch(/gold|silver|investments|retirement|debts/);
+        }
         const { calculationInput } = await edit({ operation: 'finish' });
         expect(calculationInput).toMatchObject(Object.fromEntries(entries));
     });
@@ -212,7 +215,7 @@ describe('the next step in a guided session', () => {
         expect(first).toMatchObject({ revision: 1, expiresAt: before.expiresAt });
         expect(hint(await edit({ operation: 'finish' }))).toMatch(/already shown.*Next step: calculate_zakat/);
         const changed = await edit({ assetType: 'cash', amount: 100 });
-        expect(hint(changed)).toBe(NOTHING_MORE);
+        expect(hint(changed)).toEqual(NOTHING_MORE);
         expect(hint(await edit({ operation: 'finish' }))).toContain('Confirm these balances once');
     });
 
