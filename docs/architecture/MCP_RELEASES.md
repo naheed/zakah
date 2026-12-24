@@ -46,7 +46,7 @@ Do not edit `released.json` to make the tests pass. It changes only in a release
 
 ## Release
 
-1. Branch from `main`. Raise the version and record the tools:
+1. Make a release branch from `main`, so that later merges to `main` can't change what you test. Raise the version and record the tools:
 
    ```bash
    npm version minor --no-git-tag-version --workspace=apps/mcp-server
@@ -54,10 +54,10 @@ Do not edit `released.json` to make the tests pass. It changes only in a release
    npm run contract --workspace=apps/mcp-server -- write
    ```
 
-2. Merge that branch to `main`.
-3. Deploy `main` to the test server. Connect its address privately in Claude and ChatGPT, and run the [host checks](../../apps/chatgpt-widget/HOST_CHECKS.md) in both.
-4. Open a pull request from `main` to `production`. CI compares it with the version it replaces. Merge it with **Create a merge commit**. A squash makes the two branches drift apart.
-5. When the build finishes, check that `/health` shows the new version.
+2. Deploy the release branch to the test server. Connect its address privately in Claude and ChatGPT, and run the [host checks](../../apps/chatgpt-widget/HOST_CHECKS.md) in both.
+3. Open a pull request from the release branch to `production`. CI compares it with the version it replaces. Merge it with **Create a merge commit**. A squash makes the two branches drift apart.
+4. When the build finishes, check that `/health` shows the new version.
+5. Merge `production` back to `main`, also with a merge commit.
 
 Sessions are held in memory, so a release ends any guided session that is open.
 
