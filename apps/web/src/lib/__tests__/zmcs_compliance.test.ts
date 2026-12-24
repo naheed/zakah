@@ -99,8 +99,14 @@ describe('ZMCS Metadata Completeness', () => {
                 expect(config.meta.description.length).toBeGreaterThan(10);
             });
 
-            it('has compatible ZMCS version', () => {
-                expect(config.meta.zmcs_version).toEqual('1.0.0');
+            it('has compatible ZMCS 1.x version', () => {
+                expect(config.meta.zmcs_version).toMatch(/^1\.\d+\.\d+$/);
+                if (id === 'bradford') {
+                    expect(config.meta.zmcs_version).toEqual('1.1.0');
+                } else {
+                    // Other presets do not use v1.1.0 optional fields and remain 1.0.0-compatible
+                    expect(config.meta.zmcs_version).toEqual('1.0.0');
+                }
             });
 
             it('has standard thresholds', () => {

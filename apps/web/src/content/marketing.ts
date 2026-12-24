@@ -85,12 +85,12 @@ export const whatsCovered = {
     methodologies: [
         { name: "Sheikh Joe Bradford", tradition: "Modern", key: "Retirement & passive ETF rules" },
         { name: "AMJA", tradition: "Modern", key: "Assembly of Muslim Jurists" },
-        { name: "Imam Tahir Anwar", tradition: "Hanafi", key: "Bay Area community scholar" },
-        { name: "Dr. Al-Qaradawi", tradition: "Modern Fiqh", key: "Fiqh al-Zakah theory" },
-        { name: "Hanafi", tradition: "Classical", key: "No jewelry Zakat" },
+        { name: "Imam Tahir Anwar", tradition: "Hanafi", key: "Strong ownership, full retirement" },
+        { name: "Dr. Al-Qaradawi", tradition: "Modern Fiqh", key: "Fiqh al-Zakah & 10% rental rate" },
+        { name: "Hanafi", tradition: "Classical", key: "Jewelry zakatable, full debt deduction" },
         { name: "Shafi'i", tradition: "Classical", key: "No debt deductions" },
-        { name: "Maliki", tradition: "Classical", key: "Jewelry above 200 dirhams" },
-        { name: "Hanbali", tradition: "Classical", key: "Strictest retirement rules" },
+        { name: "Maliki", tradition: "Classical", key: "Jewelry exempt, 12-month debt rule" },
+        { name: "Hanbali", tradition: "Classical", key: "Full debt deduction, jewelry exempt" },
     ],
     assets: [
         { id: "Cash & Savings", label: "Cash" },

@@ -60,7 +60,7 @@ export default defineConfig({
     ],
     resolve: {
         alias: {
-            '@': path.resolve(__dirname, './src'),
+            '@': path.resolve(import.meta.dirname, './src'),
         },
     },
     css: {
@@ -71,7 +71,9 @@ export default defineConfig({
     },
     build: {
         cssCodeSplit: false,
-        rollupOptions: {
+        rolldownOptions: {
+            // The SDK debug transport prints complete tool payloads, including report URLs.
+            treeshake: { manualPureFunctions: ['console.debug'] },
             output: {
                 manualChunks: undefined,
             },

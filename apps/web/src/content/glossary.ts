@@ -16,7 +16,7 @@ export const GLOSSARY: Record<string, GlossaryTerm> = {
         term: "Hawl",
         definition: "The lunar year (approx. 354 days) that must pass while you possess wealth above the Nisab threshold before Zakat becomes due.",
         phonetic: "/ḥawl/",
-        scholarly_note: "If wealth dips below Nisab during the year, the Hawl resets (Hanafi view). Others require Nisab only at the beginning and end."
+        scholarly_note: "If wealth dips below Nisab during the year, the Hawl resets (Shafi'i, Maliki, and Hanbali view). The Hanafi school requires Nisab only at the beginning and end of the year."
     },
     mal_dimar: {
         term: "Māl Ḍimār",

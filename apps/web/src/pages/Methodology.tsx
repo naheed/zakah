@@ -685,8 +685,12 @@ const Methodology = () => {
                     <li className="flex gap-4">
                       <div className="mt-1 w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
                       <div className="space-y-1">
-                        <p className="text-sm font-bold text-foreground leading-none">Joe Bradford</p>
-                        <p className="text-xs text-muted-foreground italic">"Simple Zakat Guide" - Modern synthesis of classical fiqh for Western financial assets.</p>
+                        <p className="text-sm font-bold text-foreground leading-none">Sheikh Joe Bradford</p>
+                        <p className="text-xs text-muted-foreground italic">
+                          &ldquo;Simple Zakat Guide&rdquo; (3rd Ed.) &mdash; Modern synthesis of classical fiqh for Western financial assets (
+                          <a href="https://simplezakatguide.com/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline not-italic">simplezakatguide.com</a>
+                          ).
+                        </p>
                       </div>
                     </li>
                     <li className="flex gap-4">

@@ -149,3 +149,28 @@ describe('add_asset', () => {
         expect(first.text + second.text).not.toContain('59½');
     });
 });
+
+describe('confirmed portfolio corrections', () => {
+    it.each([
+        ['passive', {stocks:40000}, 850],
+        ['active', {active_trading:40000}, 1550],
+        ['split', {stocks:20000, active_trading:20000}, 1200],
+    ] as const)('replaces the investment classification with %s without counting it twice',async (_,holdings,expected)=>{
+        const args = {cash:25000,loans:3000,...holdings};
+        const direct = await calculated(args);
+        expect(direct.bradford.zakatDue).toBe(expected);
+        expect(await compared(args)).toEqual(direct);
+    });
+    it('retains a disclosed assumption when retirement access is unknown',async()=>{
+        const args = {cash:20000, four_oh_one_k:100000};
+        const response = await call('calculate_zakat',{...args, madhab:'bradford'});
+        expect(response.structuredContent.breakdown).toMatchObject({assumptions:[expect.stringContaining('under 59½')]});
+        expect(await calculated(args)).toEqual(await compared(args));
+    });
+    it('provides clarification and neutrality instructions on connection',()=>{
+        const guidance=client.getInstructions();
+        for(const phrase of ['active trading','wearable jewelry','debt currently due','never their exact age','Do not recommend a method']) {
+            expect(guidance).toContain(phrase);
+        }
+    });
+});

@@ -95,9 +95,9 @@ describe('Widget Types — ComparisonResult', () => {
 
     it('each entry has keyRules', () => {
         for (const entry of validComparison.comparisons) {
-            expect(entry.keyRules.passiveInvestmentRate).toBeTypeOf('number');
-            expect(entry.keyRules.liabilityMethod).toBeTypeOf('string');
-            expect(entry.keyRules.nisabStandard).toBeTypeOf('string');
+            expect(entry.keyRules?.passiveInvestmentRate).toBeTypeOf('number');
+            expect(entry.keyRules?.liabilityMethod).toBeTypeOf('string');
+            expect(entry.keyRules?.nisabStandard).toBeTypeOf('string');
         }
     });
 

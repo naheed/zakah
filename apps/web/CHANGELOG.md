@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## 🌟 Feature Highlights (Quick Look)
 | Version | Major Feature | Released |
 |---|---|---|
+| **v0.33.0** | 📜 **ZMCS v1.1.0 & Bradford Audit** — *Simple Zakat Guide* (3rd Ed.) Alignment, MCP Launch & Doc Sync | Dec 24, 2026 |
 | **v0.30.0** | ⚡ **Real-Time Methodology Engine** — Interactive "Theory vs Practice" Comparisons | Feb 16, 2026 |
 | **v0.29.0** | 🎨 **Visual & UX Polish** — "Financial Statement" Hero, Scroll Cues, Phosphor Icons | Feb 15, 2026 |
 | **v0.28.0** | 🔒 **Security & Classification Overhaul** — AGPL, Two-Tier Encryption, Upload & Plaid Fixes | Feb 15, 2026 |
@@ -24,6 +25,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 | **v0.11.0** | 🧾 **Donation Tracking** (Receipt Scanning) | Jan 6, 2026 |
 | **v0.6.0** | 🕌 **Madhab Support** (4 Schools of Thought) | Jan 3, 2026 |
 | **v0.1.0** | 🧠 **AI Extraction** (Asset Intelligence) | Dec 30, 2025 |
+
+---
+
+## [0.33.0] - 2026-12-24 (ZMCS v1.1.0 & Scholarly Methodology Audit)
+
+### Added
+- **ZMCS v1.1.0 Specification**: Optional backward-compatible fields `assets.retirement.first_access_method` (`"net_of_tax"`) and `assets.crypto.liquidity_pool_rate` (defaults to `trading_rate`), leaving all existing `1.0.0` presets untouched.
+- **Live MCP Server (`mcp.zakatflow.org`)**: Streamable HTTP connector for Claude and ChatGPT, plus OpenAI Portable Agent Plugin packaging.
+- **Gemini Helium Extraction**: Upgraded statement and receipt extraction to Google Gemini Helium.
+
+### Changed
+- **Sheikh Joe Bradford Preset (`v1.1.0`)**: Audited against *Simple Zakat Guide* (3rd Ed.) and official rulings — aligned debt deduction to `current_due_only`, exempted inactive `land_banking` annually (paid once upon sale), exempted DeFi LP principal while held (`liquidity_pool_rate: 0.0`), added first-access net-of-tax retirement assessment, updated AAOIFI Standard No. 35 citations, and clarified HSA cash vs. invested guidance.
+- **Site & GitHub Docs Sync**: Updated `/methodology`, `/methodology/zmcs`, `/methodology/zmcs/contributing`, `/jurisprudence`, `/about`, `/changelog`, wizard guidance, and GitHub markdown docs.
+
+### Fixed
+- **Nisab, Case Study & Reports**: Daily gold/silver price refresh, methodology-aware Nisab defaults, recovered bad-debt inclusion, engine-computed Ahmed Family case study, and report deep-links.
 
 ---
 

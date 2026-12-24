@@ -289,7 +289,7 @@ Al-Qaradawi explicitly rejects Bradford's total exemption for accessible defined
 
 | Methodology | ZMCS `zakatability` | Under 59½ | Over 59½ | Roth Contributions |
 | :--- | :--- | :--- | :--- | :--- |
-| **Bradford (Balanced)** | `conditional_age` | Exempt | 30% proxy on market value | 30% proxy |
+| **Sheikh Joe Bradford** | `conditional_age` | Exempt | First year net of tax (`first_access_method`); 30% proxy thereafter | 30% proxy |
 | **AMJA** | `net_accessible` | Net accessible (balance − taxes − 10% penalty) | Net accessible | 100% (accessible) |
 | **Al-Qaradawi** | `net_accessible` | Net accessible | Net accessible | 100% (accessible) |
 | **Imam Tahir Anwar** | `full` | 100% of vested balance | 100% of vested balance | 100% |
@@ -301,7 +301,7 @@ Al-Qaradawi explicitly rejects Bradford's total exemption for accessible defined
 | :--- | :--- |
 | **Roth IRA/401k Contributions** | Always accessible without penalty. Bradford: 30% proxy. Others: 100% |
 | **Roth Earnings** | Subject to penalty if under 59½. Follows the methodology's retirement rules |
-| **HSA** | Accessible for medical expenses at any age → Always zakatable |
+| **HSA** | Accessible for medical expenses at any age → Cash balances 100% zakatable; invested portions follow the methodology's investment rule (e.g., 30% proxy under Bradford). FSAs and HRAs are employer-controlled and exempt. |
 | **457(b) Governmental** | No 10% penalty → May be more accessible |
 | **Defined Benefit Pension** | Apply vested amount; inaccessible until retirement triggers exemption |
 
@@ -338,11 +338,13 @@ Al-Qaradawi explicitly rejects Bradford's total exemption for accessible defined
 
 ### DeFi and Liquidity Pools
 
-**Ruling**: Zakatable on the **current redeemable value** of your position.
+**Majority View**: Zakatable on the **current redeemable value** of your position (accounting for impermanent loss).
+
+**Sheikh Joe Bradford (*Simple Zakat Guide*, pp. 75–76 & Feb 2026 Crypto Guide)**: Liquidity pool (LP) tokens represent an ongoing project stake rather than liquid currency — the locked principal is **exempt annually while held** (`assets.crypto.liquidity_pool_rate: 0.0` in ZMCS `v1.1.0`), and Zakat is due only on yield/dividends when received and on gross proceeds when sold.
 
 **Caution**: Many DeFi protocols involve riba (interest-bearing lending). Scholars differ on the permissibility of participation. If impermissible, the interest portion must be purified through charitable donation.
 
-**Impermanent Loss**: Calculate Zakat on what you can actually withdraw today, not original deposit value.
+**Impermanent Loss**: Under redeemable-value methodologies, calculate Zakat on what you can actually withdraw today, not original deposit value.
 
 ### NFTs (Non-Fungible Tokens)
 
@@ -453,31 +455,27 @@ The employer's matching contribution is a conditional promise. Only upon vesting
 | Intent | Treatment | Rate |
 |--------|-----------|------|
 | **Personal Residence** | Exempt (Qunya) | 0% |
-| **Rental Income** | Income Only | 2.5% on net rent |
+| **Rental Income** | Income Only | 2.5% on net rent (10% under Al-Qaradawi) |
 | **Trade/Flipping** | Full Market Value | 2.5% annually |
-| **Land Banking/Speculation** | Full Market Value | 2.5% annually |
+| **Land Banking/Speculation** | Full Market Value (Majority); Exempt while held / once upon sale (Bradford) | 2.5% annually (0% annually under Bradford) |
 
 ### Rental Property: The Scholarly Debate
 
-#### Majority Position (Net Income Only)
+#### Majority Position (2.5% on Accumulated Net Income)
 The structure itself is exempt as a productive asset—analogous to agricultural land. Zakat is due only on the net rental income once it accumulates in cash, reaches Nisab, and a year passes.
 
-**Evidence**: Some scholars suggest 5-10% of gross rent (analogous to agricultural produce at harvest), though 2.5% on accumulated net income is more common in contemporary practice.
-
-#### Al-Qaradawi's Position (Full Value + Income)
-Dr. Yusuf Al-Qaradawi argues rental properties should be treated as investment capital. Calculate 2.5% on:
-- The market value of the property itself, **plus**
-- Any retained rental income
-
-**Rationale**: This preserves the redistributive purpose of Zakat and accounts for wealth accumulation through property appreciation.
+#### Al-Qaradawi's Position (10% on Net Rental Income — Agricultural Analogy)
+Dr. Yusuf Al-Qaradawi agrees that the rental building itself is an exempt productive asset (`rental_property.zakatable: false`), but analogizes rental buildings to land watered by rain (*ʿushr*):
+- Zakat is due on **net rental income at 10%** (or 5% on gross rent if expenses are not deducted), without waiting for a Hawl.
+- Implemented in ZakatFlow via ZMCS `v1.0.1` multi-rate calculation (`rental_property.income_rate: 0.10`).
 
 ### Land Banking and Speculation
 
-**NZF UK Position**: If land was purchased with the clear intention of selling for profit or capital appreciation, Zakat is due annually at 2.5% of its approximate sale price.
+**Majority / NZF UK Position**: If land was purchased with the clear intention of selling for profit or capital appreciation, Zakat is due annually at 2.5% of its approximate sale price.
 
-**Alternative Timing**: Some scholars permit deferring payment until the land is sold. In this case, Zakat for all prior years (calculated based on the land's value each year) becomes immediately due.
+**Sheikh Joe Bradford (*Simple Zakat Guide*, p. 64) & Maliki Muhtakir View**: Inactive or undeveloped land held passively as a long-term investment (not actively marketed/flipped) is **exempt annually while held** (`land_banking: { zakatable: false, rate: 0.0 }` in Bradford's ZMCS config); Zakat is paid once on the net proceeds when sold. Active flipping/properties listed for sale (`for_sale`) remain zakatable annually at 100% of market value.
 
-**Maliki View**: If held as Muhtakir (speculator), Zakat may be due only for one year upon sale. However, the majority view of annual payment is considered safer and aligns with AAOIFI principles.
+**Alternative Timing**: Some scholars permit deferring payment until the land is sold, then paying for all prior years based on each year's value.
 
 ### REITs (Real Estate Investment Trusts)
 
@@ -672,7 +670,7 @@ ZakatFlow implements all these positions through the **Zakat Methodology Configu
 - AAOIFI Shari'ah Standard No. 35: Zakat
 - AAOIFI Financial Accounting Standard (FAS) 39 (supersedes FAS 9, 2021)
 - Mufti Taqi Usmani, *Fatawa on Zakat and Modern Finance*
-- Sheikh Joe Bradford, *Simple Zakat Guide: Understand and Calculate Your Zakat*
+- Sheikh Joe Bradford, *Simple Zakat Guide: Understand and Calculate Your Zakat* (3rd Ed., March 2022; [simplezakatguide.com](https://simplezakatguide.com/))
 - AMJA (Assembly of Muslim Jurists of America), Fatwa #77832 on Retirement Accounts
 - Imam Tahir Anwar, Zaytuna College — Hanafi methodology lectures
 - National Zakat Foundation UK, *Zakat on Investments Guide*

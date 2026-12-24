@@ -6,7 +6,7 @@ export const ZMCS_TEMPLATE: ZakatMethodologyConfig = {
         "id": "zmcs-template",
         "name": "ZMCS Template",
         "version": "1.0.0",
-        "zmcs_version": "1.0.0",
+        "zmcs_version": "1.1.0",
         "author": "ZakatFlow",
         "description": "Template configuration for Zakat Methodology Configuration Standard (ZMCS). customize this file to define your own Zakat calculation methodology.",
         "ui_label": "Custom Methodology",

@@ -56,7 +56,7 @@ export function MethodologyContributing() {
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                        <p>Create a new TypeScript file in <code className="text-sm bg-muted px-1.5 py-0.5 rounded">src/lib/config/presets/</code> (e.g., <code className="text-sm bg-muted px-1.5 py-0.5 rounded">my_methodology.ts</code>).</p>
+                        <p>Create a new TypeScript file in <code className="text-sm bg-muted px-1.5 py-0.5 rounded">packages/core/src/config/presets/</code> (e.g., <code className="text-sm bg-muted px-1.5 py-0.5 rounded">my_methodology.ts</code>).</p>
                         <div className="p-3 bg-muted/40 rounded-md border border-border/50 text-sm">
                             <p className="font-semibold mb-1 text-xs uppercase tracking-wide text-muted-foreground">Type Contract</p>
                             <code className="block font-mono text-xs">
@@ -67,11 +67,11 @@ export function MethodologyContributing() {
                         </div>
                         <ul className="list-disc pl-6 space-y-1 text-muted-foreground">
                             <li><strong className="text-foreground">Base Config:</strong> Start by copying an existing preset (like <code className="text-sm bg-muted px-1.5 py-0.5 rounded">hanafi.ts</code>).</li>
-                            <li><strong className="text-foreground">Metadata:</strong> Define the <code className="text-sm bg-muted px-1.5 py-0.5 rounded">meta</code> section with a unique ID, name, and source attribution.</li>
+                            <li><strong className="text-foreground">Metadata:</strong> Define the <code className="text-sm bg-muted px-1.5 py-0.5 rounded">meta</code> section with a unique ID, name, <code className="text-sm bg-muted px-1.5 py-0.5 rounded">zmcs_version</code> (<code className="text-sm bg-muted px-1.5 py-0.5 rounded">1.1.0</code>), and <code className="text-sm bg-muted px-1.5 py-0.5 rounded">reference</code> source attribution.</li>
                             <li><strong className="text-foreground">Rules:</strong> Adjust <code className="text-sm bg-muted px-1.5 py-0.5 rounded">assets</code>, <code className="text-sm bg-muted px-1.5 py-0.5 rounded">liabilities</code>, and <code className="text-sm bg-muted px-1.5 py-0.5 rounded">thresholds</code> sections.</li>
                         </ul>
                         <p className="text-xs text-muted-foreground italic">
-                            💡 Tip: Consult the <strong>ZMCS Specification</strong> tab for valid enum values for each field.
+                            Tip: Consult the <strong>ZMCS Specification</strong> page for valid enum values and optional <code className="bg-muted px-1 py-0.5 rounded">v1.1.0</code> fields.
                         </p>
                     </CardContent>
                 </Card>
@@ -87,7 +87,7 @@ export function MethodologyContributing() {
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <p>Add your config to <code className="text-sm bg-muted px-1.5 py-0.5 rounded">src/lib/config/presets/index.ts</code>:</p>
+                        <p>Add your config to <code className="text-sm bg-muted px-1.5 py-0.5 rounded">packages/core/src/config/presets/index.ts</code> (then rebuild <code className="text-sm bg-muted px-1.5 py-0.5 rounded">@zakatflow/core</code>):</p>
                         <pre tabIndex={0} className="mt-3 p-4 bg-muted/50 rounded-lg text-xs font-mono overflow-x-auto">
                             {`import { MY_METHODOLOGY_CONFIG } from './my_methodology';
 
@@ -110,13 +110,14 @@ export const ZAKAT_PRESETS = {
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-3">
-                        <p>Run the compliance test suite to ensure your methodology meets system standards:</p>
+                        <p>Build the core package and run the compliance test suite to ensure your methodology meets system standards:</p>
                         <pre tabIndex={0} className="p-4 bg-muted/50 rounded-lg text-xs font-mono overflow-x-auto">
-                            {`npm test -- apps/web/src/lib/__tests__/zmcs_compliance.test.ts`}
+                            {`npm --workspace=packages/core run build
+npm --workspace=apps/web run test -- src/lib/__tests__/zmcs_compliance.test.ts`}
                         </pre>
                         <p className="text-sm text-muted-foreground">This ensures the config is structurally valid, produces a calculation &gt; 0 for the canonical test case, and does not crash the calculator.</p>
                         <p className="text-xs text-muted-foreground italic mt-2">
-                            🚀 Tip: Run <code className="bg-muted px-1 py-0.5 rounded">npm run dev</code> to launch the app locally. Your new preset will appear in the dropdown immediately.
+                            Tip: Run <code className="bg-muted px-1 py-0.5 rounded">npm run dev</code> to launch the app locally. Your new preset will appear in the dropdown immediately.
                         </p>
                     </CardContent>
                 </Card>
@@ -154,11 +155,11 @@ export const ZAKAT_PRESETS = {
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                        <p>Each ZMCS config field can have a corresponding user-facing tooltip in the calculator. These are managed in <code className="text-sm bg-muted px-1.5 py-0.5 rounded">src/content/fiqhExplanations.ts</code>.</p>
+                        <p>Each ZMCS config field can have a corresponding user-facing tooltip in the calculator. These are managed in <code className="text-sm bg-muted px-1.5 py-0.5 rounded">apps/web/src/content/fiqhExplanations.ts</code>.</p>
                         <ul className="list-disc pl-6 space-y-2 text-muted-foreground">
                             <li><strong className="text-foreground">Static entries:</strong> Add to <code className="text-sm bg-muted px-1.5 py-0.5 rounded">staticExplanations</code> for content that is universally true across all methodologies.</li>
                             <li><strong className="text-foreground">Dynamic entries:</strong> Add inside <code className="text-sm bg-muted px-1.5 py-0.5 rounded">getFiqhExplanations(config)</code> for content that adapts based on the active methodology (e.g., liability method, passive rate).</li>
-                            <li><strong className="text-foreground">Cross-reference:</strong> Set <code className="text-sm bg-muted px-1.5 py-0.5 rounded">helpText</code> on the corresponding <code className="text-sm bg-muted px-1.5 py-0.5 rounded">ZMCSField</code> in <code className="text-sm bg-muted px-1.5 py-0.5 rounded">zmcs-docs.ts</code> to link the spec to the tooltip key.</li>
+                            <li><strong className="text-foreground">Cross-reference:</strong> Set <code className="text-sm bg-muted px-1.5 py-0.5 rounded">helpText</code> on the corresponding <code className="text-sm bg-muted px-1.5 py-0.5 rounded">ZMCSField</code> in <code className="text-sm bg-muted px-1.5 py-0.5 rounded">apps/web/src/content/zmcs-docs.ts</code> to link the spec to the tooltip key.</li>
                         </ul>
                         <div className="mt-3 p-3 bg-muted/30 rounded-lg border border-border/40 text-sm text-muted-foreground space-y-1">
                             <p className="font-semibold text-foreground">Content Standards</p>

@@ -19,7 +19,7 @@
 import { Coins, Bank, Gavel, Scales, Calculator, Scroll, Buildings, Wallet, UserMinus, Icon, CurrencyBtc, HouseLine, Briefcase, ChartLineUp, PiggyBank, HandCoins } from "@phosphor-icons/react";
 
 // =============================================================================
-// ZMCS UI Documentation Content (v1.0)
+// ZMCS UI Documentation Content (v1.1.0)
 // =============================================================================
 //
 // This file defines the structured content for the ZMCS specification page
@@ -28,7 +28,7 @@ import { Coins, Bank, Gavel, Scales, Calculator, Scroll, Buildings, Wallet, User
 // options, and default value.
 //
 // This is the USER-FACING documentation layer. For the machine-readable schema,
-// see src/lib/config/schema.ts.
+// see packages/core/src/config/schema.ts.
 //
 
 export interface ZMCSField {
@@ -81,13 +81,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "meta.version",
                 type: "string",
-                description: "Semantic version of this config file (e.g., '1.0.0'). Tracks rule changes over time.",
+                description: "Semantic version of this config file (e.g., '1.1.0'). Tracks rule changes over time.",
                 required: true,
             },
             {
                 path: "meta.zmcs_version",
                 type: "string",
-                description: "ZMCS schema version this config targets. Enables forward-compatibility checking.",
+                description: "ZMCS schema version this config targets (e.g., '1.1.0'; '1.0.x' configs remain fully compatible).",
                 default: "1.0.0",
                 required: true,
             },
@@ -110,29 +110,41 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 required: false,
             },
             {
+                path: "meta.tier",
+                type: "enum",
+                description: "Maintenance tier of this preset.",
+                options: [
+                    { value: "official", label: "Official — Maintained and tested by ZakatFlow based on published scholarly sources." },
+                    { value: "community", label: "Community — Contributed by external scholars or institutions." },
+                ],
+                default: "community",
+                required: false,
+                category: "metadata",
+            },
+            {
                 path: "meta.scholar_url",
                 type: "string (url)",
                 description: "Link to the scholar's website or institution's official page.",
                 required: false,
             },
             {
-                path: "meta.certification.certified_by",
+                path: "meta.reference.authority",
                 type: "string",
-                description: "Name of the certifying scholar or Shariah board that reviewed and approved this methodology configuration.",
+                description: "Name of the scholar, fiqh text, or Shariah institution whose rulings this configuration represents.",
                 required: false,
                 category: "metadata",
             },
             {
-                path: "meta.certification.date",
+                path: "meta.reference.date",
                 type: "string (ISO 8601)",
-                description: "Date of the certification or approval (e.g., '2025-01-15').",
+                description: "Publication or revision date of the referenced ruling or source text (e.g., '2026-02-26').",
                 required: false,
                 category: "metadata",
             },
             {
-                path: "meta.certification.url",
+                path: "meta.reference.url",
                 type: "string (url)",
-                description: "Link to the public fatwa, paper, or official ruling document.",
+                description: "Link to the public fatwa, book, or official ruling document.",
                 required: false,
                 category: "metadata",
             },
@@ -374,7 +386,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.crypto.liquidity_pool_rate",
                 type: "number (0-1)",
-                description: "Optional Zakat rate on DeFi liquidity pool (LP) token principal. Omit to inherit trading_rate (1.0). Bradford sets 0.0 (only yield/dividends received or gross proceeds upon sale are zakatable).",
+                description: "Optional Zakat rate on DeFi liquidity pool (LP) token principal (v1.1.0). Omit to inherit trading_rate (1.0). Bradford sets 0.0 (only yield/dividends received or gross proceeds upon sale are zakatable).",
                 default: "trading_rate",
                 required: false,
                 group: "Cryptocurrency",
@@ -515,7 +527,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.retirement.first_access_method",
                 type: "enum",
-                description: "One-time method for the year 'conditional_age' funds first become accessible. It replaces post_threshold_method for that year only. Omit it for no one-time assessment.",
+                description: "One-time method for the year 'conditional_age' funds first become accessible (v1.1.0). It replaces post_threshold_method for that year only. Omit it for no one-time assessment.",
                 options: [
                     { value: "net_of_tax", label: "Net of Tax — Full balance minus income tax, once (Bradford)." },
                 ],
@@ -633,14 +645,14 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.real_estate.land_banking.zakatable",
                 type: "boolean",
-                description: "Whether undeveloped land held for long-term appreciation is zakatable.",
+                description: "Whether undeveloped/inactive land held for long-term appreciation is zakatable annually. Majority views set true; Bradford sets false (exempt annually while held passively, paid once upon sale).",
                 required: true,
                 group: "Real Estate",
             },
             {
                 path: "assets.real_estate.land_banking.rate",
                 type: "number (0-1)",
-                description: "Zakat rate on land held for appreciation. Typically 1.0 (full market value).",
+                description: "Zakat rate on land held for appreciation. Typically 1.0 (full market value) in majority views; 0.0 in Bradford.",
                 default: "1.0",
                 required: true,
                 group: "Real Estate",
@@ -844,6 +856,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 description: "How student loan debt is deducted.",
                 options: [
                     { value: "full", label: "Total amount due." },
+                    { value: "12_months", label: "12 months of student loan payments." },
                     { value: "current_due", label: "Only current payment due." },
                     { value: "none", label: "Not deductible." },
                 ],

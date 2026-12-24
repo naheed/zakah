@@ -3,7 +3,7 @@
 | **Author** | ZakatFlow Engineering Team |
 | :--- | :--- |
 | **Status** | Living Document |
-| **Last Updated** | February 17, 2026 (v0.32.0 — Open Source Community Launch) |
+| **Last Updated** | December 24, 2026 (v0.33.0 — ZMCS v1.1.0 & Bradford Alignment) |
 | **Audience** | Engineering, Product, Security, Open-Source Contributors |
 
 ## 1. Overview
@@ -33,7 +33,7 @@ graph TD
     Client -->|Syncs| SupabaseDB[Supabase - Postgres]
     Client -->|Auth| SupabaseAuth[GoTrue / Google OAuth]
     Client -->|Uses| Core[@zakatflow/core - ZMCS Engine]
-    MCP[MCP Server - SSE/Stdio] -->|Uses| Core
+    MCP[MCP Server - Streamable HTTP/Stdio] -->|Uses| Core
     
     subgraph "Secure Enclave (Edge)"
         Edge[Edge Functions - Deno]
@@ -96,14 +96,14 @@ The heart of the application. Designed as a **deterministic, config-driven pipel
 
 ### 4.1 ZMCS: Zakat Methodology Configuration Standard
 
-The calculation engine is powered by ZMCS v1.0 — a JSON-based standard that encapsulates diverse juristic opinions into a structured configuration. Each methodology is a `ZakatMethodologyConfig` object validated against a Zod schema.
+The calculation engine is powered by ZMCS `v1.1.0` (backward-compatible with `1.0.x` configs) — a JSON-based standard that encapsulates diverse juristic opinions into a structured configuration. Each methodology is a `ZakatMethodologyConfig` object validated against a Zod schema.
 
 > Full specification: [ZMCS_SPECIFICATION.md](ZMCS_SPECIFICATION.md)
 
 **Key properties of ZMCS:**
 - **60+ configurable parameters** covering every calculation decision point
 - **Rich documentation fields** (`description`, `scholarly_basis`) embedded in each section
-- **8 shipped presets**: Hanafi, Shafi'i, Maliki, Hanbali, Bradford (Balanced), AMJA, Imam Tahir Anwar, Dr. Al-Qaradawi
+- **8 shipped presets**: Hanafi, Shafi'i, Maliki, Hanbali, Sheikh Joe Bradford, AMJA, Imam Tahir Anwar, Dr. Al-Qaradawi
 - **Extensible**: Any scholar or institution can author a new preset
 
 ### 4.2 Pipeline Design

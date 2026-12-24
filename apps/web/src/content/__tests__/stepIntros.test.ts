@@ -38,6 +38,7 @@ describe.each(MADHABS)('step intros for %s match what the calculator does', (mad
         const months = LIABILITY_MULTIPLIERS.monthlyMortgage[madhab];
         expect(text.includes('next 12 months')).toBe(months === 12);
         expect(text.includes('do NOT reduce')).toBe(months === 0);
-        expect(text.includes('due now')).toBe(months === 1);
+        expect(/due now/.test(text)).toBe(months === 1);
+        expect(text.includes('Bradford')).toBe(madhab === 'bradford');
     });
 });

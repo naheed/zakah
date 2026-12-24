@@ -2,7 +2,7 @@
 
 Thank you for considering a contribution to ZakatFlow. Every improvement — whether a UI fix, a new MCP tool, or a scholarly methodology preset — helps Muslims calculate their Zakat with greater precision and confidence.
 
-*Last updated: February 21, 2026 (v0.33.0)*
+*Last updated: December 24, 2026 (v0.33.0)*
 
 ---
 
@@ -19,7 +19,7 @@ Thank you for considering a contribution to ZakatFlow. Every improvement — whe
 
 ## Three Ways to Contribute
 
-ZakatFlow is organized as a monorepo with three packages. Each package represents a distinct contribution track.
+ZakatFlow is organized as a monorepo with three primary contribution tracks (`apps/web`, `apps/mcp-server`, and `packages/core`, alongside `apps/chatgpt-widget` and `apps/openai-plugin` for AI integrations).
 
 ### Track 1: Web Application (`apps/web`)
 Build features that users interact with directly on [zakatflow.org](https://zakatflow.org).
@@ -92,8 +92,8 @@ To prevent documentation bloat and ensure precise AI Agent orchestration, all te
 
 1. **Copy an existing preset** from `packages/core/src/config/presets/`.
 2. **Customize all fields** citing authoritative sources (e.g. fatwas, institutions).
-3. **Register the preset** in `packages/core/src/config/presets/index.ts`.
-4. **Run the compliance test suite:** `npm test -- apps/web/src/lib/__tests__/zmcs_compliance.test.ts`
+3. **Register the preset** in `packages/core/src/config/presets/index.ts` and rebuild `@zakatflow/core` (`npm --workspace=packages/core run build`).
+4. **Run the compliance test suite:** `npm --workspace=apps/web run test -- src/lib/__tests__/zmcs_compliance.test.ts`
 5. **Submit a pull request** with the tag `fiqh: add [methodology-name] preset`.
 
 ---
