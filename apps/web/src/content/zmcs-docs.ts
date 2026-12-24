@@ -374,7 +374,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.crypto.liquidity_pool_rate",
                 type: "number (0-1)",
-                description: "Optional Zakat rate on DeFi liquidity pool (LP) token principal. Omit to inherit trading_rate (1.0). Bradford sets 0.0 (only yield/dividends received or gross proceeds upon sale are zakatable).",
+                description: "Optional Zakat rate on DeFi liquidity pool (LP) token principal (v1.1.0). Omit to inherit trading_rate (1.0). Bradford sets 0.0 (only yield/dividends received or gross proceeds upon sale are zakatable).",
                 default: "trading_rate",
                 required: false,
                 group: "Cryptocurrency",
@@ -515,7 +515,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.retirement.first_access_method",
                 type: "enum",
-                description: "One-time method for the year 'conditional_age' funds first become accessible. It replaces post_threshold_method for that year only. Omit it for no one-time assessment.",
+                description: "One-time method for the year 'conditional_age' funds first become accessible (v1.1.0). It replaces post_threshold_method for that year only. Omit it for no one-time assessment.",
                 options: [
                     { value: "net_of_tax", label: "Net of Tax — Full balance minus income tax, once (Bradford)." },
                 ],
