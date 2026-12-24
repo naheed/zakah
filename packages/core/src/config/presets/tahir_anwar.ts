@@ -32,12 +32,14 @@ import { ZakatMethodologyConfig } from '../types';
 //     No age-based exemptions — if you own it, it's zakatable.
 //   - Jewelry: Zakatable (Hanafi position — gold/silver are monetary by nature)
 //   - Investments: Full market value (100%) for all stocks/funds
-//   - Debt: Hanafi method — short-term debts fully deductible,
-//     long-term debts: only upcoming 12-month installments deductible
+//   - Debt: the balance of a long-term loan (mortgage, student loans) is not
+//     deducted, only this month's payment. Cards, bills and taxes are in full.
 //   - Emphasis on the Hanafi principle of "milk tām" (complete ownership)
 //     being the threshold for zakatability
 //
 // SOURCES:
+//   - "All Things Zakat: From Stocks to Livestock", talk by Imam Tahir Anwar (Zaytuna College)
+//     https://www.youtube.com/watch?v=ZNBkJzQ9MPs (loans: about 43:00 to 46:00)
 //   - "Hanafi Fiqh of Zakat" lecture by Imam Tahir Anwar (Zaytuna College)
 //   - Classical Hanafi texts: Al-Hidaya (Al-Marghinani), Badai' al-Sanai' (Al-Kasani)
 //   - IslamQA Hanafi rulings on retirement and jewelry
@@ -49,7 +51,7 @@ import { ZakatMethodologyConfig } from '../types';
 //   1. Full retirement balance (no exemptions or deductions)
 //   2. All jewelry zakatable
 //   3. 100% market value on investments (no proxy)
-//   4. Full debt deduction (which can reduce obligation)
+//   4. Long-term loans reduce wealth by one month's payment, not 12
 //
 // =============================================================================
 
@@ -226,10 +228,10 @@ export const TAHIR_ANWAR_CONFIG: ZakatMethodologyConfig = {
                 unpaid_bills: 'full',
                 taxes: 'full',
             },
-            description: 'Hanafi debt deduction: All debts reduce zakatable wealth. Deduct only what you plan to pay this month — your immediate financial obligation. Credit cards and unpaid bills are immediately due in full, so fully deductible. Long-term debts (mortgage, student loans) are deducted at the current monthly installment only.',
-            scholarly_basis: 'Hanafi fiqh: "Debt weakens ownership" (al-dayn yunqiṣ al-milk). Al-Kasani in Badai\' al-Sanai\': debts to humans (dayn al-\'ibād) are deductible because they have a claimant who can enforce collection. Imam Tahir Anwar teaches: deduct what you owe right now, not projected future payments.',
+            description: 'Deduct only what you plan to pay this month — your immediate financial obligation. Credit cards and unpaid bills are immediately due in full, so fully deductible. Long-term debts (mortgage, student loans) are deducted at the current monthly installment only, never the balance.',
+            scholarly_basis: 'Hanafi fiqh: "Debt weakens ownership" (al-dayn yunqiṣ al-milk). Al-Kasani in Badai\' al-Sanai\': debts to humans (dayn al-\'ibād) are deductible because they have a claimant who can enforce collection. Imam Tahir Anwar, "All Things Zakat: From Stocks to Livestock" (youtube.com/watch?v=ZNBkJzQ9MPs, about 43:00 to 46:00): "any long-term loan that you have would not be deducted from your assets". He does not rule separately on the payment due this month; ZakatFlow deducts that one payment as a debt due now.',
         },
-        description: 'Hanafi: full deduction philosophy. All debts to humans reduce zakatable wealth. Deduct only your current month\'s obligations — not annualized projections.',
+        description: 'Deduct only your current month\'s obligations, not annualized projections or the balance of a long-term loan.',
         tooltip: 'Full deduction: Deduct only what you plan to pay this month.',
     },
 };
