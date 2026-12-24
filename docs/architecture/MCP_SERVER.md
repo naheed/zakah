@@ -51,7 +51,7 @@ Technical architecture, transport design, configuration, and deployment referenc
 Primary transport for remote clients (ChatGPT, Claude custom connectors, Gemini, and remote MCP clients):
 
 - **Endpoint:** `POST /mcp` — Stateless per-request execution. Each incoming request constructs an isolated `McpServer` instance and `StreamableHTTPServerTransport`, so no long-lived connection is pinned to a process.
-- **Health check:** `GET /health` — Returns `{"status":"ok"}`.
+- **Health check:** `GET /health` — Returns the status, the released version and the Cloud Run revision.
 - **Status page:** `GET /` — Returns a minimal HTML status page.
 - **Rate limiting:** Built-in per-IP sliding window (`120` requests/minute default, bounded to `10,000` active buckets) returning JSON-RPC `-32000` with `Retry-After`.
 - **Client attribution:** Inspects `User-Agent` and `Origin` headers (`detectMcpClientSource`) to set `utm_source` (`claude`, `chatgpt`, or `mcp`) on generated web report links.
@@ -135,9 +135,11 @@ docker build -t zakatflow-mcp -f apps/mcp-server/Dockerfile .
 # Run locally
 docker run -d -p 8080:8080 -e NODE_ENV=production -e CLIENT_URL=https://zakatflow.org zakatflow-mcp
 
-# Deploy to Cloud Run
-./apps/mcp-server/deploy.sh
+# Deploy a test copy to Cloud Run
+SERVICE=zakatflow-mcp-test ./apps/mcp-server/deploy.sh
 ```
+
+Production deploys from the `production` branch. See [Releasing the MCP server](MCP_RELEASES.md).
 
 After deploying changes to tools or widgets, verify the live widget bundle hash and run the cross-host checklist:
 

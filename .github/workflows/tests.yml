@@ -3,7 +3,7 @@ name: Tests
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, production]
 
 permissions:
   contents: read
@@ -30,6 +30,17 @@ jobs:
       - run: npx tsc --noEmit -p packages/core
       - run: npx tsc --noEmit -p apps/web/tsconfig.app.json
       - run: npm run build --workspace=apps/mcp-server
+      - run: npx tsc --noEmit -p apps/mcp-server/contract
+      # The first release has nothing to compare with, because production predates the record.
+      - name: Check the MCP release against production
+        if: github.base_ref == 'production'
+        run: |
+          git fetch --depth=1 origin production
+          if git show FETCH_HEAD:apps/mcp-server/contract/released.json > "$RUNNER_TEMP/released.json"; then
+            npm run contract --workspace=apps/mcp-server -- release "$RUNNER_TEMP/released.json"
+          else
+            echo "::warning::Production has no recorded tools yet, so this release was not compared."
+          fi
       - run: npm run build --workspace=apps/chatgpt-widget
       - run: npm run build
 
