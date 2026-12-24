@@ -275,7 +275,11 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
         </div>
         <CurrencyInput
           label="HSA Balance"
-          description="Fully accessible for medical, fully Zakatable"
+          description={
+            isBradfordMode
+              ? "Cash HSA is 100% Zakatable (enter long-term invested HSA funds under Passive Investments for the 30% rule). Exclude FSAs and HRAs."
+              : "Fully accessible for medical expenses—100% Zakatable. Exclude FSAs and HRAs."
+          }
           householdDescription="Combined HSA balances for all family members"
           isHousehold={isHousehold}
           value={data.hsaBalance}

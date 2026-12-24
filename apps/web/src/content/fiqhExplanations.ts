@@ -159,7 +159,7 @@ const staticExplanations = {
     // ── Retirement (static entries) ──
     hsaAccount: {
         title: "Why is HSA zakatable?",
-        explanation: "HSA funds are fully yours and accessible for qualified medical expenses at any time. Complete ownership (milk tām) applies.",
+        explanation: "HSA funds carry permanent ownership and penalty-free medical access (milk tām): cash balances are 100% zakatable, while invested stock/fund portions follow your methodology's investment rule (e.g., 30% proxy under Bradford). FSAs, HRAs, and commuter accounts are employer-controlled and exempt.",
     },
     bradfordExclusion: {
         title: "Bradford Exclusion Rule",

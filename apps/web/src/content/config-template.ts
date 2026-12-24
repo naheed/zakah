@@ -73,7 +73,7 @@ export const ZMCS_TEMPLATE: ZakatMethodologyConfig = {
                 "rate": 0.3,
                 "treatment": "underlying_assets",
                 "description": "30% proxy rule for underlying zakatable assets.",
-                "scholarly_basis": "Based on AAOIFI Shariah Standard No. 9."
+                "scholarly_basis": "Based on AAOIFI Shariah Standard No. 35."
             },
             "reits_rate": 0.3,
             "dividends": {

@@ -263,7 +263,7 @@ export const AssetsSchema = z.object({
                 .describe("Detailed explanation of how passive investments are valued for Zakat."),
             /** Scholarly basis for the treatment. */
             scholarly_basis: z.string().optional()
-                .describe("Scholarly evidence for the passive investment treatment (e.g., AAOIFI Standard 9, exploited asset analogy)."),
+                .describe("Scholarly evidence for the passive investment treatment (e.g., AAOIFI Standard 35, exploited asset analogy)."),
         }),
         /** Rate for REITs (Equity Real Estate Investment Trusts). */
         reits_rate: z.number().min(0).max(1)

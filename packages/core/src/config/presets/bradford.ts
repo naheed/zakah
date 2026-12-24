@@ -28,10 +28,10 @@ export const bradford: ZakatMethodologyConfig = {
         ui_label: 'Sheikh Joe Bradford',
         tier: 'official',
         tooltip: "Contemporary rulings optimized for modern assets (401k, Crypto) where classical texts are silent.",
-        scholar_url: 'https://joebradford.net',
+        scholar_url: 'https://simplezakatguide.com',
         reference: {
-            authority: 'Sheikh Joe Bradford',
-            url: 'https://joebradford.net/zakat-on-assets-a-quick-review/',
+            authority: 'Sheikh Joe Bradford (Simple Zakat Guide, 3rd Ed.)',
+            url: 'https://simplezakatguide.com/',
         },
     },
 
@@ -170,9 +170,9 @@ export const bradford: ZakatMethodologyConfig = {
             good_debt_rate: 1.0,
             bad_debt_rate: 0.0,
             bad_debt_on_recovery: true,
-            description: 'Good debts (collectible) are fully zakatable. Bad debts are not zakatable until actually recovered, then held for one year.',
-            scholarly_basis: 'Bradford: "Bad debts (amounts loaned to others that cannot be repaid due to default) are never subject to Zakat until actually received, after which they are held for a year."',
-            tooltip: 'Good debts (collectible) are fully zakatable. Bad debts are not zakatable until actually recovered.',
+            description: 'Good debts (collectible) are fully zakatable annually. Bad debts are exempt while uncollectible; upon recovery, pay Zakat for one year on receipt (precautionary view) or hold for one lunar year before paying.',
+            scholarly_basis: 'Simple Zakat Guide (3rd ed., pp. 63, 79–82): Collectible loans are treated like cash in hand. For bad debts once actually recovered, no retroactive multi-year Zakat is due—pay for one year upon receipt (precautionary/Maliki option) or wait one lunar year (Hanafi option).',
+            tooltip: 'Good debts (collectible) are fully zakatable. Bad debts are exempt until actually recovered.',
         },
 
         // ── Trusts ──

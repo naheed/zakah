@@ -27,7 +27,7 @@ import { ZakatMethodologyConfig } from './types';
 //   methodology in ZakatFlow, designed for American Muslim professionals.
 //
 // KEY DISTINGUISHING FEATURES:
-//   - 30% proxy rule for passive investments (AAOIFI Standard 9 rationale)
+//   - 30% proxy rule for passive investments (AAOIFI Standard 35 rationale)
 //   - Retirement accounts exempt under age 59.5 (Māl ḍimār / inaccessible wealth)
 //   - After 59.5, retirement uses 30% proxy on market value
 //   - Jewelry IS zakatable (all gold/silver regardless of form)
@@ -35,9 +35,8 @@ import { ZakatMethodologyConfig } from './types';
 //   - Roth IRA contributions at 30% proxy
 //
 // SOURCES:
-//   - "Simple Zakat Guide" by Joe Bradford
+//   - "Simple Zakat Guide" (3rd Ed.) by Joe Bradford & simplezakatguide.com
 //   - joebradford.net newsletter series on Zakat
-//   - Instagram @joewbradford investment asset guide
 //   - Bradford Institute Shariah advisory publications
 //
 // =============================================================================
@@ -51,11 +50,11 @@ export const DEFAULT_CONFIG: ZakatMethodologyConfig = {
         author: 'ZakatFlow Official',
         description: 'Modern synthesis by Sheikh Joe Bradford: 30% proxy for passive investments, retirement exempt under 59.5, jewelry zakatable, immediately-due debt deduction.',
         ui_label: 'Balanced (Bradford)',
-        scholar_url: 'https://joebradford.net',
+        scholar_url: 'https://simplezakatguide.com',
         tier: 'official',
         reference: {
-            authority: 'Sheikh Joe Bradford',
-            url: 'https://joebradford.net/zakat-on-assets-a-quick-review/',
+            authority: 'Sheikh Joe Bradford (Simple Zakat Guide, 3rd Ed.)',
+            url: 'https://simplezakatguide.com/',
         },
     },
 
@@ -117,7 +116,7 @@ export const DEFAULT_CONFIG: ZakatMethodologyConfig = {
                 rate: 0.30,
                 treatment: 'underlying_assets',
                 description: '30% proxy rule: Only ~30% of a diversified fund\'s market value represents underlying zakatable assets (cash, receivables, inventory). The remainder is non-zakatable (equipment, IP, goodwill).',
-                scholarly_basis: 'Based on AAOIFI Shariah Standard No. 9 and Bradford\'s adaptation: "(Market Value × 30%) × 2.5%" targets current assets in a diversified portfolio.',
+                scholarly_basis: 'Based on AAOIFI Shariah Standard No. 35 and Bradford\'s adaptation: "(Market Value × 30%) × 2.5%" targets current assets in a diversified portfolio.',
             },
             reits_rate: 0.30,
             dividends: {
@@ -184,8 +183,8 @@ export const DEFAULT_CONFIG: ZakatMethodologyConfig = {
             good_debt_rate: 1.0,
             bad_debt_rate: 0.0,
             bad_debt_on_recovery: true,
-            description: 'Good debts (collectible) are fully zakatable. Bad debts are not zakatable until actually recovered, then held for one year.',
-            scholarly_basis: 'Bradford: "Bad debts (amounts loaned to others that cannot be repaid due to default) are never subject to Zakat until actually received, after which they are held for a year."',
+            description: 'Good debts (collectible) are fully zakatable annually. Bad debts are exempt while uncollectible; upon recovery, pay Zakat for one year on receipt (precautionary view) or hold for one lunar year before paying.',
+            scholarly_basis: 'Simple Zakat Guide (3rd ed., pp. 63, 79–82): Collectible loans are treated like cash in hand. For bad debts once actually recovered, no retroactive multi-year Zakat is due—pay for one year upon receipt (precautionary/Maliki option) or wait one lunar year (Hanafi option).',
         },
     },
 
