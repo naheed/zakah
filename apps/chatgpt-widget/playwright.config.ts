@@ -3,7 +3,7 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
     testDir: './e2e',
-    testMatch: 'widget.spec.ts',
+    testMatch: '*.spec.ts',
     forbidOnly: true,
     workers: 1,
     projects: [
