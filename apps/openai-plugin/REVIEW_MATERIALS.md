@@ -24,7 +24,7 @@ Submission materials for the OpenAI Platform plugin portal. The test cases and r
 - **Scenario:** User wants to compare how three methodologies treat the same assets.
 - **Prompt:** `Compare my Zakat across Hanafi, Shafi'i, and Bradford for $15,000 cash, $50,000 in index funds, and $5,000 in wearable gold jewelry.`
 - **Expected Tool(s):** `compare_madhabs`
-- **Expected Result:** Returns a `comparison` payload across Hanafi (100% stocks, jewelry zakatable, silver nisab), Shafi'i (jewelry exempt, gold nisab), and Bradford (30% stocks proxy) with $1,750, $1,625, and $875 due, renders the inline `MethodologyComparisonCard` widget with equal emphasis, net wealth, threshold status and verified explanations for the jewelry and stock differences, and keeps accompanying text concise.
+- **Expected Result:** Returns a `comparison` payload across Hanafi (100% stocks, jewelry zakatable, silver nisab), Shafi'i (jewelry exempt, gold nisab), and Bradford (30% stocks proxy, jewelry zakatable, silver nisab) with $1,750, $1,625, and $875 due, renders the inline `MethodologyComparisonCard` widget with equal emphasis, net wealth, threshold status and verified explanations for the jewelry and stock differences, and keeps accompanying text concise.
 
 ### 3. Live Nisab & Metal Spot Price Lookup (`get_nisab_info`, `get_market_prices`)
 - **Scenario:** User asks for current gold/silver spot prices and Nisab thresholds.
