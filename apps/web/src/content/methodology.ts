@@ -141,7 +141,7 @@ export const madhahSchools = {
                 evidence: "Settling debts takes precedence."
             }
         ],
-        zakatFlowApproach: "Sheikh Joe Bradford and AMJA deduct only currently due obligations (this month's mortgage/living/student-loan payments plus immediately due bills and credit cards). Maliki and Al-Qaradawi use the 12-month deduction rule; Hanafi, Hanbali, and Imam Tahir Anwar allow full deduction; and Shafi'i applies no debt deduction."
+        zakatFlowApproach: "Sheikh Joe Bradford and AMJA deduct only currently due obligations (this month's mortgage/living/student-loan payments plus immediately due bills and credit cards). Maliki and Al-Qaradawi use the 12-month deduction rule; Hanafi and Hanbali allow full deduction; Imam Tahir Anwar deducts what is due this month; and Shafi'i applies no debt deduction."
     },
     practicalGuidance: {
         title: "Choosing Your Mode",
@@ -642,7 +642,7 @@ export const debts = {
         title: "Owed BY You",
         intro: "Deduct immediate debts according to your methodology.",
         views: [] as string[],
-        zakatFlowView: "Sheikh Joe Bradford and AMJA deduct only currently due obligations (this month's mortgage, rent/living expenses, and student loan installment, plus credit cards and unpaid bills due now). Maliki and Al-Qaradawi use the 12-month rule; Hanafi, Hanbali, and Imam Tahir Anwar allow full deduction; Shafi'i applies no deduction."
+        zakatFlowView: "Sheikh Joe Bradford and AMJA deduct only currently due obligations (this month's mortgage, rent/living expenses, and student loan installment, plus credit cards and unpaid bills due now). Maliki and Al-Qaradawi use the 12-month rule; Hanafi and Hanbali allow full deduction; Imam Tahir Anwar deducts what is due this month; Shafi'i applies no deduction."
     },
     deductible: {
         title: "Deductible",

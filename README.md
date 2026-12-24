@@ -48,7 +48,7 @@ ZakatFlow hosts a free, public **Streamable HTTP** MCP server at `https://mcp.za
 }
 ```
 
-If you prefer running locally over Stdio (for example, in Claude Desktop or a local Gemini/MCP client), build the server and point to `apps/mcp-server/dist/stdio.js`:
+If you prefer running locally over Stdio (for example, in Claude Desktop or a local Gemini/MCP client), build the server and point to `apps/mcp-server/dist/stdio.js`. The Stdio server has six of the 11 tools: `calculate_zakat`, `compare_madhabs`, `parse_blob_input`, `start_session`, `add_asset`, and `get_agent_protocol`.
 
 ```json
 {
@@ -70,9 +70,15 @@ If you prefer running locally over Stdio (for example, in Claude Desktop or a lo
 
 ### Interactive In-Chat Widgets (`apps/chatgpt-widget`)
 
+| One estimate | Several methodologies |
+| :--- | :--- |
+| ![Estimate card showing $850.00 due under Sheikh Joe Bradford, with $12,000 of $40,000 in passive stocks counted](docs/images/estimate.png) | ![Comparison card showing $1,750.00 for Hanafi, $1,625.00 for Shafi'i and $875.00 for Bradford, with the reasons they differ](docs/images/comparison.png) |
+
+*Example amounts, not real balances.*
+
 Instead of walls of plain text, ZakatFlow serves a self-contained widget (`ui://zakatflow/calculator-widget.html`) rendered natively inside **ChatGPT** and **Claude** via the MCP Apps bridge, adapting automatically to the host's light/dark theme and typography:
 
-- **`ZakatResultCard`**: Displays the Zakat obligation hero figure, live Nisab progress bar, expandable **Review inputs** audit (`InputReview`), ruling explanations (`Explanation`), one-click **Edit inputs** chat follow-ups (`Actions`), and a privacy-warned link (`ReportLink`) to open the full report on `zakatflow.org`.
+- **`ZakatResultCard`**: Displays the Zakat obligation hero figure, Nisab status with the pricing date, expandable **Review inputs** audit (`InputReview`), ruling explanations (`Explanation`), one-click **Edit inputs** chat follow-ups (`Actions`), and a privacy-warned link (`ReportLink`) to open the full report on `zakatflow.org`.
 - **`MethodologyComparisonCard`**: Compares 2 to 4 scholarly methodologies side-by-side with a selectable reference method, expandable **Compare assets** matrix (`AssetMatrix`), difference explanations, and fullscreen state persistence.
 - **`SessionProgressCard`**: Guides multi-turn conversational intake with add, correct, remove, and skip actions, provisional subtotal badges when a category is unanswered or skipped, or an amount may already be part of another balance, and out-of-order revision protection. Like the estimate card, it shows what a correction replaced and why the total changed.
 - **`NisabCard`**: Displays methodology-specific gold or silver Nisab thresholds with live spot prices and pricing dates.
@@ -88,11 +94,14 @@ ZakatFlow continuously tests how AI assistants behave across real multi-turn Zak
 
 ### Methodology Agent Protocols (`packages/core/src/config/agent/`)
 
-Every one of the eight methodologies ships with a dedicated **Agent Protocol** retrieved via `get_agent_protocol`. Each protocol instructs the AI assistant to:
+Each of the eight methodologies has a file in this folder with scholar-specific guidance for building your own agent. The public server does not send these files to assistants. It works in two parts instead:
 
-1. Apply that scholar's exact rules (such as asking only *"Are you under 59½, or not?"* for retirement accounts — never requesting an exact birthdate).
-2. Enforce strict privacy minimization (never asking for SSNs, government IDs, bank credentials, or account numbers).
-3. Maintain the **"Dignified Guide"** voice and remind users that outputs are calculations, not fatwas.
+- **Rules:** `get_agent_protocol` returns the methodology's published rules and scholarly basis from its preset, with no behavioral instructions.
+- **Behavior:** the server instructions and tool descriptions ([`apps/mcp-server/src`](apps/mcp-server/src)) reach every assistant and ask it to:
+
+1. Ask only whether the user is under 59½ for retirement accounts, never their exact age.
+2. Clarify details that change the result, such as passive or active stocks, worn jewelry or bullion, and debts due now.
+3. Treat results as estimates, not fatwas, and never recommend a methodology by its amount.
 4. Route first requests cleanly (offering balances or step-by-step intake for open-ended help, calculating directly when amounts are given, and explaining rules without calculating when asked a fiqh question).
 
 ### MCP Tool Catalog (11 Public Tools)
@@ -103,17 +112,21 @@ All tools run against `@zakatflow/core` and live daily gold/silver prices from S
 | :--- | :--- | :--- |
 | **Calculation** | `calculate_zakat` | Computes Zakat across cash, gold/silver (value or grams), stocks, ETFs, REITs, crypto, staking, retirement accounts, trusts, real estate, business assets, receivables, and liabilities. Returns narrated text, `structuredContent` for `ZakatResultCard`, and a deep link. |
 | **Comparison** | `compare_madhabs` | Runs identical financial inputs through 2 to 4 methodologies side-by-side and renders `MethodologyComparisonCard` with `AssetMatrix`. |
-| **Intake & Parsing** | `parse_blob_input` | Extracts approximate dollar amounts from unstructured notes or pasted summaries so users can verify them before calculation. |
+| **Intake & Parsing** | `parse_blob_input` | Reads dollar amounts from notes or pasted summaries. Each amount is matched to a calculation field or flagged with the question to ask first. |
 | **Guided Sessions** | `start_session`, `add_asset` | Builds a portfolio across multiple chat turns (add, correct, reclassify, remove, skip, or finish) in an ephemeral 30-minute in-memory session (`SessionProgressCard`), covering every asset and deduction that the full calculation accepts. |
-| **Discovery** | `list_methodologies`, `get_agent_protocol` | Lists supported presets with default Nisab standards and returns full methodology-specific LLM behavioral rules and scholarly citations. |
+| **Discovery** | `list_methodologies`, `get_agent_protocol` | Lists supported presets with default Nisab standards and returns a methodology's published rules for each asset and debt, with their scholarly basis. |
 | **Live Market Data** | `get_nisab_info`, `get_market_prices` | Returns live daily gold and silver spot prices (with date) and methodology-specific Nisab thresholds in USD (`NisabCard`). |
-| **Web Handoff & Legal** | `create_report_link`, `view_legal` | Generates a pre-filled `zakatflow.org` report link (with client attribution) and summarizes the Privacy Policy or Terms of Service. |
+| **Web Handoff & Legal** | `create_report_link`, `view_legal` | Generates a pre-filled `zakatflow.org` report link from basic totals (cash, gold, silver, stocks, retirement, and debts due now) and summarizes the Privacy Policy or Terms of Service. |
 
 > **MCP Privacy Model:** Stateless requests are processed in memory and discarded immediately. Step-by-step sessions expire after 30 minutes of inactivity. When you request a `create_report_link`, the figures are encoded in the URL itself so anyone with the link can view them — share links with care. When optional persistent gateway storage is configured (`MCP_GATEWAY_SECRET`), an additional `delete_my_data` tool is exposed for user data deletion.
 
 ---
 
 ## Web Application Highlights (`apps/web`)
+
+<img src="docs/images/web-report.png" alt="Web report showing $1,050 due, a flow chart from gross assets to Zakat due, and a table of what counted in each asset class" width="640">
+
+*A report for an example portfolio under Sheikh Joe Bradford.*
 
 - **10+ Asset Classes & Granular Liabilities:** Cash, stocks/ETFs (active *Mudīr* vs. passive *Muḥtakir*), RSUs/options/ESPP, retirement accounts (401k, Traditional/Roth IRA, 403b, 457b, pension, HSA), precious metals (bullion vs. personal jewelry), cryptocurrency (currency, trading, staking, DeFi liquidity pools), real estate (rental, flipping, inactive land banking), business assets (AAOIFI FAS 39 Net Current Assets), revocable/irrevocable trusts, receivables (good vs. bad debt), and methodology-specific liability rules.
 - **AI Statement & Receipt Extraction:** Upload bank statements, brokerage PDFs, or donation receipts. Edge Functions powered by **Google Gemini Helium** extract line items in memory and discard the raw file immediately; every extracted figure is reviewed by you before entering the calculation.
@@ -133,7 +146,7 @@ Every methodology is a validated JSON-compatible configuration in [`packages/cor
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Sheikh Joe Bradford** *(Default)* | `bradford` | Silver (595g) | Zakatable | 30% proxy | Exempt <59½; 1st-year net-of-tax; 30% thereafter | Current due only |
 | **AMJA** | `amja` | Silver (595g) | Exempt | Dividends only (`0%`) | Net accessible | Current due only |
-| **Imam Tahir Anwar** | `tahir_anwar` | Silver (595g) | Zakatable | 100% market | Full vested balance | Full deduction |
+| **Imam Tahir Anwar** | `tahir_anwar` | Silver (595g) | Zakatable | 100% market | Full vested balance | Full deduction *(this month's payments)* |
 | **Dr. Yusuf Al-Qaradawi** | `qaradawi` | Gold (85g) | Exempt *(paying recommended)* | 30% proxy *(10% on net rental income)* | Net accessible | 12-month rule |
 | **Hanafi** *(Classical)* | `hanafi` | Silver (595g) | Zakatable | 100% market | Net accessible | Full deduction |
 | **Shafi'i** *(Classical)* | `shafii` | Gold (85g) | Exempt | 100% market | Net accessible | No deduction |
@@ -155,8 +168,9 @@ zakah/
 │   ├── mcp-server/         # Streamable HTTP + Stdio MCP server (mcp.zakatflow.org), 11+ tools, conversation evals
 │   ├── chatgpt-widget/     # Self-contained MCP Apps React cards (Result, Comparison, Session, Nisab) + E2E checks
 │   └── openai-plugin/      # OpenAI Portable Agent Plugin manifest, companion SKILL.md, ZIP validator/builder
-├── supabase/               # Postgres migrations & Deno Edge Functions (Gemini extraction, Plaid, gateway)
-├── docs/                   # Product Strategy, PRDs, Claude connector guide, and architecture docs
+├── supabase/               # Edge Functions for the MCP gateway and daily metal prices
+│                           # (web migrations, Gemini extraction, and Plaid functions are in apps/web/supabase/)
+├── docs/                   # Product Strategy, PRDs, Claude connector guide, architecture docs, and screenshots
 └── .agents/                # Workspace skills (zakatflow-technical-writing) & multi-agent telemetry
 ```
 
@@ -164,7 +178,7 @@ zakah/
 
 ## Quick Start (Local Development)
 
-**Prerequisites:** Node.js 18+ and npm 9+.
+**Prerequisites:** Node.js 22.12 or later, and npm.
 
 ```bash
 # 1. Clone and install workspace dependencies
@@ -201,10 +215,7 @@ Before opening a pull request, run the workspace test suites and confirm that th
 
 ```bash
 npm --workspace=packages/core run build
-npm --workspace=packages/core run test
-npm --workspace=apps/web run test
-npm --workspace=apps/mcp-server run test
-npm --workspace=apps/chatgpt-widget run test
+npm test        # unit tests of every package
 npm run build
 ```
 
@@ -228,6 +239,7 @@ ZakatFlow separates **first-principles Product Strategy** (who we solve for, pro
 - **[Zakat Jurisprudence](apps/web/docs/ZAKAT_JURISPRUDENCE.md)** — Comparative analysis of classical and contemporary Zakat rulings.
 - **[Contributing a Methodology](apps/web/docs/CONTRIBUTING_METHODOLOGY.md)** — Step-by-step guide to authoring, testing, and auditing a scholarly preset.
 - **[MCP Server Architecture](docs/architecture/MCP_SERVER.md)** & **[Interactive Chat Widgets Architecture](docs/architecture/CHATGPT_APPS_SDK.md)** — Transport, tool registry, widget CSP, deployment, and verification.
+- **[Guided Session Coverage](docs/architecture/GUIDED_SESSIONS.md)** — How each amount is entered and counted in a step-by-step session.
 - **[ZMCS Architecture](docs/architecture/ZMCS.md)**, **[Compute Pipeline](docs/architecture/COMPUTE_PIPELINE.md)** & **[Presentation & Export](docs/architecture/PRESENTATION_DATA.md)** — Core engine, single-pass calculation, Sankey conservation, and client-side encryption.
 - **[System Design](apps/web/docs/architecture/system-design.md)** & **[Engineering Design](apps/web/docs/ENGINEERING_DESIGN.md)** — End-to-end infrastructure, trust zones, and testing strategy.
 - **[CONTRIBUTING.md](CONTRIBUTING.md)**, **[Security Policy](SECURITY.md)** & **[Plaid User-Key Encryption](apps/web/docs/PLAID_USER_KEY_ENCRYPTION.md)** — Contributor workflow and security model.
@@ -243,7 +255,7 @@ ZakatFlow separates **first-principles Product Strategy** (who we solve for, pro
 ## Deployment
 
 - **Web Application:** Run `npm run build` from the repository root and deploy `dist/`.
-- **Supabase Edge Functions:** `supabase functions deploy parse-financial-document` (and Plaid/gateway functions under `supabase/functions/`).
+- **Supabase Edge Functions:** From `apps/web`, run `supabase functions deploy parse-financial-document`. The Plaid and account functions are in the same folder. From the repository root, deploy `mcp-gateway` and `fetch-daily-nisab`.
 - **MCP Server (Docker / Cloud Run):**
   ```bash
   docker build -t zakatflow-mcp -f apps/mcp-server/Dockerfile .

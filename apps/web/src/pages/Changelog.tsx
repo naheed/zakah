@@ -37,14 +37,19 @@ const RELEASES: Release[] = [
         added: [
             "ZMCS v1.1.0 Specification: Optional backward-compatible fields for first-access retirement assessment (first_access_method) and DeFi liquidity pool principal rate (liquidity_pool_rate), with zero breaking impact on 1.0.x configs",
             "Live MCP Server (mcp.zakatflow.org): Streamable HTTP connector for Claude and ChatGPT, plus OpenAI Portable Agent Plugin support",
-            "Gemini Helium Document Extraction: Upgraded statement and receipt extraction pipeline"
+            "Gemini Helium Document Extraction: Upgraded statement and receipt extraction pipeline",
+            "Review Inputs: The estimate card in Claude and ChatGPT shows each amount you entered and how much of it counted"
         ],
         changed: [
             "Sheikh Joe Bradford Audit (Simple Zakat Guide, 3rd Ed.): Aligned debt deduction to currently due payments, exempted inactive land banking annually (paid once upon sale), exempted DeFi LP principal while held, added one-time net-of-tax first-access retirement assessment, and updated AAOIFI Standard No. 35 citations and HSA guidance",
             "Documentation Sync: Updated Methodology, ZMCS Reference, Contributor Guide, Jurisprudence, Wizard tooltips, and GitHub docs"
         ],
         fixed: [
-            "Nisab & Report Parity: Daily metal price refresh, methodology-aware Nisab defaults, recovered bad-debt inclusion, engine-backed Ahmed Family case study, and full report deep-links"
+            "Nisab & Report Parity: Daily metal price refresh, methodology-aware Nisab defaults, recovered bad-debt inclusion, engine-backed Ahmed Family case study, and full report deep-links",
+            "Quick Estimate: Gold, long-term stocks, crypto, retirement, and jewelry each follow the rule of your methodology",
+            "Retirement: The over 59½ switch now changes the total, and the breakdown shows Roth contributions at the rate the total uses",
+            "Uploads & Exports: Uploaded statements no longer drop stocks, credit cards, metals, or property tax. PDF and CSV reports include trusts and illiquid assets",
+            "Saved Reports: Reports save automatically when you are signed in"
         ]
     },
     {
