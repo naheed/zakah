@@ -27,13 +27,13 @@ export interface MethodologyEntry {
     methodologyId: string;
     methodologyName: string;
     description?: string;
-    zakatDue: number;
-    totalAssets: number;
-    totalLiabilities: number;
-    netZakatableWealth: number;
-    nisab: number;
-    isAboveNisab: boolean;
-    keyRules: {
+    zakatDue?: number;
+    totalAssets?: number;
+    totalLiabilities?: number;
+    netZakatableWealth?: number;
+    nisab?: number;
+    isAboveNisab?: boolean;
+    keyRules?: {
         passiveInvestmentRate: number;
         liabilityMethod: string;
         nisabStandard: string;

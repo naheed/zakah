@@ -1,3 +1,4 @@
+import type { App as McpApp } from "@modelcontextprotocol/ext-apps";
 /*
  * Copyright (C) 2026 ZakatFlow
  *
@@ -65,7 +66,7 @@ export function App() {
             version: '1.0.0',
         },
         capabilities: {},
-        onAppCreated: useCallback((appInstance) => {
+        onAppCreated: useCallback((appInstance: McpApp) => {
             appInstance.ontoolresult = (result) => {
                 handleToolResult(result);
             };

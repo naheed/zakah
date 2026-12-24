@@ -201,3 +201,12 @@ body {
 .animate-fade-in {
     animation: fadeIn 220ms ease-out both;
 }
+.zf-card { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; font-size: 0.9375rem; }
+.zf-card h2 { font-size: 1.125rem; font-weight: 600; letter-spacing: -0.015em; }
+.zf-card h3 { font-weight: 500; }
+.zf-card small, .zf-muted { font-size: 0.8125rem; color: var(--zf-text-muted); }
+.zf-method { padding: 0.8rem 0; border-bottom: 1px solid var(--zf-border); }
+.zf-pair { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.15rem 0.75rem; justify-content: space-between; }
+.zf-pair > * { max-width: 100%; }
+.zf-method strong { font-size: 1.0625rem; font-weight: 600; }
+@media (max-width: 375px) { .zf-card { padding: 0.875rem; } }
