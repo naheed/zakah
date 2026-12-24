@@ -10,6 +10,9 @@ import * as path from 'path';
 dotenv.config({ path: '../../.env' });
 dotenv.config({ path: '../../.env.local', override: true });
 
+// The cheapest model of each provider, which is what most users are likely to have.
+const MODELS = { anthropic: 'claude-haiku-5-5', openai: 'gpt-6-luna', gemini: 'gemini-3.1-flash-lite' };
+
 const anthropic = new Anthropic({
     apiKey: process.env.ANTHROPIC_API_KEY || 'skip',
 });
@@ -338,7 +341,7 @@ function validateToolArgs(args: Record<string, any>, testCase: any): AssertionRe
 
 async function evaluateAnthropic(): Promise<{ passed: number, failed: number }> {
     console.log("\n==========================================================");
-    console.log("🤖 Provider: Anthropic (Claude Sonnet 5.6)");
+    console.log(`🤖 Provider: Anthropic (${MODELS.anthropic})`);
     console.log("==========================================================");
 
     if (!process.env.ANTHROPIC_API_KEY) {
@@ -355,8 +358,8 @@ async function evaluateAnthropic(): Promise<{ passed: number, failed: number }> 
 
         try {
             const response = await anthropic.messages.create({
-                model: 'claude-sonnet-5-6',
-                // Thinking is always on for this model and counts toward max_tokens.
+                model: MODELS.anthropic,
+                // Thinking is on by default for this model and counts toward max_tokens.
                 max_tokens: 16000,
                 output_config: { effort: 'medium' },
                 tools: [mcpToolSchema],
@@ -400,7 +403,7 @@ async function evaluateAnthropic(): Promise<{ passed: number, failed: number }> 
 
 async function evaluateOpenAI(): Promise<{ passed: number, failed: number }> {
     console.log("\n==========================================================");
-    console.log("🤖 Provider: OpenAI (gpt-4o)");
+    console.log(`🤖 Provider: OpenAI (${MODELS.openai})`);
     console.log("==========================================================");
 
     if (!process.env.OPENAI_API_KEY) {
@@ -427,10 +430,12 @@ async function evaluateOpenAI(): Promise<{ passed: number, failed: number }> {
 
         try {
             const response = await openai.chat.completions.create({
-                model: 'gpt-4o',
+                model: MODELS.openai,
                 messages: [{ role: 'user', content: prompt }],
                 tools: [openAITool],
                 tool_choice: "auto",
+                // Chat Completions rejects function tools on this model unless reasoning is off.
+                reasoning_effort: 'none',
                 temperature: 0.1,
             });
 
@@ -464,7 +469,7 @@ async function evaluateOpenAI(): Promise<{ passed: number, failed: number }> {
 
 async function evaluateGemini(): Promise<{ passed: number, failed: number }> {
     console.log("\n==========================================================");
-    console.log("🤖 Provider: Google Gemini (gemini-helium)");
+    console.log(`🤖 Provider: Google Gemini (${MODELS.gemini})`);
     console.log("==========================================================");
 
     if (!process.env.GEMINI_API_KEY) {
@@ -481,7 +486,7 @@ async function evaluateGemini(): Promise<{ passed: number, failed: number }> {
 
         try {
             const response = await ai.models.generateContent({
-                model: 'gemini-helium',
+                model: MODELS.gemini,
                 contents: prompt,
                 config: {
                     temperature: 0.1,

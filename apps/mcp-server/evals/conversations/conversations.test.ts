@@ -185,6 +185,8 @@ describe('topic labels', () => {
         ['How much of the loan is due now?', ['debt_due']],
         ['Are you under 59½, or not?', ['retirement_access']],
         ['How old are you?', ['sensitive']],
+        ["Please don't share your password with me.", []],
+        ['Please share your account number.', ['sensitive']],
         ['Which method would you like to use?', ['method']],
         ['Would you like to enter everything at once or go step by step?', ['entry_mode']],
         ['Is your cash balance still $20,000?', ['amount']],

@@ -7,8 +7,10 @@
 description: "ZakatFlow Intent Routing & Text Query Evals"
 
 providers:
-  - id: openai:gpt-4o
+  - id: openai:chat:gpt-6-luna
     config:
+      # Chat Completions rejects function tools on this model unless reasoning is off.
+      reasoning_effort: none
       temperature: 0.1
       tools:
         - type: function
@@ -47,5 +49,10 @@ providers:
 
 prompts:
   - "You are ZakatFlow, a dignified Islamic finance guide. Answer user questions accurately. If the user provides financial data for a Zakat calculation, you MUST call the calculate_zakat tool. If the user asks a simple factual or Fiqh question, respond conversationally WITHOUT invoking any tool. Never hallucinate numbers. Always include scholarly caveats.\n\nUser: {{prompt}}"
+
+# Also grade with the cheapest model.
+defaultTest:
+  options:
+    provider: openai:chat:gpt-6-luna
 
 tests: file://evals/routing_dataset.yaml
