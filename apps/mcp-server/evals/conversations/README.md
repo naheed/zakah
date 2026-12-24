@@ -40,7 +40,7 @@ npm run eval:conversations -- parser
 ```
 
 - `packaged` (the default) sends the server instructions and the plugin's `SKILL.md`, which is what the ChatGPT plugin gets. `server_only` sends the server instructions alone, which is what a Claude connector or any other MCP client gets. Run both: **a rule that only works in `packaged` does not reach Claude.**
-- The defaults are the cheapest models, because most users are likely to have one: `gpt-6-luna`, or `claude-haiku-5-5` with `--claude-cli`. On `gpt-6-luna`, one attempt at every case costs about 5 cents for both instruction modes together. The model behind ChatGPT, `chat-latest`, costs about 60 times as much, so use a more expensive model only when a decision depends on it, and say why in the results. **Do not compare totals across models:** a smaller model fails more.
+- The defaults follow the [test model rubric](../../../../AGENTS.md#choosing-a-test-model): `gpt-6-luna`, or `claude-haiku-5-5` with `--claude-cli`. On `gpt-6-luna`, one attempt at every case costs about 5 cents for both instruction modes together. The model behind ChatGPT, `chat-latest`, costs about 60 times as much, so use a more expensive model only when a decision depends on it, and say why in the results. **Do not compare totals across models:** a smaller model fails more.
 - After a change, run only the cases it affects, with `--case`.
 - The default is 3 attempts per case, because answers vary. Runs are billed to the key, and the command prints the tokens used.
 - `--parallel` sets how many attempts run at once (default 4). Lower it if the provider limits the rate.

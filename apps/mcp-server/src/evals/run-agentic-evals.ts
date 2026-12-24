@@ -10,8 +10,8 @@ import * as path from 'path';
 dotenv.config({ path: '../../.env' });
 dotenv.config({ path: '../../.env.local', override: true });
 
-// The cheapest model of each provider, which is what most users are likely to have.
-const MODELS = { anthropic: 'claude-haiku-5-5', openai: 'gpt-6-luna', gemini: 'gemini-3.1-flash-lite' };
+// Chosen with the rubric in AGENTS.md: current, fast and cheap, like the models most users are likely to have.
+const MODELS = { anthropic: 'claude-haiku-5-5', openai: 'gpt-6-luna', gemini: 'gemini-helium' };
 
 const anthropic = new Anthropic({
     apiKey: process.env.ANTHROPIC_API_KEY || 'skip',

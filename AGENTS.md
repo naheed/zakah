@@ -7,7 +7,22 @@ ZakatFlow utilizes an OpenClaw-inspired "Swarm" model for AI-assisted developmen
 2. **Minimal Permissions**: Treat output as untrusted until validated by tests (Playwright/Vitest).
 3. **No Competence Creep**: UX Writers do not write SQL; Backend Engineers do not tweak CSS tokens.
 4. **Local Testing Principle**: *Before any push or tool assumption, agents MUST run `npm run build` from the repository root.* Lovable deploys from the root; if the root build fails, the deploy will fail.
-5. **Cheapest Test Models**: Tests and evaluations that call a model use the provider's cheapest current one, because most users are likely to have a cheaper model. Use a more expensive model only when a decision depends on it, and say why. A test of a model that ZakatFlow itself runs in production uses that same model.
+5. **Test Models**: Tests and evaluations that call a model use the ones below, because most users are likely to have a fast, cheap model. Use a more expensive one only when a decision depends on it, and say why.
+
+### Choosing a test model
+Check the provider's own model, pricing and deprecation pages, not memory. Apply these in order:
+1. **Current**: the newest release of its model line, with no retirement date announced. Never choose an outdated model because it is cheap.
+2. **Fast and light**: the line that the provider recommends for fast, high-volume work, not its largest reasoning model.
+3. **Able to do the test**: it supports tool calls, and it passes a small run before it becomes the default.
+4. **Cheapest** of the models that are left, by input and output price together.
+
+| Provider | Model | Chosen on 24 December 2026 because |
+| --- | --- | --- |
+| OpenAI | `gpt-6-luna` | Newest Luna, OpenAI's cheapest current line |
+| Anthropic | `claude-haiku-5-5` | Newest Haiku, Anthropic's fast and cheapest line |
+| Google | `gemini-helium` | The owner's choice, and the model the live site uses to read documents |
+
+A test of a model that ZakatFlow itself runs in production uses that same model.
 
 ## Available Personas
 Use standard prompt commands (e.g., `/product-manager`) to invoke these workflows. The source code for these personas lives in `.agent/workflows/`.

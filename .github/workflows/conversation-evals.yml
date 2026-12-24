@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       model:
-        description: Keep to the cheapest models, claude-haiku-5-5 or gpt-6-luna, unless a decision depends on another
+        description: claude-haiku-5-5 or gpt-6-luna, unless a decision depends on another (see AGENTS.md)
         required: true
         default: claude-haiku-5-5
       claude_access:
