@@ -156,7 +156,7 @@ zakah/
 │   ├── chatgpt-widget/     # Self-contained MCP Apps React cards (Result, Comparison, Session, Nisab) + E2E checks
 │   └── openai-plugin/      # OpenAI Portable Agent Plugin manifest, companion SKILL.md, ZIP validator/builder
 ├── supabase/               # Postgres migrations & Deno Edge Functions (Gemini extraction, Plaid, gateway)
-├── docs/                   # Architecture docs, Claude connector guide, ChatGPT Apps SDK design
+├── docs/                   # Product Strategy, PRDs, Claude connector guide, and architecture docs
 └── .agents/                # Workspace skills (zakatflow-technical-writing) & multi-agent telemetry
 ```
 
@@ -212,19 +212,24 @@ npm run build
 
 ## Documentation Index
 
-ZakatFlow maintains modular documentation for both human contributors and AI coding agents.
+ZakatFlow separates **first-principles Product Strategy** (who we solve for, product bets, and explicit non-goals) from **Technical Architecture & Specifications**.
 
-### For Developers & Scholars
-- **[CONTRIBUTING.md](CONTRIBUTING.md)** — Local setup, contribution tracks, and PR verification requirements.
+### Product Strategy & Guides
+- **[Product Strategy](docs/PRODUCT_STRATEGY.md)** — First-principles vision, target users, core product decisions, and what we explicitly chose not to do.
+- **[Web App Product Guide](apps/web/PRODUCT.md)** — User journeys, trade-offs, and non-goals for `zakatflow.org`.
+- **[AI Assistants (MCP) Product Guide](apps/mcp-server/PRODUCT.md)** — Conversational UX principles, user experiences, and guardrails for ChatGPT, Claude, and Gemini.
+- **[Conversational & Multi-Host Evaluation PRD](docs/PRDs/eval-infrastructure.md)** — Product requirements and quality metrics for AI assistant evaluations.
+- **[Claude Connector Guide](docs/claude-connector.md)** — End-user setup, example prompts, and privacy notes for Claude.
+
+### Architecture, Specifications & Jurisprudence
 - **[ZMCS v1.1.0 Specification](apps/web/docs/ZMCS_SPECIFICATION.md)** — Complete JSON schema reference, version history, and backward compatibility rules.
-- **[Contributing a Methodology](apps/web/docs/CONTRIBUTING_METHODOLOGY.md)** — Step-by-step guide to authoring, testing, and submitting a new scholarly preset.
-- **[Zakat Jurisprudence](apps/web/docs/ZAKAT_JURISPRUDENCE.md)** — Diachronic and synchronic analysis of classical and contemporary Zakat rulings.
-- **[Web Product Guide](apps/web/PRODUCT.md)** — Full feature showcase for `zakatflow.org`.
-- **[MCP Server Guide](apps/mcp-server/PRODUCT.md)** — Tool reference, transport architecture, and deployment for `mcp.zakatflow.org`.
-- **[Claude Connector Guide](docs/claude-connector.md)** — End-user setup, prompts, and privacy notes for Claude.
-- **[ChatGPT Widget README](apps/chatgpt-widget/README.md)** & **[OpenAI Plugin README](apps/openai-plugin/README.md)** — Interactive widget cards and Portable Agent Plugin packaging.
-- **[System Design](apps/web/docs/architecture/system-design.md)** & **[Engineering Design](apps/web/docs/ENGINEERING_DESIGN.md)** — End-to-end architecture, encryption trust zones, and testing strategy.
-- **[Security Policy](SECURITY.md)** & **[Plaid User-Key Encryption](apps/web/docs/PLAID_USER_KEY_ENCRYPTION.md)** — Threat model and key management details.
+- **[Zakat Jurisprudence](apps/web/docs/ZAKAT_JURISPRUDENCE.md)** — Comparative analysis of classical and contemporary Zakat rulings.
+- **[Contributing a Methodology](apps/web/docs/CONTRIBUTING_METHODOLOGY.md)** — Step-by-step guide to authoring, testing, and auditing a scholarly preset.
+- **[MCP Server Architecture](docs/architecture/MCP_SERVER.md)** & **[Interactive Chat Widgets Architecture](docs/architecture/CHATGPT_APPS_SDK.md)** — Transport, tool registry, widget CSP, deployment, and verification.
+- **[ZMCS Architecture](docs/architecture/ZMCS.md)**, **[Compute Pipeline](docs/architecture/COMPUTE_PIPELINE.md)** & **[Presentation & Export](docs/architecture/PRESENTATION_DATA.md)** — Core engine, single-pass calculation, Sankey conservation, and client-side encryption.
+- **[System Design](apps/web/docs/architecture/system-design.md)** & **[Engineering Design](apps/web/docs/ENGINEERING_DESIGN.md)** — End-to-end infrastructure, trust zones, and testing strategy.
+- **[CONTRIBUTING.md](CONTRIBUTING.md)**, **[Security Policy](SECURITY.md)** & **[Plaid User-Key Encryption](apps/web/docs/PLAID_USER_KEY_ENCRYPTION.md)** — Contributor workflow and security model.
+- **[ChatGPT Widget README](apps/chatgpt-widget/README.md)** & **[OpenAI Plugin README](apps/openai-plugin/README.md)** — Widget development and Portable Agent Plugin packaging.
 
 ### For AI Agents & Technical Writers
 - **[CONTEXT.md](CONTEXT.md)** — Master context index for just-in-time file loading.

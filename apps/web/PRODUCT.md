@@ -1,249 +1,72 @@
-# ZakatFlow — Product Guide
+# ZakatFlow Web Application — Product Guide
 
-> The most accurate Zakat calculator available. Eight scholarly methodologies. AI-powered document import. Bank-grade encryption.
-
-[![Live App](https://img.shields.io/badge/Live-zakatflow.org-blue.svg)](https://zakatflow.org)
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
-
-*Last updated: December 24, 2026 (v0.33.0)*
+> **Surface:** [zakatflow.org](https://zakatflow.org) (`apps/web`)  
+> **Last Updated:** December 24, 2026  
+> **Product Strategy:** See [ZakatFlow Product Strategy](../../docs/PRODUCT_STRATEGY.md) for ecosystem-wide first principles and non-goals.  
+> **Technical Architecture:** See [Engineering Design](docs/ENGINEERING_DESIGN.md) and [Presentation & Export Architecture](../../docs/architecture/PRESENTATION_DATA.md) for engineering details.
 
 ---
 
-## Table of Contents
+## 1. Who We Are Solving For
 
-- [Who is ZakatFlow For?](#who-is-zakatflow-for)
-- [Why ZakatFlow?](#why-zakatflow)
-- [Feature Showcase](#feature-showcase)
-  - [Zakat Calculation Engine](#zakat-calculation-engine-zmcs-v110)
-  - [Supported Asset Classes](#supported-asset-classes)
-  - [Asset Intelligence](#asset-intelligence-ai-document-extraction)
-  - [Bank Sync](#bank-sync-plaid-integration)
-  - [AI Companion](#ai-companion-model-context-protocol)
-  - [Privacy and Security](#privacy-and-security)
-  - [Visualization and Export](#visualization-and-export)
-  - [Donation Tracking and Hawl Management](#donation-tracking-and-hawl-management)
-  - [Accessibility and Inclusivity](#accessibility-and-inclusivity)
-- [Architecture Overview](#architecture-overview)
-- [Open Source](#open-source)
-- [Documentation](#documentation)
-- [Acknowledgments](#acknowledgments)
+The ZakatFlow web application is designed for **modern Muslim households and individuals** who want a calm, private, auditable workspace to complete their annual Zakat calculation — especially when their wealth extends beyond a single bank account into investments, retirement plans, real estate, metals, crypto, trusts, or a business.
+
+It also serves **scholars and community leaders** who want to inspect, compare, and verify how eight distinct methodologies behave on a concrete family portfolio before recommending a tool to their community.
 
 ---
 
-## Who is ZakatFlow For?
+## 2. Core User Journeys
 
-- Muslims with **complex portfolios** — 401(k)s, RSUs, crypto, rental properties, trusts
-- Families who want to follow **their specific scholar's methodology**, not a one-size-fits-all answer
-- Anyone who needs a **professional Zakat report** for personal records or a financial advisor
-- Community leaders recommending a **trustworthy, transparent** calculator to their congregation
+### Start However You Are Comfortable (Three Entry Paths)
+Different users have different comfort levels with financial tools. We intentionally support three entry paths that all feed the exact same calculation:
 
----
+1. **Manual Guided Entry (Quick Estimate or Detailed Wizard):** Walk step-by-step through only the asset categories that apply to you (progressive disclosure), or enter high-level totals for a fast estimate.
+2. **Statement Upload (AI-Assisted Extraction):** Upload bank or brokerage statements to extract balances automatically. Raw files are processed ephemerally and discarded; you review and confirm every extracted figure before it counts.
+3. **Bank Sync (Read-Only):** Connect financial accounts to pull current balances and holdings without manual typing — read-only access, never login credentials.
 
-## Why ZakatFlow?
+### Choose and Compare Scholarly Methodologies
+- **Eight Official Methodologies:** Sheikh Joe Bradford (default), AMJA, Imam Tahir Anwar, Dr. Yusuf Al-Qaradawi, Hanafi, Shafi'i, Maliki, and Hanbali.
+- **Persistent Context:** An always-visible methodology indicator lets you switch opinions at any time and see immediately how the rules affect your portfolio.
+- **Theory vs. Practice Explorer (`/methodology`):** Compare any two methodologies side-by-side — both their scholarly principles and their live calculated impact on the canonical Ahmed Family case study.
+- **Live Daily Nisab:** Automatically fetches daily gold and silver spot prices and applies the Nisab standard (`gold` or `silver`) associated with your chosen methodology, with an option to override in Settings.
 
-Most Zakat calculators are simple forms that apply one methodology with no transparency. ZakatFlow is different:
+### Understand Every Dollar ("Show Your Work")
+- **Visual Flow Conservation:** An interactive Sankey diagram shows how gross assets divide into Zakat due, deducted liabilities, exempt holdings, and retained wealth — so nothing feels hidden behind a black box.
+- **Contextual Scholarly Explanations:** Inline tooltips explain *why* an asset is zakatable or exempt under your active methodology (for example, why passive ETFs use a 30% proxy under Bradford vs. dividends-only under AMJA, or why inactive land is exempt annually under Bradford).
+- **Standalone Annual Records:** Export a printer-ready PDF report or formula-friendly CSV worksheet that includes your inputs, breakdown, and scholarly basis for personal records or family review.
 
-| Traditional Calculators | ZakatFlow |
-|---|---|
-| Single methodology, hardcoded | **8 scholarly methodologies**, each a full configuration |
-| "Enter your assets" → one number | **Guided wizard** walking through every asset class |
-| No source attribution | **Every rule traced** to a specific scholar and ruling |
-| No document support | **AI extracts** line items from bank and brokerage statements |
-| No bank integration | **Plaid bank sync** for real-time balances |
-| No AI assistance | **MCP server** connects to ChatGPT and Claude for Q&A |
-| Data stored in plaintext | **Two-tier encryption** — Managed or Sovereign mode |
-| Closed source | **Fully open source** (AGPL-3.0) — audit every line |
-
----
-
-## Feature Showcase
-
-### Zakat Calculation Engine (ZMCS v1.1.0)
-
-The engine is powered by the **Zakat Methodology Configuration Standard** — a JSON-based specification with **60+ configurable parameters** covering every Zakat calculation decision point. Each methodology is a validated configuration, not hardcoded logic.
-
-**Eight Shipped Presets:**
-
-| Methodology | Tradition | Key Position | Debt Approach |
-|:---|:---|:---|:---|
-| **Sheikh Joe Bradford** (Default) | Balanced Synthesis | Precautionary, AAOIFI-aligned | Current due only |
-| **AMJA** | Institutional | North American standard, net-accessible retirement | Current due only |
-| **Imam Tahir Anwar** | Hanafi | Strong ownership, full retirement zakatable | Full deduction |
-| **Dr. Al-Qaradawi** | Progressive Ijtihad | Most influential modern text | 12-month rule |
-| **Hanafi** | Classical | Jewelry zakatable, net worth approach | Full deduction |
-| **Shafi'i** | Classical | No debt deduction, gross asset approach | No deduction |
-| **Maliki** | Classical | Exploited-asset view, velocity economics | 12-month rule |
-| **Hanbali** | Classical | Debt deductible, jewelry exempt | Full deduction |
-
-**Active Methodology Indicator** — Always visible in the interface. Shows which scholar's rules are active. Switch methodologies from any screen with one click.
-
-Explore all methodologies interactively at [zakatflow.org/methodology](https://zakatflow.org/methodology).
+### Track Giving Across the Lunar Year (Hawl)
+- Log Zakat payments throughout the year (with optional receipt scanning), monitor progress against your annual obligation, and maintain year-over-year history when signed in.
 
 ---
 
-### Supported Asset Classes
+## 3. Deliberate Product Decisions (Web)
 
-ZakatFlow covers every major wealth category:
-
-- **Cash and Bank Accounts** — Checking, savings, money market
-- **Stocks, ETFs, and Mutual Funds** — Active and passive, with methodology-specific treatment
-- **Retirement Accounts** — 401(k), IRA, Roth IRA, pension (five calculation modes)
-- **Cryptocurrency and Digital Assets** — Including staking and DeFi positions
-- **Gold, Silver, and Precious Metals** — Investment bullion and personal jewelry
-- **Business Assets** — Inventory, receivables, fixed assets
-- **Real Estate** — Rental income, property for sale, land banking
-- **Trusts** — Revocable and irrevocable with distinct treatment
-- **Debts Owed to You** — Good debt (collectible) and bad debt (doubtful)
-- **Liabilities** — Housing, student loans, credit cards, living expenses, per-methodology rules
+| Decision | User Problem It Solves | Why This Choice |
+| :--- | :--- | :--- |
+| **No login wall (Guest Vault by default)** | First-time visitors hesitate to create an account before trusting a financial tool. | Users can run a full calculation, compare methodologies, and export PDF/CSV reports without signing in; session data stays encrypted in the browser. |
+| **Progressive disclosure across 10+ asset classes** | Showing crypto, trusts, and business inventory to a student with only a checking account creates overwhelm. | Users select only the categories relevant to their household; advanced sections stay out of the way until needed. |
+| **Two-tier cloud encryption (Managed + Sovereign)** | Users want multi-device history without losing everything if they misplace a recovery phrase — while privacy-maximalists want sole key control. | Data is encrypted in the browser before storage in both tiers. Managed mode allows account recovery; Sovereign mode wraps the key with a 12-word phrase only you hold. |
+| **Privacy Shield blur mode** | People frequently calculate Zakat in shared rooms, masjids, or offices. | One click masks all dollar amounts on screen without closing the session. |
+| **WCAG 2.1 AA accessibility as a release gate** | Zakat is an obligation for every eligible Muslim, including users relying on screen readers, keyboard navigation, or high contrast. | Accessibility is treated as a core quality requirement, not a post-launch polish item. |
+| **Review-before-apply for AI uploads** | Automated document extraction can misclassify an IRA vs. a taxable brokerage account. | Extracted items always land in a review step so the user — not the AI — remains the source of truth. |
 
 ---
 
-### Asset Intelligence (AI Document Extraction)
+## 4. What We Chose NOT to Do (Web Non-Goals)
 
-Upload bank statements, brokerage reports, or financial documents. AI extracts line items automatically.
-
-- **Powered by Google Gemini Helium** — Superior context window for tabular financial data
-- **Smart Classification** — AI maps extracted items to the correct Zakat category
-- **Extraction Review** — Review and correct all values before accepting
-- **Ephemeral Processing** — Documents are processed in memory and immediately discarded; only extracted values are kept
-- **Privacy-Safe** — Enterprise Gemini APIs; your data is never used for AI training
+- **No donation checkout or payment rails:** We help you calculate and log your Zakat; you donate directly to the recipients or charities you trust.
+- **No "optimize for lowest Zakat" recommendations:** Comparison views present scholarly differences neutrally; we never nudge users toward a smaller number.
+- **No storing uploaded PDFs or training AI on user finances:** Documents are parsed and discarded immediately.
+- **No paywalls, premium tiers, or ads:** Every asset class, methodology, and export is permanently free.
+- **No hiding rule changes:** Every methodology configuration is publicly inspectable at [`/methodology/zmcs`](https://zakatflow.org/methodology/zmcs).
 
 ---
 
-### Bank Sync (Plaid Integration)
+## 5. Companion Surfaces & Documentation
 
-Connect bank, brokerage, or investment accounts for real-time balances.
+- **AI Assistants (ChatGPT, Claude, Gemini):** See [AI Assistants Product Guide](../mcp-server/PRODUCT.md) and [Claude Connector Guide](../../docs/claude-connector.md).
+- **Methodology & Jurisprudence:** [ZMCS v1.1.0 Specification](docs/ZMCS_SPECIFICATION.md) · [Zakat Jurisprudence](docs/ZAKAT_JURISPRUDENCE.md) · [Contributing a Methodology](docs/CONTRIBUTING_METHODOLOGY.md).
+- **Engineering & Security:** [Engineering Design](docs/ENGINEERING_DESIGN.md) · [Security Policy](docs/SECURITY.md) · [Privacy Copy Framing](docs/COPY_FRAMING.md).
 
-- **Industry Standard** — Plaid is the same provider used by Venmo, Robinhood, and other financial apps
-- **Smart Account Classification** — Plaid account types automatically mapped to Zakat categories
-- **User-Key Encrypted** — Account names, balances, and holding details encrypted with your key; the server cannot read this data
-- **Token Security** — Plaid access tokens encrypted with AES-256-GCM using per-user derived keys
-- **One-Click Cleanup** — Revoke all Plaid connections instantly, including API-level token revocation
-
----
-
-### AI Companion (Model Context Protocol)
-
-ZakatFlow includes an MCP server that connects the calculation engine to AI assistants. Ask your AI about Zakat rulings, and it calls ZakatFlow tools for accurate, methodology-aware answers.
-
-- **ChatGPT and Claude Support** — Works with any MCP-compatible AI client
-- **Real Calculations** — The AI calls the same `@zakatflow/core` engine that powers the web app
-- **Methodology-Aware** — The AI receives the full agent protocol for the selected scholarly methodology
-- **Deep Link Reports** — The AI can generate a link that opens ZakatFlow with your calculation pre-filled
-- **Nine Tools** — `calculate_zakat`, `parse_blob_input`, `start_session`, `add_asset`, `get_agent_protocol`, `get_market_prices`, `list_methodologies`, `get_nisab_info`, `create_report_link`
-
-See the [MCP Server Product Guide](../../apps/mcp-server/PRODUCT.md) for setup instructions and tool documentation.
-
----
-
-### Privacy and Security
-
-ZakatFlow handles sensitive financial data with a defense-in-depth architecture.
-
-**Two-Tier Encryption:**
-
-| Mode | Key Storage | Recovery | Best For |
-|------|-------------|----------|----------|
-| **Managed** (Default) | Key in database under RLS | Account recovery possible | Most users — frictionless security |
-| **Sovereign** (Opt-in) | Key wrapped with 12-word phrase | Only you can recover | Maximum privacy — zero-knowledge |
-
-**Security Features:**
-
-- **AES-256-GCM** encryption for all saved data (calculations, Plaid data, metadata)
-- **Privacy Shield** — One-click blur mode for using the app in public spaces
-- **Guest Vault** — Use the full calculator without signing in; session-encrypted in your browser
-- **Account Deletion** — Full cascade: data deletion, Plaid token revocation, auth identity removal
-- **Open Source** — Entire codebase is AGPL-3.0; encryption and privacy claims are independently verifiable
-
-For technical details, see [Security Architecture](docs/SECURITY.md).
-
----
-
-### Visualization and Export
-
-- **Sankey Flow Chart** — Interactive diagram showing how each asset class flows to your Zakat obligation
-- **PDF Report** — Professional, printer-ready report with methodology attribution and line-item detail
-- **CSV Baseline** — Spreadsheet-ready export with formulas for Google Sheets and Excel
-- **Print-Friendly View** — Web-optimized print layout
-
----
-
-### Donation Tracking and Hawl Management
-
-- **Active Hawl Progress** — Visual progress bar tracking your lunar year
-- **Donation Logging** — Record payments with amount, recipient, date, and notes
-- **Receipt Scanning** — AI-powered receipt extraction (Gemini Flash)
-- **Cloud Sync** — Donations sync across devices when signed in
-- **Year-over-Year History** — Track Zakat obligations and payments across multiple years
-
----
-
-### Accessibility and Inclusivity
-
-- **Screen Reader Compatible** — Full keyboard navigation and ARIA attributes
-- **WCAG 2.1 AA** — Tested for accessibility compliance on all public pages
-- **Responsive Design** — Full functionality on mobile, tablet, and desktop
-- **Simple and Detailed Modes** — Quick estimate or comprehensive analysis
-- **Plain Language** — Clear, scannable copy written for diverse audiences
-- **Fiqh Explanations** — Scholarly context for every asset class and ruling
-
----
-
-## Architecture Overview
-
-ZakatFlow is built as a monorepo with three packages:
-
-| Package | Purpose |
-|---------|---------|
-| `apps/web` | React 18 web application (Vite, Tailwind CSS, shadcn/ui) |
-| `apps/mcp-server` | MCP server for AI assistant integration (Express, SSE/Stdio) |
-| `packages/core` | Shared calculation engine, ZMCS presets, types, and utilities |
-
-The web application and MCP server both import from `@zakatflow/core`, ensuring identical calculation logic across all surfaces. The backend uses Supabase for authentication, database, and Edge Functions (AI parsing, Plaid integration, account management).
-
-For a comprehensive technical breakdown, see [Engineering Design](docs/ENGINEERING_DESIGN.md).
-
----
-
-## Open Source
-
-ZakatFlow is licensed under **GNU Affero General Public License v3.0** (AGPL-3.0).
-
-This means:
-
-- **Free to use, modify, and distribute**
-- **Full source code access** — verify every encryption and privacy claim
-- **Community contributions welcome** — see [CONTRIBUTING.md](../../CONTRIBUTING.md)
-- **Copyleft** — derivative works must also be open source under AGPL-3.0
-
----
-
-## Documentation
-
-| Document | Description |
-|----------|-------------|
-| [README](../../README.md) | Repository overview and getting started |
-| [Contributing Guide](../../CONTRIBUTING.md) | Development workflow and coding standards |
-| [Changelog](../../CHANGELOG.md) | Version history |
-| [ZMCS Specification](docs/ZMCS_SPECIFICATION.md) | Methodology configuration standard |
-| [Zakat Jurisprudence](docs/ZAKAT_JURISPRUDENCE.md) | Scholarly analysis and fiqh foundations |
-| [Engineering Design](docs/ENGINEERING_DESIGN.md) | Technical architecture |
-| [Security Architecture](docs/SECURITY.md) | Encryption and privacy |
-| [Content Standards](docs/CONTENT_STANDARDS.md) | Writing guidelines |
-| [Contributing Methodology](docs/CONTRIBUTING_METHODOLOGY.md) | Adding a new scholarly methodology |
-
----
-
-## Acknowledgments
-
-- **Sheikh Joe Bradford** — Primary methodology source, *Simple Zakat Guide*
-- **AMJA** — Assembly of Muslim Jurists of America
-- **Imam Tahir Anwar** — Hanafi methodology, Zaytuna College
-- **Dr. Yusuf Al-Qaradawi** — *Fiqh al-Zakah*, the most influential modern Zakat treatise
-- **AAOIFI** — Accounting and Auditing Organization for Islamic Financial Institutions
-
----
-
-<p align="center">
-  <strong>May Allah accept your Zakat and purify your wealth. 🤲</strong>
-</p>
+> **Scholarly Boundary:** ZakatFlow provides mathematical calculations based on published methodologies — not fatwas, tax advice, or legal advice. Consult a qualified scholar for personal rulings.

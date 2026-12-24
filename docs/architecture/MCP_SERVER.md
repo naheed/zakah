@@ -1,0 +1,148 @@
+# Architecture: ZakatFlow MCP Server
+
+Technical architecture, transport design, configuration, and deployment reference for `apps/mcp-server` (`mcp.zakatflow.org`).
+
+> For the product strategy, user personas, conversational UX principles, and explicit non-goals, see [AI Assistants Product Doc](../../apps/mcp-server/PRODUCT.md). For end-user Claude setup, see [Claude Connector Guide](../claude-connector.md).
+
+---
+
+## 1. System Context
+
+`apps/mcp-server` exposes the shared `@zakatflow/core` calculation engine (`ZMCS v1.1.0`) over the [Model Context Protocol](https://modelcontextprotocol.io). All Zakat calculation math, Nisab rules, and scholarly presets live exclusively in `@zakatflow/core` — the server contains zero duplicated fiqh logic.
+
+```text
+┌─────────────────────────────────────────────────────────┐
+│                     MCP Clients                         │
+│      ChatGPT · Claude · Gemini · Custom Agents          │
+└──────────────────────────┬──────────────────────────────┘
+                           │ Streamable HTTP (POST /mcp) or Stdio
+                           ▼
+┌─────────────────────────────────────────────────────────┐
+│                ZakatFlow MCP Server                     │
+│  ┌───────────────────────────────────────────────────┐  │
+│  │  Tool Registry (11 Public + Optional Delete)      │  │
+│  │  calculate_zakat · compare_madhabs · parse_blob   │  │
+│  │  start_session · add_asset · list_methodologies   │  │
+│  │  get_agent_protocol · get_nisab_info              │  │
+│  │  get_market_prices · create_report_link           │  │
+│  │  view_legal · (delete_my_data if gateway enabled) │  │
+│  └──────────────┬────────────────────────┬───────────┘  │
+│                 │                        │              │
+│  ┌──────────────▼────────────┐ ┌─────────▼───────────┐  │
+│  │ Ephemeral Session Store   │ │ Widget Resource     │  │
+│  │ Map<sessionId, State>     │ │ ui://zakatflow/     │  │
+│  │ (30-min inactivity TTL)   │ │ calculator-widget   │  │
+│  └───────────────────────────┘ └─────────────────────┘  │
+└──────────────────────────┬──────────────────────────────┘
+                           │ imports
+                           ▼
+┌─────────────────────────────────────────────────────────┐
+│                   @zakatflow/core                       │
+│  calculateZakat() · calculateNisab() · ZAKAT_PRESETS    │
+│  Agent Protocols (8 methodologies) · Zod Schemas        │
+└─────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 2. Transport Modes
+
+### Streamable HTTP (`POST /mcp`)
+Primary transport for remote clients (ChatGPT, Claude custom connectors, Gemini, and remote MCP clients):
+
+- **Endpoint:** `POST /mcp` — Stateless per-request execution. Each incoming request constructs an isolated `McpServer` instance and `StreamableHTTPServerTransport`, so no long-lived connection is pinned to a process.
+- **Health check:** `GET /health` — Returns `{"status":"ok"}`.
+- **Status page:** `GET /` — Returns a minimal HTML status page.
+- **Rate limiting:** Built-in per-IP sliding window (`120` requests/minute default, bounded to `10,000` active buckets) returning JSON-RPC `-32000` with `Retry-After`.
+- **Client attribution:** Inspects `User-Agent` and `Origin` headers (`detectMcpClientSource`) to set `utm_source` (`claude`, `chatgpt`, or `mcp`) on generated web report links.
+- **Legacy SSE removed:** The deprecated HTTP+SSE endpoints (`/sse` and `/messages`) are no longer served.
+
+### Stdio (`apps/mcp-server/dist/stdio.js`)
+Local transport for desktop and CLI MCP hosts (Claude Desktop, Gemini CLI, local dev tools):
+
+- **Entry point:** `apps/mcp-server/src/stdio.ts` (compiled to `dist/stdio.js`).
+- **Transport:** Single `McpServer` instance communicating over `stdin`/`stdout` with no HTTP listener.
+
+---
+
+## 3. Tool Registry & Validation
+
+Every tool validates inputs strictly with Zod (`src/tools/financial_input.ts` rejects unknown keys to prevent silent input drops):
+
+| Tool | File | Behavior |
+| :--- | :--- | :--- |
+| `calculate_zakat` | `tools/calculate_zakat.ts` | Full deterministic calculation across all asset classes & liabilities; returns narrated summary, `structuredContent` for `ZakatResultCard` (with `InputReview` and `Explanation`), and optional deep link. |
+| `compare_madhabs` | `tools/compare_madhabs.ts` | Runs identical inputs through 2–4 methodologies; returns `MethodologyComparisonCard` payload with `AssetMatrix` and difference explanations. |
+| `parse_blob_input` | `tools/parse_blob.ts`, `extract_amounts.ts` | Deterministic extractor that parses approximate dollar amounts from unstructured notes and flags ambiguous items for user confirmation. |
+| `start_session`, `add_asset` | `tools/interactive.ts`, `session/coverage.ts` | Manages ephemeral 30-minute in-memory step-by-step intake (add, correct, remove, skip, finish) across six core categories, routing advanced categories (crypto, jewelry, retirement) cleanly to `calculate_zakat`. |
+| `list_methodologies`, `get_nisab_info` | `tools/discovery.ts`, `nisab_details.ts` | Lists presets and returns methodology-specific gold/silver Nisab thresholds (`NisabCard`). |
+| `get_agent_protocol` | `tools/agent_protocol.ts` | Returns methodology-specific rules, citations, and LLM behavioral constraints from `@zakatflow/core`. |
+| `get_market_prices` | `tools/market.ts` | Fetches daily gold/silver spot prices from Supabase `nisab_values` (cached 1 hour), falling back transparently to built-in reference prices if unreachable. |
+| `create_report_link` | `tools/reporting.ts`, `report_link.ts` | Encodes inputs into a shareable `zakatflow.org` deep link carrying the figures in the URL. |
+| `view_legal` | `tools/legal.ts` | Returns concise Privacy Policy and Terms of Service summaries with links to `zakatflow.org`. |
+| `delete_my_data` | `tools/delete_data.ts` | Registered **only** when persistent gateway storage (`MCP_GATEWAY_SECRET`) is configured. |
+
+---
+
+## 4. Data Persistence & Security
+
+- **Stateless default:** Without `MCP_GATEWAY_SECRET`, the server writes nothing to Supabase. Calculations run in memory and are discarded immediately; interactive sessions expire after 30 minutes of inactivity.
+- **Single-instance Cloud Run:** Production runs with `max-instances=1` while sessions remain in-memory so follow-up `add_asset` calls hit the same session map.
+- **Envelope encryption (`src/crypto.ts`):** When optional gateway persistence is enabled, session payloads are encrypted with AES-256-GCM using scrypt-derived keys (`N=16384, r=8, p=1`) with unique random salt and IV per write.
+- **Widget CSP:** See [ChatGPT & Claude MCP Apps SDK Architecture](CHATGPT_APPS_SDK.md).
+
+---
+
+## 5. Configuration & Environment Variables
+
+| Variable | Default | Purpose |
+| :--- | :--- | :--- |
+| `NODE_ENV` | `development` | Runtime mode (`development` or `production`). |
+| `PORT` | `8080` (Docker) / `3001` (local) | HTTP listen port. |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | *(none)* | Read-only access to the daily `nisab_values` metal price table. |
+| `CLIENT_URL` | `https://zakatflow.org` (prod) / `http://localhost:8080` (dev) | Base URL for generated report deep links. |
+| `MCP_GATEWAY_SECRET` | *(none)* | Optional shared secret for the authenticated `mcp-gateway` Edge Function. Leave unset on unauthenticated public deployments. |
+| `ENCRYPTION_MASTER_KEY` | *(none)* | Optional 64-char hex key for AES-256-GCM session envelope encryption when persistence is enabled. |
+| `OPENAI_APPS_CHALLENGE_TOKEN` | *(none)* | Domain-verification token served at `/.well-known/openai-apps-challenge`. |
+
+---
+
+## 6. Local Development, Evals & Deployment
+
+```bash
+# Build shared core first
+npm --workspace=packages/core run build
+
+# Start local Streamable HTTP dev server (http://localhost:3001/mcp)
+npm --workspace=apps/mcp-server run dev
+
+# Inspect tools interactively
+npx @modelcontextprotocol/inspector --transport http --server-url http://localhost:3001/mcp
+
+# Run all unit, HTTP, plugin, and deterministic conversation eval tests
+npm --workspace=apps/mcp-server run test
+
+# Run live model conversation evaluations (optional, billed to API key)
+cd apps/mcp-server && OPENAI_API_KEY=... npm run eval:conversations -- run --model MODEL
+```
+
+### Docker & Cloud Run Deployment
+
+```bash
+# Build container from repository root (required for monorepo workspace resolution)
+docker build -t zakatflow-mcp -f apps/mcp-server/Dockerfile .
+
+# Run locally
+docker run -d -p 8080:8080 -e NODE_ENV=production -e CLIENT_URL=https://zakatflow.org zakatflow-mcp
+
+# Deploy to Cloud Run
+./apps/mcp-server/deploy.sh
+```
+
+After deploying changes to tools or widgets, verify the live widget bundle hash and run the cross-host checklist:
+
+```bash
+node apps/chatgpt-widget/e2e/live-check.mjs
+```
+
+See [apps/chatgpt-widget/HOST_CHECKS.md](../../apps/chatgpt-widget/HOST_CHECKS.md) and [apps/mcp-server/evals/conversations/README.md](../../apps/mcp-server/evals/conversations/README.md).
