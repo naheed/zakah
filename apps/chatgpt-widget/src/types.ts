@@ -21,6 +21,7 @@ export interface ZakatResult {
     methodologyId: string;
     nisabDetails?: NisabDetails;
     breakdown?: Breakdown;
+    review?: Review;
     reportLink: string;
 }
 
@@ -50,6 +51,7 @@ export interface ComparisonResult {
     type: 'comparison';
     comparisons: MethodologyEntry[];
     differences?: Difference[];
+    review?: Review;
 }
 
 /** Individual asset added during an interactive session */
@@ -103,4 +105,20 @@ export interface Difference {
     itemIds: string[];
     netChange: number;
     zakatChange: number;
+}
+
+/** What the tool was sent, before defaults and weighting. It never means the user confirmed an amount. */
+export interface Review {
+    version: 1;
+    methodologyBasis?: 'requested' | 'default';
+    /** Join id to Breakdown.items for the counted amount. An unlisted input was not sent. */
+    inputs: {
+        id: string;
+        label: string;
+        kind: 'asset' | 'deduction';
+        value: number;
+        unit: 'usd' | 'usd_per_month' | 'grams';
+        provenance?: 'unknown';
+    }[];
+    qualifiers: {id: 'over_59_half' | 'first_retirement_access_year'; value: boolean; basis: 'entered' | 'assumed'}[];
 }

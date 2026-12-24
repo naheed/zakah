@@ -22,6 +22,7 @@ import { calculateZakat, ZAKAT_PRESETS } from "@zakatflow/core";
 import { nisabDetails, nisabDetailsSchema } from './nisab_details.js';
 import { describePrices, getMetalPrices } from "../prices.js";
 import { breakdownSchema, explainResult } from './explanation.js';
+import { reviewInputs, reviewSchema } from './review.js';
 import { WIDGET_URI } from "../widget/template.js";
 import { recordAnonymousCalculation, getDefaultSessionId } from "../analytics.js";
 import { financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toFormData } from "./financial_input.js";
@@ -59,6 +60,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 methodologyId: z.string(),
                 reportLink: z.string(),
                 breakdown: breakdownSchema,
+                review: reviewSchema.optional(),
                 metalPrices: z.object({
                     gold: z.number(),
                     silver: z.number(),
@@ -109,6 +111,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 methodologyId: selectedMadhab,
                 reportLink,
                 breakdown: explainResult(input, formData, result),
+                review: reviewInputs(input, madhab ? 'requested' : 'default'),
                 metalPrices: prices,
             };
 
