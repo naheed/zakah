@@ -2,6 +2,10 @@
 
 How each amount that `calculate_zakat` accepts is entered in a guided session (`start_session`, `add_asset`). The session converts amounts with the same `toFormData` function as the direct tools, so there is no second calculation. `guided_session.test.ts` compares every field with a direct calculation under all eight methods, and fails if a field is missing from this page.
 
+<img src="../images/guided-session.png" alt="Session card listing cash, gold, stocks, active trading and cryptocurrency, with $2,500 of gold jewelry listed apart as not in the subtotal yet, and a provisional subtotal of $1,050.00" width="480">
+
+*Example amounts. The jewelry is listed apart because it may already be part of the gold balance.*
+
 ## Rules
 
 - **Basic categories** are the six that a session starts with. Each one is confirmed, zero, skipped or unanswered.

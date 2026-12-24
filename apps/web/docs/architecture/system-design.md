@@ -26,17 +26,24 @@ This document details the high-level infrastructure that powers ZakatFlow's calc
 ┌──────────────────────────────────┐  ┌────────────────────────────────┐
 │       Backend (Supabase)          │  │    apps/mcp-server              │
 │  ┌────────┐  ┌────────────────┐  │  │  ┌──────────────────────────┐  │
-│  │  Auth   │  │   Edge Funcs   │  │  │  │  MCP Tools (HTTP/Stdio) │  │
+│  │  Auth   │  │   Edge Funcs   │  │  │  │  MCP Tools (HTTP)*      │  │
 │  │(Google) │  │ ┌────────────┐ │  │  │  │  calculate_zakat        │  │
 │  └────────┘  │ │ AI Parser  │ │  │  │  │  parse_blob_input       │  │
 │  ┌────────┐  │ │ (Gemini)   │ │  │  │  │  list_methodologies     │  │
 │  │Postgres│  │ ├────────────┤ │  │  │  │  get_agent_protocol     │  │
 │  │   DB   │  │ │ Plaid Sync │ │  │  │  │  get_market_prices      │  │
 │  └────────┘  │ └────────────┘ │  │  │  │  create_report_link     │  │
+│              │                │  │  │  │  compare_madhabs        │  │
+│              │                │  │  │  │  get_nisab_info         │  │
+│              │                │  │  │  │  start_session          │  │
+│              │                │  │  │  │  add_asset              │  │
+│              │                │  │  │  │  view_legal             │  │
 │              └────────────────┘  │  │  └──────────────────────────┘  │
 └──────────────────────────────────┘  │       uses @zakatflow/core      │
                                       └────────────────────────────────┘
 ```
+
+\* The local Stdio server has six of these tools. See [MCP Server Architecture](../../../../docs/architecture/MCP_SERVER.md#2-transport-modes).
 
 ## Packages
 The repository is organized around three primary packages (plus `apps/chatgpt-widget` and `apps/openai-plugin` for AI client integrations):

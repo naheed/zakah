@@ -853,7 +853,7 @@ export const liabilitiesContent: StepContent = {
     content: `Debt deductibility is one of the most contentious issues in modern Zakat jurisprudence. The schools fall along a spectrum:
 
 **The Classical Poles:**
-• **Hanafi / Hanbali / Imam Tahir Anwar:** All debts fully deductible → Net worth approach
+• **Hanafi / Hanbali:** All debts fully deductible → Net worth approach (Imam Tahir Anwar follows this principle and deducts what is due this month)
 • **Shāfiʿī:** Debt does not prevent Zakat at all → Gross asset approach
 
 **Contemporary Middle Paths:**

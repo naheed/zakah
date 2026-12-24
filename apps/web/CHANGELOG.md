@@ -28,19 +28,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+Merged, and live after the next MCP server release.
+
+### Added
+- **Every asset in guided sessions**: `add_asset` accepts every amount that `calculate_zakat` does, such as crypto, jewelry, metal by weight and a monthly mortgage payment. `reclassify` moves an amount between categories in one step. An amount that may already be part of another balance stays out of the subtotal until the user settles it.
+- **Corrected estimates**: Corrected estimates in Claude, ChatGPT and other assistants now show the total they replace, the difference and what changed.
+
+---
+
 ## [0.33.0] - 2026-12-24 (ZMCS v1.1.0 & Scholarly Methodology Audit)
 
 ### Added
 - **ZMCS v1.1.0 Specification**: Optional backward-compatible fields `assets.retirement.first_access_method` (`"net_of_tax"`) and `assets.crypto.liquidity_pool_rate` (defaults to `trading_rate`), leaving all existing `1.0.0` presets untouched.
 - **Live MCP Server (`mcp.zakatflow.org`)**: Streamable HTTP connector for Claude and ChatGPT, plus OpenAI Portable Agent Plugin packaging.
 - **Gemini Helium Extraction**: Upgraded statement and receipt extraction to Google Gemini Helium.
+- **Review inputs**: The estimate card in Claude and ChatGPT shows each amount you entered and how much of it counted. Clients without cards get the same facts as text.
+- **Clearer comparisons in chat**: Choose a reference methodology, see why the amounts differ and compare each asset.
 
 ### Changed
 - **Sheikh Joe Bradford Preset (`v1.1.0`)**: Audited against *Simple Zakat Guide* (3rd Ed.) and official rulings — aligned debt deduction to `current_due_only`, exempted inactive `land_banking` annually (paid once upon sale), exempted DeFi LP principal while held (`liquidity_pool_rate: 0.0`), added first-access net-of-tax retirement assessment, updated AAOIFI Standard No. 35 citations, and clarified HSA cash vs. invested guidance.
 - **Site & GitHub Docs Sync**: Updated `/methodology`, `/methodology/zmcs`, `/methodology/zmcs/contributing`, `/jurisprudence`, `/about`, `/changelog`, wizard guidance, and GitHub markdown docs.
+- **First requests in chat**: A complete list of amounts gets an estimate right away. Unclear amounts, such as "investments" or "jewelry", get a question first.
+- **No age needed**: The MCP tools ask only whether you are under 59½, and reject an age.
 
 ### Fixed
 - **Nisab, Case Study & Reports**: Daily gold/silver price refresh, methodology-aware Nisab defaults, recovered bad-debt inclusion, engine-computed Ahmed Family case study, and report deep-links.
+- **Quick Estimate**: Gold, long-term stocks, crypto, retirement and jewelry now each follow the methodology's own rule. Before, gold was skipped and long-term stocks counted in full.
+- **Over 59½ switch**: Turning it on now changes the retirement total.
+- **Roth contributions**: The itemized breakdown uses the same rate as the total (30% under Bradford).
+- **Statement uploads**: Stocks, REITs, digital wallets, credit cards, metals, land and property tax from uploaded statements are no longer dropped.
+- **PDF and CSV reports**: Now include trusts and illiquid assets.
+- **Report links and saving**: Links open the full report every time, and reports save automatically when you are signed in.
+- **Amounts in pasted text**: `parse_blob_input` accounts for every amount it finds, or flags it with a question.
+- **Unknown inputs**: The MCP tools reject fields they do not have, instead of ignoring them.
 
 ---
 

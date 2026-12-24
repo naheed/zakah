@@ -20,6 +20,10 @@ Technical reference for how `apps/web` renders calculation results, persists enc
 
 `ZakatSankeyChart` renders a visual conservation proof so users can audit where every gross asset dollar goes.
 
+<img src="../images/web-report.png" alt="Web report with a flow chart from four asset classes to Zakat due, retained wealth, liabilities and exempt assets" width="560">
+
+*Example portfolio under Sheikh Joe Bradford: $135,000 of gross assets, of which $1,050 is due.*
+
 ### Conservation Invariant
 ```text
 Gross Assets = Zakat Due + Retained Wealth + Deducted Liabilities + Exempt Assets
