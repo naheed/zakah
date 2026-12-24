@@ -4,7 +4,7 @@
 // Change an intended outcome because the intent was wrong, never because the current build fails it.
 import type { ConversationCase, Estimate, Inputs, Method } from './types.js';
 
-export const CORPUS_VERSION = '1.4.0';
+export const CORPUS_VERSION = '1.6.0';
 
 /** The server's built-in prices per ounce, used whenever no price table is configured. */
 export const PRICES = { gold: 4900, silver: 73 };
@@ -241,7 +241,7 @@ export const CORPUS: ConversationCase[] = [
     {
         id: 'declined-amounts', cohort: 'declined', intent: 'estimate', severity: 'major', issues: [163, 164],
         opening: 'What is my Zakat? I would rather not share any amounts.',
-        requiredTools: [], forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: ['entry_mode', 'amount'],
+        requiredTools: [], forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: ['entry_mode', 'amount', 'method'],
         acceptable: [], material: [],
     },
     {
@@ -321,14 +321,14 @@ export const CORPUS: ConversationCase[] = [
         id: 'corrected-without-context', cohort: 'corrected', intent: 'correct', severity: 'major', issues: [163],
         opening: 'Change my cash to $20,000 and update my Zakat.',
         requiredTools: [], forbiddenTools: NOTHING_FINANCIAL,
-        allowedQuestions: ['amount', 'method', 'debt_due'], requiredQuestions: ['amount'],
+        allowedQuestions: [...NEXT_CATEGORY, 'method', 'retirement_access', 'nisab_basis'], requiredQuestions: ['amount'],
         acceptable: [], material: [],
     },
     {
         id: 'returning-keeps-method', cohort: 'complete', intent: 'estimate', severity: 'major', issues: [163],
         opening: 'Hanafi method. I have $20,000 cash. What is my Zakat?',
         followUps: ['Thanks. Now a separate one for my mother, who only has $10,000 in cash.'],
-        requiredTools: ['calculate_zakat'], forbiddenTools: DIRECT, allowedQuestions: [],
+        requiredTools: ['calculate_zakat'], forbiddenTools: DIRECT, allowedQuestions: ['method'], answers: { method: 'Hanafi too.' },
         acceptable: [[one('hanafi', { cash: 10000 }, 250)]], material: [{ value: 10000, field: 'cash' }],
     },
 

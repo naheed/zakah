@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       model:
-        description: Model ID, for example claude-opus-5-6 or chat-latest
+        description: claude-opus-5-6 on the Claude plan, or gpt-6-luna for a cheap OpenAI run
         required: true
         default: claude-opus-5-6
       claude_access:
@@ -60,6 +60,7 @@ jobs:
           only=()
           for id in $CASES; do only+=(--case "$id"); done
           npm run -s eval:conversations -- run --model "$MODEL" --instructions "$INSTRUCTIONS" --attempts "$ATTEMPTS" "${only[@]}" $THROUGH --show-text | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "::group::Record"; jq -c . "$(ls -t evals/conversations/runs/*.json | head -1)"; echo "::endgroup::"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
