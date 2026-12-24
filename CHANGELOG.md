@@ -10,6 +10,9 @@ Merged, and live after the next MCP server release.
 - **Every asset in guided sessions**: `add_asset` accepts every amount that `calculate_zakat` does, such as crypto, jewelry, metal by weight and a monthly mortgage payment. `reclassify` moves an amount between categories in one step. An amount that may already be part of another balance stays out of the subtotal until the user settles it.
 - **Corrected estimates**: Corrected estimates in Claude, ChatGPT and other assistants now show the total they replace, the difference and what changed.
 
+### Fixed
+- **Outlined card buttons**: **Edit inputs** and similar buttons stay readable when you point at them.
+
 ## [0.33.0] - 2026-12-24
 
 ### Added

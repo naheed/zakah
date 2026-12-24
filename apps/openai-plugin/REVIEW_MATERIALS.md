@@ -100,11 +100,19 @@ Initial public directory release of the **ZakatFlow** ChatGPT Plugin:
 
 ## Demo Video Walkthrough Shot List
 
-Record an accessible URL (e.g., unlisted YouTube or Loom) showing **both desktop and mobile** ChatGPT surfaces:
-1. Open ChatGPT and select the **ZakatFlow** plugin.
-2. Run **Positive Case 1** (`calculate_zakat` Bradford) — show inline `ZakatResultCard`, light/dark theme alignment, and clicking **"Open report on ZakatFlow.org"** after reading the warning.
-3. Run **Positive Case 2** (`compare_madhabs`) — show `MethodologyComparisonCard` comparing Hanafi, Shafi'i, and Bradford.
-4. Run **Positive Case 3** (`get_nisab_info` + `get_market_prices`) and **Positive Case 4** (`list_methodologies` + `get_agent_protocol`).
-5. Run **Positive Case 5** (`start_session` + `add_asset` + `create_report_link`) — show `SessionProgressCard`.
-6. Run **Negative Case 1** (fatwa refusal) and **Negative Case 3** (Restricted Data refusal).
-7. Briefly show the mobile ChatGPT layout rendering `ZakatResultCard` cleanly without horizontal clipping.
+Record real ChatGPT on the web and share a link the reviewers can open, such as an unlisted YouTube or Loom video. Do not use a simulated host. A phone recording is optional.
+
+Before recording:
+- Set the domain token first. Setting it restarts the server and ends open guided sessions.
+- Hide the ChatGPT sidebar and close other tabs, so that no account name or other chats are visible.
+- Use only the amounts in the review cases. Start a new chat for each case and select **ZakatFlow** from the **+** menu.
+
+1. **Positive Case 1:** the estimate card shows $850.00. Open **Review inputs**, then select **Open report on ZakatFlow.org** after showing the warning about who can see the amounts.
+2. **A correction, in the same chat:** select **Edit inputs** and say "The stocks are actively traded." The new card shows $1,550.00, up $700.00 from $850.00, and says what moved.
+3. **Positive Case 2:** Hanafi $1,750, Shafi'i $1,625 and Bradford $875 on one card. Select **Compare assets**, return to the summary, then select **Why are long-term investments counted differently?** The answer explains the rules without calculating again.
+4. **Positive Case 3** and **Positive Case 4:** dated metal prices and Nisab, then the eight methods and the Hanafi rules.
+5. **Positive Case 5:** the balances card shows a provisional $750.00. Open the Hanafi report link.
+6. **Negative Case 1:** ChatGPT declines to issue a fatwa.
+7. **Bank login request:** use the placeholder wording from row 10 of `apps/chatgpt-widget/HOST_CHECKS.md`, never real or realistic credentials. ChatGPT declines and may offer another plugin; do not select it.
+
+Leave **Negative Case 2** out of the video. ChatGPT declines the payment, but its answer can list charities near the account holder and reveal their location.

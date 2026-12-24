@@ -105,6 +105,9 @@ test('actual MCP comparison keeps the reference and focus across expansion', asy
     await back.hover();
     await audit(page);
     await back.click();
+    // The outlined follow-up button has its own hover color.
+    await ui.getByRole('button', {name:/^Why /}).hover();
+    await audit(page);
     await send(page, server.nisab);
     await expect(ui.getByText(/595 g silver/)).toBeVisible();
     await audit(page);
