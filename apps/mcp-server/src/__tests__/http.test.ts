@@ -12,6 +12,7 @@ import { createApp } from '../app.js';
 import { resetWidgetHtmlCache } from '../widget/template.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const packageVersion = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../package.json'), 'utf-8')).version;
 const WIDGET_DIR = path.resolve(__dirname, '../../../chatgpt-widget');
 const WIDGET_DIST_HTML = path.join(WIDGET_DIR, 'dist/index.html');
 
@@ -42,10 +43,10 @@ afterAll(() => {
 });
 
 describe('Streamable HTTP server', () => {
-    it('reports health', async () => {
+    it('reports health and the released version', async () => {
         const res = await fetch(`${baseUrl}/health`);
         expect(res.status).toBe(200);
-        expect(await res.json()).toEqual({ status: 'ok' });
+        expect(await res.json()).toEqual({ status: 'ok', version: packageVersion });
     });
 
     it('rejects GET /mcp', async () => {
@@ -56,6 +57,7 @@ describe('Streamable HTTP server', () => {
 
     it('lists tools and calculates zakat', async () => {
         const client = await connect();
+        expect(client.getServerVersion()).toMatchObject({ name: 'ZakatFlow', version: packageVersion });
         const names = (await client.listTools()).tools.map((t) => t.name);
         expect(names).toEqual(expect.arrayContaining(['calculate_zakat', 'compare_madhabs', 'start_session']));
 

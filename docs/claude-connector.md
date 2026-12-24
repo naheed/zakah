@@ -38,7 +38,7 @@ The amounts are examples. Metal prices change daily, so your nisab will differ. 
 
 | Tool | What it does | Changes anything? |
 | --- | --- | --- |
-| `calculate_zakat` | Calculates zakat across cash, metals, investments, retirement accounts, real estate, business assets and debts | No |
+| `calculate_zakat` | Calculates zakat across cash, metals, investments, retirement accounts, real estate, business assets and debts. After a correction, also shows the earlier total, the difference and what changed | No |
 | `compare_madhabs` | Runs the same figures through 2 to 4 methodologies side by side | No |
 | `get_nisab_info` | Gives the nisab threshold in USD for a methodology | No |
 | `get_market_prices` | Gives the gold and silver prices used for the nisab, with their date | No |

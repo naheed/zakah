@@ -37,7 +37,9 @@ export async function serverFixtures() {
         const estimate = await call('calculate_zakat', {...assets, madhab: 'bradford'});
         const common = {madhab: 'bradford', cash: 25000, loans: 3000};
         const passive = await call('calculate_zakat', {...common, stocks: 40000});
-        const trading = await call('calculate_zakat', {...common, active_trading: 40000});
+        const trading = await call('calculate_zakat', {...common, active_trading: 40000,
+            corrects: passive.structuredContent.estimateRef});
+        assert.equal(trading.structuredContent.change.zakatChange, 700);
         assert.equal(passive.structuredContent.zakatDue, 850);
         assert.equal(trading.structuredContent.zakatDue, 1550);
         const review = await call('calculate_zakat', {madhab: 'shafii', cash: 0, gold_grams: 100, gold_jewelry: 5000, stocks: 0,

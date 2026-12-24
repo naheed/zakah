@@ -1,6 +1,7 @@
 // AGPL-3.0-or-later
 import { defaultFormData, type ZakatFormData } from '@zakatflow/core';
 import { v4 as uuidv4 } from 'uuid';
+import type { MetalPrices } from '../prices.js';
 import type { DetailField } from './coverage.js';
 
 export const SESSION_ASSET_ORDER = ['cash', 'gold', 'silver', 'stocks', 'retirement', 'loans'] as const;
@@ -21,6 +22,8 @@ export interface ZakatSessionState {
     details: Partial<Record<DetailField, number>>;
     // Details the user said are not already part of a basic balance.
     separate: DetailField[];
+    // Prices behind the subtotal returned for this revision, so the next correction is compared with that subtotal.
+    prices?: MetalPrices;
 }
 
 export const SESSION_TTL_MS = 30 * 60 * 1000;

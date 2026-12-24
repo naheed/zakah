@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       model:
-        description: Model ID, for example claude-opus-5-6 or chat-latest
+        description: claude-opus-5-6 on the Claude plan, or gpt-6-luna for a cheap OpenAI run
         required: true
         default: claude-opus-5-6
       claude_access:
@@ -19,6 +19,8 @@ on:
         description: server_only is what Claude connectors get, packaged is what the ChatGPT plugin gets
         type: choice
         options: [server_only, packaged]
+      cases:
+        description: Case IDs separated by spaces. Leave empty to run all
       attempts:
         description: Attempts per conversation
         default: '3'
@@ -48,12 +50,17 @@ jobs:
           MODEL: ${{ inputs.model }}
           INSTRUCTIONS: ${{ inputs.instructions }}
           ATTEMPTS: ${{ inputs.attempts }}
+          CASES: ${{ inputs.cases }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           set -o pipefail
-          npm run -s eval:conversations -- run --model "$MODEL" --instructions "$INSTRUCTIONS" --attempts "$ATTEMPTS" $THROUGH | tee -a "$GITHUB_STEP_SUMMARY"
+          # The conversations are synthetic, so the log can show their wording. The record never holds it.
+          only=()
+          for id in $CASES; do only+=(--case "$id"); done
+          npm run -s eval:conversations -- run --model "$MODEL" --instructions "$INSTRUCTIONS" --attempts "$ATTEMPTS" "${only[@]}" $THROUGH --show-text | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "::group::Record"; jq -c . "$(ls -t evals/conversations/runs/*.json | head -1)"; echo "::endgroup::"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:

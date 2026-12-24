@@ -13,6 +13,7 @@ How each amount that `calculate_zakat` accepts is entered in a guided session (`
 - **Either, not both.** Two ways to enter one holding are rejected. The earlier amount is kept.
 - **May already be inside.** The detail stays out of the subtotal, in `handoff`, until the user says whether it is part of the basic balance. `separateHolding: true` records that it is not. Setting the basic balance to what remains, with the same flag, records that it was.
 - **Changing a classification** uses `reclassify`. It moves an amount from `fromType` to `assetType` in one revision. It only moves assets in USD, because debts, monthly payments and weights are measured differently.
+- **A correction** to an entered amount or the method returns `change`: the earlier subtotal, the difference and what changed. A first entry does not.
 - **The final estimate** always comes from `calculate_zakat`, using `calculationInput` from `finish`.
 - Nothing is kept after the session expires.
 
