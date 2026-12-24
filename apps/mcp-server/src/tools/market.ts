@@ -26,9 +26,9 @@ export function registerMarketTools(server: McpServer) {
         {
             title: "Get Market Prices",
             description: "Get the current gold and silver spot prices in USD used for ZakatFlow Nisab threshold calculations.",
-            inputSchema: {
+            inputSchema: z.strictObject({
                 currency: z.string().default("USD").describe("Currency to return prices in (currently only USD is supported)."),
-            },
+            }),
             outputSchema: {
                 goldPerOunce: z.number(),
                 silverPerOunce: z.number(),

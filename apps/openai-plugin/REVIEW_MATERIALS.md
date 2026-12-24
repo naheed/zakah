@@ -42,7 +42,7 @@ Submission materials for the OpenAI Platform plugin portal. The test cases and r
 - **Scenario:** User enters assets incrementally across turns and asks for a shareable report link.
 - **Prompt:** `Start a step-by-step Zakat session, add $20,000 cash and $10,000 in gold, then generate a shareable Hanafi report link.`
 - **Expected Tool(s):** `start_session`, `add_asset`, `create_report_link` (optionally `parse_blob_input` when given free-form notes)
-- **Expected Result:** Creates an ephemeral 30-minute in-memory session, adds both entries returning `session_progress` `structuredContent` with a running estimate of $750, and generates a compact `https://zakatflow.org?data=...` report URL with `madhab: "hanafi"`.
+- **Expected Result:** Creates an ephemeral 30-minute in-memory session, adds both entries returning `session_progress` `structuredContent` with a running estimate of $750, and generates a compact `https://zakatflow.org?data=...` report URL with `madhab: "hanafi"`, and says that anyone who has the link can see the amounts.
 
 ---
 

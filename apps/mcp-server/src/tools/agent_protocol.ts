@@ -36,9 +36,9 @@ export function registerAgentProtocol(mcp: McpServer) {
         {
             title: "Get Methodology Protocol",
             description: "Retrieve the calculation rules for a specific Zakat methodology: how it treats each asset and liability type, its Nisab standard, and the scholarly basis. Use this when the user asks how a methodology treats specific assets or liabilities.",
-            inputSchema: {
+            inputSchema: z.strictObject({
                 methodology_id: z.string().describe("Methodology ID: bradford, hanafi, shafii, maliki, hanbali, amja, qaradawi, or tahir_anwar."),
-            },
+            }),
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,

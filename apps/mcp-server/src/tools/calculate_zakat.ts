@@ -22,7 +22,7 @@ import { calculateZakat, ZakatFormData, defaultFormData, ZAKAT_PRESETS } from "@
 import { describePrices, getMetalPrices, perGram } from "../prices.js";
 import { WIDGET_URI } from "../widget/template.js";
 import { recordAnonymousCalculation, getDefaultSessionId } from "../analytics.js";
-import { buildCompactReportLink, type McpClientSource } from "./report_link.js";
+import { buildCompactReportLink, REPORT_LINK_PRIVACY_NOTE, type McpClientSource } from "./report_link.js";
 
 const ALL_MADHAB_IDS = ['bradford', 'hanafi', 'shafii', 'maliki', 'hanbali', 'amja', 'qaradawi', 'tahir_anwar'] as const;
 
@@ -39,16 +39,16 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 openWorldHint: false,
                 idempotentHint: true,
             },
-            inputSchema: {
+            inputSchema: z.strictObject({
                 // ─── Liquid Assets ───────────────────────────────────────
                 cash: z.number().nonnegative().describe("Total liquid cash: checking accounts, savings, cash on hand, digital wallets (PayPal/Venmo/CashApp), and foreign currency combined."),
 
                 // ─── Precious Metals ─────────────────────────────────────
                 gold_value: z.number().nonnegative().optional().describe("Value of gold INVESTMENT (coins, bars, bullion) in USD. Always 100% zakatable."),
-                gold_grams: z.number().nonnegative().optional().describe("Weight of gold in grams (will be converted to USD if gold_value is missing)."),
+                gold_grams: z.number().nonnegative().optional().describe("Weight of gold in grams (converted to USD at the current price). Send this or gold_value, not both."),
                 gold_jewelry: z.number().nonnegative().optional().describe("Value of WEARABLE gold jewelry in USD. Zakatability depends on madhab: Hanafi = zakatable, Shafii/Maliki/Hanbali = exempt."),
                 silver_value: z.number().nonnegative().optional().describe("Value of silver INVESTMENT in USD."),
-                silver_grams: z.number().nonnegative().optional().describe("Weight of silver in grams (will be converted if silver_value is missing)."),
+                silver_grams: z.number().nonnegative().optional().describe("Weight of silver in grams (converted to USD at the current price). Send this or silver_value, not both."),
                 silver_jewelry: z.number().nonnegative().optional().describe("Value of wearable silver jewelry in USD."),
 
                 // ─── Crypto & Digital Assets ─────────────────────────────
@@ -65,7 +65,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 dividends: z.number().nonnegative().optional().describe("Total dividends received this year. May require purification if from non-halal sources."),
 
                 // ─── Retirement ──────────────────────────────────────────
-                retirement_total: z.number().nonnegative().optional().describe("Total vested balance of ALL retirement accounts combined (401k, IRA, etc). Use this for simple entry, OR use the detailed fields below."),
+                retirement_total: z.number().nonnegative().optional().describe("Total vested balance of ALL retirement accounts combined (401k, IRA, etc). Send this or the detailed fields below, not both."),
                 roth_ira_contributions: z.number().nonnegative().optional().describe("Roth IRA principal contributions (always penalty-free to withdraw). Zakatable."),
                 roth_ira_earnings: z.number().nonnegative().optional().describe("Roth IRA earnings (may have early withdrawal penalty if under 59.5)."),
                 traditional_ira: z.number().nonnegative().optional().describe("Traditional IRA vested balance."),
@@ -105,7 +105,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 // ─── Preferences ─────────────────────────────────────────
                 madhab: z.enum(ALL_MADHAB_IDS).optional().describe("School of thought for calculation rules. Available: bradford (modern synthesis), hanafi, shafii, maliki, hanbali, amja, qaradawi, tahir_anwar."),
                 nisab_standard: z.enum(['silver', 'gold']).optional().describe("Nisab threshold standard. Silver = lower threshold (more people owe Zakat), Gold = higher threshold. Only set this if the user asks for a specific standard. Defaults to the selected methodology's own standard."),
-            },
+            }),
             outputSchema: {
                 zakatDue: z.number(),
                 totalAssets: z.number(),
@@ -146,6 +146,20 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 madhab, nisab_standard,
             } = params;
 
+            // Counting only one of two overlapping amounts would silently understate Zakat
+            const detailedRetirement = (roth_ira_contributions || 0) + (roth_ira_earnings || 0) + (traditional_ira || 0) + (four_oh_one_k || 0);
+            const conflict =
+                gold_value && gold_grams ? 'gold_value or gold_grams'
+                    : silver_value && silver_grams ? 'silver_value or silver_grams'
+                        : retirement_total && detailedRetirement ? 'retirement_total or the individual account fields (four_oh_one_k, traditional_ira, roth_ira_contributions, roth_ira_earnings)'
+                            : null;
+            if (conflict) {
+                return {
+                    isError: true,
+                    content: [{ type: "text" as const, text: `Conflicting amounts: send ${conflict}, not both. Combine separate holdings into one amount.` }],
+                };
+            }
+
             const prices = await getMetalPrices();
 
             // Helper for gram conversion if value is missing
@@ -153,13 +167,6 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
             const silverVal = silver_value || (silver_grams ? (silver_grams * perGram(prices.silver)) : 0);
 
             const selectedMadhab = madhab || 'bradford';
-
-            // Compute retirement: avoid double-counting when detailed fields are provided
-            const hasDetailedRetirement =
-                roth_ira_contributions !== undefined ||
-                roth_ira_earnings !== undefined ||
-                traditional_ira !== undefined ||
-                four_oh_one_k !== undefined;
 
             // Construct ZakatFormData from inputs — FULL parity with web app
             const formData: ZakatFormData = {
@@ -188,7 +195,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 dividends: dividends || 0,
 
                 // Retirement
-                fourOhOneKVestedBalance: hasDetailedRetirement ? (four_oh_one_k || 0) : (retirement_total || 0),
+                fourOhOneKVestedBalance: four_oh_one_k || retirement_total || 0,
                 rothIRAContributions: roth_ira_contributions || 0,
                 rothIRAEarnings: roth_ira_earnings || 0,
                 traditionalIRABalance: traditional_ira || 0,
@@ -305,6 +312,7 @@ Zakat Due: $${result.zakatDue.toLocaleString()}
 Methodology: ${methodologyName}
 ${methodologyNote}
 Full Report: ${reportLink}
+${REPORT_LINK_PRIVACY_NOTE}
 
 Note: ZakatFlow provides calculations based on scholarly methodologies, not fatwas. Consult a qualified scholar for personal rulings.`
                     }

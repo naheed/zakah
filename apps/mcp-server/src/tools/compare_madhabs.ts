@@ -44,10 +44,12 @@ export function registerCompareMadhabs(server: McpServer) {
                 openWorldHint: false,
                 idempotentHint: true,
             },
-            inputSchema: {
+            inputSchema: z.strictObject({
                 methodologies: z.array(
                     z.enum(MADHAB_IDS)
-                ).min(2).max(4).describe("List of methodology IDs to compare (2-4). Available: bradford, hanafi, shafii, maliki, hanbali, amja, qaradawi, tahir_anwar"),
+                ).min(2).max(4)
+                    .refine((ids) => new Set(ids).size === ids.length, "Choose different methodologies to compare")
+                    .describe("List of different methodology IDs to compare (2-4). Available: bradford, hanafi, shafii, maliki, hanbali, amja, qaradawi, tahir_anwar"),
 
                 // ─── Liquid Assets ───────────────────────────────────────
                 cash: z.number().nonnegative().describe("Total liquid cash: checking, savings, cash on hand, digital wallets, foreign currency."),
@@ -86,7 +88,7 @@ export function registerCompareMadhabs(server: McpServer) {
                 // ─── Liabilities ─────────────────────────────────────────
                 loans: z.number().nonnegative().optional().describe("Immediate debts (credit cards, bills due now)."),
                 monthly_mortgage: z.number().nonnegative().optional().describe("Monthly mortgage payment."),
-            },
+            }),
             outputSchema: {
                 type: z.literal('comparison'),
                 comparisons: z.array(

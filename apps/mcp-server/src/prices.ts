@@ -14,7 +14,7 @@ import { getSupabase } from './supabase.js';
 export interface MetalPrices {
     gold: number;
     silver: number;
-    /** Date the prices are from (YYYY-MM-DD), or null for the built-in fallback. */
+    /** UTC date the prices are from (YYYY-MM-DD), or null for the built-in fallback. */
     asOf: string | null;
 }
 
@@ -78,9 +78,9 @@ export function describePrices({ gold, silver, asOf }: MetalPrices): string {
     const prices = `Gold $${gold.toFixed(2)}/oz, Silver $${silver.toFixed(2)}/oz`;
     if (!asOf) return `${prices} (approximate built-in prices; current prices are unavailable)`;
     if (Date.now() - Date.parse(asOf) > STALE_AFTER_MS) {
-        return `${prices} (OUT OF DATE: from ${asOf}. Today's prices and Nisab may differ a lot; tell the user to check current prices)`;
+        return `${prices} (OUT OF DATE: from ${asOf} UTC. Today's prices and Nisab may differ a lot; tell the user to check current prices)`;
     }
-    return `${prices} (as of ${asOf})`;
+    return `${prices} (as of ${asOf} UTC, updated daily)`;
 }
 
 /** Reset the cache (used for testing). */

@@ -17,10 +17,10 @@ export function registerDeleteData(server: McpServer) {
         {
             title: "Delete My Data",
             description: "Permanently delete all your ZakatFlow data associated with your ChatGPT account. This removes your user record and all saved calculation sessions. Anonymized analytics (rounded totals with no identifying information) are retained as disclosed in our Privacy Policy §4a.3. This action is IRREVERSIBLE.",
-            inputSchema: {
+            inputSchema: z.strictObject({
                 chatgpt_user_id: z.string().describe("Your ChatGPT user ID (provided by OpenAI). Ask the user to confirm their identity before proceeding."),
                 confirm: z.boolean().describe("Must be true to execute deletion. Set to false to preview what would be deleted without actually deleting."),
-            },
+            }),
             annotations: {
                 readOnlyHint: false,
                 destructiveHint: true,
