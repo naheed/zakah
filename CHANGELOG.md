@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.33.0] - 2026-12-24
+
+### Added
+- **ZMCS v1.1.0 Specification**: Backward-compatible optional schema fields `assets.retirement.first_access_method` (`"net_of_tax"`) and `assets.crypto.liquidity_pool_rate` (defaults to `trading_rate` when omitted, preserving zero cascading impact on all `1.0.0` presets).
+- **MCP Production Launch**: Live Streamable HTTP MCP server (`mcp.zakatflow.org`) with Claude & ChatGPT integration and OpenAI Portable Agent Plugin support.
+- **Gemini Helium Document Extraction**: Upgraded statement and receipt extraction pipeline to Google Gemini Helium.
+
+### Changed
+- **Sheikh Joe Bradford Methodology Audit (*Simple Zakat Guide*, 3rd Ed.)**:
+  - Liabilities aligned to `current_due_only` (1 month mortgage/living/student loan + immediately due debts)
+  - Inactive real estate / `land_banking` exempt annually (`zakatable: false, rate: 0.0`; paid once upon sale)
+  - DeFi liquidity pool principal exempt while held (`liquidity_pool_rate: 0.0`; yield received & sale proceeds zakatable)
+  - Retirement over 59½: one-time net-of-tax assessment on first penalty-free access, 30% proxy in later years
+  - Updated AAOIFI citations to Standard No. 35, clarified HSA cash vs. invested guidance and FSA/HRA exclusion, and linked `simplezakatguide.com`
+- **Documentation Sync**: Updated website pages (`/methodology`, `/methodology/zmcs`, `/methodology/zmcs/contributing`, `/jurisprudence`, `/about`, `/changelog`), wizard copy, and GitHub markdown docs to match ZMCS `v1.1.0` and audited presets.
+
+### Fixed
+- **Nisab & Report Parity**: Daily metal price refresh, methodology-aware Nisab defaults, recovered bad-debt inclusion, full report deep-links, and engine-backed Ahmed Family case study calculations.
+
 ## [0.32.0] - 2026-02-17
 
 ### Added

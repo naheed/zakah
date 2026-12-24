@@ -31,6 +31,23 @@ interface Release {
 
 const RELEASES: Release[] = [
     {
+        version: "0.33.0",
+        date: "2026-12-24",
+        title: "ZMCS v1.1.0 & Scholarly Methodology Alignment",
+        added: [
+            "ZMCS v1.1.0 Specification: Optional backward-compatible fields for first-access retirement assessment (first_access_method) and DeFi liquidity pool principal rate (liquidity_pool_rate), with zero breaking impact on 1.0.x configs",
+            "Live MCP Server (mcp.zakatflow.org): Streamable HTTP connector for Claude and ChatGPT, plus OpenAI Portable Agent Plugin support",
+            "Gemini Helium Document Extraction: Upgraded statement and receipt extraction pipeline"
+        ],
+        changed: [
+            "Sheikh Joe Bradford Audit (Simple Zakat Guide, 3rd Ed.): Aligned debt deduction to currently due payments, exempted inactive land banking annually (paid once upon sale), exempted DeFi LP principal while held, added one-time net-of-tax first-access retirement assessment, and updated AAOIFI Standard No. 35 citations and HSA guidance",
+            "Documentation Sync: Updated Methodology, ZMCS Reference, Contributor Guide, Jurisprudence, Wizard tooltips, and GitHub docs"
+        ],
+        fixed: [
+            "Nisab & Report Parity: Daily metal price refresh, methodology-aware Nisab defaults, recovered bad-debt inclusion, engine-backed Ahmed Family case study, and full report deep-links"
+        ]
+    },
+    {
         version: "0.32.0",
         date: "2026-02-17",
         title: "Open Source Community Launch",

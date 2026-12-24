@@ -180,7 +180,7 @@ export default function Jurisprudence() {
                         <div className="space-y-3">
                             <h3 className="text-lg font-medium text-foreground">Retirement Accounts (401k/IRA)</h3>
                             <p className="text-muted-foreground leading-relaxed">
-                                Retirement funds represent wealth that is technically owned but practically inaccessible. ZakatFlow implements the <strong>Net Accessible Value</strong> approach (endorsed by AMJA Fatwa #77832):
+                                Retirement funds represent wealth that is technically owned but subject to early-access barriers. ZakatFlow supports each scholar&apos;s approach: <strong>Sheikh Joe Bradford</strong> exempts traditional accounts under age 59½ (applying a one-time net-of-tax assessment on first penalty-free access, and a 30% proxy in later years); <strong>AMJA</strong> (Fatwa #77832), <strong>Al-Qaradawi</strong>, and the classical schools assess the <strong>Net Accessible Value</strong>; and <strong>Imam Tahir Anwar</strong> assesses the full vested balance.
                             </p>
                             <div className="p-4 bg-muted text-sm font-mono rounded">
                                 Net Accessible = Vested Balance × (1 - Tax Rate - 10% Penalty)
@@ -189,9 +189,11 @@ export default function Jurisprudence() {
 
                         {/* Crypto */}
                         <div className="space-y-3">
-                            <h3 className="text-lg font-medium text-foreground">Cryptocurrency</h3>
+                            <h3 className="text-lg font-medium text-foreground">Cryptocurrency &amp; DeFi</h3>
                             <p className="text-muted-foreground leading-relaxed">
                                 <strong>Payment Tokens (BTC/ETH):</strong> Treated as currency. Fully zakatable at market value.
+                                <br />
+                                <strong>DeFi Liquidity Pools:</strong> Majority views assess redeemable value, while Sheikh Joe Bradford exempts locked LP token principal while held (Zakat is due on yield received or gross proceeds upon sale).
                                 <br />
                                 <strong>Utility NFTs:</strong> Generally exempt if used for access/membership, not speculation.
                             </p>
@@ -201,10 +203,10 @@ export default function Jurisprudence() {
                         <div className="space-y-3">
                             <h3 className="text-lg font-medium text-foreground">Passive Investments (The 30% Rule)</h3>
                             <p className="text-muted-foreground leading-relaxed">
-                                For passive investors in ETFs/Index Funds where calculating specific zakatable assets (cash/receivables) inside the companies is impossible, AAOIFI allows using a <strong>30% proxy</strong> (approximate weight of liquid assets in global equities).
+                                For passive investors in ETFs/Index Funds where calculating specific zakatable assets (cash/receivables) inside the companies is impractical, AAOIFI Shariah Standard No. 35 allows using a <strong>30% proxy</strong> (used by Sheikh Joe Bradford and Dr. Al-Qaradawi).
                             </p>
                             <p className="text-sm text-muted-foreground italic">
-                                Note: Traditional madhabs (and our non-Balanced modes) generally require 100% market valuation if specific financial data is unavailable.
+                                Note: Traditional madhabs generally require 100% market valuation when specific financial data is unavailable, while AMJA assesses only dividends received on passive holdings.
                             </p>
                         </div>
                     </div>

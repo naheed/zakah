@@ -118,15 +118,15 @@ export const nisabContent: StepContent = {
       deepLink: "/methodology#nisab",
     },
     shafii: {
-      summary: "Shafi'i view uses silver standard (~$550 USD) for all assets, maximizing charity following the majority scholarly opinion.",
+      summary: "The Shafi'i preset defaults to the gold standard (85g) for cash and mixed assets, though you can switch to silver in Settings.",
       deepLink: "/methodology#nisab",
     },
     maliki: {
-      summary: "Maliki view uses silver standard for most wealth. This lower threshold ensures more people fulfill their Zakat obligation.",
+      summary: "The Maliki preset defaults to the gold standard (85g) for cash and mixed assets, though you can switch to silver in Settings.",
       deepLink: "/methodology#nisab",
     },
     hanbali: {
-      summary: "Hanbali view uses silver standard (~595g ≈ $550). Ensures the obligation is met using the more conservative threshold.",
+      summary: "Hanbali view uses silver standard (595g). Ensures the obligation is met using the more conservative threshold.",
       deepLink: "/methodology#nisab",
     },
   },
@@ -455,7 +455,7 @@ Sheikh Joe Bradford argues that Traditional 401(k)/IRA accounts under age 59½ *
 • **Contributions** — Accessible tax-free anytime → Zakatable on 30% of what you put in
 • **Earnings** — Subject to penalty if under 59½ → Exempt until 59½
 
-**HSA Accounts:** Fully accessible for medical expenses → Fully Zakatable.
+**HSA Accounts:** Cash balances are 100% zakatable, while invested stock/fund portions follow your methodology's investment rule (e.g., 30% proxy under Bradford). FSAs and HRAs are employer-controlled and exempt.
 
 **After Age 59½:** In the first year of penalty-free access, Zakat is due once on the full balance after income tax. In later years, accounts you keep invested are Zakatable on 30% of their market value.`,
   },
@@ -503,18 +503,15 @@ export const preciousMetalsContent: StepContent = {
 • Excessive or Hoarded Jewelry (see below)
 
 **The Jewelry Controversy:**
-• **Majority View (Shafi'i, Maliki, Hanbali):** Jewelry is **exempt** if it is for:
+• **Majority View (Shafi'i, Maliki, Hanbali, AMJA, Al-Qaradawi):** Jewelry is **exempt** if it is for:
   1. Personal adornment (permissible usage)
   2. Not excessive in amount (defined by custom/'urf')
   3. Not held for investment/hoarding
-• **Hanafi View:** Gold and silver are inherently "growing wealth" (Nami). Zakat is due on the melt value regardless of usage.
-
-**US Contextual Ruling (Bradford):**
-Standard, daily-wear jewelry is exempt (Majority view). However, **excessive amounts** (e.g., heavy gold sets kept in safes, never worn) or jewelry held as a store of value should follow the Hanafi view to avoid hoarding (Kanz).
+• **Hanafi, Sheikh Joe Bradford & Imam Tahir Anwar:** Gold and silver are inherently monetary wealth (thaman / nāmī). Zakat is due on the melt value of gold and silver jewelry regardless of personal wear (precautionary / Aḥwaṭ view).
 
 **How to Enter:**
-• **Investment Gold:** Enter coins, bars, and **excessive/investment jewelry** here to ensure Zakat is calculated.
-• **Jewelry Gold:** Enter strictly personal, wearable jewelry here. The calculator will exempt this for Balanced/Shafi'i modes.
+• **Investment Gold:** Enter coins, bars, and **excessive/investment jewelry** here to ensure Zakat is always calculated.
+• **Jewelry Gold:** Enter strictly personal, wearable jewelry here. The calculator includes it for Bradford, Hanafi, and Tahir Anwar modes, and exempts it for Shafi'i, Maliki, Hanbali, AMJA, and Al-Qaradawi modes.
 
 **Valuation:**
 Value only the **melt value** (scrap value) of the metal content. Gemstones and craftsmanship are not Zakatable.`,
@@ -535,7 +532,7 @@ export const cryptoContent: StepContent = {
   subtitle: "Bitcoin, Ethereum, staking, DeFi, and digital assets.",
   introByMethodology: {
     balanced: {
-      summary: "We distinguish between 'Currency' coins (BTC/ETH) and 'Utility' tokens. Zakat is due on the market value of currency-like assets and trade positions.",
+      summary: "Currency coins (BTC/ETH) and traded tokens are Zakatable at market value. Under Sheikh Joe Bradford, DeFi liquidity pool principal is exempt while held (Zakat is due on claimed yield or proceeds upon sale).",
       deepLink: "/methodology#crypto",
     },
     hanafi: {
@@ -568,7 +565,7 @@ Altcoins, tokens, or NFTs purchased primarily for flipping are commercial mercha
 **Category C: Staking & DeFi**
 • **Staking Principal** — You retain ownership; fully Zakatable
 • **Staking Rewards** — Only vested/accessible rewards are Zakatable; locked rewards are exempt until possession
-• **Liquidity Pools** — Zakat on the current redeemable value of underlying assets (account for impermanent loss)
+• **Liquidity Pools** — Majority views assess current redeemable value (accounting for impermanent loss); Sheikh Joe Bradford exempts locked LP token principal while held and applies Zakat to yield received and gross proceeds upon sale
 
 **NFTs for Personal Use:**
 NFTs kept as art/collectibles (not for sale) are generally exempt, similar to personal belongings.`,
@@ -629,7 +626,7 @@ export const realEstateContent: StepContent = {
   subtitle: "Property for sale or generating rental income.",
   introByMethodology: {
     balanced: {
-      summary: "Rental properties: Pay Zakat on net rental income, not property value. Flipping properties: Pay Zakat on full market value (trade goods).",
+      summary: "Rental properties: Pay Zakat on net rental income, not property value. Active flipping: 100% of market value. Inactive land held for investment is exempt annually and assessed once upon sale.",
       deepLink: "/methodology#realestate",
     },
     hanafi: {
@@ -650,12 +647,15 @@ Completely exempt. A home used for shelter is *qunya* (personal use).
 
 **Investment Property (Rental):**
 • The property value itself is **NOT Zakatable** (it's a productive asset, like business equipment)
-• **Net rental income** remaining in your bank at year-end IS Zakatable
+• **Net rental income** remaining in your bank at year-end IS Zakatable (at 2.5% in most methodologies, or 10% under Al-Qaradawi)
 
-**Investment Property (Flipping):**
+**Investment Property (Flipping / Actively Listed for Sale):**
 If purchased with express intent to sell for profit, it's *urud al-tijarah* (trade goods).
 → **Full market value** is Zakatable annually
-If cash is tight, liquidate other assets to pay, or record as a debt to be paid upon sale.
+
+**Land Banking / Inactive Investment Land:**
+• **Majority View:** Zakatable annually at 2.5% of market value
+• **Sheikh Joe Bradford (*Simple Zakat Guide*, p. 64):** Exempt annually while held passively; pay Zakat once on proceeds when sold
 
 **Vehicles:**
 • Personal cars are exempt
@@ -792,7 +792,7 @@ export const liabilitiesContent: StepContent = {
   subtitle: "Debts and expenses that reduce your Zakatable amount.",
   introByMethodology: {
     balanced: {
-      summary: "Only immediate debts due within 12 months are deductible. Long-term mortgage principal and deferred loans don't reduce your Zakatable wealth.",
+      summary: "Under Sheikh Joe Bradford, only currently due payments (this month's mortgage, living expenses, and student loan installment, plus credit cards and unpaid bills due now) are deductible. Future installments do not reduce your Zakatable wealth.",
       deepLink: "/methodology#debts",
     },
     hanafi: {
@@ -813,30 +813,29 @@ export const liabilitiesContent: StepContent = {
     },
   },
   learnMore: {
-    title: "The Maliki Middle Path on Debt Deduction",
-    content: `Debt deductibility is one of the most contentious issues in modern Zakat jurisprudence. The classical schools held opposing views:
+    title: "Debt Deduction Across Methodologies",
+    content: `Debt deductibility is one of the most contentious issues in modern Zakat jurisprudence. The schools fall along a spectrum:
 
-**The Classical Extremes:**
-• **Hanafi:** All debts fully deductible → A millionaire with a large mortgage pays $0 Zakat
-• **Shāfiʿī:** Debt does not prevent Zakat at all → Even the heavily indebted must pay
+**The Classical Poles:**
+• **Hanafi / Hanbali / Imam Tahir Anwar:** All debts fully deductible → Net worth approach
+• **Shāfiʿī:** Debt does not prevent Zakat at all → Gross asset approach
 
-**The Maliki Middle Path (Modern Synthesis):**
-The Maliki position—adopted by AMJA and contemporary scholars—offers a balanced approach: only **immediate debts due within the Zakat period** are deductible.
+**Contemporary Middle Paths:**
+• **Current Due Only (Sheikh Joe Bradford & AMJA):** Only payments currently due (this month's mortgage/rent, living expenses, and student loan installment, plus credit cards and unpaid bills due now) are deductible (*Simple Zakat Guide*, pp. 96–99).
+• **12-Month Rule (Maliki & Dr. Al-Qaradawi):** Up to 12 months of scheduled mortgage/installment payments plus immediately due bills and credit cards.
 
-This prevents *dayn al-mustaghriq* (overwhelming debt) from eliminating Zakat obligations entirely, while still providing relief for genuine short-term obligations.
-
-**Deductible (Immediate Obligations):**
+**Generally Deductible (Immediate Obligations):**
 • Credit card balances (due in full)
 • Unpaid bills (utility, medical) due immediately
-• Next 12 months of mortgage/rent payments
-• Current student loan payments due
+• Current mortgage/rent payment (or next 12 months under 12-month methodologies)
+• Current student loan installment due
 
-**NOT Deductible (Future Obligations):**
-• Remaining 29 years of mortgage principal
+**NOT Deductible (Non-Full-Deduction Modes):**
+• Remaining multi-year mortgage principal not yet due
 • Deferred student loans not yet due
 • 401(k) loans (you owe it to yourself!)
 
-This ensures the wealthy homeowner cannot escape Zakat through long-term leverage, while renters with modest savings are not unfairly burdened.`,
+This prevents *dayn al-mustaghriq* (long-term leverage) from eliminating Zakat obligations while still providing relief for genuine current obligations.`,
   },
   // Tips removed: Redundant with Intro
   tips: [],
