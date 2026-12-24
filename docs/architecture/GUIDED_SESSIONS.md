@@ -12,6 +12,17 @@ How each amount that `calculate_zakat` accepts is entered in a guided session (`
 - **The final estimate** always comes from `calculate_zakat`, using `calculationInput` from `finish`.
 - Nothing is kept after the session expires.
 
+## What comes next
+
+`nextHint` and the text result give one next step, in this order:
+
+1. An amount that may be a double count.
+2. Cash, if it is unanswered. `calculate_zakat` requires it.
+3. One optional question about anything else, naming only categories that are unanswered. It is dropped once the user has asked to finish. The server cannot see whether the question was asked, so the hint says that it does not need repeating.
+4. Edit or finish.
+
+`finish` shows the balances for one confirmation. Calling it again at the same revision goes straight to `calculate_zakat`.
+
 ## Coverage
 
 | Field | In a session | Related basic category |

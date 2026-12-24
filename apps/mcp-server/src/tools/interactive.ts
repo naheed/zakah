@@ -107,6 +107,19 @@ function confirmedInput(session: ZakatSessionState) {
     };
 }
 
+/** How each basic category is named in the one optional question about anything left. */
+const OPTIONAL_LABELS: Record<SessionAssetType, string> = {
+    cash: 'cash', gold: 'gold', silver: 'silver', stocks: 'investments', retirement: 'retirement accounts', loans: 'debts due now',
+};
+
+/** The next step when nothing is unclear. It never walks through the categories one by one. */
+function nextStep(session: ZakatSessionState, unanswered: SessionAssetType[]) {
+    if (unanswered.includes('cash')) return "Cash has not been answered, and an estimate needs it unless the user skips it. Everything else is optional.";
+    // Someone who has asked to finish has already said there is nothing more.
+    if (!unanswered.length || session.finishedRevision !== undefined) return "The user can edit a balance or finish.";
+    return `The user can edit a balance or finish now. Nothing else is required. One optional question covers the rest: is there anything else to include, such as ${unanswered.map(type => OPTIONAL_LABELS[type]).join(', ')}? Once the user has answered or passed over it, it does not need asking again.`;
+}
+
 /** Says what still separates this session from an estimate of everything the user reported. */
 function progress(session: ZakatSessionState, finish: boolean) {
     const answeredByDetail = enteredDetails(session).map(alternativeTo);
@@ -129,9 +142,11 @@ function progress(session: ZakatSessionState, finish: boolean) {
     if (ready) {
         if (skipped.length) hints.push(`Left out by choice: ${skipped.join(', ')}. Say so with the estimate.`);
         if (unanswered.length) hints.push(`Not asked: ${unanswered.join(', ')}. Say so with the estimate.`);
-        hints.push("Confirm these balances before calculating the final estimate.");
+        hints.push(session.finishedRevision === session.revision
+            ? "These balances were already shown for confirmation and have not changed. Next step: calculate_zakat with calculationInput."
+            : "Confirm these balances once before calculating the final estimate. After a yes, the next step is calculate_zakat with calculationInput.");
     } else if (!hints.length) {
-        hints.push(unanswered.length ? `Review ${unanswered[0]}, skip it, or finish now.` : "Edit a balance or finish now.");
+        hints.push(nextStep(session, unanswered));
     }
 
     return {
@@ -295,7 +310,7 @@ export function registerInteractiveTools(server: McpServer) {
     }, async ({ madhab }) => {
         const session = SessionStore.create(madhab);
         return {
-            content: [{ type: "text" as const, text: `Session started. ID: ${session.id}` }],
+            content: [{ type: "text" as const, text: `Cash is the only balance an estimate needs, and even that can be skipped. Everything else is optional and can be given in any order.\nSession started. ID: ${session.id}` }],
             structuredContent: { ...snapshot(session), expiresInMinutes: SESSION_TTL_MS / 60000, supportedCategories: SESSION_CATEGORIES },
             _meta: { widgetSessionId: session.id },
         };
@@ -349,6 +364,7 @@ export function registerInteractiveTools(server: McpServer) {
 
         const accessNote = retirementAccessNote(input);
         const state = progress(current, request.operation === 'finish');
+        if (state.calculationInput) SessionStore.markFinished(current);
         const { unanswered, skipped, provisional, nextHint, ...entries } = state;
         const label = provisional ? 'Provisional subtotal, not a final estimate' : 'New Zakat Due';
         return {

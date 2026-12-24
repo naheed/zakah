@@ -162,6 +162,75 @@ const DETAILS: Record<string, [amount: number, related?: string]> = {
 const ALTERNATIVES = ['gold_grams', 'silver_grams', 'roth_ira_contributions', 'roth_ira_earnings', 'traditional_ira', 'four_oh_one_k'];
 const BASIC_FIELDS: Record<string, string> = { gold: 'gold_value', silver: 'silver_value', retirement: 'retirement_total' };
 
+describe('the next step in a guided session', () => {
+    const hint = (result: Args) => result.nextHint as string;
+    async function entered(entries: [string, number][], madhab = 'bradford') {
+        const session = await newSession(madhab);
+        const hints: string[] = [];
+        for (const [assetType, amount] of entries) hints.push(hint(await session.edit({ assetType, amount })));
+        return { ...session, hints, revision: entries.length };
+    }
+
+    it.each([
+        ['cash only', [['cash', 25000]], 'gold, silver, investments, retirement accounts, debts due now'],
+        ['investor', [['cash', 25000], ['stocks', 40000], ['loans', 3000]], 'gold, silver, retirement accounts'],
+        ['retirement', [['cash', 5000], ['four_oh_one_k', 80000]], 'gold, silver, investments, debts due now'],
+        ['jewelry', [['cash', 5000], ['gold_jewelry', 7000]], 'gold, silver, investments, retirement accounts, debts due now'],
+        ['business', [['cash', 5000], ['business_inventory', 22000]], 'gold, silver, investments, retirement accounts, debts due now'],
+    ] as [string, [string, number][], string][])('offers one optional question to a %s user and never works through the list', async (_, entries, rest) => {
+        const { hints, edit } = await entered(entries);
+        for (const text of hints) expect(text).not.toMatch(/Review (gold|silver)|skip it/);
+        expect(hints.at(-1)).toContain(`such as ${rest}?`);
+        expect(hints.at(-1)).toContain('finish now');
+        const { calculationInput } = await edit({ operation: 'finish' });
+        expect(calculationInput).toMatchObject(Object.fromEntries(entries));
+    });
+
+    it('asks for cash first, whatever else was entered', async () => {
+        const { hints } = await entered([['crypto', 5000]]);
+        expect(hints[0]).toContain('Cash has not been answered');
+        expect(hints[0]).not.toContain('anything else');
+    });
+
+    it('settles an unclear amount before anything optional', async () => {
+        const { hints } = await entered([['cash', 5000], ['stocks', 40000], ['active_trading', 40000]]);
+        expect(hints.at(-1)).toContain('Only the user knows whether active_trading');
+        expect(hints.at(-1)).not.toContain('anything else');
+    });
+
+    it('leaves skipped categories out of the question', async () => {
+        const { edit } = await entered([['cash', 5000]]);
+        const skipped = await edit({ operation: 'skip', assetType: 'gold', expectedRevision: 1 });
+        expect(hint(skipped)).toContain('such as silver, investments');
+    });
+
+    it('confirms each revision once, and stops offering more after a finish', async () => {
+        const { edit, review } = await entered([['cash', 5000]]);
+        const before = await review();
+        const first = await edit({ operation: 'finish' });
+        expect(hint(first)).toContain('Confirm these balances once');
+        expect(first).toMatchObject({ revision: 1, expiresAt: before.expiresAt });
+        expect(hint(await edit({ operation: 'finish' }))).toMatch(/already shown.*Next step: calculate_zakat/);
+        const changed = await edit({ assetType: 'cash', amount: 100 });
+        expect(hint(changed)).toBe('The user can edit a balance or finish.');
+        expect(hint(await edit({ operation: 'finish' }))).toContain('Confirm these balances once');
+    });
+
+    it('keeps every holding and asks nothing new after a method change', async () => {
+        const { edit, hints } = await entered([['cash', 5000], ['stocks', 9000], ['crypto', 700]]);
+        const changed = await edit({ operation: 'change_method', madhab: 'hanafi', expectedRevision: 3 });
+        expect(hint(changed)).toBe(hints.at(-1));
+        expect((await edit({ operation: 'finish' })).calculationInput).toEqual({ madhab: 'hanafi', cash: 5000, stocks: 9000, crypto: 700 });
+    });
+
+    it('starts again with nothing carried over', async () => {
+        const first = await entered([['cash', 5000]]);
+        await first.edit({ operation: 'finish' });
+        const second = await entered([['cash', 100]]);
+        expect(second.hints[0]).toContain('anything else to include');
+    });
+});
+
 describe('detailed amounts in a guided session', () => {
     const confirmed = { cash: 25000, loans: 3000 };
     async function started(madhab = 'bradford') {

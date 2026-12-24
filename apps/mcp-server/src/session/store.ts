@@ -21,6 +21,8 @@ export interface ZakatSessionState {
     details: Partial<Record<DetailField, number>>;
     // Details the user said are not already part of a basic balance.
     separate: DetailField[];
+    // The last revision returned by finish, so the same balances are not confirmed twice.
+    finishedRevision?: number;
 }
 
 export const SESSION_TTL_MS = 30 * 60 * 1000;
@@ -73,6 +75,12 @@ export const SessionStore = {
         sessions.delete(next.id);
         sessions.set(next.id, updated);
         return updated;
+    },
+
+    // Reading, not editing: keeps the revision and the expiry.
+    markFinished: (session: ZakatSessionState): void => {
+        const stored = sessions.get(session.id);
+        if (stored?.revision === session.revision) stored.finishedRevision = session.revision;
     },
 
     delete: (id: string): boolean => sessions.delete(id),
