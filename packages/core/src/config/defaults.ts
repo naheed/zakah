@@ -162,11 +162,11 @@ export const DEFAULT_CONFIG: ZakatMethodologyConfig = {
                 description: 'Property listed for sale is trade goods: 2.5% on full market value.',
             },
             land_banking: {
-                zakatable: true,
-                rate: 1.0,
-                description: 'Undeveloped land held for appreciation: zakatable annually on market value (majority scholarly view — trade goods by intent).',
+                zakatable: false,
+                rate: 0.0,
+                description: 'Inactive/undeveloped land held without active sale plans is exempt annually; pay Zakat once upon sale (Simple Zakat Guide, 3rd ed., p. 64). Property actively listed for sale uses Real Estate for Sale.',
             },
-            description: 'Personal property = no Zakat. Rental = 2.5% of income. For sale / land banking = 2.5% of value.',
+            description: 'Personal property = no Zakat. Rental = 2.5% of net income. Active property for sale = 2.5% of value. Inactive land banking = exempt until sold.',
         },
 
         // ── Business ──

@@ -503,8 +503,14 @@ export function calculateEnhancedAssetBreakdown(
     const realEstateItems: AssetItem[] = [];
     const re = config.assets.real_estate;
     if (data.hasRealEstate) {
-        if (data.realEstateForSale > 0) realEstateItems.push({ name: 'Property for Sale (Flipping)', value: data.realEstateForSale, zakatablePercent: re.for_sale.rate, zakatableAmount: data.realEstateForSale * re.for_sale.rate });
-        if (data.landBankingValue > 0) realEstateItems.push({ name: 'Land Banking / Appreciation', value: data.landBankingValue, zakatablePercent: re.land_banking.rate, zakatableAmount: data.landBankingValue * re.land_banking.rate });
+        if (data.realEstateForSale > 0) {
+            const rate = re.for_sale.zakatable ? re.for_sale.rate : 0;
+            realEstateItems.push({ name: 'Property for Sale (Flipping)', value: data.realEstateForSale, zakatablePercent: rate, zakatableAmount: data.realEstateForSale * rate });
+        }
+        if (data.landBankingValue > 0) {
+            const rate = re.land_banking.zakatable ? re.land_banking.rate : 0;
+            realEstateItems.push({ name: 'Land Banking / Appreciation', value: data.landBankingValue, zakatablePercent: rate, zakatableAmount: data.landBankingValue * rate });
+        }
         if (data.rentalPropertyIncome > 0) realEstateItems.push({ name: 'Rental Income', value: data.rentalPropertyIncome, zakatablePercent: re.rental_property.income_zakatable ? 1.0 : 0, zakatableAmount: re.rental_property.income_zakatable ? data.rentalPropertyIncome : 0 });
     }
     const realEstateTotal = realEstateItems.reduce((s, i) => s + i.value, 0);

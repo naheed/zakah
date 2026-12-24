@@ -514,14 +514,24 @@ describe('7. Real Estate', () => {
         expect(result.zakatDue).toBe(300);
     });
 
-    it('Land Banking: All madhabs 100% (trade goods)', () => {
-        const result = calculateZakat({
+    it('Land Banking: Exempt annually under Bradford, 100% under majority madhabs', () => {
+        const bradfordResult = calculateZakat({
             ...defaultFormData,
+            madhab: 'bradford',
             landBankingValue: 150000,
             hasRealEstate: true,
         }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
 
-        expect(result.zakatDue).toBe(3750); // $150K * 2.5%
+        expect(bradfordResult.zakatDue).toBe(0); // Simple Zakat Guide p. 64: paid once upon sale
+
+        const hanafiResult = calculateZakat({
+            ...defaultFormData,
+            madhab: 'hanafi',
+            landBankingValue: 150000,
+            hasRealEstate: true,
+        }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
+
+        expect(hanafiResult.zakatDue).toBe(3750); // $150K * 2.5%
     });
 
     it('Mixed: Sale property + rental income', () => {
