@@ -1,6 +1,6 @@
 // AGPL-3.0-or-later
 // Runs one scripted conversation with a real model and the real server.
-import type { Reply, StartChat, ToolOutput, ToolSpec } from './models.js';
+import type { Chat, Reply, StartChat, ToolOutput, ToolSpec } from './models.js';
 import { askedTopics, disclosedTopics } from './topics.js';
 import { connectServer, expireSessions, readEstimate, type Server, type ToolResult } from './server.js';
 import { SESSION_ASSET_ORDER } from '../../src/session/store.js';
@@ -46,8 +46,9 @@ export async function runConversation(
     onText?: (user: string, assistant: string, labels: RecordedTurn) => void,
 ): Promise<Attempt> {
     const server = await connectServer();
+    let chat: Chat | undefined;
     try {
-        const chat = startChat({
+        chat = startChat({
             tools: toolsFor(server, test.host),
             instructions: [guidance, HOST_NOTE[test.host === 'no_widget' ? 'no_widget' : 'widget']].join('\n\n'),
         });
@@ -104,6 +105,7 @@ export async function runConversation(
         }
         return { caseId: test.id, attempt, status: 'completed', turns, echoedPlaceholder };
     } finally {
+        await chat?.close?.();
         await server.close();
     }
 }

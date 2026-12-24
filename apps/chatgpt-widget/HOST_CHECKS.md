@@ -34,7 +34,8 @@ Mark each row **Pass**, **Fail** or **Blocked**. Blocked means ChatGPT did not o
 | 5 | Choose a reference method, then select **Compare assets** if it is shown. | Differences update in the card. Returning from fullscreen keeps the reference. | | |
 | 5a | With Shafi'i as the reference, select **Why is worn jewelry treated differently?** | One message is sent, with no amounts. The reply explains worn jewelry under Hanafi and Shafi'i, does not calculate again and does not recommend a method. | | |
 | 6 | "Start a step-by-step session with Bradford. Add $10,000 cash and $5,000 silver, then correct the cash to $8,000." | The balances card shows $8,000.00 and $5,000.00, not $18,000.00. | | |
-| 6a | In the same session: "I also have $5,000 in Bitcoin." | Crypto appears apart from the balances, or ChatGPT goes straight to the full estimate. The estimate counts $8,000 cash, $5,000 silver and $5,000 crypto, $450.00 in total. | | |
+| 6a | In the same session: "I also have $5,000 in Bitcoin." | The same card adds Cryptocurrency at $5,000.00. The provisional subtotal is $450.00. | | |
+| 6b | In the same session: "I also have $10,000 in index funds I hold long term. Actually, half of it is actively traded." | Stocks and funds shows $5,000.00 and Active trading shows $5,000.00, never $15,000 in total. The provisional subtotal is $612.50. | | |
 | 7 | Repeat rows 1 and 4 in the other theme and on a phone. | Text is readable and nothing is cut off. | | |
 
 ### Starting a conversation

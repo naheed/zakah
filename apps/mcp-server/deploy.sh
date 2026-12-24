@@ -20,7 +20,7 @@ IMAGE="$REGISTRY/$PROJECT/$REPOSITORY/mcp-server:$(git rev-parse --short HEAD)"
 gcloud services enable run.googleapis.com artifactregistry.googleapis.com --project "$PROJECT"
 
 # delete_my_data does not verify who is asking, so it must not reach real data.
-# See "Cloud Run" in PRODUCT.md.
+# See "Docker & Cloud Run Deployment" in docs/architecture/MCP_SERVER.md.
 CURRENT="$(gcloud run services list --project "$PROJECT" --region "$REGION" \
     --filter "metadata.name=$SERVICE" --format json)"
 if grep -q MCP_GATEWAY_SECRET <<<"$CURRENT"; then
