@@ -22,6 +22,8 @@ const JEWELRY = row(1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0);
 const LONG_TERM_STOCK = row(0.3, 1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 0.3);
 // Bradford: zakat once, when the land is sold
 const LAND_BANKING = row(0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0);
+// Bradford: only what the pool pays out, or its sale proceeds
+const LIQUIDITY_POOL = row(0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0);
 // 25% tax, plus the 10% early withdrawal penalty under 59½
 const RETIREMENT_UNDER = row(0.0, 0.65, 0.65, 0.65, 0.65, 0.65, 1.0, 0.65);
 const RETIREMENT_OVER = row(0.3, 0.75, 0.75, 0.75, 0.75, 0.75, 1.0, 0.75);
@@ -41,7 +43,7 @@ export const ASSET_SHARES = {
     cryptoTrading: [everyone(1), everyone(1)],
     stakedAssets: [everyone(1), everyone(1)],
     stakedRewardsVested: [everyone(1), everyone(1)],
-    liquidityPoolValue: [everyone(1), everyone(1)],
+    liquidityPoolValue: [LIQUIDITY_POOL, LIQUIDITY_POOL],
     activeInvestments: [everyone(1), everyone(1)],
     passiveInvestmentsValue: [LONG_TERM_STOCK, LONG_TERM_STOCK],
     reitsValue: [LONG_TERM_STOCK, LONG_TERM_STOCK],

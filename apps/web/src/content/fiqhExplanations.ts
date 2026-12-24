@@ -160,7 +160,7 @@ const staticExplanations = {
     // ── Retirement (static entries) ──
     hsaAccount: {
         title: "Why is HSA zakatable?",
-        explanation: "HSA funds are fully yours and accessible for qualified medical expenses at any time. Complete ownership (milk tām) applies.",
+        explanation: "HSA funds carry permanent ownership and penalty-free medical access (milk tām): cash balances are 100% zakatable, while invested stock/fund portions follow your methodology's investment rule (e.g., 30% proxy under Bradford). FSAs, HRAs, and commuter accounts are employer-controlled and exempt.",
     },
     bradfordExclusion: {
         title: "Bradford Exclusion Rule",
@@ -387,5 +387,12 @@ export function getFiqhExplanations(config: ZakatMethodologyConfig): FiqhExplana
                 none: "Student loan payments do not reduce zakatable wealth under this methodology.",
             }[studentLoans],
         },
+        // ── Crypto (dynamic) ──
+        defiLiquidity: (config.assets.crypto.liquidity_pool_rate ?? config.assets.crypto.trading_rate) === 0
+            ? {
+                title: "DeFi liquidity pools",
+                explanation: "Under this methodology (Simple Zakat Guide, pp. 75–76), LP tokens represent an ongoing project stake rather than currency: principal is not taxed annually while held. Pay Zakat on yield/dividends when received and on gross proceeds when sold.",
+            }
+            : staticExplanations.defiLiquidity,
     };
 }

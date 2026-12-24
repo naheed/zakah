@@ -104,7 +104,11 @@ export function CryptoStep({ data, updateData, uploadedDocuments, onDocumentAdde
               <WhyTooltip {...fiqhExplanations.defiLiquidity} />
             </span>
           }
-          description="Current redeemable value of LP positions"
+          description={
+            (config.assets.crypto.liquidity_pool_rate ?? config.assets.crypto.trading_rate) === 0
+              ? "Exempt annually while held under this methodology (include yield received under Vested Staking Rewards or cash)"
+              : "Current redeemable value of LP positions"
+          }
           householdDescription="Combined LP positions for all family members"
           isHousehold={isHousehold}
           value={data.liquidityPoolValue}

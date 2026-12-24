@@ -313,7 +313,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.precious_metals.jewelry.scholarly_basis",
                 type: "string",
-                description: "Citation of the scholarly evidence supporting this ruling. Include hadith references, fiqh texts, fatwa numbers, or institutional standards (e.g., AAOIFI Standard No. 9). This field is critical for scholarly audit and verification.",
+                description: "Citation of the scholarly evidence supporting this ruling. Include hadith references, fiqh texts, fatwa numbers, or institutional standards (e.g., AAOIFI Standard No. 35). This field is critical for scholarly audit and verification.",
                 required: false,
                 group: "Precious Metals",
             },
@@ -372,6 +372,15 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 helpText: "stakedAssets",
             },
             {
+                path: "assets.crypto.liquidity_pool_rate",
+                type: "number (0-1)",
+                description: "Optional Zakat rate on DeFi liquidity pool (LP) token principal. Omit to inherit trading_rate (1.0). Bradford sets 0.0 (only yield/dividends received or gross proceeds upon sale are zakatable).",
+                default: "trading_rate",
+                required: false,
+                group: "Cryptocurrency",
+                helpText: "defiLiquidity",
+            },
+            {
                 path: "assets.crypto.description",
                 type: "string",
                 description: "Methodology-specific notes on the treatment of cryptocurrency and digital assets.",
@@ -421,7 +430,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 description: "Treatment philosophy for passive (long-term, buy-and-hold) investments.",
                 options: [
                     { value: "market_value", label: "Market Value — Full market value is zakatable (Classical Hanafi/Shafi'i/Maliki/Hanbali)." },
-                    { value: "underlying_assets", label: "Underlying Assets — Proxy % represents zakatable company assets (Bradford 30% / AAOIFI Standard 9)." },
+                    { value: "underlying_assets", label: "Underlying Assets — Proxy % represents zakatable company assets (Bradford 30% / AAOIFI Standard 35)." },
                     { value: "income_only", label: "Income Only — Only dividends/distributions are zakatable, NOT principal (AMJA exploited-asset view)." },
                 ],
                 required: true,

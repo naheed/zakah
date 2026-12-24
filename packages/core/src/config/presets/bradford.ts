@@ -28,10 +28,10 @@ export const bradford: ZakatMethodologyConfig = {
         ui_label: 'Sheikh Joe Bradford',
         tier: 'official',
         tooltip: "Contemporary rulings optimized for modern assets (401k, Crypto) where classical texts are silent.",
-        scholar_url: 'https://joebradford.net',
+        scholar_url: 'https://simplezakatguide.com',
         reference: {
-            authority: 'Sheikh Joe Bradford',
-            url: 'https://joebradford.net/zakat-on-assets-a-quick-review/',
+            authority: 'Sheikh Joe Bradford (Simple Zakat Guide, 3rd Ed.)',
+            url: 'https://simplezakatguide.com/',
         },
     },
 
@@ -80,14 +80,15 @@ export const bradford: ZakatMethodologyConfig = {
         crypto: {
             currency_rate: 1.0,
             trading_rate: 1.0,
+            liquidity_pool_rate: 0.0,
             staking: {
                 principal_rate: 1.0,
                 rewards_rate: 1.0,
                 vested_only: true,
             },
-            description: 'Cryptocurrency is treated as equivalent to gold/silver: a store of value and medium of exchange subject to 2.5% Zakat on full market value.',
-            scholarly_basis: 'Bradford treats crypto as analogous to gold and silver based on thamaniyya (recognition as currency) and store-of-value function.',
-            tooltip: 'Cryptocurrency is treated as equivalent to gold/silver: a store of value and medium of exchange subject to 2.5% Zakat.',
+            description: 'Cryptocurrency (BTC, ETH, stablecoins, staked principal & distributed rewards) is zakatable at 2.5% on full market value. DeFi LP tokens represent ongoing project equity: principal is not taxed annually while held—only yield/dividends received and gross proceeds upon sale are zakatable.',
+            scholarly_basis: 'Simple Zakat Guide (3rd ed., pp. 69–76) & "Zakat on Cryptocurrency" (Feb 2026): Fungible crypto acts as currency/store of value (100% market value). Non-currency LP tokens representing project stakes are assessed on dividends/yield when received and on sales price when sold.',
+            tooltip: 'Crypto & staking: 100% market value. DeFi LP tokens: principal exempt while held (only yield received or sale proceeds are zakatable).',
         },
 
         // ── Investments ──
@@ -169,9 +170,9 @@ export const bradford: ZakatMethodologyConfig = {
             good_debt_rate: 1.0,
             bad_debt_rate: 0.0,
             bad_debt_on_recovery: true,
-            description: 'Good debts (collectible) are fully zakatable. Bad debts are not zakatable until actually recovered, then held for one year.',
-            scholarly_basis: 'Bradford: "Bad debts (amounts loaned to others that cannot be repaid due to default) are never subject to Zakat until actually received, after which they are held for a year."',
-            tooltip: 'Good debts (collectible) are fully zakatable. Bad debts are not zakatable until actually recovered.',
+            description: 'Good debts (collectible) are fully zakatable annually. Bad debts are exempt while uncollectible; upon recovery, pay Zakat for one year on receipt (precautionary view) or hold for one lunar year before paying.',
+            scholarly_basis: 'Simple Zakat Guide (3rd ed., pp. 63, 79–82): Collectible loans are treated like cash in hand. For bad debts once actually recovered, no retroactive multi-year Zakat is due—pay for one year upon receipt (precautionary/Maliki option) or wait one lunar year (Hanafi option).',
+            tooltip: 'Good debts (collectible) are fully zakatable. Bad debts are exempt until actually recovered.',
         },
 
         // ── Trusts ──
