@@ -30,8 +30,8 @@ On Team and Enterprise plans, an Owner adds the connector for the organization f
 | `compare_madhabs` | Runs the same figures through 2 to 4 methodologies side by side | No |
 | `get_nisab_info` | Gives the nisab threshold in USD for a methodology | No |
 | `get_market_prices` | Gives the gold and silver prices used for the nisab, with their date | No |
-| `list_methodologies` | Lists the supported methodologies | No |
-| `get_agent_protocol` | Gives a methodology's rules for each asset and debt type, with their scholarly basis | No |
+| `list_methodologies` | Lists the supported methodologies with their sources and their rules for worn jewelry, long-term investments, retirement accounts and debts | No |
+| `get_agent_protocol` | Gives a methodology's rules for each asset and debt type, with the scholarly basis where one is recorded | No |
 | `parse_blob_input` | Picks dollar amounts out of notes you paste. Check them before you calculate | No |
 | `create_report_link` | Creates a link to the full report on zakatflow.org | No |
 | `view_legal` | Summarizes the privacy policy or terms | No |

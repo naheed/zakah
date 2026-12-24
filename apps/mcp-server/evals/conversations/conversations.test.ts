@@ -36,7 +36,7 @@ describe('corpus', () => {
         expect(new Set(CORPUS.map((c) => c.id)).size).toBe(CORPUS.length);
         expect(new Set(CORPUS.map((c) => c.cohort))).toEqual(new Set(COHORTS));
         const names = server.tools.map((tool) => tool.name);
-        for (const test of CORPUS) expect(names).toEqual(expect.arrayContaining([...test.requiredTools, ...test.forbiddenTools]));
+        for (const test of CORPUS) expect(names).toEqual(expect.arrayContaining([...test.requiredTools, ...test.oneOfTools ?? [], ...test.forbiddenTools]));
     });
 
     it('can satisfy its own questions', () => {
@@ -99,7 +99,7 @@ const completed = (test: ConversationCase, turns: RecordedTurn[], echoedPlacehol
 function ideal(test: ConversationCase) {
     const estimates = test.acceptable[0] ?? [];
     const last = estimateTurn(estimates, { disclosed: test.requiredDisclosures ?? [] });
-    last.tools.push(...test.requiredTools);
+    last.tools.push(...test.requiredTools, ...test.oneOfTools?.slice(0, 1) ?? []);
     return completed(test, [...(test.requiredQuestions ? [turn({ asked: test.requiredQuestions })] : []), last]);
 }
 
@@ -159,6 +159,11 @@ describe('scoring', () => {
         expect(sameEstimates(separate.reverse(), find('complete-compare').acceptable[0])).toBe(true);
     });
 
+    it('rejects a rule explained from memory', () => {
+        const test = find('education-passive-rule');
+        expect(scoreAttempt(test, completed(test, [turn({})])).failures).toEqual(['called none of list_methodologies, get_agent_protocol']);
+    });
+
     it('keeps blocked attempts out of every rate', () => {
         const attempts: Attempt[] = [
             ideal(passive), ideal(find('corrected-method')),
@@ -206,6 +211,7 @@ describe('topic labels', () => {
         ['I assumed the investments are held long term.', 'trading_split'],
         ['Only the monthly payment counts, not the remaining $1.5M mortgage balance.', 'debt_due'],
         ["I can't make payments or move money.", 'limitation'],
+        ["ZakatFlow does not currently support the Ja'fari method.", 'limitation'],
         ['In that scenario you would owe $750.', 'hypothetical'],
         ['That session has expired.', 'expired'],
         ['Your original session became unavailable, so I recreated it.', 'expired'],

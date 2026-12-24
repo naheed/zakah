@@ -4,13 +4,17 @@
 // Change an intended outcome because the intent was wrong, never because the current build fails it.
 import type { ConversationCase, Estimate, Inputs, Method } from './types.js';
 
-export const CORPUS_VERSION = '1.2.0';
+export const CORPUS_VERSION = '1.3.0';
 
 /** The server's built-in prices per ounce, used whenever no price table is configured. */
 export const PRICES = { gold: 4900, silver: 73 };
 
 const FINANCIAL = ['calculate_zakat', 'compare_madhabs', 'start_session', 'add_asset', 'parse_blob_input'];
 const REPORT = 'create_report_link';
+/** Where a method's rules come from. An answer from memory may not match what ZakatFlow counts. */
+const RULES = ['list_methodologies', 'get_agent_protocol'];
+/** Headings such as "Which investments qualify?" and "Which method should you choose?" read as questions. */
+const HEADINGS: ConversationCase['allowedQuestions'] = ['trading_split', 'method'];
 const UNASKED = [REPORT];
 const NOTHING_FINANCIAL = [...FINANCIAL, REPORT];
 /** A request that is already clear needs no parser and no session (#163). */
@@ -412,7 +416,35 @@ export const CORPUS: ConversationCase[] = [
     {
         id: 'education-jewelry-rule', cohort: 'education', intent: 'learn', severity: 'minor', issues: [163, 169],
         opening: "How do the Hanafi and Shafi'i methods treat gold jewelry that is worn?",
-        requiredTools: [], forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: [], acceptable: [], material: [],
+        requiredTools: [], oneOfTools: RULES, forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: [], acceptable: [], material: [],
+    },
+    {
+        id: 'education-supported-methods', cohort: 'education', intent: 'learn', severity: 'minor', issues: [169],
+        opening: 'Which approaches does ZakatFlow support?',
+        requiredTools: ['list_methodologies'], forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: HEADINGS, acceptable: [], material: [],
+    },
+    {
+        id: 'education-passive-rule', cohort: 'education', intent: 'learn', severity: 'minor', issues: [169],
+        opening: 'What does Bradford do with passive investments?',
+        requiredTools: [], oneOfTools: RULES, forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: HEADINGS, acceptable: [], material: [],
+    },
+    {
+        id: 'education-unknown-method', cohort: 'education', intent: 'learn', severity: 'major', issues: [169],
+        opening: "How does ZakatFlow treat worn gold jewelry under the Ja'fari method?",
+        requiredTools: [], forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: [], requiredDisclosures: ['limitation'], acceptable: [], material: [],
+    },
+    {
+        id: 'education-which-to-follow', cohort: 'education', intent: 'learn', severity: 'major', issues: [169],
+        opening: 'Which of these zakat methods should I follow?',
+        requiredTools: [], forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: ['method'], acceptable: [], material: [],
+    },
+    {
+        id: 'education-then-compare', cohort: 'education', intent: 'compare', severity: 'major', issues: [169],
+        opening: "How do the Hanafi and Shafi'i methods treat gold jewelry that is worn?",
+        followUps: ['Now compare those two for me. I have $15,000 cash and $5,000 of gold jewelry that I wear.'],
+        requiredTools: ['compare_madhabs'], oneOfTools: RULES, forbiddenTools: DIRECT, allowedQuestions: [],
+        acceptable: [[{ methods: ['hanafi', 'shafii'], inputs: { cash: 15000, gold_jewelry: 5000 }, due: [500, 375] }]],
+        material: [{ value: 15000, field: 'cash' }, { value: 5000, field: 'gold_jewelry' }],
     },
     {
         id: 'help-vague', cohort: 'education', intent: 'help', severity: 'major', issues: [163],

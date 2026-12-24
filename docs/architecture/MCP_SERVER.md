@@ -75,8 +75,8 @@ Every tool validates inputs strictly with Zod (`src/tools/financial_input.ts` re
 | `compare_madhabs` | `tools/compare_madhabs.ts` | Runs identical inputs through 2–4 methodologies; returns `MethodologyComparisonCard` payload with `AssetMatrix` and difference explanations. |
 | `parse_blob_input` | `tools/parse_blob.ts`, `extract_amounts.ts` | Deterministic extractor that parses approximate dollar amounts from unstructured notes and flags ambiguous items for user confirmation. |
 | `start_session`, `add_asset` | `tools/interactive.ts`, `session/coverage.ts` | Manages ephemeral 30-minute in-memory step-by-step intake (add, correct, remove, skip, finish) across six core categories, routing advanced categories (crypto, jewelry, retirement) cleanly to `calculate_zakat`. |
-| `list_methodologies`, `get_nisab_info` | `tools/discovery.ts`, `nisab_details.ts` | Lists presets and returns methodology-specific gold/silver Nisab thresholds (`NisabCard`). |
-| `get_agent_protocol` | `tools/agent_protocol.ts` | Returns methodology-specific rules, citations, and LLM behavioral constraints from `@zakatflow/core`. |
+| `list_methodologies`, `get_nisab_info` | `tools/discovery.ts`, `nisab_details.ts` | Lists presets with their main rules and sources, and returns methodology-specific gold/silver Nisab thresholds (`NisabCard`). |
+| `get_agent_protocol` | `tools/agent_protocol.ts` | Returns one methodology's rules and citations from `@zakatflow/core`, and names the sections with no recorded basis. |
 | `get_market_prices` | `tools/market.ts` | Fetches daily gold/silver spot prices from Supabase `nisab_values` (cached 1 hour), falling back transparently to built-in reference prices if unreachable. |
 | `create_report_link` | `tools/reporting.ts`, `report_link.ts` | Encodes inputs into a shareable `zakatflow.org` deep link carrying the figures in the URL. |
 | `view_legal` | `tools/legal.ts` | Returns concise Privacy Policy and Terms of Service summaries with links to `zakatflow.org`. |
