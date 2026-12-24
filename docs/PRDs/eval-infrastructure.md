@@ -1,9 +1,10 @@
-# PRD: Conversational & Multi-Host Evaluation
+# Sub-PRD: Conversational & Multi-Host Evaluation
 
+> **Parent PRD:** [ZakatFlow Canonical Master PRD](ZAKATFLOW_PRD.md)  
+> **Product Strategy:** [ZakatFlow Product Strategy](../PRODUCT_STRATEGY.md) · [AI Assistants (MCP) Sub-PRD](mcp-ai-assistants.md)  
 > **Status:** Shipped & Active  
 > **Owner:** Product & AI Engineering  
 > **Scope:** AI Assistant UX across ChatGPT, Claude, Gemini, and Text-Only MCP Clients  
-> **Product Strategy:** [ZakatFlow Product Strategy](../PRODUCT_STRATEGY.md) · [AI Assistants Product Guide](../../apps/mcp-server/PRODUCT.md)  
 > **Engineering Implementation:** [`apps/mcp-server/evals/conversations/README.md`](../../apps/mcp-server/evals/conversations/README.md) · [`apps/chatgpt-widget/HOST_CHECKS.md`](../../apps/chatgpt-widget/HOST_CHECKS.md)
 
 ---

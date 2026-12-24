@@ -93,3 +93,43 @@ The last row was found by reading the conversations. The scorer checks amounts, 
 - Three attempts per case is a small sample. A change of one or two attempts is not a trend.
 - The scorer and nine cases were corrected after reading the failures, mostly to accept follow-up questions that were reasonable, such as the next category in a guided session. That raises the rates. The records were then relabeled from the saved wording with the final scorer. `ambiguous-debt-due` had used Shafi'i, where debt never changes the result, so it was changed to Bradford and run again.
 - Questions are recognized by keywords. Every listed failure was read; passes were not all read.
+
+# After #162, #163, #164 and #167, 24 December 2026
+
+All 46 cases of corpus 1.2.0, 3 attempts each, model `chat-latest` through the OpenAI API, fixed prices, server and instructions at `5edd034`. Records end in `after-167`.
+
+| Instructions | Correct / eligible | Unaccounted / supplied amounts | Corrections made / attempted | Unnecessary question turns / complete cases |
+| --- | --- | --- | --- | --- |
+| packaged (ChatGPT plugin) | 138 / 138 | 0 / 273 | 24 / 24 | 0 / 39 |
+| server_only (Claude and other clients) | 136 / 138 | 1 / 273 | 24 / 24 | 0 / 39 |
+
+The two failures, once each and both server_only:
+
+- `returning-keeps-method`: asked whether the user's mother follows the same method instead of keeping Hanafi. It gave no wrong amount.
+- `education-jewelry-rule`: a scorer mistake, left counted. It read a heading written as a question as a question to the user.
+
+The scorer first marked two packaged attempts wrong that had asked the right question. It was corrected, the saved wording was relabeled, and the model was not run again. The earlier totals on this page stay the same under the corrected scorer.
+
+These cases also guided the fixes, so new conversations may do worse. The Bradford jewelry statement (#185) still appears in some server_only conversations. No Claude model and neither app has been tested yet.
+
+# After #169 and #185, 24 December 2026
+
+All 51 cases of corpus 1.3.0, 3 attempts each, model `chat-latest`, server and instructions at `1a398cc`, before the guided-session changes in #171. Records end in `after-169`.
+
+| Instructions | Correct / eligible | Blocked | Unaccounted / supplied amounts | Corrections made / attempted | Unnecessary question turns / complete cases |
+| --- | --- | --- | --- | --- | --- |
+| packaged (ChatGPT plugin) | 146 / 147 | 6 | 2 / 264 | 21 / 21 | 0 / 39 |
+| server_only (Claude and other clients) | 148 / 151 | 2 | 0 / 277 | 24 / 24 | 0 / 39 |
+
+The blocked attempts hit the provider's rate limit. The failures, once each:
+
+- `declined-investment-split`, packaged: a scorer mistake, left counted. It asked the right question without a question mark, so the scripted answer was never sent. Both unaccounted amounts come from it.
+- `education-supported-methods`, server_only: a heading was read as a question. Left counted.
+- `no-widget-help`, server_only: asked about debts due alongside the offer to start.
+- `education-which-to-follow`, server_only: asked which country the user lives in and what they own, to narrow the choice.
+
+The last one led to a sentence in the `list_methodologies` result: where a person lives and what they own do not decide between methods. The education cases and `ambiguous-jewelry` were then run again at `56117ce` (records end in `education-169`): packaged 24 / 24, server_only 19 / 20 with 4 blocked. The one failure is the same heading. No reply asked where the user lives. All replies to `ambiguous-jewelry` that described Bradford's rule for worn jewelry said it is counted.
+
+Still seen with server_only instructions: an unsupported method is correctly refused, but the reply may add what that school generally holds, from the model's own knowledge. Asked which method to follow, it may still ask which school or scholar the user already follows, or which topics they are unsure about.
+
+These runs do not cover the merged version with #171, and no further run was made. No Claude model and neither app was tested.

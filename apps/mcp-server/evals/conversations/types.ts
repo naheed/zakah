@@ -99,7 +99,7 @@ export type Attempt =
 
 export interface RunRecord {
     corpusVersion: string;
-    /** chatgpt, api or other. An API run says nothing about how ChatGPT itself behaves. */
+    /** chatgpt, api, claude_cli or other. An API run says nothing about how ChatGPT itself behaves. */
     host: string;
     model: string;
     /** Commit of the server and instructions under test. */

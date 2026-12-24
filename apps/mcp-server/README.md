@@ -124,7 +124,7 @@ Both tools return an optional `review` object (`version: 1`) next to the existin
 - **Deductions** have no counted amount of their own. Methods combine and limit them, so show only the total in `totalLiabilities`.
 - **Comparisons** list the inputs once, because every method receives the same ones. The `retirement` argument appears as `retirement_total`, the same ID that `calculate_zakat` uses. Individual accounts keep their own IDs.
 - **Nisab overrides** are in `nisabDetails.basis`. Comparisons always use each method's default.
-- **Guided sessions** do not return `review`. `add_asset` already separates reviewed zeroes, skipped categories and unanswered ones. `calculate_zakat` requires `cash`, so a session where cash was skipped still hands over zero, and that zero has unknown provenance.
+- **Guided sessions** do not return `review`. `add_asset` lists amounts beyond the six basic categories in `details`, with the same labels and units ([coverage](../../docs/architecture/GUIDED_SESSIONS.md)). It already separates reviewed zeroes, skipped categories and unanswered ones. `calculate_zakat` requires `cash`, so a session where cash was skipped still hands over zero, and that zero has unknown provenance.
 - **Confirmation** is never implied. The server knows what it was sent, not what a person agreed to.
 - Edits must start from `review.inputs`, never from `counted` or a report link.
 

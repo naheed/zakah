@@ -36,7 +36,7 @@ On Team and Enterprise plans, an Owner adds the connector for the organization f
 | `create_report_link` | Creates a link to the full report on zakatflow.org | No |
 | `view_legal` | Summarizes the privacy policy or terms | No |
 | `start_session` | Starts a temporary step-by-step calculation | Creates a session that expires after 30 minutes of inactivity |
-| `add_asset` | Adds, corrects, removes or skips an amount in that calculation, or finishes it. Passes on assets it can't total, such as crypto or jewelry, to the full calculation | Updates the temporary session |
+| `add_asset` | Adds, corrects, reclassifies, removes or skips an amount in that calculation, or finishes it | Updates the temporary session |
 
 ZakatFlow can't move money, make donations or connect to your bank.
 

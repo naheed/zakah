@@ -114,7 +114,7 @@ describe('routing', () => {
             expect(description).toContain('Takes no amounts');
             expect(Object.keys(inputSchema.properties ?? {})).toEqual(name === 'get_agent_protocol' ? ['methodology_id'] : []);
         }
-        expect(client.getInstructions()).toMatch(/Explain rules without calculating.*Do not recommend a method: scholars can/);
+        expect(client.getInstructions()).toMatch(/Explain rules without calculating.*Do not recommend a method: a scholar can/);
     });
 
     it('moves from an explanation to a personal comparison', async () => {

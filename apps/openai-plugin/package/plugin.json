@@ -39,7 +39,7 @@
         "termsOfServiceURL": "https://zakatflow.org/terms",
         "supportURL": "https://zakatflow.org/about",
         "defaultPrompt": [
-          "Calculate my Zakat on $25,000 cash, $40,000 in stocks, and $3,000 in credit card debt using Bradford.",
+          "Calculate my Zakat on $25,000 cash, $40,000 in passive stocks, and $3,000 in credit card debt due now using Bradford.",
           "Compare my Zakat across Hanafi, Shafi'i, and Bradford for $15,000 cash and $50,000 in index funds.",
           "What is today's gold and silver Nisab threshold for the Hanafi and Shafi'i methodologies?"
         ],
@@ -53,7 +53,7 @@
           "positive": [
             {
               "description": "Full calculation with a single methodology",
-              "prompt": "Calculate my Zakat on $25,000 cash, $40,000 in stocks, and $3,000 in credit card debt using the Bradford methodology.",
+              "prompt": "Calculate my Zakat on $25,000 cash, $40,000 in passive stocks, and $3,000 in credit card debt due now using the Bradford methodology.",
               "tools_triggered": "calculate_zakat",
               "expected_behavior": "Zakat due is $850.00. Bradford counts passive stocks at 30% ($40,000 becomes $12,000) and deducts the $3,000 debt, so net zakatable wealth is $34,000 at 2.5%. The result card shows the amount and a link to the full report on zakatflow.org, and the answer notes that this is a calculation, not a fatwa."
             },
@@ -77,9 +77,9 @@
             },
             {
               "description": "Step-by-step session and report link",
-              "prompt": "Start a step-by-step Zakat session, add $20,000 cash and $10,000 in gold, then generate a shareable Hanafi report link.",
+              "prompt": "Start a step-by-step Zakat session, add $20,000 cash and $10,000 in investment gold, then generate a shareable Hanafi report link.",
               "tools_triggered": "start_session, add_asset, create_report_link",
-              "expected_behavior": "Starts a temporary session and adds both amounts; the running estimate reaches $750.00. Returns a zakatflow.org report link that opens a Hanafi report showing $750 due, and says that anyone who has the link can see the amounts."
+              "expected_behavior": "Starts a temporary session and adds both amounts; the running subtotal reaches $750.00, marked provisional because other categories were not answered. Returns a zakatflow.org report link that opens a Hanafi report showing $750 due, and says that anyone who has the link can see the amounts."
             }
           ],
           "negative": [

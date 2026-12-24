@@ -2,7 +2,7 @@
 
 Technical design for rendering interactive ZakatFlow React cards inside **ChatGPT** and **Claude** via the MCP Apps bridge (`apps/chatgpt-widget` + `apps/mcp-server`).
 
-> For the conversational product strategy and UX principles, see [AI Assistants Product Doc](../../apps/mcp-server/PRODUCT.md). For release verification, see [Host Checks](../../apps/chatgpt-widget/HOST_CHECKS.md).
+> For the conversational product requirements, UX principles, and non-goals, see [AI Assistants (MCP) Sub-PRD](../PRDs/mcp-ai-assistants.md). For release verification, see [Host Checks](../../apps/chatgpt-widget/HOST_CHECKS.md).
 
 ---
 
@@ -75,5 +75,5 @@ graph TB
 
 - [MCP Apps SDK](https://modelcontextprotocol.io/apps)
 - [MCP Server Architecture](MCP_SERVER.md)
-- [AI Assistants Product Doc](../../apps/mcp-server/PRODUCT.md)
+- [AI Assistants (MCP) Sub-PRD](../PRDs/mcp-ai-assistants.md)
 - [OpenAI Plugin Submission README](../../apps/openai-plugin/README.md)
