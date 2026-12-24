@@ -1,14 +1,15 @@
 // AGPL-3.0-or-later
 // Exercise the actual module embedded in dist/index.html. No dev server or real host required.
 // Run after vite build: node --experimental-vm-modules e2e/compiled-smoke.mjs
-import { readFile } from 'node:fs/promises';
+import { serverFixtures } from './server-fixtures.mjs';
 import { SourceTextModule } from 'node:vm';
 import { setTimeout as delay } from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { initialize, estimate, comparison, tied, session, expired, result } from './synthetic.mjs';
 
-const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
+const server = await serverFixtures();
+const {html} = server;
 const dom = new JSDOM(html, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://widget.test/' });
 const { window } = dom;
 const { document } = window;
@@ -54,6 +55,10 @@ try {
     await widget.link(() => { throw new Error('Unexpected module dependency'); });
     await widget.evaluate();
     await until(() => messages.some(m => m.method === 'ui/notifications/initialized'), 'Host initialization');
+    await show(server.estimate, '$875.00');
+    await show(server.comparison, 'Why estimates differ');
+    await show(server.nisab, '595 g silver');
+    await show(server.edit, '$1,263.00');
     await show(result(estimate), '$850.00');
     assert.ok(document.body.textContent.includes('Anyone with this link'));
     const compare = [...document.querySelectorAll('button')].find(el => el.textContent === 'Compare methods');
@@ -73,7 +78,7 @@ try {
     await show(result(estimate), '$850.00');
     assert.doesNotMatch(JSON.stringify(debugOutput), /synthetic|structuredContent|reportLink/,
         'The compiled SDK should not emit raw financial inputs or outputs to console.debug');
-    console.log('Built widget passed simulated MCP handshake, disclosure, follow-up, comparison, tie, session, expiry and recovery.');
+    console.log('Packaged MCP resource and four server results passed rendering, simulated MCP handshake, disclosure, follow-up, comparison, tie, session, expiry and recovery.');
 } finally {
     window.close();
 }

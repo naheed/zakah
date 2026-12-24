@@ -1,10 +1,11 @@
 // AGPL-3.0-or-later
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { readFileSync } from 'node:fs';
+import { serverFixtures } from './server-fixtures.mjs';
 import { initialize, estimate, comparison, tied, session, expired, result } from './synthetic.mjs';
 
-const bundle = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
+let server: Awaited<ReturnType<typeof serverFixtures>>;
+test.beforeAll(async () => { server = await serverFixtures(); });
 const origin = 'https://widget.test';
 type Rpc = { method: string; id?: number; params: Record<string, unknown> };
 declare global {
@@ -12,10 +13,12 @@ declare global {
 }
 
 // Serve the actual built HTML from memory. No real user data, reports or network calls.
-async function mount(page: Page, theme: 'light' | 'dark') {
+async function mount(page: Page, theme: 'light' | 'dark', expansion: 'none' | 'accept' | 'deny' = 'none') {
+    const init = initialize('', theme);
+    if (expansion !== 'none') init.hostContext.availableDisplayModes.push('fullscreen');
     await page.route('**/*', async route => {
         const url = route.request().url();
-        if (url === origin + '/frame') return route.fulfill({ contentType: 'text/html', body: bundle });
+        if (url === origin + '/frame') return route.fulfill({ contentType: 'text/html', body: server.html });
         if (url !== origin + '/') return route.abort();
         await route.fulfill({
             contentType: 'text/html',
@@ -23,7 +26,7 @@ async function mount(page: Page, theme: 'light' | 'dark') {
         });
     });
     await page.goto(origin);
-    await page.evaluate(init => {
+    await page.evaluate(({init, expansion}) => {
         window.calls = [];
         const frame = document.querySelector('iframe')!;
         window.addEventListener('message', ({ source, data }: MessageEvent<Rpc>) => {
@@ -33,11 +36,13 @@ async function mount(page: Page, theme: 'light' | 'dark') {
             if (data.id === undefined) return;
             const result = data.method === 'ui/initialize'
                 ? { ...init, protocolVersion: data.params.protocolVersion }
-                : { isError: data.method === 'ui/open-link' };
+                : data.method === 'ui/request-display-mode'
+                    ? {mode: expansion === 'accept' ? data.params.mode : 'inline'}
+                    : { isError: data.method === 'ui/open-link' };
             frame.contentWindow!.postMessage({ jsonrpc: '2.0', id: data.id, result }, location.origin);
         });
         frame.src = '/frame';
-    }, initialize('', theme));
+    }, {init, expansion});
     await page.waitForFunction(() => window.calls.some(m => m.method === 'ui/notifications/initialized'));
     return page.frameLocator('iframe');
 }
@@ -87,6 +92,8 @@ test('neutral threshold, tie and partial-failure states fit the host width', asy
     const ui = await mount(page, colorScheme === 'dark' ? 'dark' : 'light');
     await send(page, result(comparison));
     await expect(ui.getByText(/Below gold nisab/)).toBeVisible();
+    await expect(ui.getByRole('button', {name:'Compare assets'})).toHaveCount(0);
+    await expect(ui.getByRole('button', {name:'Explain in chat'})).toBeVisible();
     await expect(ui.getByText('$0.00',{exact:true})).toBeVisible();
     await audit(page);
     await send(page, result(tied));
@@ -115,4 +122,40 @@ test('corrected balances, expiry and recovery replace earlier values', async ({p
     await expect(ui.getByText('$10,000,000.00',{exact:true})).toBeVisible();
     await expect(ui.getByRole('link')).toHaveCount(0);
     await audit(page);
+});
+
+test('actual MCP comparison keeps the reference and focus across expansion', async ({page, colorScheme}) => {
+    const ui = await mount(page, colorScheme === 'dark' ? 'dark' : 'light', 'accept');
+    await send(page, server.comparison);
+    await expect(ui.getByText('Why estimates differ')).toBeVisible();
+    const select = ui.getByRole('combobox', {name: /Compare with/});
+    await select.selectOption('shafii');
+    await expect(ui.getByText('$750.00 less than reference')).toBeVisible();
+    const expand = ui.getByRole('button', {name:'Compare assets'});
+    await expand.focus();
+    await page.keyboard.press('Enter');
+    const matrix = ui.getByRole('table', {name:'Amounts counted by each method'});
+    await expect(matrix).toBeVisible();
+    await expect(matrix.getByText('Excluded', {exact:true}).first()).toBeVisible();
+    await expect(matrix.getByText('$875.00', {exact:true})).toBeVisible();
+    await audit(page);
+    await ui.getByRole('button', {name:'Return to summary'}).click();
+    await expect(expand).toBeFocused();
+    await expect(select).toHaveValue('shafii');
+    await expect(matrix).toHaveCount(0);
+    expect(await page.evaluate(() => window.calls.filter(c => c.method === 'tools/call'))).toHaveLength(0);
+    await send(page, server.nisab);
+    await expect(ui.getByText(/595 g silver/)).toBeVisible();
+    await audit(page);
+});
+
+test('declined fullscreen leaves the inline estimate and chat action available', async ({page, colorScheme}) => {
+    const ui = await mount(page, colorScheme === 'dark' ? 'dark' : 'light', 'deny');
+    await send(page, server.comparison);
+    await ui.getByRole('button', {name:'Compare assets'}).click();
+    await expect(ui.getByRole('table')).toHaveCount(0);
+    await expect(ui.getByText('$875.00', {exact:true})).toBeVisible();
+    await ui.getByRole('button', {name:'Explain in chat'}).click();
+    await expect(ui.getByText(/Request sent/)).toBeVisible();
+    expect(await page.evaluate(() => window.calls.filter(c => c.method === 'ui/message'))).toHaveLength(1);
 });
