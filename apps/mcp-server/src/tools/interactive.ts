@@ -96,7 +96,7 @@ function progress(session: ZakatSessionState, finish: boolean) {
     const ready = (finish || outside.length > 0) && !needsCash && !overlaps.length;
 
     const hints: string[] = [];
-    if (outside.length) hints.push(`This session cannot total ${outside.join(', ')}. The confirmed balances are kept. Continue with calculate_zakat.`);
+    if (outside.length) hints.push(`This subtotal leaves out ${outside.join(', ')}, and no total that includes it has been calculated. Only calculate_zakat can give one, because rates, exemptions and the nisab apply across all assets. The confirmed balances are kept.`);
     for (const { category, fields } of overlaps) {
         hints.push(`Check whether ${fields.join(', ')} is already part of the $${session.balances[category]} in ${category}. If so, set ${category} to what remains. If not, send both.`);
     }
@@ -104,7 +104,8 @@ function progress(session: ZakatSessionState, finish: boolean) {
     if (ready) {
         if (skipped.length) hints.push(`Left out by choice: ${skipped.join(', ')}. Say so with the estimate.`);
         if (unanswered.length) hints.push(`Not asked: ${unanswered.join(', ')}. Say so with the estimate.`);
-        hints.push("Confirm these balances before calculating the final estimate.");
+        hints.push(outside.length ? "Next step: calculate_zakat with calculationInput, which already combines everything."
+            : "Confirm these balances before calculating the final estimate.");
     } else if (!hints.length) {
         hints.push(unanswered.length ? `Review ${unanswered[0]}, skip it, or finish now.` : "Edit a balance or finish now.");
     }
@@ -135,7 +136,7 @@ function sessionText(session: ZakatSessionState, state: ReturnType<typeof progre
 }
 
 const stale = "This session changed. Review its latest balances and confirm your edit before trying again.";
-const expired = "Session not found or expired. Balances already confirmed in this conversation can go straight to calculate_zakat. Otherwise start a new session and ask only for what is missing.";
+const expired = "Session not found or expired. No estimate was made for this request. Next step: send the balances already confirmed in this conversation, with the new amount, to calculate_zakat, or enter them in a new session. Ask only for what is missing.";
 
 /** Keep USD cent corrections exact without rounding legacy sub-cent values away. */
 function sumAmounts(a: number, b: number) {
@@ -199,7 +200,7 @@ const failure = (text: string) => ({ isError: true, content: [{ type: "text" as 
 export function registerInteractiveTools(server: McpServer) {
     server.registerTool("start_session", {
         title: "Start Session",
-        description: "Start an ephemeral in-memory Zakat session for step-by-step entry. Call it only after the user chooses to go step by step. It totals six basics: cash, investment gold and silver by value, long-term stocks, one combined retirement balance and debts due now. If the user already mentioned anything else, such as crypto, active trading, jewelry, metal by weight or a mortgage payment, use calculate_zakat instead. Balances expire 30 minutes after the last update.",
+        description: "Start an ephemeral in-memory Zakat session for step-by-step entry. Use this when the user chooses to go step by step. It totals six basics: cash, investment gold and silver by value, long-term stocks, one combined retirement balance and debts due now. If the user already mentioned anything else, such as crypto, active trading, jewelry, metal by weight or a mortgage payment, use calculate_zakat instead. Balances expire 30 minutes after the last update.",
         inputSchema: z.strictObject({ madhab: method.optional() }),
         outputSchema: { ...sessionInfo, expiresInMinutes: z.number(), supportedCategories: z.record(category, z.string()) },
         annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false, idempotentHint: false },

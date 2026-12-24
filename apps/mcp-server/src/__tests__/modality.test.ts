@@ -143,11 +143,12 @@ describe('Entry routing guidance', () => {
         for (const phrase of ['step by step', 'without a menu', 'Explain rules without calculating', 'Never assume a school']) {
             expect(guidance).toContain(phrase);
         }
-        // Claude and other clients never see SKILL.md, so the tools must carry the same routing.
+        // Claude and other clients never see SKILL.md, so the tools say when to use each one.
+        // Describe use, not conduct: connector directories review these descriptions.
         const about = (name: string) => JSON.stringify(tools.find(tool => tool.name === name));
-        expect(about('calculate_zakat')).toMatch(/Call it directly once the amounts are clear.*If those are not in the conversation, ask.*Never infer it/);
-        expect(about('start_session')).toContain('only after the user chooses to go step by step');
-        expect(about('parse_blob_input')).toContain('call calculate_zakat directly');
+        expect(about('calculate_zakat')).toMatch(/Use this once the user has given their amounts.*already in the conversation.*not one inferred/);
+        expect(about('start_session')).toContain('when the user chooses to go step by step');
+        expect(about('parse_blob_input')).toContain('calculate_zakat accepts amounts directly');
     });
 
     it.each([
