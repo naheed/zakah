@@ -26,13 +26,13 @@ export const bradfordAgent: AgentOverlay = {
                         }
                     },
                     step_2_valuation: {
-                        question: "Great. Please provide the total market value of your portfolio. The calculator will automatically exclude the non-zakatable portion (taxes/penalties) for you.",
-                        help_text: "Do not deduct taxes yourself. Give the gross balance from your statement."
+                        question: "Great. Is this your first Zakat since these accounts became penalty-free (usually the year you turn 59½), and what is the gross market value of your vested balance?",
+                        help_text: "Do not deduct taxes yourself. In the first year of penalty-free access, the calculator assesses the full balance after your estimated income tax once; in later years it applies the 30% proxy to market value."
                     }
                 },
                 reasoning_engine: {
                     user_asks_why: "Why isn't the full amount zakatable?",
-                    response_template: "Sheikh Joe Bradford considers this 'Māl ḍimār' (inaccessible wealth). Since you cannot access it without penalty, you only owe Zakat on the portion that is effectively liquid/owned today."
+                    response_template: "Sheikh Joe Bradford treats restricted 401(k)/Traditional IRA accounts under 59½ as 'Māl ḍimār' (inaccessible wealth lacking complete ownership), so they are exempt until penalty-free access. On first penalty-free access, Zakat is paid once on the post-tax value; in subsequent years, invested holdings are assessed via the 30% underlying-assets proxy."
                 }
             },
             // Override Investments for Active/Passive split

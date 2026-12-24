@@ -142,7 +142,7 @@ Defines zakatability for every supported asset class.
 | `passive_investments.rate` | number (0-1) | Yes | **Key divergence**: `1.0` (classical), `0.30` (Bradford proxy), `0.0` (AMJA income-only). |
 | `passive_investments.treatment` | `"market_value"` \| `"underlying_assets"` \| `"income_only"` | Yes | Treatment philosophy. See below. |
 | `passive_investments.description` | string | No | Detailed explanation. |
-| `passive_investments.scholarly_basis` | string | No | Scholarly evidence (e.g., AAOIFI Standard 9). |
+| `passive_investments.scholarly_basis` | string | No | Scholarly evidence (e.g., AAOIFI Standard 35). |
 | `reits_rate` | number (0-1) | Yes | Rate on Equity REITs. |
 | `dividends.zakatable` | boolean | Yes | Whether dividends are zakatable. |
 | `dividends.deduct_purification` | boolean | Yes | Whether to deduct haram purification %. |
