@@ -1,6 +1,6 @@
 // AGPL-3.0-or-later
 import { isAmount } from './format';
-import type { NisabDetails, ComparisonResult, SessionProgress, ZakatResult } from './types';
+import type { NisabDetails, Review, ComparisonResult, SessionProgress, ZakatResult } from './types';
 
 export type View =
     | { kind: 'nisab'; name: string; details: NisabDetails }
@@ -48,6 +48,20 @@ function validBreakdown(b: unknown) {
             b.rateOverrides.every(x => record(x) && named(x.label) && isAmount(x.amount) && isAmount(x.rate))));
 }
 
+/** Review data is optional detail. Hide it when it is malformed or from a newer version, and keep the estimate. */
+function validReview(r: unknown): r is Review {
+    const unique = (list: Record<string, unknown>[]) => new Set(list.map(x => x.id)).size === list.length;
+    return record(r) && r.version === 1 &&
+        (r.methodologyBasis === undefined || r.methodologyBasis === 'requested' || r.methodologyBasis === 'default') &&
+        Array.isArray(r.inputs) && r.inputs.every(i => record(i) && named(i.id) && named(i.label) && isAmount(i.value) &&
+            (i.kind === 'asset' || i.kind === 'deduction') &&
+            (i.unit === 'usd' || i.unit === 'usd_per_month' || i.unit === 'grams') &&
+            (i.provenance === undefined || i.provenance === 'unknown')) && unique(r.inputs) &&
+        Array.isArray(r.qualifiers) && r.qualifiers.every(q => record(q) && typeof q.value === 'boolean' &&
+            (q.id === 'over_59_half' || q.id === 'first_retirement_access_year') &&
+            (q.basis === 'entered' || q.basis === 'assumed')) && unique(r.qualifiers);
+}
+
 export function readView(result: unknown): View {
     if (!record(result)) return malformed;
     if (result.isError) {
@@ -90,7 +104,7 @@ export function readView(result: unknown): View {
     }
     if (named(d.methodology) && named(d.methodologyId) && typeof d.isAboveNisab === 'boolean' &&
         [d.zakatDue, d.nisab, d.totalAssets, d.totalLiabilities, d.netZakatableWealth].every(isAmount)) {
-        return {kind:'result', data: d as unknown as ZakatResult};
+        return {kind:'result', data: {...d, review: validReview(d.review) ? d.review : undefined} as unknown as ZakatResult};
     }
     return malformed;
 }

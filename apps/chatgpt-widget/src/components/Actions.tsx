@@ -5,7 +5,7 @@ export type Action = readonly [label: string, prompt: string];
 
 export const resultActions: Action[] = [
     ['Compare methods', 'Compare these same confirmed inputs. Ask which methods to include and flag any assumptions that cannot carry over.'],
-    ['Edit inputs', 'I want to correct this estimate. Ask what changed and keep my other confirmed inputs.'],
+    ['Edit inputs', 'I want to correct this estimate. Ask what changed. Keep my other amounts and answers as entered, without asking for them again.'],
 ];
 
 export function Actions({ send, actions }: { send?: FollowUp; actions: Action[] }) {

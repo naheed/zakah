@@ -56,6 +56,12 @@ try {
     await widget.evaluate();
     await until(() => messages.some(m => m.method === 'ui/notifications/initialized'), 'Host initialization');
     await show(server.estimate, '$875.00');
+    await show(server.passive, '$850.00');
+    const review = [...document.querySelectorAll('button')].find(el => el.textContent.startsWith('Review inputs'));
+    assert.equal(review?.getAttribute('aria-expanded'), 'false');
+    review.click();
+    await until(() => review.getAttribute('aria-expanded') === 'true', 'Expanded review');
+    assert.match(document.getElementById(review.getAttribute('aria-controls')).textContent, /\$40,000\.00\$12,000\.00 counted/);
     await show(server.comparison, 'Why estimates differ');
     await show(server.nisab, '595 g silver');
     await show(server.edit, '$1,263.00');

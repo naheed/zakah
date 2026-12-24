@@ -40,11 +40,13 @@ export async function serverFixtures() {
         const trading = await call('calculate_zakat', {...common, active_trading: 40000});
         assert.equal(passive.structuredContent.zakatDue, 850);
         assert.equal(trading.structuredContent.zakatDue, 1550);
+        const review = await call('calculate_zakat', {madhab: 'shafii', cash: 0, gold_grams: 100, gold_jewelry: 5000, stocks: 0,
+            retirement_total: 80000, loans: 3000, monthly_mortgage: 2000});
         const nisab = await call('get_nisab_info', {methodology_id: 'hanafi'});
         const start = await call('start_session', {madhab: 'bradford'});
         const edit = await call('add_asset', {sessionId: start.structuredContent.sessionId,
             operation: 'set', assetType: 'silver', amount: 1263, expectedRevision: 0});
-        return { html: resource.text, comparison, estimate, nisab, edit, passive, trading };
+        return { html: resource.text, comparison, estimate, nisab, edit, passive, trading, review };
     } finally {
         await client.close();
         await server.close();
