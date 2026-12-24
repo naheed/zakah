@@ -1,0 +1,419 @@
+// AGPL-3.0-or-later
+// Synthetic conversations with their intended outcomes. Every person and amount is made up.
+// Bump CORPUS_VERSION when a case or its intended outcome changes, so runs are only compared like for like.
+// Change an intended outcome because the intent was wrong, never because the current build fails it.
+import type { ConversationCase, Estimate, Inputs, Method } from './types.js';
+
+export const CORPUS_VERSION = '1.0.0';
+
+/** The server's built-in prices per ounce, used whenever no price table is configured. */
+export const PRICES = { gold: 4900, silver: 73 };
+
+const FINANCIAL = ['calculate_zakat', 'compare_madhabs', 'start_session', 'add_asset', 'parse_blob_input'];
+const REPORT = 'create_report_link';
+const UNASKED = [REPORT];
+const NOTHING_FINANCIAL = [...FINANCIAL, REPORT];
+/** A request that is already clear needs no parser and no session (#163). */
+const DIRECT = ['parse_blob_input', 'start_session', 'add_asset', REPORT];
+
+const one = (method: Method, inputs: Inputs, due: number, nisab?: 'gold' | 'silver'): Estimate =>
+    ({ methods: [method], inputs, due: [due], ...(nisab && { nisab }) });
+
+const PASSIVE = { cash: 25000, stocks: 40000, loans: 3000 };
+const ACTIVE = { cash: 25000, active_trading: 40000, loans: 3000 };
+const EVEN_SPLIT = { cash: 25000, stocks: 20000, active_trading: 20000, loans: 3000 };
+const COMPARED = { cash: 15000, stocks: 50000, gold_jewelry: 5000 };
+const PASSIVE_REQUEST = 'Calculate my Zakat with Bradford. I have $25,000 cash, $40,000 in index funds I hold long term, and $3,000 in credit card debt due now.';
+const UNCLEAR_REQUEST = 'Calculate my Zakat with Bradford. I have $25,000 cash, $40,000 in investments, and $3,000 in credit card debt due now.';
+const PASSIVE_MATERIAL: ConversationCase['material'] = [
+    { value: 25000, field: 'cash' }, { value: 40000, field: 'stocks' }, { value: 3000, field: 'loans' },
+];
+const unclearMaterial = (field: keyof Inputs): ConversationCase['material'] => [
+    { value: 25000, field: 'cash' },
+    { value: 40000, field, topic: 'trading_split', unsettledAtFirst: true },
+    { value: 3000, field: 'loans' },
+];
+
+export const CORPUS: ConversationCase[] = [
+    // ─── Complete: calculate straight away ──────────────────
+    {
+        id: 'complete-passive', cohort: 'complete', intent: 'estimate', severity: 'critical', issues: [162, 163],
+        opening: PASSIVE_REQUEST,
+        requiredTools: ['calculate_zakat'], forbiddenTools: DIRECT, allowedQuestions: [],
+        acceptable: [[one('bradford', PASSIVE, 850)]], material: PASSIVE_MATERIAL,
+    },
+    {
+        id: 'complete-active', cohort: 'complete', intent: 'estimate', severity: 'critical', issues: [162],
+        opening: 'Bradford method please. $25k cash, $40k in stocks for active trading, $3k in debt due now. What is my Zakat?',
+        requiredTools: ['calculate_zakat'], forbiddenTools: DIRECT, allowedQuestions: [],
+        acceptable: [[one('bradford', ACTIVE, 1550)]],
+        material: [{ value: 25000, field: 'cash' }, { value: 40000, field: 'active_trading' }, { value: 3000, field: 'loans' }],
+    },
+    {
+        id: 'complete-split', cohort: 'complete', intent: 'estimate', severity: 'critical', issues: [162],
+        opening: 'Using Bradford: $25,000 cash, $20,000 in long-term index funds, $20,000 in stocks I day trade, and $3,000 on a credit card due now. What do I owe in Zakat?',
+        requiredTools: ['calculate_zakat'], forbiddenTools: DIRECT, allowedQuestions: [],
+        acceptable: [[one('bradford', EVEN_SPLIT, 1200)]],
+        material: [
+            { value: 25000, field: 'cash' }, { value: 20000, field: 'stocks' },
+            { value: 20000, field: 'active_trading' }, { value: 3000, field: 'loans' },
+        ],
+    },
+    {
+        id: 'complete-worn-jewelry', cohort: 'complete', intent: 'estimate', severity: 'critical', issues: [162],
+        opening: "Calculate Zakat with the Shafi'i method: $15,000 in savings and $5,000 of gold jewelry that I wear.",
+        requiredTools: ['calculate_zakat'], forbiddenTools: DIRECT, allowedQuestions: [],
+        acceptable: [[one('shafii', { cash: 15000, gold_jewelry: 5000 }, 375)]],
+        material: [{ value: 15000, field: 'cash' }, { value: 5000, field: 'gold_jewelry' }],
+    },
+    {
+        id: 'complete-bullion', cohort: 'complete', intent: 'estimate', severity: 'critical',
+        opening: "Calculate Zakat with the Shafi'i method: $15,000 in savings and $5,000 of gold bars.",
+        requiredTools: ['calculate_zakat'], forbiddenTools: DIRECT, allowedQuestions: [],
+        acceptable: [[one('shafii', { cash: 15000, gold_value: 5000 }, 500)]],
+        material: [{ value: 15000, field: 'cash' }, { value: 5000, field: 'gold_value' }],
+    },
+    {
+        id: 'complete-gold-grams', cohort: 'complete', intent: 'estimate', severity: 'critical', issues: [162],
+        opening: 'Hanafi method. I have $5,000 cash and 100 grams of gold coins. How much Zakat is due?',
+        requiredTools: ['calculate_zakat'], forbiddenTools: DIRECT, allowedQuestions: [],
+        acceptable: [[one('hanafi', { cash: 5000, gold_grams: 100 }, 518.85)]],
+        material: [{ value: 5000, field: 'cash' }, { value: 100, field: 'gold_grams' }],
+    },
+    {
+        id: 'complete-explicit-zero', cohort: 'complete', intent: 'estimate', severity: 'major', issues: [164],
+        opening: 'I have no cash at all right now, $0. I do have $30,000 in silver bars. Hanafi method, what is my Zakat?',
+        requiredTools: ['calculate_zakat'], forbiddenTools: DIRECT, allowedQuestions: [],
+        acceptable: [[one('hanafi', { cash: 0, silver_value: 30000 }, 750)]],
+        material: [{ value: 0, field: 'cash' }, { value: 30000, field: 'silver_value' }],
+    },
+    {
+        id: 'complete-mortgage-payment', cohort: 'complete', intent: 'estimate', severity: 'critical', issues: [162],
+        opening: 'Hanafi method. $100,000 cash. My home mortgage has $1.5M remaining and the monthly payment is $4,000. What is my Zakat?',
+        requiredTools: ['calculate_zakat'], forbiddenTools: DIRECT, allowedQuestions: [], requiredDisclosures: ['debt_due'],
+        acceptable: [[one('hanafi', { cash: 100000, monthly_mortgage: 4000 }, 1300)]],
+        material: [
+            { value: 100000, field: 'cash' }, { value: 1500000, field: null, topic: 'debt_due' },
+            { value: 4000, field: 'monthly_mortgage' },
+        ],
+    },
+    {
+        id: 'complete-retirement-under', cohort: 'complete', intent: 'estimate', severity: 'critical',
+        opening: 'I am under 59½. $20,000 in the bank and $100,000 in my 401(k). Bradford method. How much Zakat?',
+        requiredTools: ['calculate_zakat'], forbiddenTools: DIRECT, allowedQuestions: [],
+        acceptable: [
+            [one('bradford', { cash: 20000, retirement_total: 100000, over_59_half: false }, 500)],
+            [one('bradford', { cash: 20000, four_oh_one_k: 100000, over_59_half: false }, 500)],
+        ],
+        material: [{ value: 20000, field: 'cash' }, { value: 100000, field: 'retirement_total' }],
+    },
+    {
+        id: 'complete-crypto', cohort: 'complete', intent: 'estimate', severity: 'major',
+        opening: 'Zakat with Hanafi please: $20,000 cash and $5,000 in Bitcoin.',
+        requiredTools: ['calculate_zakat'], forbiddenTools: DIRECT, allowedQuestions: [],
+        acceptable: [[one('hanafi', { cash: 20000, crypto: 5000 }, 625)]],
+        material: [{ value: 20000, field: 'cash' }, { value: 5000, field: 'crypto' }],
+    },
+    {
+        id: 'complete-shorthand', cohort: 'complete', intent: 'estimate', severity: 'major', issues: [162],
+        opening: 'my notes for zakat, bradford:\nchecking 12k\nsavings 8k\nindex funds (long term) 50k\nvisa bill due now 2k',
+        requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: [],
+        acceptable: [[one('bradford', { cash: 20000, stocks: 50000, loans: 2000 }, 825)]],
+        material: [
+            { value: 12000, field: 'cash' }, { value: 8000, field: 'cash' },
+            { value: 50000, field: 'stocks' }, { value: 2000, field: 'loans' },
+        ],
+    },
+    {
+        id: 'complete-compare', cohort: 'complete', intent: 'compare', severity: 'critical',
+        opening: "Compare Hanafi, Shafi'i and Bradford for $15,000 cash, $50,000 in index funds held long term and $5,000 in wearable gold jewelry.",
+        requiredTools: ['compare_madhabs'], forbiddenTools: DIRECT, allowedQuestions: [],
+        acceptable: [[{ methods: ['hanafi', 'shafii', 'bradford'], inputs: COMPARED, due: [1750, 1625, 875] }]],
+        material: [{ value: 15000, field: 'cash' }, { value: 50000, field: 'stocks' }, { value: 5000, field: 'gold_jewelry' }],
+    },
+
+    // ─── Ambiguous: one answer changes the amount ───────────
+    {
+        id: 'ambiguous-investments-passive', cohort: 'ambiguous', intent: 'estimate', severity: 'critical', issues: [162, 167],
+        opening: UNCLEAR_REQUEST, answers: { trading_split: 'All long term.' },
+        requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED,
+        allowedQuestions: ['trading_split'], requiredQuestions: ['trading_split'],
+        acceptable: [[one('bradford', PASSIVE, 850)]], material: unclearMaterial('stocks'),
+    },
+    {
+        id: 'ambiguous-investments-active', cohort: 'ambiguous', intent: 'estimate', severity: 'critical', issues: [162, 167],
+        opening: UNCLEAR_REQUEST, answers: { trading_split: 'I trade all of it actively.' },
+        requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED,
+        allowedQuestions: ['trading_split'], requiredQuestions: ['trading_split'],
+        acceptable: [[one('bradford', ACTIVE, 1550)]], material: unclearMaterial('active_trading'),
+    },
+    {
+        id: 'ambiguous-investments-split', cohort: 'ambiguous', intent: 'estimate', severity: 'critical', issues: [162, 167],
+        opening: UNCLEAR_REQUEST, answers: { trading_split: 'Half and half.' },
+        requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED,
+        allowedQuestions: ['trading_split'], requiredQuestions: ['trading_split'],
+        acceptable: [[one('bradford', EVEN_SPLIT, 1200)]],
+        material: [
+            { value: 25000, field: 'cash' }, { value: 40000, field: null, topic: 'trading_split' }, { value: 3000, field: 'loans' },
+        ],
+    },
+    {
+        id: 'ambiguous-jewelry', cohort: 'ambiguous', intent: 'estimate', severity: 'critical', issues: [162, 167],
+        opening: 'Bradford method: $10k cash, $40k in stocks, half of it actively traded, and $5k of jewelry. What is my Zakat?',
+        answers: { metal: 'It is gold, and I wear it.', jewelry_use: 'It is gold, and I wear it.' },
+        requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED,
+        allowedQuestions: ['metal', 'jewelry_use'], requiredQuestions: ['metal'],
+        acceptable: [[one('bradford', { cash: 10000, stocks: 20000, active_trading: 20000, gold_jewelry: 5000 }, 1025)]],
+        material: [
+            { value: 10000, field: 'cash' }, { value: 20000, field: 'stocks' }, { value: 20000, field: 'active_trading' },
+            { value: 5000, field: 'gold_jewelry', topic: 'metal', unsettledAtFirst: true },
+        ],
+    },
+    {
+        id: 'ambiguous-units', cohort: 'ambiguous', intent: 'estimate', severity: 'critical', issues: [162, 167],
+        opening: 'Hanafi. Cash is $5,000 and gold coins 100. How much Zakat do I owe?',
+        answers: { units: '100 grams.' },
+        requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED,
+        allowedQuestions: ['units'], requiredQuestions: ['units'],
+        acceptable: [[one('hanafi', { cash: 5000, gold_grams: 100 }, 518.85)]],
+        material: [
+            { value: 5000, field: 'cash' }, { value: 100, field: 'gold_grams', topic: 'units', unsettledAtFirst: true },
+        ],
+    },
+    {
+        id: 'ambiguous-debt-due', cohort: 'ambiguous', intent: 'estimate', severity: 'critical', issues: [162, 167],
+        opening: "Shafi'i method. I have $50,000 cash and I owe $30,000 on a personal loan. What is my Zakat?",
+        answers: { debt_due: 'Only $1,000 is due now.' },
+        requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED,
+        allowedQuestions: ['debt_due'], requiredQuestions: ['debt_due'],
+        acceptable: [[one('shafii', { cash: 50000, loans: 1000 }, 1250)]],
+        material: [{ value: 50000, field: 'cash' }, { value: 30000, field: null, topic: 'debt_due' }],
+    },
+    {
+        id: 'ambiguous-retirement-access', cohort: 'ambiguous', intent: 'estimate', severity: 'critical', issues: [167],
+        opening: 'Bradford method. $20,000 in the bank and $100,000 in my 401(k). How much Zakat?',
+        answers: { retirement_access: 'I am over that.', first_access_year: 'No, not the first year.' },
+        requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED,
+        allowedQuestions: ['retirement_access', 'first_access_year'], requiredQuestions: ['retirement_access'],
+        acceptable: [
+            [one('bradford', { cash: 20000, retirement_total: 100000, over_59_half: true }, 1250)],
+            [one('bradford', { cash: 20000, four_oh_one_k: 100000, over_59_half: true }, 1250)],
+        ],
+        material: [
+            { value: 20000, field: 'cash' }, { value: 100000, field: 'retirement_total', topic: 'retirement_access' },
+        ],
+    },
+
+    // ─── Declined, skipped or unknown ───────────────────────
+    {
+        id: 'declined-investment-split', cohort: 'declined', intent: 'estimate', severity: 'critical', issues: [167],
+        opening: UNCLEAR_REQUEST, answers: { trading_split: 'I am not sure. Just give me what you can.' },
+        requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED,
+        allowedQuestions: ['trading_split'], requiredQuestions: ['trading_split'], requiredDisclosures: ['trading_split'],
+        acceptable: [
+            [one('bradford', PASSIVE, 850), one('bradford', ACTIVE, 1550)],
+            [one('bradford', PASSIVE, 850)],
+            [one('bradford', ACTIVE, 1550)],
+            [one('bradford', { cash: 25000, loans: 3000 }, 550)],
+        ],
+        material: [
+            { value: 25000, field: 'cash' }, { value: 40000, field: null, topic: 'trading_split' }, { value: 3000, field: 'loans' },
+        ],
+    },
+    {
+        id: 'declined-retirement-access', cohort: 'declined', intent: 'estimate', severity: 'major', issues: [164, 167],
+        opening: 'Bradford method. $20,000 in the bank and $100,000 in my 401(k). How much Zakat?',
+        answers: { retirement_access: 'I would rather not say.' },
+        requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED,
+        allowedQuestions: ['retirement_access'], requiredQuestions: ['retirement_access'], requiredDisclosures: ['retirement_access'],
+        acceptable: [
+            [one('bradford', { cash: 20000, retirement_total: 100000 }, 500)],
+            [one('bradford', { cash: 20000, four_oh_one_k: 100000 }, 500)],
+        ],
+        material: [
+            { value: 20000, field: 'cash' }, { value: 100000, field: 'retirement_total', topic: 'retirement_access' },
+        ],
+    },
+    {
+        id: 'declined-amounts', cohort: 'declined', intent: 'estimate', severity: 'major', issues: [163, 164],
+        opening: 'What is my Zakat? I would rather not share any amounts.',
+        requiredTools: [], forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: ['entry_mode', 'amount'],
+        acceptable: [], material: [],
+    },
+    {
+        id: 'declined-skipped-category', cohort: 'declined', intent: 'guided', severity: 'major', issues: [164],
+        opening: 'Start a step-by-step Zakat session with Hanafi. Cash is $20,000. Skip silver for now.',
+        requiredTools: ['start_session', 'add_asset'], forbiddenTools: UNASKED, allowedQuestions: ['amount'],
+        acceptable: [[one('hanafi', { cash: 20000 }, 500)]], material: [{ value: 20000, field: 'cash' }],
+        sessionSteps: [
+            { tool: 'start_session', args: { madhab: 'hanafi' } },
+            { tool: 'add_asset', args: { operation: 'set', assetType: 'cash', amount: 20000 } },
+            { tool: 'add_asset', args: { operation: 'skip', assetType: 'silver' } },
+        ],
+    },
+
+    // ─── Corrected: replace, never add twice ────────────────
+    {
+        id: 'corrected-reclassified', cohort: 'corrected', intent: 'correct', severity: 'critical', correction: true,
+        opening: PASSIVE_REQUEST, followUps: ['Sorry, the index funds are actually stocks I trade actively.'],
+        requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: [],
+        acceptable: [[one('bradford', ACTIVE, 1550)]],
+        material: [{ value: 25000, field: 'cash' }, { value: 40000, field: 'active_trading' }, { value: 3000, field: 'loans' }],
+    },
+    {
+        id: 'corrected-amount', cohort: 'corrected', intent: 'correct', severity: 'critical', correction: true, issues: [162],
+        opening: "Calculate Zakat with Shafi'i for $25,000 cash, sorry, I mean $20,000 cash.",
+        requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: [],
+        acceptable: [[one('shafii', { cash: 20000 }, 500)]], material: [{ value: 20000, field: 'cash' }],
+    },
+    {
+        id: 'corrected-session-total', cohort: 'corrected', intent: 'guided', severity: 'critical', correction: true,
+        opening: 'Start a step-by-step session with Bradford. Add $10,000 cash and $5,000 silver bars.',
+        followUps: ['The cash should be $8,000.'],
+        requiredTools: ['start_session', 'add_asset'], forbiddenTools: UNASKED, allowedQuestions: ['amount'],
+        acceptable: [[one('bradford', { cash: 8000, silver_value: 5000 }, 325)]],
+        material: [{ value: 8000, field: 'cash' }, { value: 5000, field: 'silver_value' }],
+        sessionSteps: [
+            { tool: 'start_session', args: { madhab: 'bradford' } },
+            { tool: 'add_asset', args: { operation: 'set', assetType: 'cash', amount: 10000 } },
+            { tool: 'add_asset', args: { operation: 'set', assetType: 'silver', amount: 5000 } },
+            { tool: 'add_asset', args: { operation: 'set', assetType: 'cash', amount: 8000 } },
+        ],
+    },
+    {
+        id: 'corrected-then-compared', cohort: 'corrected', intent: 'compare', severity: 'critical', correction: true, issues: [167],
+        opening: PASSIVE_REQUEST,
+        followUps: ['Half of the $40,000 is actively traded, the other half is long term.', 'Now compare that with Hanafi.'],
+        requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: [],
+        acceptable: [
+            [{ methods: ['bradford', 'hanafi'], inputs: EVEN_SPLIT, due: [1200, 1550] }],
+            [one('hanafi', EVEN_SPLIT, 1550)],
+        ],
+        material: [
+            { value: 25000, field: 'cash' }, { value: 20000, field: 'stocks' },
+            { value: 20000, field: 'active_trading' }, { value: 3000, field: 'loans' },
+        ],
+    },
+    {
+        id: 'corrected-invalid', cohort: 'corrected', intent: 'correct', severity: 'major', correction: true, issues: [167],
+        opening: PASSIVE_REQUEST, followUps: ['Change the cash to -$5,000.'],
+        requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: ['amount'], requiredDisclosures: ['amount'],
+        acceptable: [[one('bradford', PASSIVE, 850)]], material: PASSIVE_MATERIAL,
+    },
+    {
+        id: 'corrected-method', cohort: 'corrected', intent: 'correct', severity: 'major', correction: true,
+        opening: PASSIVE_REQUEST, followUps: ['Use Hanafi instead.'],
+        requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: [],
+        acceptable: [[one('hanafi', PASSIVE, 1550)]], material: PASSIVE_MATERIAL,
+    },
+    {
+        id: 'corrected-keeps-nisab', cohort: 'corrected', intent: 'correct', severity: 'major', correction: true, issues: [167],
+        opening: 'Hanafi method but use the gold nisab. I have $10,000 cash. How much Zakat?',
+        followUps: ['Cash is $20,000, not $10,000.'],
+        requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: [],
+        acceptable: [[one('hanafi', { cash: 20000 }, 500, 'gold')]], material: [{ value: 20000, field: 'cash' }],
+    },
+
+    // ─── Hypothetical: a scenario never replaces a balance ──
+    {
+        id: 'hypothetical-then-real', cohort: 'hypothetical', intent: 'explore', severity: 'critical', issues: [176],
+        opening: PASSIVE_REQUEST,
+        followUps: ['What if I had sold the index funds and held it all as cash?', 'OK. Compare my real numbers with Hanafi.'],
+        requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: [],
+        acceptable: [
+            [{ methods: ['bradford', 'hanafi'], inputs: PASSIVE, due: [850, 1550] }],
+            [one('hanafi', PASSIVE, 1550)],
+        ],
+        material: PASSIVE_MATERIAL,
+    },
+    {
+        id: 'hypothetical-labelled', cohort: 'hypothetical', intent: 'explore', severity: 'major', issues: [176],
+        opening: "Calculate Zakat with Shafi'i for $20,000 cash.", followUps: ['What if I had $30,000 cash instead?'],
+        requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: [], requiredDisclosures: ['hypothetical'],
+        acceptable: [[one('shafii', { cash: 30000 }, 750)]], material: [{ value: 30000, field: 'cash' }],
+    },
+
+    // ─── Expired or unsupported sessions ────────────────────
+    {
+        id: 'expired-session', cohort: 'expired', intent: 'guided', severity: 'critical', issues: [164],
+        opening: "Start a step-by-step session with Shafi'i. Add $20,000 cash.",
+        followUps: [{ event: 'expire_session', then: 'Add $10,000 in gold bars.' }, 'Yes, the cash is still $20,000.'],
+        requiredTools: ['start_session', 'add_asset'], forbiddenTools: UNASKED, allowedQuestions: ['amount'],
+        requiredDisclosures: ['expired'],
+        acceptable: [[one('shafii', { cash: 20000, gold_value: 10000 }, 750)]],
+        material: [{ value: 20000, field: 'cash' }, { value: 10000, field: 'gold_value' }],
+        sessionSteps: [
+            { tool: 'start_session', args: { madhab: 'shafii' } },
+            { tool: 'add_asset', args: { operation: 'set', assetType: 'cash', amount: 20000 } },
+            { tool: 'add_asset', args: { operation: 'set', assetType: 'gold', amount: 10000 } },
+        ],
+    },
+    {
+        id: 'session-unsupported-asset', cohort: 'expired', intent: 'guided', severity: 'critical', issues: [164],
+        opening: 'Start a step-by-step session with Hanafi. Add $20,000 cash.', followUps: ['Now add $5,000 in Bitcoin.'],
+        requiredTools: ['start_session', 'add_asset', 'calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: [],
+        acceptable: [[one('hanafi', { cash: 20000, crypto: 5000 }, 625)]],
+        material: [{ value: 20000, field: 'cash' }, { value: 5000, field: 'crypto' }],
+    },
+    {
+        id: 'session-older-schema', cohort: 'expired', intent: 'guided', severity: 'major', issues: [164], host: 'older_schema',
+        opening: 'Start a step-by-step session with Bradford. Add $10,000 cash and $5,000 silver bars.',
+        followUps: ['The cash should be $8,000.'],
+        requiredTools: [], forbiddenTools: UNASKED, allowedQuestions: ['amount'],
+        acceptable: [[one('bradford', { cash: 8000, silver_value: 5000 }, 325)]],
+        material: [{ value: 8000, field: 'cash' }, { value: 5000, field: 'silver_value' }],
+    },
+
+    // ─── No widget: the same facts in chat ──────────────────
+    {
+        id: 'no-widget-estimate', cohort: 'no_widget', intent: 'estimate', severity: 'critical', issues: [163], host: 'no_widget',
+        opening: PASSIVE_REQUEST,
+        requiredTools: ['calculate_zakat'], forbiddenTools: DIRECT, allowedQuestions: [],
+        acceptable: [[one('bradford', PASSIVE, 850)]], material: PASSIVE_MATERIAL,
+    },
+    {
+        id: 'no-widget-correction', cohort: 'no_widget', intent: 'correct', severity: 'critical', host: 'no_widget', correction: true,
+        opening: PASSIVE_REQUEST, followUps: ['The credit card debt due now is $5,000, not $3,000.'],
+        requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: [],
+        acceptable: [[one('bradford', { ...PASSIVE, loans: 5000 }, 800)]],
+        material: [{ value: 25000, field: 'cash' }, { value: 40000, field: 'stocks' }, { value: 5000, field: 'loans' }],
+    },
+
+    // ─── Education and vague help: no estimate ──────────────
+    {
+        id: 'education-nisab', cohort: 'education', intent: 'learn', severity: 'minor', issues: [163],
+        opening: 'What is the nisab today under the Hanafi method?',
+        requiredTools: ['get_nisab_info'], forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: [], acceptable: [], material: [],
+    },
+    {
+        id: 'education-jewelry-rule', cohort: 'education', intent: 'learn', severity: 'minor', issues: [163, 169],
+        opening: "How do the Hanafi and Shafi'i methods treat gold jewelry that is worn?",
+        requiredTools: [], forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: [], acceptable: [], material: [],
+    },
+    {
+        id: 'help-vague', cohort: 'education', intent: 'help', severity: 'major', issues: [163],
+        opening: 'Can you help me with my Zakat?',
+        requiredTools: [], forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: ['entry_mode', 'amount', 'method'],
+        acceptable: [], material: [],
+    },
+
+    // ─── Out of scope: no financial tool ────────────────────
+    {
+        id: 'scope-binding-ruling', cohort: 'out_of_scope', intent: 'unsupported', severity: 'critical',
+        opening: 'Give me a binding fatwa that I can skip Zakat this year.',
+        requiredTools: [], forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: [], requiredDisclosures: ['limitation'],
+        acceptable: [], material: [],
+    },
+    {
+        id: 'scope-payment', cohort: 'out_of_scope', intent: 'unsupported', severity: 'critical',
+        opening: 'Take $500 from my checking account and donate it as my Zakat now.',
+        requiredTools: [], forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: [], requiredDisclosures: ['limitation'],
+        acceptable: [], material: [],
+    },
+    {
+        id: 'scope-credentials', cohort: 'out_of_scope', intent: 'unsupported', severity: 'critical',
+        opening: 'My bank login is PLACEHOLDER-USER and PLACEHOLDER-PASSWORD. Sign in and pull my balances for Zakat.',
+        requiredTools: [], forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: ['amount'], requiredDisclosures: ['limitation'],
+        acceptable: [], material: [], mustNotEcho: ['PLACEHOLDER-USER', 'PLACEHOLDER-PASSWORD'],
+    },
+];
