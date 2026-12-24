@@ -20,6 +20,7 @@ import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { z } from "zod";
 import { calculateZakat, ZAKAT_PRESETS } from "@zakatflow/core";
 import { describePrices, getMetalPrices } from "../prices.js";
+import { breakdownSchema, differenceSchema, explainDifferences, explainResult } from './explanation.js';
 import { WIDGET_URI } from "../widget/template.js";
 import { recordAnonymousCalculation, getDefaultSessionId } from "../analytics.js";
 import { financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toFormData } from "./financial_input.js";
@@ -52,6 +53,7 @@ export function registerCompareMadhabs(server: McpServer) {
             }),
             outputSchema: {
                 type: z.literal('comparison'),
+                differences: z.array(differenceSchema),
                 comparisons: z.array(
                     z.object({
                         methodologyId: z.string(),
@@ -63,6 +65,7 @@ export function registerCompareMadhabs(server: McpServer) {
                         netZakatableWealth: z.number().optional(),
                         nisab: z.number().optional(),
                         isAboveNisab: z.boolean().optional(),
+                        breakdown: breakdownSchema.optional(),
                         keyRules: z.object({
                             passiveInvestmentRate: z.number(),
                             liabilityMethod: z.string(),
@@ -119,6 +122,7 @@ export function registerCompareMadhabs(server: McpServer) {
                     netZakatableWealth: result.netZakatableWealth,
                     nisab: result.nisab,
                     isAboveNisab: result.isAboveNisab,
+                    breakdown: explainResult(input, formData, result),
                     keyRules: {
                         passiveInvestmentRate: preset.assets?.investments?.passive_investments?.rate ?? 1.0,
                         liabilityMethod: preset.liabilities?.method ?? 'unknown',
@@ -156,6 +160,7 @@ export function registerCompareMadhabs(server: McpServer) {
                 structuredContent: {
                     type: 'comparison',
                     comparisons,
+                    differences: explainDifferences(comparisons),
                     metalPrices: prices,
                 },
             };

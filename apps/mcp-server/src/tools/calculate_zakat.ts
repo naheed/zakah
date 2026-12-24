@@ -20,6 +20,7 @@ import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { z } from "zod";
 import { calculateZakat, ZAKAT_PRESETS } from "@zakatflow/core";
 import { describePrices, getMetalPrices } from "../prices.js";
+import { breakdownSchema, explainResult } from './explanation.js';
 import { WIDGET_URI } from "../widget/template.js";
 import { recordAnonymousCalculation, getDefaultSessionId } from "../analytics.js";
 import { financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toFormData } from "./financial_input.js";
@@ -55,6 +56,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 methodology: z.string(),
                 methodologyId: z.string(),
                 reportLink: z.string(),
+                breakdown: breakdownSchema,
                 metalPrices: z.object({
                     gold: z.number(),
                     silver: z.number(),
@@ -103,6 +105,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 methodology: methodologyName,
                 methodologyId: selectedMadhab,
                 reportLink,
+                breakdown: explainResult(input, formData, result),
                 metalPrices: prices,
             };
 

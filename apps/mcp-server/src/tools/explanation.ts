@@ -1,0 +1,138 @@
+/* Copyright (C) 2026 ZakatFlow · AGPL-3.0-or-later */
+import { z } from 'zod';
+import {
+    calculateRateOverrides, ZAKAT_PRESETS,
+    type AssetItem, type ZakatCalculationResult, type ZakatFormData,
+} from '@zakatflow/core';
+import { retirementAccessNote, type FinancialInput } from './financial_input.js';
+
+export const breakdownSchema = z.object({
+    reconciled: z.boolean(),
+    items: z.array(z.object({
+        id: z.string(), label: z.string(), gross: z.number(), counted: z.number(),
+    })),
+    deductions: z.number(),
+    rate: z.number().nullable(),
+    rateOverrides: z.array(z.object({
+        label: z.string(), amount: z.number(), rate: z.number(),
+    })).optional(),
+    assumptions: z.array(z.string()),
+});
+
+export const differenceSchema = z.object({
+    from: z.string(),
+    to: z.string(),
+    kind: z.enum(['assets', 'deductions', 'threshold', 'rate', 'combined']),
+    itemIds: z.array(z.string()),
+    netChange: z.number(),
+    zakatChange: z.number(),
+});
+
+type Breakdown = z.infer<typeof breakdownSchema>;
+type Difference = z.infer<typeof differenceSchema>;
+
+// Core exports labeled items without IDs. Map only recognized keys to the stable MCP
+// field names. If a label changes, withhold attribution rather than guessing.
+const ASSET_IDS = new Map<string, keyof FinancialInput>([
+    ['Checking Accounts', 'cash'], ['Gold Investment', 'gold_value'],
+    ['Gold Jewelry', 'gold_jewelry'], ['Silver Investment', 'silver_value'],
+    ['Silver Jewelry', 'silver_jewelry'], ['Bitcoin/Ethereum', 'crypto'],
+    ['Trading Altcoins', 'crypto_trading'], ['Staked Assets', 'staked_assets'],
+    ['Staking Rewards', 'staked_rewards'], ['Liquidity Pools', 'liquidity_pool'],
+    ['Active Investments', 'active_trading'], ['Passive Investments', 'stocks'],
+    ['Dividends', 'dividends'], ['REITs (Equity)', 'reits'],
+    ['Roth IRA Contributions', 'roth_ira_contributions'], ['Roth IRA Earnings', 'roth_ira_earnings'],
+    ['401(k) Vested', 'four_oh_one_k'], ['Traditional IRA', 'traditional_ira'],
+    ['HSA Balance', 'hsa_balance'], ['Revocable Trust', 'revocable_trust'],
+    ['Irrevocable Trust (Accessible)', 'irrevocable_trust'], ['Irrevocable Trust', 'irrevocable_trust'],
+    ['Property for Sale (Flipping)', 'real_estate_for_sale'], ['Land Banking / Appreciation', 'land_banking'],
+    ['Rental Income', 'rental_income'], ['Cash & Receivables', 'business_cash'],
+    ['Inventory', 'business_inventory'], ['Collectible Loans', 'good_debt_owed'],
+    ['Recovered Bad Debt', 'bad_debt_recovered'], ['Illiquid Assets', 'illiquid_assets'],
+    ['Livestock', 'livestock'],
+]);
+const LABELS: Partial<Record<keyof FinancialInput, string>> = {
+    cash: 'Cash', stocks: 'Passive stocks', gold_jewelry: 'Gold jewelry', silver_jewelry: 'Silver jewelry',
+    crypto: 'Cryptocurrency', retirement_total: 'Retirement balance', active_trading: 'Active trading',
+};
+const cents = (value: number) => Math.round(value * 100);
+
+/** Project actual core amounts. Never use the PDF's illustrative liability entries for deductions. */
+export function explainResult(
+    input: FinancialInput, data: ZakatFormData, result: ZakatCalculationResult,
+): Breakdown {
+    const items: Breakdown['items'] = [];
+    let complete = true;
+    const append = (asset: AssetItem, exempt = false) => {
+        const key = ASSET_IDS.get(asset.name);
+        const id = key === 'four_oh_one_k' && input.retirement_total ? 'retirement_total' : key;
+        const counted = exempt ? 0 : asset.zakatableAmount;
+        if (!id || counted === undefined || items.some(item => item.id === id)) {
+            complete = false;
+            return;
+        }
+        items.push({ id, label: LABELS[id] ?? asset.name, gross: asset.value, counted });
+    };
+    const { liabilities: _liabilities, exempt, ...categories } = result.enhancedBreakdown;
+    for (const category of Object.values(categories)) {
+        for (const asset of category.items) append(asset);
+    }
+    for (const asset of exempt.items) append(asset, true);
+
+    const counted = items.reduce((sum, item) => sum + item.counted, 0);
+    const reconciled = complete && cents(counted) === cents(result.totalAssets)
+        && cents(Math.max(0, counted - result.totalLiabilities)) === cents(result.netZakatableWealth);
+    const overrides = calculateRateOverrides(data, ZAKAT_PRESETS[data.madhab]);
+    const assumptions: string[] = [];
+    if (retirementAccessNote(input)) assumptions.push('Retirement calculation assumes you are under 59½.');
+    if (input.first_retirement_access_year && data.madhab === 'bradford' && result.enhancedBreakdown.retirement.total > 0) {
+        assumptions.push('First year of penalty-free retirement access.');
+    }
+    return {
+        reconciled,
+        items: reconciled ? items : [],
+        deductions: result.totalLiabilities,
+        rate: overrides.length ? null : result.zakatRate,
+        ...(overrides.length ? { rateOverrides: overrides } : {}),
+        assumptions,
+    };
+}
+
+type Row = { methodologyId: string } & Partial<Pick<ZakatCalculationResult,
+    'netZakatableWealth' | 'zakatDue' | 'isAboveNisab'> & { breakdown: Breakdown }>;
+
+/** Each pair is reported once in requested order. All changes are signed, to minus from. */
+export function explainDifferences(rows: Row[]): Difference[] {
+    const differences: Difference[] = [];
+    for (const [index, from] of rows.entries()) {
+        for (const to of rows.slice(index + 1)) {
+            const a = from.breakdown, b = to.breakdown;
+            if (!a || !b || from.netZakatableWealth === undefined || to.netZakatableWealth === undefined ||
+                from.zakatDue === undefined || to.zakatDue === undefined) continue;
+
+            const netChange = (cents(to.netZakatableWealth) - cents(from.netZakatableWealth)) / 100;
+            const zakatChange = (cents(to.zakatDue) - cents(from.zakatDue)) / 100;
+            const threshold = from.isAboveNisab !== to.isAboveNisab;
+            if (!netChange && !zakatChange && !threshold) continue;
+
+            const comparable = a.reconciled && b.reconciled && a.items.length === b.items.length
+                && a.items.every(item => b.items.some(other => item.id === other.id && item.gross === other.gross));
+            const itemIds = comparable ? a.items.filter(item =>
+                b.items.some(other => other.id === item.id && cents(other.counted) !== cents(item.counted))
+            ).map(item => item.id) : [];
+
+            const reasons: Difference['kind'][] = [];
+            if (itemIds.length) reasons.push('assets');
+            if (cents(a.deductions) !== cents(b.deductions)) reasons.push('deductions');
+            if (threshold) reasons.push('threshold');
+            if (a.rate !== b.rate || JSON.stringify(a.rateOverrides) !== JSON.stringify(b.rateOverrides)) {
+                reasons.push('rate');
+            }
+            differences.push({
+                from: from.methodologyId, to: to.methodologyId, netChange, zakatChange, itemIds,
+                kind: comparable && reasons.length === 1 && itemIds.length <= 1 ? reasons[0] : 'combined',
+            });
+        }
+    }
+    return differences;
+}

@@ -1,0 +1,119 @@
+/* Copyright (C) 2026 ZakatFlow · AGPL-3.0-or-later */
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { calculateZakat, ZAKAT_PRESETS } from '@zakatflow/core';
+import { createMcpServer } from '../app.js';
+import { breakdownSchema, differenceSchema, explainResult } from '../tools/explanation.js';
+import { financialFields, toFormData } from '../tools/financial_input.js';
+
+const prices = { silver: 42, gold: 3600, asOf: '2026-12-24' };
+vi.mock('../prices.js', async importOriginal => ({
+    ...await importOriginal<typeof import('../prices.js')>(),
+    getMetalPrices: async () => prices,
+}));
+vi.mock('../analytics.js', () => ({
+    getDefaultSessionId: () => 'synthetic', recordAnonymousCalculation: async () => {},
+}));
+
+const client = new Client({ name: 'breakdown-test', version: '1' });
+beforeAll(async () => {
+    const [user, tool] = InMemoryTransport.createLinkedPair();
+    await createMcpServer().connect(tool);
+    await client.connect(user);
+    await client.listTools(); // Exercise the advertised output schemas.
+});
+afterAll(() => client.close());
+
+type Row = { methodologyId: string; netZakatableWealth: number; zakatDue: number; breakdown: ReturnType<typeof explainResult> };
+async function call(name: string, args: Record<string, unknown>) {
+    const response = await client.callTool({ name, arguments: args });
+    expect(response.isError).toBeFalsy();
+    return response.structuredContent!;
+}
+async function compare(args: Record<string, unknown>) {
+    const response = await call('compare_madhabs', args);
+    const differences = differenceSchema.array().parse(response.differences);
+    const rows = response.comparisons as Row[];
+    for (const row of rows) {
+        const breakdown = breakdownSchema.parse(row.breakdown);
+        expect(breakdown.reconciled).toBe(true);
+        const counted = breakdown.items.reduce((sum, item) => sum + item.counted, 0);
+        expect(Math.max(0, counted - breakdown.deductions)).toBeCloseTo(row.netZakatableWealth, 2);
+    }
+    return { rows, differences };
+}
+
+describe('calculation explanations', () => {
+    it('reports assessed amounts and exemptions, with pair changes matching direct calculations', async () => {
+        const args = { cash: 15000, stocks: 50000, gold_jewelry: 5000 };
+        const { rows, differences } = await compare({ ...args, methodologies: ['hanafi', 'shafii', 'bradford'] });
+        expect(rows.map(r => [r.netZakatableWealth, r.zakatDue])).toEqual([[70000, 1750], [65000, 1625], [35000, 875]]);
+        expect(differences).toEqual([
+            { from: 'hanafi', to: 'shafii', kind: 'assets', itemIds: ['gold_jewelry'], netChange: -5000, zakatChange: -125 },
+            { from: 'hanafi', to: 'bradford', kind: 'assets', itemIds: ['stocks'], netChange: -35000, zakatChange: -875 },
+            { from: 'shafii', to: 'bradford', kind: 'combined', itemIds: ['gold_jewelry', 'stocks'], netChange: -30000, zakatChange: -750 },
+        ]);
+        expect(rows[1].breakdown.items.find(x => x.id === 'gold_jewelry')).toMatchObject({ gross: 5000, counted: 0 });
+        expect(rows[2].breakdown.items.find(x => x.id === 'stocks')).toMatchObject({ gross: 50000, counted: 15000 });
+        for (const row of rows) {
+            const single = await call('calculate_zakat', { ...args, madhab: row.methodologyId });
+            expect(single.breakdown).toEqual(row.breakdown);
+            expect(JSON.stringify(single.breakdown)).not.toMatch(/color|sessionId|reportLink|formData/);
+        }
+    });
+    it('keeps effective deductions separate from gross debt, including the zero floor', async () => {
+        const { rows, differences } = await compare({ cash: 50000, loans: 5000, methodologies: ['hanafi', 'shafii'] });
+        expect(rows.map(row => row.breakdown.deductions)).toEqual([5000, 0]);
+        expect(differences[0]).toMatchObject({ kind: 'deductions', itemIds: [], zakatChange: 125 });
+        const over = await compare({ cash: 500, loans: 5000, methodologies: ['hanafi', 'shafii'] });
+        expect(over.rows[0].netZakatableWealth).toBe(0);
+        expect(over.differences[0]).toMatchObject({ netChange: 500, zakatChange: 0 });
+    });
+    it('attributes threshold crossings separately and suppresses identical estimates', async () => {
+        const methodologies = ['hanafi', 'shafii'];
+        expect((await compare({ cash: 5000, methodologies })).differences[0]).toMatchObject({
+            kind: 'threshold', netChange: 0, zakatChange: -125,
+        });
+        expect((await compare({ cash: 100000, methodologies })).differences).toEqual([]);
+    });
+    it('does not imply a flat rate for mixed rental income', async () => {
+        const { rows, differences } = await compare({
+            cash: 50000, rental_income: 10000, methodologies: ['hanafi', 'qaradawi'],
+        });
+        expect(rows[1].breakdown).toMatchObject({ rate: null, rateOverrides: [{ amount: 10000, rate: 0.1 }] });
+        expect(differences[0]).toMatchObject({ kind: 'rate', netChange: 0, zakatChange: 750 });
+    });
+    it.each([
+        [{}, 0, 1],
+        [{ over_59_half: true }, 30000, 0],
+        [{ over_59_half: true, first_retirement_access_year: true }, 75000, 1],
+    ] as const)('preserves retirement assumptions for %o', async (access, counted, notes) => {
+        const response = await call('calculate_zakat', { cash: 0, madhab: 'bradford', retirement_total: 100000, ...access });
+        const breakdown = breakdownSchema.parse(response.breakdown);
+        expect(breakdown.items).toMatchObject([{ id: 'retirement_total', gross: 100000, counted }]);
+        expect(breakdown.assumptions).toHaveLength(notes);
+    });
+    it('withholds unreconciled items instead of inventing an allocation', () => {
+        const input = { cash: 45000 };
+        const data = toFormData(input, prices, 'bradford');
+        const result = calculateZakat(data, prices.silver, prices.gold);
+        result.enhancedBreakdown.liquidAssets.items[0].zakatableAmount = 1;
+        expect(explainResult(input, data, result)).toMatchObject({ reconciled: false, items: [] });
+    });
+    it.each(Object.keys(ZAKAT_PRESETS))('reconciles every exposed balance independently for %s', (method) => {
+        const fields = Object.keys(financialFields).filter(field => !['over_59_half', 'first_retirement_access_year'].includes(field));
+        expect(fields.length).toBeGreaterThan(30);
+        for (const field of fields) {
+            const args = { cash: 12345.67, [field]: 123.45 };
+            const data = toFormData(args, prices, method as Parameters<typeof toFormData>[2]);
+            const result = calculateZakat(data, prices.silver, prices.gold);
+            const projected = explainResult(args, data, result);
+            expect(projected.reconciled, field).toBe(true);
+            const id = field.replace('_grams', '_value');
+            if (!['loans','unpaid_bills','monthly_mortgage','student_loans','property_tax','living_expenses'].includes(id)) {
+                expect(projected.items.some(item => item.id === id), id).toBe(true);
+            }
+        }
+    });
+});
