@@ -10,12 +10,26 @@ import { ZakatResultCard } from './components/ZakatResultCard';
 import { MethodologyComparisonCard } from './components/MethodologyComparisonCard';
 import { SessionProgressCard } from './components/SessionProgressCard';
 import type { App as McpApp } from '@modelcontextprotocol/ext-apps';
+import { isAmount, money } from './format';
 import { failure, readView, type View } from './state';
 import { useState, useCallback, useRef } from 'react';
 
 interface OpenAiBridge {
     sendFollowUpMessage?: (params: {prompt: string}) => Promise<void>;
     openExternal?: (params: { href: string }) => Promise<void> | void;
+}
+
+/** Name the new values, because an unchanged message would not be announced again. */
+function announcement(view: View) {
+    switch (view.kind) {
+        case 'pending': return 'Waiting for results…';
+        case 'result': return `Estimated Zakat updated: ${money(view.data.zakatDue)}, ${view.data.methodology}.`;
+        case 'comparison': return `Zakat estimates updated for ${view.data.comparisons.length} methods.`;
+        case 'session': return 'Session balances updated.' + (isAmount(view.data.runningZakat)
+            ? ` ${view.data.provisional ? 'Provisional subtotal' : 'Current estimate'}: ${money(view.data.runningZakat)}.` : '');
+        case 'nisab': return `Nisab updated: ${money(view.details.nisabValue)}, ${view.name}.`;
+        case 'error': return '';
+    }
 }
 
 export function App() {
@@ -81,22 +95,24 @@ export function App() {
         return !response.isError;
     }, [app]);
 
-    if (error || view.kind === 'error') {
-        return <div role="alert" className="zf-card">
-            <h2>Estimate unavailable</h2>
-            <p>{!error && view.kind === 'error' ? view.message : 'The connection was interrupted. Ask in chat to review the last calculation.'}</p>
-        </div>;
-    }
-    if (!isConnected || view.kind === 'pending') {
-        return <p role="status" className="p-4 zf-muted">{isConnected ? 'Waiting for results…' : 'Connecting…'}</p>;
-    }
+    const failed = !!error || view.kind === 'error';
+    const pending = !failed && (!isConnected || view.kind === 'pending');
     return (
-        <div className="p-1">
-            <span role="status" className="sr-only">Zakat results updated</span>
-            {view.kind === 'nisab' && <NisabCard name={view.name} details={view.details}/>}
-            {view.kind === 'session' && <SessionProgressCard send={send} session={view.data} />}
-            {view.kind === 'result' && <ZakatResultCard send={send} result={view.data} onOpenExternal={app?.openLink || (window as Window & { openai?: OpenAiBridge }).openai?.openExternal ? openExternalLink : undefined} />}
-            {view.kind === 'comparison' && <MethodologyComparisonCard app={app} send={send} result={view.data} />}
-        </div>
+        <>
+            {/* Screen readers announce changes to an existing region, so keep this element mounted in every state. */}
+            <p role="status" className={pending ? 'p-4 zf-muted' : 'sr-only'}>
+                {failed ? '' : isConnected ? announcement(view) : 'Connecting…'}
+            </p>
+            {failed && <div role="alert" className="zf-card">
+                <h2>Estimate unavailable</h2>
+                <p>{!error && view.kind === 'error' ? view.message : 'The connection was interrupted. Ask in chat to review the last calculation.'}</p>
+            </div>}
+            {!failed && !pending && <div className="p-1">
+                {view.kind === 'nisab' && <NisabCard name={view.name} details={view.details}/>}
+                {view.kind === 'session' && <SessionProgressCard send={send} session={view.data} />}
+                {view.kind === 'result' && <ZakatResultCard send={send} result={view.data} onOpenExternal={app?.openLink || (window as Window & { openai?: OpenAiBridge }).openai?.openExternal ? openExternalLink : undefined} />}
+                {view.kind === 'comparison' && <MethodologyComparisonCard app={app} send={send} result={view.data} />}
+            </div>}
+        </>
     );
 }

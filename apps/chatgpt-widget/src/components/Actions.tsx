@@ -28,9 +28,10 @@ export function Actions({ send, actions }: { send?: FollowUp; actions: Action[] 
     }
     return (
         <>
+            {/* aria-disabled keeps keyboard focus on the pressed button. submit() ignores repeat presses. */}
             <div className="zf-actions">
                 {actions.map(([label, prompt]) =>
-                    <button key={label} type="button" className="zf-cta" disabled={pending}
+                    <button key={label} type="button" className="zf-cta" aria-disabled={pending}
                         onClick={() => submit(prompt)}>{label}</button>)}
             </div>
             <p role="status" className="zf-muted">{pending ? 'Sending…' : notice}</p>

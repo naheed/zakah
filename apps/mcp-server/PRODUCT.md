@@ -55,7 +55,7 @@ The server registers nine tools across five categories:
 | Tool | Parameters | Description |
 |------|-----------|-------------|
 | `start_session` | *(none)* | Create a new calculation session. Returns a session ID for use in subsequent calls. |
-| `add_asset` | `sessionId`, `assetType`, `amount` | Add an asset to an active session. Asset types: `cash`, `gold`, `silver`, `stocks`, `retirement`, `loans`. Automatically recalculates Zakat due. |
+| `add_asset` | `sessionId`, `assetType`, `amount` | Add an asset to an active session. The session totals `cash`, `gold`, `silver`, `stocks`, `retirement` and `loans`. Any other `calculate_zakat` amount is accepted under its own field name, kept, and returned in `handoff` for `calculate_zakat` instead of being totalled. |
 
 ### Discovery
 
@@ -252,6 +252,7 @@ apps/mcp-server/
 │   ├── app.ts                # Express app and Streamable HTTP transport
 │   ├── stdio.ts              # Stdio transport entry point
 │   ├── session/
+│   │   ├── coverage.ts       # What a session totals, and what it hands to calculate_zakat
 │   │   └── store.ts          # In-memory session store
 │   └── tools/
 │       ├── calculate_zakat.ts    # Full Zakat calculation
