@@ -70,6 +70,10 @@ export interface SessionProgress {
     balances?: Record<SessionAsset['type'],number>;
     reviewedCategories?: SessionAsset['type'][];
     skippedCategories?: SessionAsset['type'][];
+    /** True while anything is unanswered, skipped or held for calculate_zakat. */
+    provisional?: boolean;
+    /** Amounts the session cannot total, by calculate_zakat field. */
+    handoff?: { amounts: Record<string, number> };
     expiresAt?: string;
     calculationInput?: unknown;
 }

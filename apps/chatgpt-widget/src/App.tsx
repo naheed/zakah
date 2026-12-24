@@ -26,7 +26,7 @@ function announcement(view: View) {
         case 'result': return `Estimated Zakat updated: ${money(view.data.zakatDue)}, ${view.data.methodology}.`;
         case 'comparison': return `Zakat estimates updated for ${view.data.comparisons.length} methods.`;
         case 'session': return 'Session balances updated.' + (isAmount(view.data.runningZakat)
-            ? ` Current estimate: ${money(view.data.runningZakat)}.` : '');
+            ? ` ${view.data.provisional ? 'Provisional subtotal' : 'Current estimate'}: ${money(view.data.runningZakat)}.` : '');
         case 'nisab': return `Nisab updated: ${money(view.details.nisabValue)}, ${view.name}.`;
         case 'error': return '';
     }

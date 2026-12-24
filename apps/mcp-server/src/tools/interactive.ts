@@ -20,6 +20,7 @@ import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { z } from "zod";
 import { SESSION_ASSET_ORDER, SESSION_TTL_MS, SessionStore, type ZakatSessionState } from "../session/store.js";
 import { calculateZakat, ZAKAT_PRESETS } from "@zakatflow/core";
+import { isOutside, OUTSIDE_FIELDS, possibleOverlaps, SESSION_CATEGORIES, type OutsideField } from "../session/coverage.js";
 import { getMetalPrices } from "../prices.js";
 import { financialFields, MADHAB_IDS, retirementAccessNote, toFormData } from "./financial_input.js";
 import { WIDGET_URI } from "../widget/template.js";
@@ -36,8 +37,9 @@ const sessionInput = z.strictObject({
         .describe("Add a signed change, set an absolute balance (including reviewed zero), remove a balance, skip an empty category, change method, review or finish. Omission preserves legacy signed additions."),
     expectedRevision: z.number().int().nonnegative().optional()
         .describe("Send the latest revision with every edit. On conflict review the session and confirm the correction before resubmitting."),
-    assetType: category.optional(),
-    amount: z.number().optional().describe("USD amount for add or set. Only add accepts a negative correction."),
+    assetType: z.enum([...SESSION_ASSET_ORDER, ...OUTSIDE_FIELDS]).optional()
+        .describe("The session totals cash, gold and silver (investment value in USD), stocks (held long term), retirement (one combined balance) and loans (due now). Send anything else under its own calculate_zakat field name, such as active_trading or crypto, never under the nearest category. The session keeps it and hands off to calculate_zakat."),
+    amount: z.number().optional().describe("USD amount for add or set, or grams for gold_grams and silver_grams. Only add accepts a negative correction."),
     madhab: method.optional().describe("New method for change_method only."),
     ...retirementAnswers,
 });
@@ -60,24 +62,64 @@ function snapshot(session: ZakatSessionState) {
     };
 }
 
-function calculationInput(session: ZakatSessionState) {
+const RETIREMENT_FIELDS: OutsideField[] = ['roth_ira_contributions', 'roth_ira_earnings', 'traditional_ira', 'four_oh_one_k'];
+const hasRetirement = ({ balances, outside }: ZakatSessionState) =>
+    balances.retirement > 0 || RETIREMENT_FIELDS.some(field => outside[field]);
+
+/** The balances the user gave. Unanswered and skipped categories are left out, never sent as zero. */
+function confirmedInput(session: ZakatSessionState) {
     const { cash, gold, silver, stocks, loans, retirement } = session.balances;
     return {
-        cash, madhab: session.madhab,
+        madhab: session.madhab,
+        ...(session.review.cash === 'reviewed' && { cash }),
         ...(session.review.gold === 'reviewed' && { gold_value: gold }),
         ...(session.review.silver === 'reviewed' && { silver_value: silver }),
         ...(session.review.stocks === 'reviewed' && { stocks }),
         ...(session.review.loans === 'reviewed' && { loans }),
         ...(session.review.retirement === 'reviewed' && { retirement_total: retirement }),
-        ...(retirement > 0 && {
+        ...(hasRetirement(session) && {
             over_59_half: session.over_59_half,
             first_retirement_access_year: session.first_retirement_access_year,
         }),
     };
 }
 
+/** Says what still separates this session from an estimate of everything the user reported. */
+function progress(session: ZakatSessionState, finish: boolean) {
+    const unanswered = SESSION_ASSET_ORDER.filter(type => !session.review[type]);
+    const skipped = SESSION_ASSET_ORDER.filter(type => session.review[type] === 'skipped');
+    const confirmed = confirmedInput(session);
+    const outside = Object.keys(session.outside) as OutsideField[];
+    const overlaps = possibleOverlaps(session.balances, session.outside);
+    // calculate_zakat requires cash, so an unanswered balance must be asked for rather than sent as zero.
+    const needsCash = !session.review.cash;
+    const ready = (finish || outside.length > 0) && !needsCash && !overlaps.length;
+
+    const hints: string[] = [];
+    if (outside.length) hints.push(`This session cannot total ${outside.join(', ')}. The confirmed balances are kept. Continue with calculate_zakat.`);
+    for (const { category, fields } of overlaps) {
+        hints.push(`Check whether ${fields.join(', ')} is already part of the $${session.balances[category]} in ${category}. If so, set ${category} to what remains. If not, send both.`);
+    }
+    if (needsCash && (finish || outside.length)) hints.push("Cash has not been answered. Ask for it, or skip it if the user prefers to leave it out.");
+    if (ready) {
+        if (skipped.length) hints.push(`Left out by choice: ${skipped.join(', ')}. Say so with the estimate.`);
+        if (unanswered.length) hints.push(`Not asked: ${unanswered.join(', ')}. Say so with the estimate.`);
+        hints.push("Confirm these balances before calculating the final estimate.");
+    } else if (!hints.length) {
+        hints.push(unanswered.length ? `Review ${unanswered[0]}, skip it, or finish now.` : "Edit a balance or finish now.");
+    }
+
+    return {
+        unanswered, skipped,
+        provisional: outside.length > 0 || unanswered.length > 0 || skipped.length > 0,
+        nextHint: hints.join(' '),
+        ...(outside.length && { handoff: { tool: 'calculate_zakat' as const, amounts: session.outside, confirmedInput: confirmed, possibleOverlaps: overlaps } }),
+        ...(ready && { calculationInput: { cash: 0, ...confirmed, ...session.outside } }),
+    };
+}
+
 const stale = "This session changed. Review its latest balances and confirm your edit before trying again.";
-const expired = "Session not found or expired. Start a new session to continue.";
+const expired = "Session not found or expired. Balances already confirmed in this conversation can go straight to calculate_zakat. Otherwise start a new session and ask only for what is missing.";
 
 /** Keep USD cent corrections exact without rounding legacy sub-cent values away. */
 function sumAmounts(a: number, b: number) {
@@ -109,19 +151,24 @@ function edit(session: ZakatSessionState, request: z.infer<typeof sessionInput>)
     if (madhab) return { ...session, madhab };
     if (!assetType) return "Choose a category.";
 
-    const current = session.balances[assetType];
+    const current = isOutside(assetType) ? session.outside[assetType] ?? 0 : session.balances[assetType];
+    if (operation === 'skip' && isOutside(assetType)) return "Only the six guided categories can be skipped.";
     if (operation === 'skip' && current > 0) return "Remove the nonzero balance before skipping that category.";
     const balance = operation === 'add' ? sumAmounts(current, amount!) : amount ?? 0;
     if (!Number.isFinite(balance)) return "The resulting balance is too large.";
-    if (balance < 0) return `Cannot reduce ${assetType} below $0. The session currently has $${current} of ${assetType}.`;
+    if (balance < 0) return `Cannot reduce ${assetType} below $0. The session currently has ${assetType.endsWith("_grams") ? `${current} grams` : `$${current}`} of ${assetType}.`;
     const delta = sumAmounts(balance, -current);
-    const next: ZakatSessionState = {
+    const { [assetType as OutsideField]: _replaced, ...otherOutside } = session.outside;
+    const next: ZakatSessionState = isOutside(assetType) ? {
+        ...session,
+        outside: balance ? { ...otherOutside, [assetType]: balance } : otherOutside,
+    } : {
         ...session,
         balances: { ...session.balances, [assetType]: balance },
         review: { ...session.review, [assetType]: operation === 'skip' ? 'skipped' : 'reviewed' },
         assets: delta ? [...session.assets, { type: assetType, amount: delta }] : session.assets,
     };
-    if (assetType === 'retirement' && !balance) {
+    if (!hasRetirement(next) && (assetType === 'retirement' || RETIREMENT_FIELDS.includes(assetType as OutsideField))) {
         next.over_59_half = next.first_retirement_access_year = undefined;
     } else if (answersAccess) {
         next.over_59_half = first_retirement_access_year ? true : over_59_half ?? session.over_59_half;
@@ -136,9 +183,9 @@ const failure = (text: string) => ({ isError: true, content: [{ type: "text" as 
 export function registerInteractiveTools(server: McpServer) {
     server.registerTool("start_session", {
         title: "Start Session",
-        description: "Start an ephemeral in-memory Zakat session. Balances expire 30 minutes after the last update.",
+        description: "Start an ephemeral in-memory Zakat session for step-by-step entry. It totals six basics: cash, investment gold and silver by value, long-term stocks, one combined retirement balance and debts due now. If the user already mentioned anything else, such as crypto, active trading, jewelry, metal by weight or a mortgage payment, use calculate_zakat instead. Balances expire 30 minutes after the last update.",
         inputSchema: z.strictObject({ madhab: method.optional() }),
-        outputSchema: { ...sessionInfo, expiresInMinutes: z.number() },
+        outputSchema: { ...sessionInfo, expiresInMinutes: z.number(), supportedCategories: z.record(category, z.string()) },
         annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false, idempotentHint: false },
         _meta: {
             "openai/toolInvocation/invoking": "Starting session…",
@@ -148,14 +195,14 @@ export function registerInteractiveTools(server: McpServer) {
         const session = SessionStore.create(madhab);
         return {
             content: [{ type: "text" as const, text: `Session started. ID: ${session.id}` }],
-            structuredContent: { ...snapshot(session), expiresInMinutes: SESSION_TTL_MS / 60000 },
+            structuredContent: { ...snapshot(session), expiresInMinutes: SESSION_TTL_MS / 60000, supportedCategories: SESSION_CATEGORIES },
             _meta: { widgetSessionId: session.id },
         };
     });
 
     registerAppTool(server, "add_asset", {
         title: "Update guided estimate",
-        description: "Review or edit a temporary Zakat session. Use operation and expectedRevision for edits. Finish at any time to get the confirmed inputs for calculate_zakat. Never automatically retry an additive edit.",
+        description: "Review or edit a temporary Zakat session. Use operation and expectedRevision for edits. Finish at any time to get the confirmed inputs for calculate_zakat. Amounts outside the six categories are kept and returned in handoff for calculate_zakat, not totalled here. Never automatically retry an additive edit.",
         inputSchema: sessionInput,
         outputSchema: {
             type: z.literal('session_progress'),
@@ -164,14 +211,17 @@ export function registerInteractiveTools(server: McpServer) {
             balances: z.record(category, z.number()),
             reviewedCategories: z.array(category),
             skippedCategories: z.array(category),
-            runningZakat: z.number(),
+            unansweredCategories: z.array(category),
+            runningZakat: z.number().describe("Zakat on the six guided categories only."),
+            provisional: z.boolean().describe("True while anything is unanswered, skipped or waiting for calculate_zakat."),
             nextHint: z.string(),
-            calculationInput: z.object({
-                cash: financialFields.cash, madhab: method,
-                gold_value: financialFields.gold_value, silver_value: financialFields.silver_value,
-                stocks: financialFields.stocks, loans: financialFields.loans,
-                retirement_total: financialFields.retirement_total, ...retirementAnswers,
+            handoff: z.object({
+                tool: z.literal('calculate_zakat'),
+                amounts: z.object(financialFields).partial(),
+                confirmedInput: z.object({ ...financialFields, madhab: method }).partial(),
+                possibleOverlaps: z.array(z.object({ category, fields: z.array(z.enum(OUTSIDE_FIELDS)) })),
             }).optional(),
+            calculationInput: z.object({ ...financialFields, madhab: method }).optional(),
         },
         annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false, idempotentHint: false },
         _meta: {
@@ -188,19 +238,20 @@ export function registerInteractiveTools(server: McpServer) {
         const candidate = edit(session, request);
         if (typeof candidate === 'string') return failure(candidate);
 
-        const input = calculationInput(candidate);
+        // Only the six categories: an outside amount may already be inside one of them.
+        const input = { cash: 0, ...confirmedInput(candidate) };
         const calculation = calculateZakat(toFormData(input, prices, candidate.madhab), prices.silver, prices.gold);
         if (!Number.isFinite(calculation.zakatDue)) return failure("Check the amounts before continuing.");
         const current = candidate === session ? session : SessionStore.update(candidate);
         if (!current) return failure(stale);
 
-        const accessNote = retirementAccessNote(input);
-        const finish = request.operation === 'finish';
-        const remaining = SESSION_ASSET_ORDER.find(type => !current.review[type]);
+        const accessNote = retirementAccessNote({ ...input, ...current.outside });
+        const { unanswered, skipped, provisional, nextHint, ...handoff } = progress(current, request.operation === 'finish');
+        const label = provisional ? 'Provisional subtotal, not a final estimate' : 'New Zakat Due';
         return {
             content: [{
                 type: "text" as const,
-                text: `New Zakat Due: $${calculation.zakatDue.toFixed(2)}${accessNote ? '\n\n' + accessNote : ''}`,
+                text: `${label}: $${calculation.zakatDue.toFixed(2)}\n${nextHint}${accessNote ? '\n\n' + accessNote : ''}`,
             }],
             structuredContent: {
                 type: 'session_progress' as const,
@@ -208,11 +259,12 @@ export function registerInteractiveTools(server: McpServer) {
                 assets: current.assets,
                 balances: current.balances,
                 reviewedCategories: SESSION_ASSET_ORDER.filter(type => current.review[type] === 'reviewed'),
-                skippedCategories: SESSION_ASSET_ORDER.filter(type => current.review[type] === 'skipped'),
+                skippedCategories: skipped,
+                unansweredCategories: unanswered,
                 runningZakat: calculation.zakatDue,
-                nextHint: finish ? "Confirm these balances before calculating the final estimate."
-                    : remaining ? `Review ${remaining}, skip it, or finish now.` : "Edit a balance or finish now.",
-                ...(finish && { calculationInput: input }),
+                provisional,
+                nextHint,
+                ...handoff,
             },
             _meta: { widgetSessionId: current.id },
         };

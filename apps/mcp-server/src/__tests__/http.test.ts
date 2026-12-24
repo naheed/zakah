@@ -140,7 +140,7 @@ describe('Streamable HTTP server', () => {
             name: 'add_asset',
             arguments: { sessionId: id, assetType: 'cash', amount: 100000 },
         });
-        expect(text(result)).toContain('New Zakat Due: $2500.00');
+        expect(text(result)).toContain('Provisional subtotal, not a final estimate: $2500.00');
         expect((result.structuredContent as { type: string; assets: unknown[] }).type).toBe('session_progress');
         expect((result.structuredContent as { assets: unknown[] }).assets).toHaveLength(1);
         await second.close();

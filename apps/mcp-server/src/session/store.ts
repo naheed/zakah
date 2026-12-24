@@ -1,6 +1,7 @@
 // AGPL-3.0-or-later
 import { defaultFormData, type ZakatFormData } from '@zakatflow/core';
 import { v4 as uuidv4 } from 'uuid';
+import type { OutsideField } from './coverage.js';
 
 export const SESSION_ASSET_ORDER = ['cash', 'gold', 'silver', 'stocks', 'retirement', 'loans'] as const;
 export type SessionAssetType = typeof SESSION_ASSET_ORDER[number];
@@ -16,6 +17,8 @@ export interface ZakatSessionState {
     first_retirement_access_year?: boolean;
     // Signed changes for existing widget clients. Periodically compact to current balances.
     assets: { type: SessionAssetType; amount: number }[];
+    // Amounts the six categories cannot represent, by calculate_zakat field. Held for the handoff, never totalled here.
+    outside: Partial<Record<OutsideField, number>>;
 }
 
 export const SESSION_TTL_MS = 30 * 60 * 1000;
@@ -44,6 +47,7 @@ export const SessionStore = {
             balances: { cash: 0, gold: 0, silver: 0, stocks: 0, retirement: 0, loans: 0 },
             review: {},
             assets: [],
+            outside: {},
         };
         sessions.set(session.id, session);
         return session;
