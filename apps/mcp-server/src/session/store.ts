@@ -2,7 +2,7 @@
 import { defaultFormData, type ZakatFormData } from '@zakatflow/core';
 import { v4 as uuidv4 } from 'uuid';
 import type { MetalPrices } from '../prices.js';
-import type { OutsideField } from './coverage.js';
+import type { DetailField } from './coverage.js';
 
 export const SESSION_ASSET_ORDER = ['cash', 'gold', 'silver', 'stocks', 'retirement', 'loans'] as const;
 export type SessionAssetType = typeof SESSION_ASSET_ORDER[number];
@@ -18,8 +18,10 @@ export interface ZakatSessionState {
     first_retirement_access_year?: boolean;
     // Signed changes for existing widget clients. Periodically compact to current balances.
     assets: { type: SessionAssetType; amount: number }[];
-    // Amounts the six categories cannot represent, by calculate_zakat field. Held for the handoff, never totalled here.
-    outside: Partial<Record<OutsideField, number>>;
+    // Nonzero amounts beyond the six categories, by calculate_zakat field.
+    details: Partial<Record<DetailField, number>>;
+    // Details the user said are not already part of a basic balance.
+    separate: DetailField[];
     // Prices behind the subtotal returned for this revision, so the next correction is compared with that subtotal.
     prices?: MetalPrices;
 }
@@ -50,7 +52,8 @@ export const SessionStore = {
             balances: { cash: 0, gold: 0, silver: 0, stocks: 0, retirement: 0, loans: 0 },
             review: {},
             assets: [],
-            outside: {},
+            details: {},
+            separate: [],
         };
         sessions.set(session.id, session);
         return session;

@@ -62,6 +62,7 @@ export function readEstimate(tool: string, args: Record<string, unknown>, result
         const inputs = Object.fromEntries(Object.entries(SESSION_FIELDS)
             .filter(([category]) => data.balances[category] || data.reviewedCategories.includes(category))
             .map(([category, field]) => [field, data.balances[category]]));
+        for (const { field, value } of data.details) inputs[field] = value;
         return { tool, methods: [data.methodologyId], inputs: inputs as Inputs, due: [data.runningZakat] };
     }
     return null;

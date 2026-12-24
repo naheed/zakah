@@ -22,6 +22,11 @@ const cards = {
         ...row, methodologyName: longName + i, netZakatableWealth: large, zakatDue: large + i })) }),
     session: result({ ...session, methodology: longName, runningZakat: large,
         assets: ['cash', 'gold', 'silver', 'stocks', 'retirement', 'loans'].map(type => ({ type, amount: large })) }),
+    details: result({ ...session, runningZakat: large, details: [
+        { field: 'roth_ira_contributions', label: 'Roth IRA Contributions', kind: 'asset', unit: 'usd', value: large },
+        { field: 'gold_grams', label: 'Gold Investment', kind: 'asset', unit: 'grams', value: 100 },
+        { field: 'monthly_mortgage', label: 'Mortgage payment', kind: 'deduction', unit: 'usd_per_month', value: large },
+    ] }),
     handoff: result({ ...session, provisional: true, handoff: { amounts: {
         roth_ira_contributions: large, active_trading: large, gold_grams: 100 } } }),
 };

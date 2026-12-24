@@ -48,9 +48,14 @@ export async function serverFixtures() {
         const start = await call('start_session', {madhab: 'bradford'});
         const edit = await call('add_asset', {sessionId: start.structuredContent.sessionId,
             operation: 'set', assetType: 'silver', amount: 1263, expectedRevision: 0});
-        const handoff = await call('add_asset', {sessionId: start.structuredContent.sessionId,
-            operation: 'set', assetType: 'active_trading', amount: 40000, expectedRevision: 1});
-        return { html: resource.text, comparison, estimate, nisab, edit, handoff, passive, trading, review };
+        const update = (expectedRevision, args) => call('add_asset',
+            {sessionId: start.structuredContent.sessionId, operation: 'set', expectedRevision, ...args});
+        await update(1, {assetType: 'stocks', amount: 50000});
+        const handoff = await update(2, {assetType: 'active_trading', amount: 40000});
+        await update(3, {assetType: 'active_trading', amount: 40000, separateHolding: true});
+        await update(4, {assetType: 'gold_grams', amount: 100});
+        const details = await update(5, {assetType: 'monthly_mortgage', amount: 1800});
+        return { html: resource.text, comparison, estimate, nisab, edit, handoff, details, passive, trading, review };
     } finally {
         await client.close();
         await server.close();

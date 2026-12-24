@@ -73,9 +73,11 @@ export interface SessionProgress {
     balances?: Record<SessionAsset['type'],number>;
     reviewedCategories?: SessionAsset['type'][];
     skippedCategories?: SessionAsset['type'][];
-    /** True while anything is unanswered, skipped or held for calculate_zakat. */
+    /** Counted amounts beyond the six categories. */
+    details?: (Pick<Review['inputs'][number], 'label' | 'kind' | 'value' | 'unit'> & { field: string })[];
+    /** True while anything is unanswered, skipped or left out in handoff. */
     provisional?: boolean;
-    /** Amounts the session cannot total, by calculate_zakat field. */
+    /** Amounts left out of the subtotal, by calculate_zakat field, because they may already be in a balance. */
     handoff?: { amounts: Record<string, number> };
     expiresAt?: string;
     calculationInput?: unknown;

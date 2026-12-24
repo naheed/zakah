@@ -176,6 +176,16 @@ describe('a guided session', () => {
         expect((await edit({ operation: 'remove', assetType: 'stocks' })).change).toMatchObject({ zakatChange: -1000 });
     });
 
+    it('explains reclassified and detailed holdings', async () => {
+        const edit = await session();
+        for (const [type, amount] of [['cash', 25000], ['stocks', 40000], ['loans', 3000]] as const) await edit(set(type, amount));
+        const moved = await edit({ operation: 'reclassify', fromType: 'stocks', assetType: 'active_trading' });
+        expect(moved.change).toMatchObject({ previousZakatDue: 850, zakatChange: 700, changed: ['$40,000 moved from Passive stocks to Active trading'] });
+        expect((await edit(set('crypto', 1000))).change).toBeUndefined();
+        expect((await edit(set('crypto', 3000))).change).toMatchObject({ zakatChange: 50, changed: ['Cryptocurrency: $1,000 to $3,000'] });
+        expect((await edit({ operation: 'remove', assetType: 'crypto' })).change).toMatchObject({ zakatChange: -75, changed: ['Cryptocurrency removed: was $3,000'] });
+    });
+
     it('compares with the subtotal that was returned, at its own prices', async () => {
         const edit = await session();
         await edit(set('cash', 6000));
