@@ -84,7 +84,7 @@ export const financialFields = {
     // ─── Liabilities (Deductions) ────────────────────────────
     loans: z.number().nonnegative().optional().describe("Start with 0. ONLY include immediate debts due NOW (credit cards, bills past due). DO NOT include long-term mortgage/student loan balances."),
     unpaid_bills: z.number().nonnegative().optional().describe("Unpaid bills and invoices currently due."),
-    monthly_mortgage: z.number().nonnegative().optional().describe("Monthly payment for primary residence mortgage (deductible for 12 months)."),
+    monthly_mortgage: z.number().nonnegative().optional().describe("Monthly payment for primary residence mortgage (deducted per methodology: current month or 12 months)."),
     student_loans: z.number().nonnegative().optional().describe("Current student loan payments due (not total balance — only current installments)."),
     property_tax: z.number().nonnegative().optional().describe("Property tax payments due."),
     living_expenses: z.number().nonnegative().optional().describe("Monthly basic living expenses (deductible in some methodologies)."),

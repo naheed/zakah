@@ -288,11 +288,11 @@ describe('Phase 3: Ahmed Matrix — Methodology Switching via UI', () => {
 
     /**
      * Ahmed starts with Bradford, then switches to Hanafi via widget.
-     * Bradford: $2,250 → Hanafi: $8,125 (a $5,875 increase!)
+     * Bradford: $3,625 → Hanafi: $8,125 (a $4,500 increase!)
      * This is the most critical multi-turn scenario because the methodology
      * change produces dramatically different results.
      */
-    it('Ahmed switches Bradford → Hanafi: Zakat jumps from $2,250 to $8,125', () => {
+    it('Ahmed switches Bradford → Hanafi: Zakat jumps from $3,625 to $8,125', () => {
         const scenario: ConversationTurn[] = [
             {
                 role: 'user',
@@ -344,7 +344,7 @@ describe('Phase 3: Ahmed Matrix — Methodology Switching via UI', () => {
             age: 35, madhab: 'hanafi',
         });
 
-        expect(bradfordResult.zakatDue).toBeCloseTo(2250, 0);
+        expect(bradfordResult.zakatDue).toBeCloseTo(3625, 0);
         expect(hanafiResult.zakatDue).toBeCloseTo(8125, 0);
         expect(hanafiResult.zakatDue).toBeGreaterThan(bradfordResult.zakatDue);
     });

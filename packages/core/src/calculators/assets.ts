@@ -541,16 +541,69 @@ export function calculateEnhancedAssetBreakdown(
     const illiquidTotal = illiquidItems.reduce((s, i) => s + i.value, 0);
     const illiquidZakatable = illiquidItems.reduce((s, i) => s + (i.zakatableAmount || 0), 0);
 
-    // Liabilities (Placeholder)
+    // Liabilities (Config-driven to match calculateTotalLiabilities)
     const liabilityItems: LiabilityItem[] = [];
-    if (data.monthlyLivingExpenses > 0) liabilityItems.push({ name: 'Living Expenses', value: data.monthlyLivingExpenses });
-    if (data.insuranceExpenses > 0) liabilityItems.push({ name: 'Insurance', value: data.insuranceExpenses });
-    if (data.creditCardBalance > 0) liabilityItems.push({ name: 'Credit Card', value: data.creditCardBalance });
-    if (data.unpaidBills > 0) liabilityItems.push({ name: 'Unpaid Bills', value: data.unpaidBills });
-    if (data.monthlyMortgage > 0) liabilityItems.push({ name: 'Mortgage (12mo)', value: data.monthlyMortgage * 12 });
-    if (data.studentLoansDue > 0) liabilityItems.push({ name: 'Student Loans', value: data.studentLoansDue });
-    if (data.hasTaxPayments && data.propertyTax > 0) liabilityItems.push({ name: 'Property Tax', value: data.propertyTax });
-    if (data.hasTaxPayments && data.lateTaxPayments > 0) liabilityItems.push({ name: 'Late Taxes', value: data.lateTaxPayments });
+    const liabRules = config.liabilities;
+    const personalRules = liabRules.personal_debt;
+
+    if (liabRules.method !== 'no_deduction' && personalRules.deductible) {
+        const types = personalRules.types;
+        const isGlobalAnnual = liabRules.method === 'full_deduction' || liabRules.method === '12_month_rule';
+
+        const recurringMultiplier = (rule: string | undefined): number => {
+            if (!types) return isGlobalAnnual ? 12 : 1;
+            switch (rule) {
+                case 'full':
+                case '12_months':
+                    return 12;
+                case 'current_due':
+                    return 1;
+                case 'none':
+                default:
+                    return 0;
+            }
+        };
+
+        const lumpSumAllowed = (rule: string | undefined): boolean => {
+            if (!types) return true;
+            return rule === 'full' || rule === 'current_due' || rule === '12_months';
+        };
+
+        const livingMult = recurringMultiplier(types?.living_expenses);
+        if (data.monthlyLivingExpenses > 0 && livingMult > 0) {
+            liabilityItems.push({
+                name: livingMult === 12 ? 'Living Expenses (12mo)' : 'Living Expenses',
+                value: data.monthlyLivingExpenses * livingMult,
+            });
+        }
+        if (data.insuranceExpenses > 0 && lumpSumAllowed(types?.insurance)) {
+            liabilityItems.push({ name: 'Insurance', value: data.insuranceExpenses });
+        }
+        if (data.creditCardBalance > 0 && lumpSumAllowed(types?.credit_cards)) {
+            liabilityItems.push({ name: 'Credit Card', value: data.creditCardBalance });
+        }
+        if (data.unpaidBills > 0 && lumpSumAllowed(types?.unpaid_bills)) {
+            liabilityItems.push({ name: 'Unpaid Bills', value: data.unpaidBills });
+        }
+        const housingMult = recurringMultiplier(types?.housing);
+        if (data.monthlyMortgage > 0 && housingMult > 0) {
+            liabilityItems.push({
+                name: housingMult === 12 ? 'Mortgage (12mo)' : 'Mortgage',
+                value: data.monthlyMortgage * housingMult,
+            });
+        }
+        const studentMult = types ? recurringMultiplier(types.student_loans) : 1;
+        if (data.studentLoansDue > 0 && studentMult > 0) {
+            liabilityItems.push({
+                name: studentMult === 12 ? 'Student Loans (12mo)' : 'Student Loans',
+                value: data.studentLoansDue * studentMult,
+            });
+        }
+        if (data.hasTaxPayments && lumpSumAllowed(types?.taxes)) {
+            if (data.propertyTax > 0) liabilityItems.push({ name: 'Property Tax', value: data.propertyTax });
+            if (data.lateTaxPayments > 0) liabilityItems.push({ name: 'Late Taxes', value: data.lateTaxPayments });
+        }
+    }
     const liabilitiesTotal = liabilityItems.reduce((s, i) => s + i.value, 0);
 
     // Exempt Assets (Informational)

@@ -774,8 +774,8 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 options: [
                     { value: "full_deduction", label: "Full Deduction — All debts fully offset wealth (Hanafi/Hanbali/Imam Tahir Anwar)." },
                     { value: "no_deduction", label: "No Deduction — Debts do NOT reduce Zakat liability (Shafi'i)." },
-                    { value: "12_month_rule", label: "12-Month Rule — Debts due within the coming year (Maliki/Bradford)." },
-                    { value: "current_due_only", label: "Current Due Only — Only this month's payments are deductible (AMJA strict)." },
+                    { value: "12_month_rule", label: "12-Month Rule — Debts due within the coming year (Maliki/Al-Qaradawi)." },
+                    { value: "current_due_only", label: "Current Due Only — Only currently due payments are deductible (Bradford/AMJA)." },
                 ],
                 required: true,
                 group: "Deduction Method",

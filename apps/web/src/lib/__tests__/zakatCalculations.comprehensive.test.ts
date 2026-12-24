@@ -700,32 +700,46 @@ describe('11. Liabilities - Madhab Differences ⭐', () => {
         expect(bradfordResult.zakatDue).toBe(125);
     });
 
-    it('Mortgage: 12-month vs full deduction', () => {
+    it('Mortgage: current-due (Bradford) vs 12-month (Maliki) vs no deduction (Shafii)', () => {
         const baseData = {
             ...defaultFormData,
             cashOnHand: 30000,
-            monthlyMortgage: 2000, // $24K/year
+            monthlyMortgage: 2000, // $2K/mo or $24K/year
         };
 
-        // Bradford/Maliki: 12-month ($24K)
+        // Bradford: current month only ($2K)
         const bradfordResult = calculateZakat({ ...baseData, madhab: 'bradford' }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
-        expect(bradfordResult.zakatDue).toBe(150); // ($30K - $24K) * 2.5%
+        expect(bradfordResult.zakatDue).toBe(700); // ($30K - $2K) * 2.5%
+
+        // Maliki: 12-month ($24K)
+        const malikiResult = calculateZakat({ ...baseData, madhab: 'maliki' }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
+        expect(malikiResult.zakatDue).toBe(150); // ($30K - $24K) * 2.5%
 
         // Shafii: No deduction
         const shafiiResult = calculateZakat({ ...baseData, madhab: 'shafii' }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
         expect(shafiiResult.zakatDue).toBe(750); // $30K * 2.5%
     });
 
-    it('Living expenses: Part of 12-month debts', () => {
-        const result = calculateZakat({
+    it('Living expenses: current month for Bradford, 12-month for Hanafi', () => {
+        const bradfordResult = calculateZakat({
             ...defaultFormData,
             madhab: 'bradford',
             cashOnHand: 15000,
-            monthlyLivingExpenses: 1000, // $12K/year
+            monthlyLivingExpenses: 1000,
         }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
 
-        // ($15K - $12K) * 2.5% = $75
-        expect(result.zakatDue).toBe(75);
+        // Bradford: ($15K - $1K) * 2.5% = $350
+        expect(bradfordResult.zakatDue).toBe(350);
+
+        const hanafiResult = calculateZakat({
+            ...defaultFormData,
+            madhab: 'hanafi',
+            cashOnHand: 15000,
+            monthlyLivingExpenses: 1000,
+        }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
+
+        // Hanafi: ($15K - $12K) * 2.5% = $75
+        expect(hanafiResult.zakatDue).toBe(75);
     });
 
     it('Unpaid bills: Immediate debt', () => {

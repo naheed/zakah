@@ -70,10 +70,10 @@ describe('Zakat Calculations - Super Ahmed Benchmark', () => {
         {
             madhab: 'bradford',
             // Assets: Cash(10k) + Jewelry(5k) + 401k(0) + Stock(15k) = 30,000
-            // Liabil: CC(2k) + Mortgage(24k) + Living(12k) = 38,000
+            // Liabil (immediately due): CC(2k) + Mortgage(2k) + Living(1k) = 5,000
             expectedAssets: 30000,
-            expectedLiabilities: 38000,
-            expectedNet: 0,
+            expectedLiabilities: 5000,
+            expectedNet: 25000,
             breakdown: { jewelry: 5000, retirement: 0, investments: 15000 }
         },
         {
