@@ -2,6 +2,10 @@
 
 How each amount that `calculate_zakat` accepts is entered in a guided session (`start_session`, `add_asset`). The session converts amounts with the same `toFormData` function as the direct tools, so there is no second calculation. `guided_session.test.ts` compares every field with a direct calculation under all eight methods, and fails if a field is missing from this page.
 
+<img src="../images/guided-session.png" alt="Session card listing cash, gold, stocks, active trading and cryptocurrency, with $2,500 of gold jewelry listed apart as not in the subtotal yet, and a provisional subtotal of $1,050.00" width="480">
+
+*Example amounts. The jewelry is listed apart because it may already be part of the gold balance.*
+
 ## Rules
 
 - **Basic categories** are the six that a session starts with. Each one is confirmed, zero, skipped or unanswered.
@@ -9,8 +13,20 @@ How each amount that `calculate_zakat` accepts is entered in a guided session (`
 - **Either, not both.** Two ways to enter one holding are rejected. The earlier amount is kept.
 - **May already be inside.** The detail stays out of the subtotal, in `handoff`, until the user says whether it is part of the basic balance. `separateHolding: true` records that it is not. Setting the basic balance to what remains, with the same flag, records that it was.
 - **Changing a classification** uses `reclassify`. It moves an amount from `fromType` to `assetType` in one revision. It only moves assets in USD, because debts, monthly payments and weights are measured differently.
+- **A correction** to an entered amount or the method returns `change`: the earlier subtotal, the difference and what changed. A first entry does not.
 - **The final estimate** always comes from `calculate_zakat`, using `calculationInput` from `finish`.
 - Nothing is kept after the session expires.
+
+## What comes next
+
+`nextHint` and the text result give one next step, in this order:
+
+1. An amount that may be a double count.
+2. Cash, if it is unanswered. `calculate_zakat` requires it.
+3. One optional question about anything else, naming only categories that are unanswered. It is returned once per session, and never after the user has asked to finish. Returning it with every entry made assistants repeat it.
+4. Edit or finish.
+
+`finish` shows the balances for one confirmation. Calling it again at the same revision goes straight to `calculate_zakat`.
 
 ## Coverage
 

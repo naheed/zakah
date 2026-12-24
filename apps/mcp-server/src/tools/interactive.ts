@@ -21,9 +21,10 @@ import { z } from "zod";
 import { SESSION_ASSET_ORDER, SESSION_TTL_MS, SessionStore, type SessionAssetType, type ZakatSessionState } from "../session/store.js";
 import { calculateZakat, ZAKAT_PRESETS } from "@zakatflow/core";
 import { alternativeTo, DETAIL_FIELDS, enteredDetails, isDetail, mayBeInside, possibleOverlaps, SESSION_CATEGORIES, type DetailField } from "../session/coverage.js";
-import { getMetalPrices } from "../prices.js";
+import { getMetalPrices, type MetalPrices } from "../prices.js";
 import { financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toFormData } from "./financial_input.js";
 import { reviewInputs, reviewSchema } from "./review.js";
+import { changeSchema, describeChange, explainChange } from './change.js';
 import { WIDGET_URI } from "../widget/template.js";
 
 const category = z.enum(SESSION_ASSET_ORDER);
@@ -107,6 +108,34 @@ function confirmedInput(session: ZakatSessionState) {
     };
 }
 
+/** How each basic category is named in the one optional question about anything left. */
+const OPTIONAL_LABELS: Record<SessionAssetType, string> = {
+    cash: 'cash', gold: 'gold', silver: 'silver', stocks: 'investments', retirement: 'retirement accounts', loans: 'debts due now',
+};
+
+const OFFER = "One optional question covers the rest: is there anything else to include";
+const NOTHING_MORE = "The user can edit a balance or finish. Nothing else is required. The optional question about anything else was already returned in this session, so a reply is complete with the subtotal and the choice to edit or finish.";
+
+/** The next step when nothing is unclear. It never walks through the categories one by one. */
+function nextStep(session: ZakatSessionState, unanswered: SessionAssetType[]) {
+    if (unanswered.includes('cash')) return "Cash has not been answered, and an estimate needs it unless the user skips it. Everything else is optional.";
+    if (!unanswered.length || session.offeredMore) return NOTHING_MORE;
+    return `The user can edit a balance or finish now. Nothing else is required. ${OFFER}, such as ${unanswered.map(type => OPTIONAL_LABELS[type]).join(', ')}?`;
+}
+
+/** A first entry is progress, not a correction, so it has no earlier estimate to compare with. */
+function correction(before: ZakatSessionState, after: ZakatSessionState) {
+    const entered = [...SESSION_ASSET_ORDER.filter(type => before.review[type] === 'reviewed'), ...enteredDetails(before)];
+    const corrected = before.madhab !== after.madhab ? entered.length > 0
+        : entered.some(type => amountOf(before, type) !== amountOf(after, type));
+    if (!corrected || !before.prices || !after.prices) return undefined;
+    const basis = (session: ZakatSessionState, prices: MetalPrices) => {
+        const { madhab, ...input } = confirmedInput(session);
+        return { input: { cash: 0, ...input }, madhab, prices };
+    };
+    return explainChange(basis(before, before.prices), basis(after, after.prices));
+}
+
 /** Says what still separates this session from an estimate of everything the user reported. */
 function progress(session: ZakatSessionState, finish: boolean) {
     const answeredByDetail = enteredDetails(session).map(alternativeTo);
@@ -129,9 +158,11 @@ function progress(session: ZakatSessionState, finish: boolean) {
     if (ready) {
         if (skipped.length) hints.push(`Left out by choice: ${skipped.join(', ')}. Say so with the estimate.`);
         if (unanswered.length) hints.push(`Not asked: ${unanswered.join(', ')}. Say so with the estimate.`);
-        hints.push("Confirm these balances before calculating the final estimate.");
+        hints.push(session.finishedRevision === session.revision
+            ? "These balances were already shown for confirmation and have not changed. Next step: calculate_zakat with calculationInput."
+            : "Confirm these balances once before calculating the final estimate. After a yes, the next step is calculate_zakat with calculationInput.");
     } else if (!hints.length) {
-        hints.push(unanswered.length ? `Review ${unanswered[0]}, skip it, or finish now.` : "Edit a balance or finish now.");
+        hints.push(nextStep(session, unanswered));
     }
 
     return {
@@ -152,7 +183,7 @@ function sessionText(session: ZakatSessionState, state: ReturnType<typeof progre
         ...state.details.map(({ field, value }) => `${field} ${inUnits(field, value)}`),
     ].join(', ') || 'none';
     const lines = [
-        `Confirmed: ${balances}. Skipped: ${list(state.skipped)}. Not answered: ${list(state.unanswered)}.`,
+        `Confirmed: ${balances}. Skipped: ${list(state.skipped)}.`,
         `Methodology: ${session.madhab}. Session revision: ${session.revision} (send as expectedRevision with the next edit).`,
     ];
     if (state.calculationInput) lines.push(`calculate_zakat input: ${JSON.stringify(state.calculationInput)}`);
@@ -284,7 +315,7 @@ const failure = (text: string) => ({ isError: true, content: [{ type: "text" as 
 export function registerInteractiveTools(server: McpServer) {
     server.registerTool("start_session", {
         title: "Start Session",
-        description: "Start an ephemeral in-memory Zakat session for step-by-step entry. Use this when the user chooses to go step by step. It covers the same assets and deductions as calculate_zakat, starting with six basics: cash, investment gold and silver by value, long-term stocks, one combined retirement balance and debts due now. A specific nisab standard is only available in calculate_zakat. Balances expire 30 minutes after the last update.",
+        description: "Start an ephemeral in-memory Zakat session for step-by-step entry. Use this when the user chooses to go step by step. It covers the same assets and deductions as calculate_zakat, each under its own field. Only cash is needed, and everything else is optional. A specific nisab standard is only available in calculate_zakat. Balances expire 30 minutes after the last update.",
         inputSchema: z.strictObject({ madhab: method.optional() }),
         outputSchema: { ...sessionInfo, expiresInMinutes: z.number(), supportedCategories: z.record(category, z.string()) },
         annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false, idempotentHint: false },
@@ -295,7 +326,7 @@ export function registerInteractiveTools(server: McpServer) {
     }, async ({ madhab }) => {
         const session = SessionStore.create(madhab);
         return {
-            content: [{ type: "text" as const, text: `Session started. ID: ${session.id}` }],
+            content: [{ type: "text" as const, text: `Cash is the only balance an estimate needs, and even that can be skipped. Everything else is optional and can be given in any order.\nSession started. ID: ${session.id}` }],
             structuredContent: { ...snapshot(session), expiresInMinutes: SESSION_TTL_MS / 60000, supportedCategories: SESSION_CATEGORIES },
             _meta: { widgetSessionId: session.id },
         };
@@ -314,7 +345,7 @@ export function registerInteractiveTools(server: McpServer) {
                 .describe("Counted amounts beyond the six basic categories. Edit each one by its field."),
             reviewedCategories: z.array(category),
             skippedCategories: z.array(category),
-            unansweredCategories: z.array(category),
+            unansweredCategories: z.array(category).describe("Never mentioned, so not counted. Only cash is needed. The rest are optional, not a list of questions to ask."),
             runningZakat: z.number().describe("Zakat on the balances and details listed here. Amounts in handoff are left out."),
             provisional: z.boolean().describe("True while anything is unanswered, skipped or left out in handoff."),
             nextHint: z.string(),
@@ -325,6 +356,7 @@ export function registerInteractiveTools(server: McpServer) {
                 possibleOverlaps: z.array(z.object({ category, fields: z.array(z.enum(DETAIL_FIELDS)) })),
             }).optional(),
             calculationInput: z.object({ ...financialFields, madhab: method }).optional(),
+            change: changeSchema.optional().describe("Only when this edit corrects an entered amount or the method."),
         },
         annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false, idempotentHint: false },
         _meta: {
@@ -344,17 +376,21 @@ export function registerInteractiveTools(server: McpServer) {
         const input = { cash: 0, ...confirmedInput(candidate) };
         const calculation = calculateZakat(toFormData(input, prices, candidate.madhab), prices.silver, prices.gold);
         if (!Number.isFinite(calculation.zakatDue)) return failure("Check the amounts before continuing.");
-        const current = candidate === session ? session : SessionStore.update(candidate);
+        const current = candidate === session ? session : SessionStore.update({ ...candidate, prices });
         if (!current) return failure(stale);
 
         const accessNote = retirementAccessNote(input);
         const state = progress(current, request.operation === 'finish');
+        // Repeating the optional question in a hint makes assistants repeat it to the user, so it is returned once.
+        if (request.operation === 'finish' || state.nextHint.includes(OFFER)) SessionStore.note(current, { offeredMore: true });
+        if (state.calculationInput) SessionStore.note(current, { finishedRevision: current.revision });
         const { unanswered, skipped, provisional, nextHint, ...entries } = state;
+        const change = correction(session, current);
         const label = provisional ? 'Provisional subtotal, not a final estimate' : 'New Zakat Due';
         return {
             content: [{
                 type: "text" as const,
-                text: `${label}: $${calculation.zakatDue.toFixed(2)}\n${sessionText(current, state)}\n${nextHint}${accessNote ? '\n\n' + accessNote : ''}`,
+                text: `${label}: $${calculation.zakatDue.toFixed(2)}\n${change ? describeChange(change, calculation.zakatDue) + '\n' : ''}${sessionText(current, state)}\n${nextHint}${accessNote ? '\n\n' + accessNote : ''}`,
             }],
             structuredContent: {
                 type: 'session_progress' as const,
@@ -368,6 +404,7 @@ export function registerInteractiveTools(server: McpServer) {
                 provisional,
                 nextHint,
                 ...entries,
+                ...(change && { change }),
             },
             _meta: { widgetSessionId: current.id },
         };

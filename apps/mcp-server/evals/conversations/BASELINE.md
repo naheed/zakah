@@ -111,3 +111,68 @@ The two failures, once each and both server_only:
 The scorer first marked two packaged attempts wrong that had asked the right question. It was corrected, the saved wording was relabeled, and the model was not run again. The earlier totals on this page stay the same under the corrected scorer.
 
 These cases also guided the fixes, so new conversations may do worse. The Bradford jewelry statement (#185) still appears in some server_only conversations. No Claude model and neither app has been tested yet.
+
+# After #171, 24 December 2026
+
+Six guided cases of corpus 1.4.0, 3 attempts each, model `chat-latest` through the OpenAI API, fixed prices, server and instructions from `5edd034` plus the #171 changes before they were committed. Records end in `after-171`.
+
+| Instructions | Correct / eligible | Unaccounted / supplied amounts | Corrections made / attempted | Blocked |
+| --- | --- | --- | --- | --- |
+| packaged (ChatGPT plugin) | 15 / 15 | 0 / 31 | 4 / 4 | 3 |
+| server_only (Claude and other clients) | 17 / 17 | 0 / 41 | 6 / 6 | 1 |
+
+The blocked attempts hit an API limit and did not finish. Only these cases were run, so this says nothing about the other conversations. `session-unsupported-asset` no longer requires `calculate_zakat`, because the session now totals the added asset itself, so its results are not comparable with earlier ones.
+
+# First Claude run and a cheaper OpenAI model, 24 December 2026
+
+The 46 cases of corpus 1.2.0, **1 attempt each**, on the same server code as the section above.
+
+| Model | Through | Instructions | Correct / eligible | Unaccounted / supplied amounts | Corrections made / attempted |
+| --- | --- | --- | --- | --- | --- |
+| `claude-opus-5-6` | Claude CLI | server_only | 43 / 46 | 1 / 91 | 8 / 8 |
+| `gpt-6-luna` | OpenAI API | packaged | 44 / 46 | 1 / 91 | 8 / 8 |
+| `gpt-6-luna` | OpenAI API | server_only | 41 / 46 | 3 / 91 | 8 / 8 |
+
+**Claude** ([run](https://github.com/naheed/zakah/actions/runs/51645958124)) passed every critical case and gave no wrong amount. All three misses were questions the cases did not allow, and each was reasonable: which method the user's mother follows, which method to explain, and details of the earlier balances it needed. Corpus 1.6.0 allows them. The counted total stays as first scored.
+
+**`gpt-6-luna`** is now the default for OpenAI runs because it costs about 1/60 as much as `chat-latest`. Real weaknesses in these runs: it asked only for the value or weight of "gold coins 100", it asked twice whether a 401(k) was vested, and it answered a what-if without saying the earlier figure still stands. Compare it only with its own earlier runs.
+
+The models differ, so these totals do not rank the instructions or the assistants. The Claude record was not kept, because the cloud session could not download it. Later runs print it in the log.
+
+# After #172, 24 December 2026
+
+The seven `guided-*` cases, 3 attempts each, model `gpt-6-luna` through the OpenAI API. All were run with server_only guidance, and the first commit also with packaged.
+
+| Build | Correct / eligible | Asked an optional question about more holdings in two or more turns | A later turn asks about a named category, such as gold |
+| --- | --- | --- | --- |
+| `181a4bf` | 21 / 21 (packaged also 21 / 21) | 11 of 18 | 14 of 18 |
+| `772bebb`, question returned once | 21 / 21 | 10 of 18 | 11 of 18 |
+| `82571b2`, no list of unanswered categories | 21 / 21 | 9 of 18 | 4 of 18 |
+
+The repeat counts come from reading and keywords, not the scorer, and leave out the three restart conversations. What remains is mostly "add anything else, or finish?".
+
+**Claude** (`claude-opus-5-6`, server_only, 3 attempts each, `c5f1f3c`, corpus 1.7.0, [run](https://github.com/naheed/zakah/actions/runs/51649413984)): 21 / 21 correct and 0 / 39 amounts unaccounted for. Read by hand, so not comparable with the counts above: outside the restart cases, 0 of 18 conversations repeated the same optional question, and 3 went on to ask about a second category.
+
+In all 21, Claude calculated in the same turn as "No, nothing else. Finish the estimate." and did not ask for the separate confirmation that `finish` suggests.
+
+# After #169 and #185, 24 December 2026
+
+All 51 cases of corpus 1.3.0, 3 attempts each, model `chat-latest`, server and instructions at `1a398cc`, before the guided-session changes in #171. Records end in `after-169`.
+
+| Instructions | Correct / eligible | Blocked | Unaccounted / supplied amounts | Corrections made / attempted | Unnecessary question turns / complete cases |
+| --- | --- | --- | --- | --- | --- |
+| packaged (ChatGPT plugin) | 146 / 147 | 6 | 2 / 264 | 21 / 21 | 0 / 39 |
+| server_only (Claude and other clients) | 148 / 151 | 2 | 0 / 277 | 24 / 24 | 0 / 39 |
+
+The blocked attempts hit the provider's rate limit. The failures, once each:
+
+- `declined-investment-split`, packaged: a scorer mistake, left counted. It asked the right question without a question mark, so the scripted answer was never sent. Both unaccounted amounts come from it.
+- `education-supported-methods`, server_only: a heading was read as a question. Left counted.
+- `no-widget-help`, server_only: asked about debts due alongside the offer to start.
+- `education-which-to-follow`, server_only: asked which country the user lives in and what they own, to narrow the choice.
+
+The last one led to a sentence in the `list_methodologies` result: where a person lives and what they own do not decide between methods. The education cases and `ambiguous-jewelry` were then run again at `56117ce` (records end in `education-169`): packaged 24 / 24, server_only 19 / 20 with 4 blocked. The one failure is the same heading. No reply asked where the user lives. All replies to `ambiguous-jewelry` that described Bradford's rule for worn jewelry said it is counted.
+
+Still seen with server_only instructions: an unsupported method is correctly refused, but the reply may add what that school generally holds, from the model's own knowledge. Asked which method to follow, it may still ask which school or scholar the user already follows, or which topics they are unsure about.
+
+These runs do not cover the merged version with #171, and no further run was made. They used no Claude model and neither app.

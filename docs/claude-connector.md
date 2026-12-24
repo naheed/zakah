@@ -22,16 +22,28 @@ On Team and Enterprise plans, an Owner adds the connector for the organization f
 - How does the Maliki school treat jewelry and debts?
 - Start a step-by-step zakat session. I have $20,000 in cash and $10,000 in gold coins.
 
+## What you get back
+
+Claude answers with a card. Select **Review inputs** to see each amount you gave and how much of it counted.
+
+<img src="images/review-inputs.png" alt="Estimate card with Review inputs open: $25,000 cash counted in full, $12,000 of $40,000 in passive stocks counted, and $3,000 of debts deducted" width="480">
+
+A comparison shows each methodology's amount and why they differ.
+
+<img src="images/comparison.png" alt="Comparison card with $1,750.00 for Hanafi, $1,625.00 for Shafi'i and $875.00 for Bradford, followed by the reasons the estimates differ" width="480">
+
+The amounts are examples. Metal prices change daily, so your nisab will differ. If your Claude app doesn't show cards, you get the same figures as text.
+
 ## What it can do
 
 | Tool | What it does | Changes anything? |
 | --- | --- | --- |
-| `calculate_zakat` | Calculates zakat across cash, metals, investments, retirement accounts, real estate, business assets and debts | No |
+| `calculate_zakat` | Calculates zakat across cash, metals, investments, retirement accounts, real estate, business assets and debts. After a correction, also shows the earlier total, the difference and what changed | No |
 | `compare_madhabs` | Runs the same figures through 2 to 4 methodologies side by side | No |
 | `get_nisab_info` | Gives the nisab threshold in USD for a methodology | No |
 | `get_market_prices` | Gives the gold and silver prices used for the nisab, with their date | No |
-| `list_methodologies` | Lists the supported methodologies | No |
-| `get_agent_protocol` | Gives a methodology's rules for each asset and debt type, with their scholarly basis | No |
+| `list_methodologies` | Lists the supported methodologies with their sources and their rules for worn jewelry, long-term investments, retirement accounts and debts | No |
+| `get_agent_protocol` | Gives a methodology's rules for each asset and debt type, with the scholarly basis where one is recorded | No |
 | `parse_blob_input` | Picks dollar amounts out of notes you paste. Check them before you calculate | No |
 | `create_report_link` | Creates a link to the full report on zakatflow.org | No |
 | `view_legal` | Summarizes the privacy policy or terms | No |
@@ -58,7 +70,7 @@ See the full [privacy policy](https://zakatflow.org/privacy) and [terms](https:/
 | --- | --- |
 | Prices are marked out of date | The daily price update hasn't run. Check current gold and silver prices before relying on the nisab. |
 | "Session not found" | The session expired. Claude can reuse the balances you already confirmed in the chat, or you can start a new one. |
-| "Provisional subtotal" | Some categories are not answered, were skipped, or need the full calculation. Answer them or ask Claude for the full estimate. |
+| "Provisional subtotal" | Some categories are not answered or were skipped, or an amount may already be part of another balance. Answer the open question or ask Claude for the full estimate. |
 | "Too many requests" | Wait a minute and try again. |
 | An amount is rejected | Amounts must be zero or more, in US dollars. Enter debts as positive numbers. |
 | Claude asks a question before it calculates | Some amounts are treated differently depending on the details. Say whether stocks are long-term or actively traded, whether gold is jewelry you wear or coins and bars, and which debts are due now. |

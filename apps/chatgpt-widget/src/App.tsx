@@ -9,8 +9,9 @@ import { NisabCard } from './components/Nisab';
 import { ZakatResultCard } from './components/ZakatResultCard';
 import { MethodologyComparisonCard } from './components/MethodologyComparisonCard';
 import { SessionProgressCard } from './components/SessionProgressCard';
-import { isAmount, money } from './format';
+import { isAmount, money, signedMoney } from './format';
 import { failure, readView, type View } from './state';
+import type { Change } from './types';
 import { useState, useCallback, useRef } from 'react';
 
 interface OpenAiBridge {
@@ -18,14 +19,19 @@ interface OpenAiBridge {
     openExternal?: (params: { href: string }) => Promise<void> | void;
 }
 
+/** The earlier card can stay visible in the chat, so say which total this one replaces. */
+function replaced(change?: Change) {
+    return change?.verified ? ` Earlier: ${money(change.previousZakatDue!)}. Difference: ${signedMoney(change.zakatChange!)}.` : '';
+}
+
 /** Name the new values, because an unchanged message would not be announced again. */
 function announcement(view: View) {
     switch (view.kind) {
         case 'pending': return 'Waiting for results…';
-        case 'result': return `Estimated Zakat updated: ${money(view.data.zakatDue)}, ${view.data.methodology}.`;
+        case 'result': return `Estimated Zakat updated: ${money(view.data.zakatDue)}, ${view.data.methodology}.` + replaced(view.data.change);
         case 'comparison': return `Zakat estimates updated for ${view.data.comparisons.length} methods.`;
         case 'session': return 'Session balances updated.' + (isAmount(view.data.runningZakat)
-            ? ` ${view.data.provisional ? 'Provisional subtotal' : 'Current estimate'}: ${money(view.data.runningZakat)}.` : '');
+            ? ` ${view.data.provisional ? 'Provisional subtotal' : 'Current estimate'}: ${money(view.data.runningZakat)}.` : '') + replaced(view.data.change);
         case 'nisab': return `Nisab updated: ${money(view.details.nisabValue)}, ${view.name}.`;
         case 'error': return '';
     }

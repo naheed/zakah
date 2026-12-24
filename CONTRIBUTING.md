@@ -52,6 +52,8 @@ If you are a scholar and would like to audit a preset, please open an issue or c
 
 ## Getting Started
 
+You need Node.js 22.12 or later.
+
 1. **Fork and clone the repository:**
    ```bash
    git clone https://github.com/naheed/zakah.git
@@ -61,14 +63,16 @@ If you are a scholar and would like to audit a preset, please open an issue or c
 
 2. **Configure environment:**
    ```bash
-   cp .env.example .env
+   cp apps/web/.env.example .env
    # Edit with Supabase credentials
    ```
 
 3. **Apply database migrations:**
    ```bash
+   cd apps/web
    supabase link --project-ref YOUR_PROJECT_ID
    supabase db push
+   cd ../..
    ```
 
 4. **Start the development server:**

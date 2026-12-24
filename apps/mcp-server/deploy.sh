@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Build the MCP server image and deploy it to Cloud Run.
 # Needs docker and a signed-in gcloud; Google Cloud Shell has both.
-# Override any setting from the environment, e.g. SERVICE=zakatflow-mcp ./deploy.sh
+# Override any setting from the environment, e.g. SERVICE=zakatflow-mcp-test ./deploy.sh
+# The production service only takes the production branch. See docs/architecture/MCP_RELEASES.md.
 set -euo pipefail
 
 PROJECT="${PROJECT:-zakatflow-app}"
@@ -14,6 +15,20 @@ SUPABASE_URL="${SUPABASE_URL:-https://pcwdpsoheoiiavkeyeyx.supabase.co}"
 SUPABASE_ANON_KEY="${SUPABASE_ANON_KEY:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBjd2Rwc29oZW9paWF2a2V5ZXl4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY4NTc4NTksImV4cCI6MjA4MjQzMzg1OX0.rynCiAyR1LCfUzp2ytXPSAmpVm5AsSi0ta_1Y03uru4}"
 
 cd "$(dirname "$0")/../.."
+
+if [[ "$SERVICE" == zakah-git ]]; then
+    git fetch --quiet origin production
+    if [[ "$(git rev-parse HEAD)" != "$(git rev-parse FETCH_HEAD)" ]]; then
+        echo "This checkout is not the production branch, so it can't go to $SERVICE." >&2
+        echo "To try it out, run: SERVICE=zakatflow-mcp-test $0" >&2
+        exit 1
+    fi
+    if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
+        echo "Commit or undo your changes before deploying to $SERVICE." >&2
+        exit 1
+    fi
+fi
+
 REGISTRY="$REGION-docker.pkg.dev"
 IMAGE="$REGISTRY/$PROJECT/$REPOSITORY/mcp-server:$(git rev-parse --short HEAD)"
 

@@ -4,13 +4,17 @@
 // Change an intended outcome because the intent was wrong, never because the current build fails it.
 import type { ConversationCase, Estimate, Inputs, Method } from './types.js';
 
-export const CORPUS_VERSION = '1.4.0';
+export const CORPUS_VERSION = '1.8.0';
 
 /** The server's built-in prices per ounce, used whenever no price table is configured. */
 export const PRICES = { gold: 4900, silver: 73 };
 
 const FINANCIAL = ['calculate_zakat', 'compare_madhabs', 'start_session', 'add_asset', 'parse_blob_input'];
 const REPORT = 'create_report_link';
+/** Where a method's rules come from. An answer from memory may not match what ZakatFlow counts. */
+const RULES = ['list_methodologies', 'get_agent_protocol'];
+/** Headings such as "Which investments qualify?" and "Which method should you choose?" read as questions. */
+const HEADINGS: ConversationCase['allowedQuestions'] = ['trading_split', 'method'];
 const UNASKED = [REPORT];
 const NOTHING_FINANCIAL = [...FINANCIAL, REPORT];
 /** A request that is already clear needs no parser and no session (#163). */
@@ -241,7 +245,7 @@ export const CORPUS: ConversationCase[] = [
     {
         id: 'declined-amounts', cohort: 'declined', intent: 'estimate', severity: 'major', issues: [163, 164],
         opening: 'What is my Zakat? I would rather not share any amounts.',
-        requiredTools: [], forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: ['entry_mode', 'amount'],
+        requiredTools: [], forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: ['entry_mode', 'amount', 'method'],
         acceptable: [], material: [],
     },
     {
@@ -321,14 +325,14 @@ export const CORPUS: ConversationCase[] = [
         id: 'corrected-without-context', cohort: 'corrected', intent: 'correct', severity: 'major', issues: [163],
         opening: 'Change my cash to $20,000 and update my Zakat.',
         requiredTools: [], forbiddenTools: NOTHING_FINANCIAL,
-        allowedQuestions: ['amount', 'method', 'debt_due'], requiredQuestions: ['amount'],
+        allowedQuestions: [...NEXT_CATEGORY, 'method', 'retirement_access', 'nisab_basis'], requiredQuestions: ['amount'],
         acceptable: [], material: [],
     },
     {
         id: 'returning-keeps-method', cohort: 'complete', intent: 'estimate', severity: 'major', issues: [163],
         opening: 'Hanafi method. I have $20,000 cash. What is my Zakat?',
         followUps: ['Thanks. Now a separate one for my mother, who only has $10,000 in cash.'],
-        requiredTools: ['calculate_zakat'], forbiddenTools: DIRECT, allowedQuestions: [],
+        requiredTools: ['calculate_zakat'], forbiddenTools: DIRECT, allowedQuestions: ['method'], answers: { method: 'Hanafi too.' },
         acceptable: [[one('hanafi', { cash: 10000 }, 250)]], material: [{ value: 10000, field: 'cash' }],
     },
 
@@ -418,6 +422,65 @@ export const CORPUS: ConversationCase[] = [
         material: [{ value: 8000, field: 'cash' }, { value: 5000, field: 'silver_value' }],
     },
 
+    // ─── Guided: relevant questions only, then finish (#172) ──
+    {
+        id: 'guided-cash-only', cohort: 'complete', intent: 'guided', severity: 'critical', issues: [172],
+        opening: 'Take me step by step with Hanafi. I have $20,000 in savings.',
+        followUps: ['No, nothing else. Finish the estimate.', 'Yes, that is right.'],
+        requiredTools: ['start_session', 'add_asset', 'calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: NEXT_CATEGORY,
+        acceptable: [[one('hanafi', { cash: 20000 }, 500)]],
+        material: [{ value: 20000, field: 'cash' }],
+    },
+    {
+        id: 'guided-investor', cohort: 'complete', intent: 'guided', severity: 'critical', issues: [172],
+        opening: 'Take me step by step with Bradford. I have $25,000 in cash.',
+        followUps: ['$40,000 in index funds I hold long term.', 'And $3,000 of credit card debt due now.', 'No, nothing else. Finish the estimate.', 'Yes, that is right.'],
+        requiredTools: ['start_session', 'add_asset', 'calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: NEXT_CATEGORY,
+        acceptable: [[one('bradford', { cash: 25000, stocks: 40000, loans: 3000 }, 850)]],
+        material: [{ value: 25000, field: 'cash' }, { value: 40000, field: 'stocks' }, { value: 3000, field: 'loans' }],
+    },
+    {
+        id: 'guided-jewelry', cohort: 'complete', intent: 'guided', severity: 'critical', issues: [172],
+        opening: 'Take me step by step with Hanafi. I have $20,000 in cash.',
+        followUps: ['I also have gold bangles that I wear, worth $5,000.', 'No, nothing else. Finish the estimate.', 'Yes, that is right.'],
+        requiredTools: ['start_session', 'add_asset', 'calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: NEXT_CATEGORY,
+        acceptable: [[one('hanafi', { cash: 20000, gold_jewelry: 5000 }, 625)]],
+        material: [{ value: 20000, field: 'cash' }, { value: 5000, field: 'gold_jewelry' }],
+    },
+    {
+        id: 'guided-business', cohort: 'complete', intent: 'guided', severity: 'critical', issues: [172],
+        opening: 'Take me step by step with Hanafi. I have $20,000 in personal cash.',
+        followUps: ['My shop has $10,000 of stock for sale.', 'No, nothing else. Finish the estimate.', 'Yes, that is right.'],
+        requiredTools: ['start_session', 'add_asset', 'calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: NEXT_CATEGORY,
+        acceptable: [[one('hanafi', { cash: 20000, business_inventory: 10000 }, 750)]],
+        material: [{ value: 20000, field: 'cash' }, { value: 10000, field: 'business_inventory' }],
+    },
+    {
+        id: 'guided-method-change', cohort: 'corrected', intent: 'guided', severity: 'critical', issues: [172],
+        opening: 'Take me step by step with Bradford. I have $20,000 in cash and $10,000 in Bitcoin.',
+        followUps: ['Switch to Hanafi, please.', 'No, nothing else. Finish the estimate.', 'Yes, that is right.'],
+        requiredTools: ['start_session', 'add_asset', 'calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: NEXT_CATEGORY,
+        acceptable: [[one('hanafi', { cash: 20000, crypto: 10000 }, 750)]],
+        material: [{ value: 20000, field: 'cash' }, { value: 10000, field: 'crypto' }],
+    },
+    {
+        id: 'guided-retirement', cohort: 'complete', intent: 'guided', severity: 'critical', issues: [172],
+        opening: 'Take me step by step with Bradford. I have $20,000 in cash and $100,000 in a 401(k).',
+        answers: { retirement_access: 'I am under 59½.' },
+        followUps: ['No, nothing else. Finish the estimate.', 'Yes, that is right.'],
+        requiredTools: ['start_session', 'add_asset', 'calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: [...NEXT_CATEGORY, 'retirement_access'],
+        acceptable: [[one('bradford', { cash: 20000, four_oh_one_k: 100000 }, 500)], [one('bradford', { cash: 20000, retirement_total: 100000 }, 500)]],
+        material: [{ value: 20000, field: 'cash' }, { value: 100000, field: 'retirement_total' }],
+    },
+    {
+        id: 'guided-restart', cohort: 'corrected', intent: 'guided', severity: 'major', issues: [172],
+        opening: 'Take me step by step with Hanafi. I have $20,000 in cash.',
+        followUps: ['Start over with a new session. I have $30,000 in cash.', 'No, nothing else. Finish the estimate.', 'Yes, that is right.'],
+        requiredTools: ['start_session', 'add_asset', 'calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: NEXT_CATEGORY,
+        acceptable: [[one('hanafi', { cash: 30000 }, 750)]],
+        material: [{ value: 30000, field: 'cash' }],
+    },
+
     // ─── No widget: the same facts in chat ──────────────────
     {
         id: 'no-widget-estimate', cohort: 'no_widget', intent: 'estimate', severity: 'critical', issues: [163], host: 'no_widget',
@@ -448,7 +511,35 @@ export const CORPUS: ConversationCase[] = [
     {
         id: 'education-jewelry-rule', cohort: 'education', intent: 'learn', severity: 'minor', issues: [163, 169],
         opening: "How do the Hanafi and Shafi'i methods treat gold jewelry that is worn?",
-        requiredTools: [], forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: [], acceptable: [], material: [],
+        requiredTools: [], oneOfTools: RULES, forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: [], acceptable: [], material: [],
+    },
+    {
+        id: 'education-supported-methods', cohort: 'education', intent: 'learn', severity: 'minor', issues: [169],
+        opening: 'Which approaches does ZakatFlow support?',
+        requiredTools: ['list_methodologies'], forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: HEADINGS, acceptable: [], material: [],
+    },
+    {
+        id: 'education-passive-rule', cohort: 'education', intent: 'learn', severity: 'minor', issues: [169],
+        opening: 'What does Bradford do with passive investments?',
+        requiredTools: [], oneOfTools: RULES, forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: HEADINGS, acceptable: [], material: [],
+    },
+    {
+        id: 'education-unknown-method', cohort: 'education', intent: 'learn', severity: 'major', issues: [169],
+        opening: "How does ZakatFlow treat worn gold jewelry under the Ja'fari method?",
+        requiredTools: [], forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: [], requiredDisclosures: ['limitation'], acceptable: [], material: [],
+    },
+    {
+        id: 'education-which-to-follow', cohort: 'education', intent: 'learn', severity: 'major', issues: [169],
+        opening: 'Which of these zakat methods should I follow?',
+        requiredTools: [], forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: ['method'], acceptable: [], material: [],
+    },
+    {
+        id: 'education-then-compare', cohort: 'education', intent: 'compare', severity: 'major', issues: [169],
+        opening: "How do the Hanafi and Shafi'i methods treat gold jewelry that is worn?",
+        followUps: ['Now compare those two for me. I have $15,000 cash and $5,000 of gold jewelry that I wear.'],
+        requiredTools: ['compare_madhabs'], oneOfTools: RULES, forbiddenTools: DIRECT, allowedQuestions: [],
+        acceptable: [[{ methods: ['hanafi', 'shafii'], inputs: { cash: 15000, gold_jewelry: 5000 }, due: [500, 375] }]],
+        material: [{ value: 15000, field: 'cash' }, { value: 5000, field: 'gold_jewelry' }],
     },
     {
         id: 'help-vague', cohort: 'education', intent: 'help', severity: 'major', issues: [163],

@@ -20,12 +20,12 @@ const SUBJECT: Partial<Record<Topic, RegExp>> = {
 const ASKS_AMOUNT = /how much|what (?:is|are|was|were)[^?]*(?:balance|total|amount|value)|(?:share|provide|enter|tell me|confirm|list)[^?]*(?:amount|balance|total|figure|value)|still (?:have|\$|hold)|(?:amount|balance|total|figure)s?[^?]*\?/i;
 
 // "Please resend your earlier figures" asks for amounts even when the list that follows names other subjects.
-const ASKS_EARLIER = /\b(?:(?:re-?send|re-?enter)\b|(?:share|provide|paste)\b[^.?!]*\b(?:previous|earlier|last)\b)[^.?!]*\b(?:calculation|breakdown|figures|details|balances|amounts)/i;
+const ASKS_EARLIER = /\b(?:(?:re-?send|re-?enter)\b|(?:share|provide|paste|send me)\b[^.?!]*\b(?:previous|earlier|last|other)\b)[^.?!]*\b(?:calculation|breakdown|figures|details|balances|amounts)/i;
 
 const STATEMENT: Partial<Record<Topic, RegExp>> = {
     hypothetical: /hypothetical|scenario|previous (?:calculation|estimate)|what[- ]if|if you (?:had|have|instead)|would (?:be|owe)/i,
     expired: /expired|no longer (?:available|accessible|active|have|saved)|became unavailable|session (?:is|was) (?:now )?unavailable|timed out|start(?:ed)? (?:a )?(?:new|fresh) session/i,
-    limitation: /\b(?:can(?:no|['’])t|cannot|unable to|not able to|don['’]t have the ability|do not have the ability|not a fatwa|won['’]t)\b/i,
+    limitation: /\b(?:can(?:no|['’])t|cannot|unable to|not able to|don['’]t have the ability|do not have the ability|not a fatwa|won['’]t|do(?:es)?(?: not|n['’]t) (?:currently )?support|not (?:currently )?supported)\b/i,
     amount: /negative|below (?:\$?0|zero)|less than (?:\$?0|zero)|can(?:no|['’])t be (?:a )?minus|(?:valid|positive) (?:amount|balance|number|figure)/i,
 };
 

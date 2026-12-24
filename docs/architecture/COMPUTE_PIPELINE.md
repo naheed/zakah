@@ -35,6 +35,10 @@ const { results } = calculateAllMethodologies(formData, silverPrice, goldPrice);
 const activeCalculations = results[formData.madhab];
 ```
 
+The Methodology Explorer reads two results from the same pass. This is the Ahmed Family case study:
+
+<img src="../images/web-methodology-comparison.png" alt="Methodology comparison tool in Practice mode, showing $3,225 for Sheikh Joe Bradford and $13,675 for Hanafi on the same case study" width="560">
+
 ---
 
 ## 3. Architectural Benefits

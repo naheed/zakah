@@ -31,6 +31,7 @@ import { registerDeleteData } from "./tools/delete_data.js";
 import { registerLegalTools } from "./tools/legal.js";
 import { registerWidgetTemplate } from "./widget/template.js";
 import { isGatewayConfigured } from "./gateway.js";
+import { SERVER_VERSION } from "./version.js";
 import type { McpClientSource } from "./tools/report_link.js";
 
 /** Infer the MCP client platform for report-link attribution. */
@@ -49,7 +50,7 @@ export function detectMcpClientSource(headers: {
 const SERVER_INSTRUCTIONS =
     "Estimates, not fatwas. For vague help, offer once: share approximate balances or go step by step. Given amounts, calculate without a menu. Explain rules without calculating. Never assume a school. " +
     "Clarify passive vs active trading, wearable jewelry vs bullion, debt currently due. Ask if under 59½, never their exact age. " +
-    "Sessions take each amount under its own field. State only totals a tool returned. Do not recommend a method by amount. Never ask about unmentioned debts. Unknown is not zero.";
+    "Sessions take each amount under its own field. State only totals a tool returned. Do not recommend a method: a scholar can. Never ask about unmentioned debts. Unknown is not zero.";
 
 const DEFAULT_RATE_LIMIT_PER_MIN = 120;
 const RATE_WINDOW_MS = 60 * 1000;
@@ -107,7 +108,7 @@ export function createMcpServer(options: { clientSource?: McpClientSource } = {}
     const mcp = new McpServer(
         {
             name: "ZakatFlow",
-            version: "1.0.0",
+            version: SERVER_VERSION,
         },
         {
             instructions: SERVER_INSTRUCTIONS,
@@ -158,7 +159,8 @@ export function createApp(options: CreateAppOptions = {}): express.Express {
     });
 
     app.get("/health", (_req, res) => {
-        res.json({ status: "ok" });
+        // K_REVISION is the Cloud Run revision, which a rollback needs.
+        res.json({ status: "ok", version: SERVER_VERSION, revision: process.env.K_REVISION });
     });
 
     // OpenAI Plugin Portal domain verification challenge

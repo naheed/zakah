@@ -4,6 +4,7 @@ import { AssetMatrix } from './AssetMatrix';
 import type { FollowUp } from './Actions';
 import { useEffect, useState } from 'react';
 import { Explanation } from './Explanation';
+import { contextualQuestion } from '../followUp';
 import { PriceDate } from './Nisab';
 import { isAmount, money } from '../format';
 import type { ComparisonResult, MethodologyEntry } from '../types';
@@ -69,7 +70,8 @@ export function MethodologyComparisonCard({ result, app, send }: { result: Compa
             <Explanation result={result} referenceId={reference?.methodologyId}/>
             <PriceDate details={valid[0]?.nisabDetails}/>
             {valid.length < rows.length && <p role="status">Ask in chat to retry the unavailable methods.</p>}
-            {valid.length > 1 && <AssetMatrix rows={rows} app={app} send={send} referenceId={reference?.methodologyId}/>}
+            {valid.length > 1 && <AssetMatrix rows={rows} app={app} send={send} referenceId={reference?.methodologyId}
+                question={contextualQuestion(result, reference?.methodologyId)}/>}
             <p className="zf-disclaimer">For a personal ruling, consult a qualified scholar.</p>
         </section>
     );

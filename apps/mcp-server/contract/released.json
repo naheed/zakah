@@ -1,0 +1,3099 @@
+{
+ "version": "1.1.0",
+ "resources": [
+  "ui://zakatflow/calculator-widget.html"
+ ],
+ "tools": [
+  {
+   "name": "add_asset",
+   "resourceUri": "ui://zakatflow/calculator-widget.html",
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   },
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "sessionId": {
+      "type": "string"
+     },
+     "operation": {
+      "type": "string",
+      "enum": [
+       "add",
+       "set",
+       "remove",
+       "skip",
+       "reclassify",
+       "change_method",
+       "review",
+       "finish"
+      ]
+     },
+     "expectedRevision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+     },
+     "assetType": {
+      "type": "string",
+      "enum": [
+       "cash",
+       "gold",
+       "silver",
+       "stocks",
+       "retirement",
+       "loans",
+       "gold_grams",
+       "silver_grams",
+       "roth_ira_contributions",
+       "roth_ira_earnings",
+       "traditional_ira",
+       "four_oh_one_k",
+       "gold_jewelry",
+       "silver_jewelry",
+       "crypto",
+       "crypto_trading",
+       "staked_assets",
+       "staked_rewards",
+       "liquidity_pool",
+       "active_trading",
+       "reits",
+       "dividends",
+       "hsa_balance",
+       "revocable_trust",
+       "irrevocable_trust",
+       "real_estate_for_sale",
+       "land_banking",
+       "rental_income",
+       "business_cash",
+       "business_inventory",
+       "illiquid_assets",
+       "livestock",
+       "good_debt_owed",
+       "bad_debt_recovered",
+       "unpaid_bills",
+       "monthly_mortgage",
+       "student_loans",
+       "property_tax",
+       "living_expenses"
+      ]
+     },
+     "fromType": {
+      "type": "string",
+      "enum": [
+       "cash",
+       "gold",
+       "silver",
+       "stocks",
+       "retirement",
+       "loans",
+       "gold_grams",
+       "silver_grams",
+       "roth_ira_contributions",
+       "roth_ira_earnings",
+       "traditional_ira",
+       "four_oh_one_k",
+       "gold_jewelry",
+       "silver_jewelry",
+       "crypto",
+       "crypto_trading",
+       "staked_assets",
+       "staked_rewards",
+       "liquidity_pool",
+       "active_trading",
+       "reits",
+       "dividends",
+       "hsa_balance",
+       "revocable_trust",
+       "irrevocable_trust",
+       "real_estate_for_sale",
+       "land_banking",
+       "rental_income",
+       "business_cash",
+       "business_inventory",
+       "illiquid_assets",
+       "livestock",
+       "good_debt_owed",
+       "bad_debt_recovered",
+       "unpaid_bills",
+       "monthly_mortgage",
+       "student_loans",
+       "property_tax",
+       "living_expenses"
+      ]
+     },
+     "amount": {
+      "type": "number"
+     },
+     "separateHolding": {
+      "type": "boolean"
+     },
+     "madhab": {
+      "type": "string",
+      "enum": [
+       "bradford",
+       "hanafi",
+       "shafii",
+       "maliki",
+       "hanbali",
+       "amja",
+       "qaradawi",
+       "tahir_anwar"
+      ]
+     },
+     "over_59_half": {
+      "type": "boolean"
+     },
+     "first_retirement_access_year": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "sessionId"
+    ],
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "type": {
+      "type": "string",
+      "const": "session_progress"
+     },
+     "sessionId": {
+      "type": "string"
+     },
+     "methodology": {
+      "type": "string"
+     },
+     "methodologyId": {
+      "type": "string",
+      "enum": [
+       "bradford",
+       "hanafi",
+       "shafii",
+       "maliki",
+       "hanbali",
+       "amja",
+       "qaradawi",
+       "tahir_anwar"
+      ]
+     },
+     "revision": {
+      "type": "number"
+     },
+     "expiresAt": {
+      "type": "string"
+     },
+     "assets": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "enum": [
+          "cash",
+          "gold",
+          "silver",
+          "stocks",
+          "retirement",
+          "loans"
+         ]
+        },
+        "amount": {
+         "type": "number"
+        }
+       },
+       "required": [
+        "type",
+        "amount"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "balances": {
+      "type": "object",
+      "propertyNames": {
+       "type": "string",
+       "enum": [
+        "cash",
+        "gold",
+        "silver",
+        "stocks",
+        "retirement",
+        "loans"
+       ]
+      },
+      "additionalProperties": {
+       "type": "number"
+      },
+      "required": [
+       "cash",
+       "gold",
+       "silver",
+       "stocks",
+       "retirement",
+       "loans"
+      ]
+     },
+     "details": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "field": {
+         "type": "string",
+         "enum": [
+          "gold_grams",
+          "silver_grams",
+          "roth_ira_contributions",
+          "roth_ira_earnings",
+          "traditional_ira",
+          "four_oh_one_k",
+          "gold_jewelry",
+          "silver_jewelry",
+          "crypto",
+          "crypto_trading",
+          "staked_assets",
+          "staked_rewards",
+          "liquidity_pool",
+          "active_trading",
+          "reits",
+          "dividends",
+          "hsa_balance",
+          "revocable_trust",
+          "irrevocable_trust",
+          "real_estate_for_sale",
+          "land_banking",
+          "rental_income",
+          "business_cash",
+          "business_inventory",
+          "illiquid_assets",
+          "livestock",
+          "good_debt_owed",
+          "bad_debt_recovered",
+          "unpaid_bills",
+          "monthly_mortgage",
+          "student_loans",
+          "property_tax",
+          "living_expenses"
+         ]
+        },
+        "label": {
+         "type": "string"
+        },
+        "kind": {
+         "type": "string",
+         "enum": [
+          "asset",
+          "deduction"
+         ]
+        },
+        "unit": {
+         "type": "string",
+         "enum": [
+          "usd",
+          "usd_per_month",
+          "grams"
+         ]
+        },
+        "value": {
+         "type": "number"
+        }
+       },
+       "required": [
+        "field",
+        "label",
+        "kind",
+        "unit",
+        "value"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "reviewedCategories": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "cash",
+        "gold",
+        "silver",
+        "stocks",
+        "retirement",
+        "loans"
+       ]
+      }
+     },
+     "skippedCategories": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "cash",
+        "gold",
+        "silver",
+        "stocks",
+        "retirement",
+        "loans"
+       ]
+      }
+     },
+     "unansweredCategories": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "cash",
+        "gold",
+        "silver",
+        "stocks",
+        "retirement",
+        "loans"
+       ]
+      }
+     },
+     "runningZakat": {
+      "type": "number"
+     },
+     "provisional": {
+      "type": "boolean"
+     },
+     "nextHint": {
+      "type": "string"
+     },
+     "handoff": {
+      "type": "object",
+      "properties": {
+       "tool": {
+        "type": "string",
+        "const": "calculate_zakat"
+       },
+       "amounts": {
+        "type": "object",
+        "properties": {
+         "cash": {
+          "type": "number",
+          "minimum": 0
+         },
+         "gold_value": {
+          "type": "number",
+          "minimum": 0
+         },
+         "gold_grams": {
+          "type": "number",
+          "minimum": 0
+         },
+         "gold_jewelry": {
+          "type": "number",
+          "minimum": 0
+         },
+         "silver_value": {
+          "type": "number",
+          "minimum": 0
+         },
+         "silver_grams": {
+          "type": "number",
+          "minimum": 0
+         },
+         "silver_jewelry": {
+          "type": "number",
+          "minimum": 0
+         },
+         "crypto": {
+          "type": "number",
+          "minimum": 0
+         },
+         "crypto_trading": {
+          "type": "number",
+          "minimum": 0
+         },
+         "staked_assets": {
+          "type": "number",
+          "minimum": 0
+         },
+         "staked_rewards": {
+          "type": "number",
+          "minimum": 0
+         },
+         "liquidity_pool": {
+          "type": "number",
+          "minimum": 0
+         },
+         "stocks": {
+          "type": "number",
+          "minimum": 0
+         },
+         "active_trading": {
+          "type": "number",
+          "minimum": 0
+         },
+         "reits": {
+          "type": "number",
+          "minimum": 0
+         },
+         "dividends": {
+          "type": "number",
+          "minimum": 0
+         },
+         "retirement_total": {
+          "type": "number",
+          "minimum": 0
+         },
+         "roth_ira_contributions": {
+          "type": "number",
+          "minimum": 0
+         },
+         "roth_ira_earnings": {
+          "type": "number",
+          "minimum": 0
+         },
+         "traditional_ira": {
+          "type": "number",
+          "minimum": 0
+         },
+         "four_oh_one_k": {
+          "type": "number",
+          "minimum": 0
+         },
+         "hsa_balance": {
+          "type": "number",
+          "minimum": 0
+         },
+         "over_59_half": {
+          "type": "boolean"
+         },
+         "first_retirement_access_year": {
+          "type": "boolean"
+         },
+         "revocable_trust": {
+          "type": "number",
+          "minimum": 0
+         },
+         "irrevocable_trust": {
+          "type": "number",
+          "minimum": 0
+         },
+         "real_estate_for_sale": {
+          "type": "number",
+          "minimum": 0
+         },
+         "land_banking": {
+          "type": "number",
+          "minimum": 0
+         },
+         "rental_income": {
+          "type": "number",
+          "minimum": 0
+         },
+         "business_cash": {
+          "type": "number",
+          "minimum": 0
+         },
+         "business_inventory": {
+          "type": "number",
+          "minimum": 0
+         },
+         "illiquid_assets": {
+          "type": "number",
+          "minimum": 0
+         },
+         "livestock": {
+          "type": "number",
+          "minimum": 0
+         },
+         "good_debt_owed": {
+          "type": "number",
+          "minimum": 0
+         },
+         "bad_debt_recovered": {
+          "type": "number",
+          "minimum": 0
+         },
+         "loans": {
+          "type": "number",
+          "minimum": 0
+         },
+         "unpaid_bills": {
+          "type": "number",
+          "minimum": 0
+         },
+         "monthly_mortgage": {
+          "type": "number",
+          "minimum": 0
+         },
+         "student_loans": {
+          "type": "number",
+          "minimum": 0
+         },
+         "property_tax": {
+          "type": "number",
+          "minimum": 0
+         },
+         "living_expenses": {
+          "type": "number",
+          "minimum": 0
+         }
+        },
+        "additionalProperties": false
+       },
+       "confirmedInput": {
+        "type": "object",
+        "properties": {
+         "cash": {
+          "type": "number",
+          "minimum": 0
+         },
+         "gold_value": {
+          "type": "number",
+          "minimum": 0
+         },
+         "gold_grams": {
+          "type": "number",
+          "minimum": 0
+         },
+         "gold_jewelry": {
+          "type": "number",
+          "minimum": 0
+         },
+         "silver_value": {
+          "type": "number",
+          "minimum": 0
+         },
+         "silver_grams": {
+          "type": "number",
+          "minimum": 0
+         },
+         "silver_jewelry": {
+          "type": "number",
+          "minimum": 0
+         },
+         "crypto": {
+          "type": "number",
+          "minimum": 0
+         },
+         "crypto_trading": {
+          "type": "number",
+          "minimum": 0
+         },
+         "staked_assets": {
+          "type": "number",
+          "minimum": 0
+         },
+         "staked_rewards": {
+          "type": "number",
+          "minimum": 0
+         },
+         "liquidity_pool": {
+          "type": "number",
+          "minimum": 0
+         },
+         "stocks": {
+          "type": "number",
+          "minimum": 0
+         },
+         "active_trading": {
+          "type": "number",
+          "minimum": 0
+         },
+         "reits": {
+          "type": "number",
+          "minimum": 0
+         },
+         "dividends": {
+          "type": "number",
+          "minimum": 0
+         },
+         "retirement_total": {
+          "type": "number",
+          "minimum": 0
+         },
+         "roth_ira_contributions": {
+          "type": "number",
+          "minimum": 0
+         },
+         "roth_ira_earnings": {
+          "type": "number",
+          "minimum": 0
+         },
+         "traditional_ira": {
+          "type": "number",
+          "minimum": 0
+         },
+         "four_oh_one_k": {
+          "type": "number",
+          "minimum": 0
+         },
+         "hsa_balance": {
+          "type": "number",
+          "minimum": 0
+         },
+         "over_59_half": {
+          "type": "boolean"
+         },
+         "first_retirement_access_year": {
+          "type": "boolean"
+         },
+         "revocable_trust": {
+          "type": "number",
+          "minimum": 0
+         },
+         "irrevocable_trust": {
+          "type": "number",
+          "minimum": 0
+         },
+         "real_estate_for_sale": {
+          "type": "number",
+          "minimum": 0
+         },
+         "land_banking": {
+          "type": "number",
+          "minimum": 0
+         },
+         "rental_income": {
+          "type": "number",
+          "minimum": 0
+         },
+         "business_cash": {
+          "type": "number",
+          "minimum": 0
+         },
+         "business_inventory": {
+          "type": "number",
+          "minimum": 0
+         },
+         "illiquid_assets": {
+          "type": "number",
+          "minimum": 0
+         },
+         "livestock": {
+          "type": "number",
+          "minimum": 0
+         },
+         "good_debt_owed": {
+          "type": "number",
+          "minimum": 0
+         },
+         "bad_debt_recovered": {
+          "type": "number",
+          "minimum": 0
+         },
+         "loans": {
+          "type": "number",
+          "minimum": 0
+         },
+         "unpaid_bills": {
+          "type": "number",
+          "minimum": 0
+         },
+         "monthly_mortgage": {
+          "type": "number",
+          "minimum": 0
+         },
+         "student_loans": {
+          "type": "number",
+          "minimum": 0
+         },
+         "property_tax": {
+          "type": "number",
+          "minimum": 0
+         },
+         "living_expenses": {
+          "type": "number",
+          "minimum": 0
+         },
+         "madhab": {
+          "type": "string",
+          "enum": [
+           "bradford",
+           "hanafi",
+           "shafii",
+           "maliki",
+           "hanbali",
+           "amja",
+           "qaradawi",
+           "tahir_anwar"
+          ]
+         }
+        },
+        "additionalProperties": false
+       },
+       "possibleOverlaps": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "category": {
+           "type": "string",
+           "enum": [
+            "cash",
+            "gold",
+            "silver",
+            "stocks",
+            "retirement",
+            "loans"
+           ]
+          },
+          "fields": {
+           "type": "array",
+           "items": {
+            "type": "string",
+            "enum": [
+             "gold_grams",
+             "silver_grams",
+             "roth_ira_contributions",
+             "roth_ira_earnings",
+             "traditional_ira",
+             "four_oh_one_k",
+             "gold_jewelry",
+             "silver_jewelry",
+             "crypto",
+             "crypto_trading",
+             "staked_assets",
+             "staked_rewards",
+             "liquidity_pool",
+             "active_trading",
+             "reits",
+             "dividends",
+             "hsa_balance",
+             "revocable_trust",
+             "irrevocable_trust",
+             "real_estate_for_sale",
+             "land_banking",
+             "rental_income",
+             "business_cash",
+             "business_inventory",
+             "illiquid_assets",
+             "livestock",
+             "good_debt_owed",
+             "bad_debt_recovered",
+             "unpaid_bills",
+             "monthly_mortgage",
+             "student_loans",
+             "property_tax",
+             "living_expenses"
+            ]
+           }
+          }
+         },
+         "required": [
+          "category",
+          "fields"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "tool",
+       "amounts",
+       "confirmedInput",
+       "possibleOverlaps"
+      ],
+      "additionalProperties": false
+     },
+     "calculationInput": {
+      "type": "object",
+      "properties": {
+       "cash": {
+        "type": "number",
+        "minimum": 0
+       },
+       "gold_value": {
+        "type": "number",
+        "minimum": 0
+       },
+       "gold_grams": {
+        "type": "number",
+        "minimum": 0
+       },
+       "gold_jewelry": {
+        "type": "number",
+        "minimum": 0
+       },
+       "silver_value": {
+        "type": "number",
+        "minimum": 0
+       },
+       "silver_grams": {
+        "type": "number",
+        "minimum": 0
+       },
+       "silver_jewelry": {
+        "type": "number",
+        "minimum": 0
+       },
+       "crypto": {
+        "type": "number",
+        "minimum": 0
+       },
+       "crypto_trading": {
+        "type": "number",
+        "minimum": 0
+       },
+       "staked_assets": {
+        "type": "number",
+        "minimum": 0
+       },
+       "staked_rewards": {
+        "type": "number",
+        "minimum": 0
+       },
+       "liquidity_pool": {
+        "type": "number",
+        "minimum": 0
+       },
+       "stocks": {
+        "type": "number",
+        "minimum": 0
+       },
+       "active_trading": {
+        "type": "number",
+        "minimum": 0
+       },
+       "reits": {
+        "type": "number",
+        "minimum": 0
+       },
+       "dividends": {
+        "type": "number",
+        "minimum": 0
+       },
+       "retirement_total": {
+        "type": "number",
+        "minimum": 0
+       },
+       "roth_ira_contributions": {
+        "type": "number",
+        "minimum": 0
+       },
+       "roth_ira_earnings": {
+        "type": "number",
+        "minimum": 0
+       },
+       "traditional_ira": {
+        "type": "number",
+        "minimum": 0
+       },
+       "four_oh_one_k": {
+        "type": "number",
+        "minimum": 0
+       },
+       "hsa_balance": {
+        "type": "number",
+        "minimum": 0
+       },
+       "over_59_half": {
+        "type": "boolean"
+       },
+       "first_retirement_access_year": {
+        "type": "boolean"
+       },
+       "revocable_trust": {
+        "type": "number",
+        "minimum": 0
+       },
+       "irrevocable_trust": {
+        "type": "number",
+        "minimum": 0
+       },
+       "real_estate_for_sale": {
+        "type": "number",
+        "minimum": 0
+       },
+       "land_banking": {
+        "type": "number",
+        "minimum": 0
+       },
+       "rental_income": {
+        "type": "number",
+        "minimum": 0
+       },
+       "business_cash": {
+        "type": "number",
+        "minimum": 0
+       },
+       "business_inventory": {
+        "type": "number",
+        "minimum": 0
+       },
+       "illiquid_assets": {
+        "type": "number",
+        "minimum": 0
+       },
+       "livestock": {
+        "type": "number",
+        "minimum": 0
+       },
+       "good_debt_owed": {
+        "type": "number",
+        "minimum": 0
+       },
+       "bad_debt_recovered": {
+        "type": "number",
+        "minimum": 0
+       },
+       "loans": {
+        "type": "number",
+        "minimum": 0
+       },
+       "unpaid_bills": {
+        "type": "number",
+        "minimum": 0
+       },
+       "monthly_mortgage": {
+        "type": "number",
+        "minimum": 0
+       },
+       "student_loans": {
+        "type": "number",
+        "minimum": 0
+       },
+       "property_tax": {
+        "type": "number",
+        "minimum": 0
+       },
+       "living_expenses": {
+        "type": "number",
+        "minimum": 0
+       },
+       "madhab": {
+        "type": "string",
+        "enum": [
+         "bradford",
+         "hanafi",
+         "shafii",
+         "maliki",
+         "hanbali",
+         "amja",
+         "qaradawi",
+         "tahir_anwar"
+        ]
+       }
+      },
+      "required": [
+       "cash",
+       "madhab"
+      ],
+      "additionalProperties": false
+     },
+     "change": {
+      "type": "object",
+      "properties": {
+       "verified": {
+        "type": "boolean"
+       },
+       "previousZakatDue": {
+        "type": "number"
+       },
+       "zakatChange": {
+        "type": "number"
+       },
+       "changed": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "notes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "required": [
+       "verified",
+       "changed",
+       "notes"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "type",
+     "sessionId",
+     "methodology",
+     "methodologyId",
+     "revision",
+     "expiresAt",
+     "assets",
+     "balances",
+     "details",
+     "reviewedCategories",
+     "skippedCategories",
+     "unansweredCategories",
+     "runningZakat",
+     "provisional",
+     "nextHint"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "name": "calculate_zakat",
+   "resourceUri": "ui://zakatflow/calculator-widget.html",
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "cash": {
+      "type": "number",
+      "minimum": 0
+     },
+     "gold_value": {
+      "type": "number",
+      "minimum": 0
+     },
+     "gold_grams": {
+      "type": "number",
+      "minimum": 0
+     },
+     "gold_jewelry": {
+      "type": "number",
+      "minimum": 0
+     },
+     "silver_value": {
+      "type": "number",
+      "minimum": 0
+     },
+     "silver_grams": {
+      "type": "number",
+      "minimum": 0
+     },
+     "silver_jewelry": {
+      "type": "number",
+      "minimum": 0
+     },
+     "crypto": {
+      "type": "number",
+      "minimum": 0
+     },
+     "crypto_trading": {
+      "type": "number",
+      "minimum": 0
+     },
+     "staked_assets": {
+      "type": "number",
+      "minimum": 0
+     },
+     "staked_rewards": {
+      "type": "number",
+      "minimum": 0
+     },
+     "liquidity_pool": {
+      "type": "number",
+      "minimum": 0
+     },
+     "stocks": {
+      "type": "number",
+      "minimum": 0
+     },
+     "active_trading": {
+      "type": "number",
+      "minimum": 0
+     },
+     "reits": {
+      "type": "number",
+      "minimum": 0
+     },
+     "dividends": {
+      "type": "number",
+      "minimum": 0
+     },
+     "retirement_total": {
+      "type": "number",
+      "minimum": 0
+     },
+     "roth_ira_contributions": {
+      "type": "number",
+      "minimum": 0
+     },
+     "roth_ira_earnings": {
+      "type": "number",
+      "minimum": 0
+     },
+     "traditional_ira": {
+      "type": "number",
+      "minimum": 0
+     },
+     "four_oh_one_k": {
+      "type": "number",
+      "minimum": 0
+     },
+     "hsa_balance": {
+      "type": "number",
+      "minimum": 0
+     },
+     "over_59_half": {
+      "type": "boolean"
+     },
+     "first_retirement_access_year": {
+      "type": "boolean"
+     },
+     "revocable_trust": {
+      "type": "number",
+      "minimum": 0
+     },
+     "irrevocable_trust": {
+      "type": "number",
+      "minimum": 0
+     },
+     "real_estate_for_sale": {
+      "type": "number",
+      "minimum": 0
+     },
+     "land_banking": {
+      "type": "number",
+      "minimum": 0
+     },
+     "rental_income": {
+      "type": "number",
+      "minimum": 0
+     },
+     "business_cash": {
+      "type": "number",
+      "minimum": 0
+     },
+     "business_inventory": {
+      "type": "number",
+      "minimum": 0
+     },
+     "illiquid_assets": {
+      "type": "number",
+      "minimum": 0
+     },
+     "livestock": {
+      "type": "number",
+      "minimum": 0
+     },
+     "good_debt_owed": {
+      "type": "number",
+      "minimum": 0
+     },
+     "bad_debt_recovered": {
+      "type": "number",
+      "minimum": 0
+     },
+     "loans": {
+      "type": "number",
+      "minimum": 0
+     },
+     "unpaid_bills": {
+      "type": "number",
+      "minimum": 0
+     },
+     "monthly_mortgage": {
+      "type": "number",
+      "minimum": 0
+     },
+     "student_loans": {
+      "type": "number",
+      "minimum": 0
+     },
+     "property_tax": {
+      "type": "number",
+      "minimum": 0
+     },
+     "living_expenses": {
+      "type": "number",
+      "minimum": 0
+     },
+     "madhab": {
+      "type": "string",
+      "enum": [
+       "bradford",
+       "hanafi",
+       "shafii",
+       "maliki",
+       "hanbali",
+       "amja",
+       "qaradawi",
+       "tahir_anwar"
+      ]
+     },
+     "nisab_standard": {
+      "type": "string",
+      "enum": [
+       "silver",
+       "gold"
+      ]
+     },
+     "corrects": {
+      "type": "string",
+      "maxLength": 4000
+     }
+    },
+    "required": [
+     "cash"
+    ],
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "zakatDue": {
+      "type": "number"
+     },
+     "totalAssets": {
+      "type": "number"
+     },
+     "totalLiabilities": {
+      "type": "number"
+     },
+     "netZakatableWealth": {
+      "type": "number"
+     },
+     "nisab": {
+      "type": "number"
+     },
+     "nisabDetails": {
+      "type": "object",
+      "properties": {
+       "standard": {
+        "type": "string",
+        "enum": [
+         "gold",
+         "silver"
+        ]
+       },
+       "gramsRequired": {
+        "type": "number"
+       },
+       "nisabValue": {
+        "type": "number"
+       },
+       "asOf": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "freshness": {
+        "type": "string",
+        "enum": [
+         "current",
+         "stale",
+         "fallback"
+        ]
+       },
+       "basis": {
+        "type": "string",
+        "enum": [
+         "default",
+         "override"
+        ]
+       }
+      },
+      "required": [
+       "standard",
+       "gramsRequired",
+       "nisabValue",
+       "asOf",
+       "freshness",
+       "basis"
+      ],
+      "additionalProperties": false
+     },
+     "isAboveNisab": {
+      "type": "boolean"
+     },
+     "methodology": {
+      "type": "string"
+     },
+     "methodologyId": {
+      "type": "string"
+     },
+     "reportLink": {
+      "type": "string"
+     },
+     "breakdown": {
+      "type": "object",
+      "properties": {
+       "reconciled": {
+        "type": "boolean"
+       },
+       "items": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "label": {
+           "type": "string"
+          },
+          "gross": {
+           "type": "number"
+          },
+          "counted": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "id",
+          "label",
+          "gross",
+          "counted"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "deductions": {
+        "type": "number"
+       },
+       "rate": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "rateOverrides": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "label": {
+           "type": "string"
+          },
+          "amount": {
+           "type": "number"
+          },
+          "rate": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "label",
+          "amount",
+          "rate"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "assumptions": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "required": [
+       "reconciled",
+       "items",
+       "deductions",
+       "rate",
+       "assumptions"
+      ],
+      "additionalProperties": false
+     },
+     "review": {
+      "type": "object",
+      "properties": {
+       "version": {
+        "type": "number",
+        "const": 1
+       },
+       "methodologyBasis": {
+        "type": "string",
+        "enum": [
+         "requested",
+         "default"
+        ]
+       },
+       "inputs": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "label": {
+           "type": "string"
+          },
+          "kind": {
+           "type": "string",
+           "enum": [
+            "asset",
+            "deduction"
+           ]
+          },
+          "value": {
+           "type": "number"
+          },
+          "unit": {
+           "type": "string",
+           "enum": [
+            "usd",
+            "usd_per_month",
+            "grams"
+           ]
+          },
+          "provenance": {
+           "type": "string",
+           "const": "unknown"
+          }
+         },
+         "required": [
+          "id",
+          "label",
+          "kind",
+          "value",
+          "unit"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "qualifiers": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "enum": [
+            "over_59_half",
+            "first_retirement_access_year"
+           ]
+          },
+          "value": {
+           "type": "boolean"
+          },
+          "basis": {
+           "type": "string",
+           "enum": [
+            "entered",
+            "assumed"
+           ]
+          }
+         },
+         "required": [
+          "id",
+          "value",
+          "basis"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "version",
+       "inputs",
+       "qualifiers"
+      ],
+      "additionalProperties": false
+     },
+     "estimateRef": {
+      "type": "string"
+     },
+     "change": {
+      "type": "object",
+      "properties": {
+       "verified": {
+        "type": "boolean"
+       },
+       "previousZakatDue": {
+        "type": "number"
+       },
+       "zakatChange": {
+        "type": "number"
+       },
+       "changed": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "notes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "required": [
+       "verified",
+       "changed",
+       "notes"
+      ],
+      "additionalProperties": false
+     },
+     "metalPrices": {
+      "type": "object",
+      "properties": {
+       "gold": {
+        "type": "number"
+       },
+       "silver": {
+        "type": "number"
+       },
+       "asOf": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "gold",
+       "silver",
+       "asOf"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "zakatDue",
+     "totalAssets",
+     "totalLiabilities",
+     "netZakatableWealth",
+     "nisab",
+     "nisabDetails",
+     "isAboveNisab",
+     "methodology",
+     "methodologyId",
+     "reportLink",
+     "breakdown",
+     "estimateRef",
+     "metalPrices"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "name": "compare_madhabs",
+   "resourceUri": "ui://zakatflow/calculator-widget.html",
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "methodologies": {
+      "minItems": 2,
+      "maxItems": 4,
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "bradford",
+        "hanafi",
+        "shafii",
+        "maliki",
+        "hanbali",
+        "amja",
+        "qaradawi",
+        "tahir_anwar"
+       ]
+      }
+     },
+     "cash": {
+      "type": "number",
+      "minimum": 0
+     },
+     "gold_value": {
+      "type": "number",
+      "minimum": 0
+     },
+     "gold_grams": {
+      "type": "number",
+      "minimum": 0
+     },
+     "gold_jewelry": {
+      "type": "number",
+      "minimum": 0
+     },
+     "silver_value": {
+      "type": "number",
+      "minimum": 0
+     },
+     "silver_grams": {
+      "type": "number",
+      "minimum": 0
+     },
+     "silver_jewelry": {
+      "type": "number",
+      "minimum": 0
+     },
+     "crypto": {
+      "type": "number",
+      "minimum": 0
+     },
+     "crypto_trading": {
+      "type": "number",
+      "minimum": 0
+     },
+     "staked_assets": {
+      "type": "number",
+      "minimum": 0
+     },
+     "staked_rewards": {
+      "type": "number",
+      "minimum": 0
+     },
+     "liquidity_pool": {
+      "type": "number",
+      "minimum": 0
+     },
+     "stocks": {
+      "type": "number",
+      "minimum": 0
+     },
+     "active_trading": {
+      "type": "number",
+      "minimum": 0
+     },
+     "reits": {
+      "type": "number",
+      "minimum": 0
+     },
+     "dividends": {
+      "type": "number",
+      "minimum": 0
+     },
+     "roth_ira_contributions": {
+      "type": "number",
+      "minimum": 0
+     },
+     "roth_ira_earnings": {
+      "type": "number",
+      "minimum": 0
+     },
+     "traditional_ira": {
+      "type": "number",
+      "minimum": 0
+     },
+     "four_oh_one_k": {
+      "type": "number",
+      "minimum": 0
+     },
+     "hsa_balance": {
+      "type": "number",
+      "minimum": 0
+     },
+     "over_59_half": {
+      "type": "boolean"
+     },
+     "first_retirement_access_year": {
+      "type": "boolean"
+     },
+     "revocable_trust": {
+      "type": "number",
+      "minimum": 0
+     },
+     "irrevocable_trust": {
+      "type": "number",
+      "minimum": 0
+     },
+     "real_estate_for_sale": {
+      "type": "number",
+      "minimum": 0
+     },
+     "land_banking": {
+      "type": "number",
+      "minimum": 0
+     },
+     "rental_income": {
+      "type": "number",
+      "minimum": 0
+     },
+     "business_cash": {
+      "type": "number",
+      "minimum": 0
+     },
+     "business_inventory": {
+      "type": "number",
+      "minimum": 0
+     },
+     "illiquid_assets": {
+      "type": "number",
+      "minimum": 0
+     },
+     "livestock": {
+      "type": "number",
+      "minimum": 0
+     },
+     "good_debt_owed": {
+      "type": "number",
+      "minimum": 0
+     },
+     "bad_debt_recovered": {
+      "type": "number",
+      "minimum": 0
+     },
+     "loans": {
+      "type": "number",
+      "minimum": 0
+     },
+     "unpaid_bills": {
+      "type": "number",
+      "minimum": 0
+     },
+     "monthly_mortgage": {
+      "type": "number",
+      "minimum": 0
+     },
+     "student_loans": {
+      "type": "number",
+      "minimum": 0
+     },
+     "property_tax": {
+      "type": "number",
+      "minimum": 0
+     },
+     "living_expenses": {
+      "type": "number",
+      "minimum": 0
+     },
+     "retirement": {
+      "type": "number",
+      "minimum": 0
+     }
+    },
+    "required": [
+     "methodologies",
+     "cash"
+    ],
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "type": {
+      "type": "string",
+      "const": "comparison"
+     },
+     "differences": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "from": {
+         "type": "string"
+        },
+        "to": {
+         "type": "string"
+        },
+        "kind": {
+         "type": "string",
+         "enum": [
+          "assets",
+          "deductions",
+          "threshold",
+          "rate",
+          "combined"
+         ]
+        },
+        "itemIds": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "netChange": {
+         "type": "number"
+        },
+        "zakatChange": {
+         "type": "number"
+        }
+       },
+       "required": [
+        "from",
+        "to",
+        "kind",
+        "itemIds",
+        "netChange",
+        "zakatChange"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "review": {
+      "type": "object",
+      "properties": {
+       "version": {
+        "type": "number",
+        "const": 1
+       },
+       "methodologyBasis": {
+        "type": "string",
+        "enum": [
+         "requested",
+         "default"
+        ]
+       },
+       "inputs": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "label": {
+           "type": "string"
+          },
+          "kind": {
+           "type": "string",
+           "enum": [
+            "asset",
+            "deduction"
+           ]
+          },
+          "value": {
+           "type": "number"
+          },
+          "unit": {
+           "type": "string",
+           "enum": [
+            "usd",
+            "usd_per_month",
+            "grams"
+           ]
+          },
+          "provenance": {
+           "type": "string",
+           "const": "unknown"
+          }
+         },
+         "required": [
+          "id",
+          "label",
+          "kind",
+          "value",
+          "unit"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "qualifiers": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "enum": [
+            "over_59_half",
+            "first_retirement_access_year"
+           ]
+          },
+          "value": {
+           "type": "boolean"
+          },
+          "basis": {
+           "type": "string",
+           "enum": [
+            "entered",
+            "assumed"
+           ]
+          }
+         },
+         "required": [
+          "id",
+          "value",
+          "basis"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "version",
+       "inputs",
+       "qualifiers"
+      ],
+      "additionalProperties": false
+     },
+     "comparisons": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "methodologyId": {
+         "type": "string"
+        },
+        "methodologyName": {
+         "type": "string"
+        },
+        "description": {
+         "type": "string"
+        },
+        "zakatDue": {
+         "type": "number"
+        },
+        "totalAssets": {
+         "type": "number"
+        },
+        "totalLiabilities": {
+         "type": "number"
+        },
+        "netZakatableWealth": {
+         "type": "number"
+        },
+        "nisab": {
+         "type": "number"
+        },
+        "nisabDetails": {
+         "type": "object",
+         "properties": {
+          "standard": {
+           "type": "string",
+           "enum": [
+            "gold",
+            "silver"
+           ]
+          },
+          "gramsRequired": {
+           "type": "number"
+          },
+          "nisabValue": {
+           "type": "number"
+          },
+          "asOf": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "freshness": {
+           "type": "string",
+           "enum": [
+            "current",
+            "stale",
+            "fallback"
+           ]
+          },
+          "basis": {
+           "type": "string",
+           "enum": [
+            "default",
+            "override"
+           ]
+          }
+         },
+         "required": [
+          "standard",
+          "gramsRequired",
+          "nisabValue",
+          "asOf",
+          "freshness",
+          "basis"
+         ],
+         "additionalProperties": false
+        },
+        "isAboveNisab": {
+         "type": "boolean"
+        },
+        "breakdown": {
+         "type": "object",
+         "properties": {
+          "reconciled": {
+           "type": "boolean"
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "label": {
+              "type": "string"
+             },
+             "gross": {
+              "type": "number"
+             },
+             "counted": {
+              "type": "number"
+             }
+            },
+            "required": [
+             "id",
+             "label",
+             "gross",
+             "counted"
+            ],
+            "additionalProperties": false
+           }
+          },
+          "deductions": {
+           "type": "number"
+          },
+          "rate": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "rateOverrides": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "label": {
+              "type": "string"
+             },
+             "amount": {
+              "type": "number"
+             },
+             "rate": {
+              "type": "number"
+             }
+            },
+            "required": [
+             "label",
+             "amount",
+             "rate"
+            ],
+            "additionalProperties": false
+           }
+          },
+          "assumptions": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          }
+         },
+         "required": [
+          "reconciled",
+          "items",
+          "deductions",
+          "rate",
+          "assumptions"
+         ],
+         "additionalProperties": false
+        },
+        "keyRules": {
+         "type": "object",
+         "properties": {
+          "passiveInvestmentRate": {
+           "type": "number"
+          },
+          "liabilityMethod": {
+           "type": "string"
+          },
+          "nisabStandard": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "passiveInvestmentRate",
+          "liabilityMethod",
+          "nisabStandard"
+         ],
+         "additionalProperties": false
+        },
+        "error": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "methodologyId",
+        "methodologyName"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "metalPrices": {
+      "type": "object",
+      "properties": {
+       "gold": {
+        "type": "number"
+       },
+       "silver": {
+        "type": "number"
+       },
+       "asOf": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "gold",
+       "silver",
+       "asOf"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "type",
+     "differences",
+     "comparisons",
+     "metalPrices"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "name": "create_report_link",
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "cash": {
+      "type": "number",
+      "minimum": 0
+     },
+     "gold_value": {
+      "type": "number",
+      "minimum": 0
+     },
+     "silver_value": {
+      "type": "number",
+      "minimum": 0
+     },
+     "stocks": {
+      "type": "number",
+      "minimum": 0
+     },
+     "retirement": {
+      "type": "number",
+      "minimum": 0
+     },
+     "over_59_half": {
+      "type": "boolean"
+     },
+     "first_retirement_access_year": {
+      "type": "boolean"
+     },
+     "loans": {
+      "type": "number",
+      "minimum": 0
+     },
+     "madhab": {
+      "type": "string",
+      "enum": [
+       "bradford",
+       "hanafi",
+       "shafii",
+       "maliki",
+       "hanbali",
+       "amja",
+       "qaradawi",
+       "tahir_anwar"
+      ]
+     }
+    },
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "reportLink": {
+      "type": "string"
+     },
+     "methodologyId": {
+      "type": "string"
+     },
+     "nisabStandard": {
+      "type": "string",
+      "enum": [
+       "silver",
+       "gold"
+      ]
+     }
+    },
+    "required": [
+     "reportLink",
+     "methodologyId",
+     "nisabStandard"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "name": "get_agent_protocol",
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "methodology_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "methodology_id"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "name": "get_market_prices",
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "currency": {
+      "default": "USD",
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "goldPerOunce": {
+      "type": "number"
+     },
+     "silverPerOunce": {
+      "type": "number"
+     },
+     "goldPerGram": {
+      "type": "number"
+     },
+     "silverPerGram": {
+      "type": "number"
+     },
+     "gramsPerOunce": {
+      "type": "number"
+     },
+     "asOf": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "currency": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "goldPerOunce",
+     "silverPerOunce",
+     "goldPerGram",
+     "silverPerGram",
+     "gramsPerOunce",
+     "asOf",
+     "currency"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "name": "get_nisab_info",
+   "resourceUri": "ui://zakatflow/calculator-widget.html",
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "methodology_id": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "type": {
+      "type": "string",
+      "const": "nisab_info"
+     },
+     "nisabDetails": {
+      "type": "object",
+      "properties": {
+       "standard": {
+        "type": "string",
+        "enum": [
+         "gold",
+         "silver"
+        ]
+       },
+       "gramsRequired": {
+        "type": "number"
+       },
+       "nisabValue": {
+        "type": "number"
+       },
+       "asOf": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "freshness": {
+        "type": "string",
+        "enum": [
+         "current",
+         "stale",
+         "fallback"
+        ]
+       },
+       "basis": {
+        "type": "string",
+        "enum": [
+         "default",
+         "override"
+        ]
+       }
+      },
+      "required": [
+       "standard",
+       "gramsRequired",
+       "nisabValue",
+       "asOf",
+       "freshness",
+       "basis"
+      ],
+      "additionalProperties": false
+     },
+     "methodologyId": {
+      "type": "string"
+     },
+     "methodologyName": {
+      "type": "string"
+     },
+     "standard": {
+      "type": "string",
+      "enum": [
+       "silver",
+       "gold"
+      ]
+     },
+     "nisabValue": {
+      "type": "number"
+     },
+     "gramsRequired": {
+      "type": "number"
+     },
+     "metalPrices": {
+      "type": "object",
+      "properties": {
+       "gold": {
+        "type": "number"
+       },
+       "silver": {
+        "type": "number"
+       },
+       "asOf": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "gold",
+       "silver",
+       "asOf"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "type",
+     "nisabDetails",
+     "methodologyId",
+     "methodologyName",
+     "standard",
+     "nisabValue",
+     "gramsRequired",
+     "metalPrices"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "name": "list_methodologies",
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "methodologies": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "description": {
+         "type": "string"
+        },
+        "default_nisab": {
+         "type": "string",
+         "enum": [
+          "silver",
+          "gold"
+         ]
+        },
+        "rules": {
+         "type": "object",
+         "properties": {
+          "worn_jewelry": {
+           "type": "string"
+          },
+          "long_term_investments": {
+           "type": "string"
+          },
+          "retirement_accounts": {
+           "type": "string"
+          },
+          "debts": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "worn_jewelry",
+          "long_term_investments",
+          "retirement_accounts",
+          "debts"
+         ],
+         "additionalProperties": false
+        },
+        "source": {
+         "type": "object",
+         "properties": {
+          "authority": {
+           "type": "string"
+          },
+          "url": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "authority"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "required": [
+        "id",
+        "name",
+        "description",
+        "default_nisab"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "scope": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "methodologies"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "name": "parse_blob_input",
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "blob": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "blob"
+    ],
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "assets": {
+      "type": "object",
+      "propertyNames": {
+       "type": "string"
+      },
+      "additionalProperties": {
+       "type": "number"
+      }
+     },
+     "found": {
+      "type": "boolean"
+     },
+     "extraction": {
+      "type": "object",
+      "properties": {
+       "status": {
+        "type": "string",
+        "enum": [
+         "complete",
+         "partial",
+         "none"
+        ]
+       },
+       "mapped": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "amount": {
+           "type": "number"
+          },
+          "unit": {
+           "type": "string",
+           "enum": [
+            "USD",
+            "EUR",
+            "GBP",
+            "CAD",
+            "AUD",
+            "NZD",
+            "SGD",
+            "HKD",
+            "INR",
+            "PKR",
+            "SAR",
+            "AED",
+            "JPY",
+            "MYR",
+            "other_currency",
+            "grams",
+            "count"
+           ]
+          },
+          "field": {
+           "type": "string",
+           "enum": [
+            "cash",
+            "gold_value",
+            "gold_grams",
+            "gold_jewelry",
+            "silver_value",
+            "silver_grams",
+            "silver_jewelry",
+            "crypto",
+            "crypto_trading",
+            "staked_assets",
+            "staked_rewards",
+            "liquidity_pool",
+            "stocks",
+            "active_trading",
+            "reits",
+            "dividends",
+            "retirement_total",
+            "roth_ira_contributions",
+            "roth_ira_earnings",
+            "traditional_ira",
+            "four_oh_one_k",
+            "hsa_balance",
+            "over_59_half",
+            "first_retirement_access_year",
+            "revocable_trust",
+            "irrevocable_trust",
+            "real_estate_for_sale",
+            "land_banking",
+            "rental_income",
+            "business_cash",
+            "business_inventory",
+            "illiquid_assets",
+            "livestock",
+            "good_debt_owed",
+            "bad_debt_recovered",
+            "loans",
+            "unpaid_bills",
+            "monthly_mortgage",
+            "student_loans",
+            "property_tax",
+            "living_expenses"
+           ]
+          }
+         },
+         "required": [
+          "amount",
+          "unit",
+          "field"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "ambiguous": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "amount": {
+           "type": "number"
+          },
+          "unit": {
+           "type": "string",
+           "enum": [
+            "USD",
+            "EUR",
+            "GBP",
+            "CAD",
+            "AUD",
+            "NZD",
+            "SGD",
+            "HKD",
+            "INR",
+            "PKR",
+            "SAR",
+            "AED",
+            "JPY",
+            "MYR",
+            "other_currency",
+            "grams",
+            "count"
+           ]
+          },
+          "reason": {
+           "type": "string",
+           "enum": [
+            "active_or_passive",
+            "part_or_additional",
+            "jewelry_metal_and_use",
+            "jewelry_use",
+            "jewelry_value",
+            "bullion_or_jewelry",
+            "karat_or_value",
+            "dollars_or_weight",
+            "weight_and_value",
+            "due_now_or_balance",
+            "owed_by_or_to_user",
+            "monthly_or_balance",
+            "rent_paid_or_received",
+            "roth_contributions_or_earnings",
+            "ira_type",
+            "may_include_accounts",
+            "personal_or_business",
+            "range",
+            "possible_repeat"
+           ]
+          },
+          "question": {
+           "type": "string"
+          },
+          "candidateFields": {
+           "type": "array",
+           "items": {
+            "type": "string",
+            "enum": [
+             "cash",
+             "gold_value",
+             "gold_grams",
+             "gold_jewelry",
+             "silver_value",
+             "silver_grams",
+             "silver_jewelry",
+             "crypto",
+             "crypto_trading",
+             "staked_assets",
+             "staked_rewards",
+             "liquidity_pool",
+             "stocks",
+             "active_trading",
+             "reits",
+             "dividends",
+             "retirement_total",
+             "roth_ira_contributions",
+             "roth_ira_earnings",
+             "traditional_ira",
+             "four_oh_one_k",
+             "hsa_balance",
+             "over_59_half",
+             "first_retirement_access_year",
+             "revocable_trust",
+             "irrevocable_trust",
+             "real_estate_for_sale",
+             "land_banking",
+             "rental_income",
+             "business_cash",
+             "business_inventory",
+             "illiquid_assets",
+             "livestock",
+             "good_debt_owed",
+             "bad_debt_recovered",
+             "loans",
+             "unpaid_bills",
+             "monthly_mortgage",
+             "student_loans",
+             "property_tax",
+             "living_expenses"
+            ]
+           }
+          }
+         },
+         "required": [
+          "amount",
+          "unit",
+          "reason",
+          "question",
+          "candidateFields"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "unresolved": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "amount": {
+           "type": "number"
+          },
+          "unit": {
+           "type": "string",
+           "enum": [
+            "USD",
+            "EUR",
+            "GBP",
+            "CAD",
+            "AUD",
+            "NZD",
+            "SGD",
+            "HKD",
+            "INR",
+            "PKR",
+            "SAR",
+            "AED",
+            "JPY",
+            "MYR",
+            "other_currency",
+            "grams",
+            "count"
+           ]
+          },
+          "reason": {
+           "type": "string",
+           "enum": [
+            "unknown_category",
+            "unsupported_currency",
+            "quantity_without_value",
+            "unreadable_amount",
+            "unclear_correction"
+           ]
+          },
+          "question": {
+           "type": "string"
+          },
+          "candidateFields": {
+           "type": "array",
+           "items": {
+            "type": "string",
+            "enum": [
+             "cash",
+             "gold_value",
+             "gold_grams",
+             "gold_jewelry",
+             "silver_value",
+             "silver_grams",
+             "silver_jewelry",
+             "crypto",
+             "crypto_trading",
+             "staked_assets",
+             "staked_rewards",
+             "liquidity_pool",
+             "stocks",
+             "active_trading",
+             "reits",
+             "dividends",
+             "retirement_total",
+             "roth_ira_contributions",
+             "roth_ira_earnings",
+             "traditional_ira",
+             "four_oh_one_k",
+             "hsa_balance",
+             "over_59_half",
+             "first_retirement_access_year",
+             "revocable_trust",
+             "irrevocable_trust",
+             "real_estate_for_sale",
+             "land_banking",
+             "rental_income",
+             "business_cash",
+             "business_inventory",
+             "illiquid_assets",
+             "livestock",
+             "good_debt_owed",
+             "bad_debt_recovered",
+             "loans",
+             "unpaid_bills",
+             "monthly_mortgage",
+             "student_loans",
+             "property_tax",
+             "living_expenses"
+            ]
+           }
+          }
+         },
+         "required": [
+          "amount",
+          "unit",
+          "reason",
+          "question",
+          "candidateFields"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "excluded": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "amount": {
+           "type": "number"
+          },
+          "unit": {
+           "type": "string",
+           "enum": [
+            "USD",
+            "EUR",
+            "GBP",
+            "CAD",
+            "AUD",
+            "NZD",
+            "SGD",
+            "HKD",
+            "INR",
+            "PKR",
+            "SAR",
+            "AED",
+            "JPY",
+            "MYR",
+            "other_currency",
+            "grams",
+            "count"
+           ]
+          },
+          "reason": {
+           "type": "string",
+           "enum": [
+            "superseded",
+            "stated_total",
+            "aggregate_of_parts",
+            "part_of_total",
+            "mortgage_balance",
+            "long_term_debt",
+            "income"
+           ]
+          }
+         },
+         "required": [
+          "amount",
+          "unit",
+          "reason"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "status",
+       "mapped",
+       "ambiguous",
+       "unresolved",
+       "excluded"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "assets",
+     "found",
+     "extraction"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "name": "start_session",
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   },
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "madhab": {
+      "type": "string",
+      "enum": [
+       "bradford",
+       "hanafi",
+       "shafii",
+       "maliki",
+       "hanbali",
+       "amja",
+       "qaradawi",
+       "tahir_anwar"
+      ]
+     }
+    },
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "sessionId": {
+      "type": "string"
+     },
+     "methodology": {
+      "type": "string"
+     },
+     "methodologyId": {
+      "type": "string",
+      "enum": [
+       "bradford",
+       "hanafi",
+       "shafii",
+       "maliki",
+       "hanbali",
+       "amja",
+       "qaradawi",
+       "tahir_anwar"
+      ]
+     },
+     "revision": {
+      "type": "number"
+     },
+     "expiresAt": {
+      "type": "string"
+     },
+     "expiresInMinutes": {
+      "type": "number"
+     },
+     "supportedCategories": {
+      "type": "object",
+      "propertyNames": {
+       "type": "string",
+       "enum": [
+        "cash",
+        "gold",
+        "silver",
+        "stocks",
+        "retirement",
+        "loans"
+       ]
+      },
+      "additionalProperties": {
+       "type": "string"
+      },
+      "required": [
+       "cash",
+       "gold",
+       "silver",
+       "stocks",
+       "retirement",
+       "loans"
+      ]
+     }
+    },
+    "required": [
+     "sessionId",
+     "methodology",
+     "methodologyId",
+     "revision",
+     "expiresAt",
+     "expiresInMinutes",
+     "supportedCategories"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "name": "view_legal",
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "enum": [
+       "privacy",
+       "terms"
+      ]
+     }
+    },
+    "required": [
+     "document"
+    ],
+    "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "document": {
+      "type": "string",
+      "enum": [
+       "privacy",
+       "terms"
+      ]
+     },
+     "url": {
+      "type": "string"
+     },
+     "summary": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "document",
+     "url",
+     "summary"
+    ],
+    "additionalProperties": false
+   }
+  }
+ ]
+}

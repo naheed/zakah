@@ -54,7 +54,7 @@ Always cross-check against `packages/core/src/config/presets/*.ts` if a preset c
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `bradford` | Sheikh Joe Bradford | `1.1.0` | Silver (595g) | **Zakatable** | 30% proxy | Exempt <59½; 1st-year net-of-tax; 30% thereafter | 2.5% net | **Exempt** annually (once on sale) | **Exempt** (`0.0`; yield/sale zakatable) | **Current due only** | Annual check |
 | `amja` | AMJA | `1.0.0` | Silver (595g) | Exempt | Income only (`0%` principal) | Net accessible | 2.5% net | Zakatable (100%) | Redeemable (100%) | **Current due only** | Continuous |
-| `tahir_anwar` | Imam Tahir Anwar | `1.0.0` | Silver (595g) | **Zakatable** | 100% market | **Full vested balance** | 2.5% net | Zakatable (100%) | Redeemable (100%) | **Full deduction** | Start & end |
+| `tahir_anwar` | Imam Tahir Anwar | `1.0.0` | Silver (595g) | **Zakatable** | 100% market | **Full vested balance** | 2.5% net | Zakatable (100%) | Redeemable (100%) | **Full deduction** (this month's payments, not 12 months) | Start & end |
 | `qaradawi` | Dr. Yusuf Al-Qaradawi | `1.0.0` | **Gold (85g)** | Exempt (paying recommended) | 30% proxy | Net accessible | **10% net** (`income_rate: 0.10`) | Zakatable (100%) | Redeemable (100%) | **12-month rule** | Continuous |
 | `hanafi` | Hanafi Classical | `1.0.0` | Silver (595g) | **Zakatable** | 100% market | Net accessible | 2.5% net | Zakatable (100%) | Redeemable (100%) | **Full deduction** | **Start & end only** |
 | `shafii` | Shafi'i Classical | `1.0.0` | **Gold (85g)** | Exempt | 100% market | Net accessible | 2.5% net | Zakatable (100%) | Redeemable (100%) | **No deduction** | **Continuous** |

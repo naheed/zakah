@@ -3,14 +3,18 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Host } from '../host';
 import { isAmount, money } from '../format';
 import type { MethodologyEntry } from '../types';
-import { Actions, type FollowUp } from './Actions';
+import { Actions, type Action, type FollowUp } from './Actions';
 
 interface Props {
     rows: MethodologyEntry[];
     app?: Host | null;
     send?: FollowUp;
     referenceId?: string;
+    /** A question about the largest confirmed difference. Without one, the general explanation is offered. */
+    question?: Action | null;
 }
+
+const EXPLAIN: Action = ['Explain in chat', 'Explain which assets or thresholds changed these estimates using the existing results. Flag any missing breakdowns.'];
 
 function matrixRows(rows: MethodologyEntry[]) {
     const assets = new Map<string, string>();
@@ -36,7 +40,7 @@ function matrixRows(rows: MethodologyEntry[]) {
     ];
 }
 
-export function AssetMatrix({rows, app, send, referenceId}: Props) {
+export function AssetMatrix({rows, app, send, referenceId, question}: Props) {
     const [mode, setMode] = useState(app?.getHostContext()?.displayMode);
     const [denied, setDenied] = useState(false);
     const [busy, setBusy] = useState(false);
@@ -59,9 +63,9 @@ export function AssetMatrix({rows, app, send, referenceId}: Props) {
     const hasDetails = rows.some(r => !r.error && r.breakdown?.reconciled);
     const supported = app?.getHostContext()?.availableDisplayModes?.includes('fullscreen');
     if (!full && (!supported || !hasDetails || denied)) {
-        return <Actions send={send} actions={[
-            ['Explain in chat', 'Explain which assets or thresholds changed these estimates using the existing results. Flag any missing breakdowns.']
-        ]}/>;
+        const action = question ?? EXPLAIN;
+        // The key clears "Request sent" when a new reference changes the question.
+        return <Actions key={action[1]} send={send} actions={[action]}/>;
     }
 
     async function resize() {
@@ -81,6 +85,7 @@ export function AssetMatrix({rows, app, send, referenceId}: Props) {
     return <div className={full ? 'zf-expanded' : ''}>
         <button className="zf-cta mt-3" ref={toggle} type="button" aria-expanded={full}
             aria-disabled={busy} onClick={resize}>{full ? 'Return to summary' : 'Compare assets'}</button>
+        {!full && question && <div className="zf-follow-up"><Actions key={question[1]} send={send} actions={[question]}/></div>}
         {full && denied && <p role="alert">Use the host controls to exit fullscreen.</p>}
         {full && <table className="zf-matrix">
             <caption>Amounts counted by each method</caption>
