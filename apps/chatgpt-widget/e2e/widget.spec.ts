@@ -155,8 +155,11 @@ test('actual MCP comparison keeps the reference and focus across expansion', asy
     await expand.click();
     await expect(matrix).toBeVisible();
     await expect(matrix.getByText('Unavailable', {exact:true}).first()).toBeVisible();
+    // Keep the pointer on the active button while axe evaluates the hover colors.
+    const back = ui.getByRole('button', {name:'Return to summary'});
+    await back.hover();
     await audit(page);
-    await ui.getByRole('button', {name:'Return to summary'}).click();
+    await back.click();
     await send(page, server.nisab);
     await expect(ui.getByText(/595 g silver/)).toBeVisible();
     await audit(page);
