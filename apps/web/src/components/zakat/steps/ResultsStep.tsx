@@ -162,7 +162,7 @@ export function ResultsStep({
   }, [user, refreshCalculations]);
 
   const { markReportReady, savedCalculationId: contextSavedCalculationId, setSavedCalculationId } = useZakatPersistence();
-  const { saveCalculation, updateCalculation } = useSavedCalculations();
+  const { saveCalculation, updateCalculation, canSave } = useSavedCalculations();
   const saveAttempted = useRef(false);
 
   // Use prop if available (legacy/prop-drilling), otherwise context
@@ -175,7 +175,7 @@ export function ResultsStep({
 
     // 2. Auto-Save Logic (Unified for Guest & User)
     const performAutoSave = async () => {
-      if (saveAttempted.current) return;
+      if (!canSave || saveAttempted.current) return;
       saveAttempted.current = true;
 
       const yearValue = new Date().getFullYear();
@@ -202,7 +202,7 @@ export function ResultsStep({
 
     performAutoSave();
 
-  }, [markReportReady, activeSavedId, setSavedCalculationId, saveCalculation, updateCalculation, data, calculationName]);
+  }, [markReportReady, canSave, activeSavedId, setSavedCalculationId, saveCalculation, updateCalculation, data, calculationName]);
 
   const handleSignIn = () => {
     navigate('/auth');

@@ -68,7 +68,7 @@ interface LocalHistoryItem {
 const ENCRYPTION_VERSION = 3; // Bumped to indicate full metadata encryption including year
 
 export function useSavedCalculations() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { toast } = useToast();
   const { isReady, encrypt, decrypt } = useEncryptionKeys();
   const { data: nisabData } = useNisab();
@@ -76,6 +76,8 @@ export function useSavedCalculations() {
   const liveGoldPrice = nisabData?.gold_price ?? GOLD_PRICE_PER_OUNCE;
   const [calculations, setCalculations] = useState<SavedCalculation[]>([]);
   const [loading, setLoading] = useState(false);
+  // Whose calculations have loaded: a user ID, or 'guest'
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
 
   // Refs to prevent concurrent fetches and track initialization
   const isFetchingRef = useRef(false);
@@ -89,6 +91,7 @@ export function useSavedCalculations() {
         const historyRaw = localStorage.getItem(HISTORY_STORAGE_KEY);
         if (!historyRaw) {
           setCalculations([]);
+          setLoadedFor('guest');
           setLoading(false);
           return;
         }
@@ -140,6 +143,7 @@ export function useSavedCalculations() {
         );
 
         setCalculations(decryptedItems.filter((c): c is SavedCalculation => c !== null));
+        setLoadedFor('guest');
 
       } catch (e) {
         console.error("Error loading local history", e);
@@ -262,6 +266,7 @@ export function useSavedCalculations() {
 
     // Filter out null values (failed decryptions)
     setCalculations(decryptedData.filter((c): c is SavedCalculation => c !== null));
+    setLoadedFor(user.id);
     setLoading(false);
     isFetchingRef.current = false;
     hasFetchedRef.current = true;
@@ -402,50 +407,22 @@ export function useSavedCalculations() {
     }
 
     // Store with placeholder values in plaintext columns (zero-knowledge)
-    // If ID provided, UPDATE. Else INSERT.
-
-    let data, error;
-
-    if (existingId) {
-      // Update
-      const response = await supabase
-        .from('zakat_calculations')
-        .update({
-          form_data: encryptedPayload as unknown as Json,
-          name: '🔒', // Placeholder
-          year_type: 'gregorian', // Placeholder
-          year_value: 0, // Placeholder
-          zakat_due: 0, // Placeholder
-          is_above_nisab: false, // Placeholder
-          encryption_version: ENCRYPTION_VERSION,
-        })
-        .eq('id', existingId)
-        .eq('user_id', user.id)
-        .select()
-        .single();
-
-      data = response.data;
-      error = response.error;
-    } else {
-      // Insert
-      const response = await supabase
-        .from('zakat_calculations')
-        .insert({
-          user_id: user.id,
-          name: '🔒', // Placeholder - real name is encrypted
-          year_type: 'gregorian', // Placeholder - real value is encrypted
-          year_value: 0, // Placeholder - real value is encrypted
-          form_data: encryptedPayload as unknown as Json,
-          zakat_due: 0, // Placeholder - real value is encrypted
-          is_above_nisab: false, // Placeholder - real value is encrypted
-          encryption_version: ENCRYPTION_VERSION,
-        })
-        .select()
-        .single();
-
-      data = response.data;
-      error = response.error;
-    }
+    // Upsert, because an ID can come from a report made as a guest, which the account doesn't have yet
+    const { data, error } = await supabase
+      .from('zakat_calculations')
+      .upsert({
+        ...(existingId ? { id: existingId } : {}),
+        user_id: user.id,
+        name: '🔒', // Placeholder - real name is encrypted
+        year_type: 'gregorian', // Placeholder - real value is encrypted
+        year_value: 0, // Placeholder - real value is encrypted
+        form_data: encryptedPayload as unknown as Json,
+        zakat_due: 0, // Placeholder - real value is encrypted
+        is_above_nisab: false, // Placeholder - real value is encrypted
+        encryption_version: ENCRYPTION_VERSION,
+      })
+      .select()
+      .single();
 
     if (error) {
       console.error('Error saving calculation:', error);
@@ -541,6 +518,8 @@ export function useSavedCalculations() {
   return {
     calculations,
     loading,
+    // Saving earlier than this can miss the account or its encryption keys, or lose a calculation's name and year
+    canSave: !authLoading && loadedFor === (user?.id ?? 'guest'),
     saveCalculation,
     updateCalculation,
     deleteCalculation,
