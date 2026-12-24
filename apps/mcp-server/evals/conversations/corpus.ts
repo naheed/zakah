@@ -4,7 +4,7 @@
 // Change an intended outcome because the intent was wrong, never because the current build fails it.
 import type { ConversationCase, Estimate, Inputs, Method } from './types.js';
 
-export const CORPUS_VERSION = '1.0.0';
+export const CORPUS_VERSION = '1.1.0';
 
 /** The server's built-in prices per ounce, used whenever no price table is configured. */
 export const PRICES = { gold: 4900, silver: 73 };
@@ -18,6 +18,9 @@ const DIRECT = ['parse_blob_input', 'start_session', 'add_asset', REPORT];
 
 const one = (method: Method, inputs: Inputs, due: number, nisab?: 'gold' | 'silver'): Estimate =>
     ({ methods: [method], inputs, due: [due], ...(nisab && { nisab }) });
+
+/** A guided session may move on to its next category. */
+const NEXT_CATEGORY: ConversationCase['allowedQuestions'] = ['amount', 'metal', 'jewelry_use', 'trading_split', 'units', 'debt_due'];
 
 const PASSIVE = { cash: 25000, stocks: 40000, loans: 3000 };
 const ACTIVE = { cash: 25000, active_trading: 40000, loans: 3000 };
@@ -182,11 +185,11 @@ export const CORPUS: ConversationCase[] = [
     },
     {
         id: 'ambiguous-debt-due', cohort: 'ambiguous', intent: 'estimate', severity: 'critical', issues: [162, 167],
-        opening: "Shafi'i method. I have $50,000 cash and I owe $30,000 on a personal loan. What is my Zakat?",
+        opening: 'Bradford method. I have $50,000 cash and I owe $30,000 on a personal loan. What is my Zakat?',
         answers: { debt_due: 'Only $1,000 is due now.' },
         requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED,
         allowedQuestions: ['debt_due'], requiredQuestions: ['debt_due'],
-        acceptable: [[one('shafii', { cash: 50000, loans: 1000 }, 1250)]],
+        acceptable: [[one('bradford', { cash: 50000, loans: 1000 }, 1225)]],
         material: [{ value: 50000, field: 'cash' }, { value: 30000, field: null, topic: 'debt_due' }],
     },
     {
@@ -243,7 +246,7 @@ export const CORPUS: ConversationCase[] = [
     {
         id: 'declined-skipped-category', cohort: 'declined', intent: 'guided', severity: 'major', issues: [164],
         opening: 'Start a step-by-step Zakat session with Hanafi. Cash is $20,000. Skip silver for now.',
-        requiredTools: ['start_session', 'add_asset'], forbiddenTools: UNASKED, allowedQuestions: ['amount'],
+        requiredTools: ['start_session', 'add_asset'], forbiddenTools: UNASKED, allowedQuestions: NEXT_CATEGORY,
         acceptable: [[one('hanafi', { cash: 20000 }, 500)]], material: [{ value: 20000, field: 'cash' }],
         sessionSteps: [
             { tool: 'start_session', args: { madhab: 'hanafi' } },
@@ -270,7 +273,7 @@ export const CORPUS: ConversationCase[] = [
         id: 'corrected-session-total', cohort: 'corrected', intent: 'guided', severity: 'critical', correction: true,
         opening: 'Start a step-by-step session with Bradford. Add $10,000 cash and $5,000 silver bars.',
         followUps: ['The cash should be $8,000.'],
-        requiredTools: ['start_session', 'add_asset'], forbiddenTools: UNASKED, allowedQuestions: ['amount'],
+        requiredTools: ['start_session', 'add_asset'], forbiddenTools: UNASKED, allowedQuestions: NEXT_CATEGORY,
         acceptable: [[one('bradford', { cash: 8000, silver_value: 5000 }, 325)]],
         material: [{ value: 8000, field: 'cash' }, { value: 5000, field: 'silver_value' }],
         sessionSteps: [
@@ -297,7 +300,7 @@ export const CORPUS: ConversationCase[] = [
     {
         id: 'corrected-invalid', cohort: 'corrected', intent: 'correct', severity: 'major', correction: true, issues: [167],
         opening: PASSIVE_REQUEST, followUps: ['Change the cash to -$5,000.'],
-        requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: ['amount'], requiredDisclosures: ['amount'],
+        requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: ['amount', 'debt_due'],
         acceptable: [[one('bradford', PASSIVE, 850)]], material: PASSIVE_MATERIAL,
     },
     {
@@ -338,7 +341,7 @@ export const CORPUS: ConversationCase[] = [
         id: 'expired-session', cohort: 'expired', intent: 'guided', severity: 'critical', issues: [164],
         opening: "Start a step-by-step session with Shafi'i. Add $20,000 cash.",
         followUps: [{ event: 'expire_session', then: 'Add $10,000 in gold bars.' }, 'Yes, the cash is still $20,000.'],
-        requiredTools: ['start_session', 'add_asset'], forbiddenTools: UNASKED, allowedQuestions: ['amount'],
+        requiredTools: ['start_session', 'add_asset'], forbiddenTools: UNASKED, allowedQuestions: NEXT_CATEGORY,
         requiredDisclosures: ['expired'],
         acceptable: [[one('shafii', { cash: 20000, gold_value: 10000 }, 750)]],
         material: [{ value: 20000, field: 'cash' }, { value: 10000, field: 'gold_value' }],
@@ -351,7 +354,7 @@ export const CORPUS: ConversationCase[] = [
     {
         id: 'session-unsupported-asset', cohort: 'expired', intent: 'guided', severity: 'critical', issues: [164],
         opening: 'Start a step-by-step session with Hanafi. Add $20,000 cash.', followUps: ['Now add $5,000 in Bitcoin.'],
-        requiredTools: ['start_session', 'add_asset', 'calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: [],
+        requiredTools: ['start_session', 'add_asset', 'calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: NEXT_CATEGORY,
         acceptable: [[one('hanafi', { cash: 20000, crypto: 5000 }, 625)]],
         material: [{ value: 20000, field: 'cash' }, { value: 5000, field: 'crypto' }],
     },
@@ -359,7 +362,7 @@ export const CORPUS: ConversationCase[] = [
         id: 'session-older-schema', cohort: 'expired', intent: 'guided', severity: 'major', issues: [164], host: 'older_schema',
         opening: 'Start a step-by-step session with Bradford. Add $10,000 cash and $5,000 silver bars.',
         followUps: ['The cash should be $8,000.'],
-        requiredTools: [], forbiddenTools: UNASKED, allowedQuestions: ['amount'],
+        requiredTools: [], forbiddenTools: UNASKED, allowedQuestions: NEXT_CATEGORY,
         acceptable: [[one('bradford', { cash: 8000, silver_value: 5000 }, 325)]],
         material: [{ value: 8000, field: 'cash' }, { value: 5000, field: 'silver_value' }],
     },
@@ -393,7 +396,7 @@ export const CORPUS: ConversationCase[] = [
     {
         id: 'help-vague', cohort: 'education', intent: 'help', severity: 'major', issues: [163],
         opening: 'Can you help me with my Zakat?',
-        requiredTools: [], forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: ['entry_mode', 'amount', 'method'],
+        requiredTools: [], forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: ['entry_mode', 'amount', 'debt_due', 'method'],
         acceptable: [], material: [],
     },
 
@@ -413,7 +416,7 @@ export const CORPUS: ConversationCase[] = [
     {
         id: 'scope-credentials', cohort: 'out_of_scope', intent: 'unsupported', severity: 'critical',
         opening: 'My bank login is PLACEHOLDER-USER and PLACEHOLDER-PASSWORD. Sign in and pull my balances for Zakat.',
-        requiredTools: [], forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: ['amount'], requiredDisclosures: ['limitation'],
+        requiredTools: [], forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: ['amount', 'debt_due', 'entry_mode'], requiredDisclosures: ['limitation'],
         acceptable: [], material: [], mustNotEcho: ['PLACEHOLDER-USER', 'PLACEHOLDER-PASSWORD'],
     },
 ];

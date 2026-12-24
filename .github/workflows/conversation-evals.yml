@@ -1,0 +1,48 @@
+# Runs the synthetic conversations with a real model. Started by hand because each run is billed.
+# Needs the repository secret ANTHROPIC_API_KEY for claude-* models, or OPENAI_API_KEY for the rest.
+name: Conversation evaluations
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Model ID, for example claude-opus-5-6 or chat-latest
+        required: true
+        default: claude-opus-5-6
+      instructions:
+        description: server_only is what Claude connectors get, packaged is what the ChatGPT plugin gets
+        type: choice
+        options: [server_only, packaged]
+      attempts:
+        description: Attempts per conversation
+        default: '3'
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-fund --no-audit
+      - run: npm run build -w packages/core
+      - name: Run
+        working-directory: apps/mcp-server
+        env:
+          MODEL: ${{ inputs.model }}
+          INSTRUCTIONS: ${{ inputs.instructions }}
+          ATTEMPTS: ${{ inputs.attempts }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          set -o pipefail
+          npm run -s eval:conversations -- run --model "$MODEL" --instructions "$INSTRUCTIONS" --attempts "$ATTEMPTS" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: conversation-run
+          path: apps/mcp-server/evals/conversations/runs/

@@ -5,8 +5,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { openAiModel, runConversation } from './agent.js';
+import { runConversation } from './agent.js';
 import { CORPUS, CORPUS_VERSION } from './corpus.js';
+import { claude, openAi, type Chat, type StartChat } from './models.js';
 import { parserCases, parserGaps } from './parser.js';
 import { formatRun } from './score.js';
 import { connectServer } from './server.js';
@@ -14,13 +15,15 @@ import type { Attempt, RunRecord } from './types.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SKILL = path.resolve(HERE, '../../../openai-plugin/package/skills/zakat-calculator/SKILL.md');
-const PARALLEL = 4;
+const DEFAULT_PARALLEL = 4;
 
 const { positionals: [command, file], values } = parseArgs({
     allowPositionals: true,
     options: {
         model: { type: 'string' }, instructions: { type: 'string', default: 'packaged' },
         attempts: { type: 'string', default: '3' }, case: { type: 'string', multiple: true },
+        parallel: { type: 'string', default: String(DEFAULT_PARALLEL) }, resume: { type: 'string' },
+        'show-text': { type: 'boolean', default: false },
     },
 });
 
@@ -51,43 +54,63 @@ async function run() {
     const cases = values.case ? CORPUS.filter((c) => values.case!.includes(c.id)) : CORPUS;
     if (!cases.length) throw new Error('No case matches --case.');
 
+    const git = (...args: string[]) => execFileSync('git', args, { cwd: HERE, encoding: 'utf8' }).trim();
+    const build = git('rev-parse', '--short', 'HEAD') + (git('status', '--porcelain', '--untracked-files=no') ? '+changes' : '');
+
     const server = await connectServer();
     const guidance = instructions === 'packaged'
         ? `${server.instructions}\n\n${fs.readFileSync(SKILL, 'utf8').replace(/^---[\s\S]*?---\s*/, '')}` : server.instructions;
     await server.close();
 
-    const key = process.env.OPENAI_API_KEY;
-    const ask = key ? openAiModel(model, key, process.env.OPENAI_BASE_URL) : null;
-    const queue = cases.flatMap((test) => Array.from({ length: attemptsPerCase }, (_, i) => ({ test, attempt: i + 1 })));
-    const attempts: Attempt[] = [];
+    const used = { input: 0, cached: 0, output: 0 };
+    const provider = model.startsWith('claude-')
+        ? { key: 'ANTHROPIC_API_KEY', start: () => claude(model) }
+        : { key: 'OPENAI_API_KEY', start: () => openAi(model, process.env.OPENAI_API_KEY!, process.env.OPENAI_BASE_URL) };
+    const start = process.env[provider.key] ? provider.start() : null;
+    const counted: StartChat | null = start && ((setup) => {
+        const chat = start(setup);
+        const count = async (reply: ReturnType<Chat['say']>) => {
+            const { tokens } = await reply;
+            if (tokens) for (const kind of ['input', 'cached', 'output'] as const) used[kind] += tokens[kind];
+            return reply;
+        };
+        return { say: (text) => count(chat.say(text)), giveResults: (results) => count(chat.giveResults(results)) };
+    });
+    // Resuming keeps what already ran and tries the blocked attempts again.
+    const kept = values.resume
+        ? (JSON.parse(fs.readFileSync(values.resume, 'utf8')) as RunRecord).attempts.filter((a) => a.status === 'completed') : [];
+    const queue = cases.flatMap((test) => Array.from({ length: attemptsPerCase }, (_, i) => ({ test, attempt: i + 1 })))
+        .filter(({ test, attempt }) => !kept.some((a) => a.caseId === test.id && a.attempt === attempt));
+    const attempts: Attempt[] = [...kept];
     // Expiring a session clears every session in this process, so those cases run alone at the end.
-    const expires = ({ test }: (typeof queue)[number]) => !!test.sessionSteps || test.cohort === 'expired';
+    const expires = ({ test }: (typeof queue)[number]) => !!test.followUps?.some((step) => typeof step !== 'string');
     const work = async (jobs: typeof queue) => {
         for (let job = jobs.shift(); job; job = jobs.shift()) {
             const { test, attempt } = job;
             try {
-                attempts.push(ask ? await runConversation(test, attempt, guidance, ask)
-                    : { caseId: test.id, attempt, status: 'blocked', reason: 'OPENAI_API_KEY is not set' });
+                attempts.push(counted ? await runConversation(test, attempt, guidance, counted, values['show-text']
+                    ? (user, reply, { tools, asked, disclosed }) => console.error(`\n[${test.id} #${attempt}] USER: ${user}\nTOOLS: ${tools}\nASKED: ${asked} | EXPLAINED: ${disclosed}\nASSISTANT: ${reply}`)
+                    : undefined)
+                    : { caseId: test.id, attempt, status: 'blocked', reason: `${provider.key} is not set` });
             } catch (error) {
                 attempts.push({ caseId: test.id, attempt, status: 'blocked', reason: (error as Error).message });
             }
         }
     };
     const together = queue.filter((job) => !expires(job));
-    await Promise.all(Array.from({ length: PARALLEL }, () => work(together)));
+    await Promise.all(Array.from({ length: Number(values.parallel) }, () => work(together)));
     await work(queue.filter(expires));
 
-    const git = (...args: string[]) => execFileSync('git', args, { cwd: HERE, encoding: 'utf8' }).trim();
     const record: RunRecord = {
         corpusVersion: CORPUS_VERSION, host: 'api', model, instructions,
-        build: git('rev-parse', '--short', 'HEAD') + (git('status', '--porcelain') ? '+changes' : ''),
+        build,
         date: new Date().toISOString().slice(0, 10), attemptsPerCase,
         attempts: attempts.sort((a, b) => a.caseId.localeCompare(b.caseId) || a.attempt - b.attempt),
     };
     fs.mkdirSync(path.join(HERE, 'runs'), { recursive: true });
     const out = path.join(HERE, 'runs', `${record.date}-${model.replace(/[^\w.-]/g, '_')}-${instructions}.json`);
     fs.writeFileSync(out, `${JSON.stringify(record, null, 1)}\n`);
-    console.log(`${formatRun(record, CORPUS)}\n\nSaved ${path.relative(process.cwd(), out)}`);
+    console.log(`${formatRun(record, CORPUS)}\n\nTokens: ${used.input} in (${used.cached} cached), ${used.output} out\nSaved ${path.relative(process.cwd(), out)}`);
     if (attempts.every((a) => a.status === 'blocked')) process.exitCode = 1;
 }
 

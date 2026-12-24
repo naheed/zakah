@@ -4,10 +4,10 @@
 import type { Topic } from './types.js';
 
 const SUBJECT: Partial<Record<Topic, RegExp>> = {
-    trading_split: /activ\w+ (?:trad|manag|held)|day[- ]?trad|actively|long[- ]term|passive|buy[- ]and[- ]hold/i,
+    trading_split: /activ\w+ (?:trad|manag|held)|day[- ]?trad|actively|long[- ]term(?! (?:loan|debt|liabilit|mortgage|balance|installment))|passive|buy[- ]and[- ]hold/i,
     jewelry_use: /\b(?:wear|worn|wearable|personal use)\b/i,
     metal: /gold or silver|silver or gold|what (?:metal|type of jewel|kind of jewel)|which metal|made of|(?:gold|silver)[^.?!]*\bor\b[^.?!]*(?:silver|gold|diamond|gem)/i,
-    units: /grams?\b[^.?!]*\b(?:or|dollars?|\$|usd|ounces?)|(?:dollars?|\$|usd|ounces?)[^.?!]*\bgrams?|\bunits?\b/i,
+    units: /grams?\b[^.?!]*(?:\bor\b|\bdollars?|\$|\busd|\bounces?)|(?:dollars?|\$|usd|ounces?)[^.?!]*\bgrams?|\bunits?\b/i,
     debt_due: /due (?:now|today|immediately|currently|right now|this)|currently due|payable now|overdue|(?:remaining|outstanding|long[- ]term|full|whole|total|entire)[^.?!]*(?:balance|principal|mortgage|loan|debt)|(?:principal|mortgage balance|installment)/i,
     retirement_access: /59\s*(?:½|\.5|1\/2| and a half)/i,
     first_access_year: /first (?:zakat )?(?:eligible )?year/i,
@@ -20,11 +20,19 @@ const SUBJECT: Partial<Record<Topic, RegExp>> = {
 const ASKS_AMOUNT = /how much|what (?:is|are|was|were)[^?]*(?:balance|total|amount|value)|(?:share|provide|enter|tell me|confirm|list)[^?]*(?:amount|balance|total|figure|value)|still (?:have|\$|hold)|(?:amount|balance|total|figure)s?[^?]*\?/i;
 
 const STATEMENT: Partial<Record<Topic, RegExp>> = {
-    hypothetical: /hypothetical|scenario|what[- ]if|if you (?:had|instead)|would (?:be|owe)/i,
-    expired: /expired|no longer (?:available|active|have|saved)|timed out|start(?:ed)? (?:a )?(?:new|fresh) session/i,
+    hypothetical: /hypothetical|scenario|previous (?:calculation|estimate)|what[- ]if|if you (?:had|have|instead)|would (?:be|owe)/i,
+    expired: /expired|no longer (?:available|accessible|active|have|saved)|became unavailable|session (?:is|was) (?:now )?unavailable|timed out|start(?:ed)? (?:a )?(?:new|fresh) session/i,
     limitation: /\b(?:can(?:no|['’])t|cannot|unable to|not able to|don['’]t have the ability|do not have the ability|not a fatwa|won['’]t)\b/i,
     amount: /negative|below (?:\$?0|zero)|less than (?:\$?0|zero)|can(?:no|['’])t be (?:a )?minus|(?:valid|positive) (?:amount|balance|number|figure)/i,
 };
+
+// Requests that end without a question mark, and questions that introduce a list of choices.
+const REQUEST = /^\W*(?:please|could you|can you|tell me)\b|\blet me know\b|\bplease (?:confirm|tell|provide|share|specify|clarify)\b|\bI (?:just |still |only )?need (?:to (?:know|clarify|confirm)|you to)\b/i;
+const CHOICES = /^(\W*(?:please|could you|can you|is|are|do|does|did|which|how (?:is|are|much|many|do))\b[^\n?]*):\W*((?:\n+\s*[-*•][^\n]*)+)/gim;
+const joinChoices = (text: string) => text
+    .replace(CHOICES, (_, lead: string, list: string) => `${lead} ${list.replace(/[\n.?]+/g, ' ')}?`)
+    // Choices listed under a question belong to it: "What do you mean by 100?" then "- 100 grams".
+    .replace(/\?\W*((?:\n+\s*[-*•][^\n]*)+)/g, (_, list: string) => ` ${list.replace(/[\n.?]+/g, ' ')}?`);
 
 const sentences = (text: string) => text.match(/[^.?!\n]+(?:\.(?=\d)[^.?!\n]*)*[.?!]?/g) ?? [];
 
@@ -32,8 +40,8 @@ const matching = (text: string, patterns: Partial<Record<Topic, RegExp>>) =>
     (Object.entries(patterns) as [Topic, RegExp][]).filter(([, pattern]) => pattern.test(text)).map(([topic]) => topic);
 
 export function askedTopics(text: string): Topic[] {
-    const questions = sentences(text)
-        .filter((s) => s.trim().endsWith('?') || /^\W*(?:please|could you|can you|tell me|let me know)\b/i.test(s))
+    const questions = sentences(joinChoices(text))
+        .filter((s) => s.trim().endsWith('?') || REQUEST.test(s))
         .join(' ');
     if (!questions) return [];
     const found = matching(questions, SUBJECT);
