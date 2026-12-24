@@ -14,6 +14,43 @@ You don't need a ZakatFlow account, and there is nothing to sign in to.
 
 On Team and Enterprise plans, an Owner adds the connector for the organization first.
 
+### Claude Code
+
+```bash
+claude mcp add --transport http --scope user zakatflow https://mcp.zakatflow.org/mcp
+```
+
+Run `/mcp` in Claude Code to check that it is connected. Claude Code shows results as text instead of cards.
+
+### Claude API
+
+Use the [MCP connector](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector). ZakatFlow needs no token of its own.
+
+```bash
+curl https://api.anthropic.com/v1/messages \
+  -H "x-api-key: $ANTHROPIC_API_KEY" \
+  -H "anthropic-version: 2023-06-01" \
+  -H "anthropic-beta: mcp-client-2025-11-20" \
+  -H "content-type: application/json" \
+  -d '{
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 1024,
+    "messages": [{
+      "role": "user",
+      "content": "Calculate my zakat on $25,000 cash and $40,000 in long-term index funds using the Hanafi method."
+    }],
+    "mcp_servers": [{
+      "type": "url",
+      "url": "https://mcp.zakatflow.org/mcp",
+      "name": "zakatflow"
+    }],
+    "tools": [{
+      "type": "mcp_toolset",
+      "mcp_server_name": "zakatflow"
+    }]
+  }'
+```
+
 ## Try it
 
 - Calculate my zakat on $25,000 cash, $40,000 in long-term stocks and $3,000 in credit card debt due now using the Bradford methodology.
