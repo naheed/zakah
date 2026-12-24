@@ -16,11 +16,11 @@ On Team and Enterprise plans, an Owner adds the connector for the organization f
 
 ## Try it
 
-- Calculate my zakat on $25,000 cash, $40,000 in stocks and $3,000 in credit card debt using the Bradford methodology.
+- Calculate my zakat on $25,000 cash, $40,000 in long-term stocks and $3,000 in credit card debt due now using the Bradford methodology.
 - Compare my zakat across Hanafi, Shafi'i and Bradford for $15,000 cash, $50,000 in index funds and $5,000 in gold jewelry I wear.
 - What is the nisab today for Hanafi and Shafi'i?
 - How does the Maliki school treat jewelry and debts?
-- Start a step-by-step zakat session. I have $20,000 in cash and $10,000 in gold.
+- Start a step-by-step zakat session. I have $20,000 in cash and $10,000 in gold coins.
 
 ## What it can do
 
@@ -32,11 +32,11 @@ On Team and Enterprise plans, an Owner adds the connector for the organization f
 | `get_market_prices` | Gives the gold and silver prices used for the nisab, with their date | No |
 | `list_methodologies` | Lists the supported methodologies | No |
 | `get_agent_protocol` | Gives a methodology's rules for each asset and debt type, with their scholarly basis | No |
-| `parse_blob_input` | Picks dollar amounts out of notes you paste | No |
+| `parse_blob_input` | Picks dollar amounts out of notes you paste. Check them before you calculate | No |
 | `create_report_link` | Creates a link to the full report on zakatflow.org | No |
 | `view_legal` | Summarizes the privacy policy or terms | No |
 | `start_session` | Starts a temporary step-by-step calculation | Creates a session that expires after 30 minutes of inactivity |
-| `add_asset` | Adds an amount to that calculation | Updates the temporary session |
+| `add_asset` | Adds, corrects, removes or skips an amount in that calculation, or finishes it | Updates the temporary session |
 
 ZakatFlow can't move money, make donations or connect to your bank.
 
@@ -60,6 +60,7 @@ See the full [privacy policy](https://zakatflow.org/privacy) and [terms](https:/
 | "Session not found" | The session expired. Start a new one, or give Claude all your figures at once. |
 | "Too many requests" | Wait a minute and try again. |
 | An amount is rejected | Amounts must be zero or more, in US dollars. Enter debts as positive numbers. |
+| Claude asks a question before it calculates | Some amounts are treated differently depending on the details. Say whether stocks are long-term or actively traded, whether gold is jewelry you wear or coins and bars, and which debts are due now. |
 | Claude doesn't use ZakatFlow | Check that it is turned on in **+ > Connectors**, or ask for it by name. |
 
 ## Support
