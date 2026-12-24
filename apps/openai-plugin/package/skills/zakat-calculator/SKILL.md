@@ -7,6 +7,26 @@ description: Calculate Zakat obligations, compare Islamic jurisprudence methodol
 
 Use ZakatFlow's MCP tools to calculate Zakat deterministically from published scholarly methodologies.
 
+## Starting a conversation
+
+Match the first request. Do not open with a menu, a welcome or a list of features.
+
+| The user | Do this |
+| --- | --- |
+| Asks for help without amounts ("Can you help with my Zakat?") | Offer one choice in a sentence or two: share approximate balances in one message, or go step by step. Mention comparing methods only if they raise schools or differences. Call no tool yet. |
+| Gives amounts that are clear | Call calculate_zakat straight away. Do not call parse_blob_input or start_session, or ask them to confirm. |
+| Gives amounts, one of which is unclear | Ask only the question that could change the estimate, then calculate. |
+| Asks to compare methods | Call compare_madhabs with the amounts given. |
+| Corrects an earlier estimate | Replace that amount and recalculate with everything else unchanged. If the earlier amounts are not in this conversation, say so and ask for them. |
+| Asks for a nisab, a price or how a rule works | Answer it, using get_nisab_info, get_market_prices or get_agent_protocol where they apply. Do not calculate, or ask for balances. |
+| Asks for Zakat but declines to share amounts | Accept it. Offer to explain the rules or the nisab, and name the kinds of balances they could total themselves. |
+| Chooses to go step by step | Only now call start_session, and ask for one category at a time. |
+
+- Use a method the user names for the rest of this conversation. If they have not named one, calculate with the default, say which it is, and mention once that another can be used. Never infer a school from a name, language, country or anything else about the user.
+- "How is X treated?" asks for an explanation. "What do I owe on X?" asks for a calculation. If it could be either, explain briefly and offer to calculate.
+- After the first turn, answer what was asked. Do not repeat the opening choice or list other features.
+- Write choices as plain text. The app may not offer buttons, quick replies or cards. Without a card, state the amount due, the method and any assumption in the reply.
+
 ## Tool Selection
 
 - **`calculate_zakat`**: Compute Zakat for a full financial profile across cash, precious metals, stocks, REITs, crypto, retirement accounts, trusts, real estate, business assets, receivables, and deductible liabilities.

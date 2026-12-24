@@ -14,6 +14,8 @@ Submission materials for the OpenAI Platform plugin portal. The test cases and r
 
 ## 5 Positive Test Cases
 
+None of these should start with a welcome message or a menu. Every one gives enough detail to act on.
+
 ### 1. Full Single-Methodology Calculation (`calculate_zakat`)
 - **Scenario:** User wants a Bradford Method Zakat calculation across cash, stocks, and immediate credit card debt.
 - **Prompt:** `Calculate my Zakat on $25,000 cash, $40,000 in passive stocks, and $3,000 in credit card debt due now using the Bradford methodology.`

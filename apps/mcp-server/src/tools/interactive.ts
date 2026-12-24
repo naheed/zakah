@@ -199,7 +199,7 @@ const failure = (text: string) => ({ isError: true, content: [{ type: "text" as 
 export function registerInteractiveTools(server: McpServer) {
     server.registerTool("start_session", {
         title: "Start Session",
-        description: "Start an ephemeral in-memory Zakat session for step-by-step entry. It totals six basics: cash, investment gold and silver by value, long-term stocks, one combined retirement balance and debts due now. If the user already mentioned anything else, such as crypto, active trading, jewelry, metal by weight or a mortgage payment, use calculate_zakat instead. Balances expire 30 minutes after the last update.",
+        description: "Start an ephemeral in-memory Zakat session for step-by-step entry. Call it only after the user chooses to go step by step. It totals six basics: cash, investment gold and silver by value, long-term stocks, one combined retirement balance and debts due now. If the user already mentioned anything else, such as crypto, active trading, jewelry, metal by weight or a mortgage payment, use calculate_zakat instead. Balances expire 30 minutes after the last update.",
         inputSchema: z.strictObject({ madhab: method.optional() }),
         outputSchema: { ...sessionInfo, expiresInMinutes: z.number(), supportedCategories: z.record(category, z.string()) },
         annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false, idempotentHint: false },

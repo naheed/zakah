@@ -34,7 +34,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
         "calculate_zakat",
         {
             title: "Calculate Zakat",
-            description: "Calculate Zakat obligation based on Islamic jurisprudence. Supports ALL asset categories: cash, precious metals, crypto, investments, retirement, trusts, real estate, business, illiquid assets, and detailed liabilities. Returns structured calculation data rendered as an interactive widget. NOTE: ZakatFlow provides calculations, not fatwas. Users should consult a qualified scholar for personal rulings.",
+            description: "Calculate Zakat obligation based on Islamic jurisprudence. Supports ALL asset categories: cash, precious metals, crypto, investments, retirement, trusts, real estate, business, illiquid assets, and detailed liabilities. Call it directly once the amounts are clear, without a menu, parse_blob_input or a session first. To correct an estimate, replace that amount and keep the user's other amounts from this conversation. If those are not in the conversation, ask for them. Returns structured calculation data, rendered as an interactive widget where supported. NOTE: ZakatFlow provides calculations, not fatwas. Users should consult a qualified scholar for personal rulings.",
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -45,7 +45,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 ...financialFields,
 
                 // ─── Preferences ─────────────────────────────────────────
-                madhab: z.enum(MADHAB_IDS).optional().describe("School of thought for calculation rules. Available: bradford (modern synthesis), hanafi, shafii, maliki, hanbali, amja, qaradawi, tahir_anwar."),
+                madhab: z.enum(MADHAB_IDS).optional().describe("School of thought for calculation rules. Send the one the user named, and keep it for later estimates in this conversation. If they named none, omit it, say that the default (bradford) was used and that another can be chosen. Never infer it from anything about the user. Available: bradford (modern synthesis), hanafi, shafii, maliki, hanbali, amja, qaradawi, tahir_anwar."),
                 nisab_standard: z.enum(['silver', 'gold']).optional().describe("Nisab threshold standard. Silver = lower threshold (more people owe Zakat), Gold = higher threshold. Only set this if the user asks for a specific standard. Defaults to the selected methodology's own standard."),
             }),
             outputSchema: {
