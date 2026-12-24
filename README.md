@@ -247,9 +247,10 @@ ZakatFlow separates **first-principles Product Strategy** (who we solve for, pro
 - **MCP Server (Docker / Cloud Run):**
   ```bash
   docker build -t zakatflow-mcp -f apps/mcp-server/Dockerfile .
-  # Or deploy directly to Cloud Run:
-  ./apps/mcp-server/deploy.sh
+  # Or deploy a test copy to Cloud Run:
+  SERVICE=zakatflow-mcp-test ./apps/mcp-server/deploy.sh
   ```
+  Production deploys from the `production` branch. See [Releasing the MCP server](docs/architecture/MCP_RELEASES.md).
 
 ---
 
