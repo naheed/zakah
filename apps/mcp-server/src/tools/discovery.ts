@@ -79,9 +79,9 @@ export function registerDiscoveryTools(server: McpServer) {
         {
             title: "Get Nisab Info",
             description: "Get the current Nisab threshold in USD for a specific Zakat methodology, including the gold or silver standard and gram requirement.",
-            inputSchema: {
+            inputSchema: z.strictObject({
                 methodology_id: z.string().optional().describe("ID of the methodology to check. Defaults to 'bradford'."),
-            },
+            }),
             outputSchema: {
                 methodologyId: z.string(),
                 methodologyName: z.string(),

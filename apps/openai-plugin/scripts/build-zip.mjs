@@ -257,6 +257,30 @@ export function validatePluginPackage() {
         validatePngAsset("interface.composerIcon", iface.composerIcon, errors);
     }
 
+    // Validate review materials the portal imports for remote MCP plugins
+    const { review, publication } = manifest.extensions?.["com.openai"] ?? {};
+    const isText = (value) => typeof value === "string" && value.trim().length > 0;
+    for (const [kind, count, fields] of [
+        ["positive", 5, ["description", "prompt", "tools_triggered", "expected_behavior"]],
+        ["negative", 3, ["description", "prompt"]],
+    ]) {
+        const cases = review?.test_cases?.[kind];
+        if (!Array.isArray(cases) || cases.length !== count) {
+            errors.push(`review.test_cases.${kind} must have exactly ${count} cases`);
+            continue;
+        }
+        cases.forEach((testCase, idx) => {
+            for (const field of fields) {
+                if (!isText(testCase?.[field])) {
+                    errors.push(`review.test_cases.${kind}[${idx}].${field} must be a non-empty string`);
+                }
+            }
+        });
+    }
+    if (!isText(publication?.release_notes)) {
+        errors.push("publication.release_notes must be a non-empty string");
+    }
+
     // Validate mcp.json
     const mcpJsonPath = path.join(PACKAGE_DIR, "mcp.json");
     if (!fs.existsSync(mcpJsonPath)) {

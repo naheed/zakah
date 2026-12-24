@@ -21,13 +21,24 @@ import ReactGA from "react-ga4";
 const IS_PROD = import.meta.env.PROD;
 const GA_ID = import.meta.env.VITE_GOOGLE_ANALYTICS_ID;
 
+/** Report links carry the user's amounts in `data`, which must never reach analytics. */
+export const withoutReportData = (url: string): string =>
+    url
+        .replace(/([?&])data=[^&#]*/g, "$1")
+        .replace(/&{2,}/g, "&")
+        .replace("?&", "?")
+        .replace(/[?&](?=#|$)/, "");
+
 /**
  * Initialize Google Analytics
  * Should be called once in App.tsx
  */
 export const initAnalytics = () => {
     if (IS_PROD && GA_ID) {
-        ReactGA.initialize(GA_ID);
+        // GA reads the full address by default, before the app removes `data` from it
+        ReactGA.initialize(GA_ID, {
+            gtagOptions: { page_location: withoutReportData(window.location.href) },
+        });
         console.log("[Analytics] Initialized GA4");
     } else {
         console.log("[Analytics] Local/Dev mode: Tracking disabled (Logs only)");
@@ -38,9 +49,10 @@ export const initAnalytics = () => {
  * Track a page view
  * Automatically handled by usePageTracking hook, but exposed if needed.
  */
-export const trackPageView = (path: string) => {
+export const trackPageView = (rawPath: string) => {
+    const path = withoutReportData(rawPath);
     if (IS_PROD && GA_ID) {
-        ReactGA.send({ hitType: "pageview", page: path });
+        ReactGA.send({ hitType: "pageview", page: path, location: window.location.origin + path });
     } else {
         console.log(`[Analytics] Page View: ${path}`);
     }

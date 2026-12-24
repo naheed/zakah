@@ -19,7 +19,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { defaultFormData, ZAKAT_PRESETS, ZakatFormData } from "@zakatflow/core";
 
-import { buildCompactReportLink } from "./report_link.js";
+import { buildCompactReportLink, REPORT_LINK_PRIVACY_NOTE } from "./report_link.js";
 
 const REPORT_MADHAB_IDS = [
     'bradford',
@@ -37,8 +37,8 @@ export function registerReportingTools(server: McpServer) {
         "create_report_link",
         {
             title: "Create Report Link",
-            description: "Generate a shareable deep link to a full Zakat calculation breakdown on ZakatFlow.org with the user's asset figures pre-filled in the URL. No data is stored on ZakatFlow servers.",
-            inputSchema: {
+            description: "Generate a shareable deep link to a full Zakat calculation breakdown on ZakatFlow.org with the user's asset figures pre-filled in the URL. Use this only when the user asks for a link. Anyone who has the link can see the amounts in it, so tell the user before they share it. This tool stores nothing.",
+            inputSchema: z.strictObject({
                 cash: z.number().nonnegative().optional().describe("Total liquid cash in USD."),
                 gold_value: z.number().nonnegative().optional().describe("Value of gold investment in USD."),
                 silver_value: z.number().nonnegative().optional().describe("Value of silver investment in USD."),
@@ -46,7 +46,7 @@ export function registerReportingTools(server: McpServer) {
                 retirement: z.number().nonnegative().optional().describe("Total vested retirement balance in USD."),
                 loans: z.number().nonnegative().optional().describe("Immediate deductible debts due now in USD."),
                 madhab: z.enum(REPORT_MADHAB_IDS).optional().describe("Methodology ID. Defaults to 'bradford'."),
-            },
+            }),
             outputSchema: {
                 reportLink: z.string(),
                 methodologyId: z.string(),
@@ -88,7 +88,7 @@ export function registerReportingTools(server: McpServer) {
                     text: `Here is your **ZakatFlow Official Report**:
 [View Full Breakdown](${link})
 
-*Note: This link contains your calculation data. You can save or print it from the website.*`,
+${REPORT_LINK_PRIVACY_NOTE} The report can be saved or printed from the website.`,
                 }],
                 structuredContent: {
                     reportLink: link,

@@ -9,6 +9,10 @@
 
 import { ZakatFormData } from "@zakatflow/core";
 
+/** The link encodes the amounts but does not hide them. */
+export const REPORT_LINK_PRIVACY_NOTE =
+    "This link contains the amounts entered, so anyone who has it can see them.";
+
 export type McpClientSource = "claude" | "chatgpt" | "mcp";
 
 /**

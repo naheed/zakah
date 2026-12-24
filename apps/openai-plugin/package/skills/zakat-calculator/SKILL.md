@@ -5,7 +5,7 @@ description: Calculate Zakat obligations, compare Islamic jurisprudence methodol
 
 # ZakatFlow Calculator
 
-Use ZakatFlow's MCP tools to perform accurate, deterministic Zakat calculations grounded in scholarly methodologies.
+Use ZakatFlow's MCP tools to calculate Zakat deterministically from published scholarly methodologies.
 
 ## Tool Selection
 
@@ -15,9 +15,9 @@ Use ZakatFlow's MCP tools to perform accurate, deterministic Zakat calculations 
 - **`get_market_prices`**: Retrieve current gold and silver spot prices used for Nisab calculations.
 - **`list_methodologies`**: List supported methodologies and their default Nisab standards.
 - **`get_agent_protocol`**: Inspect detailed rules for how a methodology treats specific asset or liability classes.
-- **`create_report_link`**: Generate a shareable ZakatFlow.org deep link containing pre-filled calculation values without storing data on servers.
+- **`create_report_link`**: Generate a shareable ZakatFlow.org deep link containing pre-filled calculation values. Use it only when the user asks for a link, and tell them that anyone who has the link can see the amounts.
 - **`start_session` / `add_asset`**: Guide users step-by-step through entering assets in an ephemeral 30-minute session.
-- **`parse_blob_input`**: Extract approximate dollar amounts from unstructured notes before calling `calculate_zakat`.
+- **`parse_blob_input`**: Extract approximate dollar amounts from unstructured notes before calling `calculate_zakat`. Credit card debt goes in `loans`.
 - **`view_legal`**: Summarize ZakatFlow's Privacy Policy or Terms of Service with links to `zakatflow.org`.
 
 ## Guidelines
