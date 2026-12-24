@@ -62,4 +62,22 @@ describe('RetirementStep over-59½ switch', () => {
     render(<Harness initial={{ madhab }} />);
     expect(screen.getByText(text)).toBeInTheDocument();
   });
+
+  it('asks about the first year of access only for Bradford over 59½, and applies it', () => {
+    render(<Harness initial={{ madhab: 'bradford', fourOhOneKVestedBalance: 100000 }} />);
+    const firstYear = () => screen.queryByRole('switch', { name: /first zakat/i });
+    expect(firstYear()).not.toBeInTheDocument();
+    fireEvent.click(ageSwitch());
+    fireEvent.click(firstYear()!);
+    expect(calculateZakat(latest).zakatDue).toBeCloseTo(1875);
+    expect(screen.getByText(/\$75,000.*One time, after tax/)).toBeInTheDocument();
+    // Turning the age switch off must not leave the answer behind
+    fireEvent.click(ageSwitch());
+    expect(latest.isFirstRetirementAccessYear).toBe(false);
+  });
+
+  it('does not ask about the first year of access under AMJA', () => {
+    render(<Harness initial={{ madhab: 'amja', isOver59Half: true }} />);
+    expect(screen.queryByRole('switch', { name: /first zakat/i })).not.toBeInTheDocument();
+  });
 });

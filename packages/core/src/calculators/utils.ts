@@ -94,6 +94,7 @@ export const defaultFormData: ZakatFormData = {
     retirementWithdrawalAllowed: true, // Asset usually accessible by default (with penalty) unless restricted
     retirementWithdrawalLimit: 1.0, // Default to 100% accessible
     isOver59Half: false,
+    isFirstRetirementAccessYear: false,
     revocableTrustValue: 0,
     irrevocableTrustAccessible: false,
     irrevocableTrustValue: 0,

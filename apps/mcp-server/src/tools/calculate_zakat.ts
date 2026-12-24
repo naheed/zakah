@@ -72,6 +72,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 four_oh_one_k: z.number().nonnegative().optional().describe("401(k) vested balance (employer-matched portion that has vested)."),
                 hsa_balance: z.number().nonnegative().optional().describe("Health Savings Account balance. Zakatable if accessible."),
                 age: z.number().nonnegative().optional().describe("User's age (crucial for retirement exemption rules — over 59.5 changes accessibility). Defaults to 30 if not provided."),
+                first_retirement_access_year: z.boolean().optional().describe("True only if this is the user's first Zakat year since their 401(k)/IRA became penalty-free (usually the year they turn 59½). Bradford assesses the full after-tax balance once that year, then 30% yearly. Ask before setting it. Tax is estimated at 25%."),
 
                 // ─── Trusts ──────────────────────────────────────────────
                 revocable_trust: z.number().nonnegative().optional().describe("Value of revocable (living) trusts. Grantor retains control — zakatable."),
@@ -136,7 +137,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 cash, gold_value, gold_grams, gold_jewelry, silver_value, silver_grams, silver_jewelry,
                 crypto, crypto_trading, staked_assets, staked_rewards, liquidity_pool,
                 stocks, active_trading, reits, dividends,
-                retirement_total, roth_ira_contributions, roth_ira_earnings, traditional_ira, four_oh_one_k, hsa_balance, age,
+                retirement_total, roth_ira_contributions, roth_ira_earnings, traditional_ira, four_oh_one_k, hsa_balance, age, first_retirement_access_year,
                 revocable_trust, irrevocable_trust,
                 real_estate_for_sale, land_banking, rental_income,
                 business_cash, business_inventory,
@@ -201,6 +202,8 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 traditionalIRABalance: traditional_ira || 0,
                 hsaBalance: hsa_balance || 0,
                 age: age || 30,
+                isOver59Half: !!first_retirement_access_year,
+                isFirstRetirementAccessYear: !!first_retirement_access_year,
 
                 // Trusts
                 revocableTrustValue: revocable_trust || 0,

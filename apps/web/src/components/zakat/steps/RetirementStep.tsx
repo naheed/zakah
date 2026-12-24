@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZakatFormData, defaultFormData, formatCurrency, calculateRetirementAccessible, getRetirementAge } from "@zakatflow/core";
+import { ZakatFormData, defaultFormData, formatCurrency, calculateRetirementZakatable, getRetirementAge, isFirstAccessAssessment } from "@zakatflow/core";
 import { ZAKAT_PRESETS } from "@zakatflow/core";
 import { DEFAULT_CONFIG } from "@zakatflow/core";
 import { retirementContent } from "@/content/steps";
@@ -36,12 +36,14 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
   const fiqhExplanations = getFiqhExplanations(effectiveConfig);
   const retirementAge = getRetirementAge(data);
   const isUnder59Half = retirementAge < 59.5;
-  const accessible401k = calculateRetirementAccessible(data.fourOhOneKVestedBalance, retirementAge, data.estimatedTaxRate, effectiveConfig, data.retirementWithdrawalAllowed, data.retirementWithdrawalLimit);
-  const accessibleIRA = calculateRetirementAccessible(data.traditionalIRABalance, retirementAge, data.estimatedTaxRate, effectiveConfig, data.retirementWithdrawalAllowed, data.retirementWithdrawalLimit);
+  const accessible401k = calculateRetirementZakatable(data.fourOhOneKVestedBalance, data, effectiveConfig);
+  const accessibleIRA = calculateRetirementZakatable(data.traditionalIRABalance, data, effectiveConfig);
   const isHousehold = data.isHousehold;
   const isBradfordMode = data.madhab === 'bradford';
   const rothContributionsPercent = Math.round((effectiveConfig.assets.retirement.roth_contributions_rate ?? 1) * 100);
-  const amountNote = isBradfordMode ? '(30% of market value)' : '(After tax/penalty)';
+  const asksFirstAccessYear = !isUnder59Half && !!effectiveConfig.assets.retirement.first_access_method;
+  const isFirstAccess = isFirstAccessAssessment(data, effectiveConfig);
+  const amountNote = isFirstAccess ? '(One time, after tax)' : isBradfordMode ? '(30% of market value)' : '(After tax/penalty)';
   const showBradfordExempt = isBradfordMode && isUnder59Half;
 
   return (
@@ -69,7 +71,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
               Traditional 401(k)/IRA accounts are {isUnder59Half ? (
                 <strong className="text-tertiary">fully exempt</strong>
               ) : (
-                "counted at 30% of market value"
+                isFirstAccess ? "counted once on the full balance after tax" : "counted at 30% of market value"
               )} under this mode.
               {` Roth IRA contributions count at ${rothContributionsPercent}% at any age.`}
             </p>
@@ -88,11 +90,51 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
             onCheckedChange={(checked) => updateData({
               isOver59Half: checked,
               // An age from a report link would otherwise keep the switch on
+              ...(!checked ? { isFirstRetirementAccessYear: false } : {}),
               ...(!checked && data.age >= 59.5 ? { age: defaultFormData.age } : {}),
             })}
             aria-label="Are you over 59 and a half years old"
           />
         </div>
+
+        {asksFirstAccessYear && (
+          <>
+            <div className="h-px bg-border/50" />
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <Label className="text-foreground">Is this your first Zakat since these accounts became penalty-free?</Label>
+                <p className="text-sm text-muted-foreground">
+                  Usually the year you turn 59½. Zakat is due once on the full balance after tax. In later years, turn this off and 30% counts.
+                </p>
+              </div>
+              <Switch
+                checked={!!data.isFirstRetirementAccessYear}
+                onCheckedChange={(checked) => updateData({ isFirstRetirementAccessYear: checked })}
+                aria-label="First Zakat since retirement accounts became penalty-free"
+              />
+            </div>
+            {isFirstAccess && (
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <Label className="text-foreground">Estimated income tax rate</Label>
+                  <span className="text-sm font-mono bg-background px-2 py-0.5 rounded border">
+                    {Math.round(data.estimatedTaxRate * 100)}%
+                  </span>
+                </div>
+                <Slider
+                  value={[Math.round(data.estimatedTaxRate * 100)]}
+                  onValueChange={(vals) => updateData({ estimatedTaxRate: vals[0] / 100 })}
+                  max={60}
+                  step={1}
+                  aria-label="Estimated income tax rate"
+                />
+                <p className="text-xs text-muted-foreground mt-1.5">
+                  Federal and state tax if you withdrew the full balance. Roth earnings are counted without tax.
+                </p>
+              </div>
+            )}
+          </>
+        )}
 
         <div className="h-px bg-border/50" />
 

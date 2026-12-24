@@ -161,6 +161,7 @@ This is the most divergent area across methodologies.
 | `exemption_age` | number | No | Age threshold for `conditional_age` (e.g., `59.5`). |
 | `post_threshold_method` | `"net_accessible"` \| `"proxy_rate"` \| `"full"` | No | What happens after age threshold is met. |
 | `post_threshold_rate` | number (0-1) | No | Rate for `proxy_rate` method (e.g., `0.30`). |
+| `first_access_method` | `"net_of_tax"` | No | One-time method for the first year of penalty-free access. Replaces `post_threshold_method` that year. |
 | `pension_vested_rate` | number (0-1) | No | Rate on vested balance. |
 | `penalty_rate` | number (0-1) | No | Early withdrawal penalty (US: `0.10`). |
 | `tax_rate_source` | `"user_input"` \| `"flat_rate"` | No | Tax rate determination. |

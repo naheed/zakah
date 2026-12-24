@@ -134,14 +134,15 @@ export const DEFAULT_CONFIG: ZakatMethodologyConfig = {
             exemption_age: 59.5,
             post_threshold_method: 'proxy_rate',
             post_threshold_rate: 0.30,
+            first_access_method: 'net_of_tax',
             pension_vested_rate: 1.0,
             penalty_rate: 0.10,
             tax_rate_source: 'user_input',
             roth_contributions_rate: 0.30,
             roth_earnings_follow_traditional: true,
             distributions_always_zakatable: true,
-            description: '401k/IRA exempt under 59.5 (Māl ḍimār — inaccessible wealth lacking milk tām and qudrah). After 59.5, use 30% proxy on market value. Roth contributions: 30% proxy always. Cash distributions taken before retirement: zakatable on the amount withdrawn.',
-            scholarly_basis: 'Bradford\'s position: "No Zakat if no distributions are taken" before retirement age. Post-retirement (stay invested): "(Market Value × 30%) × 2.5%" annually. Cash-out: "2.5% once on total." Roth: "(Total Contributions × 30%) × 2.5%".',
+            description: '401k/IRA exempt under 59.5 (Māl ḍimār — inaccessible wealth lacking milk tām and qudrah). In the first year of penalty-free access, assess the full balance after income tax, once. In later years, use 30% proxy on market value. Roth contributions: 30% proxy always. Cash distributions taken before retirement: zakatable on the amount withdrawn.',
+            scholarly_basis: 'Bradford\'s position: "No Zakat if no distributions are taken" before retirement age. On access: 2.5% once on the post-tax value. After that, if invested: "(Market Value × 30%) × 2.5%" annually. Roth: "(Total Contributions × 30%) × 2.5%".',
         },
 
         // ── Real Estate ──

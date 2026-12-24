@@ -457,7 +457,7 @@ Sheikh Joe Bradford argues that Traditional 401(k)/IRA accounts under age 59½ *
 
 **HSA Accounts:** Fully accessible for medical expenses → Fully Zakatable.
 
-**After Age 59½:** Accounts you keep invested are Zakatable on 30% of their market value each year.`,
+**After Age 59½:** In the first year of penalty-free access, Zakat is due once on the full balance after income tax. In later years, accounts you keep invested are Zakatable on 30% of their market value.`,
   },
   tips: [
     {
