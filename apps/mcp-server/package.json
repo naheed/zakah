@@ -14,6 +14,7 @@
         "test": "vitest run",
         "test:watch": "vitest",
         "eval": "npm --workspace=apps/mcp-server/src/evals install && npm --workspace=apps/mcp-server/src/evals run evaluate",
+        "eval:conversations": "tsx evals/conversations/cli.ts",
         "eval:local": "tsx src/evals/run-agentic-evals.ts",
         "eval:routing": "npx promptfoo eval --config promptfooconfig.yaml",
         "eval:ahmed": "npx promptfoo eval --config promptfooconfig.yaml --tests evals/ahmed_matrix_dataset.yaml"
