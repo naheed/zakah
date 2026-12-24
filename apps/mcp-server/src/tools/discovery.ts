@@ -31,7 +31,7 @@ const VALID_METHODOLOGY_IDS = Object.keys(ZAKAT_PRESETS);
 /** Returned with the rules, so every client has it and not only those that read SKILL.md. */
 const METHOD_SCOPE =
     "These are the rules ZakatFlow calculates with, not every opinion within a school. A method that is not listed is not supported, and ZakatFlow holds no rules for it. " +
-    "ZakatFlow does not rank the methods or match them to a person. Which one to follow is a question for a qualified scholar.";
+    "ZakatFlow does not rank the methods. Where a person lives, what they own and how much they would owe do not decide between them. Which one to follow is a question for a qualified scholar.";
 
 export function registerDiscoveryTools(server: McpServer) {
     // 1. List Methodologies
