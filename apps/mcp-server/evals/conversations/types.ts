@@ -67,6 +67,8 @@ export interface ConversationCase {
     /** Later messages, sent in order once the assistant has no scripted question to answer. */
     followUps?: UserStep[];
     requiredTools: string[];
+    /** At least one of these must be called. */
+    oneOfTools?: string[];
     forbiddenTools: string[];
     allowedQuestions: Topic[];
     /** Must be asked no later than the turn with the first estimate. */

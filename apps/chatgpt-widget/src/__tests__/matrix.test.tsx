@@ -1,7 +1,7 @@
 // AGPL-3.0-or-later
 import { fireEvent, cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import type { App } from '@modelcontextprotocol/ext-apps';
+import type { Host } from '../host';
 import { AssetMatrix } from '../components/AssetMatrix';
 afterEach(cleanup);
 const rows = [0,1,2].map(i=>({
@@ -12,7 +12,7 @@ const rows = [0,1,2].map(i=>({
 }));
 function bridge(requestDisplayMode: ReturnType<typeof vi.fn>) {
     return {getHostContext:()=>({availableDisplayModes:['fullscreen','inline']}),
-        addEventListener:vi.fn(), removeEventListener:vi.fn(), requestDisplayMode} as unknown as App;
+        addEventListener:vi.fn(), removeEventListener:vi.fn(), requestDisplayMode} as unknown as Host;
 }
 it('uses the current snapshot, preserves reference and returns focus',async()=>{
     const request=vi.fn().mockResolvedValueOnce({mode:'fullscreen'}).mockResolvedValueOnce({mode:'inline'});

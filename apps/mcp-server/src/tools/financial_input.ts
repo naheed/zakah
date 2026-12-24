@@ -21,6 +21,11 @@ import { type MetalPrices, perGram } from "../prices.js";
 
 export const MADHAB_IDS = ['bradford', 'hanafi', 'shafii', 'maliki', 'hanbali', 'amja', 'qaradawi', 'tahir_anwar'] as const;
 
+const methodsWhere = (counted: boolean) =>
+    MADHAB_IDS.filter((id) => ZAKAT_PRESETS[id].assets.precious_metals.jewelry.zakatable === counted).join(', ');
+/** Built from the presets, so it always names every method and cannot disagree with the result. */
+const WORN_JEWELRY_RULE = `Counted in full by ${methodsWhere(true)}. Not counted by ${methodsWhere(false)}.`;
+
 /**
  * The amounts a user can report. calculate_zakat and compare_madhabs both build their input
  * schema from these fields, so the two tools always accept and count the same things.
@@ -32,10 +37,10 @@ export const financialFields = {
     // ─── Precious Metals ─────────────────────────────────────
     gold_value: z.number().nonnegative().optional().describe("Value of gold INVESTMENT (coins, bars, bullion) in USD. Always 100% zakatable. Gold the user wears belongs in gold_jewelry, and a weight in gold_grams."),
     gold_grams: z.number().nonnegative().optional().describe("Weight of gold in grams (converted to USD at the current price). Send this or gold_value, not both."),
-    gold_jewelry: z.number().nonnegative().optional().describe("Value of WEARABLE gold jewelry in USD. Jewelry of an unknown metal does not belong here until the user says it is gold. Zakatability depends on madhab: Hanafi = zakatable, Shafii/Maliki/Hanbali = exempt."),
+    gold_jewelry: z.number().nonnegative().optional().describe(`Value of WEARABLE gold jewelry in USD. Jewelry of an unknown metal does not belong here until the user says it is gold. ${WORN_JEWELRY_RULE}`),
     silver_value: z.number().nonnegative().optional().describe("Value of silver INVESTMENT in USD."),
     silver_grams: z.number().nonnegative().optional().describe("Weight of silver in grams (converted to USD at the current price). Send this or silver_value, not both."),
-    silver_jewelry: z.number().nonnegative().optional().describe("Value of wearable silver jewelry in USD."),
+    silver_jewelry: z.number().nonnegative().optional().describe(`Value of wearable silver jewelry in USD. ${WORN_JEWELRY_RULE}`),
 
     // ─── Crypto & Digital Assets ─────────────────────────────
     crypto: z.number().nonnegative().optional().describe("Value of all cryptocurrency holdings (Bitcoin, Ethereum, etc). 100% zakatable. If you have detailed DeFi positions, use the fields below instead."),

@@ -30,12 +30,16 @@ function findPreset(id: string) {
 const withoutUiCopy = (key: string, value: unknown) =>
     key === "tooltip" || key === "ui_label" ? undefined : value;
 
+/** Sections with no citation of their own, so a gap is stated instead of filled in. */
+const withoutBasis = (sections: Record<string, unknown>) =>
+    Object.keys(sections).filter((name) => !JSON.stringify(sections[name]).includes('"scholarly_basis":'));
+
 export function registerAgentProtocol(mcp: McpServer) {
     mcp.registerTool(
         "get_agent_protocol",
         {
             title: "Get Methodology Protocol",
-            description: "Retrieve the calculation rules for a specific Zakat methodology: how it treats each asset and liability type, its Nisab standard, and the scholarly basis. Use this when the user asks how a methodology treats specific assets or liabilities.",
+            description: "Retrieve the full calculation rules for one Zakat methodology: how it treats each asset and liability type, its Nisab standard, and the scholarly basis where ZakatFlow has recorded one. Use this when the user asks how or why a methodology treats an asset or debt a certain way. Only the eight listed methods have rules here. Takes no amounts.",
             inputSchema: z.strictObject({
                 methodology_id: z.string().describe("Methodology ID: bradford, hanafi, shafii, maliki, hanbali, amja, qaradawi, or tahir_anwar."),
             }),
@@ -57,7 +61,7 @@ export function registerAgentProtocol(mcp: McpServer) {
                     isError: true,
                     content: [{
                         type: "text" as const,
-                        text: `Protocol not found for ID: ${methodology_id}. Available: ${VALID_METHODOLOGY_IDS.join(', ')}`,
+                        text: `ZakatFlow holds no rules for "${methodology_id}". Available: ${VALID_METHODOLOGY_IDS.join(', ')}`,
                     }],
                 };
             }
@@ -73,6 +77,7 @@ export function registerAgentProtocol(mcp: McpServer) {
                 thresholds,
                 assets,
                 liabilities,
+                no_scholarly_basis_recorded_for: withoutBasis({ ...assets, liabilities }),
             };
 
             return {

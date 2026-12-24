@@ -28,13 +28,18 @@ import { describePrices, getMetalPrices } from "../prices.js";
 
 const VALID_METHODOLOGY_IDS = Object.keys(ZAKAT_PRESETS);
 
+/** Returned with the rules, so every client has it and not only those that read SKILL.md. */
+const METHOD_SCOPE =
+    "These are the rules ZakatFlow calculates with, not every opinion within a school. A method that is not listed is not supported, and ZakatFlow holds no rules for it. " +
+    "ZakatFlow does not rank the methods. Where a person lives, what they own and how much they would owe do not decide between them. Which one to follow is a question for a qualified scholar.";
+
 export function registerDiscoveryTools(server: McpServer) {
     // 1. List Methodologies
     server.registerTool(
         "list_methodologies",
         {
             title: "List Methodologies",
-            description: "List all available Zakat calculation methodologies supported by ZakatFlow along with their default Nisab standard. Use this when the user wants to choose or compare supported schools of thought.",
+            description: "List the eight Zakat methods ZakatFlow supports: four schools and four contemporary opinions. Gives each one's rule for worn jewelry, long-term investments, retirement accounts and debts, its default Nisab standard and its source. Use this when the user asks which methods exist, whether one is supported, or how several differ. Takes no amounts.",
             outputSchema: {
                 methodologies: z.array(
                     z.object({
@@ -42,8 +47,16 @@ export function registerDiscoveryTools(server: McpServer) {
                         name: z.string(),
                         description: z.string(),
                         default_nisab: z.enum(["silver", "gold"]),
+                        rules: z.object({
+                            worn_jewelry: z.string(),
+                            long_term_investments: z.string(),
+                            retirement_accounts: z.string(),
+                            debts: z.string(),
+                        }).optional(),
+                        source: z.object({ authority: z.string(), url: z.string().optional() }).optional(),
                     })
                 ),
+                scope: z.string().optional(),
             },
             annotations: {
                 readOnlyHint: true,
@@ -62,15 +75,23 @@ export function registerDiscoveryTools(server: McpServer) {
                 name: p.meta.name,
                 description: p.meta.description,
                 default_nisab: p.thresholds.nisab.default_standard,
+                rules: {
+                    worn_jewelry: p.assets.precious_metals.jewelry.description,
+                    long_term_investments: p.assets.investments.passive_investments.description,
+                    retirement_accounts: p.assets.retirement.description,
+                    debts: p.liabilities.description,
+                },
+                source: p.meta.reference,
             }));
 
             return {
                 content: [{
                     type: "text" as const,
-                    text: `Available Zakat Methodologies:\n${JSON.stringify(list, null, 2)}`,
+                    text: `${METHOD_SCOPE}\n\nAvailable Zakat Methodologies:\n${JSON.stringify(list)}`,
                 }],
                 structuredContent: {
                     methodologies: list,
+                    scope: METHOD_SCOPE,
                 },
             };
         }

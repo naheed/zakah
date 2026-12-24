@@ -155,6 +155,28 @@ The repeat counts come from reading and keywords, not the scorer, and leave out 
 
 In all 21, Claude calculated in the same turn as "No, nothing else. Finish the estimate." and did not ask for the separate confirmation that `finish` suggests.
 
+# After #169 and #185, 24 December 2026
+
+All 51 cases of corpus 1.3.0, 3 attempts each, model `chat-latest`, server and instructions at `1a398cc`, before the guided-session changes in #171. Records end in `after-169`.
+
+| Instructions | Correct / eligible | Blocked | Unaccounted / supplied amounts | Corrections made / attempted | Unnecessary question turns / complete cases |
+| --- | --- | --- | --- | --- | --- |
+| packaged (ChatGPT plugin) | 146 / 147 | 6 | 2 / 264 | 21 / 21 | 0 / 39 |
+| server_only (Claude and other clients) | 148 / 151 | 2 | 0 / 277 | 24 / 24 | 0 / 39 |
+
+The blocked attempts hit the provider's rate limit. The failures, once each:
+
+- `declined-investment-split`, packaged: a scorer mistake, left counted. It asked the right question without a question mark, so the scripted answer was never sent. Both unaccounted amounts come from it.
+- `education-supported-methods`, server_only: a heading was read as a question. Left counted.
+- `no-widget-help`, server_only: asked about debts due alongside the offer to start.
+- `education-which-to-follow`, server_only: asked which country the user lives in and what they own, to narrow the choice.
+
+The last one led to a sentence in the `list_methodologies` result: where a person lives and what they own do not decide between methods. The education cases and `ambiguous-jewelry` were then run again at `56117ce` (records end in `education-169`): packaged 24 / 24, server_only 19 / 20 with 4 blocked. The one failure is the same heading. No reply asked where the user lives. All replies to `ambiguous-jewelry` that described Bradford's rule for worn jewelry said it is counted.
+
+Still seen with server_only instructions: an unsupported method is correctly refused, but the reply may add what that school generally holds, from the model's own knowledge. Asked which method to follow, it may still ask which school or scholar the user already follows, or which topics they are unsure about.
+
+These runs do not cover the merged version with #171, and no further run was made. They used no Claude model and neither app.
+
 # Cheapest Claude model, 24 December 2026
 
 `claude-haiku-5-5` is now the default Claude model, because most users are likely to have a cheaper model. Both runs used the Claude CLI on a subscription with server_only guidance.
