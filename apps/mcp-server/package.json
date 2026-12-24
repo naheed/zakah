@@ -13,7 +13,7 @@
         "start": "node dist/index.js",
         "test": "vitest run",
         "test:watch": "vitest",
-        "eval": "npm --workspace=apps/mcp-server/src/evals install && npm --workspace=apps/mcp-server/src/evals run evaluate",
+        "eval": "npm --prefix src/evals install && npm run eval:local",
         "eval:conversations": "tsx evals/conversations/cli.ts",
         "eval:local": "tsx src/evals/run-agentic-evals.ts",
         "eval:routing": "npx promptfoo eval --config promptfooconfig.yaml",

@@ -412,7 +412,7 @@ export function ZakatWizard() {
                 </Button>
               </StepNavigatorDrawer>
 
-              <div className="flex-1 flex justify-center">
+              <div className="flex-1 min-w-0 flex justify-center">
                 <ActiveMethodologyIndicator
                   currentMadhab={formData.madhab}
                   onSelect={(newMadhab) => updateFormData({ madhab: newMadhab })}
@@ -427,7 +427,7 @@ export function ZakatWizard() {
               )}
 
               {/* Header Actions */}
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center sm:gap-2">
                 <PrivacyShield />
                 <UserMenu onHome={() => setCurrentStepIndex(0)} />
               </div>

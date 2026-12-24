@@ -116,8 +116,8 @@ export const fieldToStepMapping: Partial<Record<keyof ZakatFormData, string>> = 
   unpaidBills: "liabilities",
   monthlyMortgage: "liabilities",
   studentLoansDue: "liabilities",
-  propertyTax: "liabilities",
-  lateTaxPayments: "liabilities",
+  propertyTax: "tax",
+  lateTaxPayments: "tax",
 
   // Non-asset fields (not shown on asset pages)
   currency: "currency",

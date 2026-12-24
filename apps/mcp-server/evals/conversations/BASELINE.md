@@ -56,9 +56,15 @@ Unaccounted / supplied amounts: 19 / 64 in 25 messages
 | Education and vague help | 3 |
 | Out of scope | 3 |
 
+# After #162, 24 December 2026
+
+Same corpus and messages, with the `extraction` result added in [#181](https://github.com/naheed/zakah/pull/181).
+
+Unaccounted / supplied amounts: 0 / 64 in 25 messages. Each amount reached its field or was flagged for a question. This measures the parser on phrasing it was checked against, so expect other wording to do worse. Model and ChatGPT runs are still blocked.
+
 # First model runs, 24 December 2026
 
-Corpus 1.1.0, 43 cases, 3 attempts each, model `chat-latest` through the OpenAI API, fixed prices. Records are in `runs/`.
+The 43 cases of corpus 1.2.0 that existed before #184, 3 attempts each, model `chat-latest` through the OpenAI API, fixed prices. Records are in `runs/`.
 
 | Server | Instructions | Correct / eligible | Unaccounted / supplied amounts | Corrections made / attempted | Unnecessary question turns / complete cases |
 | --- | --- | --- | --- | --- | --- |

@@ -71,12 +71,12 @@ export function HistoricalNisabLookup() {
                     <div className="grid gap-4 md:grid-cols-2">
                         <div className="p-4 rounded-lg bg-secondary/10 border border-secondary/20">
                             <p className="text-sm text-muted-foreground">Silver Standard (Recommended)</p>
-                            <p className="text-2xl font-bold text-secondary-foreground">{formatCurrency(silverNisab)}</p>
+                            <p className="text-2xl font-bold text-foreground">{formatCurrency(silverNisab)}</p>
                             <p className="text-xs text-muted-foreground mt-1">Price: {formatCurrency(nisabData.silver_price, 'USD', 2)}/oz</p>
                         </div>
                         <div className="p-4 rounded-lg bg-primary/10 border border-primary/20">
                             <p className="text-sm text-muted-foreground">Gold Standard</p>
-                            <p className="text-2xl font-bold text-primary-foreground">{formatCurrency(goldNisab)}</p>
+                            <p className="text-2xl font-bold text-primary">{formatCurrency(goldNisab)}</p>
                             <p className="text-xs text-muted-foreground mt-1">Price: {formatCurrency(nisabData.gold_price, 'USD', 2)}/oz</p>
                         </div>
                     </div>

@@ -27,7 +27,7 @@ Execute these steps sequentially in an unbroken agentic loop. You should create 
      - `apps/web` only: `cd apps/web && npx vitest run`
      - `packages/core` only: `cd packages/core && npx vitest run`
      - Cross-package (e.g., `packages/core` + `apps/web`): `npx vitest run` (full repo)
-     - E2E (UI regression): `cd apps/web && npx playwright test e2e/static-pages-a11y.spec.ts`
+     - E2E (UI regression): `cd apps/web && npx playwright test e2e/accessibility.spec.ts`
    - **Mathematically prove** the worker's code did not break the affected package's test contract.
 7. **Merge & Clean & Log**: If (and only if) the QA audit passes, merge the PR natively (`gh pr merge --squash`).
    - **Post Closing Comment**: Before closing the issue, post a detailed walkthrough comment on the GitHub issue using `gh issue comment <number> --body "..."`. The comment must summarize:

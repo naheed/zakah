@@ -208,7 +208,7 @@ All colors MUST be HSL.
     --accent: 178 84% 10%;
     --accent-foreground: 172 66% 50%;
 
-    --destructive: 0 84% 60%;
+    --destructive: 0 90% 70%;
     --destructive-foreground: 0 85% 5%;
 
     /* Success: Warm green */

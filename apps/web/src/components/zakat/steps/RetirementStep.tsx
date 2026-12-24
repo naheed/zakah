@@ -164,6 +164,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
                 onValueChange={(vals) => updateData({ retirementWithdrawalLimit: vals[0] / 100 })}
                 max={100}
                 step={5}
+                aria-label="Share of the balance you can withdraw"
                 className="flex-1"
               />
             </div>

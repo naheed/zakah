@@ -7,560 +7,225 @@
  * (at your option) any later version.
  */
 
-import { describe, it, expect } from 'vitest';
-import { calculateZakat, defaultFormData, ZakatFormData, ZAKAT_PRESETS, AVAILABLE_PRESETS } from '@zakatflow/core';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { GRAMS_PER_OUNCE, ZAKAT_PRESETS, calculateZakat } from '@zakatflow/core';
+import { MADHABS, RENTAL_RATE, expectedZakat, type AssetField, type LiabilityField } from '../../../../packages/core/src/__tests__/methodologyRulebook.js';
+import * as gateway from '../gateway.js';
+import { registerDeleteData } from '../tools/delete_data.js';
+import { connectClient, openReportLink, type ToolArgs } from './helpers/client.js';
 
-// =============================================================================
-// Test Helpers — mirror the MCP tool logic to validate structuredContent shape
-// =============================================================================
+/** The form field each tool input stands for, written by hand so a wrong mapping can't agree with itself. */
+const FIELDS: Record<string, AssetField | LiabilityField> = {
+    cash: 'checkingAccounts',
+    gold_value: 'goldInvestmentValue',
+    gold_jewelry: 'goldJewelryValue',
+    silver_value: 'silverInvestmentValue',
+    silver_jewelry: 'silverJewelryValue',
+    crypto: 'cryptoCurrency',
+    crypto_trading: 'cryptoTrading',
+    staked_assets: 'stakedAssets',
+    staked_rewards: 'stakedRewardsVested',
+    liquidity_pool: 'liquidityPoolValue',
+    stocks: 'passiveInvestmentsValue',
+    active_trading: 'activeInvestments',
+    reits: 'reitsValue',
+    dividends: 'dividends',
+    retirement_total: 'fourOhOneKVestedBalance',
+    roth_ira_contributions: 'rothIRAContributions',
+    roth_ira_earnings: 'rothIRAEarnings',
+    traditional_ira: 'traditionalIRABalance',
+    four_oh_one_k: 'fourOhOneKVestedBalance',
+    hsa_balance: 'hsaBalance',
+    revocable_trust: 'revocableTrustValue',
+    irrevocable_trust: 'irrevocableTrustValue',
+    real_estate_for_sale: 'realEstateForSale',
+    land_banking: 'landBankingValue',
+    rental_income: 'rentalPropertyIncome',
+    business_cash: 'businessCashAndReceivables',
+    business_inventory: 'businessInventory',
+    illiquid_assets: 'illiquidAssetsValue',
+    livestock: 'livestockValue',
+    good_debt_owed: 'goodDebtOwedToYou',
+    bad_debt_recovered: 'badDebtRecovered',
+    loans: 'creditCardBalance',
+    unpaid_bills: 'unpaidBills',
+    monthly_mortgage: 'monthlyMortgage',
+    student_loans: 'studentLoansDue',
+    property_tax: 'propertyTax',
+    living_expenses: 'monthlyLivingExpenses',
+};
+/** Converted at the metal price, so tested on their own. */
+const WEIGHTS = ['gold_grams', 'silver_grams'];
 
-function buildFormDataFromToolInput(input: {
-    cash: number;
-    gold_value?: number;
-    gold_jewelry?: number;
-    silver_value?: number;
-    silver_jewelry?: number;
-    crypto?: number;
-    crypto_trading?: number;
-    staked_assets?: number;
-    stocks?: number;
-    active_trading?: number;
-    reits?: number;
-    retirement?: number;
-    revocable_trust?: number;
-    irrevocable_trust?: number;
-    real_estate_for_sale?: number;
-    rental_income?: number;
-    business_cash?: number;
-    business_inventory?: number;
-    illiquid_assets?: number;
-    good_debt_owed?: number;
-    bad_debt_recovered?: number;
-    loans?: number;
-    unpaid_bills?: number;
-    monthly_mortgage?: number;
-    student_loans?: number;
-    madhab?: string;
-    nisab_standard?: 'silver' | 'gold';
-}): ZakatFormData {
-    return {
-        ...defaultFormData,
-        checkingAccounts: input.cash,
-        goldInvestmentValue: input.gold_value || 0,
-        goldJewelryValue: input.gold_jewelry || 0,
-        silverInvestmentValue: input.silver_value || 0,
-        silverJewelryValue: input.silver_jewelry || 0,
-        cryptoCurrency: input.crypto || 0,
-        cryptoTrading: input.crypto_trading || 0,
-        stakedAssets: input.staked_assets || 0,
-        hasCrypto: !!(input.crypto || input.crypto_trading || input.staked_assets),
-        passiveInvestmentsValue: (input.stocks || 0) + (input.reits || 0),
-        activeInvestments: input.active_trading || 0,
-        fourOhOneKVestedBalance: input.retirement || 0,
-        revocableTrustValue: input.revocable_trust || 0,
-        irrevocableTrustValue: input.irrevocable_trust || 0,
-        irrevocableTrustAccessible: !!(input.irrevocable_trust && input.irrevocable_trust > 0),
-        hasTrusts: !!(input.revocable_trust || input.irrevocable_trust),
-        realEstateForSale: input.real_estate_for_sale || 0,
-        rentalPropertyIncome: input.rental_income || 0,
-        hasRealEstate: !!(input.real_estate_for_sale || input.rental_income),
-        businessCashAndReceivables: input.business_cash || 0,
-        businessInventory: input.business_inventory || 0,
-        hasBusiness: !!(input.business_cash || input.business_inventory),
-        illiquidAssetsValue: input.illiquid_assets || 0,
-        hasIlliquidAssets: !!(input.illiquid_assets),
-        goodDebtOwedToYou: input.good_debt_owed || 0,
-        badDebtRecovered: input.bad_debt_recovered || 0,
-        hasDebtOwedToYou: !!(input.good_debt_owed || input.bad_debt_recovered),
-        creditCardBalance: input.loans || 0,
-        unpaidBills: input.unpaid_bills || 0,
-        monthlyMortgage: input.monthly_mortgage || 0,
-        studentLoansDue: input.student_loans || 0,
-        madhab: (input.madhab || 'bradford') as ZakatFormData['madhab'],
-        nisabStandard: input.nisab_standard || ZAKAT_PRESETS[input.madhab || 'bradford'].thresholds.nisab.default_standard,
-        hasPreciousMetals: !!(input.gold_value || input.gold_jewelry || input.silver_value || input.silver_jewelry),
-    };
-}
+/** Enough cash to stay above every nisab with any single debt deducted. */
+const CASH = 100000;
 
-// =============================================================================
-// calculate_zakat: structuredContent shape validation
-// =============================================================================
-describe('calculate_zakat tool — structuredContent', () => {
+let mcp: Awaited<ReturnType<typeof connectClient>>;
+beforeAll(async () => { mcp = await connectClient(); });
+afterAll(() => mcp.close());
 
-    it('returns all required fields in structuredContent', () => {
-        const formData = buildFormDataFromToolInput({ cash: 10000, madhab: 'bradford' });
-        const result = calculateZakat(formData);
+const calculate = async (args: ToolArgs) => (await mcp.call('calculate_zakat', args)).structuredContent;
 
-        // Verify the shape that our tool returns
-        const structuredContent = {
-            zakatDue: result.zakatDue,
-            totalAssets: result.totalAssets,
-            totalLiabilities: result.totalLiabilities,
-            netZakatableWealth: result.netZakatableWealth,
-            nisab: result.nisab,
-            isAboveNisab: result.isAboveNisab,
-            methodology: ZAKAT_PRESETS['bradford']?.meta?.name,
-            methodologyId: 'bradford',
-            reportLink: expect.stringContaining('zakatflow.org'),
-        };
-
-        expect(structuredContent.zakatDue).toBeTypeOf('number');
-        expect(structuredContent.totalAssets).toBeTypeOf('number');
-        expect(structuredContent.totalLiabilities).toBeTypeOf('number');
-        expect(structuredContent.netZakatableWealth).toBeTypeOf('number');
-        expect(structuredContent.nisab).toBeTypeOf('number');
-        expect(structuredContent.isAboveNisab).toBeTypeOf('boolean');
-        expect(structuredContent.methodology).toBeTypeOf('string');
-        expect(structuredContent.methodologyId).toBe('bradford');
+describe('calculate_zakat', () => {
+    it('has a ruling here for every amount it accepts', async () => {
+        const { tools } = await mcp.client.listTools();
+        const properties = tools.find(tool => tool.name === 'calculate_zakat')!.inputSchema.properties as Record<string, { type?: string }>;
+        const amounts = Object.keys(properties).filter(field => properties[field].type === 'number');
+        expect(amounts.sort()).toEqual([...Object.keys(FIELDS), ...WEIGHTS].sort());
     });
 
-    it('calculates correct Zakat for $10,000 cash (bradford)', () => {
-        const formData = buildFormDataFromToolInput({ cash: 10000, madhab: 'bradford' });
-        const result = calculateZakat(formData);
-        expect(result.zakatDue).toBe(250); // 10000 * 0.025
-        expect(result.isAboveNisab).toBe(true);
-    });
-
-    it('returns zero Zakat when below nisab', () => {
-        const formData = buildFormDataFromToolInput({ cash: 100, madhab: 'bradford' });
-        const result = calculateZakat(formData);
-        expect(result.zakatDue).toBe(0);
-        expect(result.isAboveNisab).toBe(false);
-    });
-
-    it('deducts liabilities correctly for bradford (12-month rule)', () => {
-        const formData = buildFormDataFromToolInput({
-            cash: 10000,
-            loans: 3000,
-            madhab: 'bradford',
-        });
-        const result = calculateZakat(formData);
-        // Bradford uses 12_month_rule — credit card is immediate, so deducted
-        expect(result.totalLiabilities).toBeGreaterThan(0);
-        expect(result.zakatDue).toBeLessThan(250); // Less than $10k * 2.5%
-    });
-
-    it('applies 30% passive investment rate for bradford', () => {
-        const formData = buildFormDataFromToolInput({
-            cash: 5000,
-            stocks: 10000,
-            madhab: 'bradford',
-        });
-        const result = calculateZakat(formData);
-        // Cash 5000 + Stocks 10000*0.30=3000 = 8000 * 0.025 = 200
-        expect(result.zakatDue).toBe(200);
-    });
-
-    it('applies 100% passive investment rate for hanafi', () => {
-        const formData = buildFormDataFromToolInput({
-            cash: 5000,
-            stocks: 10000,
-            madhab: 'hanafi',
-        });
-        const result = calculateZakat(formData);
-        // Cash 5000 + Stocks 10000*1.0=10000 = 15000 * 0.025 = 375
-        expect(result.zakatDue).toBe(375);
-    });
-
-    it('methodology note is generated when stock rate ≠ 100% (bradford)', () => {
-        // Bradford uses 30% underlying assets proxy
-        const preset = ZAKAT_PRESETS['bradford'];
-        const invRules = preset?.assets?.investments;
-        expect(invRules?.passive_investments.rate).toBe(0.30);
-        expect(invRules?.passive_investments.treatment).toBe('underlying_assets');
-
-        // Verify the note logic
-        const inputVal = 10000;
-        const rate = invRules!.passive_investments.rate;
-        const zakatableVal = inputVal * rate;
-        expect(zakatableVal).toBe(3000);
-
-        // The note should explain: "$10,000 counts as $3,000"
-        const pct = (rate * 100).toFixed(0);
-        expect(pct).toBe('30');
-    });
-
-    it('methodology note is NOT generated when stock rate = 100% (hanafi)', () => {
-        const preset = ZAKAT_PRESETS['hanafi'];
-        const invRules = preset?.assets?.investments;
-        // Hanafi uses full market value
-        expect(invRules?.passive_investments.rate).toBe(1.0);
-        // No note should be generated when rate === 1.0
-    });
-
-    it('deep-link contains utm_source=chatgpt', () => {
-        const formData = buildFormDataFromToolInput({ cash: 10000 });
-        const encoded = Buffer.from(JSON.stringify(formData)).toString('base64');
-        const reportLink = `https://zakatflow.org?data=${encoded}&utm_source=chatgpt&utm_medium=widget`;
-        expect(reportLink).toContain('utm_source=chatgpt');
-        expect(reportLink).toContain('utm_medium=widget');
-        expect(reportLink).toContain('data=');
-    });
-
-    it('works across all 8 madhabs without errors', () => {
-        const madhabs = ['bradford', 'hanafi', 'shafii', 'maliki', 'hanbali', 'amja', 'qaradawi', 'tahir_anwar'];
-        for (const madhab of madhabs) {
-            const formData = buildFormDataFromToolInput({ cash: 10000, madhab });
-            const result = calculateZakat(formData);
-            expect(result.zakatDue).toBeTypeOf('number');
-            expect(result.totalAssets).toBeGreaterThanOrEqual(10000);
-            expect(result.nisab).toBeGreaterThan(0);
-        }
-    });
-});
-
-// =============================================================================
-// Parity Tests — Verify new asset categories produce calculation impact
-// =============================================================================
-describe('calculate_zakat — asset category parity', () => {
-
-    it('crypto inputs increase total assets and Zakat', () => {
-        const withoutCrypto = calculateZakat(buildFormDataFromToolInput({ cash: 10000 }));
-        const withCrypto = calculateZakat(buildFormDataFromToolInput({
-            cash: 10000,
-            crypto: 5000,
-            crypto_trading: 3000,
-            staked_assets: 2000,
-        }));
-        expect(withCrypto.totalAssets).toBeGreaterThan(withoutCrypto.totalAssets);
-        expect(withCrypto.zakatDue).toBeGreaterThan(withoutCrypto.zakatDue);
-    });
-
-    it('real estate for sale increases Zakat (trade goods)', () => {
-        const withoutRE = calculateZakat(buildFormDataFromToolInput({ cash: 10000 }));
-        const withRE = calculateZakat(buildFormDataFromToolInput({
-            cash: 10000,
-            real_estate_for_sale: 200000,
-        }));
-        expect(withRE.totalAssets).toBeGreaterThan(withoutRE.totalAssets);
-        expect(withRE.zakatDue).toBeGreaterThan(withoutRE.zakatDue);
-    });
-
-    it('business inventory increases Zakat', () => {
-        const withoutBiz = calculateZakat(buildFormDataFromToolInput({ cash: 10000 }));
-        const withBiz = calculateZakat(buildFormDataFromToolInput({
-            cash: 10000,
-            business_cash: 15000,
-            business_inventory: 30000,
-        }));
-        expect(withBiz.totalAssets).toBeGreaterThan(withoutBiz.totalAssets);
-        expect(withBiz.zakatDue).toBeGreaterThan(withoutBiz.zakatDue);
-    });
-
-    it('revocable trust increases total assets', () => {
-        const withoutTrust = calculateZakat(buildFormDataFromToolInput({ cash: 10000 }));
-        const withTrust = calculateZakat(buildFormDataFromToolInput({
-            cash: 10000,
-            revocable_trust: 50000,
-        }));
-        expect(withTrust.totalAssets).toBeGreaterThan(withoutTrust.totalAssets);
-    });
-
-    it('gold jewelry zakatability varies by madhab', () => {
-        const hanafi = calculateZakat(buildFormDataFromToolInput({
-            cash: 10000,
-            gold_jewelry: 5000,
-            madhab: 'hanafi',
-        }));
-        const shafii = calculateZakat(buildFormDataFromToolInput({
-            cash: 10000,
-            gold_jewelry: 5000,
-            madhab: 'shafii',
-        }));
-        // Hanafi treats jewelry as zakatable, Shafii exempts it
-        expect(hanafi.zakatDue).toBeGreaterThanOrEqual(shafii.zakatDue);
-    });
-
-    it('good debt owed to user increases assets', () => {
-        const withoutDebt = calculateZakat(buildFormDataFromToolInput({ cash: 10000 }));
-        const withDebt = calculateZakat(buildFormDataFromToolInput({
-            cash: 10000,
-            good_debt_owed: 8000,
-        }));
-        expect(withDebt.totalAssets).toBeGreaterThan(withoutDebt.totalAssets);
-    });
-
-    it('expanded liabilities reduce Zakat (bradford)', () => {
-        const noLiabilities = calculateZakat(buildFormDataFromToolInput({
-            cash: 50000,
-            madhab: 'bradford',
-        }));
-        const withLiabilities = calculateZakat(buildFormDataFromToolInput({
-            cash: 50000,
-            loans: 5000,
-            unpaid_bills: 2000,
-            student_loans: 500,
-            madhab: 'bradford',
-        }));
-        expect(withLiabilities.zakatDue).toBeLessThan(noLiabilities.zakatDue);
-    });
-
-    it('REITs are treated like passive investments', () => {
-        const withStocks = calculateZakat(buildFormDataFromToolInput({
-            cash: 5000,
-            stocks: 10000,
-            madhab: 'bradford',
-        }));
-        const withREITs = calculateZakat(buildFormDataFromToolInput({
-            cash: 5000,
-            reits: 10000,
-            madhab: 'bradford',
-        }));
-        // Both should produce the same result (both are passive at 30% for bradford)
-        expect(withREITs.zakatDue).toBe(withStocks.zakatDue);
-    });
-
-    it('short-term investments are 100% zakatable', () => {
-        const withShortTerm = calculateZakat(buildFormDataFromToolInput({
-            cash: 5000,
-            active_trading: 10000,
-            madhab: 'bradford',
-        }));
-        // Cash 5000 + Short-term 10000 * 100% = 15000 * 0.025 = 375
-        expect(withShortTerm.zakatDue).toBe(375);
-    });
-
-    it('illiquid assets increase total assets', () => {
-        const without = calculateZakat(buildFormDataFromToolInput({ cash: 10000 }));
-        const withIlliquid = calculateZakat(buildFormDataFromToolInput({
-            cash: 10000,
-            illiquid_assets: 20000,
-        }));
-        expect(withIlliquid.totalAssets).toBeGreaterThan(without.totalAssets);
-    });
-
-    it('nisab_standard gold produces higher threshold than silver', () => {
-        const silverNisab = calculateZakat(buildFormDataFromToolInput({
-            cash: 10000,
-            nisab_standard: 'silver',
-            madhab: 'bradford',
-        }));
-        const goldNisab = calculateZakat(buildFormDataFromToolInput({
-            cash: 10000,
-            nisab_standard: 'gold',
-            madhab: 'bradford',
-        }));
-        // Gold nisab threshold is much higher than silver
-        expect(goldNisab.nisab).toBeGreaterThan(silverNisab.nisab);
-    });
-});
-
-// =============================================================================
-// compare_madhabs: multi-methodology comparison logic
-// =============================================================================
-describe('compare_madhabs tool — comparison logic', () => {
-
-    it('produces different Zakat amounts for bradford vs hanafi with stocks', () => {
-        const input = { cash: 5000, stocks: 10000 };
-
-        const bradfordData = buildFormDataFromToolInput({ ...input, madhab: 'bradford' });
-        const hanafiData = buildFormDataFromToolInput({ ...input, madhab: 'hanafi' });
-
-        const bradfordResult = calculateZakat(bradfordData);
-        const hanafiResult = calculateZakat(hanafiData);
-
-        // Bradford: 30% stock rate, Hanafi: 100% — amounts should differ
-        expect(bradfordResult.zakatDue).not.toBe(hanafiResult.zakatDue);
-        expect(bradfordResult.zakatDue).toBe(200); // 5000 + 3000 = 8000 * 0.025
-        expect(hanafiResult.zakatDue).toBe(375);   // 5000 + 10000 = 15000 * 0.025
-    });
-
-    it('computes correct keyRules for each methodology', () => {
-        const methodologies = ['bradford', 'amja', 'shafii', 'hanafi'] as const;
-
-        for (const madhabId of methodologies) {
-            const preset = ZAKAT_PRESETS[madhabId];
-            expect(preset).toBeDefined();
-            expect(preset.meta.name).toBeTypeOf('string');
-            expect(preset.assets?.investments?.passive_investments?.rate).toBeTypeOf('number');
-            expect(preset.liabilities?.method).toBeTypeOf('string');
-            expect(preset.thresholds?.nisab?.default_standard).toBeTypeOf('string');
-        }
-    });
-
-    it('AMJA stock rate is 0% (income_only)', () => {
-        const preset = ZAKAT_PRESETS['amja'];
-        expect(preset.assets.investments.passive_investments.rate).toBe(0);
-    });
-
-    it('Bradford stock rate is 30% (underlying_assets)', () => {
-        const preset = ZAKAT_PRESETS['bradford'];
-        expect(preset.assets.investments.passive_investments.rate).toBe(0.30);
-    });
-
-    it('Shafii uses no_deduction for liabilities', () => {
-        const preset = ZAKAT_PRESETS['shafii'];
-        expect(preset.liabilities.method).toBe('no_deduction');
-    });
-
-    it('comparison of 3 madhabs produces 3 result objects', () => {
-        const methodologies = ['bradford', 'hanafi', 'shafii'];
-        const results = methodologies.map((madhab) => {
-            const formData = buildFormDataFromToolInput({ cash: 10000, stocks: 5000, loans: 2000, madhab });
-            return {
-                methodologyId: madhab,
-                methodologyName: ZAKAT_PRESETS[madhab]?.meta?.name,
-                ...calculateZakat(formData),
-            };
+    describe.each(MADHABS)('%s', (madhab) => {
+        it.each(Object.entries(FIELDS))('counts %s as the rulebook says', async (field, formField) => {
+            for (const over59Half of [false, true]) {
+                const amount = field === 'cash' ? CASH : 4321;
+                const amounts = { checkingAccounts: CASH, [formField]: amount };
+                const expected = expectedZakat(madhab, amounts, { over59Half });
+                const result = await calculate({ cash: CASH, [field]: amount, over_59_half: over59Half, madhab });
+                expect(result.totalAssets).toBeCloseTo(expected.assets, 2);
+                expect(result.totalLiabilities).toBeCloseTo(expected.liabilities, 2);
+                expect(result.zakatDue).toBeCloseTo(expected.zakatDue, 2);
+            }
         });
 
-        expect(results).toHaveLength(3);
-        results.forEach((r) => {
-            expect(r.methodologyId).toBeTypeOf('string');
-            expect(r.methodologyName).toBeTypeOf('string');
-            expect(r.zakatDue).toBeTypeOf('number');
-        });
-
-        // Shafii should have higher Zakat (no liability deduction)
-        const shafiiResult = results.find(r => r.methodologyId === 'shafii')!;
-        const bradfordResult = results.find(r => r.methodologyId === 'bradford')!;
-        expect(shafiiResult.zakatDue).toBeGreaterThanOrEqual(bradfordResult.zakatDue);
-    });
-
-    it('all AVAILABLE_PRESETS have valid metadata', () => {
-        expect(AVAILABLE_PRESETS.length).toBeGreaterThanOrEqual(8);
-        for (const preset of AVAILABLE_PRESETS) {
-            expect(preset.meta.id).toBeTypeOf('string');
-            expect(preset.meta.name).toBeTypeOf('string');
-            expect(preset.meta.description).toBeTypeOf('string');
-        }
-    });
-
-    it('crypto assets produce different comparison results across madhabs', () => {
-        const methodologies = ['bradford', 'hanafi'] as const;
-        const results = methodologies.map((madhab) => {
-            const formData = buildFormDataFromToolInput({
-                cash: 5000,
-                crypto: 10000,
-                madhab,
+        it('opens a report that shows the same Zakat', async () => {
+            const everything = Object.fromEntries(Object.keys(FIELDS)
+                .filter(field => field !== 'retirement_total').map((field, i) => [field, 1000 + 37 * i]));
+            const result = await calculate({ ...everything, cash: 500000, over_59_half: true, madhab });
+            const { gold, silver } = result.metalPrices;
+            expect(calculateZakat(openReportLink(result.reportLink), silver, gold)).toMatchObject({
+                zakatDue: result.zakatDue, totalAssets: result.totalAssets, totalLiabilities: result.totalLiabilities, nisab: result.nisab,
             });
-            return calculateZakat(formData);
         });
-        // Both should include crypto in total assets
-        results.forEach(r => expect(r.totalAssets).toBeGreaterThanOrEqual(15000));
+
+        it('uses its own nisab unless told otherwise', async () => {
+            const own = await calculate({ cash: 1000, madhab });
+            const other = ZAKAT_PRESETS[madhab].thresholds.nisab.default_standard === 'gold' ? 'silver' : 'gold';
+            const chosen = await calculate({ cash: 1000, madhab, nisab_standard: other });
+            expect(own.nisab > chosen.nisab).toBe(other === 'silver');
+            expect(openReportLink(chosen.reportLink).nisabStandard).toBe(other);
+        });
+    });
+
+    it('converts metal weights at the price it reports', async () => {
+        const result = await calculate({ cash: 0, gold_grams: 100, silver_grams: 1000, madhab: 'hanafi' });
+        const { gold, silver } = result.metalPrices;
+        expect(result.totalAssets).toBeCloseTo((100 * gold + 1000 * silver) / GRAMS_PER_OUNCE, 2);
+    });
+
+    it('owes nothing below the nisab', async () => {
+        expect(await calculate({ cash: 100 })).toMatchObject({ zakatDue: 0, isAboveNisab: false, methodologyId: 'bradford' });
+    });
+
+    it('says which source sent the person to the report', async () => {
+        const { reportLink } = await calculate({ cash: 10000 });
+        expect(reportLink).toMatch(/^https:\/\/zakatflow\.org\/?\?/);
+        expect(new URL(reportLink).searchParams.get('utm_medium')).toBe('widget');
+    });
+
+    it.each([['a negative amount', { cash: -1 }], ['no cash', {}], ['an unknown methodology', { cash: 1, madhab: 'balanced' }], ['a misspelled field', { cash: 1, stock: 5 }]])(
+        'rejects %s', async (_, args) => {
+            expect((await mcp.call('calculate_zakat', args)).isError).toBe(true);
+        });
+});
+
+describe('compare_madhabs', () => {
+    it('describes each methodology by the rules it applied', async () => {
+        const { structuredContent } = await mcp.call('compare_madhabs', { cash: 5000, stocks: 10000, methodologies: ['bradford', 'hanafi', 'shafii', 'amja'] });
+        const due = Object.fromEntries(structuredContent.comparisons.map((c: { methodologyId: string; zakatDue: number }) => [c.methodologyId, c.zakatDue]));
+        expect(due).toMatchObject({ bradford: 200, hanafi: 375, amja: 125 });
+        for (const { methodologyId, methodologyName } of structuredContent.comparisons) {
+            expect(methodologyName).toBe(ZAKAT_PRESETS[methodologyId].meta.name);
+        }
     });
 });
 
-// =============================================================================
-// Widget template registration shape
-// =============================================================================
-describe('widget template — contract validation', () => {
-
-    it('WIDGET_URI follows ui:// protocol', async () => {
-        const { WIDGET_URI } = await import('../widget/template.js');
-        expect(WIDGET_URI).toMatch(/^ui:\/\//);
+describe('create_report_link', () => {
+    it.each(Object.entries({
+        cash: 'checkingAccounts', gold_value: 'goldInvestmentValue', silver_value: 'silverInvestmentValue', stocks: 'passiveInvestmentsValue',
+        retirement: 'fourOhOneKVestedBalance', loans: 'creditCardBalance',
+    } as const))('carries %s into the report total', async (field, formField) => {
+        const { structuredContent } = await mcp.call('create_report_link', { cash: CASH, [field]: 60000, madhab: 'hanafi' });
+        const amounts = { checkingAccounts: CASH, [formField]: 60000 };
+        expect(calculateZakat(openReportLink(structuredContent.reportLink)).zakatDue).toBeCloseTo(expectedZakat('hanafi', amounts).zakatDue, 2);
     });
 
-    it('RESOURCE_MIME_TYPE is correct MCP Apps MIME', async () => {
-        const { RESOURCE_MIME_TYPE } = await import('@modelcontextprotocol/ext-apps/server');
-        expect(RESOURCE_MIME_TYPE).toBe('text/html;profile=mcp-app');
-    });
-});
-
-// =============================================================================
-// view_legal tool — privacy and terms content validation
-// =============================================================================
-describe('view_legal tool — content validation', () => {
-
-    it('privacy summary contains required sections', () => {
-        // Mirror the content structure from legal.ts
-        const requiredSections = [
-            'Privacy Policy',
-            'What We Collect',
-            'ChatGPT Integration',
-            'Data Deletion',
-            'Encryption',
-            'Children',
-            'Open Source',
-            'zakatflow.org/privacy',
-        ];
-        // We test the static content strings directly
-        const privacySummary = `# ZakatFlow Privacy Policy Summary
-**Full policy:** https://zakatflow.org/privacy
-## What We Collect
-## ChatGPT Integration (§4a)
-## Data Deletion
-## Encryption
-## Children's Privacy
-## Open Source`;
-
-        for (const section of requiredSections) {
-            expect(privacySummary.toLowerCase()).toContain(section.toLowerCase());
-        }
-    });
-
-    it('terms summary contains required sections', () => {
-        const requiredSections = [
-            'Terms of Service',
-            'Service Description',
-            'Guidance, Not Advice',
-            'ChatGPT AI Integration',
-            'Warranties',
-            'Governing Law',
-            'zakatflow.org/terms',
-        ];
-        const termsSummary = `# ZakatFlow Terms of Service Summary
-**Full terms:** https://zakatflow.org/terms
-## Service Description
-## Guidance, Not Advice
-## ChatGPT AI Integration (§8)
-## Warranties
-## Governing Law`;
-
-        for (const section of requiredSections) {
-            expect(termsSummary.toLowerCase()).toContain(section.toLowerCase());
-        }
-    });
-
-    it('legal summaries reference self-service deletion tool', () => {
-        const privacyContent = "delete_my_data";
-        expect(privacyContent).toBe("delete_my_data");
+    it('takes every field its tool accepts', async () => {
+        const { tools } = await mcp.client.listTools();
+        expect(Object.keys(tools.find(tool => tool.name === 'create_report_link')!.inputSchema.properties!).sort())
+            .toEqual(['cash', 'first_retirement_access_year', 'gold_value', 'loans', 'madhab', 'over_59_half', 'retirement', 'silver_value', 'stocks']);
     });
 });
 
-// =============================================================================
-// delete_my_data tool — deletion logic validation
-// =============================================================================
-describe('delete_my_data tool — logic validation', () => {
-
-    it('deletion requires confirmation to be true', () => {
-        // Simulates the guard rail logic from delete_data.ts
-        const confirm = false;
-        expect(confirm).toBe(false);
-        // When confirm is false, tool returns preview only
+describe('a step-by-step session', () => {
+    it('ends at the same Zakat as asking once, and accepts corrections', async () => {
+        const { sessionId } = (await mcp.call('start_session')).structuredContent;
+        const add = async (assetType: string, amount: number) => mcp.call('add_asset', { sessionId, assetType, amount });
+        await add('cash', 40000);
+        await add('gold', 6000);
+        await add('silver', 700);
+        await add('stocks', 50000);
+        await add('retirement', 9000);
+        await add('loans', 3000);
+        const last = await add('cash', -10000);
+        const once = await calculate({ cash: 30000, gold_value: 6000, silver_value: 700, stocks: 50000, traditional_ira: 9000, unpaid_bills: 3000 });
+        expect(last.structuredContent.runningZakat).toBeCloseTo(once.zakatDue, 2);
+        expect((await add('gold', -6001)).isError).toBe(true);
     });
 
-    it('deletion with confirm=true should proceed', () => {
-        const confirm = true;
-        expect(confirm).toBe(true);
+    it('refuses an unknown session', async () => {
+        expect((await mcp.call('add_asset', { sessionId: 'nope', assetType: 'cash', amount: 1 })).isError).toBe(true);
     });
+});
 
-    it('graceful fallback when gateway is not configured', async () => {
-        // isGatewayConfigured returns false when MCP_GATEWAY_SECRET is not set
-        const { isGatewayConfigured } = await import('../gateway.js');
-        // In test env, gateway is not configured
-        expect(isGatewayConfigured()).toBe(false);
-    });
-
-    it('privacy policy §4a.4 covers deletion without promising a tool the public server lacks', async () => {
-        const fs = await import('fs');
-        const path = await import('path');
-        const privacyPath = path.resolve(process.cwd(), '../web/src/content/privacy.ts');
-        if (fs.existsSync(privacyPath)) {
-            const content = fs.readFileSync(privacyPath, 'utf-8');
-            expect(content).toContain("4a.4 Session Data Deletion");
-            // Restore this mention if delete_my_data is ever registered on the public server
-            expect(content).not.toContain("delete_my_data");
+describe('list_methodologies', () => {
+    it('lists all of them, with the special rental rate in the rulebook', async () => {
+        const text = JSON.stringify(await mcp.call('list_methodologies'));
+        for (const madhab of MADHABS) expect(text).toContain(ZAKAT_PRESETS[madhab].meta.name);
+        for (const madhab of MADHABS) {
+            expect(ZAKAT_PRESETS[madhab].assets.real_estate.rental_property.income_rate).toBe(RENTAL_RATE[madhab]);
         }
     });
+});
 
-    it('delete_data module exports registerDeleteData function', async () => {
-        const mod = await import('../tools/delete_data.js');
-        expect(mod.registerDeleteData).toBeTypeOf('function');
+describe('view_legal', () => {
+    it.each([
+        ['privacy', ['Privacy Policy', 'What We Collect', 'Data Deletion', 'Encryption', 'zakatflow.org/privacy']],
+        ['terms', ['Terms of Service', 'Guidance, Not Advice', 'Warranties', 'Governing Law', 'zakatflow.org/terms']],
+    ])('%s covers each required section', async (document, sections) => {
+        const { content } = await mcp.call('view_legal', { document });
+        for (const section of sections) expect(content[0].text).toContain(section);
+    });
+});
+
+describe('delete_my_data', () => {
+    type Handler = (args: { chatgpt_user_id: string; confirm: boolean }, extra: unknown) => Promise<{ content: { text: string }[] }>;
+    const handler = () => {
+        let found: Handler | undefined;
+        registerDeleteData({ registerTool: (_name: string, _config: unknown, run: Handler) => { found = run; } } as never);
+        return found!;
+    };
+
+    it('is not offered by the public server, and the privacy policy does not promise it', async () => {
+        const { readFileSync } = await import('node:fs');
+        const { tools } = await mcp.client.listTools();
+        expect(tools.map(tool => tool.name)).not.toContain('delete_my_data');
+        const policy = readFileSync(new URL('../../../web/src/content/privacy.ts', import.meta.url), 'utf8');
+        expect(policy).toContain('4a.4 Session Data Deletion');
+        expect(policy).not.toContain('delete_my_data');
     });
 
-    it('legal module exports registerLegalTools function', async () => {
-        const mod = await import('../tools/legal.js');
-        expect(mod.registerLegalTools).toBeTypeOf('function');
+    it('deletes nothing until the person confirms', async () => {
+        const configured = vi.spyOn(gateway, 'isGatewayConfigured').mockReturnValue(true);
+        const callGateway = vi.spyOn(gateway, 'callGateway').mockResolvedValue({ deleted: true, user_id: 'u' });
+        try {
+            const { content } = await handler()({ chatgpt_user_id: 'me', confirm: false }, {});
+            expect(content[0].text).toContain('no data was deleted');
+            expect(callGateway).not.toHaveBeenCalled();
+            await handler()({ chatgpt_user_id: 'me', confirm: true }, {});
+            expect(callGateway).toHaveBeenCalledWith('delete_user_data', { chatgpt_user_id: 'me' });
+        } finally {
+            configured.mockRestore();
+            callGateway.mockRestore();
+        }
     });
 });

@@ -106,16 +106,18 @@ Before opening a pull request, you **MUST** mathematically guarantee that the Lo
 2. Make changes following the relevant indices linked above.
 3. **Execute the Local Testing Verifications:**
    ```bash
-   # 1. Verify standard unit tests
+   # 1. Verify the unit tests of every package (build the calculator first: the ChatGPT connector uses the built copy)
+   npm run build --workspace=packages/core
    npm run test
    
-   # 2. Verify accessibility tests
-   npx playwright test e2e/static-pages-a11y.spec.ts
+   # 2. Verify the browser and accessibility tests
+   (cd apps/web && npx playwright test --project=chromium)
    
    # 3. Verify Lovable Cloud Build (MUST be run from the repository root)
    npm run build
    ```
    *Never push your branch if the root `npm run build` fails.*
+   The `Tests` workflow repeats these checks on every pull request.
 4. Push and open a pull request on GitHub using Conventional Commits (`feat:`, `fix:`, `docs:`, `fiqh:`).
 5. Ensure a Senior Tech Lead stringently reviews the AES-256-GCM architecture implications and test coverage.
 

@@ -27,6 +27,6 @@ Follow this exact ordering within files:
 
 ## Accessibility (A11y)
 - **WCAG 2.1 AA**: Treat contrast and keyboard navigation as fundamental constraints.
-- **Testing**: Must pass `npx playwright test e2e/static-pages-a11y.spec.ts`.
+- **Testing**: Must pass `npx playwright test e2e/accessibility.spec.ts`.
 - **Links**: Use explicit `underline` or clear visual distinction beyond color.
 - **HTML**: Standard semantic tags (`<header>`, `<main>`, `<section>`, `<nav>`).

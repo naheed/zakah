@@ -144,6 +144,7 @@ export function TrustsStep({ data, updateData, uploadedDocuments, onDocumentAdde
               <p className="text-sm text-muted-foreground">If no, it's not Zakatable</p>
             </div>
             <Switch
+              aria-label="Can you access the principal?"
               checked={data.irrevocableTrustAccessible}
               onCheckedChange={(checked) => updateData({ irrevocableTrustAccessible: checked })}
             />

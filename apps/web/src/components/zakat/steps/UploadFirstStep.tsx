@@ -21,6 +21,7 @@ import { BatchUploadDropzone } from "@/components/upload/BatchUploadDropzone";
 import { StepHeader } from "../StepHeader";
 import { UploadSimple } from "@phosphor-icons/react";
 import { ZakatFormData } from "@zakatflow/core";
+import { getCategoryFlags } from "@/lib/categoryFlags";
 
 interface UploadFirstStepProps {
     onNext: () => void;
@@ -30,72 +31,9 @@ export function UploadFirstStep({ onNext }: UploadFirstStepProps) {
     const { updateFormData } = useZakatPersistence();
 
     const handleUploadComplete = (data: Partial<ZakatFormData>) => {
-        // 1. Determine which flags to enable based on populated data
-        const updates: Partial<ZakatFormData> = { ...data };
+        updateFormData({ ...data, ...getCategoryFlags(data) });
 
-        if (
-            (data.goldInvestmentValue || 0) > 0 ||
-            (data.goldJewelryValue || 0) > 0 ||
-            (data.silverInvestmentValue || 0) > 0 ||
-            (data.silverJewelryValue || 0) > 0
-        ) {
-            updates.hasPreciousMetals = true;
-        }
-
-        if (
-            (data.cryptoCurrency || 0) > 0 ||
-            (data.cryptoTrading || 0) > 0 ||
-            (data.stakedAssets || 0) > 0
-        ) {
-            updates.hasCrypto = true;
-        }
-
-        if (
-            (data.revocableTrustValue || 0) > 0 ||
-            (data.irrevocableTrustValue || 0) > 0
-        ) {
-            updates.hasTrusts = true;
-        }
-
-        if (
-            (data.realEstateForSale || 0) > 0 ||
-            (data.rentalPropertyIncome || 0) > 0
-        ) {
-            updates.hasRealEstate = true;
-        }
-
-        if (
-            (data.businessCashAndReceivables || 0) > 0 ||
-            (data.businessInventory || 0) > 0
-        ) {
-            updates.hasBusiness = true;
-        }
-
-        if (
-            (data.illiquidAssetsValue || 0) > 0 ||
-            (data.livestockValue || 0) > 0
-        ) {
-            updates.hasIlliquidAssets = true;
-        }
-
-        if (
-            (data.goodDebtOwedToYou || 0) > 0 ||
-            (data.badDebtRecovered || 0) > 0
-        ) {
-            updates.hasDebtOwedToYou = true;
-        }
-
-        if (
-            (data.propertyTax || 0) > 0 ||
-            (data.lateTaxPayments || 0) > 0
-        ) {
-            updates.hasTaxPayments = true;
-        }
-
-        // 2. Update Form Data
-        updateFormData(updates);
-
-        // 3. Move to next step (Category Selection for review)
+        // Continue to category selection for review
         onNext();
     };
 

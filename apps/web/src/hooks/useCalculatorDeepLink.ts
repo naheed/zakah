@@ -1,10 +1,10 @@
-import { useEffect, useCallback, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useZakatPersistence } from '@/hooks/useZakatPersistence';
 import { ZAKAT_PRESETS, defaultFormData } from '@zakatflow/core';
 import { trackEvent, AnalyticsEvents } from '@/lib/analytics';
 import { Madhab } from '@zakatflow/core';
-import { getResultsStepIndex } from '@/lib/wizardSteps';
+import { getResultsStepIndex, getStepLink } from '@/lib/wizardSteps';
 
 /**
  * Validates if the provided string is a known ZMCS preset ID
@@ -24,42 +24,14 @@ function isValidPreset(id: string | null): boolean {
 export function useCalculatorDeepLink() {
     const [searchParams, setSearchParams] = useSearchParams();
     const {
+        formData,
         updateFormData,
         setStepIndex,
         isLoaded,
-        // getting active steps helps map ID to index
-        // but typically we can mapped via a static lookup or just trust the ID if consistent
     } = useZakatPersistence();
 
     // Use a ref to track if we've already applied deep link logic to prevent double-firing
     const processedRef = useRef(false);
-
-    // Helper to find step index by ID
-    const getStepIndexById = useCallback((id: string): number | null => {
-        // Map of step IDs to their array index in allSteps
-        // This must match the order in ZakatWizard.tsx 'allSteps' array
-        const stepMap: Record<string, number> = {
-            'welcome': 0,
-            'setup': 1,
-            'upload-first': 2,
-            'categories': 3,
-            'simple-mode': 4,
-            'liquid-assets': 5,
-            'investments': 6,
-            'retirement': 7,
-            'precious-metals': 8,
-            'crypto': 9,
-            'trusts': 10,
-            'real-estate': 11,
-            'business': 12,
-            'illiquid-assets': 13,
-            'debt-owed-to-you': 14,
-            'liabilities': 15,
-            'tax': 16,
-            'results': 17,
-        };
-        return stepMap[id] ?? null;
-    }, []);
 
     useEffect(() => {
         if (!isLoaded || processedRef.current) return;
@@ -96,8 +68,11 @@ export function useCalculatorDeepLink() {
             if (!isNaN(parsedIndex)) {
                 stepIndex = parsedIndex;
             } else {
-                // Try mapping ID
-                stepIndex = getStepIndexById(stepParam);
+                const link = getStepLink(stepParam, formData);
+                if (link) {
+                    stepIndex = link.index;
+                    updateFormData(link.updates);
+                }
             }
 
             if (stepIndex !== null) {
@@ -144,7 +119,7 @@ export function useCalculatorDeepLink() {
             setSearchParams(newParams, { replace: true });
         }
 
-    }, [isLoaded, searchParams, setSearchParams, updateFormData, setStepIndex, getStepIndexById]);
+    }, [isLoaded, searchParams, setSearchParams, updateFormData, setStepIndex, formData]);
 
     return {};
 }

@@ -21,10 +21,8 @@ export async function checkA11y(
 
     const accessibilityScanResults = await builder.analyze();
 
-    if (accessibilityScanResults.violations.length > 0) {
-        console.log(`\n❌ Accessibility Violations in [${contextName}]:`);
-        console.log(JSON.stringify(accessibilityScanResults.violations, null, 2));
-    }
-
-    expect(accessibilityScanResults.violations, `Accessibility violations found in ${contextName}`).toEqual([]);
+    const problems = accessibilityScanResults.violations.flatMap(({ id, nodes }) =>
+        nodes.map(node => `${id}: ${node.any[0]?.message ?? node.failureSummary} ${node.html.slice(0, 160)}`)
+    );
+    expect(problems, `Accessibility violations found in ${contextName}`).toEqual([]);
 }

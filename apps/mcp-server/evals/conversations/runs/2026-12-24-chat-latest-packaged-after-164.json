@@ -1,5 +1,5 @@
 {
- "corpusVersion": "1.1.0",
+ "corpusVersion": "1.2.0",
  "host": "api",
  "model": "chat-latest",
  "instructions": "packaged",

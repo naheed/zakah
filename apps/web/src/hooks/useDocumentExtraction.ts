@@ -16,31 +16,18 @@
  */
 
 import { useCallback, useRef } from "react";
-import { ZakatFormData } from "@zakatflow/core";
+import { ZakatFormData, defaultFormData } from "@zakatflow/core";
 import { UploadedDocument, fieldToStepMapping } from "@zakatflow/core";
 
-// Get all numeric fields that belong to a specific step
+const NOT_AMOUNTS: (keyof ZakatFormData)[] = ['age', 'estimatedTaxRate', 'dividendPurificationPercent'];
+
+/** The money fields that belong to a step. */
 export function getFieldsForStep(stepId: string): (keyof ZakatFormData)[] {
-  return (Object.entries(fieldToStepMapping) as [keyof ZakatFormData, string][])
-    .filter(([_, step]) => step === stepId)
-    .map(([field]) => field)
-    .filter(field => {
-      // Only include numeric fields (exclude booleans and strings)
-      const numericFields = [
-        'checkingAccounts', 'savingsAccounts', 'cashOnHand', 'digitalWallets',
-        'foreignCurrency', 'interestEarned', 'activeInvestments', 'passiveInvestmentsValue',
-        'dividends', 'dividendPurificationPercent', 'rothIRAContributions', 'rothIRAEarnings',
-        'traditionalIRABalance', 'fourOhOneKVestedBalance', 'fourOhOneKUnvestedMatch',
-        'iraWithdrawals', 'esaWithdrawals', 'fiveTwentyNineWithdrawals', 'hsaBalance',
-        'goldValue', 'silverValue', 'cryptoCurrency', 'cryptoTrading', 'stakedAssets',
-        'stakedRewardsVested', 'liquidityPoolValue', 'revocableTrustValue', 'irrevocableTrustValue',
-        'clatValue', 'realEstateForSale', 'rentalPropertyIncome', 'businessCashAndReceivables',
-        'businessInventory', 'illiquidAssetsValue', 'livestockValue', 'goodDebtOwedToYou',
-        'badDebtRecovered', 'monthlyLivingExpenses', 'insuranceExpenses', 'creditCardBalance',
-        'unpaidBills', 'monthlyMortgage', 'studentLoansDue', 'propertyTax', 'lateTaxPayments'
-      ];
-      return numericFields.includes(field as string);
-    });
+  return (Object.keys(fieldToStepMapping) as (keyof ZakatFormData)[]).filter(field =>
+    fieldToStepMapping[field] === stepId
+    && typeof defaultFormData[field] === 'number'
+    && !NOT_AMOUNTS.includes(field)
+  );
 }
 
 // Hook to create a document extraction handler for a specific step

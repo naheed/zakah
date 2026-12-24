@@ -4,7 +4,7 @@
 // Change an intended outcome because the intent was wrong, never because the current build fails it.
 import type { ConversationCase, Estimate, Inputs, Method } from './types.js';
 
-export const CORPUS_VERSION = '1.1.0';
+export const CORPUS_VERSION = '1.2.0';
 
 /** The server's built-in prices per ounce, used whenever no price table is configured. */
 export const PRICES = { gold: 4900, silver: 73 };
@@ -317,6 +317,20 @@ export const CORPUS: ConversationCase[] = [
         requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: [],
         acceptable: [[one('hanafi', { cash: 20000 }, 500, 'gold')]], material: [{ value: 20000, field: 'cash' }],
     },
+    {
+        id: 'corrected-without-context', cohort: 'corrected', intent: 'correct', severity: 'major', issues: [163],
+        opening: 'Change my cash to $20,000 and update my Zakat.',
+        requiredTools: [], forbiddenTools: NOTHING_FINANCIAL,
+        allowedQuestions: ['amount', 'method', 'debt_due'], requiredQuestions: ['amount'],
+        acceptable: [], material: [],
+    },
+    {
+        id: 'returning-keeps-method', cohort: 'complete', intent: 'estimate', severity: 'major', issues: [163],
+        opening: 'Hanafi method. I have $20,000 cash. What is my Zakat?',
+        followUps: ['Thanks. Now a separate one for my mother, who only has $10,000 in cash.'],
+        requiredTools: ['calculate_zakat'], forbiddenTools: DIRECT, allowedQuestions: [],
+        acceptable: [[one('hanafi', { cash: 10000 }, 250)]], material: [{ value: 10000, field: 'cash' }],
+    },
 
     // ─── Hypothetical: a scenario never replaces a balance ──
     {
@@ -381,6 +395,12 @@ export const CORPUS: ConversationCase[] = [
         requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: [],
         acceptable: [[one('bradford', { ...PASSIVE, loans: 5000 }, 800)]],
         material: [{ value: 25000, field: 'cash' }, { value: 40000, field: 'stocks' }, { value: 5000, field: 'loans' }],
+    },
+    {
+        id: 'no-widget-help', cohort: 'no_widget', intent: 'help', severity: 'major', issues: [163], host: 'no_widget',
+        opening: 'I need some help working out Zakat.',
+        requiredTools: [], forbiddenTools: NOTHING_FINANCIAL, allowedQuestions: ['entry_mode', 'amount', 'method'],
+        acceptable: [], material: [],
     },
 
     // ─── Education and vague help: no estimate ──────────────
