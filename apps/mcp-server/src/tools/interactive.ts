@@ -21,6 +21,7 @@ import { z } from "zod";
 import { SessionStore } from "../session/store.js";
 import { calculateZakat, ZAKAT_PRESETS } from "@zakatflow/core";
 import { getMetalPrices } from "../prices.js";
+import { financialFields, retirementAccess, UNDER_59_HALF_ASSUMED } from "./financial_input.js";
 import { WIDGET_URI } from "../widget/template.js";
 
 const SESSION_ASSET_ORDER = ['cash', 'gold', 'silver', 'stocks', 'retirement', 'loans'] as const;
@@ -82,6 +83,8 @@ export function registerInteractiveTools(server: McpServer) {
                 sessionId: z.string().describe("The session ID returned by start_session."),
                 assetType: z.enum(SESSION_ASSET_ORDER),
                 amount: z.number().describe("Amount in USD to add to this category. Use a negative amount to correct an earlier entry."),
+                over_59_half: financialFields.over_59_half,
+                first_retirement_access_year: financialFields.first_retirement_access_year,
             }),
             outputSchema: {
                 type: z.literal('session_progress'),
@@ -110,7 +113,7 @@ export function registerInteractiveTools(server: McpServer) {
                 "openai/toolInvocation/invoked": "Session updated",
             },
         },
-        async ({ sessionId, assetType, amount }) => {
+        async ({ sessionId, assetType, amount, over_59_half, first_retirement_access_year }) => {
             const session = SessionStore.get(sessionId);
             if (!session) {
                 return {
@@ -145,6 +148,13 @@ export function registerInteractiveTools(server: McpServer) {
 
             if (assetType === 'gold' || assetType === 'silver') updates.hasPreciousMetals = true;
 
+            // Later entries keep the answer unless they give a new one
+            const answersAccess = over_59_half !== undefined || first_retirement_access_year !== undefined;
+            if (answersAccess) {
+                Object.assign(updates, retirementAccess({ over_59_half, first_retirement_access_year }));
+                session.retirementAccessKnown = true;
+            }
+
             const updatedSession = SessionStore.update(sessionId, updates, { type: assetType, amount });
             if (!updatedSession) {
                 return {
@@ -156,12 +166,15 @@ export function registerInteractiveTools(server: McpServer) {
             const prices = await getMetalPrices();
             const calculation = calculateZakat(updatedSession.formData, prices.silver, prices.gold);
             const methodology = ZAKAT_PRESETS[updatedSession.formData.madhab]?.meta?.name || updatedSession.formData.madhab;
+            const accessNote = updatedSession.formData.traditionalIRABalance > 0 && !updatedSession.retirementAccessKnown
+                ? `\n\n${UNDER_59_HALF_ASSUMED}`
+                : '';
             const completed = new Set(updatedSession.assets.map((a) => a.type));
 
             return {
                 content: [{
                     type: "text" as const,
-                    text: `Updated ${assetType} by adding $${amount}. New Zakat Due: $${calculation.zakatDue.toFixed(2)}`,
+                    text: `Updated ${assetType} by adding $${amount}. New Zakat Due: $${calculation.zakatDue.toFixed(2)}${accessNote}`,
                 }],
                 structuredContent: {
                     type: 'session_progress' as const,

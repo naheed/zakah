@@ -13,6 +13,8 @@ export interface ZakatSessionState {
     formData: ZakatFormData;
     assets: SessionAssetEntry[];
     lastUpdated: number;
+    /** Set once the user has said whether they are under 59½. */
+    retirementAccessKnown?: boolean;
 }
 
 export const SESSION_TTL_MS = 30 * 60 * 1000;

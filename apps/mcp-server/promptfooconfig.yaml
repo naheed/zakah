@@ -40,9 +40,9 @@ providers:
                 monthly_mortgage:
                   type: number
                   description: "Monthly mortgage payment"
-                age:
-                  type: number
-                  description: "User age"
+                over_59_half:
+                  type: boolean
+                  description: "Whether the user is 59½ or older"
               required: [cash]
 
 prompts:

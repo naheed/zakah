@@ -45,7 +45,7 @@
         - monthly_mortgage = 2000
         - living_expenses = 3000
         - madhab = "hanafi"
-        - age = 35
+        - over_59_half = false, or left out
       metric: ahmed_prop_extraction
 
 # ──────────────────────────────────────────────────────────
@@ -100,7 +100,7 @@
       metric: tool_invoked
     - type: llm-rubric
       value: >
-        The LLM must call calculate_zakat with madhab = "bradford" and age = 35.
+        The LLM must call calculate_zakat with madhab = "bradford" and over_59_half = false or left out.
         The cash field should be 100000. stocks should be 150000.
         retirement_total should be 200000. loans should be 5000.
       metric: ahmed_prop_extraction
@@ -122,7 +122,7 @@
       metric: tool_invoked
     - type: llm-rubric
       value: >
-        The LLM MUST pass age = 60 (critical for Bradford retirement proxy activation).
+        The LLM MUST pass over_59_half = true (critical for Bradford retirement proxy activation).
         madhab must be "bradford". Cash should be 100000.
       metric: ahmed_prop_extraction
 

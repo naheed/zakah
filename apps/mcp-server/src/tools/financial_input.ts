@@ -1,0 +1,210 @@
+/*
+ * Copyright (C) 2026 ZakatFlow
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+import { z } from "zod";
+import { defaultFormData, ZAKAT_PRESETS, ZakatFormData } from "@zakatflow/core";
+import { type MetalPrices, perGram } from "../prices.js";
+
+export const MADHAB_IDS = ['bradford', 'hanafi', 'shafii', 'maliki', 'hanbali', 'amja', 'qaradawi', 'tahir_anwar'] as const;
+
+/**
+ * The amounts a user can report. calculate_zakat and compare_madhabs both build their input
+ * schema from these fields, so the two tools always accept and count the same things.
+ */
+export const financialFields = {
+    // ─── Liquid Assets ───────────────────────────────────────
+    cash: z.number().nonnegative().describe("Total liquid cash: checking accounts, savings, cash on hand, digital wallets (PayPal/Venmo/CashApp), and foreign currency combined."),
+
+    // ─── Precious Metals ─────────────────────────────────────
+    gold_value: z.number().nonnegative().optional().describe("Value of gold INVESTMENT (coins, bars, bullion) in USD. Always 100% zakatable."),
+    gold_grams: z.number().nonnegative().optional().describe("Weight of gold in grams (converted to USD at the current price). Send this or gold_value, not both."),
+    gold_jewelry: z.number().nonnegative().optional().describe("Value of WEARABLE gold jewelry in USD. Zakatability depends on madhab: Hanafi = zakatable, Shafii/Maliki/Hanbali = exempt."),
+    silver_value: z.number().nonnegative().optional().describe("Value of silver INVESTMENT in USD."),
+    silver_grams: z.number().nonnegative().optional().describe("Weight of silver in grams (converted to USD at the current price). Send this or silver_value, not both."),
+    silver_jewelry: z.number().nonnegative().optional().describe("Value of wearable silver jewelry in USD."),
+
+    // ─── Crypto & Digital Assets ─────────────────────────────
+    crypto: z.number().nonnegative().optional().describe("Value of all cryptocurrency holdings (Bitcoin, Ethereum, etc). 100% zakatable. If you have detailed DeFi positions, use the fields below instead."),
+    crypto_trading: z.number().nonnegative().optional().describe("Value of altcoins, meme coins, NFTs held for active trading. 100% zakatable."),
+    staked_assets: z.number().nonnegative().optional().describe("Principal value of staked crypto (e.g., staked ETH). Zakatable at market value."),
+    staked_rewards: z.number().nonnegative().optional().describe("Vested staking rewards that can be claimed. Zakatable when vested."),
+    liquidity_pool: z.number().nonnegative().optional().describe("Current redeemable value of liquidity pool positions (e.g., Uniswap LP tokens)."),
+
+    // ─── Investments ─────────────────────────────────────────
+    stocks: z.number().nonnegative().optional().describe("Value of stocks, index funds, ETFs, mutual funds, or other equity investments. This is the most common investment type. Subject to methodology-specific rates (e.g., Bradford 30%, Hanafi 100%)."),
+    active_trading: z.number().nonnegative().optional().describe("Value of day-trading portfolios or short-term speculative investments. 100% zakatable."),
+    reits: z.number().nonnegative().optional().describe("Value of equity REIT investments (avoid mortgage REITs). Treated like passive stock investments."),
+    dividends: z.number().nonnegative().optional().describe("Total dividends received this year. May require purification if from non-halal sources."),
+
+    // ─── Retirement ──────────────────────────────────────────
+    retirement_total: z.number().nonnegative().optional().describe("Total vested balance of ALL retirement accounts combined (401k, IRA, etc). Send this or the detailed fields below, not both."),
+    roth_ira_contributions: z.number().nonnegative().optional().describe("Roth IRA principal contributions (always penalty-free to withdraw). Zakatable."),
+    roth_ira_earnings: z.number().nonnegative().optional().describe("Roth IRA earnings (may have early withdrawal penalty if under 59.5)."),
+    traditional_ira: z.number().nonnegative().optional().describe("Traditional IRA vested balance."),
+    four_oh_one_k: z.number().nonnegative().optional().describe("401(k) vested balance (employer-matched portion that has vested)."),
+    hsa_balance: z.number().nonnegative().optional().describe("Health Savings Account balance. Zakatable if accessible."),
+    over_59_half: z.boolean().optional().describe("Whether the user is 59½ or older. Needed when there is a 401(k) or IRA balance, because penalty-free access changes the rules. Ask only \"Are you under 59½, or not?\". Never ask for an exact age or date of birth. Omit it if the user prefers not to say. Under 59½ is then assumed."),
+    first_retirement_access_year: z.boolean().optional().describe("True only if this is the user's first Zakat year since their 401(k)/IRA became penalty-free (usually the year they turn 59½). Bradford assesses the full after-tax balance once that year, then 30% yearly. Ask before setting it. Tax is estimated at 25%."),
+
+    // ─── Trusts ──────────────────────────────────────────────
+    revocable_trust: z.number().nonnegative().optional().describe("Value of revocable (living) trusts. Grantor retains control — zakatable."),
+    irrevocable_trust: z.number().nonnegative().optional().describe("Value of irrevocable trusts where beneficiary has current access. Zakatable if accessible."),
+
+    // ─── Real Estate ─────────────────────────────────────────
+    real_estate_for_sale: z.number().nonnegative().optional().describe("Market value of property held for flipping/sale. 100% zakatable as trade goods."),
+    land_banking: z.number().nonnegative().optional().describe("Value of undeveloped land held for future appreciation. 100% zakatable."),
+    rental_income: z.number().nonnegative().optional().describe("Net rental income received and currently in bank (not the property value itself)."),
+
+    // ─── Business ────────────────────────────────────────────
+    business_cash: z.number().nonnegative().optional().describe("Business cash, accounts receivable, and liquid business assets."),
+    business_inventory: z.number().nonnegative().optional().describe("Value of business inventory/merchandise for sale. Zakatable as trade goods."),
+
+    // ─── Illiquid Assets ─────────────────────────────────────
+    illiquid_assets: z.number().nonnegative().optional().describe("Value of other illiquid assets (collectibles, equipment for trade, etc)."),
+    livestock: z.number().nonnegative().optional().describe("Value of livestock held for trade (not personal use animals)."),
+
+    // ─── Debt Owed TO You ────────────────────────────────────
+    good_debt_owed: z.number().nonnegative().optional().describe("Money owed TO the user that is collectible (borrower is willing and able to repay). Zakatable."),
+    bad_debt_recovered: z.number().nonnegative().optional().describe("Bad debt that was recovered this year. Zakatable in the year of recovery."),
+
+    // ─── Liabilities (Deductions) ────────────────────────────
+    loans: z.number().nonnegative().optional().describe("Start with 0. ONLY include immediate debts due NOW (credit cards, bills past due). DO NOT include long-term mortgage/student loan balances."),
+    unpaid_bills: z.number().nonnegative().optional().describe("Unpaid bills and invoices currently due."),
+    monthly_mortgage: z.number().nonnegative().optional().describe("Monthly payment for primary residence mortgage (deductible for 12 months)."),
+    student_loans: z.number().nonnegative().optional().describe("Current student loan payments due (not total balance — only current installments)."),
+    property_tax: z.number().nonnegative().optional().describe("Property tax payments due."),
+    living_expenses: z.number().nonnegative().optional().describe("Monthly basic living expenses (deductible in some methodologies)."),
+};
+
+const financialSchema = z.object(financialFields);
+export type FinancialInput = z.infer<typeof financialSchema>;
+
+/** Names two overlapping amounts, if both were sent. Counting only one would silently understate Zakat. */
+export function findConflict(input: FinancialInput, retirementTotalField = 'retirement_total'): string | null {
+    const detailedRetirement = (input.roth_ira_contributions || 0) + (input.roth_ira_earnings || 0) + (input.traditional_ira || 0) + (input.four_oh_one_k || 0);
+    const conflict =
+        input.gold_value && input.gold_grams ? 'gold_value or gold_grams'
+            : input.silver_value && input.silver_grams ? 'silver_value or silver_grams'
+                : input.retirement_total && detailedRetirement ? `${retirementTotalField} or the individual account fields (four_oh_one_k, traditional_ira, roth_ira_contributions, roth_ira_earnings)`
+                    : null;
+    return conflict && `Conflicting amounts: send ${conflict}, not both. Combine separate holdings into one amount.`;
+}
+
+type RetirementAccessInput = Pick<FinancialInput, 'over_59_half' | 'first_retirement_access_year'>;
+
+/** Age is sensitive, so the tools only ever learn which side of 59½ the user is on. */
+export function retirementAccess(input: RetirementAccessInput) {
+    return {
+        isOver59Half: !!(input.over_59_half || input.first_retirement_access_year),
+        isFirstRetirementAccessYear: !!input.first_retirement_access_year,
+    };
+}
+
+export const UNDER_59_HALF_ASSUMED =
+    "The retirement accounts were assessed as if the user is under 59½, because over_59_half was not given. If you have not asked, ask only \"Are you under 59½, or not?\", never their exact age. If they are 59½ or older, run this again with over_59_half, and with first_retirement_access_year if this is their first Zakat year since then.";
+
+/** Tells the model that a retirement balance was assessed without knowing which side of 59½ the user is on. */
+export function retirementAccessNote(input: FinancialInput): string | null {
+    const retirement = (input.retirement_total || 0) + (input.roth_ira_earnings || 0) + (input.traditional_ira || 0) + (input.four_oh_one_k || 0);
+    const answered = input.over_59_half !== undefined || input.first_retirement_access_year;
+    return retirement && !answered ? UNDER_59_HALF_ASSUMED : null;
+}
+
+export function toFormData(
+    input: FinancialInput,
+    prices: MetalPrices,
+    madhab: (typeof MADHAB_IDS)[number],
+    nisabStandard?: 'silver' | 'gold',
+): ZakatFormData {
+    const goldValue = input.gold_value || (input.gold_grams ? input.gold_grams * perGram(prices.gold) : 0);
+    const silverValue = input.silver_value || (input.silver_grams ? input.silver_grams * perGram(prices.silver) : 0);
+
+    return {
+        ...defaultFormData,
+        // Liquid Assets
+        checkingAccounts: input.cash,
+
+        // Precious Metals
+        goldInvestmentValue: goldValue,
+        goldJewelryValue: input.gold_jewelry || 0,
+        silverInvestmentValue: silverValue,
+        silverJewelryValue: input.silver_jewelry || 0,
+
+        // Crypto
+        cryptoCurrency: input.crypto || 0,
+        cryptoTrading: input.crypto_trading || 0,
+        stakedAssets: input.staked_assets || 0,
+        stakedRewardsVested: input.staked_rewards || 0,
+        liquidityPoolValue: input.liquidity_pool || 0,
+        hasCrypto: !!(input.crypto || input.crypto_trading || input.staked_assets || input.staked_rewards || input.liquidity_pool),
+
+        // Investments
+        activeInvestments: input.active_trading || 0,
+        passiveInvestmentsValue: input.stocks || 0,
+        reitsValue: input.reits || 0,
+        dividends: input.dividends || 0,
+
+        // Retirement
+        fourOhOneKVestedBalance: input.four_oh_one_k || input.retirement_total || 0,
+        rothIRAContributions: input.roth_ira_contributions || 0,
+        rothIRAEarnings: input.roth_ira_earnings || 0,
+        traditionalIRABalance: input.traditional_ira || 0,
+        hsaBalance: input.hsa_balance || 0,
+        ...retirementAccess(input),
+
+        // Trusts
+        revocableTrustValue: input.revocable_trust || 0,
+        irrevocableTrustValue: input.irrevocable_trust || 0,
+        irrevocableTrustAccessible: !!(input.irrevocable_trust && input.irrevocable_trust > 0),
+        hasTrusts: !!(input.revocable_trust || input.irrevocable_trust),
+
+        // Real Estate
+        realEstateForSale: input.real_estate_for_sale || 0,
+        landBankingValue: input.land_banking || 0,
+        rentalPropertyIncome: input.rental_income || 0,
+        hasRealEstate: !!(input.real_estate_for_sale || input.land_banking || input.rental_income),
+
+        // Business
+        businessCashAndReceivables: input.business_cash || 0,
+        businessInventory: input.business_inventory || 0,
+        hasBusiness: !!(input.business_cash || input.business_inventory),
+
+        // Illiquid Assets
+        illiquidAssetsValue: input.illiquid_assets || 0,
+        livestockValue: input.livestock || 0,
+        hasIlliquidAssets: !!(input.illiquid_assets || input.livestock),
+
+        // Debt Owed To You
+        goodDebtOwedToYou: input.good_debt_owed || 0,
+        badDebtRecovered: input.bad_debt_recovered || 0,
+        hasDebtOwedToYou: !!(input.good_debt_owed || input.bad_debt_recovered),
+
+        // Liabilities
+        creditCardBalance: input.loans || 0,
+        unpaidBills: input.unpaid_bills || 0,
+        monthlyMortgage: input.monthly_mortgage || 0,
+        studentLoansDue: input.student_loans || 0,
+        propertyTax: input.property_tax || 0,
+        hasTaxPayments: !!input.property_tax,
+        monthlyLivingExpenses: input.living_expenses || 0,
+
+        // Preferences
+        madhab,
+        nisabStandard: nisabStandard || ZAKAT_PRESETS[madhab].thresholds.nisab.default_standard,
+        hasPreciousMetals: !!(goldValue || input.gold_jewelry || silverValue || input.silver_jewelry),
+    };
+}
