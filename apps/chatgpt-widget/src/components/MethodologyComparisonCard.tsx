@@ -1,5 +1,5 @@
 // AGPL-3.0-or-later
-import type { App as McpApp } from '@modelcontextprotocol/ext-apps';
+import type { Host } from '../host';
 import { AssetMatrix } from './AssetMatrix';
 import type { FollowUp } from './Actions';
 import { useEffect, useState } from 'react';
@@ -23,7 +23,7 @@ function threshold(entry: MethodologyEntry) {
     </small>;
 }
 
-export function MethodologyComparisonCard({ result, app, send }: { result: ComparisonResult; app?: McpApp | null; send?: FollowUp }) {
+export function MethodologyComparisonCard({ result, app, send }: { result: ComparisonResult; app?: Host | null; send?: FollowUp }) {
     const rows = result.comparisons;
     const valid = rows.filter(available);
     const [referenceId, setReference] = useState('');

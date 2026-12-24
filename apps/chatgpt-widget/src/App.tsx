@@ -4,12 +4,11 @@
  * AGPL-3.0-or-later
  */
 
-import { useApp, useHostStyles } from '@modelcontextprotocol/ext-apps/react';
+import { useHost, useHostStyles, type Host } from './host';
 import { NisabCard } from './components/Nisab';
 import { ZakatResultCard } from './components/ZakatResultCard';
 import { MethodologyComparisonCard } from './components/MethodologyComparisonCard';
 import { SessionProgressCard } from './components/SessionProgressCard';
-import type { App as McpApp } from '@modelcontextprotocol/ext-apps';
 import { isAmount, money } from './format';
 import { failure, readView, type View } from './state';
 import { useState, useCallback, useRef } from 'react';
@@ -34,17 +33,13 @@ function announcement(view: View) {
 
 export function App() {
     const [view, setView] = useState<View>({ kind: 'pending' });
-    const bridge = useRef<McpApp | null>(null);
+    const bridge = useRef<Host | null>(null);
     // Keep only ordering metadata across pending and error screens, never balances.
     const latestSession = useRef<{id: string; revision: number} | null>(null);
 
-    const { app, isConnected, error } = useApp({
-        appInfo: {
-            name: 'ZakatFlow Calculator',
-            version: '1.0.0',
-        },
-        capabilities: {},
-        onAppCreated: useCallback((appInstance: McpApp) => {
+    const { host: app, error } = useHost(
+        { name: 'ZakatFlow Calculator', version: '1.0.0' },
+        useCallback((appInstance: Host) => {
             bridge.current = appInstance;
             const publish = (next: View) => {
                 if (bridge.current !== appInstance) return;
@@ -61,10 +56,11 @@ export function App() {
             appInstance.ontoolresult = result => publish(readView(result));
             appInstance.ontoolcancelled = () => publish(failure('Calculation cancelled. Confirm the inputs in chat before retrying.'));
         }, []),
-    });
+    );
+    const isConnected = !!app;
 
-    // Apply ChatGPT host CSS variables, theme (color-scheme), and fonts immediately
-    useHostStyles(app, app?.getHostContext());
+    // Apply the host's CSS variables, theme (color-scheme), and fonts
+    useHostStyles(app);
 
     const openExternalLink = useCallback(async (url: string): Promise<boolean> => {
 
@@ -92,7 +88,7 @@ export function App() {
         }
         if (!app?.sendMessage) return false;
         const response = await app.sendMessage({role:'user',content:[{type:'text',text}]});
-        return !response.isError;
+        return !response?.isError;
     }, [app]);
 
     const failed = !!error || view.kind === 'error';
