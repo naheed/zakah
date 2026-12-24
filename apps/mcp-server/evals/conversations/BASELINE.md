@@ -111,3 +111,14 @@ The two failures, once each and both server_only:
 The scorer first marked two packaged attempts wrong that had asked the right question. It was corrected, the saved wording was relabeled, and the model was not run again. The earlier totals on this page stay the same under the corrected scorer.
 
 These cases also guided the fixes, so new conversations may do worse. The Bradford jewelry statement (#185) still appears in some server_only conversations. No Claude model and neither app has been tested yet.
+
+# After #171, 24 December 2026
+
+Six guided cases of corpus 1.4.0, 3 attempts each, model `chat-latest` through the OpenAI API, fixed prices, server and instructions from `5edd034` plus the #171 changes before they were committed. Records end in `after-171`.
+
+| Instructions | Correct / eligible | Unaccounted / supplied amounts | Corrections made / attempted | Blocked |
+| --- | --- | --- | --- | --- |
+| packaged (ChatGPT plugin) | 15 / 15 | 0 / 31 | 4 / 4 | 3 |
+| server_only (Claude and other clients) | 17 / 17 | 0 / 41 | 6 / 6 | 1 |
+
+The blocked attempts hit an API limit and did not finish. Only these cases were run, so this says nothing about the other conversations. `session-unsupported-asset` no longer requires `calculate_zakat`, because the session now totals the added asset itself, so its results are not comparable with earlier ones.
