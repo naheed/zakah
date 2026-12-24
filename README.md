@@ -70,13 +70,21 @@ If you prefer running locally over Stdio (for example, in Claude Desktop or a lo
 
 ### Interactive In-Chat Widgets (`apps/chatgpt-widget`)
 
-Instead of walls of plain text, ZakatFlow serves a self-contained React widget bundle (`ui://zakatflow/calculator-widget.html`) rendered directly inside supported chat clients (ChatGPT and Claude) via the MCP Apps bridge:
+Instead of walls of plain text, ZakatFlow serves a self-contained React widget bundle (`ui://zakatflow/calculator-widget.html`) rendered natively inside **ChatGPT** and **Claude** via the MCP Apps bridge (`@modelcontextprotocol/ext-apps`), adapting automatically to the host's light/dark theme and typography:
 
-- **`ZakatResultCard`**: Displays the Zakat obligation hero figure, live Nisab progress bar, asset and liability breakdown, and a direct button to open the full report on `zakatflow.org`.
-- **`MethodologyComparisonCard`**: Compares 2 to 4 scholarly methodologies side-by-side with range summaries, relative bar charts, and key ruling tags (for example, jewelry inclusion, retirement treatment, and debt method).
-- **`SessionProgressCard`**: Guides multi-turn conversational intake with a 5-step progress indicator, running asset totals, and next-step prompts.
+- **`ZakatResultCard`**: Displays the Zakat obligation hero figure, live Nisab progress bar, expandable **Review inputs** audit (`InputReview`), ruling explanations (`Explanation`), one-click **Edit inputs** chat follow-ups (`Actions`), and a privacy-warned link (`ReportLink`) to open the full report on `zakatflow.org`.
+- **`MethodologyComparisonCard`**: Compares 2 to 4 scholarly methodologies side-by-side with a selectable reference method, expandable **Compare assets** matrix (`AssetMatrix`), difference explanations, and fullscreen state persistence.
+- **`SessionProgressCard`**: Guides multi-turn conversational intake with add, correct, remove, and skip actions, provisional subtotal badges when categories remain unanswered or need full calculation, and out-of-order revision protection.
+- **`NisabCard`**: Displays methodology-specific gold or silver Nisab thresholds with live spot prices and pricing dates.
 
-The widget enforces a strict Content Security Policy with empty `connectDomains` and `resourceDomains` — it makes **zero outbound network requests** from the iframe.
+The widget enforces a strict Content Security Policy with empty `connectDomains` and `resourceDomains` (making **zero outbound network requests** from the iframe), includes screen-reader live status announcements (`role="status"`), and is verified with Playwright rendering/accessibility tests (`apps/chatgpt-widget/e2e/`) and live bundle hash checks (`node apps/chatgpt-widget/e2e/live-check.mjs`).
+
+### Conversational Evals & Cross-Host Verification
+
+ZakatFlow continuously tests how AI assistants behave across real multi-turn Zakat conversations — not just unit math:
+
+- **Conversational Evaluation Harness ([`apps/mcp-server/evals/conversations/`](apps/mcp-server/evals/conversations/README.md)):** Runs a versioned synthetic corpus verifying that chat agents clarify ambiguous inputs (passive vs. active stocks, wearable jewelry vs. bullion, debts due now, under 59½ without asking exact age), route every amount to the right field without dropping or double-counting, handle corrections, avoid unnecessary question turns, and refuse unsupported requests (fatwas, money transfers, bank credentials).
+- **Cross-Host Checklists ([`HOST_CHECKS.md`](apps/chatgpt-widget/HOST_CHECKS.md)):** Standardized ChatGPT and Claude verification checks across desktop, mobile, light/dark themes, and text-only MCP clients (such as Claude Code or Gemini CLI).
 
 ### Methodology Agent Protocols (`packages/core/src/config/agent/`)
 
@@ -85,7 +93,7 @@ Every one of the eight methodologies ships with a dedicated **Agent Protocol** r
 1. Apply that scholar's exact rules (such as asking only *"Are you under 59½, or not?"* for retirement accounts — never requesting an exact birthdate).
 2. Enforce strict privacy minimization (never asking for SSNs, government IDs, bank credentials, or account numbers).
 3. Maintain the **"Dignified Guide"** voice and remind users that outputs are calculations, not fatwas.
-4. Keep text brief when an interactive widget renders the breakdown.
+4. Route first requests cleanly (offering balances or step-by-step intake for open-ended help, calculating directly when amounts are given, and explaining rules without calculating when asked a fiqh question).
 
 ### MCP Tool Catalog (11 Public Tools)
 
@@ -93,12 +101,12 @@ All tools run against `@zakatflow/core` and live daily gold/silver prices from S
 
 | Category | Tool | Purpose |
 | :--- | :--- | :--- |
-| **Calculation** | `calculate_zakat` | Computes Zakat across cash, gold/silver (value or grams), stocks, ETFs, REITs, crypto, staking, retirement accounts, trusts, real estate, business assets, receivables, and liabilities. Returns narrated text, `structuredContent` for widgets, and a deep link. |
-| **Comparison** | `compare_madhabs` | Runs identical financial inputs through 2 to 4 methodologies side-by-side and renders `MethodologyComparisonCard`. |
-| **Intake & Parsing** | `parse_blob_input` | Extracts approximate dollar amounts from unstructured notes or pasted summaries before calculation. |
-| **Guided Sessions** | `start_session`, `add_asset` | Builds a portfolio across multiple chat turns in an ephemeral 30-minute in-memory session (`SessionProgressCard`). |
+| **Calculation** | `calculate_zakat` | Computes Zakat across cash, gold/silver (value or grams), stocks, ETFs, REITs, crypto, staking, retirement accounts, trusts, real estate, business assets, receivables, and liabilities. Returns narrated text, `structuredContent` for `ZakatResultCard`, and a deep link. |
+| **Comparison** | `compare_madhabs` | Runs identical financial inputs through 2 to 4 methodologies side-by-side and renders `MethodologyComparisonCard` with `AssetMatrix`. |
+| **Intake & Parsing** | `parse_blob_input` | Extracts approximate dollar amounts from unstructured notes or pasted summaries so users can verify them before calculation. |
+| **Guided Sessions** | `start_session`, `add_asset` | Builds a portfolio across multiple chat turns (add, correct, remove, skip, or finish) in an ephemeral 30-minute in-memory session (`SessionProgressCard`), passing advanced categories like crypto or jewelry cleanly to the full calculation. |
 | **Discovery** | `list_methodologies`, `get_agent_protocol` | Lists supported presets with default Nisab standards and returns full methodology-specific LLM behavioral rules and scholarly citations. |
-| **Live Market Data** | `get_nisab_info`, `get_market_prices` | Returns live daily gold and silver spot prices (with date) and methodology-specific Nisab thresholds in USD. |
+| **Live Market Data** | `get_nisab_info`, `get_market_prices` | Returns live daily gold and silver spot prices (with date) and methodology-specific Nisab thresholds in USD (`NisabCard`). |
 | **Web Handoff & Legal** | `create_report_link`, `view_legal` | Generates a pre-filled `zakatflow.org` report link (with client attribution) and summarizes the Privacy Policy or Terms of Service. |
 
 > **MCP Privacy Model:** Stateless requests are processed in memory and discarded immediately. Step-by-step sessions expire after 30 minutes of inactivity. When you request a `create_report_link`, the figures are encoded in the URL itself so anyone with the link can view them — share links with care. When optional persistent gateway storage is configured (`MCP_GATEWAY_SECRET`), an additional `delete_my_data` tool is exposed for user data deletion.
@@ -144,8 +152,8 @@ zakah/
 │   └── core/               # @zakatflow/core — ZMCS v1.1.0 engine, Zod schemas, 8 presets, 8 agent protocols
 ├── apps/
 │   ├── web/                # React 18 / Vite web app (zakatflow.org), wizard, reports, methodology explorer
-│   ├── mcp-server/         # Streamable HTTP + Stdio MCP server (mcp.zakatflow.org), 11+ tools, CSP widgets
-│   ├── chatgpt-widget/     # Self-contained MCP Apps React widget cards (Result, Comparison, Session)
+│   ├── mcp-server/         # Streamable HTTP + Stdio MCP server (mcp.zakatflow.org), 11+ tools, conversation evals
+│   ├── chatgpt-widget/     # Self-contained MCP Apps React cards (Result, Comparison, Session, Nisab) + E2E checks
 │   └── openai-plugin/      # OpenAI Portable Agent Plugin manifest, companion SKILL.md, ZIP validator/builder
 ├── supabase/               # Postgres migrations & Deno Edge Functions (Gemini extraction, Plaid, gateway)
 ├── docs/                   # Architecture docs, Claude connector guide, ChatGPT Apps SDK design
