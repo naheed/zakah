@@ -145,6 +145,13 @@ describe('an earlier estimate that cannot be verified', () => {
     });
 });
 
+it('tells every client that a what-if does not replace an estimate', async () => {
+    const { tools } = await server.client.listTools();
+    const { corrects } = tools.find(({ name }) => name === 'calculate_zakat')!.inputSchema.properties as Record<string, { description: string }>;
+    expect(corrects.description).toMatch(/^Only when the user's real numbers or method changed\. Omit for a what-if/);
+    expect((await calculate(passive)).text).toContain('for a correction but not a what-if');
+});
+
 it('leaves a first estimate without a change', async () => {
     const { change, text } = await calculate(passive);
     expect(change).toBeUndefined();
