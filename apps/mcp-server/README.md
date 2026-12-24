@@ -138,6 +138,8 @@ A corrected estimate says what it replaces, because an earlier card can stay vis
 2. A correction sends all of its amounts as usual, plus that value as `corrects`.
 3. The result then has a `change` object, and its text says the same.
 
+<img src="../../docs/images/corrected-estimate.png" width="380" alt="Estimate card after a correction. It shows $850.00 earlier, $1,550.00 now, a difference of +$700.00 and that $40,000 moved from passive stocks to active trading.">
+
 | `change` field | Meaning |
 | --- | --- |
 | `verified` | `false` when the reference was altered or this server no longer reaches the same total. There is no difference then, only the new estimate |
