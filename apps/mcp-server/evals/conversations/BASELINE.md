@@ -149,4 +149,8 @@ The seven `guided-*` cases, 3 attempts each, model `gpt-6-luna` through the Open
 | `772bebb`, question returned once | 21 / 21 | 10 of 18 | 11 of 18 |
 | `82571b2`, no list of unanswered categories | 21 / 21 | 9 of 18 | 4 of 18 |
 
-The repeat counts come from reading and keywords, not the scorer, and leave out the three restart conversations. What remains is mostly "add anything else, or finish?". No Claude model had run these cases.
+The repeat counts come from reading and keywords, not the scorer, and leave out the three restart conversations. What remains is mostly "add anything else, or finish?".
+
+**Claude** (`claude-opus-5-6`, server_only, 3 attempts each, `c5f1f3c`, corpus 1.7.0, [run](https://github.com/naheed/zakah/actions/runs/51649413984)): 21 / 21 correct and 0 / 39 amounts unaccounted for. Read by hand, so not comparable with the counts above: outside the restart cases, 0 of 18 conversations repeated the same optional question, and 3 went on to ask about a second category.
+
+In all 21, Claude calculated in the same turn as "No, nothing else. Finish the estimate." and did not ask for the separate confirmation that `finish` suggests.
