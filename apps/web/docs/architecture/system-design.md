@@ -26,7 +26,7 @@ This document details the high-level infrastructure that powers ZakatFlow's calc
 ┌──────────────────────────────────┐  ┌────────────────────────────────┐
 │       Backend (Supabase)          │  │    apps/mcp-server              │
 │  ┌────────┐  ┌────────────────┐  │  │  ┌──────────────────────────┐  │
-│  │  Auth   │  │   Edge Funcs   │  │  │  │  MCP Tools (SSE/Stdio)  │  │
+│  │  Auth   │  │   Edge Funcs   │  │  │  │  MCP Tools (HTTP/Stdio) │  │
 │  │(Google) │  │ ┌────────────┐ │  │  │  │  calculate_zakat        │  │
 │  └────────┘  │ │ AI Parser  │ │  │  │  │  parse_blob_input       │  │
 │  ┌────────┐  │ │ (Gemini)   │ │  │  │  │  list_methodologies     │  │
@@ -39,10 +39,10 @@ This document details the high-level infrastructure that powers ZakatFlow's calc
 ```
 
 ## Packages
-The repository is split into three primary isolated ecosystems:
+The repository is organized around three primary packages (plus `apps/chatgpt-widget` and `apps/openai-plugin` for AI client integrations):
 
 ### `@zakatflow/core` (Calculation Library)
-- The Zakat Methodology Configuration Standard (ZMCS) JSON engine.
+- The Zakat Methodology Configuration Standard (ZMCS v1.1.0) JSON engine.
 - Contains all computation logic (`calculateZakat`, `calculateNisab`), 60+ parameters, and the 8 Scholarly Methodology Presets.
 - Evaluated independently of the UI framework.
 
@@ -52,7 +52,7 @@ The repository is split into three primary isolated ecosystems:
 - Protected client-side by the `Privacy Vault`.
 
 ### `apps/mcp-server` (AI Integrations)
-- A standalone Model Context Protocol server exposing the `@zakatflow/core` engine to external AI clients (ChatGPT, Claude Desktop).
+- A standalone Model Context Protocol server exposing the `@zakatflow/core` engine to external AI clients (ChatGPT, Claude).
 - Implements two transport protocols:
-  1. **SSE (Server-Sent Events)**: HTTP remote clients. Uses stateless Express instances per connection.
+  1. **Streamable HTTP (`POST /mcp`)**: Stateless HTTP transport for remote clients (replaces the deprecated SSE transport).
   2. **Stdio**: Local machine streaming over stdin/stdout.

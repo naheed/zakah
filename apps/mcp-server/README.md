@@ -10,7 +10,7 @@ The ZakatFlow MCP Server exposes Islamic finance calculation tools via the [Mode
 
 | Capability | Description |
 |-----------|-------------|
-| **8 Methodologies** | Bradford, Hanafi, Shafii, Maliki, Hanbali, AMJA, Qaradawi, and Yusuf al-Qaradawi approaches |
+| **8 Methodologies** | Bradford, Hanafi, Shafi'i, Maliki, Hanbali, AMJA, Imam Tahir Anwar, and Dr. Yusuf al-Qaradawi approaches |
 | **Encrypted Sessions** | AES-256-GCM encryption with scrypt KDF for session data at rest |
 | **ChatGPT Identity** | Persistent user profiles linked via OpenAI Apps SDK context |
 | **Interactive Widgets** | Rich UI cards rendered inside ChatGPT via MCP Apps bridge |
@@ -153,7 +153,7 @@ npm test --workspace=apps/mcp-server
 npm run test:watch --workspace=apps/mcp-server
 ```
 
-**Test coverage:** 49 tests across 3 suites (tools, identity, crypto) — runs in ~1 second.
+**Test coverage:** 221 tests across 13 suites (tools, identity, crypto, transport, and widget integration) — runs in ~1 second.
 
 ---
 

@@ -41,7 +41,7 @@ ZakatFlow's documentation is optimized for both Human and AI "Agent Swarm" workf
 
 | Methodology | Tradition | Key Position | Debt Approach |
 |:---|:---|:---|:---|
-| **Sheikh Joe Bradford** (Default) | Balanced Synthesis | Precautionary, AAOIFI-aligned | 12-month rule |
+| **Sheikh Joe Bradford** (Default) | Balanced Synthesis | Precautionary, AAOIFI-aligned | Current due only |
 | **AMJA** | Institutional | North American standard | Current due only |
 | **Imam Tahir Anwar** | Hanafi | Strong ownership, full retirement zakatable | Full deduction |
 | **Dr. Al-Qaradawi** | Progressive Ijtihad | Most influential modern text | 12-month rule |
@@ -50,7 +50,7 @@ ZakatFlow's documentation is optimized for both Human and AI "Agent Swarm" workf
 | **Maliki** | Classical | Exploited-asset view, velocity economics | 12-month rule |
 | **Hanbali** | Classical | Debt deductible, jewelry exempt | Full deduction |
 
-Each methodology is a complete ZMCS configuration. New methodologies can be added without changing the engine. See [ZMCS Specification](apps/web/docs/ZMCS_SPECIFICATION.md). 
+Each methodology is a complete ZMCS (`v1.1.0`) configuration. New methodologies can be added without changing the engine. See [ZMCS Specification](apps/web/docs/ZMCS_SPECIFICATION.md).
 
 > **Call for Scholar Auditors:** We are actively seeking scholars and Islamic institutions to audit these presets. See [CONTRIBUTING.md](CONTRIBUTING.md) or contact [naheed@vora.dev](mailto:naheed@vora.dev).
 

@@ -213,6 +213,16 @@ export default function About() {
         <StaggerItem variant="slide-up">
           <div className="space-y-8 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px before:h-full before:w-0.5 before:bg-gradient-to-b before:from-border before:to-transparent text-left">
 
+            {/* Item - ZMCS v1.1.0 & Bradford Audit */}
+            <div className="relative flex items-start group">
+              <div className="absolute left-0 ml-5 -translate-x-1/2 mt-1.5 w-3 h-3 bg-primary rounded-full border-2 border-background ring-4 ring-background" />
+              <div className="ml-12">
+                <span className="text-xs font-mono text-primary uppercase tracking-wider mb-1 block">Dec 2026</span>
+                <h3 className="text-lg font-medium">ZMCS v1.1.0 &amp; Bradford Methodology Audit</h3>
+                <p className="text-muted-foreground mt-1 text-sm">Audited the Sheikh Joe Bradford preset against Simple Zakat Guide (3rd Ed.): aligned debt deduction to currently due payments, exempted inactive land banking annually (paid once upon sale), exempted DeFi liquidity pool principal while held, added one-time net-of-tax first-access retirement assessment, and bumped the ZMCS standard to v1.1.0 with full 1.0.x backward compatibility.</p>
+              </div>
+            </div>
+
             {/* Item - MCP Server */}
             <div className="relative flex items-start group">
               <div className="absolute left-0 ml-5 -translate-x-1/2 mt-1.5 w-3 h-3 bg-primary rounded-full border-2 border-background ring-4 ring-background" />

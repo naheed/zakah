@@ -110,7 +110,7 @@ export const madhahSchools = {
                 evidence: "Prefers the 'safer' opinion to ensure the obligation is definitely discharged. Dr. Yusuf Al-Qaradawi also considers paying on worn jewelry 'better and safer' (Ahwat) although he acknowledges the validity of the exemption."
             }
         ],
-        zakatFlowApproach: "If you select Hanafi mode, jewelry is included. In all other modes, personal jewelry is exempt."
+        zakatFlowApproach: "Hanafi, Sheikh Joe Bradford, and Imam Tahir Anwar modes include personal gold and silver jewelry. Shafi'i, Maliki, Hanbali, AMJA, and Al-Qaradawi modes exempt permissible personal jewelry."
     },
     debtRuling: {
         title: "Debt Deduction",
@@ -141,22 +141,22 @@ export const madhahSchools = {
                 evidence: "Settling debts takes precedence."
             }
         ],
-        zakatFlowApproach: "ZakatFlow applies the Maliki/Bradford standard (12-month deduction) for the Sheikh Joe Bradford mode. The Shafi'i position—that debt does not reduce Zakatable wealth—is implemented separately. Imam Al-Nawawi (Shafi'i school) argues that Zakat is a right attached to the specific asset, not a personal liability, so debts owed to others do not diminish it."
+        zakatFlowApproach: "Sheikh Joe Bradford and AMJA deduct only currently due obligations (this month's mortgage/living/student-loan payments plus immediately due bills and credit cards). Maliki and Al-Qaradawi use the 12-month deduction rule; Hanafi, Hanbali, and Imam Tahir Anwar allow full deduction; and Shafi'i applies no debt deduction."
     },
     practicalGuidance: {
         title: "Choosing Your Mode",
         points: [
-            "Bradford: Best for most users. Balanced, modern approach.",
-            "Hanafi: Select if you follow the Hanafi school (includes jewelry).",
-            "Maliki/Shafi'i: Select if you adhere to these schools (jewelry exempt).",
-            "Hanbali: Select if you adhere to the Hanbali school."
+            "Bradford: Best for most users. Contemporary synthesis aligned with Simple Zakat Guide (3rd Ed.).",
+            "Hanafi / Imam Tahir Anwar: Select if you follow the Hanafi school (includes jewelry and full debt deduction).",
+            "Maliki / Shafi'i / Hanbali: Select if you adhere to these classical schools (personal jewelry exempt).",
+            "AMJA / Al-Qaradawi: Institutional and modern comparative methodologies."
         ]
     },
     references: [
         "Fiqh al-Zakah by Dr. Yusuf al-Qaradawi",
         "Al-Mughni by Ibn Qudamah",
         "AMJA Fatwas",
-        "Joe Bradford's Zakat Guide"
+        "Simple Zakat Guide (3rd Ed.) by Sheikh Joe Bradford"
     ]
 };
 export const nisab = {
@@ -371,8 +371,8 @@ export const retirement = {
     },
     hsa: {
         title: "Health Savings Account (HSA)",
-        text: "Fully Zakatable. Unlike retirement accounts, HSA funds can be used for qualified medical expenses at any time, any age, without penalty. This unlimited accessibility makes them zakatable.",
-        tip: "After age 65, HSA funds can be used for non-medical expenses (taxed as income but no penalty)—still Zakatable."
+        text: "Zakatable because HSA funds carry permanent ownership and penalty-free medical access (milk tām): cash balances are 100% zakatable, while invested stock/fund portions follow your methodology's investment rule (e.g., 30% proxy under Bradford). FSAs, HRAs, and commuter accounts are employer-controlled and exempt.",
+        tip: "After age 65, HSA funds can be used for non-medical expenses (taxed as income with no penalty)—still Zakatable."
     },
     education: {
         title: "Education Accounts (529 / ESA / UTMA)",
@@ -423,8 +423,8 @@ export const crypto = {
         title: "DeFi & Liquidity Pools",
         intro: "Decentralized finance introduces complexity around ownership and value calculation.",
         types: [
-            { label: "Liquidity Pool Position", text: "Zakatable on current redeemable value of underlying assets (not LP token price)." },
-            { label: "Impermanent Loss", text: "Account for the actual value you can withdraw today, not original deposit." },
+            { label: "Liquidity Pool Position", text: "Majority views assess current redeemable value of underlying assets; Sheikh Joe Bradford exempts locked LP token principal while held (Zakat is due on yield received or gross proceeds upon sale)." },
+            { label: "Impermanent Loss", text: "Under redeemable-value methodologies, account for the actual value you can withdraw today, not original deposit." },
             { label: "Yield Farming Rewards", text: "Zakatable when claimed/vested. Locked rewards are exempt." },
             { label: "Lending Protocols", text: "Interest-bearing positions may be impermissible. Purify the interest portion and donate separately." }
         ],
@@ -459,10 +459,10 @@ export const metals = {
     },
     jewelry: {
         title: "Jewelry",
-        intro: "See 'Schools of Thought' section. Hanafi includes it; others exempt it.",
+        intro: "Hanafi, Sheikh Joe Bradford, and Imam Tahir Anwar include personal gold and silver jewelry; Shafi'i, Maliki, Hanbali, AMJA, and Al-Qaradawi exempt permissible personal adornment.",
         views: [
-            { title: "Hanafi", text: "Zakatable on melt value." },
-            { title: "Others", text: "Exempt if for personal use." }
+            { title: "Hanafi, Bradford & Tahir Anwar", text: "Zakatable on melt value regardless of personal wear." },
+            { title: "Shafi'i, Maliki, Hanbali, AMJA & Al-Qaradawi", text: "Exempt if worn for permissible personal adornment." }
         ],
         precaution: {
             title: "Valuation",
@@ -494,10 +494,10 @@ export const realEstate = {
         },
         {
             title: "Rental Property (Income-Generating)",
-            ruling: "Income Only (Majority)",
-            text: "The structure itself is exempt as a productive asset. Net rental income (after expenses) is Zakatable once it accumulates and a year passes.",
-            detail: "Majority scholarly view: rental properties are like agricultural land—you pay Zakat on the produce (income), not the land itself. Some scholars suggest 5-10% of gross rent (analogous to agricultural produce), though 2.5% on net income held in cash is more common.",
-            alternative: "Alternative View (Dr. Yusuf Al-Qaradawi): Treat rental properties as investment capital. Calculate 2.5% Zakat on the market value of the property plus any retained rental income."
+            ruling: "Income Only",
+            text: "The structure itself is exempt as a productive asset. Net rental income (after expenses) is Zakatable at 2.5% in most methodologies, or at 10% under Dr. Yusuf Al-Qaradawi's agricultural analogy.",
+            detail: "Majority scholarly view: rental properties are like agricultural land—you pay Zakat on the net income held in cash (2.5%).",
+            alternative: "Alternative View (Dr. Yusuf Al-Qaradawi): The building itself remains exempt, while net rental income is assessed at 10% (analogous to rain-fed agricultural produce, ʿushr) via ZMCS multi-rate calculation."
         },
         {
             title: "Flipping / Trade Property",
@@ -507,10 +507,10 @@ export const realEstate = {
         },
         {
             title: "Land Banking / Speculation",
-            ruling: "Full Market Value (Majority)",
-            text: "Undeveloped land held for appreciation is a trade asset. Zakatable annually at 2.5% of market value.",
-            detail: "NZF UK Position: If land was purchased with intent to sell for profit, Zakat is due annually on its approximate sale price. Alternative: Some scholars permit deferring payment until sale—then pay for all past years.",
-            malikiView: "Maliki View: If held as Muhtakir (speculator), Zakat may be due only for one year upon sale. Majority view of annual payment is considered safer."
+            ruling: "Methodology-Dependent",
+            text: "Majority views assess undeveloped land held for resale annually at 2.5% of market value. Sheikh Joe Bradford (Simple Zakat Guide, p. 64) exempts inactive land held passively as a long-term investment annually—Zakat is paid once on proceeds upon sale.",
+            detail: "NZF UK / Majority Position: If land was purchased with intent to sell for profit, Zakat is due annually on its approximate sale price. Bradford / Maliki Muhtakir Position: Inactive land not actively marketed is exempt annually and assessed once when sold.",
+            malikiView: "Maliki & Bradford View: Held passively as a long-term investment (Muhtakir), Zakat is due once upon sale rather than annually."
         },
         {
             title: "Undecided Intent",
@@ -640,19 +640,19 @@ export const debts = {
     },
     liabilities: {
         title: "Owed BY You",
-        intro: "Deduct immediate debts (due within 12 months).",
+        intro: "Deduct immediate debts according to your methodology.",
         views: [] as string[],
-        zakatFlowView: "ZakatFlow follows the Maliki/Bradford view: only immediate obligations (due within 12 months) reduce your Zakatable wealth. The Shafi'i mode applies no deduction at all."
+        zakatFlowView: "Sheikh Joe Bradford and AMJA deduct only currently due obligations (this month's mortgage, rent/living expenses, and student loan installment, plus credit cards and unpaid bills due now). Maliki and Al-Qaradawi use the 12-month rule; Hanafi, Hanbali, and Imam Tahir Anwar allow full deduction; Shafi'i applies no deduction."
     },
     deductible: {
         title: "Deductible",
-        list: ["Unpaid bills", "Upcoming year's mortgage payments", "Credit card balances"]
+        list: ["Unpaid bills and taxes due now", "Current mortgage payment (Bradford/AMJA) or up to 12 months (Maliki/Al-Qaradawi)", "Credit card balances due"]
     },
     notDeductible: {
         title: "Not Deductible",
-        list: ["Long-term mortgage principal", "Future years' student loans"]
+        list: ["Long-term mortgage principal (non-full-deduction modes)", "Future installments not yet due"]
     },
-    guidance: { title: "Guidance", text: "Deduct only what you are actually obligated to pay within the coming year." }
+    guidance: { title: "Guidance", text: "Deduct only the obligations recognized by your chosen methodology (currently due payments under Bradford/AMJA, or up to 12 months under Maliki/Al-Qaradawi)." }
 };
 export const trusts = {
     id: "trusts",
@@ -756,7 +756,7 @@ export const modes = {
         { asset: "Passive Investments", bradford: "30% Rule", hanafi: "100% Market", maliki: "100% Market", hanbali: "100% Market" },
         { asset: "401k/IRA (Under 59½)", bradford: "Exempt", hanafi: "Net Accessible", maliki: "Net Accessible", hanbali: "Net Accessible" },
         { asset: "Personal Jewelry", bradford: "Zakatable", hanafi: "Zakatable", maliki: "Exempt", hanbali: "Exempt" },
-        { asset: "Debts (Deductible)", bradford: "12-Month", hanafi: "Full Deduction", maliki: "12-Month", hanbali: "Full Deduction" }
+        { asset: "Debts (Deductible)", bradford: "Current Due Only", hanafi: "Full Deduction", maliki: "12-Month", hanbali: "Full Deduction" }
     ],
     notes: {
         title: "",
@@ -808,7 +808,7 @@ export const references = {
     primary: {
         title: "Primary Sources",
         list: [
-            { name: "Sheikh Joe Bradford", text: "\"Simple Zakat Guide: Understand and Calculate Your Zakat\" — A comprehensive book and methodology for American Muslims.", link: { url: "https://joebradford.net", display: "joebradford.net" } },
+            { name: "Sheikh Joe Bradford", text: "\"Simple Zakat Guide: Understand and Calculate Your Zakat\" (3rd Ed., March 2022) — A comprehensive book and methodology for American Muslims.", link: { url: "https://simplezakatguide.com/", display: "simplezakatguide.com" } },
             { name: "Assembly of Muslim Jurists of America (AMJA)", text: "Fatwas on Zakat, retirement accounts, mortgage deduction, and contemporary financial instruments. Fatwa #77832 on Retirement Accounts.", link: { url: "https://www.amjaonline.org", display: "amjaonline.org" } },
             { name: "AAOIFI Shariah Standard 35", text: "\"Zakah\" — Technical standard from the Accounting and Auditing Organization for Islamic Financial Institutions. Source of the 30% rule for passive investments." },
             { name: "Islamic Finance Guru", text: "Detailed guides on Zakat for cryptocurrency, investments, and modern assets.", link: { url: "https://www.islamicfinanceguru.com", display: "islamicfinanceguru.com" } },

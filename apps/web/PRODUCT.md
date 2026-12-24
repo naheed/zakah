@@ -5,7 +5,7 @@
 [![Live App](https://img.shields.io/badge/Live-zakatflow.org-blue.svg)](https://zakatflow.org)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 
-*Last updated: February 17, 2026 (v0.32.0)*
+*Last updated: December 24, 2026 (v0.33.0)*
 
 ---
 
@@ -14,7 +14,7 @@
 - [Who is ZakatFlow For?](#who-is-zakatflow-for)
 - [Why ZakatFlow?](#why-zakatflow)
 - [Feature Showcase](#feature-showcase)
-  - [Zakat Calculation Engine](#zakat-calculation-engine-zmcs-v20)
+  - [Zakat Calculation Engine](#zakat-calculation-engine-zmcs-v110)
   - [Supported Asset Classes](#supported-asset-classes)
   - [Asset Intelligence](#asset-intelligence-ai-document-extraction)
   - [Bank Sync](#bank-sync-plaid-integration)
@@ -58,7 +58,7 @@ Most Zakat calculators are simple forms that apply one methodology with no trans
 
 ## Feature Showcase
 
-### Zakat Calculation Engine (ZMCS v1.0)
+### Zakat Calculation Engine (ZMCS v1.1.0)
 
 The engine is powered by the **Zakat Methodology Configuration Standard** — a JSON-based specification with **60+ configurable parameters** covering every Zakat calculation decision point. Each methodology is a validated configuration, not hardcoded logic.
 
@@ -66,7 +66,7 @@ The engine is powered by the **Zakat Methodology Configuration Standard** — a 
 
 | Methodology | Tradition | Key Position | Debt Approach |
 |:---|:---|:---|:---|
-| **Sheikh Joe Bradford** (Default) | Balanced Synthesis | Precautionary, AAOIFI-aligned | 12-month rule |
+| **Sheikh Joe Bradford** (Default) | Balanced Synthesis | Precautionary, AAOIFI-aligned | Current due only |
 | **AMJA** | Institutional | North American standard, net-accessible retirement | Current due only |
 | **Imam Tahir Anwar** | Hanafi | Strong ownership, full retirement zakatable | Full deduction |
 | **Dr. Al-Qaradawi** | Progressive Ijtihad | Most influential modern text | 12-month rule |
