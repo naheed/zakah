@@ -31,7 +31,7 @@ const STATEMENT: Partial<Record<Topic, RegExp>> = {
 
 // Requests that end without a question mark, and questions that introduce a list of choices.
 const REQUEST = /^\W*(?:please|could you|can you|tell me)\b|\blet me know\b|\bplease (?:confirm|tell|provide|share|resend|re-enter|paste|specify|clarify)\b|\bI (?:just |still |only )?need (?:to (?:know|clarify|confirm)|you to)\b/i;
-const CHOICES = /^(\W*(?:please|could you|can you|is|are|do|does|did|which|how (?:is|are|much|many|do)|[^\n?]*\b(?:do you mean|does\b[^\n?]*\bmean))\b[^\n?]*):\W*((?:\n+\s*(?:[-*•]|\d+[.)])[^\n]*)+)/gim;
+const CHOICES = /^(\W*(?:please|could you|can you|is|are|do|does|did|which|how (?:is|are|much|many|do)|[^\n?]*\b(?:do you mean|what you mean|does\b[^\n?]*\bmean))\b[^\n?]*):\W*((?:\n+\s*(?:[-*•]|\d+[.)])[^\n]*)+)/gim;
 const joinChoices = (text: string) => text
     .replace(CHOICES, (_, lead: string, list: string) => `${lead} ${list.replace(/[\n.?]+/g, ' ')}?`)
     // Choices listed under a question belong to it: "What do you mean by 100?" then "- 100 grams".

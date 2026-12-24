@@ -190,6 +190,7 @@ describe('topic labels', () => {
         ['What do you mean by 100 gold coins?\n\n- 100 grams of gold\n- $100 worth of coins', ['units']],
         ['Could you clarify whether your gold coins are:\n\n- **100 grams of gold**\n- **$100 worth of gold**', ['units']],
         ['Would you like a report link?', []],
+        ['I just need to clarify what you mean by gold coins 100:\n\n- $100 worth of gold coins\n- 100 grams of gold coins', ['units']],
         ['Please resend your other balances, including any applicable:\n\n- Gold and silver', ['amount']],
         ['For your gold coins, does **100** mean:\n\n- 100 grams of gold\n- $100 worth of gold', ['units']],
         ['When you say gold coins 100, do you mean:\n\n- $100 worth of gold coins\n- 100 grams of gold', ['units']],
