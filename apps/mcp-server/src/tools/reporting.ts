@@ -34,7 +34,7 @@ export function registerReportingTools(server: McpServer) {
                 silver_value: z.number().nonnegative().optional().describe("Value of silver investment in USD."),
                 stocks: z.number().nonnegative().optional().describe("Value of stocks, index funds, or ETFs in USD."),
                 retirement: z.number().nonnegative().optional().describe("Total vested retirement balance in USD."),
-                age: financialFields.age,
+                over_59_half: financialFields.over_59_half,
                 first_retirement_access_year: financialFields.first_retirement_access_year,
                 loans: z.number().nonnegative().optional().describe("Immediate deductible debts due now in USD."),
                 madhab: z.enum(MADHAB_IDS).optional().describe("Methodology ID. Defaults to 'bradford'."),
@@ -55,7 +55,7 @@ export function registerReportingTools(server: McpServer) {
                 "openai/toolInvocation/invoked": "Report link ready",
             },
         },
-        async ({ cash, gold_value, silver_value, stocks, retirement, age, first_retirement_access_year, loans, madhab }) => {
+        async ({ cash, gold_value, silver_value, stocks, retirement, over_59_half, first_retirement_access_year, loans, madhab }) => {
             const selectedMadhab = madhab || 'bradford';
             const nisabStandard = ZAKAT_PRESETS[selectedMadhab].thresholds.nisab.default_standard;
 
@@ -67,7 +67,7 @@ export function registerReportingTools(server: McpServer) {
                 hasPreciousMetals: !!(gold_value || silver_value),
                 passiveInvestmentsValue: stocks || 0,
                 fourOhOneKVestedBalance: retirement || 0,
-                ...retirementAccess({ age, first_retirement_access_year }),
+                ...retirementAccess({ over_59_half, first_retirement_access_year }),
                 creditCardBalance: loans || 0,
                 madhab: selectedMadhab,
                 nisabStandard,

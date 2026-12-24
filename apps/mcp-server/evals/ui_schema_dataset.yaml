@@ -38,7 +38,7 @@
       value: "output.includes('calculate_zakat') || JSON.stringify(output).includes('calculate_zakat')"
       metric: tool_invoked
 
-- description: "Schema-04: Retirement + age correctly mapped"
+- description: "Schema-04: Retirement + over_59_half correctly mapped"
   vars:
     prompt: "I'm 62 years old with $500,000 in my 401k and $20,000 cash. What's my zakat?"
   assert:

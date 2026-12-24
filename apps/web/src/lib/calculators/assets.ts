@@ -132,7 +132,7 @@ export function calculateRetirementAccessible(
 
 /**
  * Age to use for retirement rules. The website only asks "Are you over 59½?" (isOver59Half),
- * while MCP callers send an age, so either one can say the threshold is met.
+ * as do the MCP tools. Older report links carry an age, so either one can say the threshold is met.
  */
 export function getRetirementAge(data: Pick<ZakatFormData, 'age' | 'isOver59Half'>): number {
     return data.isOver59Half ? Math.max(data.age, 59.5) : data.age;

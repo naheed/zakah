@@ -22,7 +22,7 @@ import { calculateZakat, ZAKAT_PRESETS } from "@zakatflow/core";
 import { describePrices, getMetalPrices } from "../prices.js";
 import { WIDGET_URI } from "../widget/template.js";
 import { recordAnonymousCalculation, getDefaultSessionId } from "../analytics.js";
-import { financialFields, findConflict, MADHAB_IDS, retirementAgeNote, toFormData } from "./financial_input.js";
+import { financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toFormData } from "./financial_input.js";
 
 // This tool has always called the combined balance `retirement`, and callers cache tool schemas.
 const { retirement_total: retirement, ...sharedFields } = financialFields;
@@ -138,7 +138,7 @@ export function registerCompareMadhabs(server: McpServer) {
   Liability Method: ${c.keyRules?.liabilityMethod}`;
             });
 
-            const ageNote = retirementAgeNote(input);
+            const accessNote = retirementAccessNote(input);
 
             // Record anonymized event using first valid result (fire-and-forget)
             const firstValid = comparisons.find(c => !('error' in c && c.error) && c.totalAssets !== undefined);
@@ -150,7 +150,7 @@ export function registerCompareMadhabs(server: McpServer) {
                 content: [
                     {
                         type: "text" as const,
-                        text: `Methodology Comparison:\n\n${textLines.join('\n\n')}\n\nMetal Prices: ${describePrices(prices)}${ageNote ? `\n\n${ageNote}` : ''}\n\nNote: ZakatFlow provides calculations based on scholarly methodologies, not fatwas. Consult a qualified scholar for personal rulings.`
+                        text: `Methodology Comparison:\n\n${textLines.join('\n\n')}\n\nMetal Prices: ${describePrices(prices)}${accessNote ? `\n\n${accessNote}` : ''}\n\nNote: ZakatFlow provides calculations based on scholarly methodologies, not fatwas. Consult a qualified scholar for personal rulings.`
                     }
                 ],
                 structuredContent: {

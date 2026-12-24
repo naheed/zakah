@@ -68,7 +68,7 @@ const COMMON_AHMED_INPUTS = {
     creditCardBalance: 5000,
     monthlyMortgage: 2000,
     monthlyLivingExpenses: 3000,
-    age: 35,
+    isOver59Half: false,
     estimatedTaxRate: 0.25,
 };
 
@@ -102,9 +102,9 @@ const MASTER_MATRIX = [
     },
     {
         caseId: 'AHMED-BRADFORD-RETIRED',
-        description: 'Ahmed reaches age 60 (Retirement Proxy activation)',
+        description: 'Ahmed passes 59½ (Retirement Proxy activation)',
         madhab: 'bradford',
-        inputs: { ...COMMON_AHMED_INPUTS, age: 60, isOver59Half: true },
+        inputs: { ...COMMON_AHMED_INPUTS, isOver59Half: true },
         expected: {
             zakatDue: 3750,
         }
@@ -164,7 +164,7 @@ const mcpToolSchema = {
             traditional_ira: { type: "number", description: "Traditional IRA balance." },
             four_oh_one_k: { type: "number", description: "401k vested balance." },
             hsa_balance: { type: "number", description: "Health Savings Account balance." },
-            age: { type: "number", description: "User's age. CRITICAL for Bradford retirement exemption (under 59.5 = exempt, over = proxy rate)." },
+            over_59_half: { type: "boolean", description: "Whether the user is 59½ or older. CRITICAL for Bradford retirement exemption (under = exempt, over = proxy rate)." },
             revocable_trust: { type: "number", description: "Revocable trust value (fully zakatable)." },
             irrevocable_trust: { type: "number", description: "Irrevocable trust value (zakatable if accessible)." },
             real_estate_for_sale: { type: "number", description: "Value of real estate held for sale (trade goods, 100% zakatable)." },
@@ -205,7 +205,7 @@ You are an expert Islamic Finance AI assistant. Use the calculate_zakat tool to 
 You MUST map the user's financial situation to the tool's parameters accurately.
 
 User Situation (${matrixCase.description}):
-- Age: ${inputs.age}
+- Over 59½: ${inputs.isOver59Half ? 'yes' : 'no'}
 - Preferred Madhab: ${matrixCase.madhab}
 - Checking Account: $${inputs.checkingAccounts || 0}
 - Savings Account: $${inputs.savingsAccounts || 0}
@@ -256,14 +256,14 @@ function validateToolArgs(args: Record<string, any>, testCase: any): AssertionRe
         details.push(`✓ madhab = "${args.madhab}"`);
     }
 
-    // === Age — critical for Bradford retirement proxy ===
-    const expectedAge = inputs.age;
-    if (expectedAge && args.age !== expectedAge) {
-        details.push(`age: expected ${expectedAge}, got ${args.age}`);
-        // Only fail for Bradford retirement cases where age is the differentiator
+    // === Over 59½ — critical for Bradford retirement proxy ===
+    const over59Half = !!args.over_59_half;
+    if (over59Half !== inputs.isOver59Half) {
+        details.push(`over_59_half: expected ${inputs.isOver59Half}, got ${args.over_59_half}`);
+        // Only fail for Bradford, where it changes the retirement rule
         if (testCase.madhab === 'bradford') passed = false;
-    } else if (args.age) {
-        details.push(`✓ age = ${args.age}`);
+    } else {
+        details.push(`✓ over_59_half = ${over59Half}`);
     }
 
     // === Retirement ===

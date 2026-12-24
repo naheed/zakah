@@ -22,7 +22,7 @@ import { calculateZakat, ZAKAT_PRESETS } from "@zakatflow/core";
 import { describePrices, getMetalPrices } from "../prices.js";
 import { WIDGET_URI } from "../widget/template.js";
 import { recordAnonymousCalculation, getDefaultSessionId } from "../analytics.js";
-import { financialFields, findConflict, MADHAB_IDS, retirementAgeNote, toFormData } from "./financial_input.js";
+import { financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toFormData } from "./financial_input.js";
 import { buildCompactReportLink, REPORT_LINK_PRIVACY_NOTE, type McpClientSource } from "./report_link.js";
 
 export function registerCalculateZakat(server: McpServer, options: { utmSource?: McpClientSource } = {}) {
@@ -130,8 +130,8 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 }
             }
 
-            const ageNote = retirementAgeNote(input);
-            if (ageNote) notes.push(ageNote);
+            const accessNote = retirementAccessNote(input);
+            if (accessNote) notes.push(accessNote);
 
             const methodologyNote = notes.length > 0
                 ? `\nMethodology Notes:\n${notes.map(n => `• ${n}`).join('\n')}\n`

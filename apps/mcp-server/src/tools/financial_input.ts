@@ -57,7 +57,7 @@ export const financialFields = {
     traditional_ira: z.number().nonnegative().optional().describe("Traditional IRA vested balance."),
     four_oh_one_k: z.number().nonnegative().optional().describe("401(k) vested balance (employer-matched portion that has vested)."),
     hsa_balance: z.number().nonnegative().optional().describe("Health Savings Account balance. Zakatable if accessible."),
-    age: z.number().nonnegative().optional().describe("User's age (crucial for retirement exemption rules — over 59.5 changes accessibility). Ask for it whenever there is a retirement balance. Defaults to 30, which treats the accounts as not yet accessible."),
+    over_59_half: z.boolean().optional().describe("Whether the user is 59½ or older. Needed when there is a 401(k) or IRA balance, because penalty-free access changes the rules. Ask only \"Are you under 59½, or not?\". Never ask for an exact age or date of birth. Omit it if the user prefers not to say. Under 59½ is then assumed."),
     first_retirement_access_year: z.boolean().optional().describe("True only if this is the user's first Zakat year since their 401(k)/IRA became penalty-free (usually the year they turn 59½). Bradford assesses the full after-tax balance once that year, then 30% yearly. Ask before setting it. Tax is estimated at 25%."),
 
     // ─── Trusts ──────────────────────────────────────────────
@@ -104,21 +104,24 @@ export function findConflict(input: FinancialInput, retirementTotalField = 'reti
     return conflict && `Conflicting amounts: send ${conflict}, not both. Combine separate holdings into one amount.`;
 }
 
-type RetirementAccessInput = Pick<FinancialInput, 'age' | 'first_retirement_access_year'>;
+type RetirementAccessInput = Pick<FinancialInput, 'over_59_half' | 'first_retirement_access_year'>;
 
+/** Age is sensitive, so the tools only ever learn which side of 59½ the user is on. */
 export function retirementAccess(input: RetirementAccessInput) {
     return {
-        age: input.age || 30,
-        isOver59Half: !!input.first_retirement_access_year,
+        isOver59Half: !!(input.over_59_half || input.first_retirement_access_year),
         isFirstRetirementAccessYear: !!input.first_retirement_access_year,
     };
 }
 
-/** Tells the model that a retirement balance was assessed without knowing the user's age. */
-export function retirementAgeNote(input: FinancialInput): string | null {
+export const UNDER_59_HALF_ASSUMED =
+    "The retirement accounts were assessed as if the user is under 59½, because over_59_half was not given. If you have not asked, ask only \"Are you under 59½, or not?\", never their exact age. If they are 59½ or older, run this again with over_59_half, and with first_retirement_access_year if this is their first Zakat year since then.";
+
+/** Tells the model that a retirement balance was assessed without knowing which side of 59½ the user is on. */
+export function retirementAccessNote(input: FinancialInput): string | null {
     const retirement = (input.retirement_total || 0) + (input.roth_ira_earnings || 0) + (input.traditional_ira || 0) + (input.four_oh_one_k || 0);
-    if (!retirement || input.age || input.first_retirement_access_year) return null;
-    return "No age was given, so the retirement accounts were assessed as if the user is under 59½. Ask their age. If they are over 59½, the result can be different, so run this again with age, and with first_retirement_access_year if this is their first Zakat year since then.";
+    const answered = input.over_59_half !== undefined || input.first_retirement_access_year;
+    return retirement && !answered ? UNDER_59_HALF_ASSUMED : null;
 }
 
 export function toFormData(
