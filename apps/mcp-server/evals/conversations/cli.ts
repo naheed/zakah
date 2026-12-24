@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { runConversation } from './agent.js';
+import { claudeCli } from './claude-cli.js';
 import { CORPUS, CORPUS_VERSION } from './corpus.js';
 import { claude, openAi, type Chat, type StartChat } from './models.js';
 import { parserCases, parserGaps } from './parser.js';
@@ -23,6 +24,7 @@ const { positionals: [command, file], values } = parseArgs({
         model: { type: 'string' }, instructions: { type: 'string', default: 'packaged' },
         attempts: { type: 'string', default: '3' }, case: { type: 'string', multiple: true },
         parallel: { type: 'string', default: String(DEFAULT_PARALLEL) }, resume: { type: 'string' },
+        'claude-cli': { type: 'boolean', default: false },
         'show-text': { type: 'boolean', default: false },
     },
 });
@@ -66,7 +68,7 @@ async function run() {
     const provider = model.startsWith('claude-')
         ? { key: 'ANTHROPIC_API_KEY', start: () => claude(model) }
         : { key: 'OPENAI_API_KEY', start: () => openAi(model, process.env.OPENAI_API_KEY!, process.env.OPENAI_BASE_URL) };
-    const start = process.env[provider.key] ? provider.start() : null;
+    const start = values['claude-cli'] ? claudeCli(model) : process.env[provider.key] ? provider.start() : null;
     const counted: StartChat | null = start && ((setup) => {
         const chat = start(setup);
         const count = async (reply: ReturnType<Chat['say']>) => {
@@ -74,7 +76,10 @@ async function run() {
             if (tokens) for (const kind of ['input', 'cached', 'output'] as const) used[kind] += tokens[kind];
             return reply;
         };
-        return { say: (text) => count(chat.say(text)), giveResults: (results) => count(chat.giveResults(results)) };
+        return {
+            say: (text) => count(chat.say(text)), giveResults: (results) => count(chat.giveResults(results)),
+            close: async () => chat.close?.(),
+        };
     });
     // Resuming keeps what already ran and tries the blocked attempts again.
     const kept = values.resume
@@ -101,14 +106,15 @@ async function run() {
     await Promise.all(Array.from({ length: Number(values.parallel) }, () => work(together)));
     await work(queue.filter(expires));
 
+    const host = values['claude-cli'] ? 'claude_cli' : 'api';
     const record: RunRecord = {
-        corpusVersion: CORPUS_VERSION, host: 'api', model, instructions,
+        corpusVersion: CORPUS_VERSION, host, model, instructions,
         build,
         date: new Date().toISOString().slice(0, 10), attemptsPerCase,
         attempts: attempts.sort((a, b) => a.caseId.localeCompare(b.caseId) || a.attempt - b.attempt),
     };
     fs.mkdirSync(path.join(HERE, 'runs'), { recursive: true });
-    const out = path.join(HERE, 'runs', `${record.date}-${model.replace(/[^\w.-]/g, '_')}-${instructions}.json`);
+    const out = path.join(HERE, 'runs', `${record.date}-${model.replace(/[^\w.-]/g, '_')}-${host === 'api' ? '' : `${host}-`}${instructions}.json`);
     fs.writeFileSync(out, `${JSON.stringify(record, null, 1)}\n`);
     console.log(`${formatRun(record, CORPUS)}\n\nTokens: ${used.input} in (${used.cached} cached), ${used.output} out\nSaved ${path.relative(process.cwd(), out)}`);
     if (attempts.every((a) => a.status === 'blocked')) process.exitCode = 1;

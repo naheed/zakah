@@ -10,6 +10,7 @@ export interface Reply { text: string; calls: ToolCall[]; tokens?: Tokens }
 export interface Chat {
     say(text: string): Promise<Reply>;
     giveResults(results: ToolOutput[]): Promise<Reply>;
+    close?(): Promise<void>;
 }
 export type StartChat = (setup: { instructions: string; tools: ToolSpec[] }) => Chat;
 
