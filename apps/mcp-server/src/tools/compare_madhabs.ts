@@ -25,7 +25,7 @@ import { breakdownSchema, differenceSchema, explainDifferences, explainResult } 
 import { describeAdjustments, describeInputs, reviewInputs, reviewSchema } from './review.js';
 import { WIDGET_URI } from "../widget/template.js";
 import { recordAnonymousCalculation, getDefaultSessionId } from "../analytics.js";
-import { financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toFormData } from "./financial_input.js";
+import { financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toFormData, treatmentNotes, INPUT_RULES } from "./financial_input.js";
 
 // This tool has always called the combined balance `retirement`, and callers cache tool schemas.
 const { retirement_total: retirement, ...sharedFields } = financialFields;
@@ -36,7 +36,7 @@ export function registerCompareMadhabs(server: McpServer) {
         "compare_madhabs",
         {
             title: "Compare Methodologies",
-            description: "Compare Zakat calculations across 2-4 Islamic jurisprudence methodologies side-by-side. Uses each method’s default Nisab standard. If the user previously chose an override, confirm a switch to defaults or use separate calculate_zakat calls to retain it. Returns the amounts entered and what each method counts differently, excludes and deducts. Shows how different schools of thought affect the Zakat obligation for the same financial inputs. NOTE: ZakatFlow provides calculations, not fatwas.",
+            description: `Compare Zakat calculations across 2-4 Islamic jurisprudence methodologies side-by-side. Uses each method’s default Nisab standard. If the user previously chose an override, confirm a switch to defaults or use separate calculate_zakat calls to retain it. ${INPUT_RULES} Returns the amounts entered and what each method counts differently, excludes and deducts. Shows how different schools of thought affect the Zakat obligation for the same financial inputs. NOTE: ZakatFlow provides calculations, not fatwas.`,
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -153,6 +153,10 @@ export function registerCompareMadhabs(server: McpServer) {
             });
 
             const accessNote = retirementAccessNote(input);
+            const notes = [
+                ...treatmentNotes(input, comparisons.map((c) => c.keyRules?.passiveInvestmentRate ?? 1)),
+                ...(accessNote ? [accessNote] : []),
+            ];
 
             // Record anonymized event using first valid result (fire-and-forget)
             const firstValid = comparisons.find(c => !('error' in c && c.error) && c.totalAssets !== undefined);
@@ -164,7 +168,7 @@ export function registerCompareMadhabs(server: McpServer) {
                 content: [
                     {
                         type: "text" as const,
-                        text: `Methodology Comparison:\n\n${describeInputs(review)}\n\n${textLines.join('\n\n')}\n\nMetal Prices: ${describePrices(prices)}${accessNote ? `\n\n${accessNote}` : ''}\n\nNote: ZakatFlow provides calculations based on scholarly methodologies, not fatwas. Consult a qualified scholar for personal rulings.`
+                        text: `Methodology Comparison:\n\n${describeInputs(review)}\n\n${textLines.join('\n\n')}\n\nMetal Prices: ${describePrices(prices)}${notes.map((note) => `\n\n${note}`).join('')}\n\nNote: ZakatFlow provides calculations based on scholarly methodologies, not fatwas. Consult a qualified scholar for personal rulings.`
                     }
                 ],
                 structuredContent: {
