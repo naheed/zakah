@@ -6,13 +6,13 @@
 
 ZakatFlow exists to solve a specific, recurring problem: **millions of Muslims want to fulfill an obligatory pillar of worship with complete integrity, yet modern personal finance has outgrown every simple calculator and spreadsheet.**
 
-This document states from first principles **who we are solving for**, **the core product decisions we made**, and **what we explicitly chose not to do**. Engineering and system architecture details live separately in [`docs/architecture/`](architecture/).
+This document establishes from first principles **who we are solving for**, our **goals**, our **opinionated product principles**, our **non-negotiable constraints**, the **decisions those principles drove**, and **what we explicitly chose not to do**. Engineering and system architecture details live separately in [`docs/architecture/`](architecture/).
 
 ---
 
 ## 1. The Problem (First Principles)
 
-Zakat is not a secular tax filing; it is an annual act of worship (*ʿibādah*) performed by individuals who care deeply about getting it right. Yet every year, thoughtful givers run into three structural failures:
+Zakat is not a secular tax filing; it is an annual act of worship (*ʿibādah*) performed by people who care deeply about getting it right. Yet every year, thoughtful givers run into three structural failures:
 
 1. **Modern wealth is complex.** A contemporary household holds checking accounts, passive index ETFs, vested and unvested RSUs, 401(k) and Roth IRA accounts, HSAs, gold jewelry, crypto or staking positions, rental real estate, business inventory, and amortized mortgages. Simple "cash minus debt × 2.5%" forms either ignore these instruments or miscalculate them.
 2. **Valid scholarly differences are treated as black boxes.** Islamic jurisprudence (*fiqh*) contains legitimate, well-evidenced differences (*ikhtilāf*) across classical schools (Hanafi, Shafi'i, Maliki, Hanbali) and contemporary authorities (Sheikh Joe Bradford, AMJA, Imam Tahir Anwar, Dr. Yusuf Al-Qaradawi). Most calculators pick one undisclosed opinion and output a single unexplained number — forcing givers to either blindly trust the box or rebuild a fragile spreadsheet from scratch.
@@ -42,58 +42,92 @@ We design ZakatFlow around four distinct user groups, prioritized in order:
 
 ---
 
-## 3. Product Principles (How We Make Decisions)
+## 3. Product Goals (Outcomes We Pursue)
 
-When features or edge cases compete, we resolve them using five principles:
+Goals are the measurable user and ecosystem outcomes we want to move:
 
-1. **Worship, Not Taxes ("The Dignified Guide").** Tone and UX must carry the care and calm of a trusted advisor and a wise community teacher — never casual slang, never cold legalese, never tax-filing framing.
-2. **Calculations, Never Fatwas.** ZakatFlow applies published scholarly methodologies deterministically and cites its sources. It never claims religious authority, never declares one school "correct," and always encourages users to consult a qualified scholar for personal rulings.
-3. **Show Your Work.** Every number in a report, chart, or chat card must trace back to an explicit input and a named methodology rule. Transparency is the product.
-4. **Privacy by Default, Not by Opt-In.** Users should never have to trade financial privacy for convenience — whether they calculate as an anonymous web guest, sign in with encrypted cloud storage, or ask an AI assistant.
-5. **One Truth Engine Across Every Surface.** The web app, PDF/CSV exports, and every AI assistant (ChatGPT, Claude, Gemini) must produce the exact same dollar result for the exact same inputs and methodology.
+1. **Completed, confident obligations:** Increase the number of Muslims who reach a complete, verifiable Zakat calculation covering *everything* they own — across both `zakatflow.org` and AI assistants.
+2. **Accurate conversational assistance:** Raise end-to-end reliability when users ask ChatGPT, Claude, or Gemini about Zakat (zero silently dropped or double-counted assets, high-precision clarifying questions).
+3. **Scholarly auditability & adoption:** Earn independent review and verification from qualified Islamic scholars across all 8 official methodologies, making ZakatFlow a reference communities can recommend with confidence.
 
 ---
 
-## 4. Key Product Decisions We Made (and Why)
+## 4. Product Principles ("Even Over" Tie-Breakers)
 
-| Product Bet | Why We Made This Decision | Trade-Off We Accepted |
+A product principle is an **opinionated tie-breaker between two genuinely strong, defensible choices**. If the opposite choice is obviously bad, it belongs under Constraints below — not here. Every principle below consciously rejects a compelling alternative that another reasonable Product Lead could argue for:
+
+### P1. Scholarly fidelity *even over* effortless simplicity
+- **The strong alternative we reject:** Build a single-opinion, 60-second calculator (like most charity forms) that hides juristic complexity behind one opinionated default so more users finish fast.
+- **Why we choose this:** An easy calculation that contradicts the user's school of thought fails their actual obligation. We expose real distinctions across 8 methodologies, ask targeted clarifying questions when an input is materially ambiguous (such as passive ETFs vs. day trading or wearable jewelry vs. bullion), and model rules as auditable ZMCS data rather than quick hardcoded shortcuts.
+
+### P2. Neutral transparency *even over* conversion & optimization framing
+- **The strong alternative we reject:** Apply proven consumer-fintech growth playbooks — highlighting the methodology with the lowest obligation (*"See how much you could save"*), gamified streaks, playful copy, or embedded charity checkout.
+- **Why we choose this:** Choosing a scholarly methodology is a matter of religious conviction, not tax minimization. We show every input and rule transparently ("Review inputs", Sankey flow conservation, side-by-side Asset Matrix), maintain a calm, dignified voice, and never nudge users toward a smaller dollar figure.
+
+### P3. Data minimization & anonymous entry *even over* rich personalization
+- **The strong alternative we reject:** Require accounts up front and retain financial profiles, birthdates, statements, and chat histories (the Mint / Monarch / Copilot model) to power persistent AI memory, proactive reminders, and deep funnel analytics.
+- **Why we choose this:** Asking for a household's full net worth demands radical restraint. Anyone can complete a calculation anonymously (Guest Vault on web; stateless, zero-account MCP in chat), uploaded PDFs are discarded immediately after parsing, and chat assistants ask only *"Are you under 59½, or not?"* rather than a date of birth — even though this limits cross-session memory and retention analytics.
+
+### P4. Recoverable safety *even over* mandatory zero-knowledge purity
+- **The strong alternative we reject:** Enforce mandatory 12-word recovery phrases for every signed-in user (like Signal or crypto wallets) so the server never holds key material under any tier.
+- **Why we choose this:** Pure zero-knowledge key custody causes permanent data loss for everyday families who misplace a recovery phrase. We default signed-in users to browser-encrypted **Managed mode** (allowing account recovery while we never read decrypted data), and keep **Sovereign mode** (12-word recovery phrase) one click away for privacy maximalists.
+
+### P5. Finishing where users already are *even over* owning the web session
+- **The strong alternative we reject:** Keep the entire calculation inside `zakatflow.org` and treat ChatGPT, Claude, and Gemini purely as top-of-funnel teasers that link users back to the web app to see their numbers.
+- **Why we choose this:** Millions of people already start Zakat questions inside AI assistants. We invest in complete, deterministic calculations and 4 native interactive cards (`Result`, `Comparison`, `Session`, `Nisab`) directly inside chat — treating `zakatflow.org` links strictly as an optional handoff for heavy workflows (PDF, Sankey, Plaid, multi-year encrypted history).
+
+---
+
+## 5. Non-Negotiable Constraints & Quality Bars
+
+Unlike Product Principles, these are **invariants and trust boundaries** — the opposite is never an acceptable product choice:
+
+- **Cross-surface calculation parity:** `zakatflow.org`, PDF/CSV exports, and every AI assistant (ChatGPT, Claude, Gemini) must produce the exact same dollar figure for the exact same inputs and methodology.
+- **Calculations, never fatwas:** ZakatFlow applies published scholarly methodologies mathematically and cites its sources. It never claims religious authority and always reminds users to consult a qualified scholar for personal rulings.
+- **Primary-source fidelity:** Rules are verified against primary scholarly texts and official rulings (for example, *Simple Zakat Guide* 3rd Ed., *Fiqh al-Zakah*, AMJA Fatwa #77832, AAOIFI Standard No. 35 & FAS 39) — never copied blindly from third-party calculator bugs.
+- **Privacy & encryption honesty:** Copy must accurately distinguish Managed vs. Sovereign encryption, state Plaid's read-only balance boundary, and warn users before opening URL-encoded report links.
+- **Accessibility & voice bar:** WCAG 2.1 AA compliance across web pages and chat widgets; plain, ESL-friendly, "Dignified Guide" English throughout.
+- **Open-source & permanently free:** AGPL-3.0 licensed with zero ads, zero paywalls, and zero data monetization.
+
+---
+
+## 6. Key Product Decisions & Their Driving Principles
+
+| Product Decision | Driven By | Trade-Off Accepted |
 | :--- | :--- | :--- |
-| **Open, config-driven methodologies (ZMCS) instead of hardcoded rules** | Scholars should be able to read, audit, and propose changes to a methodology without reading software logic. Treating fiqh rules as structured data makes ZakatFlow auditable and extensible across all 8 schools. | Higher upfront discipline: every new nuance requires careful schema modeling and backward-compatibility governance (`ZMCS v1.1.0` keeps all `1.0.x` configs untouched). |
-| **Default to Sheikh Joe Bradford, with 1-click switching across 8 methodologies** | Most users need a thoughtful, modern default for Western retirement accounts and ETFs rather than a blank screen, while adherents of Hanafi, Shafi'i, Maliki, Hanbali, AMJA, Tahir Anwar, or Al-Qaradawi must be able to switch or compare side-by-side effortlessly. | We must maintain and test 8 full rulebooks continuously so no methodology becomes a second-class citizen. |
-| **Two-tier encryption (Managed default + Sovereign opt-in)** | Pure zero-knowledge recovery phrases cause permanent data loss for everyday users who forget their phrase; pure plaintext storage violates user trust. Offering browser-encrypted Managed storage by default — with an opt-in 12-word Sovereign mode for maximum privacy — serves both audiences honestly. | Requires clear, honest privacy copy that explicitly explains the difference between Managed and Sovereign modes rather than making vague "nobody can ever recover your key" claims. |
-| **Zero-account entry on both Web and AI Assistants** | Mandatory sign-up walls create immediate distrust when asking for financial data. Users can complete an entire calculation in the browser Guest Vault or inside ChatGPT/Claude/Gemini without creating an account. | Fewer registered accounts for vanity metrics — which we do not care about. |
-| **Meet users inside ChatGPT, Claude, and Gemini with interactive cards** | Users are already asking AI assistants about Zakat. Instead of fighting that behavior, we ground the assistant in ZakatFlow's deterministic engine and render scannable interactive cards (`Result`, `Comparison`, `Session`, `Nisab`) with a clean handoff to `zakatflow.org` for full PDF/Sankey reports. | Requires continuous conversational evaluation and cross-host testing across ChatGPT, Claude, and text-only clients to keep AI UX crisp. |
-| **Permanently free, open source (AGPL-3.0), zero ads** | Religious obligations should never be monetized through paywalls, lead-gen funnels, or hidden charity commissions. Open source lets anyone independently verify our math and privacy claims. | Relies on community stewardship and low-overhead architecture rather than commercial revenue. |
+| **Open, config-driven methodologies (`ZMCS v1.1.0`) instead of hardcoded logic** | **P1** (Scholarly fidelity over simplicity) | Slower schema evolution and strict backward-compatibility governance (`1.0.x` configs stay untouched) in exchange for scholar-readable, auditable rules. |
+| **8 switchable methodologies with neutral side-by-side comparisons (never "lowest Zakat" badges)** | **P1** + **P2** (Fidelity & neutral transparency) | Higher maintenance and testing burden across 8 full rulebooks; no "savings" hook for viral growth. |
+| **Two-tier browser encryption (Managed default + Sovereign opt-in)** | **P4** (Recoverable safety over mandatory ZK purity) | Requires nuanced, transparent privacy copy explaining both tiers instead of a blanket "nobody holds any key" slogan. |
+| **Zero-account Guest Vault on web & stateless 30-minute MCP sessions in chat** | **P3** (Data minimization over personalization) | Fewer registered accounts, no persistent chat memory across days, and leaner behavioral analytics. |
+| **4 native interactive MCP cards + conversational eval harness for ChatGPT & Claude** | **P5** (Finish where users are over owning the web session) | Ongoing cross-host maintenance and eval investment across third-party AI surfaces we do not control. |
+| **Review-before-apply for AI statement extraction; discard raw PDFs immediately** | **P1** + **P3** (Fidelity & data minimization) | Adds one user confirmation step and prevents re-reading the original file later, in exchange for accuracy and privacy. |
 
 ---
 
-## 5. What We Explicitly Chose NOT to Do (Non-Goals)
+## 7. Explicit Non-Goals — What We Chose NOT to Do
 
-Clarity about what ZakatFlow will **not** build is just as important as what we ship:
+Non-goals are product spaces we consciously decline to enter (distinct from Constraints, which bound how we build what we *do* ship):
 
-1. **We do NOT issue fatwas or rank methodologies by lowest amount.** ZakatFlow will never recommend a methodology because it yields a smaller obligation ("save money on your Zakat!"). Choosing a scholarly opinion is a matter of religious conviction, not tax optimization.
-2. **We do NOT move money, process donations, or take charity commissions.** ZakatFlow calculates your obligation and helps you log your own giving, but it never touches your funds, brokers donations, or accepts referral fees from charities. This keeps our incentives 100% neutral and avoids financial custody risk.
-3. **We do NOT provide tax, legal, or investment advice.** We never advise on IRS deductibility, portfolio allocation, or Shariah stock screening beyond applying the user's chosen methodology rules.
-4. **We do NOT require or store bank credentials, SSNs, or exact birthdates.** Bank sync uses read-only Plaid balances; document extraction discards raw uploaded files immediately after parsing; AI chat asks only *"Are you under 59½, or not?"* rather than a date of birth.
-5. **We do NOT train AI models on user financial data.** Statement parsing uses ephemeral enterprise API calls, and public MCP calculations are processed statelessly in memory without storing raw financial inputs.
-6. **We do NOT gate core accuracy behind sign-ups or paid tiers.** Every methodology, every asset class, PDF/CSV export, and AI assistant integration is free for everyone.
+1. **No payment processing, donation checkout, or charity commissions:** ZakatFlow calculates your obligation and helps you log your giving, but never touches money, brokers donations, or accepts referral fees. This keeps our incentives neutral and avoids financial custody risk.
+2. **No tax, legal, or investment advice:** We never advise on IRS deductibility, portfolio allocation, or Shariah stock screening beyond applying the user's selected Zakat methodology.
+3. **No collecting bank credentials, SSNs, or exact birthdates:** Bank sync uses read-only balances; chat asks only the yes/no 59½ threshold.
+4. **No training AI models on user financial data:** Statement extraction uses ephemeral enterprise calls; public MCP calculations run statelessly in memory.
+5. **No premium tiers, paywalls, or ads:** Core accuracy and every methodology remain permanently free.
 
 ---
 
-## 6. How We Measure Product Quality
+## 8. How We Measure Progress
 
-Because ZakatFlow has no ad or monetization KPIs, we measure success on **trust, accuracy, and completion**:
-
-- **Calculation & Scholarly Fidelity:** 100% parity between Web, PDF, CSV, and MCP outputs for every methodology; zero undocumented drift from primary scholarly texts.
-- **Conversational Reliability:** High pass rates on synthetic multi-turn conversation evaluations — zero dropped or double-counted amounts, appropriate clarifying questions without unnecessary turns, and 100% refusal on unsupported requests (fatwas, payments, credentials).
-- **Accessibility & Clarity:** Zero WCAG 2.1 AA violations across public web pages and in-chat widgets; plain, ESL-friendly language throughout.
-- **Scholarly Verification:** Progressive audit and feedback from qualified scholars across all 8 official presets.
+- **North Star:** People who reach a completed Zakat report (web or AI assistant) each month.
+- **Calculation & Scholarly Fidelity:** Zero parity discrepancies between Web, PDF, CSV, and MCP outputs; zero undocumented drift from primary scholarly texts.
+- **Conversational Reliability:** High end-to-end pass rate on synthetic multi-turn conversation evals, **0%** silently unaccounted user amounts, and **100%** refusal on unsupported requests (fatwas, transfers, credentials).
+- **Accessibility:** Zero WCAG 2.1 AA violations on public web pages and interactive chat widgets.
 
 ---
 
 ## Related Documents
 
-- **Surface Product Docs:** [Web App Product Doc](../apps/web/PRODUCT.md) · [AI Assistants (MCP) Product Doc](../apps/mcp-server/PRODUCT.md)
+- **Surface Product Docs:** [Web App Product Guide](../apps/web/PRODUCT.md) · [AI Assistants (MCP) Product Guide](../apps/mcp-server/PRODUCT.md)
 - **Product Requirements:** [Conversational & Multi-Host Evaluation PRD](PRDs/eval-infrastructure.md)
 - **Architecture & Technical Design:** [System Design](../apps/web/docs/architecture/system-design.md) · [ZMCS Architecture](architecture/ZMCS.md) · [Compute Pipeline](architecture/COMPUTE_PIPELINE.md) · [Presentation & Export](architecture/PRESENTATION_DATA.md) · [MCP Server Architecture](architecture/MCP_SERVER.md) · [Interactive Chat Widgets Architecture](architecture/CHATGPT_APPS_SDK.md)
 - **Jurisprudence & Specification:** [ZMCS v1.1.0 Specification](../apps/web/docs/ZMCS_SPECIFICATION.md) · [Zakat Jurisprudence](../apps/web/docs/ZAKAT_JURISPRUDENCE.md)

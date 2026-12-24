@@ -34,11 +34,13 @@ Identify your primary audience and document type before writing a single sentenc
 Maintain a strict separation between **Product** documents (`docs/PRODUCT_STRATEGY.md`, `apps/*/PRODUCT.md`, `docs/PRDs/*.md`) and **Architecture** documents (`docs/architecture/*.md`, `apps/web/docs/ENGINEERING_DESIGN.md`):
 
 - **Product Docs** are written from a **Google Product Lead** perspective:
-  - Start from **first principles**: the human, financial, and spiritual problem we are solving.
-  - Explicitly define **who we are solving for** (prioritized user personas & Jobs to Be Done).
-  - State **deliberate product decisions and trade-offs** (*why* we built it this way).
-  - Include an explicit **Non-Goals ("What We Chose NOT to Do")** section explaining what we refuse to build and why.
-  - Keep them free of infrastructure, framework, environment variable, Docker, or database implementation details — link to `docs/architecture/` instead.
+  - Start from **first principles**: the human, financial, and spiritual problem we are solving, and prioritized user personas (Jobs to Be Done).
+  - Keep **four concepts strictly distinct** — never mix them under one heading:
+    1. **Goals**: Measurable user or ecosystem **outcomes** we are trying to move.
+    2. **Product Principles ("Even Over" Tie-Breakers)**: Opinionated trade-offs written as **"X *even over* Y"** where **Y is a genuinely strong, defensible alternative** another good PM could argue for. Apply the **Opposite Test**: if the opposite choice is obviously negligent (e.g., inconsistent math across surfaces, issuing fake fatwas, inaccessible UI), it is a **Constraint** or **Non-Goal**, *not* a Principle. Always echo the canonical 5 principles from `docs/PRODUCT_STRATEGY.md`.
+    3. **Constraints / Quality Bars**: Non-negotiable **invariants and trust boundaries** (cross-surface calculation parity, "calculations not fatwas", WCAG 2.1 AA, primary-source fidelity, honest privacy framing).
+    4. **Non-Goals ("What We Chose NOT to Do")**: Product spaces, features, or monetization models we consciously decline to pursue (and why).
+  - Keep Product Docs free of infrastructure, framework, environment variable, Docker, or database implementation details — link to `docs/architecture/` instead.
 - **Architecture Docs** hold system diagrams, transports, data flows, schemas, environment variables, security threat models, testing layers, and deployment runbooks.
 
 ### Progressive Disclosure (Stripe Pattern)
