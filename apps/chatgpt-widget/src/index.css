@@ -214,6 +214,13 @@ body {
 .zf-actions button + button { background: var(--zf-surface-subtle); color: var(--zf-text); border: 1px solid var(--zf-border); }
 .zf-actions button[aria-disabled="true"] { cursor: wait; }
 .zf-card :is(a, select, button):focus-visible { outline: 2px solid var(--zf-accent-text); outline-offset: 2px; }
+.zf-disclosure { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 44px;
+    padding: .5rem .75rem; border: 1px solid var(--zf-border); border-radius: .5rem; font-weight: 600; cursor: pointer; }
+.zf-review { padding: .75rem .75rem 0; font-size: .875rem; }
+.zf-review h3 { font-weight: 600; margin-top: .75rem; }
+.zf-review h3:first-child { margin-top: 0; }
+.zf-review dl > div { padding: .4rem 0; border-bottom: 1px solid var(--zf-border); }
+.zf-review > p { margin-top: .5rem; }
 .zf-selector { min-height: 44px; border: 1px solid var(--zf-border); border-radius: .5rem;
     padding: .4rem .6rem; background: var(--zf-card-bg); color: var(--zf-text); max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {

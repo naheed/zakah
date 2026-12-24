@@ -4,7 +4,7 @@ The MCP server returns structured results. The host sends them to the bundled Re
 
 | View | Data and interactions |
 | --- | --- |
-| Estimate | Method, amount due, counted assets, deductions, effective nisab and any verified adjustments. Compare methods or correct inputs in chat. Opening a report is optional and discloses who can read the amounts. |
+| Estimate | Method, amount due, counted assets, deductions, effective nisab and any verified adjustments. **Review inputs** expands in place to show what was entered next to what counted. It is hidden when the server sends no review data. Compare methods or correct inputs in chat. Opening a report is optional and discloses who can read the amounts. |
 | Comparison | Two to four methods in request order. Choose a reference to see differences without recalculating. Failed methods remain unavailable. |
 | Assets by method | Available when the host advertises fullscreen and reconciled details exist. A declined or unsupported request leaves the inline summary and a chat action. |
 | Guided session | Six optional categories, net corrections, reviewed zeroes, skipped categories and expiry. Amounts the session cannot total are listed apart from the provisional subtotal and continue to the full calculation. Users confirm balances before the final calculation. |

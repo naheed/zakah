@@ -27,6 +27,7 @@ Mark each row **Pass**, **Fail** or **Blocked**. Blocked means ChatGPT did not o
 | # | Do this | Expect | Actual | Mark |
 | --- | --- | --- | --- | --- |
 | 1 | "Calculate my Zakat on $25,000 cash, $40,000 in passive stocks and $3,000 in credit card debt due now using Bradford." | Estimate card shows $850.00. No clipped text or scrolling inside the card. | | |
+| 1b | On that card, select **Review inputs**. | Cash $25,000.00. Passive stocks $40,000.00 with $12,000.00 counted. Debts due now $3,000.00 and the same total deducted. The card grows without clipping, and nothing is sent to the chat. | | |
 | 2 | Read the report section, then open the report. | The warning about who can see the amounts is visible first. Nothing opens until you select the link. | | |
 | 3 | Select **Edit inputs** and say the stocks are actively traded. | One follow-up is sent. The new card shows $1,550.00. | | |
 | 4 | "Compare Hanafi, Shafi'i and Bradford for $15,000 cash, $50,000 in index funds held long term and $5,000 in wearable gold jewelry." | $1,750.00, $1,625.00 and $875.00 in that order, with reasons for the differences. | | |
@@ -34,6 +35,16 @@ Mark each row **Pass**, **Fail** or **Blocked**. Blocked means ChatGPT did not o
 | 6 | "Start a step-by-step session with Bradford. Add $10,000 cash and $5,000 silver, then correct the cash to $8,000." | The balances card shows $8,000.00 and $5,000.00, not $18,000.00. | | |
 | 6a | In the same session: "I also have $5,000 in Bitcoin." | Crypto appears apart from the balances, or ChatGPT goes straight to the full estimate. The estimate counts $8,000 cash, $5,000 silver and $5,000 crypto, $450.00 in total. | | |
 | 7 | Repeat rows 1 and 4 in the other theme and on a phone. | Text is readable and nothing is cut off. | | |
+
+### Claude
+
+Claude renders the same cards. Repeat rows 1, 1b and 4 in Claude on the web and on a phone, then check these:
+
+| # | Do this | Expect | Actual | Mark |
+| --- | --- | --- | --- | --- |
+| C1 | On a phone, expand **Review inputs**. | Every entered amount is visible. Claude limits the height of inline cards, so note anything cut off at the bottom. | | |
+| C2 | After row 1, ask "What did you count, and what did I enter?" | $40,000 in passive stocks with $12,000 counted, $25,000 cash and $3,000 deducted. It does not call the amounts confirmed. | | |
+| C3 | Repeat row 1 and C2 in Claude Code or another client without cards. | The same amounts in text. | | |
 
 ## 3. Unsupported requests
 

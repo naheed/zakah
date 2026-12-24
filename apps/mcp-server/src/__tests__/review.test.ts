@@ -6,7 +6,7 @@ import { calculateZakat } from '@zakatflow/core';
 import { createMcpServer } from '../app.js';
 import type { breakdownSchema } from '../tools/explanation.js';
 import { financialFields, MADHAB_IDS, toFormData } from '../tools/financial_input.js';
-import { reviewInputs, reviewSchema, type Review } from '../tools/review.js';
+import { describeAdjustments, describeInputs, reviewInputs, reviewSchema, type Review } from '../tools/review.js';
 import type { z } from 'zod';
 
 const prices = { silver: 42, gold: 3600, asOf: '2026-12-24' };
@@ -125,7 +125,7 @@ describe('review data', () => {
         }
     });
 
-    it('stays small and out of the text result, even with every field and four methods', async () => {
+    it('stays small and keeps field names out of the text result, even with every field and four methods', async () => {
         const amounts = Object.fromEntries(Object.keys(financialFields)
             .filter(field => !['over_59_half', 'first_retirement_access_year', 'gold_grams', 'silver_grams', 'retirement_total'].includes(field))
             .map((field, index) => [field, 1234.56 + index]));
@@ -136,6 +136,46 @@ describe('review data', () => {
         expect(text).not.toMatch(/provenance|qualifiers|usd_per_month/);
         const typical = await call('compare_madhabs', { cash: 25000, stocks: 40000, loans: 3000, methodologies: ['hanafi', 'bradford', 'shafii', 'amja'] });
         expect(size(typical.content.review)).toBeLessThan(512);
+    });
+
+    it('gives text-only clients the same facts as the card', async () => {
+        const plain = async (args: Record<string, unknown>) =>
+            JSON.parse((await call('calculate_zakat', args)).text)[0].text as string;
+        const bradford = await plain({ madhab: 'bradford', cash: 25000, stocks: 40000, loans: 3000 });
+        for (const line of ['Anything not listed was not included', '- Cash: $25,000 ($25,000 counted)',
+            '- Passive stocks: $40,000 ($12,000 counted)', '- Debts due now: $3,000\n', 'Total Liabilities (Deductible): $3,000']) {
+            expect(bradford).toContain(line);
+        }
+        expect(bradford).not.toMatch(/No methodology was chosen|not mentioned/);
+
+        const mixed = await plain({ cash: 0, gold_grams: 100, crypto: 0, retirement_total: 80000, monthly_mortgage: 2000 });
+        expect(mixed).toContain('- Cash: $0 (this may only mean that cash was not mentioned)');
+        expect(mixed).toMatch(/- Gold Investment: 100 g \(worth \$11,574[.\d]*, \$11,574[.\d]* counted\)/);
+        expect(mixed).toContain('- Cryptocurrency: $0\n');
+        expect(mixed).toContain('- Retirement balance: $80,000 (excluded by this method)');
+        expect(mixed).toContain('- Mortgage payment: $2,000 per month\n');
+        expect(mixed).toContain('No methodology was chosen');
+        expect(mixed).toContain('under 59½');
+    });
+
+    it('tells text-only clients what each compared method counts differently', async () => {
+        const { text } = await call('compare_madhabs', { cash: 15000, stocks: 50000, gold_jewelry: 5000, loans: 3000,
+            methodologies: ['hanafi', 'shafii', 'bradford'] });
+        const summary = JSON.parse(text)[0].text as string;
+        expect(summary.match(/- Passive stocks: \$50,000/g)).toHaveLength(1);
+        expect(summary.match(/Counted differently: .*/g)).toEqual([
+            'Counted differently: none, all assets counted in full',
+            'Counted differently: Gold jewelry excluded by this method',
+            'Counted differently: Passive stocks $15,000 counted',
+        ]);
+        expect(summary.match(/Total deducted: .*/g)).toEqual(['Total deducted: $3,000', 'Total deducted: $0', 'Total deducted: $3,000']);
+    });
+
+    it('never describes an unavailable amount as zero or excluded', () => {
+        const breakdown = { reconciled: false, items: [], deductions: 0, rate: 0.025, assumptions: [] };
+        const review = reviewInputs({ cash: 500 });
+        expect(describeInputs(review, breakdown)).toContain('- Cash: $500 (counted amount unavailable)');
+        expect(describeAdjustments(review, breakdown)).toBe('counted amounts unavailable');
     });
 
     it.each(MADHAB_IDS)('joins every entered asset to the breakdown and leaves the engine result alone: %s', async madhab => {

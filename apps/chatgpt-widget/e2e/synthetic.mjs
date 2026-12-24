@@ -9,6 +9,14 @@ export function initialize(protocolVersion, theme) {
     };
 }
 
+// Published at https://claude.com/docs/connectors/building/mcp-apps/design-guidelines
+export const claudeStyles = {
+    light: { '--color-background-primary': '#FFFFFF', '--color-background-secondary': '#F5F4ED',
+        '--color-text-primary': '#141413', '--color-text-secondary': '#3D3D3A', '--color-border-primary': 'rgb(31 30 29 / 40%)' },
+    dark: { '--color-background-primary': '#30302E', '--color-background-secondary': '#262624',
+        '--color-text-primary': '#FAF9F5', '--color-text-secondary': '#C2C0B6', '--color-border-primary': 'rgb(222 220 209 / 40%)' },
+};
+
 export const estimate = {
     methodologyId: 'bradford', methodology: 'Sheikh Joe Bradford',
     totalAssets: 37000, totalLiabilities: 3000, netZakatableWealth: 34000,

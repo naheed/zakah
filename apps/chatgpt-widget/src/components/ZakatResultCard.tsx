@@ -5,6 +5,7 @@
  */
 
 import { CountedAssets } from './Explanation';
+import { Assumptions, InputReview } from './InputReview';
 import { ReportLink } from './ReportLink';
 import type { ZakatResult } from '../types';
 
@@ -41,7 +42,9 @@ export function ZakatResultCard({ result, onOpenExternal, send }: Props) {
                 <div className="zf-pair font-semibold"><dt>Net zakatable wealth</dt><dd>{money(result.netZakatableWealth)}</dd></div>
             </dl>
 
-            <CountedAssets breakdown={result.breakdown}/>
+            <Assumptions review={result.review} methodology={result.methodology}/>
+            <CountedAssets breakdown={result.breakdown} reviewable={!!result.review}/>
+            <InputReview result={result}/>
             <Actions send={send} actions={resultActions} />
             <ReportLink key={result.reportLink} url={result.reportLink} open={onOpenExternal} />
             {/* Disclaimer */}
