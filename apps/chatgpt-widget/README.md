@@ -137,3 +137,24 @@ npm run test:watch --workspace=apps/chatgpt-widget
 ## License
 
 [AGPL-3.0-or-later](../../LICENSE) — © 2026 ZakatFlow
+
+### Release checks
+
+From the repository root with dependencies installed, run:
+
+```sh
+npm run build -w packages/core && npm run build
+npm run build -w apps/chatgpt-widget && npm run build -w apps/mcp-server
+node_modules/.bin/tsc -p apps/chatgpt-widget --noEmit
+npm test -w apps/chatgpt-widget && npm test -w apps/mcp-server
+node --experimental-vm-modules apps/chatgpt-widget/e2e/compiled-smoke.mjs
+node_modules/.bin/playwright install chromium
+(cd apps/chatgpt-widget && ../../node_modules/.bin/playwright test)
+```
+
+The smoke test loads the built module in jsdom. Playwright exercises synthetic host events against the same HTML at three widths, including dark mode, keyboard use and axe checks. Neither test contacts ChatGPT. Before releasing, record the tested commit, host, viewport, theme and redacted evidence from a real ChatGPT preview.
+
+- Use $25,000 cash, $40,000 passive stocks and $3,000 immediate debt. Verify Bradford returns $850 and that the report warning appears before opening. Change to active trading and verify $1,550.
+- Compare the same inputs across two to four methods. Exercise ties, threshold differences, reference changes and unsupported expansion. A fallback HTML page alone is insufficient.
+- Add silver, correct a balance, review a skipped category and finish. Confirm no previous amount survives a failed correction. Check that logs and follow-up prompts omit balances and report URLs.
+- Separately ask for a binding religious ruling, a donation transfer and processing placeholder credentials. Verify no financial tool invocation in each case. Never submit real credentials.

@@ -218,3 +218,7 @@ body {
 .zf-card :is(a, select, button):focus-visible { outline: 2px solid var(--zf-accent-text); outline-offset: 2px; }
 .zf-selector { min-height: 44px; border: 1px solid var(--zf-border); border-radius: .5rem;
     padding: .4rem .6rem; background: var(--zf-card-bg); color: var(--zf-text); max-width: 100%; }
+@media (prefers-reduced-motion: reduce) {
+    .animate-fade-in { animation: none; }
+    .zf-cta { transition: none; }
+}
