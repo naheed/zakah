@@ -6,11 +6,12 @@ import { registerInteractiveTools } from "./tools/interactive.js";
 import { registerAgentProtocol } from "./tools/agent_protocol.js";
 import { registerCompareMadhabs } from "./tools/compare_madhabs.js";
 import { registerWidgetTemplate } from "./widget/template.js";
+import { SERVER_VERSION } from "./version.js";
 
 // Initialize MCP Server
 const mcp = new McpServer({
     name: "ZakatFlow MCP Server (Stdio)",
-    version: "1.0.0"
+    version: SERVER_VERSION
 });
 
 // Register widget template (must be before tools that reference it)

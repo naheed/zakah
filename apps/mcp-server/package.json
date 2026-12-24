@@ -13,6 +13,7 @@
         "start": "node dist/index.js",
         "test": "vitest run",
         "test:watch": "vitest",
+        "contract": "tsx contract/cli.ts",
         "eval": "npm --prefix src/evals install && npm run eval:local",
         "eval:conversations": "tsx evals/conversations/cli.ts",
         "eval:local": "tsx src/evals/run-agentic-evals.ts",

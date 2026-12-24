@@ -21,9 +21,10 @@ import { z } from "zod";
 import { SESSION_ASSET_ORDER, SESSION_TTL_MS, SessionStore, type SessionAssetType, type ZakatSessionState } from "../session/store.js";
 import { calculateZakat, ZAKAT_PRESETS } from "@zakatflow/core";
 import { alternativeTo, DETAIL_FIELDS, enteredDetails, isDetail, mayBeInside, possibleOverlaps, SESSION_CATEGORIES, type DetailField } from "../session/coverage.js";
-import { getMetalPrices } from "../prices.js";
+import { getMetalPrices, type MetalPrices } from "../prices.js";
 import { financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toFormData } from "./financial_input.js";
 import { reviewInputs, reviewSchema } from "./review.js";
+import { changeSchema, describeChange, explainChange } from './change.js';
 import { WIDGET_URI } from "../widget/template.js";
 
 const category = z.enum(SESSION_ASSET_ORDER);
@@ -120,6 +121,19 @@ function nextStep(session: ZakatSessionState, unanswered: SessionAssetType[]) {
     if (unanswered.includes('cash')) return "Cash has not been answered, and an estimate needs it unless the user skips it. Everything else is optional.";
     if (!unanswered.length || session.offeredMore) return NOTHING_MORE;
     return `The user can edit a balance or finish now. Nothing else is required. ${OFFER}, such as ${unanswered.map(type => OPTIONAL_LABELS[type]).join(', ')}?`;
+}
+
+/** A first entry is progress, not a correction, so it has no earlier estimate to compare with. */
+function correction(before: ZakatSessionState, after: ZakatSessionState) {
+    const entered = [...SESSION_ASSET_ORDER.filter(type => before.review[type] === 'reviewed'), ...enteredDetails(before)];
+    const corrected = before.madhab !== after.madhab ? entered.length > 0
+        : entered.some(type => amountOf(before, type) !== amountOf(after, type));
+    if (!corrected || !before.prices || !after.prices) return undefined;
+    const basis = (session: ZakatSessionState, prices: MetalPrices) => {
+        const { madhab, ...input } = confirmedInput(session);
+        return { input: { cash: 0, ...input }, madhab, prices };
+    };
+    return explainChange(basis(before, before.prices), basis(after, after.prices));
 }
 
 /** Says what still separates this session from an estimate of everything the user reported. */
@@ -342,6 +356,7 @@ export function registerInteractiveTools(server: McpServer) {
                 possibleOverlaps: z.array(z.object({ category, fields: z.array(z.enum(DETAIL_FIELDS)) })),
             }).optional(),
             calculationInput: z.object({ ...financialFields, madhab: method }).optional(),
+            change: changeSchema.optional().describe("Only when this edit corrects an entered amount or the method."),
         },
         annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false, idempotentHint: false },
         _meta: {
@@ -361,7 +376,7 @@ export function registerInteractiveTools(server: McpServer) {
         const input = { cash: 0, ...confirmedInput(candidate) };
         const calculation = calculateZakat(toFormData(input, prices, candidate.madhab), prices.silver, prices.gold);
         if (!Number.isFinite(calculation.zakatDue)) return failure("Check the amounts before continuing.");
-        const current = candidate === session ? session : SessionStore.update(candidate);
+        const current = candidate === session ? session : SessionStore.update({ ...candidate, prices });
         if (!current) return failure(stale);
 
         const accessNote = retirementAccessNote(input);
@@ -370,11 +385,12 @@ export function registerInteractiveTools(server: McpServer) {
         if (request.operation === 'finish' || state.nextHint.includes(OFFER)) SessionStore.note(current, { offeredMore: true });
         if (state.calculationInput) SessionStore.note(current, { finishedRevision: current.revision });
         const { unanswered, skipped, provisional, nextHint, ...entries } = state;
+        const change = correction(session, current);
         const label = provisional ? 'Provisional subtotal, not a final estimate' : 'New Zakat Due';
         return {
             content: [{
                 type: "text" as const,
-                text: `${label}: $${calculation.zakatDue.toFixed(2)}\n${sessionText(current, state)}\n${nextHint}${accessNote ? '\n\n' + accessNote : ''}`,
+                text: `${label}: $${calculation.zakatDue.toFixed(2)}\n${change ? describeChange(change, calculation.zakatDue) + '\n' : ''}${sessionText(current, state)}\n${nextHint}${accessNote ? '\n\n' + accessNote : ''}`,
             }],
             structuredContent: {
                 type: 'session_progress' as const,
@@ -388,6 +404,7 @@ export function registerInteractiveTools(server: McpServer) {
                 provisional,
                 nextHint,
                 ...entries,
+                ...(change && { change }),
             },
             _meta: { widgetSessionId: current.id },
         };

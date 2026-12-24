@@ -4,7 +4,7 @@ export default defineConfig({
     test: {
         // Node environment for MCP server (no DOM)
         environment: 'node',
-        include: ['src/**/*.test.ts', 'evals/**/*.test.ts'],
+        include: ['src/**/*.test.ts', 'evals/**/*.test.ts', 'contract/**/*.test.ts'],
         // No global setup file — MCP server tests are self-contained
     },
 });
