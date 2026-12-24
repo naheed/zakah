@@ -72,15 +72,15 @@ export function ActiveMethodologyIndicator({
                     variant="outline"
                     size="sm"
                     className={cn(
-                        "h-8 rounded-full gap-1.5 px-3 text-xs font-medium border-dashed border-muted-foreground/30 hover:border-primary/50 hover:bg-muted/50 transition-all",
+                        "h-8 min-w-0 max-w-full rounded-full gap-1.5 px-3 text-xs font-medium border-dashed border-muted-foreground/30 hover:border-primary/50 hover:bg-muted/50 transition-all",
                         open && "bg-muted border-primary/50",
                         className
                     )}
                 >
-                    <BookOpen className="w-3.5 h-3.5 text-primary" weight="duotone" />
-                    <span className="hidden xs:inline text-muted-foreground">Methodology:</span>
-                    <span className="text-primary font-semibold">{displayName}</span>
-                    <CaretDown className={cn("w-3 h-3 text-muted-foreground transition-transform", open && "rotate-180")} />
+                    <BookOpen className="w-3.5 h-3.5 shrink-0 text-primary" weight="duotone" />
+                    <span className="sr-only sm:not-sr-only text-muted-foreground">Methodology:</span>
+                    <span className="truncate text-primary font-semibold">{displayName}</span>
+                    <CaretDown className={cn("w-3 h-3 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />
                 </Button>
             </PopoverTrigger>
             <PopoverContent className="w-[300px] p-0" align="end">

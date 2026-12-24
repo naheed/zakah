@@ -1,0 +1,57 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Unit tests, types and builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The connector and the type checks use the built copy of the calculator
+      - run: npm run build --workspace=packages/core
+      - run: npm test
+      - run: npx tsc --noEmit -p packages/core
+      - run: npx tsc --noEmit -p apps/web/tsconfig.app.json
+      - run: npm run build --workspace=apps/mcp-server
+      - run: npm run build --workspace=apps/chatgpt-widget
+      - run: npm run build
+
+  browser:
+    name: Browser and accessibility tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build --workspace=packages/core
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: apps/web
+      - run: npx playwright test
+        working-directory: apps/web
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-test-report
+          path: apps/web/playwright-report
+          retention-days: 7

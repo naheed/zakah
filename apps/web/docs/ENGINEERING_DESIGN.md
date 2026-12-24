@@ -198,7 +198,7 @@ All 8 presets are validated against a comprehensive compliance suite (`zmcs_comp
 
 Accessibility is a build-breaking requirement:
 
-- **Suite**: `e2e/static-pages-a11y.spec.ts`
+- **Suite**: `e2e/accessibility.spec.ts`
 - **Mechanism**: Injects `axe-core` into every page during E2E runs
 - **Gate**: CI fails if any WCAG 2.1 AA violation is found (contrast, labels, landmarks)
 

@@ -1,110 +1,86 @@
 /**
- * Calculation Smoke Tests — 1 per ZMCS Preset
- *
- * Validates the UI pipeline: wizard loads → inputs fill → result renders.
- * The full 96-case permutation matrix runs in Vitest (calculation-matrix.test.ts)
- * in < 1 second. These 8 E2E tests verify the browser integration only.
- *
- * Run all:    npx playwright test calculation-presets
- * Run one:    npx playwright test calculation-presets --grep "Preset: bradford"
+ * One full walk through the calculator for each methodology. The rules themselves are tested in
+ * packages/core; this checks that what a person types reaches the report.
  */
 
-import { test, expect } from '@playwright/test';
-import { PermutationScenario } from './helpers/permutationGenerator';
-import {
-    startWizard,
-    navigateThroughSetup,
-    runCalculationScenario,
-} from './helpers/wizard-helpers';
+import { expect, test } from './fixtures';
+import { chooseMethodology, clickBack, clickNext, expectStep, expectZakatDue, startWizard } from './helpers/wizard-helpers';
 
-const BASE_URL = 'http://localhost:8080';
+/** Zakat on $20,000 cash, $5,000 investment gold and $10,000 stocks, with $2,000 on a credit card. */
+const ZAKAT_DUE = {
+    bradford: '$650',    // 30% of the stocks
+    hanafi: '$825',
+    shafii: '$875',      // debts are not deducted
+    maliki: '$825',
+    hanbali: '$825',
+    amja: '$575',        // stocks are not counted
+    tahir_anwar: '$825',
+    qaradawi: '$650',    // 30% of the stocks
+};
 
-// One representative smoke scenario per madhab: Cash+Gold, LowDebt.
-// This exercises: methodology selection, optional Gold category, liability input,
-// and result display in a single test per madhab.
-const SMOKE_SCENARIOS: PermutationScenario[] = [
-    {
-        id: 'SMOKE-01', madhab: 'bradford', description: 'bradford | Cash+Gold | LowDebt',
-        assets: { cash: 5000, gold: 5000, stock: 0, crypto: 0 },
-        liabilities: { creditCard: 2000, mortgage: 0 },
-        expectedZakat: 200, tags: ['SMOKE'],
-    },
-    {
-        id: 'SMOKE-02', madhab: 'hanafi', description: 'hanafi | Cash+Gold | LowDebt',
-        assets: { cash: 5000, gold: 5000, stock: 0, crypto: 0 },
-        liabilities: { creditCard: 2000, mortgage: 0 },
-        expectedZakat: 200, tags: ['SMOKE'],
-    },
-    {
-        id: 'SMOKE-03', madhab: 'shafii', description: 'shafii | Cash+Gold | LowDebt',
-        assets: { cash: 5000, gold: 5000, stock: 0, crypto: 0 },
-        liabilities: { creditCard: 2000, mortgage: 0 },
-        expectedZakat: 250, // no_deduction: ignores credit card
-        tags: ['SMOKE'],
-    },
-    {
-        id: 'SMOKE-04', madhab: 'maliki', description: 'maliki | Cash+Gold | LowDebt',
-        assets: { cash: 5000, gold: 5000, stock: 0, crypto: 0 },
-        liabilities: { creditCard: 2000, mortgage: 0 },
-        expectedZakat: 200, tags: ['SMOKE'],
-    },
-    {
-        id: 'SMOKE-05', madhab: 'hanbali', description: 'hanbali | Cash+Gold | LowDebt',
-        assets: { cash: 5000, gold: 5000, stock: 0, crypto: 0 },
-        liabilities: { creditCard: 2000, mortgage: 0 },
-        expectedZakat: 200, tags: ['SMOKE'],
-    },
-    {
-        id: 'SMOKE-06', madhab: 'amja', description: 'amja | Cash+Gold | LowDebt',
-        assets: { cash: 5000, gold: 5000, stock: 0, crypto: 0 },
-        liabilities: { creditCard: 2000, mortgage: 0 },
-        expectedZakat: 200, tags: ['SMOKE'],
-    },
-    {
-        id: 'SMOKE-07', madhab: 'tahir_anwar', description: 'tahir_anwar | Cash+Gold | LowDebt',
-        assets: { cash: 5000, gold: 5000, stock: 0, crypto: 0 },
-        liabilities: { creditCard: 2000, mortgage: 0 },
-        expectedZakat: 200, tags: ['SMOKE'],
-    },
-    {
-        id: 'SMOKE-08', madhab: 'qaradawi', description: 'qaradawi | Cash+Gold | LowDebt',
-        assets: { cash: 5000, gold: 5000, stock: 0, crypto: 0 },
-        liabilities: { creditCard: 2000, mortgage: 0 },
-        expectedZakat: 200, tags: ['SMOKE'],
-    },
-];
+for (const [madhab, zakatDue] of Object.entries(ZAKAT_DUE)) {
+    test(`${madhab}: amounts typed in the calculator reach the report`, async ({ page }) => {
+        test.setTimeout(60000);
+        await startWizard(page);
+        await page.getByText('Detailed Breakdown').click();
+        await chooseMethodology(page, madhab);
+        await clickNext(page);
 
-for (const scenario of SMOKE_SCENARIOS) {
-    test.describe(`Preset: ${scenario.madhab}`, () => {
+        await expectStep(page, 'What assets do you have?');
+        await page.getByText('Gold & Silver', { exact: true }).click();
+        await clickNext(page);
 
-        test.beforeEach(async ({ page, context }) => {
-            await context.clearCookies();
-            await page.goto(BASE_URL);
-            await page.evaluate(() => {
-                try { localStorage.clear(); sessionStorage.clear(); } catch { }
-            });
-            await page.waitForTimeout(500);
-        });
+        await expectStep(page, 'What are your liquid assets?');
+        await page.getByTestId('checking-accounts-input').fill('20000');
+        await clickNext(page);
 
-        test(`[${scenario.id}] ${scenario.description}`, async ({ page }) => {
-            test.setTimeout(90000);
+        await page.getByTestId('passive-investments-value-input').fill('10000');
+        await clickNext(page);
 
-            await page.goto(BASE_URL);
-            await startWizard(page);
-            await navigateThroughSetup(page, 'detailed', scenario.madhab);
+        await expect(page.getByTestId('passive-investments-value-input')).toHaveCount(0); // now on Retirement
+        await clickNext(page);
 
-            // Run the full wizard flow
-            await runCalculationScenario(page, scenario);
+        await page.getByText('Enter USD Value').click();
+        await page.getByTestId('gold-investment-input').fill('5000');
+        await clickNext(page);
 
-            // Extract and validate result
-            const zakatDueText = await page.getByTestId('zakat-due-amount').innerText();
-            const actualZakat = parseFloat(zakatDueText.replace(/[$,]/g, ''));
-
-            const tolerance = 5;
-            const errorMargin = Math.abs(actualZakat - scenario.expectedZakat);
-
-            console.log(`[${scenario.id}] Expected: $${scenario.expectedZakat}, Actual: $${actualZakat}`);
-            expect(errorMargin).toBeLessThanOrEqual(tolerance);
-        });
+        await page.getByTestId('credit-card-debt-input').fill('2000');
+        await clickNext(page);
+        await expectZakatDue(page, zakatDue);
     });
 }
+
+test('Quick Estimate goes from one page of totals to the report', async ({ page }) => {
+    await startWizard(page);
+    await page.getByText('Quick Estimate').click();
+    await clickNext(page);
+    await expectStep(page, 'Total Cash & Savings');
+    await page.getByRole('textbox').filter({ visible: true }).first().fill('40000');
+    await clickNext(page);
+    await expectZakatDue(page, '$1,000');
+});
+
+test('going back and reloading keep what was entered', async ({ page }) => {
+    await startWizard(page);
+    await page.getByText('Detailed Breakdown').click();
+    await chooseMethodology(page, 'shafii');
+    await clickNext(page);
+    await expectStep(page, 'What assets do you have?');
+
+    await clickBack(page);
+    await expectStep(page, 'Personalize Your Calculation');
+    await expect(page.locator('#shafii')).toBeChecked();
+    await clickNext(page);
+    await expectStep(page, 'What assets do you have?');
+    await clickNext(page);
+
+    await page.getByTestId('checking-accounts-input').fill('12345');
+    await clickNext(page);
+    await expect(page.getByTestId('passive-investments-value-input')).toBeVisible();
+    await clickBack(page);
+    await expect(page.getByTestId('checking-accounts-input')).toHaveValue('12,345');
+
+    await page.waitForTimeout(1000); // saved shortly after typing
+    await page.goto('/?step=liquid-assets');
+    await expect(page.getByTestId('checking-accounts-input')).toHaveValue('12,345');
+});

@@ -317,6 +317,7 @@ export function ZakatSankeyChart({
     <div className="space-y-6">
       <div style={{ height, width: width || '100%', maxWidth: '100%' }} className="mx-auto">
         <ResponsiveSankey
+          ariaLabel="Flow of each asset into zakatable wealth, deductions and Zakat due"
           data={formattedData}
           theme={formattedData.chartTheme}
           margin={margin}

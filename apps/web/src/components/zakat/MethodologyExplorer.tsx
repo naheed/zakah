@@ -66,7 +66,7 @@ const RuleCard = ({ title, icon: Icon, config, type, className, viewMode, calcul
         const rule = config.assets.precious_metals.jewelry;
         // Theory
         status = rule.zakatable ? "Zakatable" : "Exempt";
-        statusColor = rule.zakatable ? "text-amber-600 bg-amber-50 border-amber-200" : "text-emerald-600 bg-emerald-50 border-emerald-200";
+        statusColor = rule.zakatable ? "text-amber-700 bg-amber-50 border-amber-200" : "text-emerald-700 bg-emerald-50 border-emerald-200";
         description = rule.description || "";
         basis = rule.scholarly_basis || "";
 
@@ -85,13 +85,13 @@ const RuleCard = ({ title, icon: Icon, config, type, className, viewMode, calcul
         // Theory
         if (rule.zakatability === 'exempt' || rule.zakatability === 'deferred_upon_access') {
             status = "Exempt / Deferred";
-            statusColor = "text-emerald-600 bg-emerald-50 border-emerald-200";
+            statusColor = "text-emerald-700 bg-emerald-50 border-emerald-200";
         } else if (rule.zakatability === 'conditional_age') {
             status = `Exempt Under ${rule.exemption_age ?? 59.5}`;
-            statusColor = "text-emerald-600 bg-emerald-50 border-emerald-200";
+            statusColor = "text-emerald-700 bg-emerald-50 border-emerald-200";
         } else {
             status = rule.zakatability === 'full' ? "100% Zakatable" : "Net Accessible";
-            statusColor = "text-amber-600 bg-amber-50 border-amber-200";
+            statusColor = "text-amber-700 bg-amber-50 border-amber-200";
         }
         description = rule.description || "";
         basis = rule.scholarly_basis || "";
@@ -117,10 +117,10 @@ const RuleCard = ({ title, icon: Icon, config, type, className, viewMode, calcul
         // Theory
         if (rule.treatment === 'market_value') {
             status = "100% Market Value";
-            statusColor = "text-amber-600 bg-amber-50 border-amber-200";
+            statusColor = "text-amber-700 bg-amber-50 border-amber-200";
         } else if (rule.treatment === 'income_only') {
             status = "Dividends Only";
-            statusColor = "text-emerald-600 bg-emerald-50 border-emerald-200";
+            statusColor = "text-emerald-700 bg-emerald-50 border-emerald-200";
         } else {
             status = `${(rule.rate * 100).toFixed(0)}% of Market Value`;
             statusColor = "text-blue-600 bg-blue-50 border-blue-200";
@@ -173,7 +173,7 @@ const RuleCard = ({ title, icon: Icon, config, type, className, viewMode, calcul
                             </div>
                             {basis && (
                                 <div className="pt-2 border-t border-border/40 mt-auto">
-                                    <p className="text-[10px] font-bold text-muted-foreground/70 mb-0.5 uppercase tracking-wide">Scholarly Basis</p>
+                                    <p className="text-[10px] font-bold text-muted-foreground mb-0.5 uppercase tracking-wide">Scholarly Basis</p>
                                     <p className="text-[10px] italic text-muted-foreground leading-tight">"{basis}"</p>
                                 </div>
                             )}
@@ -231,7 +231,7 @@ export const MethodologyExplorer = ({ initialMode = 'bradford' }: MethodologyExp
                     <div className="w-full md:w-64 space-y-1.5">
                         <Label className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">Methodology A</Label>
                         <Select value={modeA} onValueChange={setModeA}>
-                            <SelectTrigger className="bg-background">
+                            <SelectTrigger aria-label="Methodology A" className="bg-background">
                                 <SelectValue placeholder="Select Methodology" />
                             </SelectTrigger>
                             <SelectContent>
@@ -253,7 +253,7 @@ export const MethodologyExplorer = ({ initialMode = 'bradford' }: MethodologyExp
                     <div className="w-full md:w-64 space-y-1.5">
                         <Label className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">Methodology B</Label>
                         <Select value={modeB} onValueChange={setModeB}>
-                            <SelectTrigger className="bg-background">
+                            <SelectTrigger aria-label="Methodology B" className="bg-background">
                                 <SelectValue placeholder="Select Methodology" />
                             </SelectTrigger>
                             <SelectContent>
@@ -325,17 +325,17 @@ export const MethodologyExplorer = ({ initialMode = 'bradford' }: MethodologyExp
                     <CardContent className="pt-6">
                         <p className="text-sm text-foreground mb-4 min-h-[3rem]">{configA.meta.description}</p>
                         <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                            <div className="p-2 bg-background rounded border">
+                            <div className="min-w-0 p-2 bg-background rounded border">
                                 <span className="block text-muted-foreground text-[10px] uppercase">Nisab</span>
                                 <span className="font-bold">{configA.thresholds.nisab.default_standard}</span>
                             </div>
-                            <div className="p-2 bg-background rounded border">
+                            <div className="min-w-0 p-2 bg-background rounded border">
                                 <span className="block text-muted-foreground text-[10px] uppercase">Debt</span>
                                 <span className="font-bold capitalize">{configA.liabilities.method.replace(/_/g, " ")}</span>
                             </div>
-                            <div className="p-2 bg-background rounded border">
+                            <div className="min-w-0 p-2 bg-background rounded border">
                                 <span className="block text-muted-foreground text-[10px] uppercase">Total Due</span>
-                                <span className={cn("font-bold truncate", viewMode === 'practice' ? "text-primary" : "")}>
+                                <span className={cn("block font-bold truncate", viewMode === 'practice' ? "text-primary" : "")}>
                                     {viewMode === 'practice' ? formatCurrency(resultsA.zakatDue) : "---"}
                                 </span>
                             </div>
@@ -351,17 +351,17 @@ export const MethodologyExplorer = ({ initialMode = 'bradford' }: MethodologyExp
                     <CardContent className="pt-6">
                         <p className="text-sm text-foreground mb-4 min-h-[3rem]">{configB.meta.description}</p>
                         <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                            <div className="p-2 bg-muted/30 rounded border">
+                            <div className="min-w-0 p-2 bg-muted/30 rounded border">
                                 <span className="block text-muted-foreground text-[10px] uppercase">Nisab</span>
                                 <span className="font-bold">{configB.thresholds.nisab.default_standard}</span>
                             </div>
-                            <div className="p-2 bg-muted/30 rounded border">
+                            <div className="min-w-0 p-2 bg-muted/30 rounded border">
                                 <span className="block text-muted-foreground text-[10px] uppercase">Debt</span>
                                 <span className="font-bold capitalize">{configB.liabilities.method.replace(/_/g, " ")}</span>
                             </div>
-                            <div className="p-2 bg-muted/30 rounded border">
+                            <div className="min-w-0 p-2 bg-muted/30 rounded border">
                                 <span className="block text-muted-foreground text-[10px] uppercase">Ref</span>
-                                <span className="font-bold truncate" title={configB.meta.reference?.authority || configB.meta.author}>
+                                <span className="block font-bold truncate" title={configB.meta.reference?.authority || configB.meta.author}>
                                     {configB.meta.reference?.authority || "ZakatFlow"}
                                 </span>
                             </div>

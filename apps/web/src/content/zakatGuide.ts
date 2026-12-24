@@ -359,23 +359,23 @@ export const investmentsContent: StepContent = {
   introByMethodology: {
     balanced: {
       summary: "Long-term investments use the 30% rule (effective 0.75% rate). Only company's liquid assets are Zakatable, not full market cap. Active traders pay on full value.",
-      deepLink: "/methodology#investments",
+      deepLink: "/methodology#stocks",
     },
     hanafi: {
       summary: "All investments are valued at 100% market value. Unvested RSUs and stock options are exempt until they vest (you don't own them yet).",
-      deepLink: "/methodology#investments",
+      deepLink: "/methodology#stocks",
     },
     shafii: {
       summary: "Shafi'i view: Zakat on 100% of market value for all investments. The company's assets are valued through your share ownership.",
-      deepLink: "/methodology#investments",
+      deepLink: "/methodology#stocks",
     },
     maliki: {
       summary: "Maliki view: Active trading (Mudir) = annual 100% valuation. Long-term (Muhtakir) = Zakat on underlying assets or upon sale.",
-      deepLink: "/methodology#investments",
+      deepLink: "/methodology#stocks",
     },
     hanbali: {
       summary: "Hanbali view: Stocks are Zakatable at 100% market value. Intent (Niyyah) is key—trade stocks vs. investment stocks.",
-      deepLink: "/methodology#investments",
+      deepLink: "/methodology#stocks",
     },
   },
   learnMore: {

@@ -68,7 +68,7 @@ export function ReportLiabilitiesTable({ formData, totalLiabilities, currency }:
                         </div>
                         <div className="col-span-3 text-right text-sm text-muted-foreground tabular-nums">
                             {formatCurrency(row.amount, currency, 0)}
-                            {row.isRecurring && <span className="text-[10px] text-muted-foreground/60">/mo</span>}
+                            {row.isRecurring && <span className="text-[10px] text-muted-foreground">/mo</span>}
                         </div>
                         <div className="col-span-2 flex justify-center">
                             <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-destructive/10 text-destructive whitespace-nowrap">

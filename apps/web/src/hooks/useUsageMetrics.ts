@@ -35,7 +35,7 @@ interface UsageMetrics {
 async function fetchUsageMetrics(): Promise<UsageMetrics> {
   const { data, error } = await supabase.functions.invoke('get-usage-metrics');
 
-  if (error) {
+  if (error || !data?.allTime) {
     throw new Error('Failed to fetch usage metrics');
   }
 

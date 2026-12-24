@@ -162,7 +162,7 @@ export function getScholarlyDifferences(
             appliedOpinion: '30% of value (underlying assets proxy)',
             madhhabOpinion: '100% of market value',
             supportingScholars: ['Sheikh Joe Bradford', 'AAOIFI'],
-            methodologyLink: '/methodology#investments',
+            methodologyLink: '/methodology#stocks',
             basis: 'Only zakatable underlying assets count, not fund structure premium',
         });
     }
@@ -174,7 +174,7 @@ export function getScholarlyDifferences(
             appliedOpinion: 'Only dividends/income zakatable (not market value)',
             madhhabOpinion: '100% of market value (other schools)',
             supportingScholars: ['AMJA Fatwa Committee'],
-            methodologyLink: '/methodology#investments',
+            methodologyLink: '/methodology#stocks',
             basis: 'Stocks treated as exploited assets (al-māl al-mustaghall) — like rental property, only income is zakatable',
         });
     }
@@ -198,7 +198,7 @@ export function getScholarlyDifferences(
             appliedOpinion: '30% underlying-assets proxy (2.5% rate)',
             madhhabOpinion: '10% on net profits for industrial companies (agricultural analogy)',
             supportingScholars: ['Dr. Yusuf Al-Qaradawi'],
-            methodologyLink: '/methodology#investments',
+            methodologyLink: '/methodology#stocks',
             basis: 'Fiqh al-Zakah: industrial companies (transport, hotels, manufacturing) should pay Zakat on net profits at 10%, analogous to agricultural produce. The 30% proxy is accepted as a practical simplification.',
         });
         differences.push({
@@ -214,7 +214,7 @@ export function getScholarlyDifferences(
             appliedOpinion: 'Year-end balance method (salary accumulated as cash)',
             madhhabOpinion: 'Immediate Zakat on salary upon receipt at 2.5%',
             supportingScholars: ['Dr. Yusuf Al-Qaradawi'],
-            methodologyLink: '/methodology#cash',
+            methodologyLink: '/methodology#liquid',
             basis: 'Fiqh al-Zakah: strong proponent of Zakat al-Mustafad — paying Zakat on professional income immediately upon receipt without waiting for the Hawl. ZakatFlow uses a year-end balance model.',
         });
     }

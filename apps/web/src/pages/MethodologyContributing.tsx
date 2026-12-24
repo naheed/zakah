@@ -88,7 +88,7 @@ export function MethodologyContributing() {
                     </CardHeader>
                     <CardContent>
                         <p>Add your config to <code className="text-sm bg-muted px-1.5 py-0.5 rounded">src/lib/config/presets/index.ts</code>:</p>
-                        <pre className="mt-3 p-4 bg-muted/50 rounded-lg text-xs font-mono overflow-x-auto">
+                        <pre tabIndex={0} className="mt-3 p-4 bg-muted/50 rounded-lg text-xs font-mono overflow-x-auto">
                             {`import { MY_METHODOLOGY_CONFIG } from './my_methodology';
 
 export const ZAKAT_PRESETS = {
@@ -111,8 +111,8 @@ export const ZAKAT_PRESETS = {
                     </CardHeader>
                     <CardContent className="space-y-3">
                         <p>Run the compliance test suite to ensure your methodology meets system standards:</p>
-                        <pre className="p-4 bg-muted/50 rounded-lg text-xs font-mono overflow-x-auto">
-                            {`npm test src/lib/__tests__/zmcs_compliance.test.ts`}
+                        <pre tabIndex={0} className="p-4 bg-muted/50 rounded-lg text-xs font-mono overflow-x-auto">
+                            {`npm test -- apps/web/src/lib/__tests__/zmcs_compliance.test.ts`}
                         </pre>
                         <p className="text-sm text-muted-foreground">This ensures the config is structurally valid, produces a calculation &gt; 0 for the canonical test case, and does not crash the calculator.</p>
                         <p className="text-xs text-muted-foreground italic mt-2">
