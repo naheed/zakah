@@ -5,7 +5,7 @@ description: Calculate Zakat obligations, compare Islamic jurisprudence methodol
 
 # ZakatFlow Calculator
 
-Use ZakatFlow's MCP tools to perform accurate, deterministic Zakat calculations grounded in scholarly methodologies.
+Use ZakatFlow's MCP tools to calculate Zakat deterministically from published scholarly methodologies.
 
 ## Tool Selection
 

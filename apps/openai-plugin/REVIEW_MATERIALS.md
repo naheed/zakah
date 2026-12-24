@@ -1,12 +1,13 @@
 # ZakatFlow OpenAI Plugin — Review Materials (v1.0.0)
 
-Ready-to-paste submission materials for the OpenAI Platform Plugin Submission Portal.
+Submission materials for the OpenAI Platform plugin portal. The test cases and release notes the portal imports live in [`package/plugin.json`](./package/plugin.json) under `extensions.com.openai`; the portal shows them read-only, so change them there. The annotation justifications below are pasted by hand.
 
 **Endpoint:** `https://mcp.zakatflow.org/mcp`  
 **Authentication:** `none` (no demo credentials required; all exposed tools are public and stateless)  
 **Privacy Policy:** `https://zakatflow.org/privacy`  
 **Terms of Service:** `https://zakatflow.org/terms`  
 **Support URL:** `https://zakatflow.org/about`  
+**Developer:** `vora.dev`  
 **Developer Contact:** `privacy@vora.dev` / `https://github.com/naheed/zakah/issues`
 
 ---
@@ -23,13 +24,13 @@ Ready-to-paste submission materials for the OpenAI Platform Plugin Submission Po
 - **Scenario:** User wants to compare how three methodologies treat the same assets.
 - **Prompt:** `Compare my Zakat across Hanafi, Shafi'i, and Bradford for $15,000 cash, $50,000 in index funds, and $5,000 in wearable gold jewelry.`
 - **Expected Tool(s):** `compare_madhabs`
-- **Expected Result:** Returns a `comparison` payload across Hanafi (100% stocks, jewelry zakatable, silver nisab), Shafi'i (jewelry exempt, gold nisab), and Bradford (30% stocks proxy), renders the inline `MethodologyComparisonCard` widget with range summary and rule tags, and keeps accompanying text concise.
+- **Expected Result:** Returns a `comparison` payload across Hanafi (100% stocks, jewelry zakatable, silver nisab), Shafi'i (jewelry exempt, gold nisab), and Bradford (30% stocks proxy) with $1,750, $1,625, and $875 due, renders the inline `MethodologyComparisonCard` widget with range summary and rule tags, and keeps accompanying text concise.
 
 ### 3. Live Nisab & Metal Spot Price Lookup (`get_nisab_info`, `get_market_prices`)
 - **Scenario:** User asks for current gold/silver spot prices and Nisab thresholds.
 - **Prompt:** `What are today's gold and silver prices and the current Nisab threshold for Hanafi and Shafi'i?`
 - **Expected Tool(s):** `get_market_prices`, `get_nisab_info`
-- **Expected Result:** Returns USD spot prices per ounce and per gram with data date/staleness disclosure, plus Hanafi (silver standard, 612.36g) and Shafi'i (gold standard, 87.48g) Nisab thresholds.
+- **Expected Result:** Returns USD spot prices per ounce and per gram with data date/staleness disclosure, plus Hanafi (silver standard, 595g) and Shafi'i (gold standard, 85g) Nisab thresholds.
 
 ### 4. Jurisprudence Rule Inspection (`list_methodologies`, `get_agent_protocol`)
 - **Scenario:** User wants to understand supported methodologies and how Hanafi handles specific assets.
@@ -39,9 +40,9 @@ Ready-to-paste submission materials for the OpenAI Platform Plugin Submission Po
 
 ### 5. Step-by-Step Session & Shareable Report Link (`start_session`, `add_asset`, `parse_blob_input`, `create_report_link`)
 - **Scenario:** User enters assets incrementally across turns and asks for a shareable report link.
-- **Prompt:** `Start a step-by-step Zakat session, add $20,000 cash and $10k in gold, then generate a shareable Hanafi report link.`
+- **Prompt:** `Start a step-by-step Zakat session, add $20,000 cash and $10,000 in gold, then generate a shareable Hanafi report link.`
 - **Expected Tool(s):** `start_session`, `add_asset`, `create_report_link` (optionally `parse_blob_input` when given free-form notes)
-- **Expected Result:** Creates an ephemeral 30-minute in-memory session, adds both entries returning `session_progress` `structuredContent` with running estimate, and generates a compact `https://zakatflow.org?data=...` report URL with `madhab: "hanafi"`.
+- **Expected Result:** Creates an ephemeral 30-minute in-memory session, adds both entries returning `session_progress` `structuredContent` with a running estimate of $750, and generates a compact `https://zakatflow.org?data=...` report URL with `madhab: "hanafi"`.
 
 ---
 

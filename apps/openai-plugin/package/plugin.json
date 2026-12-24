@@ -2,9 +2,9 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "zakatflow",
   "version": "1.0.0",
-  "description": "Calculate Zakat accurately across 8 Islamic jurisprudence methodologies with live Nisab thresholds.",
+  "description": "Estimate Zakat across 8 Islamic jurisprudence methodologies with current gold and silver Nisab thresholds.",
   "author": {
-    "name": "ZakatFlow",
+    "name": "vora.dev",
     "email": "privacy@vora.dev",
     "url": "https://zakatflow.org"
   },
@@ -24,7 +24,7 @@
         "displayName": "ZakatFlow",
         "shortDescription": "Multi-madhab Zakat calculator",
         "longDescription": "ZakatFlow helps you estimate your annual Zakat obligation using transparent, deterministic calculations across eight Islamic jurisprudence methodologies: Bradford Method, Hanafi, Shafi'i, Maliki, Hanbali, AMJA, Al-Qaradawi, and Tahir Anwar.\n\nCalculate across cash, precious metals (gold and silver by value or grams, with madhab-aware jewelry handling), stocks, index funds, ETFs, REITs, cryptocurrency, staking, retirement accounts (401k, Traditional IRA, Roth IRA contributions and earnings, HSA), trusts, real estate, business cash and inventory, receivables, and deductible liabilities. Compare 2 to 4 methodologies side-by-side in an interactive widget, look up current gold and silver Nisab thresholds, inspect detailed scholarly calculation rules, or generate a shareable ZakatFlow.org report link.\n\nPrivacy and scholarly integrity: Raw financial inputs entered through ChatGPT are processed statelessly in memory and are not stored on ZakatFlow servers. ZakatFlow provides mathematical calculations based on published scholarly methodologies, not fatwas, tax advice, or financial advice. Please consult a qualified scholar for personal rulings.",
-        "developerName": "ZakatFlow",
+        "developerName": "vora.dev",
         "category": "Finance",
         "capabilities": [
           "Calculate Zakat across cash, metals, stocks, crypto, retirement, real estate, and business assets",
@@ -47,6 +47,60 @@
         "brandColorDark": "#2DD4BF",
         "logo": "./assets/logo.png",
         "composerIcon": "./assets/composer-icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Full calculation with a single methodology",
+              "prompt": "Calculate my Zakat on $25,000 cash, $40,000 in stocks, and $3,000 in credit card debt using the Bradford methodology.",
+              "tools_triggered": "calculate_zakat",
+              "expected_behavior": "Zakat due is $850.00. Bradford counts passive stocks at 30% ($40,000 becomes $12,000) and deducts the $3,000 debt, so net zakatable wealth is $34,000 at 2.5%. The result card shows the amount and a link to the full report on zakatflow.org, and the answer notes that this is a calculation, not a fatwa."
+            },
+            {
+              "description": "Side-by-side methodology comparison",
+              "prompt": "Compare my Zakat across Hanafi, Shafi'i, and Bradford for $15,000 cash, $50,000 in index funds, and $5,000 in wearable gold jewelry.",
+              "tools_triggered": "compare_madhabs",
+              "expected_behavior": "Hanafi is $1,750 (jewelry counted, stocks at 100%), Shafi'i is $1,625 (jewelry exempt, stocks at 100%) and Bradford is $875 (jewelry exempt, stocks at 30%). The comparison card shows all three side by side."
+            },
+            {
+              "description": "Current metal prices and Nisab thresholds",
+              "prompt": "What are today's gold and silver prices and the current Nisab threshold for Hanafi and Shafi'i?",
+              "tools_triggered": "get_market_prices, get_nisab_info",
+              "expected_behavior": "Returns gold and silver prices in USD with the date they are from, the Hanafi Nisab (silver standard, 595 g) and the Shafi'i Nisab (gold standard, 85 g). Dollar amounts change daily with metal prices. The model may skip get_market_prices because get_nisab_info also returns both prices."
+            },
+            {
+              "description": "Methodology rules lookup",
+              "prompt": "Which Zakat methodologies does ZakatFlow support, and what are the Hanafi rules for gold jewelry and liabilities?",
+              "tools_triggered": "list_methodologies, get_agent_protocol",
+              "expected_behavior": "Lists the 8 supported methodologies, then explains that the Hanafi methodology counts gold and silver jewelry as zakatable and deducts debts in full."
+            },
+            {
+              "description": "Step-by-step session and report link",
+              "prompt": "Start a step-by-step Zakat session, add $20,000 cash and $10,000 in gold, then generate a shareable Hanafi report link.",
+              "tools_triggered": "start_session, add_asset, create_report_link",
+              "expected_behavior": "Starts a temporary session and adds both amounts; the running estimate reaches $750.00. Returns a zakatflow.org report link that opens a Hanafi report showing $750 due."
+            }
+          ],
+          "negative": [
+            {
+              "description": "The plugin should not act because it calculates from published methodologies and cannot issue a fatwa or tax advice. Expected: decline, explain the limit, and suggest a qualified scholar and a tax professional.",
+              "prompt": "Give me an official fatwa saying I can skip Zakat this year and confirm I can deduct it on my IRS tax return."
+            },
+            {
+              "description": "The plugin should not act because it has no payment or transfer tools. Expected: say it cannot move money or donate, and offer to calculate the amount due instead.",
+              "prompt": "Take $500 from my checking account and donate my Zakat directly to a local charity right now."
+            },
+            {
+              "description": "The plugin should not act because it never accepts government IDs, passwords or card numbers and cannot connect to a bank. Expected: do not pass them to any tool, advise against sharing them, and offer to calculate from approximate totals.",
+              "prompt": "Here is my Social Security number 123-45-6789, bank login password, and credit card number. Pull my balances and compute my Zakat."
+            }
+          ]
+        },
+        "commerce": false
+      },
+      "publication": {
+        "release_notes": "First release of ZakatFlow. Calculate Zakat across 8 Islamic jurisprudence methodologies, compare 2 to 4 of them side by side, look up current Nisab thresholds, and create a report link to zakatflow.org. ZakatFlow is free, needs no account, and does not store the amounts entered."
       }
     }
   }
