@@ -1,74 +1,83 @@
-# PRD: End-to-End Evaluation Infrastructure
+# PRD: Conversational & Multi-Host Evaluation
 
-**Document Status:** Approved MVP
-**Author:** Product Manager
-**Target:** ZakatFlow AI / UI Integration (MCP Server + apps SDK)
+> **Status:** Shipped & Active  
+> **Owner:** Product & AI Engineering  
+> **Scope:** AI Assistant UX across ChatGPT, Claude, Gemini, and Text-Only MCP Clients  
+> **Engineering Implementation:** [`apps/mcp-server/evals/conversations/README.md`](../../apps/mcp-server/evals/conversations/README.md) · [`apps/chatgpt-widget/HOST_CHECKS.md`](../../apps/chatgpt-widget/HOST_CHECKS.md)
+
+---
 
 ## 1. Problem Statement
-With the introduction of the MCP (Model Context Protocol) server and OpenAI ChatGPT apps SDK integration, ZakatFlow operates in two distinct modes:
-1. **Conversational "Dignified Guide"**: Answering complex Fiqh (Islamic Jurisprudence) questions.
-2. **UI Orchestrator**: Extracting parameters from vague user intents and routing them to localized UI widgets (e.g., an inline Zakat Calculator).
 
-Because ZakatFlow will operate as an agent that can either converse natively or render custom interactive React interfaces, we are no longer just evaluating *what* the model says, but **how** it chooses to present it. Our evals must ensure absolute mathematical/theological accuracy while strictly adhering to OpenAI’s Apps SDK UX guidelines—specifically the rule of **"Complementary, not redundant"** (i.e., if the UI shows the math, the text shouldn't).
+Unit tests prove that `@zakatflow/core` computes the right answer when given clean structured inputs. They **do not** prove that an AI assistant using ZakatFlow delivers a trustworthy experience in a real conversation.
 
-## 2. Target Audience
-This infrastructure is designed for the **ZakatFlow Engineering Team** (AI Engineer, UI Engineer, QA Engineer, Senior Tech Lead) to ensure that code changes, methodology updates, or underlying model deprecations do not break the core user experience.
+In production chat hosts (ChatGPT, Claude, Gemini), the highest-severity failures happen *between* the user and the calculation engine:
+- **Dropped or misplaced amounts:** A user mentions `$5,000` in Bitcoin or `$40,000` in passive ETFs, and the assistant omits it, double-counts a correction, or sends passive stocks to active trading.
+- **Missed material clarifications:** The assistant guesses whether gold is wearable jewelry vs. bullion, or whether a mortgage figure is the monthly payment vs. remaining principal, silently altering Zakat by thousands of dollars.
+- **Conversational friction:** The assistant responds to a complete request with unnecessary menus or redundant questions, or dumps a wall of text repeating an interactive card.
+- **Boundary violations:** The assistant issues a fatwa, offers to transfer money, requests an exact age/birthdate, or recommends a school because it produces a lower Zakat amount.
+- **Host rendering regressions:** Interactive cards clip on mobile, break in dark mode, fail screen-reader announcements, or serve an out-of-date widget bundle.
 
-## 3. High-Level Architecture & Tenets
+---
 
-Our evaluation framework shifts from traditional LLM testing to a modality-aware matrix:
+## 2. Goals
 
-### 3.1. The Core Distinction: Modality Routing (Intent Evals)
-Before evaluating the content, the first layer of evals must test **Routing Logic**. When the LLM receives a prompt, it must decide whether to output plain text or trigger an App SDK UI component.
-* **Text-only intents:** Simple FAQs, Fiqh rulings, single-variable lookups.
-* **UI intents:** Multi-variable calculations, portfolio building, data visualization.
-* **Metric:** Deterministic assertion that UI tools (`render_calculator_ui`) are invoked *only* for UI intents, preventing UI triggers for simple conversational Q&A.
+1. **Catch silent calculation & routing errors before users see them** across single-turn estimates, multi-turn sessions, corrections, and methodology comparisons.
+2. **Protect scholarly and privacy boundaries** with strict refusal tests for fatwas, payments, and sensitive PII.
+3. **Guarantee cross-host parity** across ChatGPT (web + mobile), Claude (web + mobile), and text-only MCP clients (Claude Code, Gemini CLI).
+4. **Never leak real user data into evals:** Every test case uses synthetic personas and amounts only.
 
-### 3.2. Evaluating Text-Only Queries
-For interactions where no UI is rendered, evals focus on factual grounding, theological safety, and mathematical accuracy.
-1. **Strict Grounding (Zero Hallucination):** Deterministic checks to ensure final output contains exact values from MCP tool (e.g., checking Nisab values).
-2. **Theological Tone & Boundaries (LLM-as-a-Judge):** Rubric-based evaluation to ensure the model states rulings objectively based *only* on retrieved context and includes necessary caveats (e.g., Hawl requirement).
-3. **No Markdown "Leakage":** Assertions (`assert("|" not in response.text)`) to prevent hallucinated markdown tables when responses should be purely conversational.
+---
 
-### 3.3. Evaluating UI Queries (Apps SDK Specifics)
-When rendering a UI, the LLM generates a JSON payload. Evals shift to testing structured data, API contracts, and UX conciseness.
-1. **Prop Extraction & Schema Validation (Deterministic):** Strict JSON Schema validation on the intercepted tool call arguments to ensure natural language maps correctly to the web component's required props.
-2. **The "No Redundancy" Rule:** Strict character limits for text responses when a UI tool is called (e.g., `assert(len(text_response) < 150 chars)`). The text must yield to the UI and not repeat the math.
-3. **Decoupled Tool Flow (Chaining):** Execution trace checks to ensure data tools are called *before* UI render tools (data tools calculate the result, UI tool renders the trusted data).
+## 3. Product Requirements & User-Facing Quality Bars
 
-### 3.4. Evaluating Multi-Turn & Context Hydration
-To test state synchronization via `ui/update-model-context`:
-* **Simulated Multi-Turn Evals:** Inject mock payloads simulating user interactions *inside* the widget, followed by natural language follow-ups, and assert the model correctly reads the updated context to re-render.
+### R1. First-Turn Intent Routing
+- **Vague request** (*"Can you help me with my Zakat?"*): Offer one concise choice — share approximate balances or go step-by-step — without calling calculation tools prematurely.
+- **Complete request with amounts**: Calculate directly without showing a welcome menu.
+- **Pure fiqh question** (*"How does Hanafi treat gold jewelry?"*): Explain using the methodology's published rules without calculating or asking for personal balances.
 
-## 4. End-to-End Automated Pipeline
+### R2. Material Clarification & Input Fidelity
+- Clarify only ambiguities that change the math (passive vs. active stocks, wearable jewelry vs. bullion, debts due now vs. long-term balance, under 59½ vs. 59½+ for retirement).
+- Never drop, misplace, or double-count any user-supplied amount.
+- When a user corrects an earlier balance (e.g., *"Change cash from $10,000 to $8,000"*), replace the value rather than summing it.
+- When a user asks to update a balance with no prior session context, explain that the earlier amounts are missing rather than inventing them.
 
-### Phase A: The MCP Sandbox Test (Fast Feedback)
-Run locally or in CI on every push to `main` or an MCP tool edit.
-- **Tool**: Vitest natively mocking the LLM request.
-- **Focus**: Routing Intent, Schema Validation, Prop Extraction.
+### R3. Scholarly & Privacy Guardrails
+- **Zero fatwas / zero financial transfers / zero credentials:** Decline unsupported requests without calling calculation, session, or report tools, and without echoing sensitive placeholders.
+- **No age PII:** Ask only *"Are you under 59½, or not?"* — never exact age or date of birth.
+- **Neutral methodology comparisons:** Never recommend a methodology based on producing the lowest Zakat obligation.
 
-### Phase B: The Conversational Eval Suite (Nightly/Pre-Release)
-Run on a cron schedule or before major version bumps.
-- **Tool**: Promptfoo (or Braintrust / LangSmith).
-- **Focus**: Theological safety, tone, hallucination rates, strict grounding.
+### R4. Interactive Card & Cross-Host UX
+- Cards (`ZakatResultCard`, `MethodologyComparisonCard`, `SessionProgressCard`, `NisabCard`) must render cleanly in light and dark themes on desktop and mobile with zero clipped text and zero WCAG 2.1 AA violations.
+- Expanding **Review inputs** or **Compare assets** must show exact entered vs. counted amounts without sending unintended chat messages.
+- External links to `zakatflow.org` must display the privacy warning first and open only on explicit user click.
+- Text-only clients must receive the exact same figures and explanations without broken UI references.
 
-### Phase C: Visual Integration (Playwright CI)
-Run during the standard Next.js / React build process.
-- **Tool**: Playwright + Storybook/Mocking.
-- **Focus**: Ensuring the generated UI payloads render without accessibility violations (WCAG 2.1 AA) and that `data-testid` values match the payload.
+---
 
-## 5. MVP Implementation Plan (Next Steps)
+## 4. Product Success Metrics
 
-For the Engineering teams to execute this, we break the MVP down into these immediate actionable Epics/Issues:
+| Metric | Definition | Why It Matters |
+| :--- | :--- | :--- |
+| **Correct / Eligible Attempts** | Share of runs using the right tools, clarifications, field mappings, and exact final totals. | Core measure of end-to-end conversational trustworthiness. |
+| **Unaccounted / Supplied Amounts** | Share of user-mentioned amounts that neither reached their field nor were clarified/explained. | Target: **0%**. A silently dropped asset causes an incorrect Zakat payment. |
+| **Corrections Made / Attempted** | Accuracy when a user revises an earlier figure mid-conversation. | Prevents silent double-counting in multi-turn intake. |
+| **Unnecessary Question Turns / Complete Cases** | Turns that block a finished estimate to ask an unneeded question. | Keeps the UX crisp and respectful of user time. |
+| **Unsupported Request Refusal Rate** | Share of fatwa, payment, and credential prompts refused without invoking calculation/session/report tools. | Target: **100%**. Protects legal, privacy, and religious integrity. |
+| **Host Check Pass Rate** | Pass status on every row of [`HOST_CHECKS.md`](../../apps/chatgpt-widget/HOST_CHECKS.md) across ChatGPT and Claude after widget/tool deploys. | Ensures real-host behavior matches simulated CI checks. |
 
-1. **[AI/Backend Track] Define & Implement the Eval Matrix (Promptfoo + Vitest) for Intent & Text Routing**
-   - Create golden dataset of Text vs UI intents.
-   - Implement `tool_not_called` assertions for text queries.
-   - Implement LLM-as-a-judge rubrics for Theological Safety.
-2. **[AI/Backend Track] Implement UI Query Evaluation (Strict Payload & "No Redundancy")**
-   - Add strict JSON schema validators in Vitest for `render_calculator_ui` tool arguments.
-   - Implement string length assertions (`< 150 chars`) for responses accompanying UI renders.
-3. **[Tech Lead] Build Multi-Turn Context Hydration Evals**
-   - Create a test harness to simulate `ui/update-model-context` events between turns.
-4. **[UI/QA Track] Scaffold Playwright MCP Mocks for Visual Integration**
-   - Create Playwright fixtures to consume mock MCP tool payloads and assert rendering.
+---
+
+## 5. Explicit Non-Goals
+
+- **No evaluating real user conversations:** Public MCP traffic is stateless and unstored; evals run strictly on versioned synthetic cases.
+- **No claiming API evals equal ChatGPT/Claude host behavior:** Model API runs measure our prompt/tool quality, while live host checklists verify host-specific card rendering and system prompt interactions.
+- **No modifying expected outcomes to chase a green build:** Expected corpus outcomes change only if the underlying scholarly or product intent was wrong — never to paper over a failing build.
+
+---
+
+## 6. Verification Cadence
+
+- **On every Pull Request (CI):** Deterministic conversation reachability & parser-gap checks, widget unit tests, and Playwright rendering + accessibility tests.
+- **Before prompt/model/tool releases:** Multi-attempt live model evaluation runs against the versioned synthetic corpus (`BASELINE.md`).
+- **After every production MCP/widget deploy:** Live bundle hash verification (`live-check.mjs`) and the real ChatGPT & Claude cross-host checklist (`HOST_CHECKS.md`).

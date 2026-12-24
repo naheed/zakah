@@ -1,39 +1,60 @@
-# Architecture: Presentation, Data Flow, & Export
+# Architecture: Presentation, Data Flow & Export
 
-## Conceptual Overview
-The ZakatFlow presentation layer (`apps/web`) is responsible for taking the vast `ZakatCalculationResult` matrix and distilling it into a clean, understandable UI for the consumer.
+Technical reference for how `apps/web` renders calculation results, persists encrypted user data, and maintains strict parity across Web UI, PDF, and CSV exports.
 
-The core philosophy of the presentation layer is **strict parity across viewing mediums** (Web UI, CSV Export, PDF Report).
+> For user-facing product capabilities and design trade-offs, see [Web App Product Doc](../../apps/web/PRODUCT.md).
 
-## The Sankey Chart (Flow Conservation)
-The `ZakatSankeyChart` provides the user with a visual proof of their calculation.
+---
 
-### Conservation Rule
-The diagram structurally enforces:
-`Gross Assets = Zakat Due + Retained Wealth + Liabilities + Exempt Assets`
+## 1. Presentation Parity
+
+`apps/web` consumes `ZakatCalculationResult` directly from `@zakatflow/core` and normalizes display rows through shared helpers (`apps/web/src/lib/reportRows.ts`). This enforces **exact numeric parity** across three outputs:
+
+1. **Interactive Web Report** (breakdown tables + Sankey conservation diagram)
+2. **PDF Report** (`ZakatPDFDocumentV2`)
+3. **CSV Worksheet Export**
+
+---
+
+## 2. The Sankey Chart (Flow Conservation)
+
+`ZakatSankeyChart` renders a visual conservation proof so users can audit where every gross asset dollar goes.
+
+### Conservation Invariant
+```text
+Gross Assets = Zakat Due + Retained Wealth + Deducted Liabilities + Exempt Assets
+```
 
 ### Nodes & Links
-- **Assets (Sources):** Rendered dynamically based on value.
-- **Zakat (Target):** The 2.5% obligatory charity (or appropriate override rate). Always sorted to the top.
-- **Retained (Target):** `Net Asset - Zakat Contribution - Liability Contribution`.
-- **Liabilities (Target):** Visualized as a red node. Only rendered if `totalLiabilities > 0`. Flow is distributed proportionally across net-value assets to demonstrate how debts reduce zakatable wealth.
-- **Exempt (Target):** `Gross Asset - Net Asset`. Always sorted to the bottom.
+- **Assets (Sources):** Dynamically generated from non-zero asset categories.
+- **Zakat Due (Target):** Obligatory Zakat (2.5% lunar, 2.577% solar, or asset-class override such as Al-Qaradawi's 10% net rental income). Always sorted to the top.
+- **Retained Wealth (Target):** `Net Zakatable Asset - Zakat Contribution - Proportional Liability`.
+- **Deducted Liabilities (Target):** Rendered only when `totalLiabilities > 0`, distributed proportionally across zakatable assets.
+- **Exempt Assets (Target):** `Gross Asset - Zakatable Portion` (for example, primary residence, under-59½ retirement under Bradford, or the 70% non-zakatable portion of passive stocks under the 30% proxy). Always sorted to the bottom.
 
-## Data Persistence Strategy
-ZakatFlow operates as a **local-first** application.
-- **Transient State (`ZakatFormData`)**: Handled via React state (custom hook `useZakatStore`).
-- **Persistence (`useZakatPersistence`)**: Form data is regularly serialized and persisted to `localStorage` or `sessionStorage`. 
-- **The Vault (`@zakatflow/core` CryptoService)**: Future-proofing for PII. If data ever leaves the device (e.g., account sync), it is encrypted client-side using AES-256-GCM before transport. The backend (`apps/mcp-server` / Supabase) never receives plaintext financial data.
+---
 
-## Export Architecture (CSV & PDF)
-We guarantee that an exported CSV is a "snapshot of truth" that can function as an offline calculation worksheet.
+## 3. Local-First State & Two-Tier Encryption
 
-### PDF Export (React-PDF)
-- Utilizes `@react-pdf/renderer` inside Web Workers. This ensures the main UI thread isn't blocked while rendering a complex V-DOM to a binary blob.
-- Generates `ZakatPDFDocumentV2`, maintaining strict parity with the Web UI's Asset and Liability tables.
-- **Critical rule:** Export modules must import `@zakatflow/core` dynamically or strictly via ESM, avoiding older `require()` syntaxes that break Vite build pipelines.
+`apps/web` computes all Zakat calculations locally in the browser and encrypts persisted user data client-side before it reaches cloud storage:
+
+- **Wizard & Guest Vault:** Active form state is managed in React and stored in a session-encrypted browser vault (AES-256-GCM via Web Crypto `SubtleCrypto`) so users can calculate without creating an account.
+- **Signed-In Cloud Persistence (Two-Tier Encryption):** All saved calculations, portfolios, and Plaid account metadata are encrypted in the browser with AES-256-GCM before being written to Postgres:
+  - **Managed Mode (Default):** User's symmetric key is stored in `user_profiles` under Postgres Row Level Security so account recovery works across devices.
+  - **Sovereign Mode (Opt-in):** User's symmetric key is wrapped with a 12-word BIP-39 recovery phrase (`@scure/bip39` with the English wordlist — no Node `Buffer` polyfill required).
+- **Plaid Tokens:** Encrypted with per-user derived AES-256-GCM keys and revoked via Edge Function cascade on disconnect or account deletion. See [Plaid User-Key Encryption](../../apps/web/docs/PLAID_USER_KEY_ENCRYPTION.md).
+
+*(Note: The MCP server follows a separate stateless model for AI assistants — see [MCP Server Architecture](MCP_SERVER.md).)*
+
+---
+
+## 4. Export Pipeline (PDF & CSV)
+
+### PDF Export (`@react-pdf/renderer`)
+- Renders `ZakatPDFDocumentV2` client-side so financial inputs never leave the browser to generate a PDF.
+- Shares row definitions with the web breakdown to preserve parity across asset classes, methodology attribution, and Nisab details.
+- Imports `@zakatflow/core` strictly via ESM for Vite production build compatibility.
 
 ### CSV Export
-- Produces a multi-sheet-style flat file.
-- Contains specific markers for **Inputs**, **Gross Assets**, **Deducted Liabilities**, **Calculated Zakat**, and a **Methodology Glossary**.
-- Designed to minimize the user's need to return to ZakatFlow.org to re-verify fatwas (scholarly basis is included inline in the export).
+- Produces a formula-friendly worksheet containing **Inputs**, **Gross Assets**, **Deducted Liabilities**, **Calculated Zakat**, and inline **Methodology & Scholarly Basis** annotations.
+- Designed to stand alone as an offline annual record without requiring the user to return to `zakatflow.org` to verify how a figure was computed.

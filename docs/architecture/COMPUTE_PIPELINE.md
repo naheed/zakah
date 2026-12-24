@@ -1,13 +1,18 @@
 # Architecture: Compute-All Pipeline
 
-## Conceptual Overview
-The ZakatFlow calculation architecture was recently migrated to a **"Compute-All, Filter at Presentation"** pipeline.
+Technical reference for ZakatFlow's single-pass multi-methodology execution pipeline in `@zakatflow/core`.
 
-Previously, `calculateZakat` generated a single `ZakatCalculationResult` based *only* on the user's currently selected `Madhab` (methodology). This was fragile; if the UI state was corrupted or if a selector component accidentally overwrote the `madhab` variable, the engine would silently calculate the wrong methodology.
+---
 
-## The Compute-All Pipeline (`calculateAllMethodologies`)
+## 1. Conceptual Overview
 
-Located in `@zakatflow/core/zakatCalculations.ts`, the new `calculateAllMethodologies()` wrapper addresses this fragility:
+ZakatFlow evaluates calculations through a **"Compute-All, Filter at Presentation"** pipeline (`calculateAllMethodologies`) located in [`packages/core/src/zakatCalculations.ts`](../../packages/core/src/zakatCalculations.ts).
+
+Previously, callers computed only a single `ZakatCalculationResult` for the currently selected `Madhab`. If UI state was reset or a selector component drifted from the form state, the engine could display a mismatched methodology. Computing every official preset deterministically in a single pass decouples calculation truth from UI selection state.
+
+---
+
+## 2. The Compute-All Interface
 
 ```typescript
 export interface AllMethodologyResults {
@@ -20,21 +25,20 @@ export interface AllMethodologyResults {
 }
 ```
 
-### 1. Single-Pass Execution
-Instead of passing `madhab` into the engine, the engine independently runs `calculateZakat()` against **all 8 registered presets** in a single pass (`O(N)` where N is the number of presets). Because the calculation logic uses fast `if/else` evaluations over POJOs, computing all presets takes `<1ms` total.
-
-### 2. Resilience
-The engine's `results` record separates intent from calculation. Even if the UI `SetupStep` selection is lost or temporarily overwritten downstream, the engine still produces correct mathematical matrices for every methodology.
-
-### 3. Presentation Layer Consumption
-The presentation layer (React) uses the user's selected `madhab` *only* to pluck the correct result from the `Record<string, ZakatCalculationResult>`.
+### Execution Flow
+1. **Single-Pass Evaluation:** Iterates over all 8 registered ZMCS presets (`ZAKAT_PRESETS`) and executes `calculateZakat()` against the same normalized `ZakatFormData` and daily metal prices (`O(M)` across `M = 8` presets, completing in `< 5ms`).
+2. **Zero Code Duplication:** Both `apps/web` and `apps/mcp-server` import `@zakatflow/core` directly — no duplicated calculator modules exist in downstream apps.
+3. **Presentation Filtering:** The UI plucks `results[activeMadhab]` for single-methodology views or reads multiple keys simultaneously for side-by-side comparisons (Methodology Explorer, Ahmed Family case study, and MCP `compare_madhabs`).
 
 ```typescript
 const { results } = calculateAllMethodologies(formData, silverPrice, goldPrice);
-const activeCalculations = results[formData.madhab]; // UI filtering
+const activeCalculations = results[formData.madhab];
 ```
 
-### Benefits
-- **Zero Latency Switching:** If a user wants to compare "Hanafi" vs "Shafi'i", the UI can instantly swap the active dashboard. The calculations are already done.
-- **Comparison UX:** Enables future features where the user can view side-by-side matrices of how different scholars would calculate their Zakat.
-- **Fail-Safe Exports:** PDF and CSV generators can guarantee they are printing the exact mathematical truth of the requested methodology.
+---
+
+## 3. Architectural Benefits
+
+- **Instant Methodology Switching:** Toggling between Bradford, Hanafi, Shafi'i, AMJA, or Al-Qaradawi updates the UI with zero recalculation latency.
+- **Side-by-Side Comparison Native:** Powers both the web Methodology Explorer and MCP `compare_madhabs` from the exact same deterministic matrix.
+- **Rulebook Parity Verification:** Tested end-to-end by [`packages/core/src/__tests__/methodologyRulebook.test.ts`](../../packages/core/src/__tests__/methodologyRulebook.test.ts) and [`apps/web/src/lib/__tests__/zmcs_compliance.test.ts`](../../apps/web/src/lib/__tests__/zmcs_compliance.test.ts).

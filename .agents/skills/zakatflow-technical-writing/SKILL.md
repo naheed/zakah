@@ -30,6 +30,17 @@ Identify your primary audience and document type before writing a single sentenc
 - **Reference**: Exhaustive, neutral, structured tables of parameters, tools, endpoints, and types (zero marketing adjectives).
 - **Explanation / Jurisprudence**: Context, rationale, and comparative scholarly analysis across classical and contemporary sources.
 
+### Product Docs vs. Architecture Docs (Google Product Lead Standard)
+Maintain a strict separation between **Product** documents (`docs/PRODUCT_STRATEGY.md`, `apps/*/PRODUCT.md`, `docs/PRDs/*.md`) and **Architecture** documents (`docs/architecture/*.md`, `apps/web/docs/ENGINEERING_DESIGN.md`):
+
+- **Product Docs** are written from a **Google Product Lead** perspective:
+  - Start from **first principles**: the human, financial, and spiritual problem we are solving.
+  - Explicitly define **who we are solving for** (prioritized user personas & Jobs to Be Done).
+  - State **deliberate product decisions and trade-offs** (*why* we built it this way).
+  - Include an explicit **Non-Goals ("What We Chose NOT to Do")** section explaining what we refuse to build and why.
+  - Keep them free of infrastructure, framework, environment variable, Docker, or database implementation details — link to `docs/architecture/` instead.
+- **Architecture Docs** hold system diagrams, transports, data flows, schemas, environment variables, security threat models, testing layers, and deployment runbooks.
+
 ### Progressive Disclosure (Stripe Pattern)
 1. **Lead with what it does and why it matters** in 1–2 plain sentences.
 2. **Show the fastest concrete path** (a runnable command, live URL, or example chat prompt) near the top.
