@@ -1,0 +1,64 @@
+# Guided session coverage
+
+How each amount that `calculate_zakat` accepts is entered in a guided session (`start_session`, `add_asset`). The session converts amounts with the same `toFormData` function as the direct tools, so there is no second calculation. `guided_session.test.ts` compares every field with a direct calculation under all eight methods, and fails if a field is missing from this page.
+
+## Rules
+
+- **Basic categories** are the six that a session starts with. Each one is confirmed, zero, skipped or unanswered.
+- **Details** are everything else, entered under the `calculate_zakat` field name. They count in the subtotal, appear in `details`, and are edited one at a time.
+- **Either, not both.** Two ways to enter one holding are rejected. The earlier amount is kept.
+- **May already be inside.** The detail stays out of the subtotal, in `handoff`, until the user says whether it is part of the basic balance. `separateHolding: true` records that it is not. Setting the basic balance to what remains, with the same flag, records that it was.
+- **Changing a classification** uses `reclassify`. It moves an amount from `fromType` to `assetType` in one revision. It only moves assets in USD, because debts, monthly payments and weights are measured differently.
+- **The final estimate** always comes from `calculate_zakat`, using `calculationInput` from `finish`.
+- Nothing is kept after the session expires.
+
+## Coverage
+
+| Field | In a session | Related basic category |
+| --- | --- | --- |
+| `cash` | Basic: `cash` | |
+| `gold_value` | Basic: `gold` | |
+| `gold_grams` | Detail, in grams | Either this or `gold` |
+| `gold_jewelry` | Detail | May already be inside `gold` |
+| `silver_value` | Basic: `silver` | |
+| `silver_grams` | Detail, in grams | Either this or `silver` |
+| `silver_jewelry` | Detail | May already be inside `silver` |
+| `crypto` | Detail | |
+| `crypto_trading` | Detail | |
+| `staked_assets` | Detail | |
+| `staked_rewards` | Detail | |
+| `liquidity_pool` | Detail | |
+| `stocks` | Basic: `stocks` | |
+| `active_trading` | Detail | May already be inside `stocks` |
+| `reits` | Detail | May already be inside `stocks` |
+| `dividends` | Detail | May already be inside `cash` |
+| `retirement_total` | Basic: `retirement` | |
+| `roth_ira_contributions` | Detail | Either this or `retirement` |
+| `roth_ira_earnings` | Detail | Either this or `retirement` |
+| `traditional_ira` | Detail | Either this or `retirement` |
+| `four_oh_one_k` | Detail | Either this or `retirement` |
+| `hsa_balance` | Detail | |
+| `over_59_half` | Answer, sent with `add`, `set` or `reclassify` | |
+| `first_retirement_access_year` | Answer, sent with `add`, `set` or `reclassify` | |
+| `revocable_trust` | Detail | |
+| `irrevocable_trust` | Detail | |
+| `real_estate_for_sale` | Detail | |
+| `land_banking` | Detail | |
+| `rental_income` | Detail | May already be inside `cash` |
+| `business_cash` | Detail | May already be inside `cash` |
+| `business_inventory` | Detail | |
+| `illiquid_assets` | Detail | |
+| `livestock` | Detail | |
+| `good_debt_owed` | Detail | |
+| `bad_debt_recovered` | Detail | May already be inside `cash` |
+| `loans` | Basic: `loans` | |
+| `unpaid_bills` | Detail | May already be inside `loans` |
+| `monthly_mortgage` | Detail, one month's payment | May already be inside `loans` |
+| `student_loans` | Detail, one month's payment | May already be inside `loans` |
+| `property_tax` | Detail | May already be inside `loans` |
+| `living_expenses` | Detail, one month | |
+| `nisab_standard` | Direct only. Add it to `calculationInput` in `calculate_zakat` | |
+
+## Older clients
+
+Calls with only a category and an amount still work. A client whose `add_asset` schema lists six categories sends everything else to `calculate_zakat`. The `details` list is new, and `handoff` now holds only amounts that may be a double count.
