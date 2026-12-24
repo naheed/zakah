@@ -15,17 +15,18 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZakatFormData } from "@zakatflow/core";
+import { ZAKAT_PRESETS, DEFAULT_CONFIG } from "@zakatflow/core";
 import { realEstateContent } from "@/content/steps";
 import { AssetStepWrapper } from "../AssetStepWrapper";
 import { CurrencyInput } from "../CurrencyInput";
-import { UploadedDocument } from "@zakatflow/core";
 import { AssetStepProps, getDocumentContributionsForField } from "@/hooks/useDocumentExtraction";
 import { WhyTooltip } from "../WhyTooltip";
 
 
 export function RealEstateStep({ data, updateData, uploadedDocuments, onDocumentAdded, onRemoveDocument, questionNumber }: AssetStepProps) {
   const isHousehold = data.isHousehold;
+  const config = ZAKAT_PRESETS[data.madhab] || DEFAULT_CONFIG;
+  const landBankingZakatable = config.assets.real_estate.land_banking.zakatable;
 
   return (
     <AssetStepWrapper
@@ -56,11 +57,19 @@ export function RealEstateStep({ data, updateData, uploadedDocuments, onDocument
             Land Banking / Appreciation
             <WhyTooltip
               title="Land Banking"
-              explanation="Land held for capital appreciation (not immediate sale or development) is treated as trade goods. Majority view: pay Zakat annually on market value. (NZF UK)"
+              explanation={
+                landBankingZakatable
+                  ? "Land held for capital appreciation (not immediate sale or development) is treated as trade goods under this methodology: pay Zakat annually on market value."
+                  : "Under this methodology (Simple Zakat Guide, p. 64), inactive/undeveloped land without active sale plans is exempt annually and Zakat is paid once upon sale. Properties actively listed for sale belong in Real Estate for Sale above."
+              }
             />
           </span>
         }
-        description="Undeveloped land held for long-term appreciation"
+        description={
+          landBankingZakatable
+            ? "Undeveloped land held for long-term appreciation"
+            : "Exempt annually under this methodology (pay once upon sale)"
+        }
         householdDescription="Combined land banking value for all family members"
         isHousehold={isHousehold}
         value={data.landBankingValue}
