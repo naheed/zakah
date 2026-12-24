@@ -22,6 +22,10 @@ export interface ZakatSessionState {
     details: Partial<Record<DetailField, number>>;
     // Details the user said are not already part of a basic balance.
     separate: DetailField[];
+    // The last revision returned by finish, so the same balances are not confirmed twice.
+    finishedRevision?: number;
+    // The optional question about anything else has been returned once, or the user asked to finish.
+    offeredMore?: boolean;
     // Prices behind the subtotal returned for this revision, so the next correction is compared with that subtotal.
     prices?: MetalPrices;
 }
@@ -76,6 +80,12 @@ export const SessionStore = {
         sessions.delete(next.id);
         sessions.set(next.id, updated);
         return updated;
+    },
+
+    // Remembers what a response said. Not an edit, so the revision and the expiry stay the same.
+    note: (session: ZakatSessionState, said: Pick<ZakatSessionState, 'finishedRevision' | 'offeredMore'>): void => {
+        const stored = sessions.get(session.id);
+        if (stored?.revision === session.revision) Object.assign(stored, said);
     },
 
     delete: (id: string): boolean => sessions.delete(id),

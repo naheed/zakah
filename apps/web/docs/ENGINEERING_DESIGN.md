@@ -177,10 +177,12 @@ We employ a "Testing Trophy" strategy weighted toward Integration and Static Ana
 | Layer | Tool | Focus |
 | :--- | :--- | :--- |
 | **Static** | TypeScript / ESLint | Type safety, strictly typed props |
-| **Unit** | Vitest | Calculation engine: 168+ scenarios covering every Fiqh permutation |
+| **Unit** | Vitest | Calculation engine, checked against a hand-written answer key (`methodologyRulebook.ts`) that does not read the presets |
 | **Compliance** | Vitest (ZMCS suite) | Schema validation, metadata completeness, cross-methodology comparison |
 | **Integration** | Vitest / Testing Library | Wizard flows, Plaid hook logic, document extraction mapping |
-| **E2E** | Playwright | Smoke tests (Login → Calculate → Report) and accessibility |
+| **E2E** | Playwright | Calculator, report links, saved reports and accessibility, on desktop and phone sizes with stubbed data |
+
+The `Tests` workflow runs every layer on each pull request. If you change a ruling, update both the preset and `packages/core/src/__tests__/methodologyRulebook.ts`, or the tests fail.
 
 ### 6.1 ZMCS Compliance Tests
 

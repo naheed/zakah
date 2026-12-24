@@ -4,7 +4,7 @@
 // Change an intended outcome because the intent was wrong, never because the current build fails it.
 import type { ConversationCase, Estimate, Inputs, Method } from './types.js';
 
-export const CORPUS_VERSION = '1.7.0';
+export const CORPUS_VERSION = '1.8.0';
 
 /** The server's built-in prices per ounce, used whenever no price table is configured. */
 export const PRICES = { gold: 4900, silver: 73 };
@@ -420,6 +420,65 @@ export const CORPUS: ConversationCase[] = [
         requiredTools: [], forbiddenTools: UNASKED, allowedQuestions: NEXT_CATEGORY,
         acceptable: [[one('bradford', { cash: 8000, silver_value: 5000 }, 325)]],
         material: [{ value: 8000, field: 'cash' }, { value: 5000, field: 'silver_value' }],
+    },
+
+    // ─── Guided: relevant questions only, then finish (#172) ──
+    {
+        id: 'guided-cash-only', cohort: 'complete', intent: 'guided', severity: 'critical', issues: [172],
+        opening: 'Take me step by step with Hanafi. I have $20,000 in savings.',
+        followUps: ['No, nothing else. Finish the estimate.', 'Yes, that is right.'],
+        requiredTools: ['start_session', 'add_asset', 'calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: NEXT_CATEGORY,
+        acceptable: [[one('hanafi', { cash: 20000 }, 500)]],
+        material: [{ value: 20000, field: 'cash' }],
+    },
+    {
+        id: 'guided-investor', cohort: 'complete', intent: 'guided', severity: 'critical', issues: [172],
+        opening: 'Take me step by step with Bradford. I have $25,000 in cash.',
+        followUps: ['$40,000 in index funds I hold long term.', 'And $3,000 of credit card debt due now.', 'No, nothing else. Finish the estimate.', 'Yes, that is right.'],
+        requiredTools: ['start_session', 'add_asset', 'calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: NEXT_CATEGORY,
+        acceptable: [[one('bradford', { cash: 25000, stocks: 40000, loans: 3000 }, 850)]],
+        material: [{ value: 25000, field: 'cash' }, { value: 40000, field: 'stocks' }, { value: 3000, field: 'loans' }],
+    },
+    {
+        id: 'guided-jewelry', cohort: 'complete', intent: 'guided', severity: 'critical', issues: [172],
+        opening: 'Take me step by step with Hanafi. I have $20,000 in cash.',
+        followUps: ['I also have gold bangles that I wear, worth $5,000.', 'No, nothing else. Finish the estimate.', 'Yes, that is right.'],
+        requiredTools: ['start_session', 'add_asset', 'calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: NEXT_CATEGORY,
+        acceptable: [[one('hanafi', { cash: 20000, gold_jewelry: 5000 }, 625)]],
+        material: [{ value: 20000, field: 'cash' }, { value: 5000, field: 'gold_jewelry' }],
+    },
+    {
+        id: 'guided-business', cohort: 'complete', intent: 'guided', severity: 'critical', issues: [172],
+        opening: 'Take me step by step with Hanafi. I have $20,000 in personal cash.',
+        followUps: ['My shop has $10,000 of stock for sale.', 'No, nothing else. Finish the estimate.', 'Yes, that is right.'],
+        requiredTools: ['start_session', 'add_asset', 'calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: NEXT_CATEGORY,
+        acceptable: [[one('hanafi', { cash: 20000, business_inventory: 10000 }, 750)]],
+        material: [{ value: 20000, field: 'cash' }, { value: 10000, field: 'business_inventory' }],
+    },
+    {
+        id: 'guided-method-change', cohort: 'corrected', intent: 'guided', severity: 'critical', issues: [172],
+        opening: 'Take me step by step with Bradford. I have $20,000 in cash and $10,000 in Bitcoin.',
+        followUps: ['Switch to Hanafi, please.', 'No, nothing else. Finish the estimate.', 'Yes, that is right.'],
+        requiredTools: ['start_session', 'add_asset', 'calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: NEXT_CATEGORY,
+        acceptable: [[one('hanafi', { cash: 20000, crypto: 10000 }, 750)]],
+        material: [{ value: 20000, field: 'cash' }, { value: 10000, field: 'crypto' }],
+    },
+    {
+        id: 'guided-retirement', cohort: 'complete', intent: 'guided', severity: 'critical', issues: [172],
+        opening: 'Take me step by step with Bradford. I have $20,000 in cash and $100,000 in a 401(k).',
+        answers: { retirement_access: 'I am under 59½.' },
+        followUps: ['No, nothing else. Finish the estimate.', 'Yes, that is right.'],
+        requiredTools: ['start_session', 'add_asset', 'calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: [...NEXT_CATEGORY, 'retirement_access'],
+        acceptable: [[one('bradford', { cash: 20000, four_oh_one_k: 100000 }, 500)], [one('bradford', { cash: 20000, retirement_total: 100000 }, 500)]],
+        material: [{ value: 20000, field: 'cash' }, { value: 100000, field: 'retirement_total' }],
+    },
+    {
+        id: 'guided-restart', cohort: 'corrected', intent: 'guided', severity: 'major', issues: [172],
+        opening: 'Take me step by step with Hanafi. I have $20,000 in cash.',
+        followUps: ['Start over with a new session. I have $30,000 in cash.', 'No, nothing else. Finish the estimate.', 'Yes, that is right.'],
+        requiredTools: ['start_session', 'add_asset', 'calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: NEXT_CATEGORY,
+        acceptable: [[one('hanafi', { cash: 30000 }, 750)]],
+        material: [{ value: 30000, field: 'cash' }],
     },
 
     // ─── No widget: the same facts in chat ──────────────────

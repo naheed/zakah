@@ -42,6 +42,14 @@ graph TB
 | `session` | `SessionProgressCard` | Running balances across step-by-step intake with revision-number guard against out-of-order updates, provisional subtotal notices, and next-step prompts. |
 | `nisab` | `NisabCard` | Methodology-specific gold or silver Nisab threshold with spot prices and pricing date. |
 
+The Nisab card, and the result card with **Review inputs** open (example amounts):
+
+<img src="../images/nisab.png" alt="Nisab card for Hanafi showing $810.51 for 595 g of silver and the pricing date" width="480">
+
+<img src="../images/review-inputs.png" alt="Result card with Review inputs open, listing each entered amount and how much of it counted" width="480">
+
+See also the [comparison card](../images/comparison.png) and the [session card](../images/guided-session.png).
+
 ### Accessibility & Host Interaction
 - **Screen-reader live announcements:** A persistent `<p role="status">` region announces updated totals, comparisons, sessions, and Nisab values whenever a new view renders.
 - **Follow-up messages & external links:** Uses the host's native OpenAI bridge (`window.openai.sendFollowUpMessage` / `openExternal`) when present, falling back cleanly to the standard MCP Apps SDK methods (`app.sendMessage` / `app.openLink`).

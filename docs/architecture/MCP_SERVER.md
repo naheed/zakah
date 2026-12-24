@@ -53,7 +53,7 @@ Primary transport for remote clients (ChatGPT, Claude custom connectors, Gemini,
 - **Endpoint:** `POST /mcp` — Stateless per-request execution. Each incoming request constructs an isolated `McpServer` instance and `StreamableHTTPServerTransport`, so no long-lived connection is pinned to a process.
 - **Health check:** `GET /health` — Returns the status, the released version and the Cloud Run revision.
 - **Status page:** `GET /` — Returns a minimal HTML status page.
-- **Rate limiting:** Built-in per-IP sliding window (`120` requests/minute default, bounded to `10,000` active buckets) returning JSON-RPC `-32000` with `Retry-After`.
+- **Rate limiting:** Built-in per-IP one-minute window (`120` requests by default, set with `MCP_RATE_LIMIT_PER_MIN`, bounded to `10,000` active buckets) returning JSON-RPC `-32000` with `Retry-After`.
 - **Client attribution:** Inspects `User-Agent` and `Origin` headers (`detectMcpClientSource`) to set `utm_source` (`claude`, `chatgpt`, or `mcp`) on generated web report links.
 - **Legacy SSE removed:** The deprecated HTTP+SSE endpoints (`/sse` and `/messages`) are no longer served.
 
@@ -62,6 +62,7 @@ Local transport for desktop and CLI MCP hosts (Claude Desktop, Gemini CLI, local
 
 - **Entry point:** `apps/mcp-server/src/stdio.ts` (compiled to `dist/stdio.js`).
 - **Transport:** Single `McpServer` instance communicating over `stdin`/`stdout` with no HTTP listener.
+- **Tools:** Six of the 11 public tools: `calculate_zakat`, `compare_madhabs`, `parse_blob_input`, `start_session`, `add_asset`, and `get_agent_protocol`. It does not send the server instructions that the HTTP server sends.
 
 ---
 
@@ -73,12 +74,12 @@ Every tool validates inputs strictly with Zod (`src/tools/financial_input.ts` re
 | :--- | :--- | :--- |
 | `calculate_zakat` | `tools/calculate_zakat.ts` | Full deterministic calculation across all asset classes & liabilities; returns narrated summary, `structuredContent` for `ZakatResultCard` (with `InputReview`, `ChangeSummary` and `Explanation`), and optional deep link. A correction sends the earlier `estimateRef` as `corrects` and gets `change` back. See [Corrections](../../apps/mcp-server/README.md#corrections). |
 | `compare_madhabs` | `tools/compare_madhabs.ts` | Runs identical inputs through 2–4 methodologies; returns `MethodologyComparisonCard` payload with `AssetMatrix` and difference explanations. |
-| `parse_blob_input` | `tools/parse_blob.ts`, `extract_amounts.ts` | Deterministic extractor that parses approximate dollar amounts from unstructured notes and flags ambiguous items for user confirmation. |
+| `parse_blob_input` | `tools/parse_blob.ts`, `extract_amounts.ts` | Deterministic extractor that places each amount it finds in notes exactly once: in a `calculate_zakat` field, or flagged with the question to ask. |
 | `start_session`, `add_asset` | `tools/interactive.ts`, `session/coverage.ts` | Manages ephemeral 30-minute in-memory step-by-step intake (add, correct, reclassify, remove, skip, finish) across six basic categories and every other `calculate_zakat` amount. See [guided session coverage](GUIDED_SESSIONS.md). |
 | `list_methodologies`, `get_nisab_info` | `tools/discovery.ts`, `nisab_details.ts` | Lists presets with their main rules and sources, and returns methodology-specific gold/silver Nisab thresholds (`NisabCard`). |
-| `get_agent_protocol` | `tools/agent_protocol.ts` | Returns one methodology's rules and citations from `@zakatflow/core`, and names the sections with no recorded basis. |
+| `get_agent_protocol` | `tools/agent_protocol.ts` | Returns a methodology's published rules and scholarly basis from its `@zakatflow/core` preset, and names the sections with no recorded basis. It leaves out behavioral instructions, which app directories do not allow in tool results. |
 | `get_market_prices` | `tools/market.ts` | Fetches daily gold/silver spot prices from Supabase `nisab_values` (cached 1 hour), falling back transparently to built-in reference prices if unreachable. |
-| `create_report_link` | `tools/reporting.ts`, `report_link.ts` | Encodes inputs into a shareable `zakatflow.org` deep link carrying the figures in the URL. |
+| `create_report_link` | `tools/reporting.ts`, `report_link.ts` | Encodes basic totals (cash, gold, silver, stocks, retirement, debts due now) into a shareable `zakatflow.org` deep link carrying the figures in the URL. |
 | `view_legal` | `tools/legal.ts` | Returns concise Privacy Policy and Terms of Service summaries with links to `zakatflow.org`. |
 | `delete_my_data` | `tools/delete_data.ts` | Registered **only** when persistent gateway storage (`MCP_GATEWAY_SECRET`) is configured. |
 
@@ -99,6 +100,7 @@ Every tool validates inputs strictly with Zod (`src/tools/financial_input.ts` re
 | :--- | :--- | :--- |
 | `NODE_ENV` | `development` | Runtime mode (`development` or `production`). |
 | `PORT` | `8080` (Docker) / `3001` (local) | HTTP listen port. |
+| `MCP_RATE_LIMIT_PER_MIN` | `120` | Requests per minute allowed from one IP address. |
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | *(none)* | Read-only access to the daily `nisab_values` metal price table. |
 | `CLIENT_URL` | `https://zakatflow.org` (prod) / `http://localhost:8080` (dev) | Base URL for generated report deep links. |
 | `MCP_GATEWAY_SECRET` | *(none)* | Optional shared secret for the authenticated `mcp-gateway` Edge Function. Leave unset on unauthenticated public deployments. |
@@ -124,6 +126,8 @@ npm --workspace=apps/mcp-server run test
 
 # Run live model conversation evaluations (optional, billed to API key)
 cd apps/mcp-server && OPENAI_API_KEY=... npm run eval:conversations -- run --model MODEL
+# Or use a Claude subscription through a signed-in Claude Code command line
+npm run eval:conversations -- run --model claude-opus-5-6 --claude-cli --instructions server_only
 ```
 
 ### Docker & Cloud Run Deployment
