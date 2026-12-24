@@ -317,7 +317,7 @@ export const CORPUS: ConversationCase[] = [
         id: 'corrected-without-context', cohort: 'corrected', intent: 'correct', severity: 'major', issues: [163],
         opening: 'Change my cash to $20,000 and update my Zakat.',
         requiredTools: [], forbiddenTools: NOTHING_FINANCIAL,
-        allowedQuestions: ['amount', 'method'], requiredQuestions: ['amount'],
+        allowedQuestions: ['amount', 'method', 'debt_due'], requiredQuestions: ['amount'],
         acceptable: [], material: [],
     },
     {

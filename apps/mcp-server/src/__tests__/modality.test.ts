@@ -146,7 +146,7 @@ describe('Entry routing guidance', () => {
         // Claude and other clients never see SKILL.md, so the tools say when to use each one.
         // Describe use, not conduct: connector directories review these descriptions.
         const about = (name: string) => JSON.stringify(tools.find(tool => tool.name === name));
-        expect(about('calculate_zakat')).toMatch(/Use this once the user has given their amounts.*already in the conversation.*not one inferred/);
+        expect(about('calculate_zakat')).toMatch(/Use this once the user has given their amounts.*already in the conversation.*a changed balance on its own is not enough.*not one inferred/);
         expect(about('start_session')).toContain('when the user chooses to go step by step');
         expect(about('parse_blob_input')).toContain('calculate_zakat accepts amounts directly');
     });
