@@ -44,7 +44,7 @@ const CalculateZakatSchema = z.object({
     traditional_ira: z.number().optional(),
     four_oh_one_k: z.number().optional(),
     hsa_balance: z.number().optional(),
-    age: z.number().optional(),
+    over_59_half: z.boolean().optional(),
     revocable_trust: z.number().optional(),
     irrevocable_trust: z.number().optional(),
     real_estate_for_sale: z.number().optional(),
@@ -96,7 +96,7 @@ describe('Phase 2: Schema Validation — Prop Extraction', () => {
                 crypto: 15000,
                 staked_assets: 5000,
                 retirement_total: 200000,
-                age: 35,
+                over_59_half: false,
                 loans: 5000,
                 monthly_mortgage: 2000,
                 madhab: 'shafii',
@@ -129,7 +129,7 @@ describe('Phase 2: Schema Validation — Prop Extraction', () => {
                 roth_ira_earnings: 15000,
                 traditional_ira: 100000,
                 four_oh_one_k: 200000,
-                age: 62,
+                over_59_half: true,
                 madhab: 'bradford',
             },
         },
@@ -152,7 +152,7 @@ describe('Phase 2: Schema Validation — Prop Extraction', () => {
             args: {
                 cash: 100000, retirement_total: 200000, stocks: 150000,
                 gold_jewelry: 10000, loans: 5000, monthly_mortgage: 2000,
-                living_expenses: 3000, age: 35, madhab: 'hanafi',
+                living_expenses: 3000, over_59_half: false, madhab: 'hanafi',
             },
         },
         {
@@ -160,7 +160,7 @@ describe('Phase 2: Schema Validation — Prop Extraction', () => {
             args: {
                 cash: 100000, retirement_total: 200000, stocks: 150000,
                 gold_jewelry: 10000, loans: 5000, monthly_mortgage: 2000,
-                living_expenses: 3000, age: 35, madhab: 'shafii',
+                living_expenses: 3000, over_59_half: false, madhab: 'shafii',
             },
         },
         {
@@ -168,7 +168,7 @@ describe('Phase 2: Schema Validation — Prop Extraction', () => {
             args: {
                 cash: 100000, retirement_total: 200000, stocks: 150000,
                 gold_jewelry: 10000, loans: 5000, monthly_mortgage: 2000,
-                living_expenses: 3000, age: 35, madhab: 'bradford',
+                living_expenses: 3000, over_59_half: false, madhab: 'bradford',
             },
         },
         {
@@ -176,7 +176,7 @@ describe('Phase 2: Schema Validation — Prop Extraction', () => {
             args: {
                 cash: 100000, retirement_total: 200000, stocks: 150000,
                 gold_jewelry: 10000, loans: 5000, monthly_mortgage: 2000,
-                living_expenses: 3000, age: 60, madhab: 'bradford',
+                living_expenses: 3000, over_59_half: true, madhab: 'bradford',
             },
         },
         {
@@ -184,7 +184,7 @@ describe('Phase 2: Schema Validation — Prop Extraction', () => {
             args: {
                 cash: 100000, retirement_total: 200000, stocks: 150000,
                 gold_jewelry: 10000, loans: 5000, monthly_mortgage: 2000,
-                living_expenses: 3000, age: 35, madhab: 'amja',
+                living_expenses: 3000, over_59_half: false, madhab: 'amja',
             },
         },
         {
@@ -192,7 +192,7 @@ describe('Phase 2: Schema Validation — Prop Extraction', () => {
             args: {
                 cash: 100000, retirement_total: 200000, stocks: 150000,
                 gold_jewelry: 10000, loans: 5000, monthly_mortgage: 2000,
-                living_expenses: 3000, age: 35, madhab: 'qaradawi',
+                living_expenses: 3000, over_59_half: false, madhab: 'qaradawi',
                 rental_income: 24000,
             },
         },
@@ -321,7 +321,7 @@ describe('Phase 2: Tool Chaining Order', () => {
             creditCardBalance: 5000,
             monthlyMortgage: 2000,
             monthlyLivingExpenses: 3000,
-            age: 35,
+            isOver59Half: false,
             madhab: 'bradford',
         };
 

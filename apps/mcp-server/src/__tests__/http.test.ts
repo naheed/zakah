@@ -74,8 +74,8 @@ describe('Streamable HTTP server', () => {
             });
             return (result.structuredContent as { zakatDue: number }).zakatDue;
         };
-        expect(await due({ age: 60 })).toBeCloseTo(750);
-        expect(await due({ age: 60, first_retirement_access_year: true })).toBeCloseTo(1875);
+        expect(await due({ over_59_half: true })).toBeCloseTo(750);
+        expect(await due({ over_59_half: true, first_retirement_access_year: true })).toBeCloseTo(1875);
         expect(await due({ first_retirement_access_year: true })).toBeCloseTo(1875);
         await client.close();
     });
@@ -235,7 +235,7 @@ describe('Streamable HTTP server', () => {
         const client = await connect();
         const calls = [
             { name: 'calculate_zakat', arguments: { cash: 25000, stocks: 40000, credit_card_balance: 3000 } },
-            { name: 'compare_madhabs', arguments: { methodologies: ['hanafi', 'shafii'], cash: 15000, gold_grams: 100 } },
+            { name: 'compare_madhabs', arguments: { methodologies: ['hanafi', 'shafii'], cash: 15000, credit_card_balance: 3000 } },
             { name: 'create_report_link', arguments: { cash: 15000, crypto: 5000 } },
         ];
         for (const call of calls) {
@@ -253,7 +253,7 @@ describe('Streamable HTTP server', () => {
     it('rejects overlapping amounts, but accepts a zero alongside a real one', async () => {
         const client = await connect();
         const calculate = (args: Record<string, unknown>) =>
-            client.callTool({ name: 'calculate_zakat', arguments: { cash: 0, age: 65, ...args } });
+            client.callTool({ name: 'calculate_zakat', arguments: { cash: 0, over_59_half: true, ...args } });
 
         for (const args of [
             { gold_value: 10000, gold_grams: 1000 },
@@ -297,7 +297,7 @@ describe('Streamable HTTP server', () => {
 
         const simple = (await client.callTool({
             name: 'calculate_zakat',
-            arguments: { cash: 10000, retirement_total: 100000, age: 65, madhab: 'hanafi' },
+            arguments: { cash: 10000, retirement_total: 100000, over_59_half: true, madhab: 'hanafi' },
         })).structuredContent as { totalAssets: number; zakatDue: number };
 
         // Same 100k split across pre-tax / earnings-subject-to-tax buckets must match simple total
@@ -308,7 +308,7 @@ describe('Streamable HTTP server', () => {
                 roth_ira_earnings: 20000,
                 traditional_ira: 30000,
                 four_oh_one_k: 50000,
-                age: 65,
+                over_59_half: true,
                 madhab: 'hanafi',
             },
         })).structuredContent as { totalAssets: number; zakatDue: number };
@@ -325,7 +325,7 @@ describe('Streamable HTTP server', () => {
                 roth_ira_earnings: 10000,
                 traditional_ira: 30000,
                 four_oh_one_k: 40000,
-                age: 65,
+                over_59_half: true,
                 madhab: 'hanafi',
             },
         })).structuredContent as { totalAssets: number; zakatDue: number };

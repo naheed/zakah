@@ -47,7 +47,7 @@ The server registers nine tools across five categories:
 
 | Tool | Parameters | Description |
 |------|-----------|-------------|
-| `calculate_zakat` | `cash`, `gold_value`, `gold_grams`, `silver_value`, `silver_grams`, `short_term_investments`, `long_term_investments`, `retirement_total`, `age`, `loans`, `monthly_mortgage`, `madhab` | Run a full Zakat calculation. Returns total assets, liabilities, net zakatable wealth, Nisab threshold, and Zakat due. |
+| `calculate_zakat` | `cash`, `gold_value`, `gold_grams`, `silver_value`, `silver_grams`, `short_term_investments`, `long_term_investments`, `retirement_total`, `over_59_half`, `loans`, `monthly_mortgage`, `madhab` | Run a full Zakat calculation. Returns total assets, liabilities, net zakatable wealth, Nisab threshold, and Zakat due. |
 | `parse_blob_input` | `blob` | Extract asset values from unstructured text (e.g., "I have $50,000 in cash and $10,000 in gold"). Returns parsed asset map. |
 
 ### Interactive Session
