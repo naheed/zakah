@@ -1,0 +1,57 @@
+// AGPL-3.0-or-later
+import { isAmount } from './format';
+import type { ComparisonResult, SessionProgress, ZakatResult } from './types';
+
+export type View =
+    | { kind: 'pending' }
+    | { kind: 'error'; message: string }
+    | { kind: 'session'; data: SessionProgress }
+    | { kind: 'comparison'; data: ComparisonResult }
+    | { kind: 'result'; data: ZakatResult };
+
+export const failure = (message: string): View => ({kind: 'error', message});
+const malformed = failure('The calculation is incomplete. Ask in chat to check the inputs and recalculate.');
+const record = (value: unknown): value is Record<string, unknown> =>
+    value !== null && typeof value === 'object' && !Array.isArray(value);
+const named = (value: unknown) => typeof value === 'string' && !!value.trim();
+
+// Only display known guidance. Raw protocol errors may contain financial inputs.
+function recovery(detail: string) {
+    if (/session not found|expired session|session has expired/i.test(detail))
+        return failure('This session is unavailable. Start a new session in chat and confirm your balances.');
+    if (/choose different|duplicate method/i.test(detail))
+        return failure('Choose two to four different methods in chat.');
+    if (/gold_grams|silver_grams/i.test(detail))
+        return failure('Enter each metal in grams or dollars, using one unit per holding.');
+    if (/market price|metal price/i.test(detail))
+        return failure('Current prices are unavailable. Ask in chat to check prices again later.');
+    return failure('The update could not be confirmed. Check your balances in chat before trying again.');
+}
+
+export function readView(result: unknown): View {
+    if (!record(result)) return malformed;
+    if (result.isError) {
+        const text = Array.isArray(result.content) ? result.content.find(item => item?.type === 'text')?.text : '';
+        return recovery(typeof text === 'string' ? text : '');
+    }
+    const d = result.structuredContent;
+    if (!record(d)) return malformed;
+    if (d.type === 'comparison') {
+        if (!Array.isArray(d.comparisons) || d.comparisons.length < 2 || d.comparisons.length > 4 ||
+            !d.comparisons.every(r => record(r) && named(r.methodologyId) && named(r.methodologyName)) ||
+            new Set(d.comparisons.map(r => r.methodologyId)).size !== d.comparisons.length) return malformed;
+        return { kind: 'comparison', data: d as unknown as ComparisonResult };
+    }
+    if (d.type === 'session_progress') {
+        if (!named(d.sessionId) || !named(d.methodology) || !Array.isArray(d.assets) ||
+            !d.assets.every(a => record(a) && ['cash','gold','silver','stocks','loans','retirement'].includes(String(a.type))
+                && Number.isFinite(a.amount)) ||
+            (d.runningZakat !== undefined && !isAmount(d.runningZakat))) return malformed;
+        return {kind:'session', data: d as unknown as SessionProgress};
+    }
+    if (named(d.methodology) && named(d.methodologyId) && typeof d.isAboveNisab === 'boolean' &&
+        [d.zakatDue, d.nisab, d.totalAssets, d.totalLiabilities, d.netZakatableWealth].every(isAmount)) {
+        return {kind:'result', data: d as unknown as ZakatResult};
+    }
+    return malformed;
+}
