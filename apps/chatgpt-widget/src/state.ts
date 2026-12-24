@@ -81,7 +81,7 @@ export function readView(result: unknown): View {
             if (list !== undefined && (!Array.isArray(list) || !list.every(validCategory))) return malformed;
         }
         if (d.expiresAt !== undefined && (typeof d.expiresAt !== 'string' || !Number.isFinite(Date.parse(d.expiresAt)))) return malformed;
-        if (d.revision !== undefined && !Number.isSafeInteger(d.revision)) return malformed;
+        if (d.revision !== undefined && (typeof d.revision !== 'number' || !Number.isSafeInteger(d.revision) || d.revision < 0)) return malformed;
         if (!named(d.sessionId) || !named(d.methodology) || !Array.isArray(d.assets) ||
             !d.assets.every(a => record(a) && validCategory(a.type)
                 && Number.isFinite(a.amount)) ||

@@ -21,6 +21,8 @@ interface OpenAiBridge {
 export function App() {
     const [view, setView] = useState<View>({ kind: 'pending' });
     const bridge = useRef<McpApp | null>(null);
+    // Keep only ordering metadata across pending and error screens, never balances.
+    const latestSession = useRef<{id: string; revision: number} | null>(null);
 
     const { app, isConnected, error } = useApp({
         appInfo: {
@@ -32,12 +34,13 @@ export function App() {
             bridge.current = appInstance;
             const publish = (next: View) => {
                 if (bridge.current !== appInstance) return;
-                setView(previous => {
-                    if (previous.kind === 'session' && next.kind === 'session' &&
-                        previous.data.sessionId === next.data.sessionId &&
-                        (previous.data.revision ?? 0) > (next.data.revision ?? 0)) return previous;
-                    return next;
-                });
+                if (next.kind === 'session') {
+                    const {sessionId: id, revision = 0} = next.data;
+                    const latest = latestSession.current;
+                    if (latest?.id === id && revision < latest.revision) return;
+                    latestSession.current = {id, revision};
+                }
+                setView(next);
             };
             appInstance.ontoolinput = () => publish({kind: 'pending'});
             appInstance.ontoolinputpartial = () => publish({kind: 'pending'});

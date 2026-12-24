@@ -39,7 +39,7 @@ export function SessionProgressCard({ session, send }: {session: SessionProgress
                 ['Edit session','Ask which balance or method I want to change, remove or skip in this session.']
             ]}/>
             <p className="zf-muted">{session.expiresAt
-                ? 'Session expiry after last edit · ' + new Date(session.expiresAt).toLocaleString()
+                ? 'Expires 30 minutes after the last edit · ' + new Date(session.expiresAt).toLocaleString()
                 : 'Sessions expire after 30 minutes of inactivity.'}</p>
         </section>
     );

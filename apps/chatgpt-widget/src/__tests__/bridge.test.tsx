@@ -56,3 +56,24 @@ it('hides raw connection errors', () => {
     screen.getByRole('alert');
     expect(screen.queryByText(/private information/)).toBeNull();
 });
+
+it('blocks older balances across pending and failed updates while allowing a new session', () => {
+    const session = (revision: number, amount: number, sessionId = 'test') => ({structuredContent: {
+        type:'session_progress', sessionId, revision, methodology:'Bradford', assets:[{type:'cash',amount}]
+    }});
+    render(<App/>);
+    receive(session(3, 4000));
+    receive(session(2, 3000));
+    screen.getByText('$4,000.00');
+    act(() => host.current.ontoolinputpartial());
+    receive(session(1, 2000));
+    screen.getByText(/Waiting for results/);
+    receive({isError:true, content:[{type:'text',text:'This session changed.'}]});
+    receive(session(2, 3000));
+    screen.getByRole('alert');
+    expect(screen.queryByText('$3,000.00')).toBeNull();
+    receive(session(4, 4500));
+    screen.getByText('$4,500.00');
+    receive(session(1, 5000, 'new'));
+    screen.getByText('$5,000.00');
+});
