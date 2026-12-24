@@ -77,6 +77,11 @@ describe('SimpleModeStep totals', () => {
     expect(estimate('bradford', { cash: 25000, retirement: 40000, debts: 3000 }).zakatDue).toBeCloseTo(550);
   });
 
+  it('counts retirement when the over-59½ switch was turned on in detailed mode', () => {
+    expect(estimate('bradford', { retirement: 100000 }, { isOver59Half: true }).zakatDue).toBeCloseTo(750);
+    expect(screen.queryByText(/Assumes you are under 59½/)).not.toBeInTheDocument();
+  });
+
   it('counts amounts that were saved without their category flag', () => {
     const result = estimate('bradford', {}, { checkingAccounts: 20000, goldInvestmentValue: 10000 });
     expect(latest.hasPreciousMetals).toBe(true);

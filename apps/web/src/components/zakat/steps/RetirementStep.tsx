@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZakatFormData, formatCurrency, calculateRetirementAccessible } from "@zakatflow/core";
+import { ZakatFormData, defaultFormData, formatCurrency, calculateRetirementAccessible, getRetirementAge } from "@zakatflow/core";
 import { ZAKAT_PRESETS } from "@zakatflow/core";
 import { DEFAULT_CONFIG } from "@zakatflow/core";
 import { retirementContent } from "@/content/steps";
@@ -34,11 +34,13 @@ import { ShieldCheck } from "@phosphor-icons/react";
 export function RetirementStep({ data, updateData, uploadedDocuments, onDocumentAdded, onRemoveDocument, questionNumber }: AssetStepProps) {
   const effectiveConfig = ZAKAT_PRESETS[data.madhab] || DEFAULT_CONFIG;
   const fiqhExplanations = getFiqhExplanations(effectiveConfig);
-  const accessible401k = calculateRetirementAccessible(data.fourOhOneKVestedBalance, data.age, data.estimatedTaxRate, effectiveConfig, data.retirementWithdrawalAllowed, data.retirementWithdrawalLimit);
-  const accessibleIRA = calculateRetirementAccessible(data.traditionalIRABalance, data.age, data.estimatedTaxRate, effectiveConfig, data.retirementWithdrawalAllowed, data.retirementWithdrawalLimit);
+  const retirementAge = getRetirementAge(data);
+  const isUnder59Half = retirementAge < 59.5;
+  const accessible401k = calculateRetirementAccessible(data.fourOhOneKVestedBalance, retirementAge, data.estimatedTaxRate, effectiveConfig, data.retirementWithdrawalAllowed, data.retirementWithdrawalLimit);
+  const accessibleIRA = calculateRetirementAccessible(data.traditionalIRABalance, retirementAge, data.estimatedTaxRate, effectiveConfig, data.retirementWithdrawalAllowed, data.retirementWithdrawalLimit);
   const isHousehold = data.isHousehold;
   const isBradfordMode = data.madhab === 'bradford';
-  const isUnder59Half = !data.isOver59Half;
+  const amountNote = isBradfordMode ? '(30% of market value)' : '(After tax/penalty)';
   const showBradfordExempt = isBradfordMode && isUnder59Half;
 
   return (
@@ -65,7 +67,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
               Traditional 401(k)/IRA accounts are {isUnder59Half ? (
                 <strong className="text-tertiary">fully exempt</strong>
               ) : (
-                "tax-adjusted"
+                "counted at 30% of market value"
               )} under this mode.
               {isUnder59Half && " Roth IRA contributions remain 100% zakatable."}
             </p>
@@ -80,8 +82,12 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
             <p className="text-sm text-muted-foreground">No early withdrawal penalty</p>
           </div>
           <Switch
-            checked={data.isOver59Half}
-            onCheckedChange={(checked) => updateData({ isOver59Half: checked })}
+            checked={!isUnder59Half}
+            onCheckedChange={(checked) => updateData({
+              isOver59Half: checked,
+              // An age from a report link would otherwise keep the switch on
+              ...(!checked && data.age >= 59.5 ? { age: defaultFormData.age } : {}),
+            })}
             aria-label="Are you over 59 and a half years old"
           />
         </div>
@@ -149,7 +155,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
             {showBradfordExempt ? (
               <span className="font-medium text-amber-800 dark:text-amber-400">$0.00 (Exempt)</span>
             ) : (
-              <span className="font-medium text-primary">{formatCurrency(accessible401k, data.currency)} (After tax/penalty)</span>
+              <span className="font-medium text-primary">{formatCurrency(accessible401k, data.currency)} {amountNote}</span>
             )}
           </div>
         )}
@@ -179,7 +185,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
             {showBradfordExempt ? (
               <span className="font-medium text-amber-800 dark:text-amber-400">$0.00 (Exempt)</span>
             ) : (
-              <span className="font-medium text-primary">{formatCurrency(accessibleIRA, data.currency)} (After tax/penalty)</span>
+              <span className="font-medium text-primary">{formatCurrency(accessibleIRA, data.currency)} {amountNote}</span>
             )}
           </div>
         )}
