@@ -43,42 +43,70 @@ export interface Step {
   id: StepId;
   title: string;
   section: 'intro' | 'assets' | 'liabilities' | 'results';
-  condition?: (data: ZakatFormData) => boolean;
 }
+
+/** What has to be set for a step to be shown, when it isn't always there. */
+const STEP_REQUIREMENTS: Partial<Record<StepId, Partial<ZakatFormData>>> = {
+  'upload-first': { entryMethod: 'upload' },
+  'categories': { isSimpleMode: false },
+  'simple-mode': { isSimpleMode: true },
+  'liquid-assets': { isSimpleMode: false },
+  'investments': { isSimpleMode: false },
+  'retirement': { isSimpleMode: false },
+  'precious-metals': { isSimpleMode: false, hasPreciousMetals: true },
+  'crypto': { isSimpleMode: false, hasCrypto: true },
+  'trusts': { isSimpleMode: false, hasTrusts: true },
+  'real-estate': { isSimpleMode: false, hasRealEstate: true },
+  'business': { isSimpleMode: false, hasBusiness: true },
+  'illiquid-assets': { isSimpleMode: false, hasIlliquidAssets: true },
+  'debt-owed-to-you': { isSimpleMode: false, hasDebtOwedToYou: true },
+  'liabilities': { isSimpleMode: false },
+  'tax': { isSimpleMode: false, hasTaxPayments: true },
+};
 
 // Simplified steps: Settings are now in a separate /settings page
 const allSteps: Step[] = [
   { id: 'welcome', title: c.wizard.stepTitles.welcome, section: 'intro' },
   { id: 'setup', title: c.wizard.stepTitles.setup, section: 'intro' },
-  { id: 'upload-first', title: c.wizard.stepTitles.uploadFirst, section: 'intro', condition: (data) => data.entryMethod === 'upload' },
-  { id: 'categories', title: c.wizard.stepTitles.categories, section: 'intro', condition: (data) => !data.isSimpleMode },
+  { id: 'upload-first', title: c.wizard.stepTitles.uploadFirst, section: 'intro' },
+  { id: 'categories', title: c.wizard.stepTitles.categories, section: 'intro' },
   // Simple mode step (replaces detailed steps when active)
-  { id: 'simple-mode', title: c.wizard.stepTitles.simpleMode, section: 'assets', condition: (data) => data.isSimpleMode },
+  { id: 'simple-mode', title: c.wizard.stepTitles.simpleMode, section: 'assets' },
   // Core assets - get to the "aha moment" fast (hidden in simple mode)
-  { id: 'liquid-assets', title: c.wizard.stepTitles.liquidAssets, section: 'assets', condition: (data) => !data.isSimpleMode },
-  { id: 'investments', title: c.wizard.stepTitles.investments, section: 'assets', condition: (data) => !data.isSimpleMode },
-  { id: 'retirement', title: c.wizard.stepTitles.retirement, section: 'assets', condition: (data) => !data.isSimpleMode },
+  { id: 'liquid-assets', title: c.wizard.stepTitles.liquidAssets, section: 'assets' },
+  { id: 'investments', title: c.wizard.stepTitles.investments, section: 'assets' },
+  { id: 'retirement', title: c.wizard.stepTitles.retirement, section: 'assets' },
   // Conditional assets (hidden in simple mode)
-  { id: 'precious-metals', title: c.wizard.stepTitles.preciousMetals, section: 'assets', condition: (data) => !data.isSimpleMode && data.hasPreciousMetals },
-  { id: 'crypto', title: c.wizard.stepTitles.crypto, section: 'assets', condition: (data) => !data.isSimpleMode && data.hasCrypto },
-  { id: 'trusts', title: c.wizard.stepTitles.trusts, section: 'assets', condition: (data) => !data.isSimpleMode && data.hasTrusts },
-  { id: 'real-estate', title: c.wizard.stepTitles.realEstate, section: 'assets', condition: (data) => !data.isSimpleMode && data.hasRealEstate },
-  { id: 'business', title: c.wizard.stepTitles.business, section: 'assets', condition: (data) => !data.isSimpleMode && data.hasBusiness },
-  { id: 'illiquid-assets', title: c.wizard.stepTitles.illiquidAssets, section: 'assets', condition: (data) => !data.isSimpleMode && data.hasIlliquidAssets },
-  { id: 'debt-owed-to-you', title: c.wizard.stepTitles.debtOwedToYou, section: 'assets', condition: (data) => !data.isSimpleMode && data.hasDebtOwedToYou },
+  { id: 'precious-metals', title: c.wizard.stepTitles.preciousMetals, section: 'assets' },
+  { id: 'crypto', title: c.wizard.stepTitles.crypto, section: 'assets' },
+  { id: 'trusts', title: c.wizard.stepTitles.trusts, section: 'assets' },
+  { id: 'real-estate', title: c.wizard.stepTitles.realEstate, section: 'assets' },
+  { id: 'business', title: c.wizard.stepTitles.business, section: 'assets' },
+  { id: 'illiquid-assets', title: c.wizard.stepTitles.illiquidAssets, section: 'assets' },
+  { id: 'debt-owed-to-you', title: c.wizard.stepTitles.debtOwedToYou, section: 'assets' },
   // Liabilities (hidden in simple mode)
-  { id: 'liabilities', title: c.wizard.stepTitles.liabilities, section: 'liabilities', condition: (data) => !data.isSimpleMode },
-  { id: 'tax', title: c.wizard.stepTitles.tax, section: 'liabilities', condition: (data) => !data.isSimpleMode && data.hasTaxPayments },
+  { id: 'liabilities', title: c.wizard.stepTitles.liabilities, section: 'liabilities' },
+  { id: 'tax', title: c.wizard.stepTitles.tax, section: 'liabilities' },
   // Results - the aha moment!
   { id: 'results', title: c.wizard.stepTitles.results, section: 'results' },
 ];
 
 /** The steps shown for this form data. The wizard's stepIndex counts through this list, not allSteps. */
 export function getActiveSteps(data: ZakatFormData): Step[] {
-  return allSteps.filter(step => !step.condition || step.condition(data));
+  return allSteps.filter(step =>
+    Object.entries(STEP_REQUIREMENTS[step.id] ?? {}).every(([key, value]) => (data[key as keyof ZakatFormData] || false) === value)
+  );
 }
 
 /** Where the full report sits for this form data. It moves as optional steps are switched on and off. */
 export function getResultsStepIndex(data: ZakatFormData): number {
   return getActiveSteps(data).findIndex(step => step.id === 'results');
+}
+
+/** Where a link to a step leads, and what to set so that the step is shown. Null if there is no such step. */
+export function getStepLink(id: string, data: ZakatFormData): { index: number; updates: Partial<ZakatFormData> } | null {
+  const step = allSteps.find(candidate => candidate.id === id);
+  if (!step) return null;
+  const updates = STEP_REQUIREMENTS[step.id] ?? {};
+  return { index: getActiveSteps({ ...data, ...updates }).indexOf(step), updates };
 }

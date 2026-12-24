@@ -31,7 +31,9 @@
 //   stay in sync with the corresponding ZMCS config values.
 //
 
-import { Madhab } from './zakatTypes';
+import type { Madhab, ZakatFormData } from './zakatTypes';
+import { getRetirementAge, isFirstAccessAssessment } from './calculators/assets';
+import { ZAKAT_PRESETS } from './config/presets';
 
 /** UI-facing madhab rules (display only — calculation uses ZMCS configs). */
 export interface MadhhabRules {
@@ -256,7 +258,11 @@ export function getMethodologyDescription(madhab: Madhab): string {
  * Returns centralized explanation strings for asset rulings based on the selected methodology.
  * Used by PDF and CSV reports to ensure consistency.
  */
-export function getAssetRuleExplanations(madhab: Madhab) {
+/**
+ * One-line summary of how each asset category is treated, for reports.
+ * Pass the form data so the retirement line matches the person's age.
+ */
+export function getAssetRuleExplanations(madhab: Madhab, data?: ZakatFormData) {
     const rules = MADHAB_RULES[madhab] || MADHAB_RULES.bradford;
 
     return {
@@ -270,13 +276,7 @@ export function getAssetRuleExplanations(madhab: Madhab) {
                 ? `Split Strategy (${(rules.passiveInvestmentRate * 100).toFixed(0)}% Passive)`
                 : "100% Market Value"
         },
-        retirement: {
-            ruling: rules.retirementMethod === 'bradford_exempt' ? "Exempt" :
-                rules.retirementMethod === 'full' ? "100%" : "Accessible",
-            sub: rules.retirementMethod === 'bradford_exempt' ? "Exempt if under 59.5 (Inaccessible)" :
-                rules.retirementMethod === 'full' ? "Full Vested Balance" :
-                    "Net Accessible (After Tax/Penalty)"
-        },
+        retirement: getRetirementExplanation(rules, data),
         preciousMetals: {
             ruling: rules.jewelryZakatable ? "100%" : "Mixed",
             sub: rules.jewelryZakatable ? "Gold & Silver Holdings (Zakatable)" : "Bullion Only (Jewelry Exempt)"
@@ -296,8 +296,32 @@ export function getAssetRuleExplanations(madhab: Madhab) {
         debtOwedToYou: {
             ruling: "100%",
             sub: "Strong/Collectible Debts"
+        },
+        trusts: {
+            ruling: "100%",
+            sub: "Trusts You Can Access"
+        },
+        illiquidAssets: {
+            ruling: "100%",
+            sub: "Collectibles & Livestock"
         }
     };
+}
+
+function getRetirementExplanation(rules: MadhhabRules, data?: ZakatFormData) {
+    if (rules.retirementMethod === 'full') return { ruling: "100%", sub: "Full Vested Balance" };
+    if (rules.retirementMethod !== 'bradford_exempt') {
+        return { ruling: "Accessible", sub: "Net Accessible (After Tax/Penalty)" };
+    }
+    const config = ZAKAT_PRESETS.bradford;
+    if (!data || getRetirementAge(data) < (config.assets.retirement.exemption_age ?? 59.5)) {
+        return { ruling: "Exempt", sub: "Exempt if under 59.5 (Inaccessible)" };
+    }
+    if (isFirstAccessAssessment(data, config)) {
+        return { ruling: "Accessible", sub: "First Year of Access (After Tax)" };
+    }
+    const rate = `${((config.assets.retirement.post_threshold_rate ?? 0.3) * 100).toFixed(0)}%`;
+    return { ruling: rate, sub: `${rate} of Balance (Over 59.5)` };
 }
 
 // Legacy compatibility aliases - Deprecated

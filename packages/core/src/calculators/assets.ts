@@ -21,10 +21,10 @@ import {
     AssetBreakdown,
     EnhancedAssetBreakdown,
     AssetItem,
-    LiabilityItem,
 } from '../zakatTypes';
 import { ZakatMethodologyConfig } from '../config/types';
 import { ASSET_COLORS } from './utils';
+import { calculateLiabilityDeductions } from './liabilities';
 import { DEFAULT_CONFIG } from '../config/defaults';
 
 // =============================================================================
@@ -526,7 +526,8 @@ export function calculateEnhancedAssetBreakdown(
     const debt = config.assets.debts_owed_to_user;
     if (data.hasDebtOwedToYou) {
         if (data.goodDebtOwedToYou > 0) debtOwedItems.push({ name: 'Collectible Loans', value: data.goodDebtOwedToYou, zakatablePercent: debt.good_debt_rate, zakatableAmount: data.goodDebtOwedToYou * debt.good_debt_rate });
-        if (data.badDebtRecovered > 0) debtOwedItems.push({ name: 'Recovered Bad Debt', value: data.badDebtRecovered, zakatablePercent: 1.0, zakatableAmount: data.badDebtRecovered }); // Always 1.0 on recovery usually
+        const recoveredRate = debt.bad_debt_on_recovery ? 1.0 : debt.bad_debt_rate ?? 0.0;
+        if (data.badDebtRecovered > 0) debtOwedItems.push({ name: 'Recovered Bad Debt', value: data.badDebtRecovered, zakatablePercent: recoveredRate, zakatableAmount: data.badDebtRecovered * recoveredRate });
     }
     const debtOwedTotal = debtOwedItems.reduce((s, i) => s + i.value, 0);
     const debtOwedZakatable = debtOwedItems.reduce((s, i) => s + (i.zakatableAmount || 0), 0);
@@ -541,16 +542,8 @@ export function calculateEnhancedAssetBreakdown(
     const illiquidTotal = illiquidItems.reduce((s, i) => s + i.value, 0);
     const illiquidZakatable = illiquidItems.reduce((s, i) => s + (i.zakatableAmount || 0), 0);
 
-    // Liabilities (Placeholder)
-    const liabilityItems: LiabilityItem[] = [];
-    if (data.monthlyLivingExpenses > 0) liabilityItems.push({ name: 'Living Expenses', value: data.monthlyLivingExpenses });
-    if (data.insuranceExpenses > 0) liabilityItems.push({ name: 'Insurance', value: data.insuranceExpenses });
-    if (data.creditCardBalance > 0) liabilityItems.push({ name: 'Credit Card', value: data.creditCardBalance });
-    if (data.unpaidBills > 0) liabilityItems.push({ name: 'Unpaid Bills', value: data.unpaidBills });
-    if (data.monthlyMortgage > 0) liabilityItems.push({ name: 'Mortgage (12mo)', value: data.monthlyMortgage * 12 });
-    if (data.studentLoansDue > 0) liabilityItems.push({ name: 'Student Loans', value: data.studentLoansDue });
-    if (data.hasTaxPayments && data.propertyTax > 0) liabilityItems.push({ name: 'Property Tax', value: data.propertyTax });
-    if (data.hasTaxPayments && data.lateTaxPayments > 0) liabilityItems.push({ name: 'Late Taxes', value: data.lateTaxPayments });
+    // Liabilities, at the amount this methodology deducts
+    const liabilityItems = calculateLiabilityDeductions(data, config);
     const liabilitiesTotal = liabilityItems.reduce((s, i) => s + i.value, 0);
 
     // Exempt Assets (Informational)
