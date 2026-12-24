@@ -14,9 +14,8 @@ export const WARNING_DAYS = 90;
 const DAY = 24 * 60 * 60 * 1000;
 
 const cells = (line: string) => line.trim().replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim());
-/** A whole model name, so gpt-6 does not match gpt-6-luna. */
-const names = (cell: string, model: string) =>
-    new RegExp(`(?<![\\w.-])${model.replace(/[.]/g, '\\.')}(?![\\w-]|\\.\\d)`).test(cell);
+/** Compares whole model names, so gpt-6 does not match gpt-6-luna. */
+const names = (cell: string, model: string) => (cell.match(/[\w.-]+/g) ?? []).includes(model);
 
 /** Google writes its tables in HTML inside the Markdown page. */
 const htmlTablesToMarkdown = (page: string) => page.replace(/<table[\s\S]*?<\/table>/gi, (table) => {
