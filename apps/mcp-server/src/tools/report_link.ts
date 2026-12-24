@@ -9,6 +9,8 @@
 
 import { ZakatFormData } from "@zakatflow/core";
 
+export type McpClientSource = "claude" | "chatgpt" | "mcp";
+
 /**
  * Build a compact, UTF-8-safe base64 deep-link URL to the ZakatFlow web app.
  *

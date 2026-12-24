@@ -480,4 +480,29 @@ describe('Streamable HTTP server', () => {
         expect(res.structuredContent).toMatchObject({ totalAssets: 53000, totalLiabilities: 1000, zakatDue: 1300 });
         await client.close();
     });
+
+    it.each([
+        ['Claude-User', 'claude'],
+        ['openai-mcp/1.0', 'chatgpt'],
+        ['custom-client/1.0', 'mcp'],
+    ])('sets reportLink utm_source for User-Agent %s -> %s', async (userAgent, expectedSource) => {
+        const res = await fetch(`${baseUrl}/mcp`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json, text/event-stream',
+                'User-Agent': userAgent,
+            },
+            body: JSON.stringify({
+                jsonrpc: '2.0',
+                id: 1,
+                method: 'tools/call',
+                params: { name: 'calculate_zakat', arguments: { cash: 25000 } },
+            }),
+        });
+        expect(res.status).toBe(200);
+        const body = await res.json() as { result: { structuredContent: { reportLink: string } } };
+        const link = body.result.structuredContent.reportLink;
+        expect(link).toContain(`utm_source=${expectedSource}&utm_medium=widget`);
+    });
 });

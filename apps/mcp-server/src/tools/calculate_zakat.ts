@@ -22,11 +22,11 @@ import { calculateZakat, ZakatFormData, defaultFormData, ZAKAT_PRESETS } from "@
 import { describePrices, getMetalPrices, perGram } from "../prices.js";
 import { WIDGET_URI } from "../widget/template.js";
 import { recordAnonymousCalculation, getDefaultSessionId } from "../analytics.js";
-import { buildCompactReportLink } from "./report_link.js";
+import { buildCompactReportLink, type McpClientSource } from "./report_link.js";
 
 const ALL_MADHAB_IDS = ['bradford', 'hanafi', 'shafii', 'maliki', 'hanbali', 'amja', 'qaradawi', 'tahir_anwar'] as const;
 
-export function registerCalculateZakat(server: McpServer) {
+export function registerCalculateZakat(server: McpServer, options: { utmSource?: McpClientSource } = {}) {
     registerAppTool(
         server,
         "calculate_zakat",
@@ -240,7 +240,7 @@ export function registerCalculateZakat(server: McpServer) {
             const result = calculateZakat(formData, prices.silver, prices.gold);
 
             const reportLink = buildCompactReportLink(formData, {
-                source: 'chatgpt',
+                source: options.utmSource ?? 'mcp',
                 medium: 'widget',
             });
 
