@@ -5,7 +5,7 @@ export type Provider = 'google' | 'anthropic' | 'openai';
 
 /** The Markdown copies of the pages. `listsActive` pages have a row for every current model. */
 export const PAGES: Record<Provider, { url: string; listsActive: boolean }> = {
-    google: { url: 'https://ai.google.dev/gemini-api/docs/deprecations.md.txt', listsActive: true },
+    google: { url: 'https://aistudio.google.com/docs/deprecations.md.txt', listsActive: true },
     anthropic: { url: 'https://platform.claude.com/docs/en/about-claude/model-deprecations.md', listsActive: true },
     openai: { url: 'https://developers.openai.com/api/docs/deprecations.md', listsActive: false },
 };
@@ -18,11 +18,20 @@ const cells = (line: string) => line.trim().replace(/^\||\|$/g, '').split('|').m
 const names = (cell: string, model: string) =>
     new RegExp(`(?<![\\w.-])${model.replace(/[.]/g, '\\.')}(?![\\w-]|\\.\\d)`).test(cell);
 
+/** Google writes its tables in HTML inside the Markdown page. */
+const htmlTablesToMarkdown = (page: string) => page.replace(/<table[\s\S]*?<\/table>/gi, (table) => {
+    const rows = [...table.matchAll(/<tr[\s\S]*?<\/tr>/gi)].map(([row]) =>
+        [...row.matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/gi)].map(([, cell]) => cell.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()));
+    const lines = rows.map((row) => `| ${row.join(' | ')} |`);
+    lines.splice(1, 0, `|${' --- |'.repeat(rows[0]?.length ?? 1)}`);
+    return `\n${lines.join('\n')}\n`;
+});
+
 /** Rows that say when a model stops working. Release dates and replacement models are not mistaken for that. */
 function retirementRows(page: string) {
     const rows: { model: string; status: string; date: string }[] = [];
     let columns: { model: number; status: number; date: number } | undefined;
-    const lines = page.split('\n');
+    const lines = htmlTablesToMarkdown(page).split('\n');
     lines.forEach((line, i) => {
         if (!line.trim().startsWith('|')) {
             columns = undefined;

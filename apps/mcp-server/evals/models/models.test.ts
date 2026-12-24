@@ -18,13 +18,24 @@ const GOOGLE = `| Model | Release date | Shutdown date | Recommended replacement
 | --- | --- | --- | --- |
 | \`gemini-3.8-flash\` | September 1, 2026 | No shutdown date announced | |
 | \`gemini-3.1-flash-lite\` | May 7, 2026 | May 7, 2027 | \`gemini-3.8-flash\` |`;
+const GOOGLE_HTML = `## Gemini 4 models
+<table>
+  <thead><tr><th>Model</th><th>Release date</th><th>Shutdown date</th><th>Recommended replacement</th></tr></thead>
+  <tbody>
+    <tr><td><code>gemini-helium</code></td><td>December 18, 2026</td><td>No shutdown date announced</td><td></td></tr>
+    <tr>
+      <td><code>gemini-old</code></td>
+      <td>May 7, 2026</td><td>January 7, 2027</td><td><code>gemini-helium</code></td>
+    </tr>
+  </tbody>
+</table>`;
 const OPENAI = `| Shutdown date | Model / system | Status | Recommended replacement | Notice date |
 | --- | --- | --- | --- | --- |
 | 2027-01-14 | \`gpt-4o\`, \`gpt-4o-2024-08-06\` | Deprecated | \`gpt-6-luna\` | 2026-10-14 |`;
 
 describe('model retirement check', () => {
     it.each([
-        [ANTHROPIC, 'claude-haiku-5-5', true], [GOOGLE, 'gemini-3.8-flash', true],
+        [ANTHROPIC, 'claude-haiku-5-5', true], [GOOGLE, 'gemini-3.8-flash', true], [GOOGLE_HTML, 'gemini-helium', true],
         // Recommended as a replacement, which is not a retirement.
         [OPENAI, 'gpt-6-luna', false],
         // More than 90 days away.
@@ -37,6 +48,7 @@ describe('model retirement check', () => {
 
     it.each([
         ['deprecated', OPENAI, 'gpt-4o', false, 'retirement date: 2027-01-14'],
+        ['about to shut down', GOOGLE_HTML, 'gemini-old', true, 'January 7, 2027'],
         ['deprecated without a date', ANTHROPIC, 'claude-mythos-preview', true, 'To be announced'],
         ['already retired', ANTHROPIC, 'claude-sonnet-4-5-20250929', true, 'November 30, 2026'],
         ['past its earliest date', ANTHROPIC, 'claude-haiku-4-5-20251001', true, 'October 15, 2026'],
