@@ -3,7 +3,7 @@
 import { expect, test, type FrameLocator, type Page } from '@playwright/test';
 import { audit, mount as mountHtml, send, type Mount } from './host';
 import { serverFixtures } from './server-fixtures.mjs';
-import { comparison, estimate, expired, result, session, tied } from './synthetic.mjs';
+import { claudeStyles, comparison, estimate, expired, result, session, tied } from './synthetic.mjs';
 
 let server: Awaited<ReturnType<typeof serverFixtures>>;
 test.beforeAll(async () => { server = await serverFixtures(); });
@@ -56,6 +56,51 @@ async function layoutProblems(page: Page) {
         return problems;
     });
 }
+
+test('expanded review keeps every state readable, accessible and in place', async ({ page, colorScheme }) => {
+    const ui = await mount(page, colorScheme === 'dark' ? 'dark' : 'light');
+    const toggle = ui.getByRole('button', { name: 'Review inputs' });
+    const content = server.review.structuredContent as { review: { inputs: { value: number }[] } };
+    const oversized = result({ ...content, methodology: longName, review: { ...content.review,
+        inputs: content.review.inputs.map(input => ({ ...input, value: input.value && large })) } });
+    await send(page, server.review);
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await expect(toggle).toBeFocused();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggle).toHaveCSS('outline-style', 'solid');
+    await expect(ui.getByText('100 g', { exact: true })).toBeVisible();
+    const original = page.viewportSize()!;
+    for (const payload of [server.review, oversized]) {
+        await send(page, payload);
+        for (const width of [original.width, 1024, 375, 320]) {
+            await page.setViewportSize({ ...original, width });
+            await expect.poll(() => layoutProblems(page), { message: `at ${width}px` }).toEqual([]);
+        }
+        await audit(page);
+    }
+    await page.keyboard.press('Space');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(ui.getByText('Excluded by this method')).toBeHidden();
+    // Expanding is local. It must not post to the chat or open the report.
+    expect(await page.evaluate(() => window.calls.filter(c => /message|open-link|tools/.test(c.method)))).toEqual([]);
+});
+
+test('review works with only the standard bridge and Claude colors', async ({ page, colorScheme }) => {
+    const theme = colorScheme === 'dark' ? 'dark' : 'light';
+    const ui = await mountHtml(page, server.html, theme, 'none', claudeStyles[theme]);
+    await send(page, server.review);
+    await expect(ui.locator('.zf-card')).toHaveCSS('background-color', theme === 'dark' ? 'rgb(48, 48, 46)' : 'rgb(255, 255, 255)');
+    const toggle = ui.getByRole('button', { name: 'Review inputs' });
+    expect((await toggle.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await toggle.click();
+    await expect(ui.getByText('Excluded by this method')).toBeVisible();
+    await expect.poll(() => layoutProblems(page)).toEqual([]);
+    await audit(page);
+    // The test host has no window.openai, so a follow-up must go through ui/message.
+    await ui.getByRole('button', { name: 'Edit inputs' }).click();
+    await expect.poll(() => page.evaluate(() => window.calls.filter(c => c.method === 'ui/message').length)).toBe(1);
+});
 
 const text = (ui: FrameLocator) => ui.locator('.zf-card').innerText();
 

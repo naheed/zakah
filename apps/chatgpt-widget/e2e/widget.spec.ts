@@ -126,9 +126,13 @@ test('a corrected investment replaces the passive holding and its explanation', 
     await send(page, server.passive);
     await expect(ui.getByText('$850.00', {exact:true})).toBeVisible();
     await expect(ui.getByText(/12,000.00 of .*40,000.00 counted/)).toBeVisible();
+    await ui.getByRole('button', {name:'Review inputs'}).click();
+    await expect(ui.getByText('$12,000.00 counted', {exact:true})).toBeVisible();
     await send(page, server.trading);
     await expect(ui.getByText('$1,550.00', {exact:true})).toBeVisible();
     await expect(ui.getByText(/12,000.00 of .*40,000.00 counted/)).toHaveCount(0);
     await expect(ui.getByText('$850.00', {exact:true})).toHaveCount(0);
+    await expect(ui.getByText('Active trading', {exact:true})).toBeVisible();
+    await expect(ui.getByText('Passive stocks')).toHaveCount(0);
     await audit(page);
 });

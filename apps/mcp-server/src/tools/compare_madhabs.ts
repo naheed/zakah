@@ -22,7 +22,7 @@ import { calculateZakat, ZAKAT_PRESETS } from "@zakatflow/core";
 import { nisabDetails, nisabDetailsSchema } from './nisab_details.js';
 import { describePrices, getMetalPrices } from "../prices.js";
 import { breakdownSchema, differenceSchema, explainDifferences, explainResult } from './explanation.js';
-import { reviewInputs, reviewSchema } from './review.js';
+import { describeAdjustments, describeInputs, reviewInputs, reviewSchema } from './review.js';
 import { WIDGET_URI } from "../widget/template.js";
 import { recordAnonymousCalculation, getDefaultSessionId } from "../analytics.js";
 import { financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toFormData } from "./financial_input.js";
@@ -36,7 +36,7 @@ export function registerCompareMadhabs(server: McpServer) {
         "compare_madhabs",
         {
             title: "Compare Methodologies",
-            description: "Compare Zakat calculations across 2-4 Islamic jurisprudence methodologies side-by-side. Uses each method’s default Nisab standard. If the user previously chose an override, confirm a switch to defaults or use separate calculate_zakat calls to retain it. Shows how different schools of thought affect the Zakat obligation for the same financial inputs. NOTE: ZakatFlow provides calculations, not fatwas.",
+            description: "Compare Zakat calculations across 2-4 Islamic jurisprudence methodologies side-by-side. Uses each method’s default Nisab standard. If the user previously chose an override, confirm a switch to defaults or use separate calculate_zakat calls to retain it. Returns the amounts entered and what each method counts differently, excludes and deducts. Shows how different schools of thought affect the Zakat obligation for the same financial inputs. NOTE: ZakatFlow provides calculations, not fatwas.",
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -136,11 +136,16 @@ export function registerCompareMadhabs(server: McpServer) {
                 };
             });
 
+            // Every method was given the same inputs, so they are listed once.
+            const review = reviewInputs(input);
+
             // Build text summary
             const textLines = comparisons.map((c) => {
                 if ('error' in c && c.error) return `${c.methodologyId}: ${c.error}`;
                 return `${c.methodologyName}:
   Zakat Due: $${c.zakatDue?.toLocaleString()}
+  Counted differently: ${c.breakdown ? describeAdjustments(review, c.breakdown) : 'unavailable'}
+  Total deducted: $${c.totalLiabilities?.toLocaleString()}
   Net Zakatable: $${c.netZakatableWealth?.toLocaleString()}
   Nisab: $${c.nisab?.toLocaleString()} (${c.keyRules?.nisabStandard}, method default)
   Investment Rate: ${((c.keyRules?.passiveInvestmentRate ?? 1) * 100)}%
@@ -159,15 +164,14 @@ export function registerCompareMadhabs(server: McpServer) {
                 content: [
                     {
                         type: "text" as const,
-                        text: `Methodology Comparison:\n\n${textLines.join('\n\n')}\n\nMetal Prices: ${describePrices(prices)}${accessNote ? `\n\n${accessNote}` : ''}\n\nNote: ZakatFlow provides calculations based on scholarly methodologies, not fatwas. Consult a qualified scholar for personal rulings.`
+                        text: `Methodology Comparison:\n\n${describeInputs(review)}\n\n${textLines.join('\n\n')}\n\nMetal Prices: ${describePrices(prices)}${accessNote ? `\n\n${accessNote}` : ''}\n\nNote: ZakatFlow provides calculations based on scholarly methodologies, not fatwas. Consult a qualified scholar for personal rulings.`
                     }
                 ],
                 structuredContent: {
                     type: 'comparison',
                     comparisons,
                     differences: explainDifferences(comparisons),
-                    // Every method was given the same inputs, so they are listed once.
-                    review: reviewInputs(input),
+                    review,
                     metalPrices: prices,
                 },
             };

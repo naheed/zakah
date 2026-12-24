@@ -22,7 +22,7 @@ import { calculateZakat, ZAKAT_PRESETS } from "@zakatflow/core";
 import { nisabDetails, nisabDetailsSchema } from './nisab_details.js';
 import { describePrices, getMetalPrices } from "../prices.js";
 import { breakdownSchema, explainResult } from './explanation.js';
-import { reviewInputs, reviewSchema } from './review.js';
+import { describeInputs, reviewInputs, reviewSchema } from './review.js';
 import { WIDGET_URI } from "../widget/template.js";
 import { recordAnonymousCalculation, getDefaultSessionId } from "../analytics.js";
 import { financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toFormData } from "./financial_input.js";
@@ -34,7 +34,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
         "calculate_zakat",
         {
             title: "Calculate Zakat",
-            description: "Calculate Zakat obligation based on Islamic jurisprudence. Supports ALL asset categories: cash, precious metals, crypto, investments, retirement, trusts, real estate, business, illiquid assets, and detailed liabilities. Call it directly once the amounts are clear, without a menu, parse_blob_input or a session first. To correct an estimate, replace that amount and keep the user's other amounts from this conversation. If those are not in the conversation, ask for them. Returns structured calculation data, rendered as an interactive widget where supported. NOTE: ZakatFlow provides calculations, not fatwas. Users should consult a qualified scholar for personal rulings.",
+            description: "Calculate Zakat obligation based on Islamic jurisprudence. Supports ALL asset categories: cash, precious metals, crypto, investments, retirement, trusts, real estate, business, illiquid assets, and detailed liabilities. Call it directly once the amounts are clear, without a menu, parse_blob_input or a session first. To correct an estimate, replace that amount and keep the user's other amounts from this conversation. If those are not in the conversation, ask for them. Returns structured calculation data, rendered as an interactive widget where supported. The result lists each amount entered, how much of it counted, the total deducted and any assumptions, to answer what was counted. NOTE: ZakatFlow provides calculations, not fatwas. Users should consult a qualified scholar for personal rulings.",
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -98,6 +98,9 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
             const preset = ZAKAT_PRESETS[selectedMadhab];
             const methodologyName = preset?.meta?.name || selectedMadhab;
 
+            const review = reviewInputs(input, madhab ? 'requested' : 'default');
+            const breakdown = explainResult(input, formData, result);
+
             // Structured content for both ChatGPT narration and widget rendering
             const structuredContent = {
                 zakatDue: result.zakatDue,
@@ -110,8 +113,8 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 methodology: methodologyName,
                 methodologyId: selectedMadhab,
                 reportLink,
-                breakdown: explainResult(input, formData, result),
-                review: reviewInputs(input, madhab ? 'requested' : 'default'),
+                breakdown,
+                review,
                 metalPrices: prices,
             };
 
@@ -159,6 +162,8 @@ Metal Prices: ${describePrices(prices)}
 Exceeds Nisab: ${result.isAboveNisab ? 'Yes' : 'No'}
 Zakat Due: $${result.zakatDue.toLocaleString()}
 Methodology: ${methodologyName}
+
+${describeInputs(review, breakdown)}
 ${methodologyNote}
 Full Report: ${reportLink}
 ${REPORT_LINK_PRIVACY_NOTE}

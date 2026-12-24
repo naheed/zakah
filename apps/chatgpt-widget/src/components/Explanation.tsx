@@ -2,7 +2,7 @@
 import { money, isAmount } from '../format';
 import type { Breakdown, ComparisonResult, MethodologyEntry, Difference } from '../types';
 
-export function CountedAssets({ breakdown }: { breakdown?: Breakdown }) {
+export function CountedAssets({ breakdown, reviewable }: { breakdown?: Breakdown; reviewable?: boolean }) {
     if (!breakdown) return null;
     const items = breakdown.items.filter(item => money(item.gross) !== money(item.counted));
     return <div className="space-y-1 text-sm">
@@ -10,7 +10,7 @@ export function CountedAssets({ breakdown }: { breakdown?: Breakdown }) {
         {breakdown.reconciled && items.slice(0,3).map(item =>
             <p key={item.id}><b>{item.label}</b> · {money(item.counted)} of {money(item.gross)} counted</p>)}
         {breakdown.reconciled && items.length > 3 &&
-            <p className="zf-muted">Ask in chat for the remaining {items.length - 3} adjustments.</p>}
+            <p className="zf-muted">{reviewable ? 'Review inputs to see' : 'Ask in chat for'} the remaining {items.length - 3} adjustments.</p>}
         {breakdown.rateOverrides?.map(item =>
             <p key={item.label}>{item.label} · {item.rate.toLocaleString('en-US',{style:'percent',maximumFractionDigits:3})} on {money(item.amount)}</p>)}
     </div>;

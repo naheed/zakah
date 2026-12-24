@@ -28,7 +28,7 @@ export const differenceSchema = z.object({
     zakatChange: z.number(),
 });
 
-type Breakdown = z.infer<typeof breakdownSchema>;
+export type Breakdown = z.infer<typeof breakdownSchema>;
 type Difference = z.infer<typeof differenceSchema>;
 
 // Core exports labeled items without IDs. Map only recognized keys to the stable MCP
