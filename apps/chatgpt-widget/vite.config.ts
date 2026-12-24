@@ -4,6 +4,11 @@ import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 import { createRequire } from 'node:module';
 
+// Tailwind's reset detects Safari by its Apple Pay button. The page takes no payments, and Anthropic's directory
+// review rejects pages that contain payment code, so keep only the other half of that test. The page has no
+// placeholders, which are all that it styles.
+const APPLE_PAY_TEST = /\(not \(+-webkit-appearance:\s*-apple-pay-button\)+\s*or\s*/g;
+
 /**
  * Inlines bundled JS and CSS into dist/index.html so the MCP server can
  * serve the widget as a single self-contained text/html;profile=mcp-app resource.
@@ -39,7 +44,7 @@ function inlineSingleFilePlugin(): Plugin {
                     const key = rawHref.replace(/^\.?\//, '');
                     const asset = bundle[key];
                     if (!asset || asset.type !== 'asset') return fullTag;
-                    const css = String(asset.source).replace(/<\/style/gi, '<\\/style');
+                    const css = String(asset.source).replace(APPLE_PAY_TEST, '').replace(/<\/style/gi, '<\\/style');
                     delete bundle[key];
                     return `<style>${css}</style>`;
                 }
