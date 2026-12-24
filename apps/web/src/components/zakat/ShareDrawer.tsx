@@ -64,7 +64,7 @@ export function ShareDrawer({ formData, zakatDue, calculationId, children }: Sha
       return true;
     } catch (err) {
       if (err instanceof z.ZodError) {
-        setEmailError(err.errors[0].message);
+        setEmailError(err.issues[0].message);
       }
       return false;
     }
