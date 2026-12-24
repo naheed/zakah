@@ -47,9 +47,9 @@ export function detectMcpClientSource(headers: {
 }
 
 const SERVER_INSTRUCTIONS =
-    "Use calculate_zakat or compare_madhabs for estimates, not fatwas. Clarify material unknowns: passive vs active trading, wearable jewelry vs bullion, debt currently due. " +
-    "For retirement ask if under 59½, never their exact age. If eligible ask about first access year. Preserve confirmed inputs. " +
-    "Sessions total six basics; never relabel or drop others. Do not recommend a method by amount. Explain differences briefly. Report links expose amounts. Never auto-retry additive edits. Refer rulings to a scholar.";
+    "Estimates, not fatwas. For vague help, offer once: share approximate balances or go step by step. Given amounts, calculate without a menu. Explain rules without calculating. Never assume a school. " +
+    "Clarify passive vs active trading, wearable jewelry vs bullion, debt currently due. Ask if under 59½, never their exact age. " +
+    "Sessions total six basics; calculate_zakat covers the rest. State only totals a tool returned. Do not recommend a method by amount.";
 
 const DEFAULT_RATE_LIMIT_PER_MIN = 120;
 const RATE_WINDOW_MS = 60 * 1000;

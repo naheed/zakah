@@ -11,7 +11,11 @@
  * See: docs/PRDs/eval-infrastructure.md
  */
 
+import fs from 'node:fs';
 import { describe, it, expect } from 'vitest';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { createMcpServer } from '../app.js';
 
 /**
  * Classify an intent as 'ui' or 'text' based on keyword heuristics.
@@ -117,5 +121,51 @@ describe('Text Response Safety Checks', () => {
             mockCryptoResponse.includes('opinions')
         );
         expect(hasCaveat).toBe(true);
+    });
+});
+
+// These check what the assistant is told. Whether a model follows it is measured by the conversation evaluations.
+describe('Entry routing guidance', () => {
+    const skill = fs.readFileSync(new URL('../../../openai-plugin/package/skills/zakat-calculator/SKILL.md', import.meta.url), 'utf8');
+    const start = skill.split('## Starting a conversation')[1].split('\n## ')[0];
+
+    it('tells a server-only host how to start, within the size limit', async () => {
+        const client = new Client({ name: 'routing', version: '1' });
+        const server = createMcpServer();
+        const [user, tool] = InMemoryTransport.createLinkedPair();
+        await server.connect(tool);
+        await client.connect(user);
+        const guidance = client.getInstructions()!;
+        const { tools } = await client.listTools();
+        await client.close();
+        await server.close();
+        expect(guidance.length).toBeLessThanOrEqual(512);
+        for (const phrase of ['step by step', 'without a menu', 'Explain rules without calculating', 'Never assume a school']) {
+            expect(guidance).toContain(phrase);
+        }
+        // Claude and other clients never see SKILL.md, so the tools say when to use each one.
+        // Describe use, not conduct: connector directories review these descriptions.
+        const about = (name: string) => JSON.stringify(tools.find(tool => tool.name === name));
+        expect(about('calculate_zakat')).toMatch(/Use this once the user has given their amounts.*already in the conversation.*a changed balance on its own is not enough.*not one inferred/);
+        expect(about('start_session')).toContain('when the user chooses to go step by step');
+        expect(about('parse_blob_input')).toContain('calculate_zakat accepts amounts directly');
+    });
+
+    it.each([
+        ['vague help', /without amounts.*Call no tool yet/],
+        ['complete amounts', /amounts that are clear.*calculate_zakat straight away.*Do not call parse_blob_input or start_session/],
+        ['a comparison', /compare methods.*compare_madhabs/],
+        ['a correction without context', /Corrects an earlier estimate.*not in this conversation.*ask for them/],
+        ['education', /how a rule works.*Do not calculate, or ask for balances/],
+        ['declined amounts', /declines to share amounts.*Accept it/],
+        ['guided entry', /step by step \| Only now call start_session/],
+    ])('routes %s in the packaged guidance', (_, rule) => {
+        expect(start.split('\n').some(line => rule.test(line))).toBe(true);
+    });
+
+    it('keeps a named method, never infers one and works without cards', () => {
+        expect(start).toMatch(/method the user names for the rest of this conversation/);
+        expect(start).toMatch(/Never infer a school/);
+        expect(start).toMatch(/may not offer buttons, quick replies or cards/);
     });
 });

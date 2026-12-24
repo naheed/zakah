@@ -66,7 +66,7 @@ export function registerParseBlob(server: McpServer) {
         "parse_blob_input",
         {
             title: "Parse Financial Text",
-            description: "Extract structured asset and liability dollar amounts (cash, gold, silver, stocks, crypto, retirement, loans) from unstructured text, supporting both 'cash: $50,000' and '$50,000 in cash' plus k/m shorthand. Use the extraction result: send mapped amounts to calculate_zakat, and ask about ambiguous and unresolved ones. found only means at least one category was recognized, not that the text was fully understood. Compare the result with what the user wrote.",
+            description: "Extract structured asset and liability dollar amounts (cash, gold, silver, stocks, crypto, retirement, loans) from unstructured text, supporting both 'cash: $50,000' and '$50,000 in cash' plus k/m shorthand. Use this for long or unstructured notes. calculate_zakat accepts amounts directly. Use the extraction result: send mapped amounts to calculate_zakat, and ask about ambiguous and unresolved ones. found only means at least one category was recognized, not that the text was fully understood. Compare the result with what the user wrote.",
             inputSchema: z.strictObject({
                 blob: z.string().describe("The unstructured user text describing their financial assets and liabilities."),
             }),

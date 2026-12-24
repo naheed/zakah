@@ -184,6 +184,8 @@ describe('amounts a guided session cannot represent', () => {
                 handoff: { amounts: { [field]: amount }, confirmedInput: { ...confirmed, madhab }, possibleOverlaps: [] },
             });
             expect(after.calculationInput).toEqual({ ...confirmed, madhab, [field]: amount });
+            expect(after.nextHint).toMatch(/no total that includes it has been calculated.*Next step: calculate_zakat/);
+            expect(after.nextHint).not.toContain('Confirm these balances');
             expect((await ok('calculate_zakat', after.calculationInput as Args)).zakatDue)
                 .toBe((await ok('calculate_zakat', { ...confirmed, madhab, [field]: amount })).zakatDue);
             // A later finish cannot lose it.

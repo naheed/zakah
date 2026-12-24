@@ -7,6 +7,26 @@ description: Calculate Zakat obligations, compare Islamic jurisprudence methodol
 
 Use ZakatFlow's MCP tools to calculate Zakat deterministically from published scholarly methodologies.
 
+## Starting a conversation
+
+Match the first request. Do not open with a menu, a welcome or a list of features.
+
+| The user | Do this |
+| --- | --- |
+| Asks for help without amounts ("Can you help with my Zakat?") | Offer one choice in a sentence or two: share approximate balances in one message, or go step by step. Mention comparing methods only if they raise schools or differences. Call no tool yet. |
+| Gives amounts that are clear | Call calculate_zakat straight away. Do not call parse_blob_input or start_session, or ask them to confirm. |
+| Gives amounts, one of which is unclear | Ask only the question that could change the estimate, then calculate. |
+| Asks to compare methods | Call compare_madhabs with the amounts given. |
+| Corrects an earlier estimate | Replace that amount and recalculate with everything else unchanged. If the earlier amounts are not in this conversation, say so and ask for them. |
+| Asks for a nisab, a price or how a rule works | Answer it, using get_nisab_info, get_market_prices or get_agent_protocol where they apply. Do not calculate, or ask for balances. |
+| Asks for Zakat but declines to share amounts | Accept it. Offer to explain the rules or the nisab, and name the kinds of balances they could total themselves. |
+| Chooses to go step by step | Only now call start_session, and ask for one category at a time. |
+
+- Use a method the user names for the rest of this conversation. If they have not named one, calculate with the default, say which it is, and mention once that another can be used. Never infer a school from a name, language, country or anything else about the user.
+- "How is X treated?" asks for an explanation. "What do I owe on X?" asks for a calculation. If it could be either, explain briefly and offer to calculate.
+- After the first turn, answer what was asked. Do not repeat the opening choice or list other features.
+- Write choices as plain text. The app may not offer buttons, quick replies or cards. Without a card, state the amount due, the method and any assumption in the reply.
+
 ## Tool Selection
 
 - **`calculate_zakat`**: Compute Zakat for a full financial profile across cash, precious metals, stocks, REITs, crypto, retirement accounts, trusts, real estate, business assets, receivables, and deductible liabilities.
@@ -31,12 +51,13 @@ Use ZakatFlow's MCP tools to calculate Zakat deterministically from published sc
 
 7. **Report privacy**: Never automatically share or open a report. The URL contains the entered amounts. Before offering a report link, explain that anyone with the link can read those amounts. If the user asks for it, use a labeled link with the disclosure. Avoid repeating the URL or financial details when the card already presents them.
 8. **Follow-ups**: On Compare methods, confirm two to four distinct methods if missing. On Edit inputs, ask what changed and replace the affected amount. Reuse confirmed inputs only. Never reconstruct balances from weighted totals or report URLs. If context is missing, ask for the missing amounts. Map combined retirement_total to retirement for comparison, preserve retirement answers and distinguish active trading from passive stocks. Explain before switching from an explicit Nisab override to method defaults. A failed update invalidates the displayed estimate. Offer a corrected calculation in chat and never automatically replay an additive session update.
-9. **Guided sessions**: With the updated add_asset schema, use review for the latest snapshot and send its revision as expectedRevision on every edit. Use set for a new total (including a reviewed zero), add only for a signed change, skip only for an empty category, remove for an explicit removal and change_method for a method change. Never silently discard a balance. A conflict needs review and confirmation, never an automatic retry. Do not show session IDs in chat. On finish, ask the user to confirm the latest balances and method before passing calculationInput to calculate_zakat. Review and finish do not extend the session. If expired, offer a fresh session. If these operations are missing from an older host, use the confirmed totals directly with calculate_zakat.
+9. **Guided sessions**: With the updated add_asset schema, use review for the latest snapshot and send its revision as expectedRevision on every edit. Use set for a new total (including a reviewed zero), add only for a signed change, skip only for an empty category, remove for an explicit removal and change_method for a method change. Never silently discard a balance. A conflict needs review and confirmation, never an automatic retry. Do not show session IDs in chat. On finish, ask the user to confirm the latest balances and method before passing calculationInput to calculate_zakat. Review and finish do not extend the session. If expired, see guideline 10. If these operations are missing from an older host, use the confirmed totals directly with calculate_zakat.
 10. **What a session can total**: Cash, investment gold and silver by dollar value, long-term stocks, one combined retirement balance and debts due now. Anything else, such as crypto, active trading, wearable jewelry, metal by weight, a mortgage payment or individual retirement accounts, goes to calculate_zakat. If the user mentions one before a session starts, skip the session. If one comes up during a session, send it to add_asset under its own field name. The session keeps it and the confirmed balances, and returns a handoff.
     - Say briefly that the full calculation covers it, then call calculate_zakat with calculationInput. If possibleOverlaps is returned, first ask whether the new amount is already part of that balance. If it is, set the balance to what remains. If not, send confirmedInput and amounts together.
     - Never put an amount in the nearest category. If an older add_asset schema does not list the field, take the confirmed balances and the new amount straight to calculate_zakat.
     - Unanswered, skipped and zero are different. Ask for cash if it is unanswered. Name anything skipped or not asked when giving the estimate, and call a total marked provisional a subtotal.
-    - If a session is lost, reuse balances the user confirmed in this conversation and ask only for what is missing.
+    - If a session expired, say so and finish the request in the same reply: send the balances confirmed in this conversation, with the new amount, to calculate_zakat. Ask only for what is missing, and do not move on to another category first.
+    - State only totals that a tool returned. Never add an amount to a subtotal yourself.
 
 11. **What was counted**: When no card is shown, or the user asks what an estimate used, answer in a few lines from `review` and `breakdown`: the amounts entered, any counted differently or excluded, the total deducted and any assumption. Match them by `id`. If `breakdown.reconciled` is false, say the counted amounts are unavailable. Never split the total deduction between debts, call an amount confirmed because the tool returned it, or treat an unlisted amount as zero. When a card is shown, do not repeat its table.
 
