@@ -184,23 +184,23 @@ export const bradford: ZakatMethodologyConfig = {
     },
 
     liabilities: {
-        method: '12_month_rule',
+        method: 'current_due_only',
         commercial_debt: 'fully_deductible',
         personal_debt: {
             deductible: true,
             types: {
-                housing: '12_months',
+                housing: 'current_due',
                 student_loans: 'current_due',
                 credit_cards: 'full',
-                living_expenses: '12_months',
+                living_expenses: 'current_due',
                 insurance: 'current_due',
                 unpaid_bills: 'full',
                 taxes: 'full',
             },
-            description: '12-month rule: Deduct debts due within the coming year. Credit cards and unpaid bills are immediately due, so fully deductible. Mortgage and living expenses annualized (12 months).',
-            scholarly_basis: 'Bradford synthesizes the Maliki 12-month framework with modern financial realities. Monthly recurring expenses annualized for practical calculation.',
+            description: 'Immediately due rule: Deduct only debts and expenses due right now (1 month of mortgage/rent and living expenses, current installment of student/car loans, due insurance/taxes, and full credit card / unpaid bill balances). Future installments are not deductible.',
+            scholarly_basis: 'Simple Zakat Guide (3rd ed., pp. 96–99) & "Deducting Debt from Your Zakat Calculation" (Feb 2026): Only debts a creditor can presently demand reduce zakatable wealth. For monthly mortgages, student loans, and living expenses, deduct only the single payment immediately due—do not project 12 months forward.',
         },
-        description: 'Debts due within the coming year reduce zakatable wealth. Beyond that, future debts are not deductible.',
-        tooltip: '12-month rule: Deduct debts due within the coming year. Beyond that, future debts are not deductible.',
+        description: 'Only immediately due debts and expenses reduce zakatable wealth. Future installments and long-term loan balances are not deductible.',
+        tooltip: 'Immediately due only: Deduct current month\'s mortgage, living expenses, and loan installment, plus credit cards and unpaid bills due now.',
     },
 };

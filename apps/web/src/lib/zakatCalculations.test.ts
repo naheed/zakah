@@ -27,7 +27,8 @@ import {
     ZAKAT_RATE,
     calculateNisab,
     SILVER_PRICE_PER_OUNCE,
-    GOLD_PRICE_PER_OUNCE
+    GOLD_PRICE_PER_OUNCE,
+    ZAKAT_PRESETS
 } from '@zakatflow/core';
 
 describe('Zakat Calculation Engine', () => {
@@ -168,12 +169,16 @@ describe('Zakat Calculation Engine', () => {
             cashOnHand: 100000 // Ensure above nisab
         };
 
-        it('should deduct 12 months of living expenses and 12 months of mortgage', () => {
-            // Note: The UI field captures MONTHLY amount, but calculation annualizes it.
-            // User enters: $2,000/month → Calculation: $2,000 × 12 = $24,000 deducted
+        it('should deduct immediately due living expenses and mortgage for default Bradford methodology', () => {
+            // Bradford (Simple Zakat Guide pp. 96-99): deduct only immediately due 1-month expenses + callable debt
+            // 2000 (1mo living) + 1000 (CC) + 3000 (1mo mortgage) = 6000
             const liabilities = calculateTotalLiabilities(liabData);
-            // (2000 * 12) (living) + 1000 (CC) + (3000 * 12) (Mortgage)
-            // 24000 + 1000 + 36000 = 61000
+            expect(liabilities).toBe(6000);
+        });
+
+        it('should deduct 12 months of living expenses and 12 months of mortgage for Hanafi', () => {
+            const liabilities = calculateTotalLiabilities({ ...liabData, madhab: 'hanafi' }, ZAKAT_PRESETS.hanafi);
+            // (2000 * 12) (living) + 1000 (CC) + (3000 * 12) (Mortgage) = 61000
             expect(liabilities).toBe(61000);
         });
     });

@@ -17,7 +17,7 @@ Any institution, scholar, or community can author a ZMCS configuration to fully 
 
 | ID | Name | Key Features |
 |----|------|-------------|
-| `balanced` | Sheikh Joe Bradford | 30% proxy, retirement exempt <59.5, jewelry zakatable, 12-month debts |
+| `balanced` | Sheikh Joe Bradford | 30% proxy, retirement exempt <59.5, jewelry zakatable, immediately-due debts |
 | `amja` | AMJA (Assembly of Muslim Jurists of America) | Net-withdrawable retirement, stocks as exploited assets, jewelry exempt, currently-due debts only |
 | `tahir_anwar` | Imam Tahir Anwar (Hanafi) | Full retirement balance (strong ownership), jewelry zakatable, 100% investments, full debt deduction |
 | `qaradawi` | Dr. Al-Qaradawi (Fiqh al-Zakah) | Jewelry exempt (paying recommended), 30% proxy, **10% rental income** (agricultural analogy), net-accessible retirement, 12-month debts, gold Nisab |
@@ -245,8 +245,8 @@ Defines how debts are deducted from wealth.
 |-------|-------------|---------|
 | `"full_deduction"` | All debts fully deductible | Hanafi, Hanbali, Imam Tahir Anwar |
 | `"no_deduction"` | Debts do NOT reduce Zakat | Shafi'i |
-| `"12_month_rule"` | Debts due within coming year | Maliki, Sheikh Joe Bradford |
-| `"current_due_only"` | Only currently due payments | AMJA |
+| `"12_month_rule"` | Debts due within coming year | Maliki, Al-Qaradawi |
+| `"current_due_only"` | Only currently due payments | Sheikh Joe Bradford, AMJA |
 
 **Per-Category Rule Values:**
 | Value | Behavior |
@@ -401,7 +401,7 @@ Defines how debts are deducted from wealth.
 | Methodology | Method | Mortgage Treatment | Credit Card |
 |-------------|--------|--------------------|-------------|
 | **Hanafi/Hanbali/Tahir** | Full deduction | 12 months | Full balance |
-| **Bradford** | 12-month rule | 12 months | Full balance |
+| **Bradford** | Current due only | This month only | Full balance |
 | **Al-Qaradawi** | 12-month rule | 12 months | Full balance |
 | **Maliki** | 12-month rule | 12 months | Full balance |
 | **AMJA** | Current due only | This month only | Full balance |

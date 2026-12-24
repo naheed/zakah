@@ -114,18 +114,18 @@ describe('Ahmed Master Matrix: MCP Tool → Core Engine Ground Truth', () => {
         expect(result.zakatDue).toBeCloseTo(9500, 0);
     });
 
-    it('[AHMED-BRADFORD-01] Bradford: $2,250 Zakat (30% equity proxy, 401k exempt at 35)', () => {
+    it('[AHMED-BRADFORD-01] Bradford: $3,625 Zakat (30% equity proxy, 401k exempt at 35, immediately-due debts)', () => {
         const args = { ...AHMED_MCP_ARGS, madhab: 'bradford' };
         const formData = mcpArgsToFormData(args);
         const result = calculateZakat(formData);
 
         expect(result.totalAssets).toBe(155000);
-        expect(result.totalLiabilities).toBe(65000);
-        expect(result.netZakatableWealth).toBe(90000);
-        expect(result.zakatDue).toBeCloseTo(2250, 0);
+        expect(result.totalLiabilities).toBe(10000);
+        expect(result.netZakatableWealth).toBe(145000);
+        expect(result.zakatDue).toBeCloseTo(3625, 0);
     });
 
-    it('[AHMED-BRADFORD-RETIRED] Bradford at age 60: $3,750 Zakat (retirement proxy activates)', () => {
+    it('[AHMED-BRADFORD-RETIRED] Bradford at age 60: $5,125 Zakat (retirement proxy activates, immediately-due debts)', () => {
         const args = { ...AHMED_MCP_ARGS, madhab: 'bradford', age: 60 };
         const formData = mcpArgsToFormData(args);
         // Bradford needs isOver59Half flag for retirement inclusion
@@ -133,9 +133,9 @@ describe('Ahmed Master Matrix: MCP Tool → Core Engine Ground Truth', () => {
         const result = calculateZakat(formData);
 
         expect(result.totalAssets).toBe(215000);
-        expect(result.totalLiabilities).toBe(65000);
-        expect(result.netZakatableWealth).toBe(150000);
-        expect(result.zakatDue).toBeCloseTo(3750, 0);
+        expect(result.totalLiabilities).toBe(10000);
+        expect(result.netZakatableWealth).toBe(205000);
+        expect(result.zakatDue).toBeCloseTo(5125, 0);
     });
 
     it('[AHMED-AMJA-01] AMJA: $5,500 Zakat (equities income only = $0)', () => {
