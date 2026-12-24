@@ -30,9 +30,9 @@ export const financialFields = {
     cash: z.number().nonnegative().describe("Total liquid cash: checking accounts, savings, cash on hand, digital wallets (PayPal/Venmo/CashApp), and foreign currency combined."),
 
     // ─── Precious Metals ─────────────────────────────────────
-    gold_value: z.number().nonnegative().optional().describe("Value of gold INVESTMENT (coins, bars, bullion) in USD. Always 100% zakatable. If the user did not say whether the gold is worn, ask. For a number with no unit, ask whether it is dollars or a weight."),
+    gold_value: z.number().nonnegative().optional().describe("Value of gold INVESTMENT (coins, bars, bullion) in USD. Always 100% zakatable. Gold the user wears belongs in gold_jewelry, and a weight in gold_grams."),
     gold_grams: z.number().nonnegative().optional().describe("Weight of gold in grams (converted to USD at the current price). Send this or gold_value, not both."),
-    gold_jewelry: z.number().nonnegative().optional().describe("Value of WEARABLE gold jewelry in USD. If the metal of the jewelry is unknown, ask. Zakatability depends on madhab: Hanafi = zakatable, Shafii/Maliki/Hanbali = exempt."),
+    gold_jewelry: z.number().nonnegative().optional().describe("Value of WEARABLE gold jewelry in USD. Jewelry of an unknown metal does not belong here until the user says it is gold. Zakatability depends on madhab: Hanafi = zakatable, Shafii/Maliki/Hanbali = exempt."),
     silver_value: z.number().nonnegative().optional().describe("Value of silver INVESTMENT in USD."),
     silver_grams: z.number().nonnegative().optional().describe("Weight of silver in grams (converted to USD at the current price). Send this or silver_value, not both."),
     silver_jewelry: z.number().nonnegative().optional().describe("Value of wearable silver jewelry in USD."),
@@ -45,8 +45,8 @@ export const financialFields = {
     liquidity_pool: z.number().nonnegative().optional().describe("Current redeemable value of liquidity pool positions (e.g., Uniswap LP tokens; 100% in most methodologies, 0% principal while held under Bradford where only yield/sale proceeds are zakatable)."),
 
     // ─── Investments ─────────────────────────────────────────
-    stocks: z.number().nonnegative().optional().describe("Value of stocks, index funds, ETFs, mutual funds, or other equity investments HELD LONG TERM. If the user only said stocks or investments, ask how much is held long term and how much is actively traded. This is the most common investment type. Subject to methodology-specific rates (e.g., Bradford 30%, Hanafi 100%)."),
-    active_trading: z.number().nonnegative().optional().describe("Value of day-trading portfolios or short-term speculative investments. 100% zakatable. When the user moves an amount here from stocks, reduce stocks by the same amount."),
+    stocks: z.number().nonnegative().optional().describe("Value of stocks, index funds, ETFs, mutual funds, or other equity investments HELD LONG TERM. Unspecified stocks or investments may belong here, in active_trading or partly in each. Only the user knows which. This is the most common investment type. Subject to methodology-specific rates (e.g., Bradford 30%, Hanafi 100%)."),
+    active_trading: z.number().nonnegative().optional().describe("Value of day-trading portfolios or short-term speculative investments. 100% zakatable. An amount counted here is not also in stocks."),
     reits: z.number().nonnegative().optional().describe("Value of equity REIT investments (avoid mortgage REITs). Treated like passive stock investments."),
     dividends: z.number().nonnegative().optional().describe("Total dividends received this year. May require purification if from non-halal sources."),
 
@@ -82,7 +82,7 @@ export const financialFields = {
     bad_debt_recovered: z.number().nonnegative().optional().describe("Bad debt that was recovered this year. Zakatable in the year of recovery."),
 
     // ─── Liabilities (Deductions) ────────────────────────────
-    loans: z.number().nonnegative().optional().describe("Start with 0. ONLY include immediate debts due NOW (credit cards, bills past due). DO NOT include long-term mortgage/student loan balances. If the user gave a loan balance without saying what is due now, ask."),
+    loans: z.number().nonnegative().optional().describe("Start with 0. ONLY include immediate debts due NOW (credit cards, bills past due). DO NOT include long-term mortgage/student loan balances. A loan balance alone does not show how much is due now. Only the user knows."),
     unpaid_bills: z.number().nonnegative().optional().describe("Unpaid bills and invoices currently due."),
     monthly_mortgage: z.number().nonnegative().optional().describe("Monthly payment for primary residence mortgage (deducted per methodology: current month or 12 months)."),
     student_loans: z.number().nonnegative().optional().describe("Current student loan payments due (not total balance — only current installments)."),
@@ -104,11 +104,14 @@ export function findConflict(input: FinancialInput, retirementTotalField = 'reti
     return conflict && `Conflicting amounts: send ${conflict}, not both. Combine separate holdings into one amount.`;
 }
 
-/** How both calculation tools expect unclear amounts to be handled. Clients other than ChatGPT never see SKILL.md. */
-export const UNCLEAR_AMOUNTS =
-    "If an unclear amount could change the result, ask one short question about that amount only, not about other categories or anything already answered. The answer may be a split. " +
-    "If the user is unsure or declines, give labeled alternatives, or a subtotal that names what was left out. Never count it as zero without saying so. " +
-    "On a follow-up, resend every other confirmed input unchanged, including the method, any nisab choice and the retirement answers. If a corrected call fails, the previous estimate still stands.";
+/**
+ * Said in both calculation tools' descriptions, because clients other than ChatGPT never see SKILL.md.
+ * These are facts about the tools. Anthropic's directory rejects descriptions that tell Claude how to behave.
+ */
+export const INPUT_RULES =
+    "Some fields depend on a detail only the user knows: whether investments are held long term, actively traded or split, whether metal is worn, and how much debt is due now. " +
+    "An amount left out is not counted, so the result is then a subtotal. " +
+    "Each call stands alone: a follow-up needs every confirmed amount again, with the method, any nisab choice and the retirement answers. A rejected call leaves the previous estimate valid.";
 
 /** States what an amount was taken to be, in case nobody asked. */
 export function treatmentNotes(input: FinancialInput, passiveRates: number[]): string[] {

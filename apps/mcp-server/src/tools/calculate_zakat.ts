@@ -25,7 +25,7 @@ import { breakdownSchema, explainResult } from './explanation.js';
 import { describeInputs, reviewInputs, reviewSchema } from './review.js';
 import { WIDGET_URI } from "../widget/template.js";
 import { recordAnonymousCalculation, getDefaultSessionId } from "../analytics.js";
-import { financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toFormData, treatmentNotes, UNCLEAR_AMOUNTS } from "./financial_input.js";
+import { financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toFormData, treatmentNotes, INPUT_RULES } from "./financial_input.js";
 import { buildCompactReportLink, REPORT_LINK_PRIVACY_NOTE, type McpClientSource } from "./report_link.js";
 
 export function registerCalculateZakat(server: McpServer, options: { utmSource?: McpClientSource } = {}) {
@@ -34,7 +34,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
         "calculate_zakat",
         {
             title: "Calculate Zakat",
-            description: `Calculate Zakat obligation based on Islamic jurisprudence. Supports ALL asset categories: cash, precious metals, crypto, investments, retirement, trusts, real estate, business, illiquid assets, and detailed liabilities. Call it directly once the amounts are clear, without a menu, parse_blob_input or a session first. To correct an estimate, replace that amount and keep the user's other amounts from this conversation. If those are not in the conversation, ask for them. ${UNCLEAR_AMOUNTS} Returns structured calculation data, rendered as an interactive widget where supported. The result lists each amount entered, how much of it counted, the total deducted and any assumptions, to answer what was counted. NOTE: ZakatFlow provides calculations, not fatwas. Users should consult a qualified scholar for personal rulings.`,
+            description: `Calculate Zakat obligation based on Islamic jurisprudence. Supports ALL asset categories: cash, precious metals, crypto, investments, retirement, trusts, real estate, business, illiquid assets, and detailed liabilities. Use this once the user has given their amounts, or to correct an earlier estimate using the other amounts already in the conversation. ${INPUT_RULES} Returns structured calculation data, rendered as an interactive widget where supported. The result lists each amount entered, how much of it counted, the total deducted and any assumptions, to answer what was counted. NOTE: ZakatFlow provides calculations, not fatwas. Users should consult a qualified scholar for personal rulings.`,
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -45,7 +45,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 ...financialFields,
 
                 // ─── Preferences ─────────────────────────────────────────
-                madhab: z.enum(MADHAB_IDS).optional().describe("School of thought for calculation rules. Send the one the user named, and keep it for later estimates in this conversation. If they named none, omit it, say that the default (bradford) was used and that another can be chosen. Never infer it from anything about the user. Available: bradford (modern synthesis), hanafi, shafii, maliki, hanbali, amja, qaradawi, tahir_anwar."),
+                madhab: z.enum(MADHAB_IDS).optional().describe("School of thought for calculation rules. Use the one the user named in this conversation, not one inferred from anything else about them. Defaults to bradford when omitted, and the result names the methodology used. Available: bradford (modern synthesis), hanafi, shafii, maliki, hanbali, amja, qaradawi, tahir_anwar."),
                 nisab_standard: z.enum(['silver', 'gold']).optional().describe("Nisab threshold standard. Silver = lower threshold (more people owe Zakat), Gold = higher threshold. Only set this if the user asks for a specific standard. Defaults to the selected methodology's own standard."),
             }),
             outputSchema: {

@@ -31,13 +31,13 @@ const figure = { amount: z.number(), unit: z.enum(UNITS) };
 
 const extractionSchema = z.object({
     status: z.enum(['complete', 'partial', 'none'])
-        .describe("complete: every amount found is mapped or excluded. partial: ask about the ambiguous and unresolved amounts. none: no amounts found."),
+        .describe("complete: every amount found is mapped or excluded. partial: some amounts are ambiguous or unresolved, so the mapped ones give only a subtotal. none: no amounts found."),
     mapped: z.array(z.object({ ...figure, field: fieldSchema }))
         .describe("Ready to send to calculate_zakat under this field. Add up entries that share a field."),
     ambiguous: z.array(z.object({ ...figure, reason: z.enum(codes(AMBIGUITIES)), question: z.string(), candidateFields: z.array(fieldSchema) }))
-        .describe("The amount is clear but where it belongs is not. Ask before using it."),
+        .describe("The amount is clear but where it belongs is not. question says what only the user can settle."),
     unresolved: z.array(z.object({ ...figure, reason: z.enum(codes(UNRESOLVED)), question: z.string(), candidateFields: z.array(fieldSchema) }))
-        .describe("Cannot be used as given. Ask, and never treat it as zero."),
+        .describe("A holding or debt that cannot be used as given, which is not the same as zero. question says what is missing."),
     excluded: z.array(z.object({ ...figure, reason: z.enum(codes(EXCLUSIONS)) }))
         .describe("Deliberately not counted, to avoid counting money twice or deducting a long-term balance."),
 }).describe("Accounts for each amount found, once.");
@@ -66,7 +66,7 @@ export function registerParseBlob(server: McpServer) {
         "parse_blob_input",
         {
             title: "Parse Financial Text",
-            description: "Extract structured asset and liability dollar amounts (cash, gold, silver, stocks, crypto, retirement, loans) from unstructured text, supporting both 'cash: $50,000' and '$50,000 in cash' plus k/m shorthand. Only for long or messy notes. When the amounts are already clear, call calculate_zakat directly. Use the extraction result: send mapped amounts to calculate_zakat, and ask about ambiguous and unresolved ones. found only means at least one category was recognized, not that the text was fully understood. Compare the result with what the user wrote.",
+            description: "Extract structured asset and liability dollar amounts (cash, gold, silver, stocks, crypto, retirement, loans) from unstructured text, supporting both 'cash: $50,000' and '$50,000 in cash' plus k/m shorthand. Use this for long or unstructured notes. calculate_zakat accepts amounts directly. The extraction result accounts for each amount found: ready for a calculate_zakat field, in need of an answer from the user (with the question), or left out (with the reason). It reads common phrasings and can miss unusual ones. found only means at least one category was recognized.",
             inputSchema: z.strictObject({
                 blob: z.string().describe("The unstructured user text describing their financial assets and liabilities."),
             }),

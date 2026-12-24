@@ -93,16 +93,16 @@ describe('assumptions stated in results', () => {
 it('gives every client the rules without the ChatGPT plugin', async () => {
     const instructions = client.getInstructions()!;
     expect(instructions.length).toBeLessThanOrEqual(512);
-    expect(instructions).toContain('Ask only about unclear amounts');
+    expect(instructions).toContain('Ask only what is unclear. Unknown is not zero.');
 
     const { tools } = await client.listTools();
     for (const name of ['calculate_zakat', 'compare_madhabs']) {
         const tool = tools.find((t) => t.name === name)!;
-        expect(tool.description).toMatch(/one short question about that amount only.*unsure or declines.*resend every other confirmed input.*previous estimate still stands/);
+        expect(tool.description).toMatch(/only the user knows.*left out is not counted.*needs every confirmed amount again.*previous estimate valid/);
         const fields = tool.inputSchema.properties as Record<string, { description: string }>;
-        expect(fields.stocks.description).toContain('ask how much is held long term and how much is actively traded');
-        expect(fields.gold_value.description).toContain('whether it is dollars or a weight');
-        expect(fields.gold_jewelry.description).toContain('If the metal of the jewelry is unknown, ask');
-        expect(fields.loans.description).toContain('without saying what is due now, ask');
+        expect(fields.stocks.description).toContain('may belong here, in active_trading or partly in each');
+        expect(fields.gold_value.description).toContain('a weight in gold_grams');
+        expect(fields.gold_jewelry.description).toContain('unknown metal');
+        expect(fields.loans.description).toContain('does not show how much is due now');
     }
 });
