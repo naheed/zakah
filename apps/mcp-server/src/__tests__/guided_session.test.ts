@@ -163,6 +163,7 @@ const ALTERNATIVES = ['gold_grams', 'silver_grams', 'roth_ira_contributions', 'r
 const BASIC_FIELDS: Record<string, string> = { gold: 'gold_value', silver: 'silver_value', retirement: 'retirement_total' };
 
 describe('the next step in a guided session', () => {
+    const NOTHING_MORE = 'The user can edit a balance or finish. Nothing else is required.';
     const hint = (result: Args) => result.nextHint as string;
     async function entered(entries: [string, number][], madhab = 'bradford') {
         const session = await newSession(madhab);
@@ -172,16 +173,15 @@ describe('the next step in a guided session', () => {
     }
 
     it.each([
-        ['cash only', [['cash', 25000]], 'gold, silver, investments, retirement accounts, debts due now'],
-        ['investor', [['cash', 25000], ['stocks', 40000], ['loans', 3000]], 'gold, silver, retirement accounts'],
-        ['retirement', [['cash', 5000], ['four_oh_one_k', 80000]], 'gold, silver, investments, debts due now'],
-        ['jewelry', [['cash', 5000], ['gold_jewelry', 7000]], 'gold, silver, investments, retirement accounts, debts due now'],
-        ['business', [['cash', 5000], ['business_inventory', 22000]], 'gold, silver, investments, retirement accounts, debts due now'],
-    ] as [string, [string, number][], string][])('offers one optional question to a %s user and never works through the list', async (_, entries, rest) => {
-        const { hints, edit } = await entered(entries);
-        for (const text of hints) expect(text).not.toMatch(/Review (gold|silver)|skip it/);
-        expect(hints.at(-1)).toContain(`such as ${rest}?`);
-        expect(hints.at(-1)).toContain('finish now');
+        ['cash only', [['cash', 25000]]],
+        ['investor', [['cash', 25000], ['stocks', 40000], ['loans', 3000]]],
+        ['retirement', [['cash', 5000], ['four_oh_one_k', 80000]]],
+        ['jewelry', [['cash', 5000], ['gold_jewelry', 7000]]],
+        ['business', [['cash', 5000], ['business_inventory', 22000]]],
+    ] as [string, [string, number][]][])('offers a %s user one optional question, once, and never works through the list', async (_, entries) => {
+        const { hints, edit, review } = await entered(entries);
+        expect(hints[0]).toMatch(/finish now.*such as gold, silver, investments, retirement accounts, debts due now\?/);
+        for (const text of [...hints.slice(1), hint(await review())]) expect(text).toBe(NOTHING_MORE);
         const { calculationInput } = await edit({ operation: 'finish' });
         expect(calculationInput).toMatchObject(Object.fromEntries(entries));
     });
@@ -198,10 +198,10 @@ describe('the next step in a guided session', () => {
         expect(hints.at(-1)).not.toContain('anything else');
     });
 
-    it('leaves skipped categories out of the question', async () => {
-        const { edit } = await entered([['cash', 5000]]);
-        const skipped = await edit({ operation: 'skip', assetType: 'gold', expectedRevision: 1 });
-        expect(hint(skipped)).toContain('such as silver, investments');
+    it('names only categories that are still unanswered', async () => {
+        const { edit } = await entered([['four_oh_one_k', 5000], ['stocks', 100]]);
+        await edit({ operation: 'skip', assetType: 'gold', expectedRevision: 2 });
+        expect(hint(await edit({ assetType: 'cash', amount: 5000 }))).toContain('such as silver, debts due now?');
     });
 
     it('confirms each revision once, and stops offering more after a finish', async () => {
@@ -212,7 +212,7 @@ describe('the next step in a guided session', () => {
         expect(first).toMatchObject({ revision: 1, expiresAt: before.expiresAt });
         expect(hint(await edit({ operation: 'finish' }))).toMatch(/already shown.*Next step: calculate_zakat/);
         const changed = await edit({ assetType: 'cash', amount: 100 });
-        expect(hint(changed)).toBe('The user can edit a balance or finish.');
+        expect(hint(changed)).toBe(NOTHING_MORE);
         expect(hint(await edit({ operation: 'finish' }))).toContain('Confirm these balances once');
     });
 

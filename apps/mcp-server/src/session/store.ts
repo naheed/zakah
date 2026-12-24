@@ -23,6 +23,8 @@ export interface ZakatSessionState {
     separate: DetailField[];
     // The last revision returned by finish, so the same balances are not confirmed twice.
     finishedRevision?: number;
+    // The optional question about anything else has been returned once, or the user asked to finish.
+    offeredMore?: boolean;
 }
 
 export const SESSION_TTL_MS = 30 * 60 * 1000;
@@ -77,10 +79,10 @@ export const SessionStore = {
         return updated;
     },
 
-    // Reading, not editing: keeps the revision and the expiry.
-    markFinished: (session: ZakatSessionState): void => {
+    // Remembers what a response said. Not an edit, so the revision and the expiry stay the same.
+    note: (session: ZakatSessionState, said: Pick<ZakatSessionState, 'finishedRevision' | 'offeredMore'>): void => {
         const stored = sessions.get(session.id);
-        if (stored?.revision === session.revision) stored.finishedRevision = session.revision;
+        if (stored?.revision === session.revision) Object.assign(stored, said);
     },
 
     delete: (id: string): boolean => sessions.delete(id),

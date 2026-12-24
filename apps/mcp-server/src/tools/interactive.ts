@@ -112,12 +112,14 @@ const OPTIONAL_LABELS: Record<SessionAssetType, string> = {
     cash: 'cash', gold: 'gold', silver: 'silver', stocks: 'investments', retirement: 'retirement accounts', loans: 'debts due now',
 };
 
+const OFFER = "One optional question covers the rest: is there anything else to include";
+const NOTHING_MORE = "The user can edit a balance or finish. Nothing else is required.";
+
 /** The next step when nothing is unclear. It never walks through the categories one by one. */
 function nextStep(session: ZakatSessionState, unanswered: SessionAssetType[]) {
     if (unanswered.includes('cash')) return "Cash has not been answered, and an estimate needs it unless the user skips it. Everything else is optional.";
-    // Someone who has asked to finish has already said there is nothing more.
-    if (!unanswered.length || session.finishedRevision !== undefined) return "The user can edit a balance or finish.";
-    return `The user can edit a balance or finish now. Nothing else is required. One optional question covers the rest: is there anything else to include, such as ${unanswered.map(type => OPTIONAL_LABELS[type]).join(', ')}? Once the user has answered or passed over it, it does not need asking again.`;
+    if (!unanswered.length || session.offeredMore) return NOTHING_MORE;
+    return `The user can edit a balance or finish now. Nothing else is required. ${OFFER}, such as ${unanswered.map(type => OPTIONAL_LABELS[type]).join(', ')}?`;
 }
 
 /** Says what still separates this session from an estimate of everything the user reported. */
@@ -364,7 +366,9 @@ export function registerInteractiveTools(server: McpServer) {
 
         const accessNote = retirementAccessNote(input);
         const state = progress(current, request.operation === 'finish');
-        if (state.calculationInput) SessionStore.markFinished(current);
+        // Repeating the optional question in a hint makes assistants repeat it to the user, so it is returned once.
+        if (request.operation === 'finish' || state.nextHint.includes(OFFER)) SessionStore.note(current, { offeredMore: true });
+        if (state.calculationInput) SessionStore.note(current, { finishedRevision: current.revision });
         const { unanswered, skipped, provisional, nextHint, ...entries } = state;
         const label = provisional ? 'Provisional subtotal, not a final estimate' : 'New Zakat Due';
         return {
