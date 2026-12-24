@@ -15,11 +15,19 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZakatFormData, formatCurrency } from "@zakatflow/core";
+import { useEffect } from "react";
+import { ZakatFormData, calculateZakat, formatCurrency } from "@zakatflow/core";
 import { CurrencyInput } from "../CurrencyInput";
 import { motion } from "framer-motion";
 import { Wallet, TrendUp, Diamond, CreditCard } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
+import {
+  SimpleModeInput,
+  getMissingCategoryFlags,
+  getSimpleModeUpdates,
+  getSimpleModeValue,
+  simpleModeInputs,
+} from "@/lib/simpleMode";
 
 interface SimpleModeStepProps {
   data: ZakatFormData;
@@ -27,66 +35,61 @@ interface SimpleModeStepProps {
   questionNumber?: number;
 }
 
-const simpleSections = [
+const simpleSections: {
+  id: string;
+  icon: typeof Wallet;
+  title: string;
+  description: string;
+  inputs: SimpleModeInput[];
+  isLiability?: boolean;
+}[] = [
   {
     id: 'cash',
     icon: Wallet,
     title: 'Cash & Savings',
     description: 'Bank accounts, cash on hand, digital wallets',
-    fields: ['checkingAccounts', 'savingsAccounts', 'cashOnHand', 'digitalWallets'] as const,
+    inputs: simpleModeInputs.cash,
   },
   {
     id: 'investments',
     icon: TrendUp,
     title: 'Investments & Retirement',
-    description: 'Stocks, 401(k), IRA, crypto',
-    fields: ['activeInvestments', 'passiveInvestmentsValue', 'fourOhOneKVestedBalance', 'traditionalIRABalance', 'rothIRAContributions', 'cryptoCurrency'] as const,
+    description: 'Each type can be treated differently by your methodology',
+    inputs: simpleModeInputs.investments,
   },
   {
     id: 'gold',
     icon: Diamond,
     title: 'Gold & Silver',
-    description: 'Jewelry, bullion, coins (melt value)',
-    fields: ['goldInvestmentValue', 'goldJewelryValue', 'silverInvestmentValue', 'silverJewelryValue'] as const,
+    description: 'Bullion, coins, jewelry (melt value)',
+    inputs: simpleModeInputs.metals,
   },
   {
     id: 'debts',
     icon: CreditCard,
     title: 'Money You Owe',
     description: 'Credit cards, bills, loans due now',
-    fields: ['creditCardBalance', 'unpaidBills', 'monthlyLivingExpenses'] as const,
+    inputs: simpleModeInputs.debts,
     isLiability: true,
   },
 ];
 
 export function SimpleModeStep({ data, updateData, questionNumber }: SimpleModeStepProps) {
-  // Calculate totals for each section
-  const getSectionTotal = (fields: readonly (keyof ZakatFormData)[]) => {
-    return fields.reduce((sum, field) => {
-      const val = data[field];
-      return sum + (typeof val === 'number' ? val : 0);
-    }, 0);
-  };
+  // Data saved before the flags were set here, or carried over from detailed mode, can hold
+  // amounts whose category is off. They show in the boxes, so they need to count.
+  const missingFlags = getMissingCategoryFlags(data);
+  const hasMissingFlags = Object.keys(missingFlags).length > 0;
+  useEffect(() => {
+    if (hasMissingFlags) updateData(getMissingCategoryFlags(data));
+  }, [hasMissingFlags, data, updateData]);
 
-  // For simple mode, we'll use combined totals
-  const handleSectionChange = (sectionId: string, value: number) => {
-    const section = simpleSections.find(s => s.id === sectionId);
-    if (!section) return;
+  // Same engine as the results page, so the two always agree
+  const { netZakatableWealth } = calculateZakat({ ...data, ...missingFlags });
 
-    // Distribute to the first field in the section (simple approach)
-    const primaryField = section.fields[0];
-    updateData({ [primaryField]: value });
-
-    // Clear other fields in the section
-    const otherFields = section.fields.slice(1);
-    const clearUpdates: Partial<ZakatFormData> = {};
-    otherFields.forEach(field => {
-      clearUpdates[field] = 0;
-    });
-    if (Object.keys(clearUpdates).length > 0) {
-      updateData(clearUpdates);
-    }
-  };
+  const getDescription = (input: SimpleModeInput) =>
+    input.id === 'retirement' && data.age < 59.5
+      ? `${input.description}. Assumes you are under 59½.`
+      : input.description;
 
   return (
     <div className="w-full max-w-2xl mx-auto space-y-8">
@@ -108,7 +111,6 @@ export function SimpleModeStep({ data, updateData, questionNumber }: SimpleModeS
       {/* Simple Input Cards */}
       <div className="space-y-4">
         {simpleSections.map((section, index) => {
-          const total = getSectionTotal(section.fields);
           const Icon = section.icon;
 
           return (
@@ -143,12 +145,18 @@ export function SimpleModeStep({ data, updateData, questionNumber }: SimpleModeS
                 </div>
               </div>
 
-              <CurrencyInput
-                label={section.isLiability ? "Total Debts Due Now" : `Total ${section.title}`}
-                value={total}
-                onChange={(value) => handleSectionChange(section.id, value)}
-                className="mt-2"
-              />
+              <div className="mt-2 space-y-4">
+                {section.inputs.map(input => (
+                  <CurrencyInput
+                    key={input.id}
+                    label={input.label}
+                    description={getDescription(input)}
+                    value={getSimpleModeValue(data, input)}
+                    onChange={(value) => updateData(getSimpleModeUpdates(data, input, value))}
+                    testId={`simple-${input.id}-input`}
+                  />
+                ))}
+              </div>
             </motion.div>
           );
         })}
@@ -163,13 +171,7 @@ export function SimpleModeStep({ data, updateData, questionNumber }: SimpleModeS
       >
         <p className="text-sm text-muted-foreground mb-2">Estimated Net Zakatable Wealth</p>
         <p className="text-2xl font-semibold text-foreground">
-          {formatCurrency(
-            getSectionTotal(simpleSections[0].fields) +
-            getSectionTotal(simpleSections[1].fields) +
-            getSectionTotal(simpleSections[2].fields) -
-            getSectionTotal(simpleSections[3].fields),
-            data.currency
-          )}
+          {formatCurrency(netZakatableWealth, data.currency)}
         </p>
       </motion.div>
     </div>
