@@ -8,6 +8,7 @@ Checks whether an assistant using ZakatFlow asks the right question, sends every
 | `score.ts` | The measures below, used for every kind of run |
 | `agent.ts` | Plays a case with a real model against the real server, in memory |
 | `models.ts` | Connects a run to OpenAI or Claude. Everything else is the same for both |
+| `claude-cli.ts` | Connects a run to Claude through the Claude Code command line |
 | `topics.ts` | Turns wording into labels such as `trading_split`, so records hold no conversation text |
 | `parser.ts`, `known-parser-gaps.ts` | What `parse_blob_input` misses, with the issue that tracks each gap |
 | `conversations.test.ts` | The deterministic checks |
@@ -31,6 +32,7 @@ From `apps/mcp-server`, with `packages/core` built:
 ```sh
 OPENAI_API_KEY=... npm run eval:conversations -- run --model chat-latest
 ANTHROPIC_API_KEY=... npm run eval:conversations -- run --model claude-opus-5-6 --instructions server_only
+npm run eval:conversations -- run --model claude-opus-5-6 --claude-cli --instructions server_only
 npm run eval:conversations -- run --model MODEL --case complete-passive --attempts 1 --show-text
 npm run eval:conversations -- run --model MODEL --resume evals/conversations/runs/FILE.json
 npm run eval:conversations -- score evals/conversations/runs/FILE.json
@@ -47,9 +49,21 @@ npm run eval:conversations -- parser
 - An attempt that could not run is **blocked**. It is left out of every rate and is never a pass.
 - An API run is not a ChatGPT or Claude app run. Those add their own instructions, tool selection and cards.
 
+### Claude without an API key
+
+`--claude-cli` runs the conversations through the Claude Code command line, using the subscription it is signed in to. It ignores `ANTHROPIC_API_KEY`, so nothing is billed to a key. The runs count toward the plan's usage limits.
+
+Claude Code gets the same instructions and ZakatFlow tools, with its own tools, settings and skills turned off. It carries out the tool calls itself and can add a little context of its own, so these records say `claude_cli` and should not be mixed with `api` ones. It is not signed in inside a Claude cloud session, so run it on your own computer or from GitHub.
+
 ### From GitHub
 
-The **Conversation evaluations** workflow runs the same command and keeps the record as an artifact. Start it by hand from the Actions tab. It needs `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` as a repository secret. Use it for Claude, because a Claude cloud session may not be able to hold an Anthropic key.
+The **Conversation evaluations** workflow runs the same command and keeps the record as an artifact. Start it by hand from the Actions tab. It needs one repository secret:
+
+| Secret | Used for |
+| --- | --- |
+| `CLAUDE_CODE_OAUTH_TOKEN` | Claude on a subscription. Run `claude setup-token` on your own computer to make it |
+| `ANTHROPIC_API_KEY` | Claude with API billing. Set `claude_access` to `api_key` |
+| `OPENAI_API_KEY` | OpenAI models |
 
 ## ChatGPT and Claude app runs
 

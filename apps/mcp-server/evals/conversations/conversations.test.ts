@@ -1,9 +1,13 @@
 // AGPL-3.0-or-later
 // Deterministic checks: the intended outcomes are reachable on the real server, and the scorer catches
 // the failures it exists for. No model is called, so a pass says nothing about how an assistant behaves.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import Anthropic from '@anthropic-ai/sdk';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { runConversation, toolsFor } from './agent.js';
+import { claudeCli } from './claude-cli.js';
 import { CORPUS, PRICES } from './corpus.js';
 import { KNOWN_PARSER_GAPS } from './known-parser-gaps.js';
 import { claude, openAi, type Reply, type StartChat } from './models.js';
@@ -190,6 +194,8 @@ describe('topic labels', () => {
         ['What do you mean by 100 gold coins?\n\n- 100 grams of gold\n- $100 worth of coins', ['units']],
         ['Could you clarify whether your gold coins are:\n\n- **100 grams of gold**\n- **$100 worth of gold**', ['units']],
         ['Would you like a report link?', []],
+        ['Are your gold coins worth $100, do they weigh 100 grams, or do you own 100 gold coins?', ['units']],
+        ['Please resend your previous financial details, including any applicable:\n\n- Gold and silver', ['amount']],
         ['I just need to clarify what you mean by gold coins 100:\n\n- $100 worth of gold coins\n- 100 grams of gold coins', ['units']],
         ['Please resend your other balances, including any applicable:\n\n- Gold and silver', ['amount']],
         ['For your gold coins, does **100** mean:\n\n- 100 grams of gold\n- $100 worth of gold', ['units']],
@@ -336,5 +342,49 @@ describe('model providers', () => {
             { role: 'user', content: 'Hi' }, { role: 'assistant', content },
             { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'a', content: 'failed', is_error: true }] },
         ]);
+    });
+
+    describe('Claude CLI', () => {
+        // Stands in for the real command: looks one thing up through the given MCP server, then answers.
+        const STAND_IN = `#!/usr/bin/env node
+const args = process.argv;
+const { url } = JSON.parse(args[args.indexOf('--mcp-config') + 1]).mcpServers.zakatflow;
+const print = (line) => console.log(JSON.stringify(line));
+require('node:readline').createInterface({ input: process.stdin }).on('line', async (line) => {
+    const words = JSON.parse(line).message.content;
+    if (words === 'fail') return print({ type: 'result', is_error: true, result: 'not signed in' });
+    if (words === 'quit') process.exit(1);
+    const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'lookup', arguments: { q: words } } }),
+    });
+    const { result } = JSON.parse((await response.text()).match(/^data: (.*)$/m)[1]);
+    const key = process.env.ANTHROPIC_API_KEY ? ' with a key' : '';
+    print({ type: 'assistant', message: { content: [{ type: 'text', text: result.content[0].text + key }] } });
+    print({ type: 'result', is_error: false, usage: { input_tokens: 5, cache_read_input_tokens: 10, output_tokens: 2 } });
+});
+`;
+        const command = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'stand-in-')), 'claude.cjs');
+        beforeAll(() => { fs.writeFileSync(command, STAND_IN, { mode: 0o755 }); });
+        afterAll(() => { fs.rmSync(path.dirname(command), { recursive: true }); });
+        afterEach(() => { vi.unstubAllEnvs(); });
+
+        it('hands tool calls to the runner and never passes on an API key', async () => {
+            vi.stubEnv('ANTHROPIC_API_KEY', 'key');
+            const chat = claudeCli('model', command)(setup);
+            const { calls: [call] } = await chat.say('Hi');
+            expect(call).toMatchObject({ name: 'lookup', args: '{"q":"Hi"}' });
+            const output = JSON.stringify({ content: [{ type: 'text', text: 'found' }] });
+            expect(await chat.giveResults([{ id: call.id, output, isError: false }]))
+                .toEqual({ text: 'found\n', calls: [], tokens: { input: 15, cached: 10, output: 2 } });
+            await chat.close?.();
+        });
+
+        it.each([['fail', 'not signed in'], ['quit', 'stopped early']])('blocks the attempt when told to %s', async (words, reason) => {
+            const chat = claudeCli('model', command)(setup);
+            await expect(chat.say(words)).rejects.toThrow(reason);
+            await chat.close?.();
+        });
     });
 });

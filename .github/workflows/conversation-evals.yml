@@ -1,5 +1,8 @@
 # Runs the synthetic conversations with a real model. Started by hand because each run is billed.
-# Needs the repository secret ANTHROPIC_API_KEY for claude-* models, or OPENAI_API_KEY for the rest.
+# claude-* models need one repository secret:
+#   CLAUDE_CODE_OAUTH_TOKEN, made with `claude setup-token`, uses a Claude subscription through the Claude CLI
+#   ANTHROPIC_API_KEY uses API billing
+# Other models need OPENAI_API_KEY.
 name: Conversation evaluations
 on:
   workflow_dispatch:
@@ -8,6 +11,10 @@ on:
         description: Model ID, for example claude-opus-5-6 or chat-latest
         required: true
         default: claude-opus-5-6
+      claude_access:
+        description: How to pay for claude-* models
+        type: choice
+        options: [subscription, api_key]
       instructions:
         description: server_only is what Claude connectors get, packaged is what the ChatGPT plugin gets
         type: choice
@@ -20,7 +27,7 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -30,17 +37,23 @@ jobs:
           node-version: 22
       - run: npm ci --ignore-scripts --no-fund --no-audit
       - run: npm run build -w packages/core
+      - name: Install the Claude CLI
+        if: startsWith(inputs.model, 'claude-') && inputs.claude_access == 'subscription'
+        run: |
+          npm install --global --no-fund --no-audit @anthropic-ai/claude-code@2.1.358
+          echo "THROUGH=--claude-cli" >> "$GITHUB_ENV"
       - name: Run
         working-directory: apps/mcp-server
         env:
           MODEL: ${{ inputs.model }}
           INSTRUCTIONS: ${{ inputs.instructions }}
           ATTEMPTS: ${{ inputs.attempts }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           set -o pipefail
-          npm run -s eval:conversations -- run --model "$MODEL" --instructions "$INSTRUCTIONS" --attempts "$ATTEMPTS" | tee -a "$GITHUB_STEP_SUMMARY"
+          npm run -s eval:conversations -- run --model "$MODEL" --instructions "$INSTRUCTIONS" --attempts "$ATTEMPTS" $THROUGH | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
