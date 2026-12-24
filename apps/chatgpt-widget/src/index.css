@@ -216,3 +216,5 @@ body {
 .zf-actions button + button { background: var(--zf-surface-subtle); color: var(--zf-text); border: 1px solid var(--zf-border); }
 .zf-actions button:disabled { cursor: wait; }
 .zf-card :is(a, select, button):focus-visible { outline: 2px solid var(--zf-accent-text); outline-offset: 2px; }
+.zf-selector { min-height: 44px; border: 1px solid var(--zf-border); border-radius: .5rem;
+    padding: .4rem .6rem; background: var(--zf-card-bg); color: var(--zf-text); max-width: 100%; }

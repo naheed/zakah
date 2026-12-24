@@ -1,4 +1,5 @@
 // AGPL-3.0-or-later
+import { useEffect, useState } from 'react';
 import { PriceDate } from './Nisab';
 import { isAmount, money } from '../format';
 import type { ComparisonResult, MethodologyEntry } from '../types';
@@ -17,6 +18,12 @@ function threshold(entry: MethodologyEntry) {
 export function MethodologyComparisonCard({ result }: { result: ComparisonResult }) {
     const rows = result.comparisons;
     const valid = rows.filter(available);
+    const [referenceId, setReference] = useState('');
+    const reference = valid.find(row => row.methodologyId === referenceId);
+
+    useEffect(() => {
+        if (referenceId && !reference) setReference('');
+    }, [referenceId, reference]);
     const tied = valid.length === rows.length && valid.length > 1 &&
         valid.every(row => money(row.zakatDue) === money(valid[0].zakatDue));
 
@@ -24,7 +31,17 @@ export function MethodologyComparisonCard({ result }: { result: ComparisonResult
         <section className="zf-card animate-fade-in">
             <h2>Compare Zakat estimates</h2>
             <p className="zf-muted">{tied ? 'Same estimate across all methods' : rows.length + ' calculation methods'}</p>
-            <ul aria-label="Zakat estimates by method">
+            {valid.length > 1 && !tied &&
+                <label className="zf-pair zf-muted mt-3">
+                    Compare with
+                    <select className="zf-selector" value={referenceId}
+                        onChange={event => setReference(event.currentTarget.value)}>
+                        <option value="">No reference</option>
+                        {valid.map(entry =>
+                            <option key={entry.methodologyId} value={entry.methodologyId}>{entry.methodologyName}</option>)}
+                    </select>
+                </label>}
+            <ul aria-live="polite" aria-label="Zakat estimates by method">
                 {rows.map(entry => (
                     <li key={entry.methodologyId} className="zf-method">
                         <div className="zf-pair">
@@ -35,6 +52,9 @@ export function MethodologyComparisonCard({ result }: { result: ComparisonResult
                             {isAmount(entry.netZakatableWealth) && <small>Net wealth {money(entry.netZakatableWealth)}</small>}
                             {threshold(entry)}
                         </div>}
+                        {reference && !tied && available(entry) && <small>
+                            {entry === reference ? 'Reference method' : difference(entry.zakatDue, reference.zakatDue)}
+                        </small>}
                     </li>
                 ))}
             </ul>
@@ -43,4 +63,12 @@ export function MethodologyComparisonCard({ result }: { result: ComparisonResult
             <p className="zf-disclaimer">For a personal ruling, consult a qualified scholar.</p>
         </section>
     );
+}
+
+// Compare the displayed cents, including when underlying amounts differ by fractions of a cent.
+function difference(amount: number, reference: number) {
+    const cents = (n: number) => Number(money(n).replace(/[^0-9]/g, ''));
+    const delta = cents(amount) - cents(reference);
+    if (delta === 0) return 'Same estimate as reference';
+    return money(Math.abs(delta) / 100) + (delta > 0 ? ' more' : ' less') + ' than reference';
 }

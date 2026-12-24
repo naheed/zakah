@@ -1,6 +1,6 @@
 // AGPL-3.0-or-later
 import { afterEach, expect, it } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, fireEvent } from '@testing-library/react';
 import { MethodologyComparisonCard } from '../components/MethodologyComparisonCard';
 import type { MethodologyEntry } from '../types';
 
@@ -29,4 +29,16 @@ it('distinguishes partial responses and real zeros', () => {
     show(row('A',25),row('B',25),row('C'),{...row('D',0),error:'failed'});
     expect(screen.getAllByText('Unavailable')).toHaveLength(2);
     expect(screen.queryByText(/Same estimate|^\$0.00$/)).toBeNull();
+});
+it('changes reference locally, excludes failed rows and resets when the method disappears',()=>{
+    const ui = show(row('Hanafi',1750),row('Shafi’i',1625),row('Bradford',875),row('Unavailable'));
+    const select = screen.getByRole('combobox',{name:/Compare with/});
+    expect(screen.getAllByRole('option')).toHaveLength(4);
+    fireEvent.change(select,{target:{value:'Hanafi'}});
+    screen.getByText('$125.00 less than reference');
+    screen.getByText('$875.00 less than reference');
+    fireEvent.change(select,{target:{value:'Bradford'}});
+    screen.getByText('$875.00 more than reference');
+    ui.rerender(<MethodologyComparisonCard result={{type:'comparison',comparisons:[row('A',3),row('B',5)]}}/>);
+    expect(screen.queryByText('Reference method')).toBeNull();
 });
