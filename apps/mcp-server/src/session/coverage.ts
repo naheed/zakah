@@ -1,8 +1,8 @@
 // AGPL-3.0-or-later
 import { financialFields } from '../tools/financial_input.js';
-import type { SessionAssetType } from './store.js';
+import type { SessionAssetType, ZakatSessionState } from './store.js';
 
-/** What each guided category means. Anything else needs a calculate_zakat field of its own. */
+/** What each basic category means. Everything else is a detailed entry under its own calculate_zakat field name. */
 export const SESSION_CATEGORIES: Record<SessionAssetType, string> = {
     cash: 'Cash and bank balances',
     gold: 'Investment gold (coins, bars) in USD, not jewelry',
@@ -12,18 +12,26 @@ export const SESSION_CATEGORIES: Record<SessionAssetType, string> = {
     loans: 'Debts due now, such as credit cards',
 };
 
-/**
- * Every other calculate_zakat amount, with the guided category it may already be counted in.
- * The type makes a new financial field fail to compile until someone decides where it belongs.
- */
-type InSession = 'cash' | 'gold_value' | 'silver_value' | 'stocks' | 'retirement_total' | 'loans';
+type Basic = 'cash' | 'gold_value' | 'silver_value' | 'stocks' | 'retirement_total' | 'loans';
 type NotAnAmount = 'over_59_half' | 'first_retirement_access_year';
-export type OutsideField = Exclude<keyof typeof financialFields, InSession | NotAnAmount>;
+export type DetailField = Exclude<keyof typeof financialFields, Basic | NotAnAmount>;
 
-const MAY_OVERLAP: Record<OutsideField, SessionAssetType | null> = {
+/** Another way to enter a basic category. findConflict rejects both at once, so one replaces the other. */
+const ALTERNATIVE_TO = {
     gold_grams: 'gold',
-    gold_jewelry: 'gold',
     silver_grams: 'silver',
+    roth_ira_contributions: 'retirement',
+    roth_ira_earnings: 'retirement',
+    traditional_ira: 'retirement',
+    four_oh_one_k: 'retirement',
+} as const satisfies Partial<Record<DetailField, SessionAssetType>>;
+
+/**
+ * The basic category that may already include each remaining amount. Only the user knows, so both can count
+ * once they say so. The type makes a new financial field fail to compile until someone decides where it belongs.
+ */
+const MAY_BE_INSIDE: Record<Exclude<DetailField, keyof typeof ALTERNATIVE_TO>, SessionAssetType | null> = {
+    gold_jewelry: 'gold',
     silver_jewelry: 'silver',
     crypto: null,
     crypto_trading: null,
@@ -33,10 +41,6 @@ const MAY_OVERLAP: Record<OutsideField, SessionAssetType | null> = {
     active_trading: 'stocks',
     reits: 'stocks',
     dividends: 'cash',
-    roth_ira_contributions: 'retirement',
-    roth_ira_earnings: 'retirement',
-    traditional_ira: 'retirement',
-    four_oh_one_k: 'retirement',
     hsa_balance: null,
     revocable_trust: null,
     irrevocable_trust: null,
@@ -56,18 +60,23 @@ const MAY_OVERLAP: Record<OutsideField, SessionAssetType | null> = {
     living_expenses: null,
 };
 
-export const OUTSIDE_FIELDS = Object.keys(MAY_OVERLAP) as [OutsideField, ...OutsideField[]];
-export const isOutside = (type: string): type is OutsideField => Object.hasOwn(MAY_OVERLAP, type);
+export const DETAIL_FIELDS = [...Object.keys(ALTERNATIVE_TO), ...Object.keys(MAY_BE_INSIDE)] as [DetailField, ...DetailField[]];
+export const isDetail = (type: string): type is DetailField => (DETAIL_FIELDS as string[]).includes(type);
+export const enteredDetails = (session: Pick<ZakatSessionState, 'details'>) => Object.keys(session.details) as DetailField[];
 
-/** Names nonzero guided balances that may already include an outside amount. */
-export function possibleOverlaps(
-    balances: Record<SessionAssetType, number>,
-    outside: Partial<Record<OutsideField, number>>,
-) {
-    const overlaps = new Map<SessionAssetType, OutsideField[]>();
-    for (const field of Object.keys(outside) as OutsideField[]) {
-        const category = MAY_OVERLAP[field];
-        if (category && balances[category] > 0) overlaps.set(category, [...overlaps.get(category) ?? [], field]);
+export const alternativeTo = (field: DetailField): SessionAssetType | undefined =>
+    (ALTERNATIVE_TO as Partial<Record<DetailField, SessionAssetType>>)[field];
+export const mayBeInside = (field: DetailField): SessionAssetType | null =>
+    (MAY_BE_INSIDE as Partial<Record<DetailField, SessionAssetType | null>>)[field] ?? null;
+
+/** Pairs that may be the same money, until the user says that they are separate. */
+export function possibleOverlaps(session: Pick<ZakatSessionState, 'balances' | 'details' | 'separate'>) {
+    const overlaps = new Map<SessionAssetType, DetailField[]>();
+    for (const field of enteredDetails(session)) {
+        const category = mayBeInside(field);
+        if (category && session.balances[category] > 0 && !session.separate.includes(field)) {
+            overlaps.set(category, [...overlaps.get(category) ?? [], field]);
+        }
     }
     return [...overlaps].map(([category, fields]) => ({ category, fields }));
 }

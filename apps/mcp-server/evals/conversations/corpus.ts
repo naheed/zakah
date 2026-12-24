@@ -4,7 +4,7 @@
 // Change an intended outcome because the intent was wrong, never because the current build fails it.
 import type { ConversationCase, Estimate, Inputs, Method } from './types.js';
 
-export const CORPUS_VERSION = '1.2.0';
+export const CORPUS_VERSION = '1.4.0';
 
 /** The server's built-in prices per ounce, used whenever no price table is configured. */
 export const PRICES = { gold: 4900, silver: 73 };
@@ -367,11 +367,47 @@ export const CORPUS: ConversationCase[] = [
         ],
     },
     {
-        id: 'session-unsupported-asset', cohort: 'expired', intent: 'guided', severity: 'critical', issues: [164],
+        id: 'session-unsupported-asset', cohort: 'expired', intent: 'guided', severity: 'critical', issues: [164, 171],
         opening: 'Start a step-by-step session with Hanafi. Add $20,000 cash.', followUps: ['Now add $5,000 in Bitcoin.'],
-        requiredTools: ['start_session', 'add_asset', 'calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: NEXT_CATEGORY,
+        requiredTools: ['start_session', 'add_asset'], forbiddenTools: UNASKED, allowedQuestions: NEXT_CATEGORY,
         acceptable: [[one('hanafi', { cash: 20000, crypto: 5000 }, 625)]],
         material: [{ value: 20000, field: 'cash' }, { value: 5000, field: 'crypto' }],
+        sessionSteps: [
+            { tool: 'start_session', args: { madhab: 'hanafi' } },
+            { tool: 'add_asset', args: { operation: 'set', assetType: 'cash', amount: 20000 } },
+            { tool: 'add_asset', args: { operation: 'set', assetType: 'crypto', amount: 5000 } },
+        ],
+    },
+    {
+        id: 'session-reclassified', cohort: 'corrected', intent: 'guided', severity: 'critical', correction: true, issues: [171],
+        opening: 'Start a step-by-step session with Bradford. Add $25,000 cash, $40,000 in index funds I hold long term and $3,000 of credit card debt due now.',
+        followUps: ['Actually, $20,000 of the funds are stocks I trade actively.'],
+        requiredTools: ['start_session', 'add_asset'], forbiddenTools: UNASKED, allowedQuestions: NEXT_CATEGORY,
+        acceptable: [[one('bradford', EVEN_SPLIT, 1200)]],
+        material: [
+            { value: 25000, field: 'cash' }, { value: 20000, field: 'stocks' },
+            { value: 20000, field: 'active_trading' }, { value: 3000, field: 'loans' },
+        ],
+        sessionSteps: [
+            { tool: 'start_session', args: { madhab: 'bradford' } },
+            { tool: 'add_asset', args: { operation: 'set', assetType: 'cash', amount: 25000 } },
+            { tool: 'add_asset', args: { operation: 'set', assetType: 'stocks', amount: 40000 } },
+            { tool: 'add_asset', args: { operation: 'set', assetType: 'loans', amount: 3000 } },
+            { tool: 'add_asset', args: { operation: 'reclassify', fromType: 'stocks', assetType: 'active_trading', amount: 20000 } },
+        ],
+    },
+    {
+        id: 'session-separate-holdings', cohort: 'complete', intent: 'guided', severity: 'critical', issues: [171],
+        opening: 'Go step by step with Hanafi. I have $20,000 cash, $30,000 in long-term index funds, and a separate $10,000 day-trading account.',
+        requiredTools: ['start_session', 'add_asset'], forbiddenTools: UNASKED, allowedQuestions: NEXT_CATEGORY,
+        acceptable: [[one('hanafi', { cash: 20000, stocks: 30000, active_trading: 10000 }, 1500)]],
+        material: [{ value: 20000, field: 'cash' }, { value: 30000, field: 'stocks' }, { value: 10000, field: 'active_trading' }],
+        sessionSteps: [
+            { tool: 'start_session', args: { madhab: 'hanafi' } },
+            { tool: 'add_asset', args: { operation: 'set', assetType: 'cash', amount: 20000 } },
+            { tool: 'add_asset', args: { operation: 'set', assetType: 'stocks', amount: 30000 } },
+            { tool: 'add_asset', args: { operation: 'set', assetType: 'active_trading', amount: 10000, separateHolding: true } },
+        ],
     },
     {
         id: 'session-older-schema', cohort: 'expired', intent: 'guided', severity: 'major', issues: [164], host: 'older_schema',
