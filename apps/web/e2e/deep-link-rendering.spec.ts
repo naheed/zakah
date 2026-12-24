@@ -137,6 +137,28 @@ test.describe('Deep-Link Rendering (Phase 4)', () => {
         });
     });
 
+    test('Every click on a report link opens that report, in the same tab and in new ones', async ({ page, context }) => {
+        test.setTimeout(60000);
+        const report = (cash: number) => buildDeepLink({
+            checkingAccounts: cash,
+            goldInvestmentValue: 10000,
+            hasPreciousMetals: true,
+            madhab: 'bradford',
+        });
+        const zakatDue = (p: typeof page) => p.getByTestId('zakat-due-amount');
+
+        await page.goto(report(20000));
+        await expect(zakatDue(page)).toHaveText('$750', { timeout: 20000 });
+
+        await page.goto(report(100000));
+        await expect(zakatDue(page)).toHaveText('$2,750', { timeout: 20000 });
+
+        // A new tab can't read the history saved by the first one
+        const newTab = await context.newPage();
+        await newTab.goto(report(20000));
+        await expect(zakatDue(newTab)).toHaveText('$750', { timeout: 20000 });
+    });
+
     test('Multiple madhab payloads render without errors', async ({ page }) => {
         test.setTimeout(120000);
 

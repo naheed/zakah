@@ -4,6 +4,7 @@ import { useZakatPersistence } from '@/hooks/useZakatPersistence';
 import { ZAKAT_PRESETS, defaultFormData } from '@zakatflow/core';
 import { trackEvent, AnalyticsEvents } from '@/lib/analytics';
 import { Madhab } from '@zakatflow/core';
+import { getResultsStepIndex } from '@/lib/wizardSteps';
 
 /**
  * Validates if the provided string is a known ZMCS preset ID
@@ -126,10 +127,7 @@ export function useCalculatorDeepLink() {
                 updateFormData({ nisabStandard: defaultFormData.nisabStandard, ...loadedData });
 
                 // If data provided, assume they want to see results
-                const resultsIndex = getStepIndexById('results');
-                if (resultsIndex !== null) {
-                    setStepIndex(resultsIndex);
-                }
+                setStepIndex(getResultsStepIndex({ ...defaultFormData, ...loadedData }));
 
                 trackEvent('DeepLink', AnalyticsEvents.WIZARD.HYDRATE, 'success');
                 newParams.delete('data');
