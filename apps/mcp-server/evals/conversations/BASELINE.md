@@ -122,3 +122,31 @@ Six guided cases of corpus 1.4.0, 3 attempts each, model `chat-latest` through t
 | server_only (Claude and other clients) | 17 / 17 | 0 / 41 | 6 / 6 | 1 |
 
 The blocked attempts hit an API limit and did not finish. Only these cases were run, so this says nothing about the other conversations. `session-unsupported-asset` no longer requires `calculate_zakat`, because the session now totals the added asset itself, so its results are not comparable with earlier ones.
+
+# First Claude run and a cheaper OpenAI model, 24 December 2026
+
+The 46 cases of corpus 1.2.0, **1 attempt each**, on the same server code as the section above.
+
+| Model | Through | Instructions | Correct / eligible | Unaccounted / supplied amounts | Corrections made / attempted |
+| --- | --- | --- | --- | --- | --- |
+| `claude-opus-5-6` | Claude CLI | server_only | 43 / 46 | 1 / 91 | 8 / 8 |
+| `gpt-6-luna` | OpenAI API | packaged | 44 / 46 | 1 / 91 | 8 / 8 |
+| `gpt-6-luna` | OpenAI API | server_only | 41 / 46 | 3 / 91 | 8 / 8 |
+
+**Claude** ([run](https://github.com/naheed/zakah/actions/runs/51645958124)) passed every critical case and gave no wrong amount. All three misses were questions the cases did not allow, and each was reasonable: which method the user's mother follows, which method to explain, and details of the earlier balances it needed. Corpus 1.6.0 allows them. The counted total stays as first scored.
+
+**`gpt-6-luna`** is now the default for OpenAI runs because it costs about 1/60 as much as `chat-latest`. Real weaknesses in these runs: it asked only for the value or weight of "gold coins 100", it asked twice whether a 401(k) was vested, and it answered a what-if without saying the earlier figure still stands. Compare it only with its own earlier runs.
+
+The models differ, so these totals do not rank the instructions or the assistants. The Claude record was not kept, because the cloud session could not download it. Later runs print it in the log.
+
+# After #172, 24 December 2026
+
+The seven `guided-*` cases, 3 attempts each, model `gpt-6-luna` through the OpenAI API. All were run with server_only guidance, and the first commit also with packaged.
+
+| Build | Correct / eligible | Asked an optional question about more holdings in two or more turns | A later turn asks about a named category, such as gold |
+| --- | --- | --- | --- |
+| `181a4bf` | 21 / 21 (packaged also 21 / 21) | 11 of 18 | 14 of 18 |
+| `772bebb`, question returned once | 21 / 21 | 10 of 18 | 11 of 18 |
+| `82571b2`, no list of unanswered categories | 21 / 21 | 9 of 18 | 4 of 18 |
+
+The repeat counts come from reading and keywords, not the scorer, and leave out the three restart conversations. What remains is mostly "add anything else, or finish?". No Claude model had run these cases.
