@@ -25,6 +25,7 @@ import { WhyTooltip } from "../WhyTooltip";
 import { getFiqhExplanations } from "@/content/fiqhExplanations";
 import { ZAKAT_PRESETS } from "@zakatflow/core";
 import { UploadedDocument } from "@zakatflow/core";
+import { useNisab } from "@/hooks/useNisab";
 import { AssetStepProps, getDocumentContributionsForField } from "@/hooks/useDocumentExtraction";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -35,6 +36,9 @@ import { cn } from "@/lib/utils";
 
 export function PreciousMetalsStep({ data, updateData, uploadedDocuments, onDocumentAdded, onRemoveDocument, questionNumber }: AssetStepProps) {
   const isHousehold = data.isHousehold;
+  const { data: prices } = useNisab();
+  const goldPrice = prices?.gold_price ?? GOLD_PRICE_PER_OUNCE;
+  const silverPrice = prices?.silver_price ?? SILVER_PRICE_PER_OUNCE;
   const [inputMode, setInputMode] = useState<'weight' | 'value'>('weight');
   const config = ZAKAT_PRESETS[data.madhab] || ZAKAT_PRESETS['bradford'];
   const fiqhExplanations = getFiqhExplanations(config);
@@ -76,14 +80,14 @@ export function PreciousMetalsStep({ data, updateData, uploadedDocuments, onDocu
             <div className="grid md:grid-cols-2 gap-6">
               <WeightConverter
                 label="Investment Gold (Coins/Bars)"
-                pricePerOunce={GOLD_PRICE_PER_OUNCE}
+                pricePerOunce={goldPrice}
                 value={data.goldInvestmentValue}
                 onChange={(value) => updateData({ goldInvestmentValue: value })}
                 isHousehold={isHousehold}
               />
               <WeightConverter
                 label="Gold Jewelry (Wearable)"
-                pricePerOunce={GOLD_PRICE_PER_OUNCE}
+                pricePerOunce={goldPrice}
                 value={data.goldJewelryValue}
                 onChange={(value) => updateData({ goldJewelryValue: value })}
                 isHousehold={isHousehold}
@@ -100,14 +104,14 @@ export function PreciousMetalsStep({ data, updateData, uploadedDocuments, onDocu
             <div className="grid md:grid-cols-2 gap-6">
               <WeightConverter
                 label="Investment Silver"
-                pricePerOunce={SILVER_PRICE_PER_OUNCE}
+                pricePerOunce={silverPrice}
                 value={data.silverInvestmentValue}
                 onChange={(value) => updateData({ silverInvestmentValue: value })}
                 isHousehold={isHousehold}
               />
               <WeightConverter
                 label="Silver Jewelry"
-                pricePerOunce={SILVER_PRICE_PER_OUNCE}
+                pricePerOunce={silverPrice}
                 value={data.silverJewelryValue}
                 onChange={(value) => updateData({ silverJewelryValue: value })}
                 isHousehold={isHousehold}

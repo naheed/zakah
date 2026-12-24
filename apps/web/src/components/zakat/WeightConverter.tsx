@@ -192,7 +192,7 @@ export function WeightConverter({
         
         {/* Unit Selector */}
         <Select value={unit} onValueChange={(v) => handleUnitChange(v as WeightUnit)}>
-          <SelectTrigger className="w-24 h-12">
+          <SelectTrigger aria-label={`${label} weight unit`} className="w-24 h-12">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

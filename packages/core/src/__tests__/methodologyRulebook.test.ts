@@ -1,0 +1,149 @@
+import { describe, expect, it } from 'vitest';
+import { calculateAllMethodologies, calculateZakat, defaultFormData } from '../zakatCalculations';
+import { ZAKAT_PRESETS } from '../config';
+import type { EnhancedAssetBreakdown, Madhab, ZakatCalculationResult, ZakatFormData } from '../zakatTypes';
+import {
+    ALL_CATEGORIES_ON, ASSET_FIELDS, ASSET_SHARES, CATEGORY_FLAGS, DEFAULT_NISAB, LIABILITY_FIELDS,
+    LIABILITY_MULTIPLIERS, MADHABS, NEVER_COUNTED, NOT_MONEY, expectedZakat,
+} from './methodologyRulebook';
+
+const SILVER = 40;
+const GOLD = 3600;
+const SILVER_NISAB = (595 / 31.1035) * SILVER;
+const GOLD_NISAB = (85 / 31.1035) * GOLD;
+
+const run = (data: Partial<ZakatFormData>) => calculateZakat({ ...defaultFormData, ...ALL_CATEGORIES_ON, ...data }, SILVER, GOLD);
+
+const ASSET_GROUPS = [
+    'liquidAssets', 'preciousMetals', 'crypto', 'investments', 'retirement',
+    'trusts', 'realEstate', 'business', 'debtOwedToYou', 'illiquidAssets',
+] as const satisfies readonly (keyof EnhancedAssetBreakdown)[];
+
+/** The itemized report has to add up to the totals it sits under. */
+function expectBreakdownToMatch(result: ZakatCalculationResult) {
+    const { enhancedBreakdown: breakdown, assetBreakdown } = result;
+    const itemized = ASSET_GROUPS.reduce((sum, key) => sum + breakdown[key].zakatableAmount, 0);
+    expect(itemized).toBeCloseTo(result.totalAssets, 4);
+    expect(breakdown.liabilities.total).toBeCloseTo(result.totalLiabilities, 4);
+    const { exemptAssets, ...counted } = assetBreakdown;
+    expect(Object.values(counted).reduce((a, b) => a + b, 0)).toBeCloseTo(result.totalAssets, 4);
+}
+
+it('covers every methodology and every number on the form', () => {
+    expect([...MADHABS].sort()).toEqual(Object.keys(ZAKAT_PRESETS).sort());
+    const numbers = Object.entries(defaultFormData).filter(([, v]) => typeof v === 'number').map(([k]) => k);
+    expect([...ASSET_FIELDS, ...LIABILITY_FIELDS, ...NEVER_COUNTED, ...NOT_MONEY].sort()).toEqual(numbers.sort());
+});
+
+describe.each(MADHABS)('%s', (madhab) => {
+    describe.each([false, true])('over 59½: %s', (over59Half) => {
+        it.each(ASSET_FIELDS)('counts the right share of %s', (field) => {
+            // Cash keeps the total above nisab, whichever standard applies
+            const amounts = field === 'cashOnHand' ? { cashOnHand: 110_000 } : { cashOnHand: 100_000, [field]: 10_000 };
+            const result = run({ madhab, isOver59Half: over59Half, ...amounts });
+            expect(result.totalAssets).toBeCloseTo(100_000 + 10_000 * ASSET_SHARES[field][over59Half ? 1 : 0][madhab], 4);
+            expect(result.zakatDue).toBeCloseTo(expectedZakat(madhab, amounts, { over59Half }).zakatDue, 4);
+            expectBreakdownToMatch(result);
+        });
+    });
+
+    it.each(LIABILITY_FIELDS)('deducts the right amount for %s', (field) => {
+        const result = run({ madhab, cashOnHand: 100_000, [field]: 1_000 });
+        const deduction = 1_000 * LIABILITY_MULTIPLIERS[field][madhab];
+        expect(result.totalLiabilities).toBeCloseTo(deduction, 4);
+        expect(result.zakatDue).toBeCloseTo((100_000 - deduction) * 0.025, 4);
+        expectBreakdownToMatch(result);
+    });
+
+    it.each(NEVER_COUNTED)('never counts %s', (field) => {
+        const result = run({ madhab, cashOnHand: 100_000, [field]: 10_000 });
+        expect(result.zakatDue).toBeCloseTo(2_500, 4);
+        expectBreakdownToMatch(result);
+    });
+
+    it.each(Object.entries(CATEGORY_FLAGS))('ignores amounts until %s is on', (flag, fields) => {
+        const amounts = Object.fromEntries(fields.map((field) => [field, 10_000]));
+        const result = run({ madhab, cashOnHand: 100_000, ...amounts, [flag]: false });
+        expect(result.zakatDue).toBeCloseTo(2_500, 4);
+        expectBreakdownToMatch(result);
+    });
+
+    it('starts Zakat exactly at nisab, on its own default standard', () => {
+        const nisab = DEFAULT_NISAB[madhab] === 'gold' ? GOLD_NISAB : SILVER_NISAB;
+        const at = (cashOnHand: number) => run({ madhab, cashOnHand, nisabStandard: '' as never });
+        expect(at(1).nisab).toBeCloseTo(nisab, 6);
+        expect(at(at(1).nisab).zakatDue).toBeCloseTo(nisab * 0.025, 6);
+        expect(at(nisab - 0.01).zakatDue).toBe(0);
+        // The user's own choice wins over the methodology's default
+        expect(run({ madhab, nisabStandard: 'gold' }).nisab).toBeCloseTo(GOLD_NISAB, 6);
+        expect(run({ madhab, nisabStandard: 'silver' }).nisab).toBeCloseTo(SILVER_NISAB, 6);
+    });
+
+    it('uses the solar rate, except on income with its own rate', () => {
+        const amounts = { cashOnHand: 100_000, rentalPropertyIncome: 10_000 };
+        const result = run({ madhab, calendarType: 'solar', ...amounts });
+        expect(result.zakatDue).toBeCloseTo(expectedZakat(madhab, amounts, { solar: true }).zakatDue, 4);
+    });
+
+    it('takes haram dividends out before counting the rest', () => {
+        const result = run({ madhab, cashOnHand: 100_000, dividends: 1_000, dividendPurificationPercent: 5, interestEarned: 40 });
+        expect(result.totalAssets).toBeCloseTo(100_950, 4);
+        expect(result.dividendsToPurify).toBeCloseTo(50, 4);
+        expect(result.interestToPurify).toBe(40);
+        expectBreakdownToMatch(result);
+    });
+
+    it('respects plan limits on early withdrawal only where access matters', () => {
+        const share = (data: Partial<ZakatFormData>) => run({ madhab, fourOhOneKVestedBalance: 10_000, ...data }).totalAssets / 10_000;
+        const netAccessible = !['bradford', 'tahir_anwar'].includes(madhab);
+        const normal = ASSET_SHARES.fourOhOneKVestedBalance[0][madhab];
+        expect(share({ retirementWithdrawalAllowed: false })).toBeCloseTo(netAccessible ? 0 : normal, 6);
+        expect(share({ retirementWithdrawalLimit: 0.5 })).toBeCloseTo(netAccessible ? normal / 2 : normal, 6);
+        expect(share({ estimatedTaxRate: 0.4 })).toBeCloseTo(netAccessible ? 0.5 : normal, 6);
+    });
+
+    it('leaves an irrevocable trust out until it is accessible', () => {
+        const result = run({ madhab, cashOnHand: 100_000, irrevocableTrustValue: 10_000, irrevocableTrustAccessible: false });
+        expect(result.zakatDue).toBeCloseTo(2_500, 4);
+        expect(result.enhancedBreakdown.exempt.total).toBe(10_000);
+    });
+
+    it('agrees with the rulebook on 150 mixed portfolios', () => {
+        const random = seededRandom(madhab);
+        for (let i = 0; i < 150; i++) {
+            const amounts: Record<string, number> = {};
+            for (const field of ASSET_FIELDS) if (random() < 0.3) amounts[field] = Math.round(random() * 5_000_000) / 100;
+            for (const field of LIABILITY_FIELDS) if (random() < 0.3) amounts[field] = Math.round(random() * 500_000) / 100;
+            const over59Half = random() < 0.5;
+            const solar = random() < 0.3;
+            const nisabStandard = random() < 0.5 ? 'gold' : 'silver';
+            const expected = expectedZakat(madhab, amounts, { over59Half, solar, nisab: nisabStandard === 'gold' ? GOLD_NISAB : SILVER_NISAB });
+            const result = run({ madhab, isOver59Half: over59Half, calendarType: solar ? 'solar' : 'lunar', nisabStandard, ...amounts });
+            const context = JSON.stringify({ amounts, over59Half, solar, nisabStandard });
+            expect(result.totalAssets, context).toBeCloseTo(expected.assets, 4);
+            expect(result.totalLiabilities, context).toBeCloseTo(expected.liabilities, 4);
+            expect(result.netZakatableWealth, context).toBeCloseTo(expected.net, 4);
+            expect(result.zakatDue, context).toBeCloseTo(expected.zakatDue, 4);
+            expectBreakdownToMatch(result);
+        }
+    });
+});
+
+it('calculates every methodology at once the same way as one at a time', () => {
+    const data = { ...defaultFormData, ...ALL_CATEGORIES_ON, cashOnHand: 50_000, goldJewelryValue: 8_000, passiveInvestmentsValue: 90_000, monthlyMortgage: 1_500 };
+    const { results, methodologies } = calculateAllMethodologies(data, SILVER, GOLD);
+    expect(methodologies).toEqual(Object.keys(ZAKAT_PRESETS));
+    for (const madhab of MADHABS) expect(results[madhab]).toEqual(calculateZakat({ ...data, madhab }, SILVER, GOLD));
+});
+
+/** The same portfolios on every run, so a failure can be reproduced. */
+function seededRandom(seed: Madhab) {
+    let state = [...seed].reduce((hash, char) => Math.imul(hash ^ char.charCodeAt(0), 16777619), 2166136261) >>> 0;
+    return () => {
+        state = (state + 0x6d2b79f5) >>> 0;
+        let t = state;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}

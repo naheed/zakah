@@ -31,7 +31,9 @@
 //   stay in sync with the corresponding ZMCS config values.
 //
 
-import { Madhab } from './zakatTypes';
+import type { Madhab, ZakatFormData } from './zakatTypes';
+import { getRetirementAge, isFirstAccessAssessment } from './calculators/assets';
+import { ZAKAT_PRESETS } from './config/presets';
 
 /** UI-facing madhab rules (display only — calculation uses ZMCS configs). */
 export interface MadhhabRules {
@@ -160,7 +162,7 @@ export function getScholarlyDifferences(
             appliedOpinion: '30% of value (underlying assets proxy)',
             madhhabOpinion: '100% of market value',
             supportingScholars: ['Sheikh Joe Bradford', 'AAOIFI'],
-            methodologyLink: '/methodology#investments',
+            methodologyLink: '/methodology#stocks',
             basis: 'Only zakatable underlying assets count, not fund structure premium',
         });
     }
@@ -172,7 +174,7 @@ export function getScholarlyDifferences(
             appliedOpinion: 'Only dividends/income zakatable (not market value)',
             madhhabOpinion: '100% of market value (other schools)',
             supportingScholars: ['AMJA Fatwa Committee'],
-            methodologyLink: '/methodology#investments',
+            methodologyLink: '/methodology#stocks',
             basis: 'Stocks treated as exploited assets (al-māl al-mustaghall) — like rental property, only income is zakatable',
         });
     }
@@ -196,7 +198,7 @@ export function getScholarlyDifferences(
             appliedOpinion: '30% underlying-assets proxy (2.5% rate)',
             madhhabOpinion: '10% on net profits for industrial companies (agricultural analogy)',
             supportingScholars: ['Dr. Yusuf Al-Qaradawi'],
-            methodologyLink: '/methodology#investments',
+            methodologyLink: '/methodology#stocks',
             basis: 'Fiqh al-Zakah: industrial companies (transport, hotels, manufacturing) should pay Zakat on net profits at 10%, analogous to agricultural produce. The 30% proxy is accepted as a practical simplification.',
         });
         differences.push({
@@ -212,7 +214,7 @@ export function getScholarlyDifferences(
             appliedOpinion: 'Year-end balance method (salary accumulated as cash)',
             madhhabOpinion: 'Immediate Zakat on salary upon receipt at 2.5%',
             supportingScholars: ['Dr. Yusuf Al-Qaradawi'],
-            methodologyLink: '/methodology#cash',
+            methodologyLink: '/methodology#liquid',
             basis: 'Fiqh al-Zakah: strong proponent of Zakat al-Mustafad — paying Zakat on professional income immediately upon receipt without waiting for the Hawl. ZakatFlow uses a year-end balance model.',
         });
     }
@@ -256,7 +258,11 @@ export function getMethodologyDescription(madhab: Madhab): string {
  * Returns centralized explanation strings for asset rulings based on the selected methodology.
  * Used by PDF and CSV reports to ensure consistency.
  */
-export function getAssetRuleExplanations(madhab: Madhab) {
+/**
+ * One-line summary of how each asset category is treated, for reports.
+ * Pass the form data so the retirement line matches the person's age.
+ */
+export function getAssetRuleExplanations(madhab: Madhab, data?: ZakatFormData) {
     const rules = MADHAB_RULES[madhab] || MADHAB_RULES.bradford;
 
     return {
@@ -270,13 +276,7 @@ export function getAssetRuleExplanations(madhab: Madhab) {
                 ? `Split Strategy (${(rules.passiveInvestmentRate * 100).toFixed(0)}% Passive)`
                 : "100% Market Value"
         },
-        retirement: {
-            ruling: rules.retirementMethod === 'bradford_exempt' ? "Exempt" :
-                rules.retirementMethod === 'full' ? "100%" : "Accessible",
-            sub: rules.retirementMethod === 'bradford_exempt' ? "Exempt if under 59.5 (Inaccessible)" :
-                rules.retirementMethod === 'full' ? "Full Vested Balance" :
-                    "Net Accessible (After Tax/Penalty)"
-        },
+        retirement: getRetirementExplanation(rules, data),
         preciousMetals: {
             ruling: rules.jewelryZakatable ? "100%" : "Mixed",
             sub: rules.jewelryZakatable ? "Gold & Silver Holdings (Zakatable)" : "Bullion Only (Jewelry Exempt)"
@@ -296,8 +296,32 @@ export function getAssetRuleExplanations(madhab: Madhab) {
         debtOwedToYou: {
             ruling: "100%",
             sub: "Strong/Collectible Debts"
+        },
+        trusts: {
+            ruling: "100%",
+            sub: "Trusts You Can Access"
+        },
+        illiquidAssets: {
+            ruling: "100%",
+            sub: "Collectibles & Livestock"
         }
     };
+}
+
+function getRetirementExplanation(rules: MadhhabRules, data?: ZakatFormData) {
+    if (rules.retirementMethod === 'full') return { ruling: "100%", sub: "Full Vested Balance" };
+    if (rules.retirementMethod !== 'bradford_exempt') {
+        return { ruling: "Accessible", sub: "Net Accessible (After Tax/Penalty)" };
+    }
+    const config = ZAKAT_PRESETS.bradford;
+    if (!data || getRetirementAge(data) < (config.assets.retirement.exemption_age ?? 59.5)) {
+        return { ruling: "Exempt", sub: "Exempt if under 59.5 (Inaccessible)" };
+    }
+    if (isFirstAccessAssessment(data, config)) {
+        return { ruling: "Accessible", sub: "First Year of Access (After Tax)" };
+    }
+    const rate = `${((config.assets.retirement.post_threshold_rate ?? 0.3) * 100).toFixed(0)}%`;
+    return { ruling: rate, sub: `${rate} of Balance (Over 59.5)` };
 }
 
 // Legacy compatibility aliases - Deprecated

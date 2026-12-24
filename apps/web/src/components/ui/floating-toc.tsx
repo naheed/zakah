@@ -86,6 +86,8 @@ export function FloatingToc({ items, className }: FloatingTocProps) {
               variant="default"
               className="h-12 w-12 md:h-14 md:w-14 rounded-full shadow-lg"
               onClick={() => setIsOpen(!isOpen)}
+              aria-label="Table of contents"
+              aria-expanded={isOpen}
             >
               <AnimatePresence mode="wait">
                 {isOpen ? (

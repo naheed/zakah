@@ -90,7 +90,7 @@ export function PrivacyShield() {
                     )}
                 >
                     <Icon className="w-4 h-4" weight="fill" />
-                    <span className="text-xs font-semibold hidden md:inline-block">{label}</span>
+                    <span className="text-xs font-semibold sr-only md:not-sr-only">{label}</span>
                 </Button>
             </SheetTrigger>
 

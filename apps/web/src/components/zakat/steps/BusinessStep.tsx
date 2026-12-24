@@ -49,6 +49,7 @@ export function BusinessStep({ data, updateData, uploadedDocuments, onDocumentAd
           <p className="text-sm text-muted-foreground">Consultants, freelancers, SaaS — no physical inventory</p>
         </div>
         <Switch
+          aria-label="Service business"
           checked={isServiceBusiness}
           onCheckedChange={(checked) => updateData({ isServiceBusiness: checked })}
         />

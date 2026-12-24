@@ -19,7 +19,8 @@ import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/runtimeClient';
 import { ZakatFormData } from '@zakatflow/core';
 import { toast } from 'sonner';
-import { mapLegacyData, aggregateResults } from '@zakatflow/core';
+import { aggregateResults } from '@zakatflow/core';
+import { LOAN_BALANCE_NOTICE, hasLoanBalance, mapExtractionToFormData } from '@/lib/accountImportMapper';
 
 interface ParseResult {
     success: boolean;
@@ -60,7 +61,8 @@ export const useDocumentParser = () => {
                 // 2. Call Edge Function
                 const { data, error } = await supabase.functions.invoke('parse-financial-document', {
                     body: {
-                        fileData: base64Data,
+                        documentBase64: base64Data,
+                        documentType: file.name,
                         mimeType: file.type,
                         extractionType: 'financial_statement' // Default for now
                     }
@@ -74,15 +76,20 @@ export const useDocumentParser = () => {
 
                 if (!data?.success) {
                     console.error(`API Error for ${file.name}:`, data?.error);
+                    toast.error(`Failed to parse ${file.name}`);
                     continue;
                 }
 
-                // 3. Map Legacy Data to New Structure
-                const legacyData = data.data.extractedData;
-                const cleanData = mapLegacyData(legacyData);
-
-                results.push(cleanData);
+                // 3. Map the line items to form fields
+                const lineItems = data.lineItems ?? [];
+                results.push(mapExtractionToFormData(lineItems, data.accountType));
+                if (hasLoanBalance(lineItems)) toast.info(LOAN_BALANCE_NOTICE);
                 setProgress(((i + 1) / files.length) * 100);
+            }
+
+            if (results.length === 0) {
+                setIsUploading(false);
+                return null;
             }
 
             // 4. Aggregate results

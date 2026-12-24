@@ -112,6 +112,7 @@ export function SankeyBrandMoment() {
                     <div className="bg-card rounded-2xl border border-border/50 shadow-lg p-4 md:p-8 overflow-hidden">
                         <div style={{ height: 380 }} className="w-full">
                             <ResponsiveSankey
+                                ariaLabel="Example flow of assets into zakatable wealth and Zakat due"
                                 data={DEMO_DATA}
                                 margin={{ top: 20, right: 120, bottom: 20, left: 160 }}
                                 align="justify"

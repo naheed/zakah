@@ -20,8 +20,7 @@ export default defineConfig(({ mode }) => ({
     },
   },
   test: {
-    globals: true,
-    environment: "jsdom",
-    setupFiles: "./apps/web/src/test/setup.ts",
+    // Each package runs with its own test settings
+    projects: ["packages/core", "apps/web", "apps/mcp-server", "apps/chatgpt-widget"],
   },
 }));

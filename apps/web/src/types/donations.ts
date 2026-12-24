@@ -110,7 +110,6 @@ export interface ZakatYear {
     calculation_id?: string;       // FK to calculation record
     is_current: boolean;           // Is this the active Hawl year?
     is_superseded: boolean;        // Was this calculation replaced?
-    superseded_at?: string;
     created_at: string;
     updated_at: string;
 }

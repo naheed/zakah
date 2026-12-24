@@ -1,0 +1,176 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+    ASSET_CATEGORIES, DEFAULT_CONFIG, DifferenceEngine, MADHAB_RULES, ZAKAT_PRESETS,
+    calculateEnhancedAssetBreakdown, calculateTotalAssets, calculateZakat, defaultFormData, formatCount, formatHijri, formatLargeNumber,
+    fromHijri, getAssetRuleExplanations, getCategoryById, getDaysInHijriMonth, loadMethodologyConfig, mergeConfig, parseMathExpression,
+    toHijri, validateConfig, type ZakatFormData, type ZakatMethodologyConfig,
+} from '../index';
+import { MADHABS } from './methodologyRulebook';
+
+const withConfig = (id: string, edit: (config: ZakatMethodologyConfig) => void) => {
+    const config = structuredClone(ZAKAT_PRESETS[id]);
+    edit(config);
+    return config;
+};
+const form = (overrides: Partial<ZakatFormData>): ZakatFormData => ({ ...defaultFormData, ...overrides });
+
+describe('settings no built-in methodology uses', () => {
+    const itemized = (data: ZakatFormData, config: ZakatMethodologyConfig, key: 'crypto' | 'retirement' | 'debtOwedToYou') =>
+        calculateEnhancedAssetBreakdown(data, 0, config)[key].zakatableAmount;
+
+    it('never counts a negative amount when tax and penalty pass 100%', () => {
+        const data = form({ traditionalIRABalance: 1000, estimatedTaxRate: 0.95 });
+        expect(calculateTotalAssets(data, ZAKAT_PRESETS.hanafi)).toBe(0);
+    });
+
+    it('counts staking rewards at the rewards rate', () => {
+        for (const vested_only of [true, false]) {
+            const config = withConfig('hanafi', c => { c.assets.crypto.staking = { ...c.assets.crypto.staking, vested_only, rewards_rate: 0.5 }; });
+            const data = form({ hasCrypto: true, stakedRewardsVested: 1000 });
+            expect(calculateTotalAssets(data, config)).toBe(500);
+            expect(itemized(data, config, 'crypto')).toBe(500);
+        }
+    });
+
+    it('counts Roth earnings in full when they do not follow the traditional rule', () => {
+        const config = withConfig('bradford', c => { c.assets.retirement.roth_earnings_follow_traditional = false; });
+        const data = form({ rothIRAEarnings: 1000 });
+        expect(calculateTotalAssets(data, config)).toBe(1000);
+        expect(itemized(data, config, 'retirement')).toBe(1000);
+    });
+
+    it('counts recovered debts at the yearly rate when they are not assessed on recovery', () => {
+        const config = withConfig('hanafi', c => {
+            c.assets.debts_owed_to_user = { ...c.assets.debts_owed_to_user, bad_debt_on_recovery: false, bad_debt_rate: 0.4 };
+        });
+        const data = form({ hasDebtOwedToYou: true, badDebtRecovered: 1000 });
+        expect(calculateTotalAssets(data, config)).toBe(400);
+        expect(itemized(data, config, 'debtOwedToYou')).toBe(400);
+    });
+
+    it('lets debts reduce rental income taxed at its own rate', () => {
+        const data = form({ madhab: 'qaradawi', hasRealEstate: true, rentalPropertyIncome: 20000, unpaidBills: 5000 });
+        expect(calculateZakat(data, 20, 2000).zakatDue).toBeCloseTo(2000);
+    });
+});
+
+describe('loading a methodology', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it.each(Object.entries(ZAKAT_PRESETS))('accepts the built-in %s methodology', (_, config) => {
+        expect(validateConfig(config)).toEqual({ isValid: true, errors: [] });
+        expect(loadMethodologyConfig(config)).toMatchObject({ isFallback: false, errors: [], config: { meta: { id: config.meta.id } } });
+    });
+
+    it('falls back to the default and says what is wrong', () => {
+        vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        const broken = { ...ZAKAT_PRESETS.hanafi, thresholds: { ...ZAKAT_PRESETS.hanafi.thresholds, zakat_rate: 'a lot' } };
+        const result = loadMethodologyConfig(broken);
+        expect(result.isFallback).toBe(true);
+        expect(result.config).toBe(DEFAULT_CONFIG);
+        expect(result.errors.join()).toContain('thresholds.zakat_rate');
+        expect(validateConfig(broken).errors).toEqual(result.errors);
+    });
+
+    it('merges overrides over a base without changing the base', () => {
+        const before = structuredClone(ZAKAT_PRESETS.hanafi);
+        const merged = mergeConfig(ZAKAT_PRESETS.hanafi, { liabilities: ZAKAT_PRESETS.shafii.liabilities });
+        expect(merged.liabilities).toEqual(ZAKAT_PRESETS.shafii.liabilities);
+        expect(merged.assets).toEqual(before.assets);
+        expect(ZAKAT_PRESETS.hanafi).toEqual(before);
+    });
+});
+
+describe('describing a methodology', () => {
+    const METHODS: Record<string, string> = {
+        full_deduction: 'full', no_deduction: 'none', '12_month_rule': 'twelve_month', current_due_only: 'current_due',
+    };
+    const RETIREMENT: Record<string, string> = { conditional_age: 'bradford_exempt', full: 'full', net_accessible: 'net_accessible' };
+
+    it.each(MADHABS)('%s summary matches its rules', (madhab) => {
+        const { assets, liabilities } = ZAKAT_PRESETS[madhab];
+        const passive = assets.investments.passive_investments;
+        expect(MADHAB_RULES[madhab]).toMatchObject({
+            jewelryZakatable: assets.precious_metals.jewelry.zakatable,
+            debtDeductionMethod: METHODS[liabilities.method],
+            retirementMethod: RETIREMENT[assets.retirement.zakatability],
+            passiveInvestmentRate: passive.treatment === 'income_only' ? 0 : passive.rate,
+        });
+    });
+
+    it.each([
+        [{}, 'Exempt'],
+        [{ isOver59Half: true }, '30%'],
+        [{ age: 62 }, '30%'],
+        [{ isOver59Half: true, isFirstRetirementAccessYear: true }, 'Accessible'],
+    ])('tells a Bradford user with %o that retirement savings are: %s', (person, ruling) => {
+        expect(getAssetRuleExplanations('bradford', form(person)).retirement.ruling).toBe(ruling);
+    });
+
+    it('finds no differences between a methodology and itself, and the right ones between two', () => {
+        const differing = (a: string, b: string) => DifferenceEngine.compare(ZAKAT_PRESETS[a], ZAKAT_PRESETS[b])
+            .filter(({ isDifferent }) => isDifferent).map(({ category }) => category);
+        for (const madhab of MADHABS) expect(differing(madhab, madhab)).toEqual([]);
+        expect(differing('bradford', 'hanafi')).toEqual(['Retirement', 'Investments', 'Debt']);
+        expect(differing('hanafi', 'shafii')).toEqual(['Jewelry', 'Debt']);
+        for (const { verdictA, verdictB, isDifferent } of DifferenceEngine.compare(ZAKAT_PRESETS.amja, ZAKAT_PRESETS.tahir_anwar)) {
+            expect(verdictA !== verdictB).toBe(isDifferent);
+        }
+    });
+
+    it('has one entry per upload category', () => {
+        const ids = ASSET_CATEGORIES.map(({ id }) => id);
+        expect(new Set(ids).size).toBe(ids.length);
+        for (const id of ids) expect(getCategoryById(id)?.id).toBe(id);
+    });
+});
+
+describe('typed amounts', () => {
+    it.each([
+        ['1000', 1000], ['1000 + 500', 1500], ['2 * (300 + 50)', 700], ['100 / 4', 25], ['12.5', 12.5], ['', 0], ['abc', 0], ['1 +', 0],
+    ])('reads %j as %d', (text, value) => expect(parseMathExpression(text)).toBe(value));
+});
+
+describe('Hijri dates', () => {
+    it.each([
+        ['2024-07-07', 1, 0, 1446], ['2025-03-01', 1, 8, 1446], ['2026-06-16', 1, 0, 1448],
+    ])('%s', (iso, day, month, year) => {
+        const date = new Date(`${iso}T12:00:00`);
+        expect(toHijri(date)).toEqual({ day, month, year });
+    });
+
+    it('converts back to within two days, for every month of 30 years', () => {
+        for (let year = 1430; year < 1460; year++) {
+            for (let month = 0; month < 12; month++) {
+                const back = fromHijri(10, month, year);
+                back.setHours(12);
+                const hijri = toHijri(back);
+                expect(hijri).toMatchObject({ month, year });
+                expect(Math.abs(hijri.day - 10)).toBeLessThanOrEqual(2);
+            }
+        }
+    });
+
+    it('rejects impossible dates', () => {
+        expect(() => fromHijri(1, 12, 1446)).toThrow();
+        expect(() => fromHijri(31, 0, 1446)).toThrow();
+    });
+
+    it('has years of 354 or 355 days, with 11 leap years in every 30', () => {
+        const lengths = Array.from({ length: 30 }, (_, i) =>
+            Array.from({ length: 12 }, (_, month) => getDaysInHijriMonth(month, 1441 + i)).reduce((a, b) => a + b));
+        expect(lengths.filter(days => days === 355)).toHaveLength(11);
+        expect(lengths.filter(days => days === 354)).toHaveLength(19);
+    });
+
+    it('writes the month name and era once', () => {
+        expect(formatHijri(new Date('2025-03-01T12:00:00'))).toMatch(/^Ramadan 1, 1446 AH$/);
+    });
+});
+
+describe('short numbers', () => {
+    it.each([[950, '$950'], [45000, '$45K+'], [1_200_000, '$1.2M+'], [3_400_000_000, '$3.4B+']])('%d as %s', (value, text) => {
+        expect(formatLargeNumber(value)).toBe(text);
+    });
+    it.each([[950, '950'], [4500, '4.5K+'], [1_200_000, '1.2M+']])('count %d as %s', (value, text) => expect(formatCount(value)).toBe(text));
+});

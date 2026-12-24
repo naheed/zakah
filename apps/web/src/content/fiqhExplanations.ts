@@ -38,7 +38,8 @@
 //
 // ZMCS INTEGRATION:
 //   The following config paths trigger text variations:
-//   - `config.liabilities.method` → monthlyLiving, mortgageDeduction, deductibleDebts
+//   - `config.liabilities.method` → deductibleDebts
+//   - `config.liabilities.personal_debt.types` → monthlyLiving, mortgageDeduction, studentLoans
 //   - `config.assets.investments.passive_investments.rate` → thirtyPercentRule
 //   - `config.assets.precious_metals.jewelry.zakatable` → jewelryExemption
 //   - `config.assets.retirement.zakatability` → retirementAccounts, traditional401k
@@ -177,11 +178,6 @@ const staticExplanations = {
         title: "Dayn al-Mustaghriq",
         explanation: "Overwhelming debt that consumes all assets. Classical scholars debated whether this eliminates Zakat—the modern synthesis limits deduction to current obligations.",
     },
-    studentLoans: {
-        title: "Why only current payment?",
-        explanation: "Like mortgages, only the installment due now is deductible. Future payments are not yet owed and do not reduce current wealth.",
-    },
-
     // ── Crypto ──
     cryptoCurrency: {
         title: "Why is crypto zakatable?",
@@ -225,6 +221,14 @@ const staticExplanations = {
     },
 } as const satisfies Record<string, FiqhExplanation>;
 
+/** How a monthly payment is deducted. The rule for each kind of debt wins over the general method. */
+function getMonthlyDebtTreatment(config: ZakatMethodologyConfig, rule: string | undefined): 'annual' | 'current' | 'none' {
+    const { method, personal_debt: personalDebt } = config.liabilities;
+    if (method === 'no_deduction' || !personalDebt.deductible || rule === 'none') return 'none';
+    if (rule) return rule === 'current_due' ? 'current' : 'annual';
+    return method === 'current_due_only' ? 'current' : 'annual';
+}
+
 // =============================================================================
 // Factory Function — Returns ZMCS-aware explanations
 // =============================================================================
@@ -244,8 +248,9 @@ const staticExplanations = {
  * | `rothEarnings`     | `config.assets.retirement.roth_earnings_follow_traditional` | Follows traditional or always zakatable |
  * | `traditional401k`  | `config.assets.retirement.zakatability`            | exempt / net_accessible / full          |
  * | `jewelryExemption` | `config.assets.precious_metals.jewelry.zakatable`  | Zakatable vs exempt                     |
- * | `monthlyLiving`    | `config.liabilities.method`                        | 12-month annualized vs current month    |
- * | `mortgageDeduction`| `config.liabilities.method`                        | 12-month rule vs current due            |
+ * | `monthlyLiving`    | `config.liabilities.personal_debt.types`           | 12-month annualized vs current month    |
+ * | `mortgageDeduction`| `config.liabilities.personal_debt.types`           | 12-month rule vs current due            |
+ * | `studentLoans`     | `config.liabilities.personal_debt.types`           | 12-month rule vs current due            |
  * | `deductibleDebts`  | `config.liabilities.method`                        | Methodology-specific debt approach      |
  *
  * @example
@@ -269,6 +274,11 @@ export function getFiqhExplanations(config: ZakatMethodologyConfig): FiqhExplana
     const rothContributionsPercent = Math.round((config.assets.retirement.roth_contributions_rate ?? 1) * 100);
     const rothContributionsShare = rothContributionsPercent === 100 ? 'they are fully' : `${rothContributionsPercent}% of what you put in is`;
     const methodologyName = config.meta.name;
+
+    const { types } = config.liabilities.personal_debt;
+    const living = getMonthlyDebtTreatment(config, types?.living_expenses);
+    const mortgage = getMonthlyDebtTreatment(config, types?.housing);
+    const studentLoans = getMonthlyDebtTreatment(config, types?.student_loans);
 
     return {
         ...staticExplanations,
@@ -354,32 +364,28 @@ export function getFiqhExplanations(config: ZakatMethodologyConfig): FiqhExplana
                         : "Only debts currently due (this month's payments) are deductible. Future obligations do not reduce current wealth.",
         },
         monthlyLiving: {
-            title: liabMethod === '12_month_rule' || liabMethod === 'full_deduction'
-                ? "Annualized automatically (×12)"
-                : liabMethod === 'no_deduction'
-                    ? "Not deductible"
-                    : "Current month only",
-            explanation: liabMethod === '12_month_rule' || liabMethod === 'full_deduction'
-                ? "Enter your monthly amount. This methodology annualizes it (×12) since living expenses are treated as a 12-month obligation. Do not multiply yourself."
-                : liabMethod === 'no_deduction'
-                    ? "Under this methodology, living expenses are not deductible from zakatable wealth."
-                    : "Enter just this month's amount. This methodology only deducts current-month obligations.",
+            title: { annual: "Annualized automatically (×12)", current: "Current month only", none: "Not deductible" }[living],
+            explanation: {
+                annual: "Enter your monthly amount. This methodology annualizes it (×12) since living expenses are treated as a 12-month obligation. Do not multiply yourself.",
+                current: "Enter just this month's amount. This methodology only deducts current-month living expenses.",
+                none: "Under this methodology, living expenses are not deductible from zakatable wealth.",
+            }[living],
         },
         mortgageDeduction: {
-            title: liabMethod === '12_month_rule'
-                ? "12 months of mortgage deductible"
-                : liabMethod === 'full_deduction'
-                    ? "Full mortgage deductible"
-                    : liabMethod === 'no_deduction'
-                        ? "Mortgage not deductible"
-                        : "Current month's mortgage only",
-            explanation: liabMethod === '12_month_rule'
-                ? "Only the next 12 installments are deductible, not the full balance. This balances debt relief with Zakat obligations to the poor."
-                : liabMethod === 'full_deduction'
-                    ? "The full outstanding mortgage balance is deductible from zakatable wealth under this methodology."
-                    : liabMethod === 'no_deduction'
-                        ? "Mortgage payments do not reduce zakatable wealth under this methodology."
-                        : "Only this month's mortgage payment is deductible. Future installments do not reduce current wealth.",
+            title: { annual: "12 months of mortgage deductible", current: "Current month's mortgage only", none: "Mortgage not deductible" }[mortgage],
+            explanation: {
+                annual: "Enter one month's payment. The next 12 installments are deductible, not the full balance. This balances debt relief with Zakat obligations to the poor.",
+                current: "Only this month's mortgage payment is deductible. Future installments do not reduce current wealth.",
+                none: "Mortgage payments do not reduce zakatable wealth under this methodology.",
+            }[mortgage],
+        },
+        studentLoans: {
+            title: { annual: "12 months of payments deductible", current: "Why only current payment?", none: "Student loans not deductible" }[studentLoans],
+            explanation: {
+                annual: "Enter one month's payment, not the total balance. This methodology deducts the next 12 payments (×12). Do not multiply yourself.",
+                current: "Like mortgages, only the installment due now is deductible. Future payments are not yet owed and do not reduce current wealth.",
+                none: "Student loan payments do not reduce zakatable wealth under this methodology.",
+            }[studentLoans],
         },
         // ── Crypto (dynamic) ──
         defiLiquidity: (config.assets.crypto.liquidity_pool_rate ?? config.assets.crypto.trading_rate) === 0

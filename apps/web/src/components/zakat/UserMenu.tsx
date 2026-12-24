@@ -61,7 +61,7 @@ export function UserMenu({ onHome }: UserMenuProps) {
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="sm" className="gap-2 px-2">
             <User className="h-5 w-5" />
-            <span className="font-medium">Menu</span>
+            <span className="sr-only sm:not-sr-only font-medium">Menu</span>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-64 p-2">
@@ -76,6 +76,7 @@ export function UserMenu({ onHome }: UserMenuProps) {
                 variant="ghost"
                 size="icon"
                 className="h-6 w-6 rounded-full"
+                aria-label="Light mode"
                 onClick={() => setTheme('light')}
                 disabled={theme === 'light'}
               >
@@ -85,6 +86,7 @@ export function UserMenu({ onHome }: UserMenuProps) {
                 variant="ghost"
                 size="icon"
                 className="h-6 w-6 rounded-full"
+                aria-label="Dark mode"
                 onClick={() => setTheme('dark')}
                 disabled={theme === 'dark'}
               >

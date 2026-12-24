@@ -1,0 +1,134 @@
+import type { Madhab, ZakatFormData } from '../zakatTypes';
+
+/**
+ * What each methodology does with each form field, written out by hand.
+ *
+ * This is the tests' independent answer key, so do not import a preset here: an oracle that
+ * reads the config agrees with it even when the config is wrong. A change to a preset should
+ * fail the rulebook tests until someone updates the ruling here too.
+ */
+
+export const MADHABS = ['bradford', 'hanafi', 'shafii', 'maliki', 'hanbali', 'amja', 'tahir_anwar', 'qaradawi'] as const satisfies readonly Madhab[];
+
+type NumericKeys = { [K in keyof ZakatFormData]-?: ZakatFormData[K] extends number ? K : never }[keyof ZakatFormData];
+type PerMadhab = Record<Madhab, number>;
+
+const row = (...values: [number, number, number, number, number, number, number, number]): PerMadhab =>
+    Object.fromEntries(MADHABS.map((madhab, i) => [madhab, values[i]])) as PerMadhab;
+const everyone = (value: number) => row(value, value, value, value, value, value, value, value);
+
+//                          bradford hanafi shafii maliki hanbali amja tahir qaradawi
+const JEWELRY = row(1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0);
+const LONG_TERM_STOCK = row(0.3, 1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 0.3);
+// Bradford: zakat once, when the land is sold
+const LAND_BANKING = row(0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0);
+// Bradford: only what the pool pays out, or its sale proceeds
+const LIQUIDITY_POOL = row(0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0);
+// 25% tax, plus the 10% early withdrawal penalty under 59½
+const RETIREMENT_UNDER = row(0.0, 0.65, 0.65, 0.65, 0.65, 0.65, 1.0, 0.65);
+const RETIREMENT_OVER = row(0.3, 0.75, 0.75, 0.75, 0.75, 0.75, 1.0, 0.75);
+
+/** Share of each asset that counts as zakatable wealth: [under 59½, over 59½]. */
+export const ASSET_SHARES = {
+    checkingAccounts: [everyone(1), everyone(1)],
+    savingsAccounts: [everyone(1), everyone(1)],
+    cashOnHand: [everyone(1), everyone(1)],
+    digitalWallets: [everyone(1), everyone(1)],
+    foreignCurrency: [everyone(1), everyone(1)],
+    goldInvestmentValue: [everyone(1), everyone(1)],
+    silverInvestmentValue: [everyone(1), everyone(1)],
+    goldJewelryValue: [JEWELRY, JEWELRY],
+    silverJewelryValue: [JEWELRY, JEWELRY],
+    cryptoCurrency: [everyone(1), everyone(1)],
+    cryptoTrading: [everyone(1), everyone(1)],
+    stakedAssets: [everyone(1), everyone(1)],
+    stakedRewardsVested: [everyone(1), everyone(1)],
+    liquidityPoolValue: [LIQUIDITY_POOL, LIQUIDITY_POOL],
+    activeInvestments: [everyone(1), everyone(1)],
+    passiveInvestmentsValue: [LONG_TERM_STOCK, LONG_TERM_STOCK],
+    reitsValue: [LONG_TERM_STOCK, LONG_TERM_STOCK],
+    dividends: [everyone(1), everyone(1)],
+    rothIRAContributions: [row(0.3, 1, 1, 1, 1, 1, 1, 1), row(0.3, 1, 1, 1, 1, 1, 1, 1)],
+    rothIRAEarnings: [RETIREMENT_UNDER, RETIREMENT_OVER],
+    traditionalIRABalance: [RETIREMENT_UNDER, RETIREMENT_OVER],
+    fourOhOneKVestedBalance: [RETIREMENT_UNDER, RETIREMENT_OVER],
+    iraWithdrawals: [everyone(1), everyone(1)],
+    esaWithdrawals: [everyone(1), everyone(1)],
+    fiveTwentyNineWithdrawals: [everyone(1), everyone(1)],
+    hsaBalance: [everyone(1), everyone(1)],
+    revocableTrustValue: [everyone(1), everyone(1)],
+    irrevocableTrustValue: [everyone(1), everyone(1)],
+    realEstateForSale: [everyone(1), everyone(1)],
+    landBankingValue: [LAND_BANKING, LAND_BANKING],
+    rentalPropertyIncome: [everyone(1), everyone(1)],
+    businessCashAndReceivables: [everyone(1), everyone(1)],
+    businessInventory: [everyone(1), everyone(1)],
+    illiquidAssetsValue: [everyone(1), everyone(1)],
+    livestockValue: [everyone(1), everyone(1)],
+    goodDebtOwedToYou: [everyone(1), everyone(1)],
+    badDebtRecovered: [everyone(1), everyone(1)],
+} satisfies Partial<Record<NumericKeys, [PerMadhab, PerMadhab]>>;
+
+/** How many times the entered amount is deducted. Monthly costs can count 12 times. */
+const DEDUCTED_ONCE = row(1, 1, 0, 1, 1, 1, 1, 1);
+export const LIABILITY_MULTIPLIERS = {
+    //                     bradford hanafi shafii maliki hanbali amja tahir qaradawi
+    monthlyLivingExpenses: row(1, 12, 0, 1, 12, 1, 1, 12),
+    monthlyMortgage: row(1, 12, 0, 12, 12, 1, 1, 12),
+    studentLoansDue: row(1, 12, 0, 1, 12, 1, 1, 1),
+    insuranceExpenses: DEDUCTED_ONCE,
+    creditCardBalance: DEDUCTED_ONCE,
+    unpaidBills: DEDUCTED_ONCE,
+    propertyTax: DEDUCTED_ONCE,
+    lateTaxPayments: DEDUCTED_ONCE,
+} satisfies Partial<Record<NumericKeys, PerMadhab>>;
+
+/** Recorded, but never part of zakatable wealth. */
+export const NEVER_COUNTED = ['interestEarned', 'fourOhOneKUnvestedMatch', 'clatValue'] as const satisfies readonly NumericKeys[];
+/** Numbers that are settings, not amounts of money. */
+export const NOT_MONEY = ['age', 'estimatedTaxRate', 'dividendPurificationPercent', 'retirementWithdrawalLimit'] as const satisfies readonly NumericKeys[];
+
+/** Amounts in these fields are ignored until their category is switched on. */
+export const CATEGORY_FLAGS = {
+    hasPreciousMetals: ['goldInvestmentValue', 'silverInvestmentValue', 'goldJewelryValue', 'silverJewelryValue'],
+    hasCrypto: ['cryptoCurrency', 'cryptoTrading', 'stakedAssets', 'stakedRewardsVested', 'liquidityPoolValue'],
+    hasTrusts: ['revocableTrustValue', 'irrevocableTrustValue'],
+    hasRealEstate: ['realEstateForSale', 'landBankingValue', 'rentalPropertyIncome'],
+    hasBusiness: ['businessCashAndReceivables', 'businessInventory'],
+    hasIlliquidAssets: ['illiquidAssetsValue', 'livestockValue'],
+    hasDebtOwedToYou: ['goodDebtOwedToYou', 'badDebtRecovered'],
+    hasTaxPayments: ['propertyTax', 'lateTaxPayments'],
+} as const satisfies Partial<Record<keyof ZakatFormData, readonly NumericKeys[]>>;
+
+export const DEFAULT_NISAB: Record<Madhab, 'gold' | 'silver'> = {
+    bradford: 'silver', hanafi: 'silver', shafii: 'gold', maliki: 'gold',
+    hanbali: 'silver', amja: 'silver', tahir_anwar: 'silver', qaradawi: 'gold',
+};
+/** Rate on net rental income; everything else uses the calendar's rate. */
+export const RENTAL_RATE: Partial<Record<Madhab, number>> = { qaradawi: 0.1 };
+
+export type AssetField = keyof typeof ASSET_SHARES;
+export type LiabilityField = keyof typeof LIABILITY_MULTIPLIERS;
+export const ASSET_FIELDS = Object.keys(ASSET_SHARES) as AssetField[];
+export const LIABILITY_FIELDS = Object.keys(LIABILITY_MULTIPLIERS) as LiabilityField[];
+
+export const ALL_CATEGORIES_ON: Partial<ZakatFormData> = {
+    ...Object.fromEntries(Object.keys(CATEGORY_FLAGS).map((flag) => [flag, true])),
+    irrevocableTrustAccessible: true,
+};
+
+/** Works out the answer from the rulebook, without the engine. */
+export function expectedZakat(
+    madhab: Madhab,
+    amounts: Partial<Record<AssetField | LiabilityField, number>>,
+    { over59Half = false, solar = false, nisab = 0 }: { over59Half?: boolean; solar?: boolean; nisab?: number } = {},
+) {
+    const assets = ASSET_FIELDS.reduce((sum, f) => sum + (amounts[f] ?? 0) * ASSET_SHARES[f][over59Half ? 1 : 0][madhab], 0);
+    const liabilities = LIABILITY_FIELDS.reduce((sum, f) => sum + (amounts[f] ?? 0) * LIABILITY_MULTIPLIERS[f][madhab], 0);
+    const net = Math.max(0, assets - liabilities);
+    const rate = solar ? 0.02577 : 0.025;
+    const rentalRate = RENTAL_RATE[madhab];
+    const rental = rentalRate ? amounts.rentalPropertyIncome ?? 0 : 0;
+    const zakatDue = net < nisab ? 0 : Math.max(0, net - rental) * rate + rental * (rentalRate ?? 0);
+    return { assets, liabilities, net, zakatDue };
+}
