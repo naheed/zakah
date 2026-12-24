@@ -1,4 +1,4 @@
-# Zakat Methodology Configuration Standard (ZMCS) v1.0.1
+# Zakat Methodology Configuration Standard (ZMCS) v1.1.0
 
 ## Overview
 
@@ -13,11 +13,11 @@ Any institution, scholar, or community can author a ZMCS configuration to fully 
 3. **Completeness** — The config provides values for *every* decision point in the calculation.
 4. **Documentation** — Every section carries human-readable `description` and `scholarly_basis` strings for UI rendering and transparency.
 
-## Supported Methodologies (v1.0)
+## Supported Methodologies (v1.1)
 
 | ID | Name | Key Features |
 |----|------|-------------|
-| `balanced` | Sheikh Joe Bradford | 30% proxy, retirement exempt <59.5, jewelry zakatable, immediately-due debts |
+| `bradford` | Sheikh Joe Bradford | 30% proxy, retirement exempt <59.5 (one-time post-tax on first access, 30% thereafter), jewelry zakatable, immediately-due debts, inactive land & LP principal exempt while held |
 | `amja` | AMJA (Assembly of Muslim Jurists of America) | Net-withdrawable retirement, stocks as exploited assets, jewelry exempt, currently-due debts only |
 | `tahir_anwar` | Imam Tahir Anwar (Hanafi) | Full retirement balance (strong ownership), jewelry zakatable, 100% investments, full debt deduction |
 | `qaradawi` | Dr. Al-Qaradawi (Fiqh al-Zakah) | Jewelry exempt (paying recommended), 30% proxy, **10% rental income** (agricultural analogy), net-accessible retirement, 12-month debts, gold Nisab |
@@ -73,14 +73,15 @@ Describes the configuration file itself. Required for versioning, attribution, a
 | `id` | string | Yes | Unique slug identifier (e.g., `hanafi-standard`). Must be URL-safe. |
 | `name` | string | Yes | Human-readable methodology name. |
 | `version` | string | Yes | Semantic version of this config file. |
-| `zmcs_version` | string | Yes | ZMCS schema version targeted (e.g., `1.0.0`). |
+| `zmcs_version` | string | Yes | ZMCS schema version targeted (e.g., `1.1.0`; `1.0.x` configs remain fully compatible). |
 | `author` | string | Yes | Scholar, organization, or author name. |
 | `description` | string | Yes | Brief summary of the methodology's approach. |
 | `ui_label` | string | No | Short label for UI dropdowns. |
 | `scholar_url` | string (URL) | No | Link to the scholar's website. |
-| `certification.certified_by` | string | No | Certifying scholar or body. |
-| `certification.date` | string | No | Date of certification (ISO 8601). |
-| `certification.url` | string (URL) | No | Link to the official fatwa or ruling. |
+| `reference.authority` | string | No | Name of the scholar, body, or text being referenced. |
+| `reference.date` | string | No | Date of the ruling or publication (ISO 8601). |
+| `reference.url` | string (URL) | No | Link to the official fatwa, paper, or source document. |
+| `tier` | `"official"` \| `"community"` | No | Trust tier (`"official"` built-in preset vs `"community"` contributed). Default `"community"`. |
 
 ### 2. Thresholds (`thresholds`)
 
@@ -127,7 +128,7 @@ Defines zakatability for every supported asset class.
 |-------|------|----------|-------------|
 | `currency_rate` | number (0-1) | Yes | Rate on BTC, ETH, stablecoins. Typically `1.0`. |
 | `trading_rate` | number (0-1) | Yes | Rate on actively traded crypto/NFTs. Typically `1.0`. |
-| `liquidity_pool_rate` | number (0-1) | No | Rate on DeFi LP token principal. Defaults to `trading_rate` if omitted. Bradford: `0.0` (only yield received or sale proceeds zakatable). |
+| `liquidity_pool_rate` | number (0-1) | No | **v1.1.0**: Rate on DeFi LP token principal. Defaults to `trading_rate` if omitted. Bradford: `0.0` (only yield received or sale proceeds zakatable). |
 | `staking.principal_rate` | number (0-1) | Yes | Rate on staked principal. |
 | `staking.rewards_rate` | number (0-1) | Yes | Rate on staking rewards. |
 | `staking.vested_only` | boolean | Yes | Whether only vested rewards count. |
@@ -162,7 +163,7 @@ This is the most divergent area across methodologies.
 | `exemption_age` | number | No | Age threshold for `conditional_age` (e.g., `59.5`). |
 | `post_threshold_method` | `"net_accessible"` \| `"proxy_rate"` \| `"full"` | No | What happens after age threshold is met. |
 | `post_threshold_rate` | number (0-1) | No | Rate for `proxy_rate` method (e.g., `0.30`). |
-| `first_access_method` | `"net_of_tax"` | No | One-time method for the first year of penalty-free access. Replaces `post_threshold_method` that year. |
+| `first_access_method` | `"net_of_tax"` | No | **v1.1.0**: One-time method for the first year of penalty-free access. Replaces `post_threshold_method` that year. Omit for no one-time assessment. |
 | `pension_vested_rate` | number (0-1) | No | Rate on vested balance. |
 | `penalty_rate` | number (0-1) | No | Early withdrawal penalty (US: `0.10`). |
 | `tax_rate_source` | `"user_input"` \| `"flat_rate"` | No | Tax rate determination. |
@@ -191,8 +192,8 @@ This is the most divergent area across methodologies.
 | `rental_property.income_rate` | number (0-1) | No | **v1.0.1**: Override Zakat rate for rental income. If set, rental income is taxed at this rate instead of the global 2.5%. Al-Qaradawi: `0.10` (10%, agricultural analogy). Omit for standard rate. |
 | `for_sale.zakatable` | boolean | Yes | Property for sale. Usually `true` (trade goods). |
 | `for_sale.rate` | number (0-1) | Yes | Rate on for-sale property. |
-| `land_banking.zakatable` | boolean | Yes | Land held for appreciation. Usually `true`. |
-| `land_banking.rate` | number (0-1) | Yes | Rate on land banking. |
+| `land_banking.zakatable` | boolean | Yes | Inactive/undeveloped land held for appreciation. Usually `true` (Bradford: `false` — exempt annually, paid once upon sale). |
+| `land_banking.rate` | number (0-1) | Yes | Rate on land banking (`1.0` in majority views; `0.0` in Bradford). |
 
 #### 3.7 Business (`assets.business`)
 
@@ -234,7 +235,7 @@ Defines how debts are deducted from wealth.
 | `personal_debt.deductible` | boolean | Yes | Master switch for personal debt deduction. |
 | `personal_debt.cap` | `"none"` \| `"total_assets"` \| `"total_cash"` | No | Cap on total deduction. |
 | `personal_debt.types.housing` | `"full"` \| `"12_months"` \| `"current_due"` \| `"none"` | No | Mortgage deduction rule. |
-| `personal_debt.types.student_loans` | `"full"` \| `"current_due"` \| `"none"` | No | Student loan deduction. |
+| `personal_debt.types.student_loans` | `"full"` \| `"12_months"` \| `"current_due"` \| `"none"` | No | Student loan deduction. |
 | `personal_debt.types.credit_cards` | `"full"` \| `"none"` | No | Credit card deduction. |
 | `personal_debt.types.living_expenses` | `"full"` \| `"12_months"` \| `"current_due"` \| `"none"` | No | Living expense deduction. |
 | `personal_debt.types.insurance` | `"full"` \| `"current_due"` \| `"none"` | No | Insurance premium deduction. |
@@ -322,7 +323,7 @@ Defines how debts are deducted from wealth.
     },
     "real_estate": {
       "primary_residence": { "zakatable": false },
-      "rental_property": { "zakatable": false, "income_zakatable": true, "income_rate": 0.10 },
+      "rental_property": { "zakatable": false, "income_zakatable": true },
       "for_sale": { "zakatable": true, "rate": 1.0 },
       "land_banking": { "zakatable": true, "rate": 1.0 }
     },
@@ -386,7 +387,7 @@ Defines how debts are deducted from wealth.
 ### Retirement (401k/IRA, Age 35)
 | Methodology | Method | Zakatable Amount (on $100k) |
 |-------------|--------|----------------------------|
-| **Sheikh Joe Bradford** | Exempt (<59.5) | $0 |
+| **Sheikh Joe Bradford** | Exempt (<59.5); first-year net-of-tax (`v1.1.0`), then 30% proxy | $0 |
 | **AMJA** | Net accessible | $65,000 (after 25% tax + 10% penalty) |
 | **Al-Qaradawi** | Net accessible | $65,000 (accessible = zakatable) |
 | **Hanafi/Shafi'i/Maliki/Hanbali** | Net accessible | $65,000 |
@@ -412,7 +413,7 @@ Defines how debts are deducted from wealth.
 
 ## Validation
 
-ZMCS configurations are validated at runtime using Zod schemas (`src/lib/config/schema.ts`). The canonical TypeScript types are inferred from these schemas (`src/lib/config/types.ts`).
+ZMCS configurations are validated at runtime using Zod schemas (`packages/core/src/config/schema.ts`). The canonical TypeScript types are inferred from these schemas (`packages/core/src/config/types.ts`).
 
 ### Validation Workflow
 ```
@@ -420,9 +421,9 @@ User JSON → ZakatMethodologySchema.safeParse() → Valid Config | Fallback to 
 ```
 
 ### Compliance Testing
-All registered presets are validated by `src/lib/__tests__/zmcs_compliance.test.ts`:
+All registered presets are validated by `apps/web/src/lib/__tests__/zmcs_compliance.test.ts`:
 1. **Schema validation** — Every preset passes full Zod validation.
-2. **Metadata completeness** — All required fields present.
+2. **Metadata completeness** — All required fields present and `zmcs_version` is a compatible `1.x` semver string.
 3. **Calculation sanity** — Produces Zakat > 0 for canonical test case.
 4. **Methodology-specific rules** — Jewelry, debt, retirement rules verified.
 5. **Documentation completeness** — Description and scholarly_basis strings present.
@@ -473,7 +474,7 @@ The engine produces an identical output structure regardless of which config was
 
 The ZMCS config is **exhaustive by design**. Every decision point the calculator can encounter has a corresponding config field. This means:
 - No special-case code for individual methodologies (multi-rate overrides are config-driven too).
-- New asset classes can be added to the schema and all existing configs updated with defaults.
+- New optional fields can be added in minor (`1.x`) releases without modifying existing configs.
 - The schema is validated by Zod, so invalid configs are caught at load time.
 - Community configs go through the same validation pipeline as official presets.
 
@@ -489,5 +490,17 @@ The ZMCS config is **exhaustive by design**. Every decision point the calculator
 
 ---
 
-*ZMCS v1.0.1 — February 17, 2026*
+## Version History & Backward Compatibility
+
+ZMCS follows Semantic Versioning (`MAJOR.MINOR.PATCH`). All `1.x` configs (`1.0.0`, `1.0.1`, `1.1.0`) are fully backward-compatible — configs targeting `1.0.0` require **no edits** to run on a `1.1.0` engine.
+
+| Version | Date | Changes | Impact on Existing Configs |
+|---------|------|---------|----------------------------|
+| **v1.1.0** | December 24, 2026 | Added optional `assets.retirement.first_access_method` (`"net_of_tax"`) and optional `assets.crypto.liquidity_pool_rate` (defaults to `trading_rate`). Aligned `bradford` preset (`v1.1.0`) with *Simple Zakat Guide* (3rd Ed.). | **None** — both fields are optional with safe defaults; all `1.0.0` presets remain untouched and valid. |
+| **v1.0.1** | February 17, 2026 | Added optional `assets.real_estate.rental_property.income_rate` for multi-rate Zakat calculation (Al-Qaradawi 10% agricultural analogy). | **None** — omitted field uses global rate. |
+| **v1.0.0** | February 2026 | Initial ZMCS release with 8 official methodologies. | Baseline. |
+
+---
+
+*ZMCS v1.1.0 — December 24, 2026*
 *ZakatFlow — zakatflow.org*

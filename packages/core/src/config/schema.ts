@@ -18,7 +18,7 @@
 import { z } from 'zod';
 
 // =============================================================================
-// ZMCS: Zakat Methodology Configuration Standard — Schema Definition v1.0.0
+// ZMCS: Zakat Methodology Configuration Standard — Schema Definition v1.1.0
 // =============================================================================
 //
 // PURPOSE:
@@ -39,6 +39,9 @@ import { z } from 'zod';
 // VERSIONING:
 //   Schema changes follow semver. Configs declare their schema version via
 //   `meta.zmcs_version` so loaders can detect incompatible changes.
+//   v1.1.0 adds optional fields (`assets.retirement.first_access_method`,
+//   `assets.crypto.liquidity_pool_rate`) and is 100% backward-compatible with
+//   v1.0.0 and v1.0.1 configs.
 //
 // =============================================================================
 
@@ -60,7 +63,7 @@ export const MetaSchema = z.object({
 
     /** ZMCS schema version this config targets. Enables forward-compatibility checking. */
     zmcs_version: z.string().default('1.0.0')
-        .describe("ZMCS schema version this configuration targets (e.g., '1.0.0')."),
+        .describe("ZMCS schema version this configuration targets (e.g., '1.1.0'; v1.0.x configs remain fully compatible)."),
 
     /** Author or organization responsible for this configuration. */
     author: z.string()
