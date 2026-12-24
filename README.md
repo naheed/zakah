@@ -76,7 +76,7 @@ If you prefer running locally over Stdio (for example, in Claude Desktop or a lo
 
 *Example amounts, not real balances.*
 
-Instead of walls of plain text, ZakatFlow serves a self-contained React widget bundle (`ui://zakatflow/calculator-widget.html`) rendered natively inside **ChatGPT** and **Claude** via the MCP Apps bridge (`@modelcontextprotocol/ext-apps`), adapting automatically to the host's light/dark theme and typography:
+Instead of walls of plain text, ZakatFlow serves a self-contained widget (`ui://zakatflow/calculator-widget.html`) rendered natively inside **ChatGPT** and **Claude** via the MCP Apps bridge, adapting automatically to the host's light/dark theme and typography:
 
 - **`ZakatResultCard`**: Displays the Zakat obligation hero figure, Nisab status with the pricing date, expandable **Review inputs** audit (`InputReview`), ruling explanations (`Explanation`), one-click **Edit inputs** chat follow-ups (`Actions`), and a privacy-warned link (`ReportLink`) to open the full report on `zakatflow.org`.
 - **`MethodologyComparisonCard`**: Compares 2 to 4 scholarly methodologies side-by-side with a selectable reference method, expandable **Compare assets** matrix (`AssetMatrix`), difference explanations, and fullscreen state persistence.

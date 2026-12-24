@@ -7,11 +7,11 @@ const host = vi.hoisted(() => ({
     current: {} as Record<string, (payload?: unknown) => void>,
     error: null as Error | null,
 }));
-vi.mock('@modelcontextprotocol/ext-apps/react', () => ({
+vi.mock('../host', () => ({
     useHostStyles: () => {},
-    useApp: ({ onAppCreated }: {onAppCreated: (app: unknown) => void}) => {
-        onAppCreated(host.current);
-        return {isConnected:true, app:null, error:host.error};
+    useHost: (_info: unknown, onCreated: (app: unknown) => void) => {
+        onCreated(host.current);
+        return {host: host.error ? null : {}, error: host.error};
     }
 }));
 afterEach(() => { cleanup(); host.current = {}; host.error = null; });

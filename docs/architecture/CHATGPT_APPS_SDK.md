@@ -15,7 +15,7 @@ graph TB
     User["User (ChatGPT / Claude)"] --> Host["AI Host Client"]
     Host -->|"Streamable HTTP (POST /mcp)"| MCP["apps/mcp-server"]
     MCP -->|"@zakatflow/core"| Engine["ZMCS v1.1.0 Engine"]
-    MCP -->|"structuredContent + ui:// resource"| Bridge["MCP Apps Bridge (@modelcontextprotocol/ext-apps)"]
+    MCP -->|"structuredContent + ui:// resource"| Bridge["MCP Apps bridge (src/host.ts)"]
     Bridge -->|"PostMessage + Host Styles"| Widget["apps/chatgpt-widget (Sandboxed iframe)"]
     Widget -->|"User-initiated deep link"| Web["zakatflow.org"]
 ```
@@ -26,7 +26,7 @@ graph TB
 | :--- | :--- | :--- |
 | `packages/core` | ZMCS `v1.1.0` calculation engine, 8 presets, 8 agent protocols, Zod schemas | `zod` (zero UI deps) |
 | `apps/mcp-server` | Streamable HTTP & Stdio MCP tools, widget URI registration, ephemeral sessions, conversation evals | `@zakatflow/core`, `@modelcontextprotocol/sdk` |
-| `apps/chatgpt-widget` | Self-contained single-file React widget bundle + Playwright E2E/a11y suite | `@modelcontextprotocol/ext-apps/react`, React 18, Tailwind 4 |
+| `apps/chatgpt-widget` | Self-contained, unminified single-file widget + Playwright E2E/a11y suite | Preact (through the React API), Tailwind 4 |
 | `apps/openai-plugin` | OpenAI Portable Agent Plugin manifest (`plugin.json`), companion `SKILL.md`, ZIP builder | Zero runtime deps |
 
 ---

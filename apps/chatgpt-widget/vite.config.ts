@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
+import { createRequire } from 'node:module';
 
 /**
  * Inlines bundled JS and CSS into dist/index.html so the MCP server can
@@ -52,6 +53,13 @@ function inlineSingleFilePlugin(): Plugin {
     };
 }
 
+// React's published builds are minified. Preact also ships its readable source, so the page uses that.
+const { resolve } = createRequire(import.meta.url);
+const preactRoot = path.dirname(resolve('preact/package.json'));
+const preact = (entry: string) => path.join(preactRoot, entry, 'src/index.js');
+// Only the repository root installs this, and the server image builds the page without it.
+const testingLibrary = () => path.join(path.dirname(resolve('@testing-library/react/package.json')), 'dist/@testing-library/react.esm.js');
+
 export default defineConfig({
     plugins: [
         react(),
@@ -59,9 +67,16 @@ export default defineConfig({
         inlineSingleFilePlugin(),
     ],
     resolve: {
-        alias: {
-            '@': path.resolve(import.meta.dirname, './src'),
-        },
+        // Order matters: the longer React paths come before 'react' and 'react-dom'.
+        alias: [
+            { find: '@', replacement: path.resolve(import.meta.dirname, './src') },
+            { find: /^react\/jsx-(dev-)?runtime$/, replacement: preact('jsx-runtime') },
+            { find: /^react-dom\/client$/, replacement: path.join(preactRoot, 'compat/client.mjs') },
+            { find: /^react-dom\/test-utils$/, replacement: preact('test-utils') },
+            { find: /^react(-dom)?$/, replacement: preact('compat') },
+            { find: /^preact$/, replacement: path.join(preactRoot, 'src/index.js') },
+            { find: /^preact\/(hooks|compat|jsx-runtime|test-utils)$/, replacement: path.join(preactRoot, '$1/src/index.js') },
+        ],
     },
     css: {
         // Isolate Tailwind v4 (@tailwindcss/vite) from the repo root Tailwind v3 postcss.config.js
@@ -71,10 +86,14 @@ export default defineConfig({
     },
     build: {
         cssCodeSplit: false,
+        // Anthropic's directory review reads this page and rejects code that it cannot read.
+        minify: false,
+        cssMinify: false,
+        modulePreload: false,
         rolldownOptions: {
-            // The SDK debug transport prints complete tool payloads, including report URLs.
-            treeshake: { manualPureFunctions: ['console.debug'] },
             output: {
+                // Preact's type comments contain import('...'), which a scanner could take for remote code.
+                comments: { jsdoc: false, annotation: false, legal: true },
                 manualChunks: undefined,
             },
         },
@@ -86,5 +105,8 @@ export default defineConfig({
     test: {
         environment: 'jsdom',
         include: ['src/**/*.test.{ts,tsx}'],
+        // Its ESM build, bundled, so that its React imports use the aliases above.
+        alias: process.env.VITEST ? { '@testing-library/react': testingLibrary() } : {},
+        server: { deps: { inline: [/@testing-library\/react/, /node_modules\/preact\//] } },
     },
 });
