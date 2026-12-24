@@ -57,6 +57,7 @@ export const ZMCS_TEMPLATE: ZakatMethodologyConfig = {
         "crypto": {
             "currency_rate": 1,
             "trading_rate": 1,
+            "liquidity_pool_rate": 1,
             "staking": {
                 "principal_rate": 1,
                 "rewards_rate": 1,

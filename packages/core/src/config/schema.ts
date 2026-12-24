@@ -214,6 +214,9 @@ export const AssetsSchema = z.object({
         /** Rate for crypto actively traded or held as trade goods (altcoins, NFTs). */
         trading_rate: z.number().min(0).max(1)
             .describe("Zakat rate on actively traded crypto, altcoins, and NFTs. Typically 1.0 (100%)."),
+        /** Optional rate on DeFi liquidity pool (LP) token principal. Defaults to trading_rate if omitted. */
+        liquidity_pool_rate: z.number().min(0).max(1).optional()
+            .describe("Optional Zakat rate on DeFi liquidity pool (LP) token principal. Omit to inherit trading_rate (1.0). Bradford: 0.0 (only yield/dividends received or gross proceeds upon sale are zakatable)."),
         /** Staking rules for DeFi / proof-of-stake rewards. */
         staking: z.object({
             /** Rate on staked principal. */

@@ -127,6 +127,7 @@ Defines zakatability for every supported asset class.
 |-------|------|----------|-------------|
 | `currency_rate` | number (0-1) | Yes | Rate on BTC, ETH, stablecoins. Typically `1.0`. |
 | `trading_rate` | number (0-1) | Yes | Rate on actively traded crypto/NFTs. Typically `1.0`. |
+| `liquidity_pool_rate` | number (0-1) | No | Rate on DeFi LP token principal. Defaults to `trading_rate` if omitted. Bradford: `0.0` (only yield received or sale proceeds zakatable). |
 | `staking.principal_rate` | number (0-1) | Yes | Rate on staked principal. |
 | `staking.rewards_rate` | number (0-1) | Yes | Rate on staking rewards. |
 | `staking.vested_only` | boolean | Yes | Whether only vested rewards count. |
