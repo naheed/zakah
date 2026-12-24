@@ -75,7 +75,7 @@ describe('ZMCS Schema Validation', () => {
         it(`Preset "${id}" passes full Zod schema validation`, () => {
             const result = ZakatMethodologySchema.safeParse(config);
             if (!result.success) {
-                const errors = result.error.errors.map(e => `${e.path.join('.')}: ${e.message}`);
+                const errors = result.error.issues.map(e => `${e.path.join('.')}: ${e.message}`);
                 throw new Error(`Schema validation failed for "${id}":\n${errors.join('\n')}`);
             }
             expect(result.success).toBe(true);

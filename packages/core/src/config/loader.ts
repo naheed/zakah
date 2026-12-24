@@ -71,7 +71,7 @@ export function loadMethodologyConfig(input: unknown): ConfigLoadResult {
     }
 
     // Validation failed — return safe fallback
-    const errorMessages = result.error.errors.map(e => `${e.path.join('.')}: ${e.message}`);
+    const errorMessages = result.error.issues.map(e => `${e.path.join('.')}: ${e.message}`);
     console.warn('[ZMCS Loader] Validation failed, using DEFAULT_CONFIG fallback:', errorMessages);
 
     return {
@@ -134,6 +134,6 @@ export function validateConfig(input: unknown): { isValid: boolean; errors: stri
     }
     return {
         isValid: false,
-        errors: result.error.errors.map(e => `${e.path.join('.')}: ${e.message}`),
+        errors: result.error.issues.map(e => `${e.path.join('.')}: ${e.message}`),
     };
 }

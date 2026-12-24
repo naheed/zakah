@@ -629,6 +629,6 @@ export const ZakatMethodologySchema = z.object({
     liabilities: LiabilitiesSchema,
 
     /** Placeholder for future custom exemptions (e.g., agricultural output, minerals). */
-    exemptions: z.record(z.any()).optional()
+    exemptions: z.record(z.string(), z.any()).optional()
         .describe("Reserved: Placeholder for future custom exemption rules (e.g., agriculture, minerals)."),
 });

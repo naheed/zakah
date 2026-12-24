@@ -22,7 +22,7 @@
  * Includes mocks for browser APIs not available in happy-dom.
  */
 
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import { vi, afterEach } from 'vitest';
 
 

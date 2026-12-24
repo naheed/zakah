@@ -119,7 +119,7 @@ export function registerParseBlob(server: McpServer) {
                 blob: z.string().describe("The unstructured user text describing their financial assets and liabilities."),
             },
             outputSchema: {
-                assets: z.record(z.number()),
+                assets: z.record(z.string(), z.number()),
                 found: z.boolean(),
             },
             annotations: {
