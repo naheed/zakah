@@ -7,7 +7,7 @@ The MCP server returns structured results. The host sends them to the bundled Re
 | Estimate | Method, amount due, counted assets, deductions, effective nisab and any verified adjustments. Compare methods or correct inputs in chat. Opening a report is optional and discloses who can read the amounts. |
 | Comparison | Two to four methods in request order. Choose a reference to see differences without recalculating. Failed methods remain unavailable. |
 | Assets by method | Available when the host advertises fullscreen and reconciled details exist. A declined or unsupported request leaves the inline summary and a chat action. |
-| Guided session | Six optional categories, net corrections, reviewed zeroes, skipped categories and expiry. Users confirm balances before the final calculation. |
+| Guided session | Six optional categories, net corrections, reviewed zeroes, skipped categories and expiry. Amounts the session cannot total are listed apart from the provisional subtotal and continue to the full calculation. Users confirm balances before the final calculation. |
 | Nisab | Metal, weight, threshold and price freshness for the selected method. |
 
 ## Development
@@ -26,6 +26,7 @@ npm run build -w apps/chatgpt-widget && npm run build -w apps/mcp-server
 node_modules/.bin/tsc -p apps/chatgpt-widget --noEmit
 npm test -w packages/core && npm test -w apps/web -- --maxWorkers=3
 npm test -w apps/chatgpt-widget && npm test -w apps/mcp-server
+node_modules/.bin/tsc -p apps/mcp-server/evals --noEmit
 node apps/openai-plugin/scripts/build-zip.mjs --validate-only
 node --experimental-vm-modules apps/chatgpt-widget/e2e/compiled-smoke.mjs
 node_modules/.bin/playwright install chromium

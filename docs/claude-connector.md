@@ -36,7 +36,7 @@ On Team and Enterprise plans, an Owner adds the connector for the organization f
 | `create_report_link` | Creates a link to the full report on zakatflow.org | No |
 | `view_legal` | Summarizes the privacy policy or terms | No |
 | `start_session` | Starts a temporary step-by-step calculation | Creates a session that expires after 30 minutes of inactivity |
-| `add_asset` | Adds, corrects, removes or skips an amount in that calculation, or finishes it | Updates the temporary session |
+| `add_asset` | Adds, corrects, removes or skips an amount in that calculation, or finishes it. Passes on assets it can't total, such as crypto or jewelry, to the full calculation | Updates the temporary session |
 
 ZakatFlow can't move money, make donations or connect to your bank.
 
@@ -57,7 +57,8 @@ See the full [privacy policy](https://zakatflow.org/privacy) and [terms](https:/
 | What you see | What to do |
 | --- | --- |
 | Prices are marked out of date | The daily price update hasn't run. Check current gold and silver prices before relying on the nisab. |
-| "Session not found" | The session expired. Start a new one, or give Claude all your figures at once. |
+| "Session not found" | The session expired. Claude can reuse the balances you already confirmed in the chat, or you can start a new one. |
+| "Provisional subtotal" | Some categories are not answered, were skipped, or need the full calculation. Answer them or ask Claude for the full estimate. |
 | "Too many requests" | Wait a minute and try again. |
 | An amount is rejected | Amounts must be zero or more, in US dollars. Enter debts as positive numbers. |
 | Claude asks a question before it calculates | Some amounts are treated differently depending on the details. Say whether stocks are long-term or actively traded, whether gold is jewelry you wear or coins and bars, and which debts are due now. |
