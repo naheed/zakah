@@ -19,6 +19,8 @@ on:
         description: server_only is what Claude connectors get, packaged is what the ChatGPT plugin gets
         type: choice
         options: [server_only, packaged]
+      cases:
+        description: Case IDs separated by spaces. Leave empty to run all
       attempts:
         description: Attempts per conversation
         default: '3'
@@ -48,12 +50,15 @@ jobs:
           MODEL: ${{ inputs.model }}
           INSTRUCTIONS: ${{ inputs.instructions }}
           ATTEMPTS: ${{ inputs.attempts }}
+          CASES: ${{ inputs.cases }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           set -o pipefail
-          npm run -s eval:conversations -- run --model "$MODEL" --instructions "$INSTRUCTIONS" --attempts "$ATTEMPTS" $THROUGH | tee -a "$GITHUB_STEP_SUMMARY"
+          only=()
+          for id in $CASES; do only+=(--case "$id"); done
+          npm run -s eval:conversations -- run --model "$MODEL" --instructions "$INSTRUCTIONS" --attempts "$ATTEMPTS" "${only[@]}" $THROUGH | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
