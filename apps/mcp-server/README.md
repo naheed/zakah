@@ -108,7 +108,7 @@ npx @modelcontextprotocol/inspector --transport http --server-url http://localho
 - **`compare_madhabs`**: Runs financial data through multiple methodologies for a side-by-side comparison.
 
 ### Document Analysis
-- **`parse_blob`**: Extracts and structures data from OCR'd financial documents into zakatable line items.
+- **`parse_blob_input`**: Reads dollar amounts from typed or pasted text. `extraction` says which `calculate_zakat` field each amount belongs to, or why it needs a question first. `found: true` does not mean everything was understood.
 
 ### Market & Reference
 - **`marketTools`**: Fetches real-time precious metals and currency exchange rates.
