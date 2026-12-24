@@ -16,6 +16,14 @@ const { document } = window;
 const module = document.querySelector('script[type=module]');
 assert.ok(module?.textContent, 'Expected the compiled inline module');
 assert.equal(document.querySelectorAll('script[src],link[rel=stylesheet]').length, 0);
+// Anthropic's directory review rejects a page that it cannot read in full. It allows 2 MB for all pages,
+// and four tools show this one, so stay well under a quarter of that.
+assert.ok(Buffer.byteLength(html) < 400_000, 'The page is too large: ' + Buffer.byteLength(html));
+const longestLine = Math.max(...html.split('\n').map(line => line.length));
+assert.ok(longestLine < 1500, 'The page looks minified: longest line is ' + longestLine);
+assert.doesNotMatch(html, /\bimport\s*\(|\bimport\s*["'{*]/, 'The page must not load code that it does not contain');
+assert.doesNotMatch(html, /\b(eval|atob)\s*\(|new Function\s*\(/, 'The page must not decode or evaluate code');
+assert.doesNotMatch(html, /credit.?card|card.?number|\bcv[vc]\b|\biban\b/i, 'The page must not look like it takes payments');
 const debugOutput = [];
 window.console.debug = (...args) => debugOutput.push(args);
 const messages = [];
