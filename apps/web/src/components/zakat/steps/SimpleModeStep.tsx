@@ -16,7 +16,7 @@
  */
 
 import { useEffect } from "react";
-import { ZakatFormData, calculateZakat, formatCurrency } from "@zakatflow/core";
+import { ZakatFormData, calculateZakat, formatCurrency, getRetirementAge } from "@zakatflow/core";
 import { CurrencyInput } from "../CurrencyInput";
 import { motion } from "framer-motion";
 import { Wallet, TrendUp, Diamond, CreditCard } from "@phosphor-icons/react";
@@ -87,7 +87,7 @@ export function SimpleModeStep({ data, updateData, questionNumber }: SimpleModeS
   const { netZakatableWealth } = calculateZakat({ ...data, ...missingFlags });
 
   const getDescription = (input: SimpleModeInput) =>
-    input.id === 'retirement' && data.age < 59.5
+    input.id === 'retirement' && getRetirementAge(data) < 59.5
       ? `${input.description}. Assumes you are under 59½.`
       : input.description;
 
