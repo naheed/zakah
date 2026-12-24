@@ -9,6 +9,15 @@ const categories = {
     retirement: 'Retirement', loans: 'Liabilities'
 } satisfies Record<Category,string>;
 
+// Names that a plain reading of the calculate_zakat field would get wrong.
+const outsideLabels: Record<string,string> = {
+    four_oh_one_k: '401(k)', traditional_ira: 'Traditional IRA', hsa_balance: 'HSA', reits: 'REITs',
+    roth_ira_contributions: 'Roth IRA contributions', roth_ira_earnings: 'Roth IRA earnings',
+    gold_grams: 'Gold by weight', silver_grams: 'Silver by weight',
+};
+const outsideLabel = (field: string) =>
+    outsideLabels[field] ?? field.charAt(0).toUpperCase() + field.slice(1).replace(/_/g, ' ');
+
 export function SessionProgressCard({ session, send }: {session: SessionProgress; send?: FollowUp}) {
     const totals = {cash:0, gold:0, silver:0, stocks:0, retirement:0, loans:0};
     if (session.balances) Object.assign(totals, session.balances);
@@ -16,6 +25,7 @@ export function SessionProgressCard({ session, send }: {session: SessionProgress
     const zeros = session.reviewedCategories?.filter(key=>totals[key] === 0);
     const skipped = session.skippedCategories;
     const finished = !!session.calculationInput;
+    const outside = Object.entries(session.handoff?.amounts ?? {});
     const active = (Object.keys(categories) as Category[]).filter(key => totals[key] >= 0.005);
     return (
         <section className="zf-card animate-fade-in">
@@ -29,11 +39,24 @@ export function SessionProgressCard({ session, send }: {session: SessionProgress
                     </div>
                 ))}
             </dl>
+            {!!outside.length && <>
+                <h3>Not in the subtotal yet</h3>
+                <dl className="space-y-2 my-3">
+                    {outside.map(([field, amount]) => (
+                        <div className="zf-pair" key={field}>
+                            <dt>{outsideLabel(field)}</dt>
+                            <dd>{field.endsWith('_grams') ? `${amount.toLocaleString()} g` : money(amount)}</dd>
+                        </div>
+                    ))}
+                </dl>
+                <p className="zf-muted">These need the full calculation. Your balances above are kept.</p>
+            </>}
             {!!zeros?.length && <p className="zf-muted">Reviewed at zero · {zeros.map(k=>categories[k]).join(', ')}</p>}
             {!!skipped?.length && <p className="zf-muted">Skipped · {skipped.map(k=>categories[k]).join(', ')}</p>}
             {isAmount(session.runningZakat) &&
-                <div className="zf-pair zf-surface p-3">Current estimate <strong>{money(session.runningZakat)}</strong></div>}
+                <div className="zf-pair zf-surface p-3">{session.provisional ? 'Provisional subtotal' : 'Current estimate'} <strong>{money(session.runningZakat)}</strong></div>}
             <Actions key={session.revision} send={send} actions={[
+                outside.length && !finished ? ['Continue to full estimate','Ask whether the amounts not in the subtotal are already part of my other balances, and for my cash if it is missing. Then calculate the full estimate with everything I confirmed.'] :
                 finished ? ['Confirm estimate','I confirm the reviewed balances. Calculate the final estimate using the confirmed session inputs.'] :
                     ['Finish estimate','Review this session for a final estimate and ask me to confirm the balances.'],
                 ['Edit session','Ask which balance or method I want to change, remove or skip in this session.']

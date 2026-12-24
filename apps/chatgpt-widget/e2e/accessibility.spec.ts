@@ -18,6 +18,8 @@ const cards = {
         ...row, methodologyName: longName + i, netZakatableWealth: large, zakatDue: large + i })) }),
     session: result({ ...session, methodology: longName, runningZakat: large,
         assets: ['cash', 'gold', 'silver', 'stocks', 'retirement', 'loans'].map(type => ({ type, amount: large })) }),
+    handoff: result({ ...session, provisional: true, handoff: { amounts: {
+        roth_ira_contributions: large, active_trading: large, gold_grams: 100 } } }),
 };
 
 /** Text drawn outside the frame or cut off by a clipping ancestor, and any element that scrolls internally. */
@@ -89,6 +91,7 @@ test('every control is reachable in reading order with a visible focus ring', as
         [result(estimate), ['Compare methods', 'Edit inputs', /Open report/]],
         [result(comparison), [/Compare with/, 'Explain in chat']],
         [result(session), ['Finish estimate', 'Edit session']],
+        [result({ ...session, handoff: { amounts: { crypto: 5000 } } }), ['Continue to full estimate', 'Edit session']],
     ] as const) {
         await send(page, payload);
         const controls = ui.locator('a[href], button, select');
