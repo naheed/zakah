@@ -107,6 +107,29 @@ npx @modelcontextprotocol/inspector --transport http --server-url http://localho
 - **`calculate_zakat`**: Computes Zakat obligation for a given set of financial inputs. Returns both narrated text and `structuredContent`.
 - **`compare_madhabs`**: Runs financial data through multiple methodologies for a side-by-side comparison.
 
+#### Entered, assumed and counted amounts
+
+Both tools return an optional `review` object (`version: 1`) next to the existing results. It lists the amounts the tool was sent, before defaults and weighting. Older clients can ignore it, and clients must accept results without it.
+
+| State | How to recognize it |
+| --- | --- |
+| Entered | An entry in `review.inputs` with `value` and `unit` (`usd`, `usd_per_month` or `grams`) |
+| Explicit zero | An entry with `value: 0`. `cash` is a required argument, so a zero there also has `provenance: "unknown"`: it may only mean that nobody mentioned cash |
+| Missing | No entry |
+| Counted | The item with the same `id` in `breakdown.items`, only when `breakdown.reconciled` is true. Its `gross` is the dollar value, including for grams |
+| Excluded | Entered above zero, with `counted: 0` |
+| Unavailable | Entered above zero, with no reconciled breakdown item. Do not show it as zero |
+| Assumed | A `review.qualifiers` entry with `basis: "assumed"`, or `methodologyBasis: "default"` |
+
+- **Deductions** have no counted amount of their own. Methods combine and limit them, so show only the total in `totalLiabilities`.
+- **Comparisons** list the inputs once, because every method receives the same ones. The `retirement` argument appears as `retirement_total`, the same ID that `calculate_zakat` uses. Individual accounts keep their own IDs.
+- **Nisab overrides** are in `nisabDetails.basis`. Comparisons always use each method's default.
+- **Guided sessions** do not return `review`. `add_asset` already separates reviewed zeroes, skipped categories and unanswered ones. After the handoff to `calculate_zakat`, a session's unanswered cash is sent as zero, which is why that zero has unknown provenance.
+- **Confirmation** is never implied. The server knows what it was sent, not what a person agreed to.
+- Edits must start from `review.inputs`, never from `counted` or a report link.
+
+The data is in `structuredContent` and not in `_meta`, because ChatGPT has been reported to drop `_meta` before it reaches the widget. It is not repeated in the text result, stored or logged.
+
 ### Document Analysis
 - **`parse_blob`**: Extracts and structures data from OCR'd financial documents into zakatable line items.
 
