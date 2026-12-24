@@ -17,6 +17,9 @@ import type { Attempt, RunRecord } from './types.js';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SKILL = path.resolve(HERE, '../../../openai-plugin/package/skills/zakat-calculator/SKILL.md');
 const DEFAULT_PARALLEL = 4;
+/** OpenAI's cheapest tool-calling model. A run of every case, once in each instruction mode, costs about 5 cents. */
+const DEFAULT_MODEL = 'gpt-6-luna';
+const DEFAULT_CLAUDE_MODEL = 'claude-opus-5-6';
 
 const { positionals: [command, file], values } = parseArgs({
     allowPositionals: true,
@@ -48,10 +51,9 @@ async function parserReport() {
 }
 
 async function run() {
-    const { model } = values;
+    const model = values.model ?? (values['claude-cli'] ? DEFAULT_CLAUDE_MODEL : DEFAULT_MODEL);
     const instructions = values.instructions === 'server_only' ? 'server_only' : 'packaged';
     const attemptsPerCase = Number(values.attempts);
-    if (!model) throw new Error('Name the model with --model.');
     if (!Number.isInteger(attemptsPerCase) || attemptsPerCase < 1) throw new Error('--attempts must be a whole number above 0.');
     const cases = values.case ? CORPUS.filter((c) => values.case!.includes(c.id)) : CORPUS;
     if (!cases.length) throw new Error('No case matches --case.');
@@ -124,6 +126,6 @@ if (command === 'parser') await parserReport();
 else if (command === 'run') await run();
 else if (command === 'score' && file) console.log(formatRun(JSON.parse(fs.readFileSync(file, 'utf8')), CORPUS));
 else {
-    console.error('Usage: npm run eval:conversations -- <parser | run --model NAME | score FILE>');
+    console.error('Usage: npm run eval:conversations -- <parser | run | score FILE>');
     process.exitCode = 1;
 }

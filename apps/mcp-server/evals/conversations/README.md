@@ -30,7 +30,7 @@ If you fix a known parser gap, its test fails until you remove the case from `kn
 From `apps/mcp-server`, with `packages/core` built:
 
 ```sh
-OPENAI_API_KEY=... npm run eval:conversations -- run --model chat-latest
+OPENAI_API_KEY=... npm run eval:conversations -- run
 ANTHROPIC_API_KEY=... npm run eval:conversations -- run --model claude-opus-5-6 --instructions server_only
 npm run eval:conversations -- run --model claude-opus-5-6 --claude-cli --instructions server_only
 npm run eval:conversations -- run --model MODEL --case complete-passive --attempts 1 --show-text
@@ -40,6 +40,8 @@ npm run eval:conversations -- parser
 ```
 
 - `packaged` (the default) sends the server instructions and the plugin's `SKILL.md`, which is what the ChatGPT plugin gets. `server_only` sends the server instructions alone, which is what a Claude connector or any other MCP client gets. Run both: **a rule that only works in `packaged` does not reach Claude.**
+- The default model is `gpt-6-luna`, OpenAI's cheapest. One attempt at every case costs about 5 cents for both instruction modes together. The model behind ChatGPT, `chat-latest`, costs about 60 times as much, so use it only for a release decision. **Do not compare totals across models:** a smaller model fails more.
+- After a change, run only the cases it affects, with `--case`.
 - The default is 3 attempts per case, because answers vary. Runs are billed to the key, and the command prints the tokens used.
 - `--parallel` sets how many attempts run at once (default 4). Lower it if the provider limits the rate.
 - `--resume` keeps the finished attempts in a record and runs only the blocked ones.
@@ -57,7 +59,7 @@ Claude Code gets the same instructions and ZakatFlow tools, with its own tools, 
 
 ### From GitHub
 
-The **Conversation evaluations** workflow runs the same command and keeps the record as an artifact. Start it by hand from the Actions tab. It needs one repository secret:
+The **Conversation evaluations** workflow runs the same command and keeps the record as an artifact and in the log. Start it by hand from the Actions tab, and use `cases` to keep it small. It needs one repository secret:
 
 | Secret | Used for |
 | --- | --- |

@@ -20,7 +20,7 @@ const SUBJECT: Partial<Record<Topic, RegExp>> = {
 const ASKS_AMOUNT = /how much|what (?:is|are|was|were)[^?]*(?:balance|total|amount|value)|(?:share|provide|enter|tell me|confirm|list)[^?]*(?:amount|balance|total|figure|value)|still (?:have|\$|hold)|(?:amount|balance|total|figure)s?[^?]*\?/i;
 
 // "Please resend your earlier figures" asks for amounts even when the list that follows names other subjects.
-const ASKS_EARLIER = /\b(?:(?:re-?send|re-?enter)\b|(?:share|provide|paste)\b[^.?!]*\b(?:previous|earlier|last)\b)[^.?!]*\b(?:calculation|breakdown|figures|details|balances|amounts)/i;
+const ASKS_EARLIER = /\b(?:(?:re-?send|re-?enter)\b|(?:share|provide|paste|send me)\b[^.?!]*\b(?:previous|earlier|last|other)\b)[^.?!]*\b(?:calculation|breakdown|figures|details|balances|amounts)/i;
 
 const STATEMENT: Partial<Record<Topic, RegExp>> = {
     hypothetical: /hypothetical|scenario|previous (?:calculation|estimate)|what[- ]if|if you (?:had|have|instead)|would (?:be|owe)/i,
