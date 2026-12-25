@@ -8,6 +8,13 @@
       "when": 1798232288553,
       "tag": "0000_delete_own_zakat_years",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798238281930,
+      "tag": "0001_add_encrypted_payload_and_protect_managed_key",
+      "breakpoints": true
     }
   ]
 }
