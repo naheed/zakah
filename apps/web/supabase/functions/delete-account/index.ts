@@ -103,12 +103,16 @@ serve(async (req: Request) => {
         await run("delete zakat_calculations", supabaseAdmin.from("zakat_calculations").delete().eq("user_id", user.id));
 
         // Anonymized usage records and referral counts stay. Remove what could lead from them to the user:
-        // the user id, and the invite code, which the user has shared under their own name.
+        // the user id, the invite code, which the user has shared under their own name, and the browser
+        // session, which would hand the old counts to the next account made in the same tab.
         const { data: invites, error: invitesError } = await supabaseAdmin
-            .from("referral_aggregates").select("referral_code").eq("referrer_user_id", user.id);
+            .from("referral_aggregates").select("referral_code, referrer_session_hash").eq("referrer_user_id", user.id);
         if (invitesError) throw new Error(`Could not read referral_aggregates: ${invitesError.message}`);
-        for (const { referral_code: code } of invites ?? []) {
-            const anonymous = { referral_code: crypto.randomUUID(), referrer_user_id: null };
+        for (const { referral_code: code, referrer_session_hash: session } of invites ?? []) {
+            const newSession = `deleted-${crypto.randomUUID()}`;
+            const anonymous = { referral_code: crypto.randomUUID(), referrer_session_hash: newSession, referrer_user_id: null };
+            // Indirect referrals are counted by following the session from one invite to the next
+            await run("unlink referred session", supabaseAdmin.from("referrals").update({ referred_session_hash: newSession }).eq("referred_session_hash", session));
             await run("unlink referrals", supabaseAdmin.from("referrals").update(anonymous).eq("referral_code", code));
             await run("unlink referral_aggregates", supabaseAdmin.from("referral_aggregates").update(anonymous).eq("referral_code", code));
         }
