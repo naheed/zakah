@@ -172,9 +172,17 @@ serve(async (req: Request) => {
         await run("delete received shares", supabaseAdmin.from("zakat_calculation_shares").delete().eq("shared_with_user_id", user.id));
         await run("delete zakat_calculations", supabaseAdmin.from("zakat_calculations").delete().eq("user_id", user.id));
 
-        // Referral totals are anonymous once they no longer point to the user
-        await run("unlink referral_aggregates", supabaseAdmin.from("referral_aggregates").update({ referrer_user_id: null }).eq("referrer_user_id", user.id));
-        await run("unlink referrals", supabaseAdmin.from("referrals").update({ referrer_user_id: null }).eq("referrer_user_id", user.id));
+        // Anonymized usage records and referral counts stay. Remove what could lead from them to the user:
+        // the user id, and the invite code, which the user has shared under their own name.
+        const { data: invites, error: invitesError } = await supabaseAdmin
+            .from("referral_aggregates").select("referral_code").eq("referrer_user_id", user.id);
+        if (invitesError) throw new Error(`Could not read referral_aggregates: ${invitesError.message}`);
+        for (const { referral_code: code } of invites ?? []) {
+            const anonymous = { referral_code: crypto.randomUUID(), referrer_user_id: null };
+            await run("unlink referrals", supabaseAdmin.from("referrals").update(anonymous).eq("referral_code", code));
+            await run("unlink referral_aggregates", supabaseAdmin.from("referral_aggregates").update(anonymous).eq("referral_code", code));
+        }
+        await run("unlink referrer", supabaseAdmin.from("referrals").update({ referrer_user_id: null }).eq("referrer_user_id", user.id));
         await run("unlink referred user", supabaseAdmin.from("referrals").update({ referred_user_id: null }).eq("referred_user_id", user.id));
 
         await run("delete user_profiles", supabaseAdmin.from("user_profiles").delete().eq("id", user.id));

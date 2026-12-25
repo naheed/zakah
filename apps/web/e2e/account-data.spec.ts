@@ -1,0 +1,122 @@
+/** What leaves the browser: deleting data and accounts, and counting estimates. Nothing here reaches the real backend. */
+
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures';
+import { signIn, USER_ID } from './helpers/sign-in';
+
+/** Records each write to the server. Reads find one saved portfolio with one account and statement. */
+async function recordWrites(page: Page, failing = '') {
+    const writes: string[] = [];
+    const bodies: Record<string, unknown> = {};
+    await page.route('**/*.supabase.co/**', async (route) => {
+        const request = route.request();
+        const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+        if (request.method() === 'OPTIONS') return route.fulfill({ status: 200, headers });
+        const { pathname, search } = new URL(request.url());
+        const table = pathname.match(/\/rest\/v1\/(\w+)$/)?.[1];
+        const fn = pathname.match(/\/functions\/v1\/([\w-]+)$/)?.[1];
+        if (fn) bodies[fn] = request.postDataJSON();
+        const write = fn ?? `${request.method()} ${table}${decodeURIComponent(search)}`;
+        if (fn || (table && request.method() !== 'GET')) writes.push(write);
+        if (failing && write.startsWith(failing)) return route.fulfill({ status: 500, headers, json: { message: 'failed' } });
+        const found = ({ portfolios: [{ id: 'portfolio-1' }], asset_accounts: [{ id: 'account-1' }], asset_snapshots: [{ id: 'snapshot-1' }] } as Record<string, unknown>)[table ?? ''];
+        return route.fulfill({ status: 200, headers, json: found ?? [] });
+    });
+    return { bodies, writes, deletes: () => writes.filter(write => write.startsWith('DELETE')) };
+}
+
+/** Opens a settings row, reads its warning, and confirms it. */
+async function confirm(page: Page, row: string, warning: string, button: string) {
+    await page.goto('/settings');
+    await page.getByRole('button', { name: row }).click();
+    await expect(page.getByRole('alertdialog')).toContainText(warning);
+    await page.getByRole('alertdialog').getByRole('button', { name: button }).click();
+}
+
+const DELETE_ALL = ['Delete All Data', 'Your account stays active', 'Delete All Data'] as const;
+
+test.describe('a signed-in person', () => {
+    test.beforeEach(async ({ page }) => {
+        await page.goto('/about');
+        await signIn(page);
+        await page.evaluate(() => localStorage.setItem('zakat-guest-history', '["v2:x"]'));
+    });
+
+    test('clears this device without touching their account', async ({ page }) => {
+        const server = await recordWrites(page);
+        await confirm(page, 'Clear Local Data', 'Your saved cloud data will remain', 'Clear Data');
+        await expect(page.getByText('Local data cleared', { exact: true })).toBeVisible();
+        expect(await page.evaluate(() => localStorage.getItem('zakat-guest-history'))).toBeNull();
+        expect(server.deletes()).toEqual([]);
+        // Without this key, the data in the account could no longer be read
+        expect(server.writes.filter(write => write.includes('user_profiles'))).toEqual([]);
+    });
+
+    test('deletes all data, and only their own', async ({ page }) => {
+        const server = await recordWrites(page);
+        await confirm(page, ...DELETE_ALL);
+        await expect(page.getByText('Local and cloud data deleted')).toBeVisible();
+        expect(server.deletes().map(write => write.replace(/^DELETE /, ''))).toEqual([
+            'asset_line_items?snapshot_id=in.(snapshot-1)',
+            'asset_snapshots?id=in.(snapshot-1)',
+            'asset_accounts?id=in.(account-1)',
+            'portfolios?id=in.(portfolio-1)',
+            `donations?user_id=eq.${USER_ID}`,
+            `zakat_calculation_shares?owner_id=eq.${USER_ID}`,
+            `zakat_calculations?user_id=eq.${USER_ID}`,
+        ]);
+        expect(server.writes).not.toContain('delete-account');
+    });
+
+    test('is told when their data could not be deleted', async ({ page }) => {
+        await recordWrites(page, 'DELETE zakat_calculations?');
+        await confirm(page, ...DELETE_ALL);
+        await expect(page.getByText('Could not delete all of your data')).toBeVisible();
+        await expect(page.getByText('Local and cloud data deleted')).toHaveCount(0);
+    });
+
+    test('deletes their account and is signed out', async ({ page }) => {
+        const server = await recordWrites(page);
+        await confirm(page, 'Delete Account', 'Anonymized usage totals are kept', 'Delete Account');
+        await expect(page).toHaveURL(/\/account-deleted$/);
+        expect(server.writes).toContain('delete-account');
+        expect(await page.evaluate(() => Object.keys(localStorage).filter(key => key.includes('auth-token')))).toEqual([]);
+    });
+
+    test('stays signed in when the account could not be deleted', async ({ page }) => {
+        await recordWrites(page, 'delete-account');
+        await confirm(page, 'Delete Account', 'Anonymized usage totals are kept', 'Delete Account');
+        await expect(page.getByText('Failed to delete account')).toBeVisible();
+        await expect(page).toHaveURL(/\/settings$/);
+    });
+});
+
+test('a guest is offered only what applies to them', async ({ page }) => {
+    await page.goto('/settings');
+    await expect(page.getByRole('button', { name: 'Clear Local Data' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Delete All Data|Delete Account/ })).toHaveCount(0);
+});
+
+test.describe('counting an estimate', () => {
+    const report = `/?data=${Buffer.from(JSON.stringify({ checkingAccounts: 50432.1, madhab: 'bradford' })).toString('base64')}`;
+    const open = async (page: Page, address: string) => {
+        const server = await recordWrites(page);
+        await page.goto(address);
+        await expect(page.getByTestId('zakat-due-amount')).toHaveText('$1,261', { timeout: 20000 });
+        return server;
+    };
+
+    test('sends rounded totals once, without the exact amounts', async ({ page }) => {
+        const server = await open(page, report);
+        await expect.poll(() => server.writes).toContain('track-zakat-calculation');
+        expect(server.bodies['track-zakat-calculation']).toEqual({ sessionHash: expect.stringMatching(/^[0-9a-f]{64}$/), totalAssets: 50000, zakatDue: 1300 });
+        await page.waitForTimeout(500);
+        expect(server.writes.filter(write => write === 'track-zakat-calculation')).toHaveLength(1);
+    });
+
+    test('does not count a report again that was already counted in ChatGPT', async ({ page }) => {
+        const server = await open(page, `${report}&utm_source=chatgpt&utm_medium=widget`);
+        await page.waitForTimeout(1000);
+        expect(server.writes).not.toContain('track-zakat-calculation');
+    });
+});

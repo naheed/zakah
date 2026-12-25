@@ -425,7 +425,7 @@ export default function Settings() {
                       <AlertDialogDescription>
                         This will permanently delete your saved calculations, assets, donations and shares,
                         from your account and from this device. Your account stays active.
-                        This action cannot be undone.
+                        This action cannot be undone. Anonymized usage totals are kept. They can't be linked to you.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
@@ -455,7 +455,7 @@ export default function Settings() {
                       <AlertDialogDescription>
                         This will permanently delete your account, profile, all saved calculations,
                         and shared access. You will be signed out immediately.
-                        This action cannot be undone.
+                        This action cannot be undone. Anonymized usage totals are kept. They can't be linked to you.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>

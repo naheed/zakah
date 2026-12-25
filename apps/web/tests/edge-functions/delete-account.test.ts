@@ -25,7 +25,7 @@ beforeEach(async () => {
   fn = await loadFunction("delete-account");
   fn.db.users["my-token"] = { id: ME };
   for (const [table, column] of [...DELETED, ...UNLINKED]) {
-    fn.db.rows(table).push({ [column]: ME }, { [column]: OTHER });
+    fn.db.rows(table).push({ [column]: ME, referral_code: "mine" }, { [column]: OTHER, referral_code: "theirs" });
   }
 });
 
@@ -42,9 +42,37 @@ describe("deleting an account", () => {
     expect(fn.db.deletedUsers).toEqual([ME]);
   });
 
-  it("keeps the anonymous referral totals", async () => {
+  it("keeps every anonymized usage record and total", async () => {
+    const kept = {
+      zakat_anonymous_events: [{ session_hash: "a".repeat(64), event_date: "2026-03-15", total_assets: 123_000, zakat_due: 3_100, source: "web" }],
+      zakat_usage_aggregates: [{ period_type: "all_time", period_value: "all", calculation_count: 224, total_assets: 9_000_000, total_zakat: 200_000 }],
+    };
+    Object.assign(fn.db.tables, structuredClone(kept));
+    expect((await fn.send({}, { headers })).status).toBe(200);
+    expect(fn.db.tables).toMatchObject(kept);
+  });
+
+  it("keeps the referral counts, but nothing that leads from them to the person", async () => {
+    const counts = { referrer_session_hash: "b".repeat(64), total_referrals: 6, total_zakat_calculated: 7_700 };
+    const referral = { referrer_session_hash: "b".repeat(64), referred_session_hash: "c".repeat(64), zakat_due: 1_300 };
+    fn.db.tables.referral_aggregates = [{ referral_code: "myinvite", referrer_user_id: ME, ...counts }, { referral_code: "other001", referrer_user_id: OTHER, ...counts }];
+    fn.db.tables.referrals = [
+      { referral_code: "myinvite", referrer_user_id: ME, ...referral },
+      { referral_code: "myinvite", referrer_user_id: null, ...referral }, // Made before the person signed in
+      { referral_code: "other001", referrer_user_id: OTHER, referred_user_id: ME, ...referral },
+    ];
     await fn.send({}, { headers });
-    expect(fn.db.rows("referral_aggregates")).toEqual([{ referrer_user_id: null }, { referrer_user_id: OTHER }]);
+
+    const [mine, others] = fn.db.rows("referral_aggregates");
+    expect(mine).toMatchObject({ referrer_user_id: null, ...counts });
+    expect(others).toEqual({ referral_code: "other001", referrer_user_id: OTHER, ...counts });
+    // The code changes everywhere at once, so the counts still belong together
+    expect(fn.db.rows("referrals")).toEqual([
+      { referral_code: mine.referral_code, referrer_user_id: null, ...referral },
+      { referral_code: mine.referral_code, referrer_user_id: null, ...referral },
+      { referral_code: "other001", referrer_user_id: OTHER, referred_user_id: null, ...referral },
+    ]);
+    expect(JSON.stringify(fn.db.tables)).not.toMatch(/myinvite|user-me/);
   });
 
   it("knows every table in the database types that holds a person's id", () => {
