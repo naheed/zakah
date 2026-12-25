@@ -18,6 +18,7 @@
 import { ZakatFormData } from "@zakatflow/core";
 import { liabilitiesContent } from "@/content/steps";
 import { AssetStepWrapper } from "../AssetStepWrapper";
+import { isUK } from "../UKDraft";
 import { CurrencyInput } from "../CurrencyInput";
 import { UploadedDocument } from "@zakatflow/core";
 import { AssetStepProps, getDocumentContributionsForField } from "@/hooks/useDocumentExtraction";
@@ -160,11 +161,11 @@ export function LiabilitiesStep({ data, updateData, uploadedDocuments, onDocumen
       <CurrencyInput
         label={
           <span className="flex items-center gap-2">
-            Student Loan Payments Due
+            {isUK(data) ? "Monthly Student Loan Repayment" : "Student Loan Payments Due"}
             <WhyTooltip {...fiqhExplanations.studentLoans} />
           </span>
         }
-        description="Only current installment, not total balance"
+        description={isUK(data) ? "Only if you are repaying it now. Enter one month, not the total balance." : "Only current installment, not total balance"}
         householdDescription="Combined student loan payments for all family members"
         isHousehold={isHousehold}
         value={data.studentLoansDue}

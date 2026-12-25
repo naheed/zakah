@@ -207,8 +207,8 @@ export function ZakatWizard() {
 
   // Use live nisab prices, falling back to hardcoded constants
   const { data: nisabData } = useNisab();
-  const liveSilverPrice = nisabData?.silver_price ?? SILVER_PRICE_PER_OUNCE;
-  const liveGoldPrice = nisabData?.gold_price ?? GOLD_PRICE_PER_OUNCE;
+  const liveSilverPrice = formData.currency === "GBP" ? 33.26 : nisabData?.silver_price ?? SILVER_PRICE_PER_OUNCE;
+  const liveGoldPrice = formData.currency === "GBP" ? 2840.2 : nisabData?.gold_price ?? GOLD_PRICE_PER_OUNCE;
 
   // Calculate Zakat (Moved up to be available for Analytics effect)
   const calculations = calculateZakat(formData, liveSilverPrice, liveGoldPrice);

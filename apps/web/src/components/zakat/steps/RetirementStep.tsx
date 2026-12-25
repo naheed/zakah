@@ -25,6 +25,7 @@ import { UploadedDocument } from "@zakatflow/core";
 import { AssetStepProps, getDocumentContributionsForField } from "@/hooks/useDocumentExtraction";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { UKPensions, isUK, ukPensionContent } from "../UKDraft";
 import { WhyTooltip } from "../WhyTooltip";
 import { getFiqhExplanations } from "@/content/fiqhExplanations";
 import { Badge } from "@/components/ui/badge";
@@ -48,6 +49,17 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
   const fundSharePercent = Math.round((effectiveConfig.assets.retirement.unspecified_fund_rate ?? 1) * 100);
   const amountNote = isFundShareMode ? `(${fundSharePercent}% of the balance)` : isFirstAccess ? '(One time, after tax)' : isBradfordMode ? '(30% of market value)' : '(After tax/penalty)';
   const showBradfordExempt = isBradfordMode && isUnder59Half;
+
+  if (isUK(data)) {
+    return (
+      <AssetStepWrapper content={ukPensionContent(retirementContent, isFundShareMode)} stepId="retirement" questionNumber={questionNumber} data={data} updateData={updateData}
+        uploadedDocuments={uploadedDocuments} onDocumentAdded={onDocumentAdded} onRemoveDocument={onRemoveDocument}
+        uploadLabel="Upload Pension Statement" uploadDescription="Auto-fill from your pension statement"
+        householdReminder="Include pensions for yourself and your spouse.">
+        <UKPensions data={data} updateData={updateData} config={effectiveConfig} />
+      </AssetStepWrapper>
+    );
+  }
 
   return (
     <AssetStepWrapper

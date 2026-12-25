@@ -18,6 +18,7 @@
 import { ZakatFormData } from "@zakatflow/core";
 import { liquidAssetsContent } from "@/content/steps";
 import { AssetStepWrapper } from "../AssetStepWrapper";
+import { isUK } from "../UKDraft";
 import { CurrencyInput } from "../CurrencyInput";
 import { UploadedDocument } from "@zakatflow/core";
 import { AssetStepProps, getDocumentContributionsForField } from "@/hooks/useDocumentExtraction";
@@ -47,8 +48,8 @@ export function LiquidAssetsStep({
       householdReminder="Include accounts for yourself, spouse, and children."
     >
       <CurrencyInput
-        label="Checking Accounts"
-        description="Total balance across all checking accounts"
+        label={isUK(data) ? "Current Accounts" : "Checking Accounts"}
+        description={isUK(data) ? "Total balance across all current accounts" : "Total balance across all checking accounts"}
         householdDescription="Combined checking accounts for all family members"
         isHousehold={isHousehold}
         value={data.checkingAccounts}
@@ -59,7 +60,7 @@ export function LiquidAssetsStep({
 
       <CurrencyInput
         label="Savings Accounts"
-        description="Total balance (exclude interest earned)"
+        description={isUK(data) ? "Include cash ISAs. Exclude interest earned." : "Total balance (exclude interest earned)"}
         householdDescription="Combined savings for all family members (exclude interest)"
         isHousehold={isHousehold}
         value={data.savingsAccounts}
@@ -81,7 +82,7 @@ export function LiquidAssetsStep({
 
       <CurrencyInput
         label="Digital Wallets"
-        description="PayPal, Venmo, CashApp, Zelle"
+        description={isUK(data) ? "PayPal, Revolut and similar" : "PayPal, Venmo, CashApp, Zelle"}
         householdDescription="Combined digital wallet balances for all family members"
         isHousehold={isHousehold}
         value={data.digitalWallets}
@@ -92,7 +93,7 @@ export function LiquidAssetsStep({
 
       <CurrencyInput
         label="Foreign Currency"
-        description="Converted to USD at today's rate"
+        description={isUK(data) ? "Converted to pounds at today's rate" : "Converted to USD at today's rate"}
         householdDescription="Foreign currency held by all family members (in USD)"
         isHousehold={isHousehold}
         value={data.foreignCurrency}

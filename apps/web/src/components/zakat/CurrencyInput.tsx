@@ -18,6 +18,7 @@
 import { useState, useEffect, useRef, ReactNode } from "react";
 import { Input } from "@/components/ui/input";
 import { parseMathExpression } from "@zakatflow/core";
+import { useZakatPersistence } from "@/hooks/useZakatPersistence";
 import { cn } from "@/lib/utils";
 import { FileDoc, CaretDown } from "@phosphor-icons/react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -57,12 +58,14 @@ export function CurrencyInput({
   householdDescription,
   isHousehold = false,
   placeholder = "0",
-  currency = "$",
+  currency: symbol,
   className,
   fieldName,
   documentContributions = [],
   testId,
 }: CurrencyInputProps) {
+  const { formData } = useZakatPersistence();
+  const currency = symbol ?? (formData.currency === "GBP" ? "£" : "$");
   // Helper: strip commas from a string for numeric parsing
   const stripCommas = (str: string) => str.replace(/,/g, '');
 

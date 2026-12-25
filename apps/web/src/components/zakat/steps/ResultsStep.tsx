@@ -20,6 +20,7 @@ import { StepHeader } from "../StepHeader";
 import { InfoCard } from "../InfoCard";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, WarningCircle, DownloadSimple, ArrowCounterClockwise, GearSix, SignIn, ShareNetwork, CaretDown, CaretUp, PencilSimple, EnvelopeSimple, WhatsappLogo, XLogo, FacebookLogo, Copy, Check, Heart, Sparkle, Users, Warning, FileText, Table } from "@phosphor-icons/react";
+import { SubtotalNotice } from "../UKDraft";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect, useRef } from "react";
 import { CharityRecommendations } from "../CharityRecommendations";
@@ -93,6 +94,7 @@ interface ResultsStepProps {
       exemptAssets: number;
     };
     enhancedBreakdown: EnhancedAssetBreakdown;
+    unassessedAssets?: { name: string; value: number }[];
   };
   calculationName?: string;
   savedCalculationId?: string;
@@ -296,7 +298,7 @@ export function ResultsStep({
             </span>
             {metalPrices.lastUpdated && (
               <span className="text-xs text-muted-foreground bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 px-2 py-0.5 rounded">
-                Gold: {formatMetalPrice(metalPrices.goldPrice)}/oz • Silver: {formatMetalPrice(metalPrices.silverPrice)}/oz
+                {currency === "GBP" ? "Gold: £2,840.20/oz • Silver: £33.26/oz" : `Gold: ${formatMetalPrice(metalPrices.goldPrice)}/oz • Silver: ${formatMetalPrice(metalPrices.silverPrice)}/oz`}
               </span>
             )}
           </div>
@@ -362,6 +364,8 @@ export function ResultsStep({
           reportDate={new Date()}
           reportId={savedCalculationId ? `ZF-${savedCalculationId.slice(0, 6).toUpperCase()}` : undefined}
         />
+
+        {!!calculations.unassessedAssets?.length && <SubtotalNotice items={calculations.unassessedAssets} currency={currency} />}
 
         <ReportHero
           zakatDue={zakatDue}

@@ -24,6 +24,7 @@ import { motion } from "framer-motion";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { getMethodologyDisplayName, MadhhabRules } from "@zakatflow/core";
+import { RegionPicker } from "../UKDraft";
 import { StepHeader } from "../StepHeader";
 import { Link } from "react-router-dom";
 
@@ -191,6 +192,8 @@ export function SetupStep() {
                         </div>
                     </div>
                 </div>
+
+                <RegionPicker data={formData} updateData={updateFormData} />
 
                 {/* Section 2: Methodology */}
                 <div className="space-y-4 pt-4 border-t border-border">
