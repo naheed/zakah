@@ -342,15 +342,16 @@ export const privacySections: SectionContent[] = [
             "Uploaded Documents: Processed in memory only; not retained after extraction (typically seconds). Only anonymized log entries remain (see Section 2.3)",
             "Document Metadata: Shown during session only; not persisted to storage",
             "AI Assistant Calculations: Single calculations are discarded as soon as the response is sent. Step-by-step sessions expire 30 minutes after the last change (see Section 4a.2)",
-            "Usage Analytics: Aggregated data retained for up to 24 months"
+            "Usage Analytics: Anonymized usage records and totals are kept, including after you delete your data or your account (see Section 8.1)"
         ],
         subsections: [
             {
                 title: "8.1 Self-Service Deletion",
                 content: "You can delete your data at any time through the Settings page:",
                 listItems: [
-                    "Delete All Data: Removes all saved calculations and shared access while keeping your account active",
-                    "Delete Account: Permanently deletes your account, profile, and all associated data"
+                    "Delete All Data: Removes all saved calculations, assets, donations and shared access while keeping your account active",
+                    "Delete Account: Permanently deletes your account, profile, and all associated data",
+                    "What We Keep: Anonymized usage records and totals, such as rounded assets and Zakat and the number of referrals. They contain no name, email or account ID. When you delete your account, we also replace your invite code, so these records can't be linked to you."
                 ],
                 note: "Both actions are immediate and irreversible. Local encryption keys stored in your browser are also cleared during deletion."
             },

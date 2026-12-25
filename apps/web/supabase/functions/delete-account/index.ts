@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
+import { decryptToken, endConnection } from "../_shared/plaidTokens.ts";
 
 const corsHeaders = {
     "Access-Control-Allow-Origin": "*",
@@ -46,56 +47,6 @@ serve(async (req: Request) => {
             Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
         );
 
-        // --- Decryption Helper (Match Encryption in plaid-exchange-token) ---
-        async function decryptToken(encryptedBase64: string, masterKey: string): Promise<string> {
-            const enc = new TextEncoder();
-
-            // 1. Decode Base64
-            const binaryStr = atob(encryptedBase64);
-            const bytes = new Uint8Array(binaryStr.length);
-            for (let i = 0; i < binaryStr.length; i++) {
-                bytes[i] = binaryStr.charCodeAt(i);
-            }
-
-            // 2. Extract Salt (16), IV (12), and Ciphertext
-            // Layout: [Salt 16] [IV 12] [Ciphertext...]
-            const salt = bytes.slice(0, 16);
-            const iv = bytes.slice(16, 28);
-            const data = bytes.slice(28);
-
-            // 3. Import Master Key
-            const keyMaterial = await crypto.subtle.importKey(
-                "raw",
-                enc.encode(masterKey),
-                { name: "PBKDF2" },
-                false,
-                ["deriveKey"]
-            );
-
-            // 4. Derive Decryption Key using extracted Salt
-            const key = await crypto.subtle.deriveKey(
-                {
-                    name: "PBKDF2",
-                    salt: salt,
-                    iterations: 100000,
-                    hash: "SHA-256"
-                },
-                keyMaterial,
-                { name: "AES-GCM", length: 256 },
-                false,
-                ["decrypt"]
-            );
-
-            // 5. Decrypt
-            const decryptedBuffer = await crypto.subtle.decrypt(
-                { name: "AES-GCM", iv: iv },
-                key,
-                data
-            );
-
-            return new TextDecoder().decode(decryptedBuffer);
-        }
-
         // 2a. Revoke Plaid Tokens (Compliance)
         // Access tokens should be encrypted in a real prod env, here we simply retrieve them.
         // In the next step, we will verify if encryption is active and decrypt if necessary.
@@ -103,7 +54,6 @@ serve(async (req: Request) => {
 
         const plaidClientId = Deno.env.get("PLAID_CLIENT_ID");
         const plaidSecret = Deno.env.get("PLAID_SECRET");
-        const plaidEnv = Deno.env.get("PLAID_ENV") || "sandbox";
 
         if (plaidClientId && plaidSecret) {
             console.log("Plaid credentials found. Checking for connected items...");
@@ -115,30 +65,10 @@ serve(async (req: Request) => {
             if (plaidItems && plaidItems.length > 0) {
                 console.log(`Found ${plaidItems.length} Plaid items to revoke.`);
 
-                const PLAID_ENVIRONMENTS: Record<string, string> = {
-                    sandbox: "https://sandbox.plaid.com",
-                    development: "https://development.plaid.com",
-                    production: "https://production.plaid.com",
-                };
-                const baseUrl = PLAID_ENVIRONMENTS[plaidEnv];
-
                 for (const item of plaidItems) {
                     try {
-                        const encryptedToken = item.access_token;
-                        // Decrypt using the same key (ANON KEY for this demo)
-                        // In prod, ensure this key matches what was used to encrypt.
-                        const decryptedToken = await decryptToken(encryptedToken, Deno.env.get("PLAID_ENCRYPTION_KEY")!);
-
-                        console.log("Revoking Plaid access token...");
-                        await fetch(`${baseUrl}/item/remove`, {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({
-                                client_id: plaidClientId,
-                                secret: plaidSecret,
-                                access_token: decryptedToken
-                            })
-                        });
+                        const token = await decryptToken(item.access_token, Deno.env.get("PLAID_ENCRYPTION_KEY")!);
+                        if (!await endConnection(token)) console.error("Plaid did not end a connection (continuing deletion)");
                     } catch (err) {
                         console.error("Failed to revoke Plaid token (continuing deletion):", err);
                     }
@@ -146,50 +76,51 @@ serve(async (req: Request) => {
             }
         }
 
-        // 2b. Delete Plaid items (cascades to plaid_accounts, plaid_holdings)
-        await supabaseAdmin.from("plaid_items").delete().eq("user_id", user.id);
-
-        // 3. Clean up user data (admin client bypasses RLS)
-        // We delete in order of dependencies (shares -> calculations -> profile -> auth)
-
+        // 3. Delete every row that belongs to the user (admin client bypasses RLS).
+        // Name each table here: not every user table is removed together with the auth user.
         console.log("Cleaning up user data...");
 
-        // 0. Clean up Assets (Manual Cascade)
-        // 1. Get portfolios to find accounts
-        const { data: portfolios } = await supabaseAdmin.from('portfolios').select('id').eq('user_id', user.id);
-        const portfolioIds = portfolios?.map(p => p.id) || [];
-
-        if (portfolioIds.length > 0) {
-            // 2. Get accounts
-            const { data: accounts } = await supabaseAdmin.from('asset_accounts').select('id').in('portfolio_id', portfolioIds);
-            const accountIds = accounts?.map(a => a.id) || [];
-
-            if (accountIds.length > 0) {
-                // 3. Get snapshots
-                const { data: snapshots } = await supabaseAdmin.from('asset_snapshots').select('id').in('account_id', accountIds);
-                const snapshotIds = snapshots?.map(s => s.id) || [];
-
-                if (snapshotIds.length > 0) {
-                    // 4. Delete line items
-                    await supabaseAdmin.from('asset_line_items').delete().in('snapshot_id', snapshotIds);
-                    // 5. Delete snapshots
-                    await supabaseAdmin.from('asset_snapshots').delete().in('id', snapshotIds);
-                }
-                // 6. Delete accounts
-                await supabaseAdmin.from('asset_accounts').delete().in('id', accountIds);
-            }
-            // 7. Delete portfolios
-            await supabaseAdmin.from('portfolios').delete().in('id', portfolioIds);
+        // If a step fails, stop before the login is deleted, so that the user can try again.
+        async function run(step: string, query: PromiseLike<{ error: { message: string } | null }>) {
+            const { error } = await query;
+            if (error) throw new Error(`Could not ${step}: ${error.message}`);
         }
 
-        // Delete shares
-        await supabaseAdmin.from('zakat_calculation_shares').delete().eq('owner_id', user.id);
+        // Cascades to plaid_accounts and plaid_holdings
+        await run("delete plaid_items", supabaseAdmin.from("plaid_items").delete().eq("user_id", user.id));
+        await run("delete classification_feedback", supabaseAdmin.from("classification_feedback").delete().eq("user_id", user.id));
+        // Cascades to asset_accounts, asset_snapshots and asset_line_items
+        await run("delete portfolios", supabaseAdmin.from("portfolios").delete().eq("user_id", user.id));
 
-        // Delete calculations
-        await supabaseAdmin.from('zakat_calculations').delete().eq('user_id', user.id);
+        // Donation tracker
+        await run("delete donations", supabaseAdmin.from("donations").delete().eq("user_id", user.id));
+        await run("delete zakat_years", supabaseAdmin.from("zakat_years").delete().eq("user_id", user.id));
+        await run("delete hawl_settings", supabaseAdmin.from("hawl_settings").delete().eq("user_id", user.id));
 
-        // Delete profile
-        await supabaseAdmin.from('profiles').delete().eq('user_id', user.id);
+        // Shares that the user made, and shares that others made with the user, which hold the user's email
+        await run("delete shares", supabaseAdmin.from("zakat_calculation_shares").delete().eq("owner_id", user.id));
+        await run("delete received shares", supabaseAdmin.from("zakat_calculation_shares").delete().eq("shared_with_user_id", user.id));
+        await run("delete zakat_calculations", supabaseAdmin.from("zakat_calculations").delete().eq("user_id", user.id));
+
+        // Anonymized usage records and referral counts stay. Remove what could lead from them to the user:
+        // the user id, the invite code, which the user has shared under their own name, and the browser
+        // session, which would hand the old counts to the next account made in the same tab.
+        const { data: invites, error: invitesError } = await supabaseAdmin
+            .from("referral_aggregates").select("referral_code, referrer_session_hash").eq("referrer_user_id", user.id);
+        if (invitesError) throw new Error(`Could not read referral_aggregates: ${invitesError.message}`);
+        for (const { referral_code: code, referrer_session_hash: session } of invites ?? []) {
+            const newSession = `deleted-${crypto.randomUUID()}`;
+            const anonymous = { referral_code: crypto.randomUUID(), referrer_session_hash: newSession, referrer_user_id: null };
+            // Indirect referrals are counted by following the session from one invite to the next
+            await run("unlink referred session", supabaseAdmin.from("referrals").update({ referred_session_hash: newSession }).eq("referred_session_hash", session));
+            await run("unlink referrals", supabaseAdmin.from("referrals").update(anonymous).eq("referral_code", code));
+            await run("unlink referral_aggregates", supabaseAdmin.from("referral_aggregates").update(anonymous).eq("referral_code", code));
+        }
+        await run("unlink referrer", supabaseAdmin.from("referrals").update({ referrer_user_id: null }).eq("referrer_user_id", user.id));
+        await run("unlink referred user", supabaseAdmin.from("referrals").update({ referred_user_id: null }).eq("referred_user_id", user.id));
+
+        await run("delete user_profiles", supabaseAdmin.from("user_profiles").delete().eq("id", user.id));
+        await run("delete profiles", supabaseAdmin.from("profiles").delete().eq("user_id", user.id));
 
         // 4. Delete the user from Auth
         const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(

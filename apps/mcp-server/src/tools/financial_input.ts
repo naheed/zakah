@@ -72,7 +72,7 @@ export const financialFields = {
 
     // ─── Real Estate ─────────────────────────────────────────
     real_estate_for_sale: z.number().nonnegative().optional().describe("Market value of property held for flipping/sale. 100% zakatable as trade goods."),
-    land_banking: z.number().nonnegative().optional().describe("Value of undeveloped land held for future appreciation. 100% zakatable."),
+    land_banking: z.number().nonnegative().optional().describe("Value of undeveloped land held for future appreciation. Some methodologies count all of it, others none until it is sold."),
     rental_income: z.number().nonnegative().optional().describe("Net rental income received and still held (not the property value itself). It is added to cash, so rent entered in both is counted twice."),
 
     // ─── Business ────────────────────────────────────────────

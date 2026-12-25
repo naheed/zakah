@@ -6,8 +6,8 @@
 
 import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures';
+import { signIn, USER_ID } from './helpers/sign-in';
 
-const USER_ID = '00000000-0000-4000-8000-000000000001';
 const REPORT = `/?data=${Buffer.from(JSON.stringify({ checkingAccounts: 50000, madhab: 'bradford' })).toString('base64')}`;
 
 interface SavedRow { id: string; user_id: string; [column: string]: unknown }
@@ -42,22 +42,6 @@ async function mockSupabase(page: Page) {
         return reply(row);
     });
     return { rows, saves };
-}
-
-async function signIn(page: Page) {
-    await page.evaluate((userId) => {
-        const encode = (value: unknown) => btoa(JSON.stringify(value)).replace(/=+$/, '');
-        const expires = Math.floor(Date.now() / 1000) + 3600;
-        const user = { id: userId, aud: 'authenticated', email: 'test@example.com', app_metadata: {}, user_metadata: {} };
-        localStorage.setItem('sb-pcwdpsoheoiiavkeyeyx-auth-token', JSON.stringify({
-            access_token: `${encode({ alg: 'HS256' })}.${encode({ sub: userId, exp: expires })}.x`,
-            refresh_token: 'test',
-            token_type: 'bearer',
-            expires_in: 3600,
-            expires_at: expires,
-            user,
-        }));
-    }, USER_ID);
 }
 
 test.describe('Auto-save for signed-in users', () => {
