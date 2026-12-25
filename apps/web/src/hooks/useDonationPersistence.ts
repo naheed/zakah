@@ -26,6 +26,7 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
+import { addYears, parseDay, toDay } from '@zakatflow/core';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import { LockedError, getAccountKey, useAccountKeyVersion } from '@/lib/accountKey';
@@ -73,7 +74,7 @@ interface UseDonationPersistenceReturn {
  * Calculate days remaining until Hawl end
  */
 function calculateDaysRemaining(hawlEndStr: string): number {
-    const hawlEnd = new Date(hawlEndStr);
+    const hawlEnd = parseDay(hawlEndStr);
     const now = new Date(); // local time
     // Do not auto-advance. Respect the DB's hawl_end.
     const diffMs = hawlEnd.getTime() - now.getTime();
@@ -410,14 +411,11 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
         };
 
         // Create or update Zakat Year
-        const hawlEnd = new Date(date);
-        hawlEnd.setFullYear(hawlEnd.getFullYear() + 1);
-
         const newZakatYear: ZakatYear = {
             id: currentZakatYear?.id || (user ? crypto.randomUUID() : generateLocalId()),
             user_id: userId,
             hawl_start: date,
-            hawl_end: hawlEnd.toISOString().split('T')[0],
+            hawl_end: addYears(date, 1),
             calculated_amount: currentZakatYear?.calculated_amount || 0,
             calculation_id: currentZakatYear?.calculation_id,
             is_current: true,
@@ -444,7 +442,7 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
         if (!currentZakatYear) {
             // Create a default Zakat Year if none exists
             const now = new Date();
-            const hawlStart = now.toISOString().split('T')[0];
+            const hawlStart = toDay(now);
             await setHawlSettings(hawlStart, 'gregorian');
             // after await, currentZakatYear should be set?
             // actually logic continues below, so we need to fetch the *new* year or assume it's created.
@@ -469,8 +467,8 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
             // If creating now, we assume it's for the year ending NOW.
             id: targetYearId,
             user_id: user?.id || 'guest',
-            hawl_start: new Date(new Date().setFullYear(new Date().getFullYear() - 1)).toISOString().split('T')[0],
-            hawl_end: new Date().toISOString().split('T')[0],
+            hawl_start: addYears(toDay(), -1),
+            hawl_end: toDay(),
             calculated_amount: amount,
             calculation_id: calculationId,
             is_current: true,
@@ -512,8 +510,6 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
         // So we are in "Accumulation Mode".
         // Let's set Start = Old End. End = Old End + 1 Year.
         // And reset Amount to 0.    
-        const nextEnd = new Date(oldEnd);
-        nextEnd.setFullYear(nextEnd.getFullYear() + 1);
 
         const newYearId = user ? crypto.randomUUID() : generateLocalId();
 
@@ -521,7 +517,7 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
             id: newYearId,
             user_id: user?.id || 'guest',
             hawl_start: oldEnd,
-            hawl_end: nextEnd.toISOString().split('T')[0],
+            hawl_end: addYears(oldEnd, 1),
             calculated_amount: 0, // Reset
             is_current: true,
             is_superseded: false,

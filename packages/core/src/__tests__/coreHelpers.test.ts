@@ -1,9 +1,9 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     ASSET_CATEGORIES, DEFAULT_CONFIG, DifferenceEngine, MADHAB_RULES, ZAKAT_PRESETS,
     calculateEnhancedAssetBreakdown, calculateTotalAssets, calculateZakat, defaultFormData, formatCount, formatHijri, formatLargeNumber,
     fromHijri, getAssetRuleExplanations, getCategoryById, getDaysInHijriMonth, loadMethodologyConfig, mergeConfig, parseMathExpression,
-    toHijri, validateConfig, type ZakatFormData, type ZakatMethodologyConfig,
+    addYears, parseDay, toDay, toHijri, validateConfig, type ZakatFormData, type ZakatMethodologyConfig,
 } from '../index';
 import { MADHABS } from './methodologyRulebook';
 
@@ -170,6 +170,47 @@ describe('Hijri dates', () => {
 
     it('writes the month name and era once', () => {
         expect(formatHijri(new Date('2025-03-01T12:00:00'))).toMatch(/^Ramadan 1, 1446 AH$/);
+    });
+});
+
+describe.each(['America/Los_Angeles', 'America/New_York', 'UTC', 'Asia/Karachi', 'Pacific/Auckland'])('stored days in %s', (zone) => {
+    beforeEach(() => { vi.stubEnv('TZ', zone); });
+    afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
+
+    it('are the same day when they are shown', async () => {
+        vi.resetModules(); // The formatter is kept, with the zone it was made in
+        const { formatHijri } = await import('../dateUtils');
+        expect(parseDay('2026-03-15').toLocaleDateString('en-US')).toBe('3/15/2026');
+        expect(formatHijri('2025-03-01')).toBe('Ramadan 1, 1446 AH');
+        for (let i = 0; i < 400; i++) {
+            const day = new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
+            expect(toDay(parseDay(day))).toBe(day);
+        }
+        // A moment in time keeps its time
+        expect(parseDay('2026-03-15T20:00:00Z').getTime()).toBe(Date.UTC(2026, 2, 15, 20));
+    });
+
+    it('call it today until midnight where the person is', () => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        for (const hour of [0, 12, 23]) {
+            vi.setSystemTime(new Date(2026, 2, 15, hour, 30));
+            expect(toDay()).toBe('2026-03-15');
+        }
+    });
+
+    it('move a whole year, also across the clock change and a leap day', () => {
+        expect(addYears('2026-03-08', 1)).toBe('2027-03-08');
+        expect(addYears('2026-03-09', 1)).toBe('2027-03-09');
+        expect(addYears('2026-11-01', -1)).toBe('2025-11-01');
+        expect(addYears('2028-02-29', 1)).toBe('2029-03-01');
+    });
+
+    it('keep the Hijri date that was picked', () => {
+        for (let month = 0; month < 12; month++) {
+            for (const day of [1, 15, 29]) {
+                expect(toHijri(parseDay(toDay(fromHijri(day, month, 1447))))).toEqual({ day, month, year: 1447 });
+            }
+        }
     });
 });
 

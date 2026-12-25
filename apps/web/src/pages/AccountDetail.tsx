@@ -26,7 +26,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Footer } from '@/components/zakat/Footer';
 import { getPrimaryUrl } from '@/lib/domainConfig';
-import { formatCurrency } from '@zakatflow/core';
+import { formatCurrency, parseDay } from '@zakatflow/core';
 import { AssetAccount, AssetSnapshot, AssetLineItem, AccountType } from '@/types/assets';
 import { accountTypeLabels, accountTypeIcons } from '@/components/assets/AccountCard';
 import { cn } from '@/lib/utils';
@@ -228,7 +228,7 @@ export default function AccountDetail() {
                                                     <div className="flex items-center gap-2">
                                                         <CalendarBlank className="w-3.5 h-3.5 text-muted-foreground" />
                                                         <span className="text-sm font-medium">
-                                                            {new Date(snapshot.statement_date).toLocaleDateString()}
+                                                            {parseDay(snapshot.statement_date).toLocaleDateString()}
                                                         </span>
                                                     </div>
                                                     <p className="text-sm text-muted-foreground mt-0.5">
@@ -251,7 +251,7 @@ export default function AccountDetail() {
                                 <div>
                                     <CardTitle className="text-base">
                                         {selectedSnapshot
-                                            ? `Statement from ${new Date(selectedSnapshot.statement_date).toLocaleDateString()}`
+                                            ? `Statement from ${parseDay(selectedSnapshot.statement_date).toLocaleDateString()}`
                                             : 'Line Items'
                                         }
                                     </CardTitle>

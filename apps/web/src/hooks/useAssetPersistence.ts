@@ -16,6 +16,7 @@
  */
 
 import { useState, useCallback } from 'react';
+import { toDay } from '@zakatflow/core';
 import { supabase } from '@/integrations/supabase/runtimeClient';
 import { useAuth } from '@/hooks/useAuth';
 import { LockedError, getAccountKey, useAccountKeyVersion } from '@/lib/accountKey';
@@ -308,7 +309,7 @@ export function useAssetPersistence() {
                 dbAccountId = newAccountId;
             }
 
-            const date = statementDate || new Date().toISOString().split('T')[0];
+            const date = statementDate || toDay();
             const isDuplicate = (await loadSnapshots(user.id, [dbAccountId])).some(snapshot => snapshot.statement_date === date);
 
             if (isDuplicate) {
