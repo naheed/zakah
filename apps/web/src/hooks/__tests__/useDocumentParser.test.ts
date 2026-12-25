@@ -45,11 +45,11 @@ const parse = async (...files: File[]) => {
 describe('useDocumentParser', () => {
     beforeEach(() => vi.clearAllMocks());
 
-    it('sends the fields the server requires', async () => {
+    it('sends the fields the server requires, and not the file name', async () => {
         invoke.mockResolvedValue(statement('CHECKING', [['CASH_CHECKING', 1]]));
         await parse(pdf('chase.pdf'));
         expect(invoke).toHaveBeenCalledWith('parse-financial-document', {
-            body: { documentBase64: btoa('%PDF-1.4'), documentType: 'chase.pdf', mimeType: 'application/pdf', extractionType: 'financial_statement' },
+            body: { documentBase64: btoa('%PDF-1.4'), documentType: 'financial statement', mimeType: 'application/pdf', extractionType: 'financial_statement' },
         });
     });
 

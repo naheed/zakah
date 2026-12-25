@@ -27,7 +27,7 @@ import { useAssetPersistence, inferAccountTypeFromStep } from "@/hooks/useAssetP
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { ProTip } from "./ProTip";
-import { QuestionContext, filterRelevantAccounts, mergeAccountIntoFormData } from "@/lib/accountImportMapper";
+import { QuestionContext, filterRelevantAccounts, mergeAccountIntoFormData, savedAccountNotice } from "@/lib/accountImportMapper";
 import { supabase } from "@/integrations/supabase/runtimeClient";
 
 interface AssetStepWrapperProps {
@@ -167,7 +167,8 @@ export function AssetStepWrapper({
 
     toast({
       title: 'Account imported',
-      description: `Values from ${account.name} added across all relevant fields`,
+      description: savedAccountNotice(account.lineItems, account.type)
+        ?? `Values from ${account.name} added across all relevant fields`,
     });
   }, [data, updateData, toast]);
 
