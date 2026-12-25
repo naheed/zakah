@@ -19,7 +19,7 @@
 import { Coins, Bank, Gavel, Scales, Calculator, Scroll, Buildings, Wallet, UserMinus, Icon, CurrencyBtc, HouseLine, Briefcase, ChartLineUp, PiggyBank, HandCoins } from "@phosphor-icons/react";
 
 // =============================================================================
-// ZMCS UI Documentation Content (v1.1.0)
+// ZMCS UI Documentation Content (v1.2.0)
 // =============================================================================
 //
 // This file defines the structured content for the ZMCS specification page
@@ -87,7 +87,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "meta.zmcs_version",
                 type: "string",
-                description: "ZMCS schema version this config targets (e.g., '1.1.0'; '1.0.x' configs remain fully compatible).",
+                description: "ZMCS schema version this config targets (e.g., '1.2.0'; earlier '1.x' configs remain fully compatible).",
                 default: "1.0.0",
                 required: true,
             },
@@ -464,6 +464,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 group: "Investments",
             },
             {
+                path: "assets.investments.fund_rates",
+                type: "object",
+                description: "Optional zakatable share of long-term holdings by fund type (v1.2.0). Types: equity, shariah, property, mixed, fixed_income and gold. A type left out follows passive_investments.",
+                required: false,
+                group: "Investments",
+            },
+            {
                 path: "assets.investments.reits_rate",
                 type: "number (0-1)",
                 description: "Zakat rate on Equity REITs. Usually follows passive investment rate. Avoid Mortgage REITs (Shariah compliance concern).",
@@ -490,12 +497,27 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                     { value: "net_accessible", label: "Net Accessible — Balance minus taxes and penalties (AMJA / Classical majority)." },
                     { value: "conditional_age", label: "Conditional Age — Exempt below threshold (e.g., 59.5), then post_threshold_method applies (Bradford)." },
                     { value: "deferred_upon_access", label: "Deferred — Zakat due only when funds are actually withdrawn (Māl ḍimār strict view)." },
+                    { value: "underlying_assets", label: "Underlying Assets — Zakatable share of what the fund holds, at any age, with no tax or penalty deducted (v1.2.0)." },
                     { value: "exempt", label: "Exempt — Fully exempt from Zakat." },
                 ],
                 required: true,
                 group: "Retirement",
                 groupIcon: PiggyBank,
                 helpText: "retirementAccounts",
+            },
+            {
+                path: "assets.retirement.fund_rates",
+                type: "object",
+                description: "Zakatable share of a pension by fund type, for the 'underlying_assets' method (v1.2.0). Types: equity, shariah, property, mixed, fixed_income and gold. A type left out uses unspecified_fund_rate.",
+                required: false,
+                group: "Retirement",
+            },
+            {
+                path: "assets.retirement.unspecified_fund_rate",
+                type: "number (0-1)",
+                description: "Zakatable share of a retirement balance whose fund type is unknown (v1.2.0). The 'underlying_assets' method requires it.",
+                required: false,
+                group: "Retirement",
             },
             {
                 path: "assets.retirement.exemption_age",
@@ -675,6 +697,14 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 required: true,
                 group: "Business",
                 groupIcon: Briefcase,
+            },
+            {
+                path: "assets.business.service_receivables_rate",
+                type: "number (0-1)",
+                description: "Optional Zakat rate on money owed to the business for services (v1.2.0). Omit to inherit cash_receivables_rate.",
+                default: "cash_receivables_rate",
+                required: false,
+                group: "Business",
             },
             {
                 path: "assets.business.inventory_rate",

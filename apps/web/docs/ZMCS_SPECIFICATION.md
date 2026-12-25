@@ -1,4 +1,4 @@
-# Zakat Methodology Configuration Standard (ZMCS) v1.1.0
+# Zakat Methodology Configuration Standard (ZMCS) v1.2.0
 
 ## Overview
 
@@ -13,7 +13,7 @@ Any institution, scholar, or community can author a ZMCS configuration to fully 
 3. **Completeness** — The config provides values for *every* decision point in the calculation.
 4. **Documentation** — Every section carries human-readable `description` and `scholarly_basis` strings for UI rendering and transparency.
 
-## Supported Methodologies (v1.1)
+## Supported Methodologies
 
 | ID | Name | Key Features |
 |----|------|-------------|
@@ -73,7 +73,7 @@ Describes the configuration file itself. Required for versioning, attribution, a
 | `id` | string | Yes | Unique slug identifier (e.g., `hanafi-standard`). Must be URL-safe. |
 | `name` | string | Yes | Human-readable methodology name. |
 | `version` | string | Yes | Semantic version of this config file. |
-| `zmcs_version` | string | Yes | ZMCS schema version targeted (e.g., `1.1.0`; `1.0.x` configs remain fully compatible). |
+| `zmcs_version` | string | Yes | ZMCS schema version targeted (e.g., `1.2.0`; earlier `1.x` configs remain fully compatible). |
 | `author` | string | Yes | Scholar, organization, or author name. |
 | `description` | string | Yes | Brief summary of the methodology's approach. |
 | `ui_label` | string | No | Short label for UI dropdowns. |
@@ -90,8 +90,8 @@ Defines the baseline numbers for Zakat liability.
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `nisab.default_standard` | `"gold"` \| `"silver"` | Yes | Default metal standard. Silver has the lower threshold (about $800 at December 2026 prices), so more people give. Gold (about $10,000) exempts more people. |
-| `nisab.gold_grams` | number | Yes | Nisab in grams of gold. Classical: 85g (20 Mithqal). |
-| `nisab.silver_grams` | number | Yes | Nisab in grams of silver. Classical: 595g (200 Dirhams). |
+| `nisab.gold_grams` | number | Yes | Nisab in grams of gold. Classical: 85g (20 Mithqal). Hanafi: 87.48g. |
+| `nisab.silver_grams` | number | Yes | Nisab in grams of silver. Classical: 595g (200 Dirhams). Hanafi: 612.36g. |
 | `nisab.description` | string | No | Methodology-specific notes. |
 | `zakat_rate.lunar` | number (0-1) | Yes | Rate for Hijri year. Standard: 0.025 (2.5%). |
 | `zakat_rate.solar` | number (0-1) | Yes | Rate for Gregorian year. Standard: 0.02577 (2.577%). |
@@ -144,6 +144,7 @@ Defines zakatability for every supported asset class.
 | `passive_investments.treatment` | `"market_value"` \| `"underlying_assets"` \| `"income_only"` | Yes | Treatment philosophy. See below. |
 | `passive_investments.description` | string | No | Detailed explanation. |
 | `passive_investments.scholarly_basis` | string | No | Scholarly evidence (e.g., AAOIFI Standard 35). |
+| `fund_rates` | object | No | **v1.2.0**: Zakatable share of long-term holdings by [fund type](#fund-types-v120). A type left out follows `passive_investments`. |
 | `reits_rate` | number (0-1) | Yes | Rate on Equity REITs. |
 | `dividends.zakatable` | boolean | Yes | Whether dividends are zakatable. |
 | `dividends.deduct_purification` | boolean | Yes | Whether to deduct haram purification %. |
@@ -160,6 +161,8 @@ This is the most divergent area across methodologies.
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `zakatability` | enum | Yes | Primary method. See below. |
+| `fund_rates` | object | No | **v1.2.0**: Zakatable share of a pension by [fund type](#fund-types-v120), for `underlying_assets`. A type left out uses `unspecified_fund_rate`. |
+| `unspecified_fund_rate` | number (0-1) | For `underlying_assets` | **v1.2.0**: Share of a retirement balance whose fund type is unknown. |
 | `exemption_age` | number | No | Age threshold for `conditional_age` (e.g., `59.5`). |
 | `post_threshold_method` | `"net_accessible"` \| `"proxy_rate"` \| `"full"` | No | What happens after age threshold is met. |
 | `post_threshold_rate` | number (0-1) | No | Rate for `proxy_rate` method (e.g., `0.30`). |
@@ -180,7 +183,14 @@ This is the most divergent area across methodologies.
 | `"net_accessible"` | Balance minus taxes and penalties | AMJA, Hanafi, Shafi'i, Maliki, Hanbali |
 | `"conditional_age"` | Exempt below age, then `post_threshold_method` | Sheikh Joe Bradford |
 | `"deferred_upon_access"` | Zakat only when withdrawn | Māl ḍimār strict view |
+| `"underlying_assets"` | **v1.2.0**: Zakatable share of what the fund holds, at any age, with no tax or penalty deducted | No built-in methodology yet |
 | `"exempt"` | Fully exempt | N/A |
+
+#### Fund types (v1.2.0)
+
+`fund_rates` accepts a rate from 0 to 1 for any of these types: `equity`, `shariah`, `property`, `mixed`, `fixed_income` and `gold`.
+
+The calculator reads amounts by fund type from `pensionFunds` and `investmentFunds`. A pension entered by fund type is counted only under `underlying_assets`. Every other method leaves it out and returns it in `unassessedAssets`, so the result must be shown as a subtotal. Applying a rule about US accounts to a pension from another country would be a new ruling.
 
 #### 3.6 Real Estate (`assets.real_estate`)
 
@@ -200,6 +210,7 @@ This is the most divergent area across methodologies.
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `cash_receivables_rate` | number (0-1) | Yes | Rate on business cash/receivables. Usually `1.0`. |
+| `service_receivables_rate` | number (0-1) | No | **v1.2.0**: Rate on money owed to the business for services. Defaults to `cash_receivables_rate`. |
 | `inventory_rate` | number (0-1) | Yes | Rate on trade inventory. Usually `1.0`. |
 | `fixed_assets_rate` | number (0-1) | Yes | Rate on fixed assets. Usually `0.0`. |
 
@@ -268,7 +279,7 @@ Defines how debts are deducted from wealth.
   "meta": {
     "id": "hanafi-standard",
     "name": "Hanafi",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "zmcs_version": "1.0.0",
     "author": "ZakatFlow Official",
     "description": "Classical Hanafi: jewelry zakatable, full debt deduction, net accessible retirement, 100% investments."
@@ -276,8 +287,8 @@ Defines how debts are deducted from wealth.
   "thresholds": {
     "nisab": {
       "default_standard": "silver",
-      "gold_grams": 85.0,
-      "silver_grams": 595.0
+      "gold_grams": 87.48,
+      "silver_grams": 612.36
     },
     "zakat_rate": {
       "lunar": 0.025,
@@ -347,7 +358,7 @@ Defines how debts are deducted from wealth.
         "housing": "12_months",
         "student_loans": "full",
         "credit_cards": "full",
-        "living_expenses": "12_months",
+        "living_expenses": "current_due",
         "insurance": "full",
         "unpaid_bills": "full",
         "taxes": "full"
@@ -400,15 +411,15 @@ Defines how debts are deducted from wealth.
 | **Al-Qaradawi** | Yes | **10%** (override) | Agricultural analogy — rental buildings = land watered by rain (ʿushr rate). Implemented via `income_rate` override in ZMCS v1.0.1 multi-rate calculation. |
 
 ### Debt Deduction
-| Methodology | Method | Mortgage Treatment | Credit Card |
-|-------------|--------|--------------------|-------------|
-| **Hanafi/Hanbali** | Full deduction | 12 months | Full balance |
-| **Imam Tahir Anwar** | Full deduction | This month only | Full balance |
-| **Bradford** | Current due only | This month only | Full balance |
-| **Al-Qaradawi** | 12-month rule | 12 months | Full balance |
-| **Maliki** | 12-month rule | 12 months | Full balance |
-| **AMJA** | Current due only | This month only | Full balance |
-| **Shafi'i** | No deduction | None | None |
+| Methodology | Method | Mortgage Treatment | Credit Card | Living Expenses |
+|-------------|--------|--------------------|-------------|-----------------|
+| **Hanafi/Hanbali** | Full deduction | 12 months | Full balance | One month |
+| **Imam Tahir Anwar** | Full deduction | This month only | Full balance | One month |
+| **Bradford** | Current due only | This month only | Full balance | One month |
+| **Al-Qaradawi** | 12-month rule | 12 months | Full balance | 12 months |
+| **Maliki** | 12-month rule | 12 months | Full balance | One month |
+| **AMJA** | Current due only | This month only | Full balance | One month |
+| **Shafi'i** | No deduction | None | None | None |
 
 ---
 
@@ -493,15 +504,16 @@ The ZMCS config is **exhaustive by design**. Every decision point the calculator
 
 ## Version History & Backward Compatibility
 
-ZMCS follows Semantic Versioning (`MAJOR.MINOR.PATCH`). All `1.x` configs (`1.0.0`, `1.0.1`, `1.1.0`) are fully backward-compatible — configs targeting `1.0.0` require **no edits** to run on a `1.1.0` engine.
+ZMCS follows Semantic Versioning (`MAJOR.MINOR.PATCH`). All `1.x` configs (`1.0.0`, `1.0.1`, `1.1.0`, `1.2.0`) are fully backward-compatible — configs targeting `1.0.0` require **no edits** to run on a `1.2.0` engine.
 
 | Version | Date | Changes | Impact on Existing Configs |
 |---------|------|---------|----------------------------|
+| **v1.2.0** | December 25, 2026 | Added the `underlying_assets` retirement method with `fund_rates` and `unspecified_fund_rate`, and optional `assets.investments.fund_rates` and `assets.business.service_receivables_rate`. | **None** — every new field is optional, and existing presets calculate the same amounts. |
 | **v1.1.0** | December 24, 2026 | Added optional `assets.retirement.first_access_method` (`"net_of_tax"`) and optional `assets.crypto.liquidity_pool_rate` (defaults to `trading_rate`). Aligned `bradford` preset (`v1.1.0`) with *Simple Zakat Guide* (3rd Ed.). | **None** — both fields are optional with safe defaults; all `1.0.0` presets remain untouched and valid. |
 | **v1.0.1** | February 17, 2026 | Added optional `assets.real_estate.rental_property.income_rate` for multi-rate Zakat calculation (Al-Qaradawi 10% agricultural analogy). | **None** — omitted field uses global rate. |
 | **v1.0.0** | February 2026 | Initial ZMCS release with 8 official methodologies. | Baseline. |
 
 ---
 
-*ZMCS v1.1.0 — December 24, 2026*
+*ZMCS v1.2.0 — December 25, 2026*
 *ZakatFlow — zakatflow.org*

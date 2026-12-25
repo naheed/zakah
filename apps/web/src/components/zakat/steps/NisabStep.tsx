@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZakatFormData, calculateNisab, formatCurrency, NisabStandard } from "@zakatflow/core";
+import { ZakatFormData, ZAKAT_PRESETS, calculateNisab, formatCurrency, NisabStandard } from "@zakatflow/core";
 import { nisabContent } from "@/content/steps";
 import { QuestionLayout } from "../QuestionLayout";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -40,8 +40,9 @@ export function NisabStep({ data, updateData, questionNumber }: NisabStepProps) 
   const silverPrice = nisabData?.silver_price ?? SILVER_FALLBACK;
   const goldPrice = nisabData?.gold_price ?? GOLD_FALLBACK;
 
-  const silverNisab = calculateNisab(silverPrice, goldPrice, 'silver');
-  const goldNisab = calculateNisab(silverPrice, goldPrice, 'gold');
+  const { gold_grams, silver_grams } = (ZAKAT_PRESETS[data.madhab] ?? ZAKAT_PRESETS.bradford).thresholds.nisab;
+  const silverNisab = calculateNisab(silverPrice, goldPrice, 'silver', gold_grams, silver_grams);
+  const goldNisab = calculateNisab(silverPrice, goldPrice, 'gold', gold_grams, silver_grams);
   const currentNisab = data.nisabStandard === 'gold' ? goldNisab : silverNisab;
 
   return (
@@ -65,7 +66,7 @@ export function NisabStep({ data, updateData, questionNumber }: NisabStepProps) 
               <span className="font-medium text-foreground">Silver Standard</span>
               <span className="ml-2 text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">Recommended</span>
               <p className="text-sm text-muted-foreground mt-1">
-                595 grams of silver ≈ {formatCurrency(silverNisab, data.currency)}
+                {silver_grams} grams of silver ≈ {formatCurrency(silverNisab, data.currency)}
               </p>
             </div>
           </label>
@@ -80,7 +81,7 @@ export function NisabStep({ data, updateData, questionNumber }: NisabStepProps) 
             <div className="flex-1">
               <span className="font-medium text-foreground">Gold Standard</span>
               <p className="text-sm text-muted-foreground mt-1">
-                85 grams of gold ≈ {formatCurrency(goldNisab, data.currency)}
+                {gold_grams} grams of gold ≈ {formatCurrency(goldNisab, data.currency)}
               </p>
             </div>
           </label>

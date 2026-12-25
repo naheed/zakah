@@ -32,9 +32,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - **Household mode**: It now covers you and your spouse, and asks you to leave out assets that belong to your children. Children are encouraged to work out their own Zakat separately. Amounts and household members that you already saved do not change.
+- **Hanafi and Hanbali living expenses**: These methods deduct one month of living expenses instead of 12, because later months are not yet owed. Mortgage and student loan payments still deduct 12 months.
+- **Hanafi nisab**: The Hanafi method uses 87.48 g of gold or 612.36 g of silver instead of 85 g and 595 g. The wizard and Settings show the weights of the method you choose.
 
 ### Fixed
 - **Zakat on a child's wealth**: The jurisprudence guide listed the Hanafi view with the majority. It now lists it separately.
+
+---
 
 ## [MCP server 1.1.0] - 2026-12-24
 

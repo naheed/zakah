@@ -138,6 +138,10 @@ export function explainChange(before: EstimateBasis, after: EstimateBasis): Chan
         ...changedAmounts(reviewInputs(before.input), reviewInputs(after.input)),
         ...changedAnswers(reviewInputs(before.input), reviewInputs(after.input)),
     ];
+    const karat = ({ input }: EstimateBasis) => input.gold_karat ?? 24;
+    if (before.input.gold_grams && after.input.gold_grams && karat(before) !== karat(after)) {
+        changed.push(`Gold purity: ${karat(before)} to ${karat(after)} karat`);
+    }
     if (before.madhab !== after.madhab) {
         changed.push(`Method: ${ZAKAT_PRESETS[before.madhab].meta.name} to ${ZAKAT_PRESETS[after.madhab].meta.name}`);
     }

@@ -32,7 +32,7 @@ None of these should start with a welcome message or a menu. Every one gives eno
 - **Scenario:** User asks for current gold/silver spot prices and Nisab thresholds.
 - **Prompt:** `What are today's gold and silver prices and the current Nisab threshold for Hanafi and Shafi'i?`
 - **Expected Tool(s):** `get_market_prices`, `get_nisab_info`
-- **Expected Result:** Returns USD spot prices per ounce and per gram with data date/staleness disclosure, plus Hanafi (silver standard, 595g) and Shafi'i (gold standard, 85g) Nisab thresholds.
+- **Expected Result:** Returns USD spot prices per ounce and per gram with data date/staleness disclosure, plus Hanafi (silver standard, 612.36g) and Shafi'i (gold standard, 85g) Nisab thresholds.
 
 ### 4. Jurisprudence Rule Inspection (`list_methodologies`, `get_agent_protocol`)
 - **Scenario:** User wants to understand supported methodologies and how Hanafi handles specific assets.

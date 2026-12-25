@@ -111,8 +111,8 @@ describe('ZMCS Metadata Completeness', () => {
 
             it('has standard thresholds', () => {
                 expect(config.thresholds.zakat_rate.lunar).toBe(0.025);
-                expect(config.thresholds.nisab.gold_grams).toBe(85.0);
-                expect(config.thresholds.nisab.silver_grams).toBe(595.0);
+                expect(config.thresholds.nisab.gold_grams).toBe(id === 'hanafi' ? 87.48 : 85.0);
+                expect(config.thresholds.nisab.silver_grams).toBe(id === 'hanafi' ? 612.36 : 595.0);
             });
         });
     });

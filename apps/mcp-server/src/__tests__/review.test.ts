@@ -132,7 +132,7 @@ describe('review data', () => {
 
     it('stays small and keeps field names out of the text result, even with every field and four methods', async () => {
         const amounts = Object.fromEntries(Object.keys(financialFields)
-            .filter(field => !['over_59_half', 'first_retirement_access_year', 'gold_grams', 'silver_grams', 'retirement_total'].includes(field))
+            .filter(field => !['over_59_half', 'first_retirement_access_year', 'gold_karat', 'gold_grams', 'silver_grams', 'retirement_total'].includes(field))
             .map((field, index) => [field, 1234.56 + index]));
         const { content, text } = await call('compare_madhabs', { ...amounts, methodologies: ['hanafi', 'bradford', 'shafii', 'amja'] });
         const size = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).length;
@@ -184,7 +184,7 @@ describe('review data', () => {
     });
 
     it.each(MADHAB_IDS)('joins every entered asset to the breakdown and leaves the engine result alone: %s', async madhab => {
-        const fields = Object.keys(financialFields).filter(field => !['over_59_half', 'first_retirement_access_year'].includes(field));
+        const fields = Object.keys(financialFields).filter(field => !['over_59_half', 'first_retirement_access_year', 'gold_karat'].includes(field));
         for (const field of fields) {
             const input = { cash: 12345.67, [field]: 123.45 };
             const estimate = await calculate({ ...input, madhab });

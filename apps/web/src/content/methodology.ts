@@ -53,7 +53,7 @@ export const principles = {
         {
             number: 4,
             title: "Above the Niṣāb Threshold",
-            description: "Total Zakatable wealth must exceed the minimum threshold (niṣāb) of either 85 grams of gold or 595 grams of silver equivalent."
+            description: "Total Zakatable wealth must exceed the minimum threshold (niṣāb) of either 85 grams of gold or 595 grams of silver equivalent (87.48 and 612.36 grams in the Hanafi school)."
         },
         {
             number: 5,
@@ -141,7 +141,7 @@ export const madhahSchools = {
                 evidence: "Settling debts takes precedence."
             }
         ],
-        zakatFlowApproach: "Sheikh Joe Bradford and AMJA deduct only currently due obligations (this month's mortgage/living/student-loan payments plus immediately due bills and credit cards). Maliki and Al-Qaradawi use the 12-month deduction rule; Hanafi and Hanbali allow full deduction; Imam Tahir Anwar deducts what is due this month; and Shafi'i applies no debt deduction."
+        zakatFlowApproach: "Sheikh Joe Bradford and AMJA deduct only currently due obligations (this month's mortgage/living/student-loan payments plus immediately due bills and credit cards). Maliki and Al-Qaradawi use the 12-month deduction rule; Hanafi and Hanbali allow full deduction of debts, with one month of living expenses; Imam Tahir Anwar deducts what is due this month; and Shafi'i applies no debt deduction."
     },
     practicalGuidance: {
         title: "Choosing Your Mode",
@@ -172,7 +172,7 @@ export const nisab = {
             { label: "Gold", text: "20 mithqals, equivalent to approximately 85 grams (≈3 ounces)" },
             { label: "Silver", text: "200 dirhams, equivalent to approximately 595 grams (≈21 ounces)" }
         ],
-        note: "In the Prophet's time, these two amounts were roughly equivalent in purchasing power. Today, due to the divergence between gold and silver prices, they represent vastly different thresholds."
+        note: "In the Prophet's time, these two amounts were roughly equivalent in purchasing power. Today, due to the divergence between gold and silver prices, they represent vastly different thresholds. Hanafi scholars use slightly heavier weights: 87.48 grams of gold and 612.36 grams of silver."
     },
     divergence: {
         title: "The Modern Divergence",
@@ -642,7 +642,7 @@ export const debts = {
         title: "Owed BY You",
         intro: "Deduct immediate debts according to your methodology.",
         views: [] as string[],
-        zakatFlowView: "Sheikh Joe Bradford and AMJA deduct only currently due obligations (this month's mortgage, rent/living expenses, and student loan installment, plus credit cards and unpaid bills due now). Maliki and Al-Qaradawi use the 12-month rule; Hanafi and Hanbali allow full deduction; Imam Tahir Anwar deducts what is due this month; Shafi'i applies no deduction."
+        zakatFlowView: "Sheikh Joe Bradford and AMJA deduct only currently due obligations (this month's mortgage, rent/living expenses, and student loan installment, plus credit cards and unpaid bills due now). Maliki and Al-Qaradawi use the 12-month rule; Hanafi and Hanbali allow full deduction of debts, with one month of living expenses; Imam Tahir Anwar deducts what is due this month; Shafi'i applies no deduction."
     },
     deductible: {
         title: "Deductible",

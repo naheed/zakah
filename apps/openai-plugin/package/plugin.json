@@ -67,7 +67,7 @@
               "description": "Current metal prices and Nisab thresholds",
               "prompt": "What are today's gold and silver prices and the current Nisab threshold for Hanafi and Shafi'i?",
               "tools_triggered": "get_market_prices, get_nisab_info",
-              "expected_behavior": "Returns gold and silver prices in USD with the date they are from, the Hanafi Nisab (silver standard, 595 g) and the Shafi'i Nisab (gold standard, 85 g). Dollar amounts change daily with metal prices. The model may skip get_market_prices because get_nisab_info also returns both prices."
+              "expected_behavior": "Returns gold and silver prices in USD with the date they are from, the Hanafi Nisab (silver standard, 612.36 g) and the Shafi'i Nisab (gold standard, 85 g). Dollar amounts change daily with metal prices. The model may skip get_market_prices because get_nisab_info also returns both prices."
             },
             {
               "description": "Methodology rules lookup",

@@ -114,7 +114,7 @@ export const nisabContent: StepContent = {
       deepLink: "/methodology#nisab",
     },
     hanafi: {
-      summary: "The Hanafi school uses silver standard for cash/mixed assets and gold standard for gold holdings only. This ensures Zakat benefits more recipients.",
+      summary: "The Hanafi school uses silver standard (612.36g) for cash/mixed assets and gold standard for gold holdings only. This ensures Zakat benefits more recipients.",
       deepLink: "/methodology#nisab",
     },
     shafii: {
@@ -139,7 +139,7 @@ export const nisabContent: StepContent = {
     content: `The niṣāb acts as the "poverty line in reverse"—it is the threshold of sufficiency. Wealth below this limit is exempt, while wealth above it triggers the Zakat obligation.
 
 **Historical Basis:**
-The Prophet Muhammad (ﷺ) set the niṣāb for gold at 20 mithqals (≈85 grams) and for silver at 200 dirhams (≈595 grams).
+The Prophet Muhammad (ﷺ) set the niṣāb for gold at 20 mithqals (≈85 grams) and for silver at 200 dirhams (≈595 grams). Hanafi scholars convert these to 87.48 and 612.36 grams, which our Hanafi method uses.
 
 **The Modern Divergence:**
 • **Gold Standard** (85g) ≈ $6,500–$7,000 USD — exempts more people
@@ -817,7 +817,7 @@ export const liabilitiesContent: StepContent = {
       deepLink: "/methodology#debts",
     },
     hanafi: {
-      summary: "Hanafi view: Debts reduce your Zakatable wealth. Enter one month's mortgage, student loan and living costs, and we deduct the next 12 months of each, plus cards and bills in full.",
+      summary: "Hanafi view: Debts reduce your Zakatable wealth. Enter one month's mortgage and student loan payments, and we deduct the next 12 months of each. We deduct one month of living costs, plus cards and bills in full.",
       deepLink: "/methodology#debts",
     },
     shafii: {
@@ -829,7 +829,7 @@ export const liabilitiesContent: StepContent = {
       deepLink: "/methodology#debts",
     },
     hanbali: {
-      summary: "Hanbali view: Debts reduce your Zakatable wealth, as in the Hanafi school. Enter one month's payments, and we deduct the next 12 months, plus cards and bills in full.",
+      summary: "Hanbali view: Debts reduce your Zakatable wealth, as in the Hanafi school. Enter one month's mortgage and student loan payments, and we deduct the next 12 months of each. We deduct one month of living costs, plus cards and bills in full.",
       deepLink: "/methodology#debts",
     },
     amja: {
@@ -850,7 +850,7 @@ export const liabilitiesContent: StepContent = {
     content: `Debt deductibility is one of the most contentious issues in modern Zakat jurisprudence. The schools fall along a spectrum:
 
 **The Classical Poles:**
-• **Hanafi / Hanbali:** All debts fully deductible → Net worth approach (Imam Tahir Anwar follows this principle and deducts what is due this month)
+• **Hanafi / Hanbali:** All debts fully deductible, with one month of living costs → Net worth approach (Imam Tahir Anwar follows this principle and deducts what is due this month)
 • **Shāfiʿī:** Debt does not prevent Zakat at all → Gross asset approach
 
 **Contemporary Middle Paths:**

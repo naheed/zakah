@@ -44,6 +44,11 @@ Originating in Kufa, Iraq—a bustling cosmopolitan trade center—the Hanafi sc
 - **AAOIFI and Mufti Taqi Usmani** introduced restriction: only deduct payments due within the coming **lunar year**
 - Harmonizes classical principle with modern amortized debt
 
+**Living Expenses: One Month**
+- Future living costs are not yet a debt, so the 12-month rule does not extend to them
+- SeekersGuidance (Ustadh Tabraze Azam): known upcoming expenses may be deducted [for the next month, "yet not beyond that"](https://seekersguidance.org/answers/hanafi-fiqh/to-what-extent-can-i-deduct-my-upcoming-expenses-before-paying-my-zakat/)
+- ZakatFlow's Hanafi method deducts one month
+
 ### 2.3 Hawl Continuity
 
 > **Hanafi Position**: Nisab at **Start & End only** (dips ignored)

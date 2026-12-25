@@ -29,11 +29,11 @@ export const reviewSchema = z.object({
 });
 
 export type Review = z.infer<typeof reviewSchema>;
-type AmountField = Exclude<keyof FinancialInput, 'over_59_half' | 'first_retirement_access_year'>;
+type AmountField = Exclude<keyof FinancialInput, 'over_59_half' | 'first_retirement_access_year' | 'gold_karat'>;
 
 const QUALIFIERS = ['over_59_half', 'first_retirement_access_year'] as const;
 const AMOUNT_FIELDS = Object.keys(financialFields)
-    .filter(field => !(QUALIFIERS as readonly string[]).includes(field)) as AmountField[];
+    .filter(field => field !== 'gold_karat' && !(QUALIFIERS as readonly string[]).includes(field)) as AmountField[];
 const DEDUCTIONS = new Set<AmountField>([
     'loans', 'unpaid_bills', 'monthly_mortgage', 'student_loans', 'property_tax', 'living_expenses',
 ]);
@@ -49,7 +49,7 @@ export function reviewInputs(input: FinancialInput, methodologyBasis?: Review['m
         const id = WEIGHTS[field] ?? field;
         const item: Review['inputs'][number] = {
             id,
-            label: categoryLabel(id),
+            label: categoryLabel(id) + (field === 'gold_grams' && value && input.gold_karat ? ` (${input.gold_karat} karat)` : ''),
             kind: DEDUCTIONS.has(field) ? 'deduction' : 'asset',
             value,
             unit: WEIGHTS[field] ? 'grams' : MONTHLY.has(field) ? 'usd_per_month' : 'usd',

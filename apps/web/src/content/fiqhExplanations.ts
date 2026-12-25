@@ -311,7 +311,9 @@ export function getFiqhExplanations(config: ZakatMethodologyConfig): FiqhExplana
                         ? "Under this methodology, 100% of your vested retirement balance is zakatable."
                         : retirementMethod === 'net_accessible'
                             ? "Zakatable at net accessible value: vested balance minus applicable taxes and early withdrawal penalties."
-                            : "Retirement accounts are subject to Zakat only when funds are actually withdrawn (deferred approach).",
+                            : retirementMethod === 'underlying_assets'
+                                ? "Zakatable on the share of the fund held in zakatable assets, at any age. Taxes and penalties are not deducted."
+                                : "Retirement accounts are subject to Zakat only when funds are actually withdrawn (deferred approach).",
         },
         rothIRA: {
             title: "Roth IRA Treatment",
@@ -335,7 +337,9 @@ export function getFiqhExplanations(config: ZakatMethodologyConfig): FiqhExplana
                     ? "Zakatable at net accessible value (balance minus applicable taxes and penalties)."
                     : retirementMethod === 'full'
                         ? "Under this methodology, 100% of the vested balance is zakatable."
-                        : "Under this methodology, retirement accounts are exempt until funds are withdrawn.",
+                        : retirementMethod === 'underlying_assets'
+                            ? "Under this methodology, you count the share of the fund held in zakatable assets, at any age."
+                            : "Under this methodology, retirement accounts are exempt until funds are withdrawn.",
         },
 
         // ── Precious Metals (dynamic) ──
