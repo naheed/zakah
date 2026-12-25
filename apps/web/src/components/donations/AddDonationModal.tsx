@@ -18,6 +18,7 @@
 import { useCurrency } from "@/hooks/useCurrency";
 import { currencySymbol } from "@/lib/region";
 import { useState, useRef, useCallback } from 'react';
+import { toDay } from '@zakatflow/core';
 import { X, UploadSimple, Receipt, SpinnerGap, Check, CalendarBlank } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -54,7 +55,7 @@ export function AddDonationModal({ open, onClose, onSave, zakatYearId }: AddDona
     const [amount, setAmount] = useState('');
     const [recipientName, setRecipientName] = useState('');
     const [category, setCategory] = useState<ZakatRecipientCategory>('AL_FUQARAA');
-    const [donationDate, setDonationDate] = useState(new Date().toISOString().split('T')[0]);
+    const [donationDate, setDonationDate] = useState(toDay());
     const [notes, setNotes] = useState('');
     const [receiptUrl, setReceiptUrl] = useState('');
 
@@ -163,7 +164,7 @@ export function AddDonationModal({ open, onClose, onSave, zakatYearId }: AddDona
         setAmount('');
         setRecipientName('');
         setCategory('AL_FUQARAA');
-        setDonationDate(new Date().toISOString().split('T')[0]);
+        setDonationDate(toDay());
         setNotes('');
         setReceiptUrl('');
         setExtractedViaAI(false);

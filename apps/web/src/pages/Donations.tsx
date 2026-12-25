@@ -30,7 +30,7 @@ import { Badge } from '@/components/ui/badge';
 import { Footer } from '@/components/zakat/Footer';
 import { getPrimaryUrl } from '@/lib/domainConfig';
 import { cn } from '@/lib/utils';
-import { formatCurrency, calculateZakat } from '@zakatflow/core';
+import { formatCurrency, calculateZakat, parseDay } from '@zakatflow/core';
 import { useNisab } from '@/hooks/useNisab';
 import { formatHijri } from '@zakatflow/core';
 import { Donation, ZAKAT_RECIPIENT_CATEGORIES, CalendarType } from '@/types/donations';
@@ -117,7 +117,7 @@ export default function Donations() {
 
     // Format date for display
     const formatDate = (dateStr: string) => {
-        return new Date(dateStr).toLocaleDateString('en-US', {
+        return parseDay(dateStr).toLocaleDateString('en-US', {
             month: 'short',
             day: 'numeric',
             year: 'numeric',
@@ -392,7 +392,7 @@ function DonationCard({ donation }: { donation: Donation }) {
                             </Badge>
                         </div>
                         <p className="text-sm text-muted-foreground">
-                            {new Date(donation.donation_date).toLocaleDateString('en-US', {
+                            {parseDay(donation.donation_date).toLocaleDateString('en-US', {
                                 month: 'short',
                                 day: 'numeric',
                                 year: 'numeric',

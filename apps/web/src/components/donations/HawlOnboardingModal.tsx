@@ -16,6 +16,7 @@
  */
 
 import { useState } from 'react';
+import { toDay } from '@zakatflow/core';
 import { CalendarBlank, X, Check } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -34,7 +35,7 @@ interface HawlOnboardingModalProps {
  * Shown when user first visits Donations page without a Hawl set
  */
 export function HawlOnboardingModal({ open, onClose, onSave }: HawlOnboardingModalProps) {
-    const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+    const [selectedDate, setSelectedDate] = useState(toDay());
     const [calendarType, setCalendarType] = useState<CalendarType>('gregorian');
 
     const handleChange = (date: string, type: CalendarType) => {

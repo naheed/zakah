@@ -32,7 +32,7 @@ import {
   MADHAB_RULES,
   ZAKAT_PRESETS,
 } from "@zakatflow/core";
-import { getMadhhabDisplayName, MadhhabRules } from "@zakatflow/core";
+import { getMadhhabDisplayName, MadhhabRules, parseDay } from "@zakatflow/core";
 import { Helmet } from "react-helmet-async";
 import { useAuth } from "@/hooks/useAuth";
 import { useNisab } from "@/hooks/useNisab";
@@ -333,7 +333,7 @@ export default function Settings() {
                   <SettingsRow
                     icon={<CalendarBlank className="w-5 h-5 text-blue-500" />}
                     label="Zakat Year (Hawl)"
-                    value={hawlDate ? new Date(hawlDate).toLocaleDateString() : 'Not Set'}
+                    value={hawlDate ? parseDay(hawlDate).toLocaleDateString() : 'Not Set'}
                     onClick={() => { }}
                   />
                 </SheetTrigger>

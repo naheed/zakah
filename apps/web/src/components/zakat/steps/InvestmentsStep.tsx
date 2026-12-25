@@ -161,7 +161,7 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
             max={100}
             step={0.1}
             value={data.dividendPurificationPercent || 0}
-            onChange={(e) => updateData({ dividendPurificationPercent: parseFloat(e.target.value) || 0 })}
+            onChange={(e) => updateData({ dividendPurificationPercent: Math.min(100, Math.max(0, parseFloat(e.target.value) || 0)) })}
             className="max-w-24"
           />
           <p className="text-xs text-muted-foreground">% from impermissible sources (interest, alcohol, etc.)</p>

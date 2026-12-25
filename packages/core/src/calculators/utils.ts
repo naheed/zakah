@@ -175,7 +175,7 @@ export function parseMathExpression(expression: string): number {
     try {
         // Use expr-eval for safe math expression parsing (no code execution risk)
         const result = mathParser.evaluate(expression);
-        return typeof result === 'number' && !isNaN(result) ? result : 0;
+        return Number.isFinite(result) ? result : 0;
     } catch {
         return 0;
     }

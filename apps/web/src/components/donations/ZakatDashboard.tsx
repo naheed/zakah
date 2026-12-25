@@ -22,7 +22,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { formatCurrency } from '@zakatflow/core';
+import { formatCurrency, parseDay } from '@zakatflow/core';
 import { content as c } from '@/content';
 
 interface ZakatDashboardProps {
@@ -68,7 +68,7 @@ export function ZakatDashboard({
     // Format date for display
     const formatDate = (dateStr?: string) => {
         if (!dateStr) return '';
-        return new Date(dateStr).toLocaleDateString('en-US', {
+        return parseDay(dateStr).toLocaleDateString('en-US', {
             month: 'short',
             day: 'numeric',
         });
