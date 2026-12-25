@@ -12,7 +12,7 @@ All notable changes to this project will be documented in this file.
 - **Hanafi nisab**: The Hanafi method uses 87.48 g of gold or 612.36 g of silver instead of 85 g and 595 g.
 
 ### Fixed
-- **Dividends and rent counted twice**: The inputs ask only for amounts that are not already in cash. An estimate that adds them to cash says so.
+- **Dividends and rent counted twice**: The inputs say that cash must exclude dividends and rent entered separately. An estimate that adds them to cash says so.
 
 ## [MCP server 1.2.0] - 2026-12-25
 

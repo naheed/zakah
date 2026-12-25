@@ -133,6 +133,12 @@ describe('calculate_zakat', () => {
         expect(await text({ ...args, cash: 0, gold_karat: 22 })).not.toContain(note);
     });
 
+    it('charges rent its own rate only when it is entered as rent', async () => {
+        const due = async (args: ToolArgs) => (await calculate({ ...args, madhab: 'qaradawi', nisab_standard: 'silver' })).zakatDue;
+        expect(await due({ cash: 18000, rental_income: 2000 })).toBeCloseTo(18000 * 0.025 + 2000 * 0.1, 2);
+        expect(await due({ cash: 20000 })).toBeCloseTo(500, 2);
+    });
+
     it('owes nothing below the nisab', async () => {
         expect(await calculate({ cash: 100 })).toMatchObject({ zakatDue: 0, isAboveNisab: false, methodologyId: 'bradford' });
     });
