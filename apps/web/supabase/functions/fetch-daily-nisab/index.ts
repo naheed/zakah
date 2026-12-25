@@ -22,6 +22,14 @@ serve(async (req) => {
 
         const { mode = "daily", force = false } = await req.json().catch(() => ({}));
 
+        // Only the server's own key may rewrite history or skip the cache
+        if ((mode === "backfill" || force) && req.headers.get("authorization") !== `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`) {
+            return new Response(
+                JSON.stringify({ error: "Not allowed" }),
+                { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+            );
+        }
+
         let updates: NisabRow[];
 
         if (mode === "backfill") {
@@ -55,7 +63,7 @@ serve(async (req) => {
                 const { data: existing } = await supabaseClient
                     .from("nisab_values")
                     .select("*")
-                    .order("updated_at", { ascending: false })
+                    .order("date", { ascending: false })
                     .limit(1)
                     .maybeSingle();
 
