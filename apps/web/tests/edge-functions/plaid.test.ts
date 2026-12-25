@@ -161,8 +161,17 @@ describe("disconnect-banks", () => {
     expect(left()).toEqual(["c"]);
   });
 
-  it("deletes a connection that was already ended, or whose token cannot be read", async () => {
-    fn.db.rows("plaid_items")[1].access_token = "AAAA";
+  it.each([
+    ["the server has another key", () => { fn.env.PLAID_ENCRYPTION_KEY = "another-key"; }, {}],
+    ["Plaid does not know the token", () => {}, { error_code: "INVALID_ACCESS_TOKEN" }],
+  ])("keeps the connections when %s", async (_name, prepare, answer) => {
+    prepare();
+    plaidAnswers({ "/item/remove": () => reply(answer, 400) });
+    expect((await fn.send({}, { headers })).status).toBe(502);
+    expect(left()).toEqual(["a", "b", "c"]);
+  });
+
+  it("deletes a connection that was already ended", async () => {
     plaidAnswers({ "/item/remove": () => reply({ error_code: "ITEM_NOT_FOUND" }, 400) });
     expect((await fn.send({}, { headers })).status).toBe(200);
     expect(left()).toEqual(["c"]);

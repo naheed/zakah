@@ -27,6 +27,6 @@ export async function endConnection(token: string): Promise<boolean> {
   });
   if (response.ok) return true;
   const { error_code: code } = await response.json().catch(() => ({}));
-  // Already ended, for example from the bank's side
-  return code === "ITEM_NOT_FOUND" || code === "INVALID_ACCESS_TOKEN";
+  // Already ended. An invalid token proves nothing, because Plaid also says that when PLAID_ENV is wrong.
+  return code === "ITEM_NOT_FOUND";
 }
