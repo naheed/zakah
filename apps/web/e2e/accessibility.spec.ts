@@ -45,6 +45,8 @@ for (const theme of ['light', 'dark'] as const) {
                 await expect(page.getByText(text).filter({ visible: true }).first()).toBeVisible({ timeout: 20000 });
                 if (theme === 'dark') await expect(page.locator('html')).toHaveClass(/dark/);
                 else await expect(page.locator('html')).not.toHaveClass(/dark/);
+                // It opens after a moment. Checked halfway through its fade, its text has too little contrast.
+                if (name === 'Report') await expect(page.getByText('Save your progress?')).toBeVisible();
                 await page.waitForTimeout(1200); // fades run on scroll and mount
                 await checkA11y(page, `${name} (${theme})`);
                 const extraWidth = await page.evaluate(() => document.documentElement.scrollWidth - screen.width);

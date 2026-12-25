@@ -70,7 +70,7 @@ export function LiabilitiesStep({ data, updateData, uploadedDocuments, onDocumen
       showUpload={true}
       uploadLabel="Upload Financial Statement"
       uploadDescription="Credit card, mortgage, or loan statements"
-      householdReminder="Include expenses and liabilities for your entire household."
+      householdReminder="Include expenses and debts that you and your spouse are responsible for, such as household bills. Leave out debts in a child's name."
     >
       <CurrencyInput
         label={
@@ -80,7 +80,7 @@ export function LiabilitiesStep({ data, updateData, uploadedDocuments, onDocumen
           </span>
         }
         description={livingExpensesDesc}
-        householdDescription="Combined living expenses for all family members"
+        householdDescription="Combined living expenses for you and your spouse"
         isHousehold={isHousehold}
         value={data.monthlyLivingExpenses}
         onChange={(value) => updateData({ monthlyLivingExpenses: value })}
@@ -127,7 +127,7 @@ export function LiabilitiesStep({ data, updateData, uploadedDocuments, onDocumen
       <CurrencyInput
         label="Insurance Expenses"
         description="Home, auto, medical insurance due"
-        householdDescription="Combined insurance for all family members"
+        householdDescription="Combined insurance for you and your spouse"
         isHousehold={isHousehold}
         value={data.insuranceExpenses}
         onChange={(value) => updateData({ insuranceExpenses: value })}
@@ -138,7 +138,7 @@ export function LiabilitiesStep({ data, updateData, uploadedDocuments, onDocumen
       <CurrencyInput
         label="Credit Card Balance"
         description="Total balance due immediately"
-        householdDescription="Combined credit card balances for all family members"
+        householdDescription="Combined credit card balances for you and your spouse"
         isHousehold={isHousehold}
         value={data.creditCardBalance}
         onChange={(value) => updateData({ creditCardBalance: value })}
@@ -149,7 +149,7 @@ export function LiabilitiesStep({ data, updateData, uploadedDocuments, onDocumen
       <CurrencyInput
         label="Unpaid Bills"
         description="Utility, medical, or other bills due"
-        householdDescription="Combined unpaid bills for all family members"
+        householdDescription="Combined unpaid bills for you and your spouse"
         isHousehold={isHousehold}
         value={data.unpaidBills}
         onChange={(value) => updateData({ unpaidBills: value })}
@@ -165,7 +165,7 @@ export function LiabilitiesStep({ data, updateData, uploadedDocuments, onDocumen
           </span>
         }
         description="Only current installment, not total balance"
-        householdDescription="Combined student loan payments for all family members"
+        householdDescription="Combined student loan payments for you and your spouse"
         isHousehold={isHousehold}
         value={data.studentLoansDue}
         onChange={(value) => updateData({ studentLoansDue: value })}

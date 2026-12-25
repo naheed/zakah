@@ -589,9 +589,13 @@ Waqf assets are not privately owned—ownership has been transferred to Allah fo
 
 | Position | Ruling |
 |----------|--------|
-| **Majority (Hanafi, Shafi'i)** | Zakat is obligatory on minors' property; guardian pays from child's wealth |
-| **Minority View** | Not obligatory until child reaches maturity (bulugh) |
+| **Majority (Maliki, Shafi'i, Hanbali)** | Zakat is obligatory on minors' property; guardian pays from child's wealth |
+| **Hanafi** | Not obligatory until child reaches maturity (bulugh) |
 | **UK Child Trust Funds (NZF UK)** | May defer until accessible, then backdate for all prior years |
+
+**Source**: [NZF UK](https://nzf.org.uk/knowledge/is-zakat-obligatory-on-children/), [SeekersGuidance](https://seekersguidance.org/answers/hanafi-fiqh/who-must-pay-zakat-on-money-held-in-a-childs-name/)
+
+**In ZakatFlow**: Household mode combines the assets of you and your spouse. It leaves out assets that belong to children, whichever methodology you select. This is a product choice, not a ruling. Children are encouraged to work out their own Zakat separately, so that they build the habit.
 
 ### Regional Fatwas on Trusts
 

@@ -25,7 +25,8 @@ import { getAssetRuleExplanations, getMethodologyDisplayName } from "@zakatflow/
 export interface MetalPricesForExport {
     goldPrice: number;
     silverPrice: number;
-    lastUpdated?: Date | null;
+    /** The day the prices are from (YYYY-MM-DD), or null for the backup prices. */
+    lastUpdated: string | null;
 }
 
 export function generateCSV(
@@ -74,9 +75,10 @@ export function generateCSV(
     // 2.5. Market Prices (if available)
     if (metalPrices) {
         rows.push(["MARKET PRICES USED"]);
-        rows.push(["Metal", "Price per Troy Ounce (USD)", "Last Updated"]);
-        rows.push(["Gold", money(metalPrices.goldPrice), safe(metalPrices.lastUpdated ? format(metalPrices.lastUpdated, "PPpp") : "Default")]);
-        rows.push(["Silver", money(metalPrices.silverPrice), safe(metalPrices.lastUpdated ? format(metalPrices.lastUpdated, "PPpp") : "Default")]);
+        const priceDate = safe(metalPrices.lastUpdated ?? "Approximate: current prices could not be loaded");
+        rows.push(["Metal", "Price per Troy Ounce (USD)", "Price Date"]);
+        rows.push(["Gold", money(metalPrices.goldPrice), priceDate]);
+        rows.push(["Silver", money(metalPrices.silverPrice), priceDate]);
         rows.push([]);
     }
 
