@@ -127,7 +127,7 @@ describe('describing a methodology', () => {
 
 describe('typed amounts', () => {
     it.each([
-        ['1000', 1000], ['1000 + 500', 1500], ['2 * (300 + 50)', 700], ['100 / 4', 25], ['12.5', 12.5], ['', 0], ['abc', 0], ['1 +', 0],
+        ['1000', 1000], ['1000 + 500', 1500], ['2 * (300 + 50)', 700], ['100 / 4', 25], ['12.5', 12.5], ['', 0], ['abc', 0], ['1 +', 0], ['   ', 0], ['"a" || "b"', 0], ['5 / 0', 0], ['0 / 0', 0],
     ])('reads %j as %d', (text, value) => expect(parseMathExpression(text)).toBe(value));
 });
 
@@ -154,6 +154,11 @@ describe('Hijri dates', () => {
     it('rejects impossible dates', () => {
         expect(() => fromHijri(1, 12, 1446)).toThrow();
         expect(() => fromHijri(31, 0, 1446)).toThrow();
+        expect(() => fromHijri(0, 0, 1446)).toThrow();
+        expect(() => fromHijri(1, -1, 1446)).toThrow();
+        // The first and last day of a month are possible
+        expect(toHijri(fromHijri(1, 8, 1446))).toMatchObject({ year: 1446 });
+        expect(toHijri(fromHijri(30, 8, 1446))).toMatchObject({ year: 1446 });
     });
 
     it('has years of 354 or 355 days, with 11 leap years in every 30', () => {
@@ -169,8 +174,8 @@ describe('Hijri dates', () => {
 });
 
 describe('short numbers', () => {
-    it.each([[950, '$950'], [45000, '$45K+'], [1_200_000, '$1.2M+'], [3_400_000_000, '$3.4B+']])('%d as %s', (value, text) => {
+    it.each([[950, '$950'], [1_000, '$1K+'], [1_000_000, '$1.0M+'], [1_000_000_000, '$1.0B+'], [45000, '$45K+'], [1_200_000, '$1.2M+'], [3_400_000_000, '$3.4B+']])('%d as %s', (value, text) => {
         expect(formatLargeNumber(value)).toBe(text);
     });
-    it.each([[950, '950'], [4500, '4.5K+'], [1_200_000, '1.2M+']])('count %d as %s', (value, text) => expect(formatCount(value)).toBe(text));
+    it.each([[950, '950'], [1_000, '1.0K+'], [1_000_000, '1.0M+'], [4500, '4.5K+'], [1_200_000, '1.2M+']])('count %d as %s', (value, text) => expect(formatCount(value)).toBe(text));
 });
