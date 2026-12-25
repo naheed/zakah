@@ -5,7 +5,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { calculateZakat } from '@zakatflow/core';
 import { createMcpServer } from '../app.js';
 import type { breakdownSchema } from '../tools/explanation.js';
-import { financialFields, MADHAB_IDS, toFormData } from '../tools/financial_input.js';
+import { financialFields, MADHAB_IDS, toFormData, type FinancialInput } from '../tools/financial_input.js';
 import { describeAdjustments, describeInputs, reviewInputs, reviewSchema, type Review } from '../tools/review.js';
 import type { z } from 'zod';
 
@@ -77,6 +77,14 @@ describe('review data', () => {
         expect(entered(estimate.review, 'silver_value')).toMatchObject({ value: 0, unit: 'grams' });
         expect(estimate.breakdown.items.find(item => item.id === 'gold_value')?.gross).toBeCloseTo(100 * 3600 / 31.1034768, 0);
         expect(reviewInputs({ cash: 1, gold_value: 500, gold_grams: 0 }).inputs[1]).toMatchObject({ value: 500, unit: 'usd' });
+    });
+
+    it('labels exactly the amounts that are asked for by the month as monthly', () => {
+        const monthly = Object.entries(financialFields).filter(([, field]) => /ONE month/.test(field.description ?? '')).map(([id]) => id);
+        expect(monthly).toEqual(['monthly_mortgage', 'student_loans', 'living_expenses']);
+        const everyAmount = Object.fromEntries(Object.keys(financialFields).map(id => [id, 100])) as unknown as FinancialInput;
+        const labelled = reviewInputs(everyAmount).inputs.filter(item => item.unit === 'usd_per_month').map(item => item.id);
+        expect(labelled).toEqual(monthly);
     });
 
     it('reports debts as sent, without a counted amount for each one', async () => {

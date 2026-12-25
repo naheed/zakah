@@ -37,7 +37,7 @@ const AMOUNT_FIELDS = Object.keys(financialFields)
 const DEDUCTIONS = new Set<AmountField>([
     'loans', 'unpaid_bills', 'monthly_mortgage', 'student_loans', 'property_tax', 'living_expenses',
 ]);
-const MONTHLY = new Set<AmountField>(['monthly_mortgage', 'living_expenses']);
+const MONTHLY = new Set<AmountField>(['monthly_mortgage', 'student_loans', 'living_expenses']);
 /** A weight belongs to the same category as the dollar value it is converted to. */
 const WEIGHTS: Partial<Record<AmountField, AmountField>> = { gold_grams: 'gold_value', silver_grams: 'silver_value' };
 
