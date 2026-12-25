@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/runtimeClient';
 import { LINKED_DEBT_CATEGORY } from '@/lib/accountImportMapper';
 import type { AssetAccount, AssetLineItem } from '@/types/assets';
 
-/** The line items in an account's latest statement. */
+/** Every line item in an account's latest statement. */
 export async function latestLineItems(account: Pick<AssetAccount, 'id' | 'type'>): Promise<AssetLineItem[]> {
     const { data: snapshot } = await supabase
         .from('asset_snapshots')
@@ -14,7 +14,7 @@ export async function latestLineItems(account: Pick<AssetAccount, 'id' | 'type'>
         .maybeSingle();
     if (!snapshot) return [];
 
-    const { data, error } = await supabase.from('asset_line_items').select('*').eq('snapshot_id', snapshot.id).limit(50);
+    const { data, error } = await supabase.from('asset_line_items').select('*').eq('snapshot_id', snapshot.id);
     if (error) throw error;
     const items = (data ?? []) as AssetLineItem[];
     if (account.type !== 'OTHER') return items;

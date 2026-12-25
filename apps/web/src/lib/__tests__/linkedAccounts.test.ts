@@ -54,6 +54,16 @@ it('keeps other items that the person saved as cash', async () => {
     expect(mapLineItemsToFormData(await latestLineItems({ id: 'x', type: 'OTHER' }), 'OTHER')).toEqual({ cashOnHand: 40 });
 });
 
+it('reads all the holdings of the latest statement, however many there are', async () => {
+    db.tables.asset_snapshots = [
+        { id: 'old', account_id: 'x', statement_date: '2026-01-01' },
+        { id: 'new', account_id: 'x', statement_date: '2026-02-01' },
+    ];
+    db.tables.asset_line_items = Array.from({ length: 120 }, (_, i) => ({ id: `${i}`, snapshot_id: 'new', amount: 1, zakat_category: 'INVESTMENT_STOCK' }));
+    db.tables.asset_line_items.push({ id: 'o', snapshot_id: 'old', amount: 999, zakat_category: 'INVESTMENT_STOCK' });
+    expect(mapLineItemsToFormData(await latestLineItems({ id: 'x', type: 'BROKERAGE' }), 'BROKERAGE')).toEqual({ passiveInvestmentsValue: 120 });
+});
+
 it('reports a failed read instead of importing part of an account', async () => {
     db.tables.asset_snapshots = [{ id: 's', account_id: 'x', statement_date: '2026-01-01' }];
     db.failing.add('select asset_line_items');
