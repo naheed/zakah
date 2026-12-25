@@ -3,7 +3,7 @@
 Submission materials for the OpenAI Platform plugin portal. The test cases and release notes the portal imports live in [`package/plugin.json`](./package/plugin.json) under `extensions.com.openai`; the portal shows them read-only, so change them there. The annotation justifications below are pasted by hand.
 
 **Endpoint:** `https://mcp.zakatflow.org/mcp`  
-**Authentication:** `none` (no demo credentials required; all exposed tools are public and stateless)  
+**Authentication:** `none` (no demo credentials required; all exposed tools are public; guided sessions are temporary and expire 30 minutes after the last change)  
 **Privacy Policy:** `https://zakatflow.org/privacy`  
 **Terms of Service:** `https://zakatflow.org/terms`  
 **Support URL:** `https://zakatflow.org/about`  
@@ -83,7 +83,7 @@ None of these should start with a welcome message or a menu. Every one gives eno
 | `start_session` | `false` | `false` | `false` | Allocates a new ephemeral in-memory session entry (30-min TTL, capped at 1,000 sessions); additive only and not destructive. |
 | `add_asset` | `false` | `false` | `false` | Reviews or updates a temporary session. Explicit edits check the latest revision. Changes to a category can be corrected during the session. |
 
-*(Note: `delete_my_data` is intentionally NOT registered on the public stateless no-auth server where `MCP_GATEWAY_SECRET` is unset.)*
+*(Note: `delete_my_data` is intentionally NOT registered on the public no-auth server where `MCP_GATEWAY_SECRET` is unset.)*
 
 ---
 
