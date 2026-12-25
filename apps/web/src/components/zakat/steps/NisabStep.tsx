@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZakatFormData, ZAKAT_PRESETS, calculateNisab, formatCurrency, NisabStandard } from "@zakatflow/core";
+import { ZakatFormData, ZAKAT_PRESETS, calculateNisab, formatCurrency, GOLD_PRICE_PER_OUNCE, NisabStandard, SILVER_PRICE_PER_OUNCE } from "@zakatflow/core";
 import { nisabContent } from "@/content/steps";
 import { QuestionLayout } from "../QuestionLayout";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -31,14 +31,8 @@ interface NisabStepProps {
 export function NisabStep({ data, updateData, questionNumber }: NisabStepProps) {
   const { data: nisabData, isLoading } = useNisab();
 
-  // Fallback to defaults if loading or error, but ideally show loading state
-  // Using 0 as fallback or keeping old constants as backup?
-  // Let's use the old constants as fallback to prevent UI breakage if API fails.
-  const SILVER_FALLBACK = 73.00;
-  const GOLD_FALLBACK = 4900;
-
-  const silverPrice = nisabData?.silver_price ?? SILVER_FALLBACK;
-  const goldPrice = nisabData?.gold_price ?? GOLD_FALLBACK;
+  const silverPrice = nisabData?.silver_price ?? SILVER_PRICE_PER_OUNCE;
+  const goldPrice = nisabData?.gold_price ?? GOLD_PRICE_PER_OUNCE;
 
   const { gold_grams, silver_grams } = (ZAKAT_PRESETS[data.madhab] ?? ZAKAT_PRESETS.bradford).thresholds.nisab;
   const silverNisab = calculateNisab(silverPrice, goldPrice, 'silver', gold_grams, silver_grams);

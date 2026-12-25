@@ -34,7 +34,8 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useReferral } from "@/hooks/useReferral";
 import { useSavedCalculations } from "@/hooks/useSavedCalculations";
 import { useZakatPersistence } from "@/hooks/useZakatPersistence";
-import { useMetalPrices, formatMetalPrice } from "@/hooks/useMetalPrices";
+import { useMetalPrices } from "@/hooks/useMetalPrices";
+import { BackupPricesNotice } from "../BackupPricesNotice";
 import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
 import { Confetti, useConfetti } from "@/components/ui/confetti";
@@ -137,7 +138,6 @@ export function ResultsStep({
   } = calculations;
   // useReferral hook for stats
   const { stats, fetchStats, referralCode } = useReferral();
-  // Live metal prices
   const metalPrices = useMetalPrices();
   useEffect(() => {
     fetchStats();
@@ -286,6 +286,8 @@ export function ResultsStep({
       {/* Confetti celebration for above nisab */}
       <Confetti isActive={showConfetti} />
 
+      <BackupPricesNotice />
+
       {/* 1. Context Toolbar / Actions */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-muted/30 p-4 rounded-xl border border-border">
         <div>
@@ -296,7 +298,7 @@ export function ResultsStep({
             </span>
             {metalPrices.lastUpdated && (
               <span className="text-xs text-muted-foreground bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 px-2 py-0.5 rounded">
-                Gold: {formatMetalPrice(metalPrices.goldPrice)}/oz • Silver: {formatMetalPrice(metalPrices.silverPrice)}/oz
+                Gold: {formatCurrency(metalPrices.goldPrice, "USD", 2)}/oz • Silver: {formatCurrency(metalPrices.silverPrice, "USD", 2)}/oz
               </span>
             )}
           </div>

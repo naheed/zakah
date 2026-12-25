@@ -16,7 +16,7 @@
  */
 
 import { useState } from "react";
-import { ZakatFormData, GOLD_PRICE_PER_OUNCE, SILVER_PRICE_PER_OUNCE } from "@zakatflow/core";
+import { ZakatFormData } from "@zakatflow/core";
 import { preciousMetalsContent } from "@/content/steps";
 import { AssetStepWrapper } from "../AssetStepWrapper";
 import { CurrencyInput } from "../CurrencyInput";
@@ -25,7 +25,8 @@ import { WhyTooltip } from "../WhyTooltip";
 import { getFiqhExplanations } from "@/content/fiqhExplanations";
 import { ZAKAT_PRESETS } from "@zakatflow/core";
 import { UploadedDocument } from "@zakatflow/core";
-import { useNisab } from "@/hooks/useNisab";
+import { useMetalPrices } from "@/hooks/useMetalPrices";
+import { BackupPricesNotice } from "../BackupPricesNotice";
 import { AssetStepProps, getDocumentContributionsForField } from "@/hooks/useDocumentExtraction";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -36,9 +37,7 @@ import { cn } from "@/lib/utils";
 
 export function PreciousMetalsStep({ data, updateData, uploadedDocuments, onDocumentAdded, onRemoveDocument, questionNumber }: AssetStepProps) {
   const isHousehold = data.isHousehold;
-  const { data: prices } = useNisab();
-  const goldPrice = prices?.gold_price ?? GOLD_PRICE_PER_OUNCE;
-  const silverPrice = prices?.silver_price ?? SILVER_PRICE_PER_OUNCE;
+  const { goldPrice, silverPrice } = useMetalPrices();
   const [inputMode, setInputMode] = useState<'weight' | 'value'>('weight');
   const config = ZAKAT_PRESETS[data.madhab] || ZAKAT_PRESETS['bradford'];
   const fiqhExplanations = getFiqhExplanations(config);
@@ -70,6 +69,7 @@ export function PreciousMetalsStep({ data, updateData, uploadedDocuments, onDocu
         </TabsList>
 
         <TabsContent value="weight" className="mt-8 space-y-8">
+          <BackupPricesNotice />
           {/* Gold Section */}
           <div className="space-y-4">
             <div className="flex items-center gap-2 border-b border-border pb-2">
