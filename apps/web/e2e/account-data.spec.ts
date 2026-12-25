@@ -5,7 +5,7 @@ import { expect, test } from './fixtures';
 import { signIn, USER_ID } from './helpers/sign-in';
 
 /** Records each write to the server. Reads find one saved portfolio with one account and statement. */
-async function recordWrites(page: Page, failing = '') {
+async function recordWrites(page: Page, failing = '', saved: Record<string, unknown[]> = {}) {
     const writes: string[] = [];
     const bodies: Record<string, unknown> = {};
     await page.route('**/*.supabase.co/**', async (route) => {
@@ -19,7 +19,7 @@ async function recordWrites(page: Page, failing = '') {
         const write = fn ?? `${request.method()} ${table}${decodeURIComponent(search)}`;
         if (fn || (table && request.method() !== 'GET')) writes.push(write);
         if (failing && write.startsWith(failing)) return route.fulfill({ status: 500, headers, json: { message: 'failed' } });
-        const found = ({ portfolios: [{ id: 'portfolio-1' }], asset_accounts: [{ id: 'account-1' }], asset_snapshots: [{ id: 'snapshot-1' }] } as Record<string, unknown>)[table ?? ''];
+        const found = ({ portfolios: [{ id: 'portfolio-1' }], asset_accounts: [{ id: 'account-1' }], asset_snapshots: [{ id: 'snapshot-1' }], ...saved } as Record<string, unknown>)[table ?? ''];
         return route.fulfill({ status: 200, headers, json: found ?? [] });
     });
     return { bodies, writes, deletes: () => writes.filter(write => write.startsWith('DELETE')) };
@@ -61,7 +61,10 @@ test.describe('a signed-in person', () => {
             'asset_snapshots?id=in.(snapshot-1)',
             'asset_accounts?id=in.(account-1)',
             'portfolios?id=in.(portfolio-1)',
+            `plaid_items?user_id=eq.${USER_ID}`,
             `donations?user_id=eq.${USER_ID}`,
+            `zakat_years?user_id=eq.${USER_ID}`,
+            `hawl_settings?user_id=eq.${USER_ID}`,
             `zakat_calculation_shares?owner_id=eq.${USER_ID}`,
             `zakat_calculations?user_id=eq.${USER_ID}`,
         ]);
@@ -73,6 +76,12 @@ test.describe('a signed-in person', () => {
         await confirm(page, ...DELETE_ALL);
         await expect(page.getByText('Could not delete all of your data')).toBeVisible();
         await expect(page.getByText('Local and cloud data deleted')).toHaveCount(0);
+    });
+
+    test('is told when the server kept their zakat year without an error', async ({ page }) => {
+        await recordWrites(page, '', { zakat_years: [{ id: 'year-1' }] });
+        await confirm(page, ...DELETE_ALL);
+        await expect(page.getByText('Could not delete all of your data')).toBeVisible();
     });
 
     test('deletes their account and is signed out', async ({ page }) => {

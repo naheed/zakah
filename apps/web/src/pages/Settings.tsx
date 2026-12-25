@@ -109,7 +109,15 @@ export default function Settings() {
     await rows(supabase.from('asset_snapshots').delete().in('id', snapshots));
     await rows(supabase.from('asset_accounts').delete().in('id', accounts));
     await rows(supabase.from('portfolios').delete().in('id', portfolios));
+    // Also removes the bank accounts and holdings that belong to each connection
+    await rows(supabase.from('plaid_items').delete().eq('user_id', userId));
     await rows(supabase.from('donations').delete().eq('user_id', userId));
+    for (const table of ['zakat_years', 'hawl_settings'] as const) {
+      await rows(supabase.from(table).delete().eq('user_id', userId));
+      // Without permission to delete, the database keeps the rows and reports no error
+      const left = await rows(supabase.from(table).select('id').eq('user_id', userId));
+      if (left.length > 0) throw new Error(`${table} could not be deleted`);
+    }
     await rows(supabase.from('zakat_calculation_shares').delete().eq('owner_id', userId));
     await rows(supabase.from('zakat_calculations').delete().eq('user_id', userId));
   };
@@ -414,7 +422,7 @@ export default function Settings() {
                     <SettingsRow
                       icon={<Trash className="w-5 h-5" />}
                       label="Delete All Data"
-                      description="Removes saved calculations, assets, donations and shares"
+                      description="Removes saved calculations, assets, bank connections, donations and shares"
                       destructive
                       onClick={() => { }}
                     />
@@ -423,7 +431,7 @@ export default function Settings() {
                     <AlertDialogHeader>
                       <AlertDialogTitle>Delete all your data?</AlertDialogTitle>
                       <AlertDialogDescription>
-                        This will permanently delete your saved calculations, assets, donations and shares,
+                        This will permanently delete your saved calculations, assets, bank connections, donations and shares,
                         from your account and from this device. Your account stays active.
                         This action cannot be undone. Anonymized usage totals are kept. They can't be linked to you.
                       </AlertDialogDescription>
