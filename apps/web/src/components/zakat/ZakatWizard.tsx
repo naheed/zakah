@@ -15,13 +15,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { getMetalPrices } from "@/lib/region";
 import { useEffect, useState, useCallback } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence, PanInfo } from "framer-motion";
 import { useTheme } from "next-themes";
 import { calculateZakat, ZakatFormData } from "@zakatflow/core";
-import { useNisab } from "@/hooks/useNisab";
+import { useMetalPrices } from "@/hooks/useMetalPrices";
 import { trackEvent, setUserProperties, AnalyticsEvents } from "@/lib/analytics";
 import { useZakatPersistence } from "@/hooks/useZakatPersistence";
 import { content as c } from "@/content";
@@ -206,12 +205,10 @@ export function ZakatWizard() {
     }
   }, [savedCalculationId, currentStep, updatePresence]);
 
-  // Live prices in the person's currency, or our fallback prices
-  const { data: nisabData } = useNisab();
-  const { silver: liveSilverPrice, gold: liveGoldPrice } = getMetalPrices(nisabData, formData.currency);
+  const { goldPrice, silverPrice } = useMetalPrices();
 
   // Calculate Zakat (Moved up to be available for Analytics effect)
-  const calculations = calculateZakat(formData, liveSilverPrice, liveGoldPrice);
+  const calculations = calculateZakat(formData, silverPrice, goldPrice);
 
 
 

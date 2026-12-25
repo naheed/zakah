@@ -25,7 +25,7 @@ export const COUNTRIES: { code: Country; currency: string; label: string }[] = [
     { code: 'GB', currency: 'GBP', label: 'United Kingdom (£)' },
 ];
 
-/** Used only until live pound prices arrive. Swissquote, 25 December 2026. */
+/** Used only when the day's pound prices can't be loaded. From the same day as the dollar backup prices, 2026-12-25. */
 const GBP_FALLBACK = { gold: 2840, silver: 33.26 };
 
 export const isUK = (data: Pick<ZakatFormData, 'currency'>) => data.currency === 'GBP';

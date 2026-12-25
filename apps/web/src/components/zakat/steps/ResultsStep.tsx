@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { CheckCircle, WarningCircle, DownloadSimple, ArrowCounterClockwise, GearSix, SignIn, ShareNetwork, CaretDown, CaretUp, PencilSimple, EnvelopeSimple, WhatsappLogo, XLogo, FacebookLogo, Copy, Check, Heart, Sparkle, Users, Warning, FileText, Table } from "@phosphor-icons/react";
 import { SubtotalNotice } from "../SubtotalNotice";
 import { useNisab } from "@/hooks/useNisab";
-import { getMetalPrices, toDollars } from "@/lib/region";
+import { toDollars } from "@/lib/region";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect, useRef } from "react";
 import { CharityRecommendations } from "../CharityRecommendations";
@@ -37,6 +37,8 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useReferral } from "@/hooks/useReferral";
 import { useSavedCalculations } from "@/hooks/useSavedCalculations";
 import { useZakatPersistence } from "@/hooks/useZakatPersistence";
+import { useMetalPrices } from "@/hooks/useMetalPrices";
+import { BackupPricesNotice } from "../BackupPricesNotice";
 import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
 import { Confetti, useConfetti } from "@/components/ui/confetti";
@@ -140,9 +142,8 @@ export function ResultsStep({
   } = calculations;
   // useReferral hook for stats
   const { stats, fetchStats, referralCode } = useReferral();
-  // The same prices as the calculation
   const { data: priceRow, isLoading: pricesLoading } = useNisab();
-  const metalPrices = getMetalPrices(priceRow, currency);
+  const metalPrices = useMetalPrices();
   useEffect(() => {
     fetchStats();
   }, [fetchStats]);
@@ -258,9 +259,9 @@ export function ResultsStep({
     const report = createZakatReport(data, calculations, referralCode || undefined);
 
     generateCSV(report, `zakat-report-${new Date().toISOString().split('T')[0]}.csv`, {
-      goldPrice: metalPrices.gold,
-      silverPrice: metalPrices.silver,
-      lastUpdated: metalPrices.isLive ? priceRow?.date : undefined,
+      goldPrice: metalPrices.goldPrice,
+      silverPrice: metalPrices.silverPrice,
+      lastUpdated: metalPrices.lastUpdated,
     });
     toast({
       title: "CSV Exported",
@@ -300,6 +301,8 @@ export function ResultsStep({
       {/* Confetti celebration for above nisab */}
       <Confetti isActive={showConfetti} />
 
+      <BackupPricesNotice />
+
       {/* 1. Context Toolbar / Actions */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-muted/30 p-4 rounded-xl border border-border">
         <div>
@@ -308,14 +311,9 @@ export function ResultsStep({
             <span className="text-xs text-muted-foreground bg-white dark:bg-card border border-border px-2 py-0.5 rounded shadow-sm">
               {getMethodologyDisplayName(data.madhab)} Mode
             </span>
-            {!metalPrices.isLive && !pricesLoading && (
-              <span className="text-xs text-foreground bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded">
-                Today's metal prices did not load. The nisab uses backup prices.
-              </span>
-            )}
-            {metalPrices.isLive && (
+            {metalPrices.lastUpdated && (
               <span className="text-xs text-muted-foreground bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 px-2 py-0.5 rounded">
-                Gold: {formatCurrency(metalPrices.gold, currency, 2)}/oz • Silver: {formatCurrency(metalPrices.silver, currency, 2)}/oz
+                Gold: {formatCurrency(metalPrices.goldPrice, currency, 2)}/oz • Silver: {formatCurrency(metalPrices.silverPrice, currency, 2)}/oz
               </span>
             )}
           </div>

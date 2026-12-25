@@ -33,7 +33,7 @@ vi.mock('@react-pdf/renderer', () => {
 });
 
 import { ZakatPDFDocumentV2 } from '@/components/zakat/ZakatPDFDocumentV2';
-import { generateCSV } from '../csvExport';
+import { generateCSV, type MetalPricesForExport } from '../csvExport';
 import { getLiabilityRows, getReportAssets } from '../reportRows';
 
 const total = (values: number[]) => values.reduce((sum, value) => sum + value, 0);
@@ -55,8 +55,8 @@ function textOf(node: unknown): string {
     return '';
 }
 
-async function exportCsv(data: ZakatFormData): Promise<string[][]> {
-    generateCSV(createZakatReport(data, calculateZakat(data)));
+async function exportCsv(data: ZakatFormData, prices?: MetalPricesForExport): Promise<string[][]> {
+    generateCSV(createZakatReport(data, calculateZakat(data)), undefined, prices);
     const blob = saveAs.mock.calls[0][0] as Blob;
     const text = await new Promise<string>(resolve => {
         const reader = new FileReader();
@@ -69,6 +69,15 @@ const section = (rows: string[][], title: string) => {
     const start = rows.findIndex(([cell]) => cell === title) + 2;
     return rows.slice(start, rows.findIndex((row, i) => i >= start && row.length === 0));
 };
+
+it.each([
+    ['2026-12-25', '2026-12-25'],
+    [null, 'Approximate: current prices could not be loaded'],
+])('the CSV lists the metal prices it was given, dated %s', async (lastUpdated, label) => {
+    saveAs.mockClear();
+    const rows = await exportCsv(defaultFormData, { goldPrice: 3000, silverPrice: 30.5, lastUpdated });
+    expect(section(rows, 'MARKET PRICES USED')).toEqual([['Gold', '3000.00', label], ['Silver', '30.50', label]]);
+});
 
 describe.each(MADHABS.flatMap(madhab => [[madhab, false], [madhab, true]] as const))('%s report (over 59½: %s)', (madhab, over) => {
     beforeEach(() => saveAs.mockClear());
