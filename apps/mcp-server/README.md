@@ -184,7 +184,7 @@ Build `packages/core` first, because the tests use the built copy. They call the
 
 ## Security
 
-The public server keeps sessions in memory only. The first two points apply when saved data is turned on.
+The public server keeps sessions in memory only, and adds anonymized, rounded totals to the usage statistics unless the user declines. The first two points apply when saved data is turned on.
 
 - **Encryption:** AES-256-GCM with scrypt key derivation (N=16384, r=8, p=1). Unique salt + IV per encryption — ciphertext is never reused.
 - **RLS:** Supabase Row Level Security enabled with zero public policies on `chatgpt_users` and `chatgpt_sessions` tables. The anon key cannot read ChatGPT data.

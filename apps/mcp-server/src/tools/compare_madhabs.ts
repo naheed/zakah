@@ -24,19 +24,20 @@ import { describePrices, getMetalPrices } from "../prices.js";
 import { breakdownSchema, differenceSchema, explainDifferences, explainResult } from './explanation.js';
 import { describeAdjustments, describeInputs, reviewInputs, reviewSchema } from './review.js';
 import { WIDGET_URI } from "../widget/template.js";
-import { recordAnonymousCalculation, getDefaultSessionId } from "../analytics.js";
+import { countEstimate, COUNTING_NOTICE, notCounted } from "../analytics.js";
+import type { McpClientSource } from "./report_link.js";
 import { financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toFormData, treatmentNotes, INPUT_RULES } from "./financial_input.js";
 
 // This tool has always called the combined balance `retirement`, and callers cache tool schemas.
 const { retirement_total: retirement, ...sharedFields } = financialFields;
 
-export function registerCompareMadhabs(server: McpServer) {
+export function registerCompareMadhabs(server: McpServer, options: { clientSource?: McpClientSource } = {}) {
     registerAppTool(
         server,
         "compare_madhabs",
         {
             title: "Compare Methodologies",
-            description: `Compare Zakat calculations across 2-4 Islamic jurisprudence methodologies side-by-side. Uses each method’s default Nisab standard. If the user previously chose an override, confirm a switch to defaults or use separate calculate_zakat calls to retain it. ${INPUT_RULES} Returns the amounts entered and what each method counts differently, excludes and deducts. Shows how different schools of thought affect the Zakat obligation for the same financial inputs. NOTE: ZakatFlow provides calculations, not fatwas.`,
+            description: `Compare Zakat calculations across 2-4 Islamic jurisprudence methodologies side-by-side. Uses each method’s default Nisab standard. If the user previously chose an override, confirm a switch to defaults or use separate calculate_zakat calls to retain it. ${INPUT_RULES} Returns the amounts entered and what each method counts differently, excludes and deducts. Shows how different schools of thought affect the Zakat obligation for the same financial inputs. ${COUNTING_NOTICE} NOTE: ZakatFlow provides calculations, not fatwas.`,
             annotations: {
                 readOnlyHint: true,
                 destructiveHint: false,
@@ -52,6 +53,7 @@ export function registerCompareMadhabs(server: McpServer) {
 
                 ...sharedFields,
                 retirement,
+                not_counted: notCounted,
             }),
             outputSchema: {
                 type: z.literal('comparison'),
@@ -92,8 +94,8 @@ export function registerCompareMadhabs(server: McpServer) {
                 "openai/toolInvocation/invoked": "Comparison ready",
             },
         },
-        async (params) => {
-            const { methodologies, retirement: retirementTotal, ...shared } = params;
+        async (params, extra) => {
+            const { methodologies, retirement: retirementTotal, not_counted, ...shared } = params;
             const input = { ...shared, retirement_total: retirementTotal };
 
             const conflict = findConflict(input, 'retirement');
@@ -158,10 +160,17 @@ export function registerCompareMadhabs(server: McpServer) {
                 ...(accessNote ? [accessNote] : []),
             ];
 
-            // Record anonymized event using first valid result (fire-and-forget)
+            // A comparison counts as one estimate, with the totals of its first method
             const firstValid = comparisons.find(c => !('error' in c && c.error) && c.totalAssets !== undefined);
             if (firstValid && firstValid.totalAssets !== undefined && firstValid.zakatDue !== undefined) {
-                recordAnonymousCalculation(getDefaultSessionId(), firstValid.totalAssets, firstValid.zakatDue).catch(() => { });
+                await countEstimate({
+                    source: options.clientSource ?? 'mcp',
+                    meta: extra._meta,
+                    input,
+                    declined: not_counted,
+                    totalAssets: firstValid.totalAssets,
+                    zakatDue: firstValid.zakatDue,
+                });
             }
 
             return {

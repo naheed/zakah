@@ -87,7 +87,8 @@ Every tool validates inputs strictly with Zod (`src/tools/financial_input.ts` re
 
 ## 4. Data Persistence & Security
 
-- **Stateless default:** Without `MCP_GATEWAY_SECRET`, the server writes nothing to Supabase. Single calculations run in memory and are discarded after the response. Guided sessions stay in memory and expire 30 minutes after the last change. Expired amounts are cleared the next time the session store is used, or on restart.
+- **No saved user data:** Without `MCP_GATEWAY_SECRET`, the server saves no accounts, sessions or exact amounts. Single calculations run in memory and are discarded after the response. Guided sessions stay in memory and expire 30 minutes after the last change. Expired amounts are cleared the next time the session store is used, or on restart.
+- **Usage totals (`src/analytics.ts`):** `calculate_zakat` and `compare_madhabs` add one rounded total per conversation and day to the website's usage statistics, through the `track-zakat-calculation` Edge Function. Only the production service (`zakah-git`) counts, so test copies and local servers never change the public totals. `not_counted` leaves a user out. Report links from `calculate_zakat` carry `utm_source` and `utm_medium=widget`, so the website does not count the same estimate again.
 - **Single-instance Cloud Run:** Production runs with `max-instances=1` while sessions remain in-memory so follow-up `add_asset` calls hit the same session map.
 - **Envelope encryption (`src/crypto.ts`):** When optional gateway persistence is enabled, session payloads are encrypted with AES-256-GCM using scrypt-derived keys (`N=16384, r=8, p=1`) with unique random salt and IV per write.
 - **Widget CSP:** See [ChatGPT & Claude MCP Apps SDK Architecture](CHATGPT_APPS_SDK.md).

@@ -6,6 +6,9 @@ import { getCorsHeaders } from "../_shared/domainConfig.ts";
 const MAX_TOTAL_ASSETS = 100_000_000_000; // $100 billion
 const MAX_ZAKAT_DUE = 10_000_000_000; // $10 billion
 
+// Where a calculation was made. The website sends none.
+const SOURCES = ["web", "chatgpt", "claude", "mcp"];
+
 serve(async (req) => {
   const origin = req.headers.get('origin');
   const corsHeaders = getCorsHeaders(origin);
@@ -16,7 +19,7 @@ serve(async (req) => {
   }
 
   try {
-    const { sessionHash, totalAssets, zakatDue, referredBy } = await req.json();
+    const { sessionHash, totalAssets, zakatDue, referredBy, source } = await req.json();
 
     // Validate input
     if (!sessionHash || typeof sessionHash !== "string" || sessionHash.length !== 64) {
@@ -74,6 +77,7 @@ serve(async (req) => {
           event_date: today,
           total_assets: roundedAssets,
           zakat_due: roundedZakat,
+          source: SOURCES.includes(source) ? source : "web",
         },
         { onConflict: "session_hash,event_date", ignoreDuplicates: true }
       )

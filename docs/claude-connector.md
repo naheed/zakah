@@ -96,6 +96,7 @@ Bradford (the default), Hanafi, Shafi'i, Maliki, Hanbali, AMJA, Al-Qaradawi and 
 ## Your data
 
 - The amounts you give Claude are sent to ZakatFlow's server, processed in memory and discarded after the response. Step-by-step sessions stay in server memory and expire 30 minutes after the last change.
+- ZakatFlow counts each conversation once a day in its usage statistics, with totals rounded to the nearest $1,000 (assets) and $100 (zakat). To opt out, ask Claude not to count you before it calculates.
 - A report link contains your figures in the link itself. Anyone who has the link can see them, so share it with care.
 - Don't enter account numbers, passwords or government IDs. ZakatFlow never needs them.
 

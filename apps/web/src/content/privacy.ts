@@ -140,8 +140,8 @@ export const privacySections: SectionContent[] = [
                     "Is fully anonymous — we use a cryptographically hashed session ID that cannot be reversed or linked to you",
                     "Is anonymized immediately — we strictly retain only rounded totals (assets rounded to nearest $1,000, Zakat to nearest $100)",
                     "Is not linked to your account — even if you're signed in, this data cannot identify you",
-                    "Records only the date — no timestamp, IP address, or browser information",
-                    "Is deduplicated per session per day — recalculating doesn't inflate numbers"
+                    "Records only the date and time and where the calculation was made (our website or an AI assistant) — no IP address or browser information",
+                    "Is deduplicated per session per day — recalculating doesn't inflate numbers, and a report opened from an AI assistant is not counted again"
                 ],
                 note: "This anonymous data helps demonstrate the utility of our tool to new visitors while maintaining complete privacy for all users."
             },
@@ -187,15 +187,15 @@ export const privacySections: SectionContent[] = [
                     "The calculation result is returned to the assistant for display",
                     "Single calculations: Your financial inputs are discarded as soon as the response is sent",
                     "Step-by-step calculations: The amounts you enter are held temporarily in server memory so that you can add to them or correct them. See Section 4a.2 for when they are removed",
-                    "In both cases, your raw financial inputs are never written to a database"
+                    "In both cases, your raw financial inputs are never written to a database. We keep only an anonymized, rounded total for our usage statistics (see Section 4a.2)"
                 ],
                 note: "Important: When your assistant sends data to ZakatFlow, it leaves that provider's infrastructure. Our privacy protections (described below) apply to the data we receive, and the provider's own privacy policy applies to your conversation with the assistant. This is the 'privacy gap' you should be aware of."
             },
             {
                 title: "4a.2 What We Store",
-                content: "We may store the following data from AI assistant interactions:",
+                content: "We store the following data from AI assistant interactions:",
                 listItems: [
-                    "Anonymized Analytics: A cryptographic hash (SHA-256) of your session ID combined with the date — this cannot be reversed to identify you. Rounded asset totals (nearest $1,000) and Zakat amounts (nearest $100) for aggregate metrics only.",
+                    "Anonymized Usage Totals: For each estimate or comparison, we record the date and time, which assistant it came from, and the totals rounded to the nearest $1,000 (assets) and $100 (Zakat). We add these to the usage totals shown on our website. A one-way code stops the same conversation from being counted twice in a day. It is made from the anonymized conversation ID if your assistant sends one, or otherwise from the amounts and a random key that we never store. It cannot be used to identify you. If you don't want to be counted, tell your assistant before it calculates, and it can leave you out.",
                     "Operational Logs: Our hosting provider (Google Cloud) keeps standard request logs, such as time, path and the connecting IP address. These logs do not contain your financial inputs.",
                     "Step-by-Step Sessions: If you build a calculation step by step, the amounts are held in server memory only and are not written to a database. A session expires 30 minutes after its last change and can no longer be opened. The expired amounts are cleared from memory the next time the server handles a step-by-step session, or when it restarts."
                 ]
@@ -216,7 +216,7 @@ export const privacySections: SectionContent[] = [
             },
             {
                 title: "4a.5 Source Tracking",
-                content: "We tag analytics events with a 'source' field (e.g., 'web' or 'chatgpt') to understand how our calculator is used across platforms. This helps us improve the service but does not identify individual users."
+                content: "We tag analytics events with a 'source' field (e.g., 'web', 'chatgpt' or 'claude') to understand how our calculator is used across platforms. This helps us improve the service but does not identify individual users."
             },
             {
                 title: "4a.6 Report Links",
