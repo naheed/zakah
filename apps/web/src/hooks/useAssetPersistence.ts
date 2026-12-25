@@ -21,7 +21,8 @@ import { supabase } from '@/integrations/supabase/runtimeClient';
 import { useAuth } from '@/hooks/useAuth';
 import { LockedError, getAccountKey, useAccountKeyVersion } from '@/lib/accountKey';
 import { getPersistenceMode } from '@/lib/CryptoService';
-import { openRows } from '@/lib/savedRows';
+import { openRows, readRows } from '@/lib/savedRows';
+import { LINKED_DEBT_CATEGORY } from '@/lib/accountImportMapper';
 import { sealRow } from '../../supabase/functions/_shared/savedData';
 import {
     AssetPortfolio,
@@ -83,7 +84,6 @@ export function mapToAssetCategory(inferredCategory: string): string {
         'PROXY_30': 'INVESTMENT_STOCK',
         'PROXY_100': 'INVESTMENT_ACTIVE',
         'LIQUID': 'CASH_ON_HAND',
-        'EXEMPT': 'OTHER',
     };
 
     return LEGACY_MAPPING_FALLBACKS[cat] ?? cat;
@@ -235,10 +235,7 @@ export function useAssetPersistence() {
 
     /** The snapshots of these accounts, newest first. */
     const loadSnapshots = useCallback(async (userId: string, accountIds: string[]) => {
-        if (accountIds.length === 0) return [];
-        const { data, error } = await supabase.from('asset_snapshots').select('*').in('account_id', accountIds);
-        if (error) throw new Error(error.message);
-        return newestFirst(await openRows('asset_snapshots', data, userId));
+        return newestFirst(await readRows('asset_snapshots', 'account_id', accountIds, userId));
     }, []);
 
     // Create snapshot with line items
@@ -365,10 +362,7 @@ export function useAssetPersistence() {
     }, [getOrCreatePortfolio, loadSnapshots]);
 
     const loadLineItems = useCallback(async (userId: string, snapshotIds: string[]) => {
-        if (snapshotIds.length === 0) return [];
-        const { data, error } = await supabase.from('asset_line_items').select('*').in('snapshot_id', snapshotIds);
-        if (error) throw new Error(error.message);
-        return (await openRows('asset_line_items', data, userId))
+        return (await readRows('asset_line_items', 'snapshot_id', snapshotIds, userId))
             .map(item => ({ ...item, zakat_category: item.zakat_category as ZakatCategory })) as AssetLineItem[];
     }, []);
 
@@ -393,7 +387,14 @@ export function useAssetPersistence() {
     const fetchAccountsWithItems = useCallback(() => load<AccountWithItems>('accounts', async userId => {
         const accounts = await loadAccounts(userId);
         const items = await loadLineItems(userId, accounts.flatMap(({ snapshotId }) => snapshotId ?? []));
-        return accounts.map(({ account, snapshotId }) => ({ ...account, lineItems: items.filter(item => item.snapshot_id === snapshotId) }));
+        // Linked credit cards and loans used to be saved as OTHER, which counts as cash
+        const unclear = accounts.flatMap(({ account }) => account.type === 'OTHER' ? account.id : []);
+        const linked = await readRows('plaid_accounts', 'asset_account_id', unclear, userId);
+        return accounts.map(({ account, snapshotId }) => {
+            const debt = LINKED_DEBT_CATEGORY[linked.find(row => row.asset_account_id === account.id)?.type ?? ''] as ZakatCategory | undefined;
+            const lineItems = items.filter(item => item.snapshot_id === snapshotId);
+            return { ...account, lineItems: debt ? lineItems.map(item => ({ ...item, inferred_category: debt, zakat_category: debt })) : lineItems };
+        });
     }), [load, loadAccounts, loadLineItems]);
 
     const fetchSnapshots = useCallback(

@@ -17,7 +17,7 @@
 import { supabase } from '@/integrations/supabase/runtimeClient';
 import { toDay } from '@zakatflow/core';
 import { AccountType } from '@/types/assets';
-import { plaidSubtypeToAccountType, ACCOUNT_TYPE_ZAKAT_FIELD_OVERRIDE } from '@/lib/accountImportMapper';
+import { plaidSubtypeToAccountType, LINKED_DEBT_CATEGORY } from '@/lib/accountImportMapper';
 import { insertLineItems } from '@/hooks/useAssetPersistence';
 import { sealRow } from '../../supabase/functions/_shared/savedData';
 
@@ -63,6 +63,14 @@ function plaidSecurityTypeToCategory(securityType: string | null): string {
     if (['cryptocurrency'].includes(t)) return 'CRYPTO';
     if (['cash'].includes(t)) return 'CASH_SAVINGS';
     return 'OTHER';
+}
+
+/** The category of a linked account that came without holdings, so only its balance is known. */
+function balanceCategory(plaidType: string, accountType: AccountType): string {
+    if (LINKED_DEBT_CATEGORY[plaidType]) return LINKED_DEBT_CATEGORY[plaidType];
+    if (accountType === 'CHECKING') return 'CASH_CHECKING';
+    if (accountType === 'SAVINGS') return 'CASH_SAVINGS';
+    return accountType;
 }
 
 /**
@@ -168,7 +176,7 @@ export async function persistPlaidData(
                                 amount: account.balance_current,
                                 inferredCategory: isRetirementOverride
                                     ? `RETIREMENT_${accountType === 'ROTH_IRA' ? 'ROTH' : accountType === 'RETIREMENT_IRA' ? 'IRA' : accountType === 'HSA' ? 'HSA' : '401K'}`
-                                    : (accountType === 'CHECKING' ? 'CASH_CHECKING' : accountType === 'SAVINGS' ? 'CASH_SAVINGS' : 'OTHER'),
+                                    : balanceCategory(account.type, accountType),
                             }]
                             : [];
 

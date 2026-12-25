@@ -20,7 +20,7 @@ import { supabase } from '@/integrations/supabase/runtimeClient';
 import { ZakatFormData } from '@zakatflow/core';
 import { toast } from 'sonner';
 import { aggregateResults } from '@zakatflow/core';
-import { LOAN_BALANCE_NOTICE, hasLoanBalance, mapExtractionToFormData } from '@/lib/accountImportMapper';
+import { extractionNotice, mapExtractionToFormData } from '@/lib/accountImportMapper';
 
 interface ParseResult {
     success: boolean;
@@ -62,7 +62,7 @@ export const useDocumentParser = () => {
                 const { data, error } = await supabase.functions.invoke('parse-financial-document', {
                     body: {
                         documentBase64: base64Data,
-                        documentType: file.name,
+                        documentType: 'financial statement',
                         mimeType: file.type,
                         extractionType: 'financial_statement' // Default for now
                     }
@@ -83,7 +83,8 @@ export const useDocumentParser = () => {
                 // 3. Map the line items to form fields
                 const lineItems = data.lineItems ?? [];
                 results.push(mapExtractionToFormData(lineItems, data.accountType));
-                if (hasLoanBalance(lineItems)) toast.info(LOAN_BALANCE_NOTICE);
+                const notice = extractionNotice(lineItems, data.accountType);
+                if (notice) toast.info(notice);
                 setProgress(((i + 1) / files.length) * 100);
             }
 

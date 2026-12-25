@@ -17,6 +17,8 @@ export class FakeDatabase {
   deletedUsers: string[] = [];
   /** Calls that must fail, such as "delete donations" or "rpc increment_usage_aggregate". */
   failing = new Set<string>();
+  /** The real server cuts longer answers off here, and does not say so. */
+  maxRows = Infinity;
   rpcs: Record<string, (args: Row) => unknown> = {};
 
   rows(table: string): Row[] {
@@ -92,7 +94,7 @@ class Query implements PromiseLike<Result> {
       const sorted = sort
         ? [...matches].sort((a, b) => String(a[sort.column]).localeCompare(String(b[sort.column])) * (sort.ascending ? 1 : -1))
         : matches;
-      return this.answer(sorted.slice(0, this.max));
+      return this.answer(sorted.slice(0, Math.min(this.max, this.db.maxRows)));
     }
 
     const written: Row[] = [];
