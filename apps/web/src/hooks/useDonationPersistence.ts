@@ -84,8 +84,10 @@ function generateLocalId(): string {
 }
 
 export function useDonationPersistence(): UseDonationPersistenceReturn {
-    const { user } = useAuth();
-    const { persistenceMode } = usePrivacyVault();
+    const { user: account } = useAuth();
+    const { status: vaultStatus, persistenceMode } = usePrivacyVault();
+    // A person who chose "This Device Only" is treated as a guest here, even while signed in
+    const user = persistenceMode === 'local' ? null : account;
     const [donations, setDonations] = useState<Donation[]>([]);
     const [hawlSettings, setHawlSettingsState] = useState<HawlSettings | null>(null);
     const [currentZakatYear, setCurrentZakatYear] = useState<ZakatYear | null>(null);
@@ -147,22 +149,38 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
             if (localRaw) {
                 try {
                     const localData = await decryptData<LocalDonationData>(localRaw);
-                    if (localData && (localData.donations.length > 0 || localData.hawlSettings)) {
+                    const localYear = localData?.zakatYears?.find(y => y.is_current);
+                    if (localData && (localData.donations.length > 0 || localData.hawlSettings || localYear)) {
                         console.log('[DonationPersistence] Migrating local data to cloud...');
 
                         // 1. Migrate Hawl Settings (if not already on server)
                         if (!hawlData && localData.hawlSettings) {
-                            await setHawlSettings(localData.hawlSettings.hawl_start_date, localData.hawlSettings.calendar_type);
+                            const { error } = await supabase.from('hawl_settings').upsert({
+                                user_id: userId,
+                                hawl_start_date: localData.hawlSettings.hawl_start_date,
+                                calendar_type: localData.hawlSettings.calendar_type,
+                            }, { onConflict: 'user_id' });
+                            if (error) throw error;
                         }
 
-                        // 2. Migrate Zakat Years (if useful)
-                        // Ideally we find the corresponding year or create new ones.
-                        // For simplicity, we just link donations to the current zakat year we just loaded/created.
-                        const yearId = current?.id || years[0]?.id; // Use loaded year ID
+                        // 2. Migrate the Zakat Year, with the amount due, so that the donations still count towards it
+                        let yearId = current?.id;
+                        if (!yearId && localYear) {
+                            yearId = crypto.randomUUID(); // Local IDs are not UUIDs
+                            const { error } = await supabase.from('zakat_years').insert({
+                                id: yearId,
+                                user_id: userId,
+                                hawl_start: localYear.hawl_start,
+                                hawl_end: localYear.hawl_end,
+                                calculated_amount: localYear.calculated_amount,
+                                is_current: true,
+                            });
+                            if (error) throw error;
+                        }
 
                         // 3. Migrate Donations
                         if (localData.donations.length > 0) {
-                            const donationsToInsert = localData.donations.map(d => ({
+                            const { error } = await supabase.from('donations').insert(localData.donations.map(d => ({
                                 user_id: userId,
                                 zakat_year_id: yearId, // Link to cloud year ID
                                 amount: d.amount,
@@ -172,24 +190,13 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
                                 notes: d.notes,
                                 receipt_url: d.receipt_url,
                                 extracted_via_ai: d.extracted_via_ai
-                            }));
-
-                            const { error: migrationError } = await supabase
-                                .from('donations')
-                                .insert(donationsToInsert);
-
-                            if (migrationError) {
-                                console.error("Migration failed", migrationError);
-                            } else {
-                                console.log("Migration successful, clearing local storage");
-                                localStorage.removeItem(DONATIONS_STORAGE_KEY);
-                                // Reload to reflect changes
-                                return loadFromSupabase(); // Recursivetly call (safe as local storage is cleared)
-                            }
-                        } else {
-                            // Just clear if only settings/metadata found
-                            localStorage.removeItem(DONATIONS_STORAGE_KEY);
+                            })));
+                            if (error) throw error;
                         }
+
+                        // Only now is the local copy no longer needed. Reload to show what moved.
+                        localStorage.removeItem(DONATIONS_STORAGE_KEY);
+                        return loadFromSupabase();
                     }
                 } catch (e) {
                     console.error("Migration check failed", e);
@@ -232,9 +239,11 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
     const loadData = useCallback(async () => {
         setLoading(true);
 
+        // Until the vault knows where this person keeps their data, loading could move it to the cloud
+        if (account && vaultStatus === 'loading') return;
+
         try {
-            // Respect persistence mode: if local, stay local even if logged in
-            if (user && persistenceMode !== 'local') {
+            if (user) {
                 await loadFromSupabase();
             } else {
                 await loadFromLocalStorage();
@@ -244,7 +253,7 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
         } finally {
             setLoading(false);
         }
-    }, [user, persistenceMode, loadFromSupabase, loadFromLocalStorage]);
+    }, [user, account, vaultStatus, loadFromSupabase, loadFromLocalStorage]);
 
     // Load data on mount and when user changes
     useEffect(() => {
@@ -591,7 +600,7 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
             await supabase.from('zakat_years').upsert(newYear);
             // Update settings
             if (updatedHawlSettings) {
-                await supabase.from('hawl_settings').upsert(updatedHawlSettings);
+                await supabase.from('hawl_settings').upsert(updatedHawlSettings, { onConflict: 'user_id' });
             }
         } else {
             // Local Storage: update list of years

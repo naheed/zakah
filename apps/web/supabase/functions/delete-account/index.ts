@@ -146,50 +146,39 @@ serve(async (req: Request) => {
             }
         }
 
-        // 2b. Delete Plaid items (cascades to plaid_accounts, plaid_holdings)
-        await supabaseAdmin.from("plaid_items").delete().eq("user_id", user.id);
-
-        // 3. Clean up user data (admin client bypasses RLS)
-        // We delete in order of dependencies (shares -> calculations -> profile -> auth)
-
+        // 3. Delete every row that belongs to the user (admin client bypasses RLS).
+        // Name each table here: not every user table is removed together with the auth user.
         console.log("Cleaning up user data...");
 
-        // 0. Clean up Assets (Manual Cascade)
-        // 1. Get portfolios to find accounts
-        const { data: portfolios } = await supabaseAdmin.from('portfolios').select('id').eq('user_id', user.id);
-        const portfolioIds = portfolios?.map(p => p.id) || [];
-
-        if (portfolioIds.length > 0) {
-            // 2. Get accounts
-            const { data: accounts } = await supabaseAdmin.from('asset_accounts').select('id').in('portfolio_id', portfolioIds);
-            const accountIds = accounts?.map(a => a.id) || [];
-
-            if (accountIds.length > 0) {
-                // 3. Get snapshots
-                const { data: snapshots } = await supabaseAdmin.from('asset_snapshots').select('id').in('account_id', accountIds);
-                const snapshotIds = snapshots?.map(s => s.id) || [];
-
-                if (snapshotIds.length > 0) {
-                    // 4. Delete line items
-                    await supabaseAdmin.from('asset_line_items').delete().in('snapshot_id', snapshotIds);
-                    // 5. Delete snapshots
-                    await supabaseAdmin.from('asset_snapshots').delete().in('id', snapshotIds);
-                }
-                // 6. Delete accounts
-                await supabaseAdmin.from('asset_accounts').delete().in('id', accountIds);
-            }
-            // 7. Delete portfolios
-            await supabaseAdmin.from('portfolios').delete().in('id', portfolioIds);
+        // If a step fails, stop before the login is deleted, so that the user can try again.
+        async function run(step: string, query: PromiseLike<{ error: { message: string } | null }>) {
+            const { error } = await query;
+            if (error) throw new Error(`Could not ${step}: ${error.message}`);
         }
 
-        // Delete shares
-        await supabaseAdmin.from('zakat_calculation_shares').delete().eq('owner_id', user.id);
+        // Cascades to plaid_accounts and plaid_holdings
+        await run("delete plaid_items", supabaseAdmin.from("plaid_items").delete().eq("user_id", user.id));
+        await run("delete classification_feedback", supabaseAdmin.from("classification_feedback").delete().eq("user_id", user.id));
+        // Cascades to asset_accounts, asset_snapshots and asset_line_items
+        await run("delete portfolios", supabaseAdmin.from("portfolios").delete().eq("user_id", user.id));
 
-        // Delete calculations
-        await supabaseAdmin.from('zakat_calculations').delete().eq('user_id', user.id);
+        // Donation tracker
+        await run("delete donations", supabaseAdmin.from("donations").delete().eq("user_id", user.id));
+        await run("delete zakat_years", supabaseAdmin.from("zakat_years").delete().eq("user_id", user.id));
+        await run("delete hawl_settings", supabaseAdmin.from("hawl_settings").delete().eq("user_id", user.id));
 
-        // Delete profile
-        await supabaseAdmin.from('profiles').delete().eq('user_id', user.id);
+        // Shares that the user made, and shares that others made with the user, which hold the user's email
+        await run("delete shares", supabaseAdmin.from("zakat_calculation_shares").delete().eq("owner_id", user.id));
+        await run("delete received shares", supabaseAdmin.from("zakat_calculation_shares").delete().eq("shared_with_user_id", user.id));
+        await run("delete zakat_calculations", supabaseAdmin.from("zakat_calculations").delete().eq("user_id", user.id));
+
+        // Referral totals are anonymous once they no longer point to the user
+        await run("unlink referral_aggregates", supabaseAdmin.from("referral_aggregates").update({ referrer_user_id: null }).eq("referrer_user_id", user.id));
+        await run("unlink referrals", supabaseAdmin.from("referrals").update({ referrer_user_id: null }).eq("referrer_user_id", user.id));
+        await run("unlink referred user", supabaseAdmin.from("referrals").update({ referred_user_id: null }).eq("referred_user_id", user.id));
+
+        await run("delete user_profiles", supabaseAdmin.from("user_profiles").delete().eq("id", user.id));
+        await run("delete profiles", supabaseAdmin.from("profiles").delete().eq("user_id", user.id));
 
         // 4. Delete the user from Auth
         const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(
