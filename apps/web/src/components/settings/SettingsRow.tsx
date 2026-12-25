@@ -65,7 +65,7 @@ export const SettingsRow = forwardRef<HTMLButtonElement | HTMLDivElement, Settin
                     {/* Icon Container */}
                     {icon && (
                         <div className={cn(
-                            "flex items-center justify-center w-8 h-8 rounded-full bg-secondary/50 text-foreground",
+                            "flex items-center justify-center w-8 h-8 shrink-0 rounded-full bg-muted text-foreground",
                             destructive && "bg-destructive/10 text-destructive"
                         )}>
                             {icon}
@@ -76,14 +76,14 @@ export const SettingsRow = forwardRef<HTMLButtonElement | HTMLDivElement, Settin
                     <div className="flex flex-col gap-0.5 min-w-0">
                         <span
                             className={cn(
-                                "text-base font-medium truncate",
+                                "text-base font-medium",
                                 destructive ? "text-[var(--text-destructive)]" : "text-foreground"
                             )}
                         >
                             {label}
                         </span>
                         {description && (
-                            <span className="text-sm text-muted-foreground truncate max-w-[300px]">
+                            <span className="text-sm text-muted-foreground">
                                 {description}
                             </span>
                         )}
@@ -91,7 +91,7 @@ export const SettingsRow = forwardRef<HTMLButtonElement | HTMLDivElement, Settin
                 </div>
 
                 {/* Right Side: Value + Action/Chevron */}
-                <div className="flex items-center gap-3 pl-4 shrink-0">
+                <div className="flex items-center gap-3 pl-4 shrink-0 max-w-[50%]">
                     {value && (
                         <span className="text-sm text-muted-foreground font-medium text-right">
                             {value}

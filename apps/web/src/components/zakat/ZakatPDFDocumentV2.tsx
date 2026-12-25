@@ -561,7 +561,7 @@ export function ZakatPDFDocumentV2({
                             </Text>
                         </View>
                         <Text style={styles.actionText}>
-                            This amount represents 2.5% of your zakatable wealth, purified and ready for distribution to those in need.
+                            This amount represents {Number((data.zakatRate * 100).toFixed(3))}% of your zakatable wealth, purified and ready for distribution to those in need.
                         </Text>
                     </View>
 
@@ -748,7 +748,7 @@ export async function generateZakatPDFV2(
                 calculationMode: data.madhab,
                 calculationModeLabel: getMethodologyDisplayName(data.madhab || 'bradford'),
                 madhabLabel: getMethodologyDisplayName(data.madhab || 'bradford'),
-                zakatRate: data.isSimpleMode ? 0.025 : 0.0257, // Approx
+                zakatRate: calculations.zakatRate,
                 grossAssets: calculations.totalAssets || 0,
                 totalZakatableAssets: calculations.netZakatableWealth + calculations.totalLiabilities, // Approx
                 totalLiabilities: calculations.totalLiabilities || 0,

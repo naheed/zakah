@@ -169,15 +169,19 @@ export function ResultsStep({
     }
   }, [user, refreshCalculations]);
 
-  const { markReportReady, savedCalculationId: contextSavedCalculationId, setSavedCalculationId } = useZakatPersistence();
+  const { resetCalculator, markReportReady, savedCalculationId: contextSavedCalculationId, setSavedCalculationId } = useZakatPersistence();
   const { saveCalculation, updateCalculation, canSave } = useSavedCalculations();
   const saveAttempted = useRef(false);
+  // This step stays on screen while it fades out, and must not report on the emptied form
+  const isResetting = useRef(false);
 
   // Use prop if available (legacy/prop-drilling), otherwise context
   const activeSavedId = savedCalculationId || contextSavedCalculationId;
 
   // Mark report as ready and Auto-Save when viewing results
   useEffect(() => {
+    if (isResetting.current) return;
+
     // 1. Mark ready (UI state)
     markReportReady();
 
@@ -244,7 +248,9 @@ export function ResultsStep({
   };
 
   const handleReset = () => {
-    window.location.reload();
+    isResetting.current = true;
+    resetCalculator();
+    window.scrollTo({ top: 0 });
   };
 
   const handleDownloadCSV = () => {
@@ -302,6 +308,11 @@ export function ResultsStep({
             <span className="text-xs text-muted-foreground bg-white dark:bg-card border border-border px-2 py-0.5 rounded shadow-sm">
               {getMethodologyDisplayName(data.madhab)} Mode
             </span>
+            {!metalPrices.isLive && !pricesLoading && (
+              <span className="text-xs text-foreground bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded">
+                Today's metal prices did not load. The nisab uses backup prices.
+              </span>
+            )}
             {metalPrices.isLive && (
               <span className="text-xs text-muted-foreground bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 px-2 py-0.5 rounded">
                 Gold: {formatCurrency(metalPrices.gold, currency, 2)}/oz • Silver: {formatCurrency(metalPrices.silver, currency, 2)}/oz
@@ -342,9 +353,25 @@ export function ResultsStep({
             </DropdownMenu>
 
             {/* Reset Button */}
-            <Button variant="outline" size="icon" className="w-10 px-0" onClick={handleReset} title="Start Over">
-              <ArrowCounterClockwise className="h-4 w-4" />
-            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="outline" size="icon" className="w-10 px-0" title="Start Over" aria-label="Start over">
+                  <ArrowCounterClockwise className="h-4 w-4" />
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Start over?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This clears the amounts and choices in this calculation. Reports you already saved stay.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleReset}>Start over</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
 
             {/* Hidden Trigger for Save Dialog to integrate with Dropdown */}
             {user && (
@@ -381,6 +408,7 @@ export function ResultsStep({
           currency={currency}
           isAboveNisab={isAboveNisab}
           madhab={data.madhab || 'bradford'}
+          zakatRate={zakatRate}
         />
 
         {/* Methodology Comparison Table */}

@@ -105,7 +105,7 @@ export function LiabilitiesStep({ data, updateData, uploadedDocuments, onDocumen
         testId="monthly-mortgage-input"
       />
       {housingAnnualized && data.monthlyMortgage > 20000 && (
-        <div className="p-3 mb-4 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-sm flex gap-2 items-start animate-fade-in">
+        <div className="p-3 mb-4 rounded-md bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 text-amber-800 dark:text-amber-200 text-sm flex gap-2 items-start animate-fade-in">
           <span className="text-xl">⚠️</span>
           <div>
             <strong>High Amount Detected:</strong> Are you entering your <em>total</em> mortgage balance?
@@ -115,7 +115,7 @@ export function LiabilitiesStep({ data, updateData, uploadedDocuments, onDocumen
         </div>
       )}
       {!housingAnnualized && data.monthlyMortgage > 20000 && (
-        <div className="p-3 mb-4 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-sm flex gap-2 items-start animate-fade-in">
+        <div className="p-3 mb-4 rounded-md bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 text-amber-800 dark:text-amber-200 text-sm flex gap-2 items-start animate-fade-in">
           <span className="text-xl">⚠️</span>
           <div>
             <strong>High Amount Detected:</strong> Are you entering your <em>total</em> mortgage balance?
@@ -174,7 +174,7 @@ export function LiabilitiesStep({ data, updateData, uploadedDocuments, onDocumen
         testId="student-loans-due-input"
       />
       {data.studentLoansDue > 5000 && (
-        <div className="p-3 mb-4 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-sm flex gap-2 items-start animate-fade-in">
+        <div className="p-3 mb-4 rounded-md bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 text-amber-800 dark:text-amber-200 text-sm flex gap-2 items-start animate-fade-in">
           <span className="text-xl">⚠️</span>
           <div>
             <strong>High Amount Detected:</strong> Are you entering your <em>total</em> student loan balance?

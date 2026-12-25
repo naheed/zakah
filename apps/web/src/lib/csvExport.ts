@@ -69,7 +69,7 @@ export function generateCSV(
     rows.push(["Total Gross Assets", money(totalAssets), "All assets before deductions/exemptions"]);
     rows.push(["Total Liabilities", money(totalLiabilities), "Deductible debts/expenses"]);
     rows.push(["Net Zakatable Wealth", money(netZakatableWealth), "Wealth subject to Zakat"]);
-    rows.push(["Zakat Due", money(zakatDue), "2.5% of Net Zakatable Wealth"]);
+    rows.push(["Zakat Due", money(zakatDue), `${Number((calculations.zakatRate * 100).toFixed(3))}% of Net Zakatable Wealth`]);
     const subtotalNote = getSubtotalNote(calculations, amount => formatCurrency(amount, currency));
     if (subtotalNote) rows.push(["Note", "", safe(subtotalNote)]);
     rows.push([]);
