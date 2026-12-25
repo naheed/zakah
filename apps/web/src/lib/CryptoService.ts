@@ -29,7 +29,7 @@
 import * as jose from 'jose';
 import { generateMnemonic, validateMnemonic } from '@scure/bip39';
 import { wordlist } from '@scure/bip39/wordlists/english.js';
-import { get, set, del } from 'idb-keyval';
+import { get, set, del, update } from 'idb-keyval';
 
 // Constants
 const DEK_STORAGE_KEY = 'zakat-vault-dek';
@@ -342,6 +342,16 @@ export class CryptoVault {
             return true;
         }
         return false;
+    }
+
+    /**
+     * Open with a key that only this browser has. Never the account's key, which must not stay after sign-out.
+     * The first tab to store a key wins, so that every tab reads the same data.
+     */
+    async openForDevice(): Promise<void> {
+        const created = new Uint8Array(await crypto.subtle.exportKey('raw', await generateDEK()));
+        await update<Uint8Array>(DEK_STORAGE_KEY, existing => existing ?? created);
+        await this.restoreFromCache();
     }
 
     /**

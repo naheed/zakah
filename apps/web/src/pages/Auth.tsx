@@ -80,9 +80,9 @@ export default function Auth() {
             <div className="flex items-start gap-3">
               <Lock className="w-5 h-5 text-primary mt-0.5" />
               <div>
-                <p className="font-medium text-sm text-foreground">End-to-end encrypted</p>
+                <p className="font-medium text-sm text-foreground">Encrypted before storage</p>
                 <p className="text-xs text-muted-foreground">
-                  Saved calculations and bank connection details are encrypted in your browser before storage. We only store encrypted data.
+                  Saved calculations, assets, donations and bank connection details are encrypted in your browser before storage. We only store encrypted data.
                 </p>
               </div>
             </div>
@@ -143,7 +143,7 @@ export default function Auth() {
           <p className="text-center text-xs text-muted-foreground">
             By signing in, you agree to our{' '}
             <Link to="/privacy" className="hover:text-primary underline">Privacy Policy</Link>.
-            Your data is encrypted and only you can decrypt it.
+            Your data is encrypted in your browser before it is stored.
           </p>
         </CardContent>
       </Card>

@@ -3,11 +3,16 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeDatabase, SERVICE_KEY, createClient } from '../../../tests/edge-functions/fakes/supabase';
 import { runtime } from '../../../tests/edge-functions/fakes/runtime';
+import { SAVED } from '../../../tests/edge-functions/savedRows';
+import { stored } from '../../test/fakeIdb';
 
 const state = vi.hoisted(() => ({
     user: null as { id: string } | null,
     vault: { status: 'needs_setup', persistenceMode: null as string | null },
 }));
+const toastError = vi.hoisted(() => vi.fn());
+vi.mock('sonner', () => ({ toast: { error: toastError } }));
+vi.mock('idb-keyval', () => import('../../test/fakeIdb'));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: state.user }) }));
 vi.mock('@/hooks/usePrivacyVault', () => ({ usePrivacyVault: () => state.vault }));
 vi.mock('@/integrations/supabase/runtimeClient', () => ({
@@ -26,6 +31,8 @@ let db: FakeDatabase;
 beforeEach(() => {
     vi.useFakeTimers({ now: new Date('2026-03-15T12:00:00Z'), toFake: ['Date'] });
     localStorage.clear();
+    stored.clear();
+    toastError.mockClear();
     sessionStorage.clear();
     db = runtime.database = new FakeDatabase();
     state.user = null;
@@ -47,6 +54,8 @@ async function track({ result }: Awaited<ReturnType<typeof open>>) {
     await act(() => result.current.setCalculatedAmount(1000));
     await act(async () => { await result.current.addDonation(donation); });
 }
+/** Values of the year and the donation above. The rows also hold today's date, as the time of saving. */
+const READABLE = /Relief|winter|FUQARAA|2026-02-01|2026-01-01|2027-01-01|"calculated_amount":1000|:300/;
 const cloudRows = () => Object.values(db.tables).flat().length;
 
 describe('tracking donations as a guest', () => {
@@ -112,6 +121,71 @@ describe('tracking donations while signed in', () => {
         expect((await open()).result.current.summary).toMatchObject({ totalDonated: 300, remaining: 700 });
     });
 
+    it('stores nothing that can be read', async () => {
+        await track(await open());
+        expect(cloudRows()).toBe(4); // With the profile that holds the key
+        expect(JSON.stringify(db.tables)).not.toMatch(READABLE);
+    });
+
+    it('changes one value of a donation and keeps the others', async () => {
+        await track(await open());
+        const view = await open();
+        await act(() => view.result.current.updateDonation(view.result.current.donations[0].id, { amount: 450 }));
+        expect((await open()).result.current.donations).toEqual([expect.objectContaining({ ...donation, amount: 450 })]);
+        expect(JSON.stringify(db.tables)).not.toMatch(/Relief|450/);
+        expect(toastError).not.toHaveBeenCalled();
+    });
+
+    it('deletes a donation from the account', async () => {
+        const view = await open();
+        await track(view);
+        await act(() => view.result.current.deleteDonation(view.result.current.donations[0].id));
+        expect(db.rows('donations')).toEqual([]);
+    });
+
+    it('starts the next year and keeps the last one', async () => {
+        const view = await open();
+        await track(view);
+        await act(() => view.result.current.startNewYear());
+        expect(db.rows('zakat_years').map(year => year.is_current).sort()).toEqual([false, true]);
+        expect((await open()).result.current).toMatchObject({
+            currentZakatYear: { hawl_start: '2027-01-01', hawl_end: '2028-01-01', calculated_amount: 0 }, hawlSettings: { hawl_start_date: '2027-01-01' },
+        });
+    });
+
+    it('shows donations from before encryption, newest first with the new ones', async () => {
+        db.tables = structuredClone(SAVED);
+        const view = await open();
+        expect(view.result.current.summary).toMatchObject({ totalDonated: 312.75, remaining: expect.closeTo(948.58) });
+        await act(async () => { await view.result.current.addDonation({ ...donation, donation_date: '2026-03-01' }); });
+        expect((await open()).result.current.donations.map(({ amount }) => amount)).toEqual([300, 312.75]);
+    });
+
+    it.each(['upsert zakat_years', 'select user_profiles'])('says that a change was not saved (%s fails)', async (step) => {
+        const view = await open();
+        db.failing.add(step);
+        await act(() => view.result.current.setHawlSettings('2026-01-01', 'gregorian'));
+        expect(toastError).toHaveBeenCalledWith(expect.stringContaining('not saved'));
+        expect(JSON.stringify(db.tables)).not.toMatch(READABLE);
+    });
+
+    it('moves nothing to the account while it cannot be loaded, so that no second year is made', async () => {
+        state.user = null;
+        state.vault = { status: 'needs_setup', persistenceMode: null };
+        await track(await open());
+        state.user = ME;
+        state.vault = { status: 'unlocked', persistenceMode: 'managed' };
+        db.failing.add('select zakat_years');
+        await open();
+        expect(cloudRows()).toBe(0);
+        expect(localStorage.getItem('zakat-donations')).not.toBeNull();
+
+        db.failing.clear();
+        state.vault = { status: 'unavailable', persistenceMode: null };
+        await open();
+        expect(cloudRows()).toBe(0);
+    });
+
     it('does not load another person\'s donations', async () => {
         db.rows('donations').push({ id: 'x', user_id: 'user-other', ...donation });
         expect((await open()).result.current.donations).toEqual([]);
@@ -125,7 +199,8 @@ describe('tracking donations while signed in', () => {
         state.user = ME;
         state.vault = { status: 'unlocked', persistenceMode: 'managed' };
         const { result } = await open();
-        expect(db.rows('donations')).toEqual([expect.objectContaining({ user_id: ME.id, amount: 300 })]);
+        expect(db.rows('donations')).toEqual([expect.objectContaining({ user_id: ME.id, amount: 0 })]);
+        expect(JSON.stringify(db.tables)).not.toMatch(READABLE);
         expect(localStorage.getItem('zakat-donations')).toBeNull();
         expect(result.current.summary).toMatchObject({ totalDonated: 300, remaining: 700 });
     });

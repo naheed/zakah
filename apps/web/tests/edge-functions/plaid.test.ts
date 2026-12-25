@@ -74,7 +74,9 @@ describe("plaid-exchange-token", () => {
     const text = await (await exchange()).text();
     expect(Object.keys(fn.db.tables)).toEqual(["plaid_items"]);
     const [item] = fn.db.rows("plaid_items");
-    expect(item).toMatchObject({ user_id: "user-me", item_id: "item-1", institution_name: "First Bank" });
+    expect(item).toMatchObject({ user_id: "user-me", item_id: "item-1" });
+    // The browser adds the bank's name, encrypted
+    expect(JSON.stringify(item) + fn.logs()).not.toMatch(/First Bank|ins_1/);
     for (const place of [JSON.stringify(item), Buffer.from(item.access_token as string, "base64").toString("latin1"), text, fn.logs()]) {
       expect(place).not.toContain("access-secret-1");
     }

@@ -8,6 +8,7 @@ import { signIn, USER_ID } from './helpers/sign-in';
 async function recordWrites(page: Page, failing = '', saved: Record<string, unknown[]> = {}) {
     const writes: string[] = [];
     const bodies: Record<string, unknown> = {};
+    const encrypted_payload = 'v1:x'; // Rows without it would be encrypted when the person signs in
     await page.route('**/*.supabase.co/**', async (route) => {
         const request = route.request();
         const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
@@ -19,7 +20,7 @@ async function recordWrites(page: Page, failing = '', saved: Record<string, unkn
         const write = fn ?? `${request.method()} ${table}${decodeURIComponent(search)}`;
         if (fn || (table && request.method() !== 'GET')) writes.push(write);
         if (failing && write.startsWith(failing)) return route.fulfill({ status: 500, headers, json: { message: 'failed' } });
-        const found = ({ portfolios: [{ id: 'portfolio-1' }], asset_accounts: [{ id: 'account-1' }], asset_snapshots: [{ id: 'snapshot-1' }], ...saved } as Record<string, unknown>)[table ?? ''];
+        const found = ({ portfolios: [{ id: 'portfolio-1' }], asset_accounts: [{ id: 'account-1', encrypted_payload }], asset_snapshots: [{ id: 'snapshot-1', encrypted_payload }], ...saved } as Record<string, unknown>)[table ?? ''];
         return route.fulfill({ status: 200, headers, json: found ?? [] });
     });
     return { bodies, writes, deletes: () => writes.filter(write => write.startsWith('DELETE')) };
@@ -79,7 +80,7 @@ test.describe('a signed-in person', () => {
     });
 
     test('is told when the server kept their zakat year without an error', async ({ page }) => {
-        await recordWrites(page, '', { zakat_years: [{ id: 'year-1' }] });
+        await recordWrites(page, '', { zakat_years: [{ id: 'year-1', encrypted_payload: 'v1:x' }] });
         await confirm(page, ...DELETE_ALL);
         await expect(page.getByText('Could not delete all of your data')).toBeVisible();
     });

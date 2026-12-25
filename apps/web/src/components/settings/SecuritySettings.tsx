@@ -33,6 +33,7 @@ export function SecuritySettings() {
     const { persistenceMode, status, initializeVault } = usePrivacyVault();
     const [isUpgrading, setIsUpgrading] = useState(false);
     const [phrase, setPhrase] = useState<string | null>(null);
+    const [finish, setFinish] = useState<(() => Promise<void>) | null>(null);
     const [hasCopied, setHasCopied] = useState(false);
 
     const isSovereign = persistenceMode === 'sovereign';
@@ -40,14 +41,32 @@ export function SecuritySettings() {
     const handleUpgrade = async () => {
         try {
             const result = await initializeVault('sovereign');
-            if (result.phrase) {
+            if (result.phrase && result.finish) {
                 setPhrase(result.phrase);
-                toast.success('Privacy Vault upgraded to Sovereign Mode');
+                setFinish(() => result.finish!);
             }
         } catch (error) {
             console.error('Upgrade failed:', error);
             toast.error('Failed to upgrade security mode');
         }
+    };
+
+    /** Only now does the phrase become the way in. Until then the account opens as before. */
+    const handleSaved = async () => {
+        try {
+            await finish?.();
+            toast.success('Privacy Vault upgraded to Sovereign Mode');
+            close();
+        } catch (error) {
+            console.error('Upgrade failed:', error);
+            toast.error('Failed to upgrade security mode. Your data opens as before.');
+        }
+    };
+
+    const close = () => {
+        setIsUpgrading(false);
+        setPhrase(null);
+        setFinish(null);
     };
 
     const copyPhrase = () => {
@@ -97,7 +116,7 @@ export function SecuritySettings() {
                 )}
             </SettingsCard>
 
-            <Dialog open={isUpgrading} onOpenChange={setIsUpgrading}>
+            <Dialog open={isUpgrading} onOpenChange={open => { if (!open) close(); }}>
                 <DialogContent className="max-w-md">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
@@ -105,7 +124,7 @@ export function SecuritySettings() {
                             Sovereign Mode Upgrade
                         </DialogTitle>
                         <DialogDescription>
-                            This will generate a 12-word recovery phrase. You must save this phrase to access your data on new devices. **If you lose this phrase, we cannot recover your data.**
+                            This will generate a 12-word recovery phrase. You must save this phrase to access your data on new devices. If you lose this phrase, we cannot recover your data.
                         </DialogDescription>
                     </DialogHeader>
 
@@ -123,7 +142,7 @@ export function SecuritySettings() {
                                 {hasCopied ? "Copied!" : "Copy Recovery Phrase"}
                             </Button>
                             <p className="text-xs text-center text-muted-foreground">
-                                Make sure to store this somewhere safe (like a password manager).
+                                Store this somewhere safe (like a password manager). If you close this window without confirming, nothing changes.
                             </p>
                         </div>
                     ) : (
@@ -143,7 +162,7 @@ export function SecuritySettings() {
                                 </Button>
                             </>
                         ) : (
-                            <Button className="w-full" onClick={() => setIsUpgrading(false)}>
+                            <Button className="w-full" onClick={handleSaved}>
                                 I've Saved the Phrase
                             </Button>
                         )}

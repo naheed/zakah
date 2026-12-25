@@ -22,24 +22,26 @@
  * - Fetches Link token from Supabase Edge Function
  * - Opens Plaid Link modal
  * - Exchanges public token on success
- * - Persists accounts and holdings encrypted with user's symmetric key (same model as zakat_calculations)
+ * - Persists accounts and holdings encrypted with the account's key
  *
  * @see docs/PLAID_USER_KEY_ENCRYPTION.md
  */
 
 import { useState, useCallback } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { useEncryptionKeys } from '@/hooks/useEncryptionKeys';
+import { useAuth } from '@/hooks/useAuth';
+import { getAccountKey } from '@/lib/accountKey';
+import { getPersistenceMode } from '@/lib/CryptoService';
 import { supabase } from '@/integrations/supabase/runtimeClient';
-import { persistPlaidDataWithUserKey } from '@/lib/plaidEncryptedPersistence';
-import { useAssetPersistence } from '@/hooks/useAssetPersistence';
+import { persistPlaidData } from '@/lib/plaidEncryptedPersistence';
+import { DEVICE_ONLY } from '@/hooks/useAssetPersistence';
 import { trackEvent } from '@/lib/analytics';
 
 export type PlaidLinkStatus = 'idle' | 'loading_token' | 'ready' | 'open' | 'exchanging' | 'success' | 'error';
 
 /** Plaid Link onSuccess metadata - institution info from Plaid SDK */
 interface PlaidLinkMetadata {
-    institution?: { name?: string };
+    institution?: { name?: string; institution_id?: string };
 }
 
 /** Plaid Link onExit error - may have display_message */
@@ -72,8 +74,7 @@ interface PlaidLinkResult {
 
 export function usePlaidLink() {
     const { toast } = useToast();
-    const { encrypt, isReady: encryptionReady } = useEncryptionKeys();
-    const { persistExtraction } = useAssetPersistence();
+    const { user } = useAuth();
     const [status, setStatus] = useState<PlaidLinkStatus>('idle');
     const [linkToken, setLinkToken] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -128,7 +129,6 @@ export function usePlaidLink() {
             throw new Error('Your session has expired. Please sign in again to connect your bank.');
         }
 
-        console.log('[Plaid] Got access token:', token.substring(0, 20) + '...');
         return token;
     }, []);
 
@@ -177,6 +177,19 @@ export function usePlaidLink() {
      * This uses the Plaid Link JS SDK which must be loaded in the page
      */
     const openPlaidLink = useCallback(async (): Promise<PlaidLinkResult> => {
+        // The key comes first. Without it, the bank would be connected and nothing could be saved.
+        let key: CryptoKey;
+        try {
+            if (!user) throw new Error('Please sign in to connect your bank.');
+            if (await getPersistenceMode() === 'local') throw new Error(DEVICE_ONLY);
+            key = await getAccountKey(user.id);
+        } catch (err) {
+            const errorMsg = err instanceof Error ? err.message : 'Your encryption key could not be reached.';
+            setStatus('error');
+            setError(errorMsg);
+            return { success: false, error: errorMsg };
+        }
+
         // Ensure we have a token
         let token = linkToken;
         if (!token) {
@@ -184,10 +197,6 @@ export function usePlaidLink() {
             if (!token) {
                 return { success: false, error: 'Failed to get Link token' };
             }
-        }
-
-        if (!encryptionReady || !encrypt) {
-            console.warn('[Plaid] Encryption not ready; user-key persistence of account/holding data will be skipped');
         }
 
         setStatus('open');
@@ -216,7 +225,6 @@ export function usePlaidLink() {
                             },
                             body: {
                                 public_token: publicToken,
-                                institution: metadata.institution,
                             },
                         });
 
@@ -227,30 +235,15 @@ export function usePlaidLink() {
                         const plaidItemId = data.plaid_item_id ?? data.item_id;
                         const accounts = data.accounts ?? [];
                         const holdings = data.holdings ?? [];
-                        const instName = metadata.institution?.name || null;
 
                         // Get portfolio for asset pipeline bridging
                         const portfolioId = await getPortfolioId();
 
-                        if (encryptionReady && encrypt && plaidItemId && accounts.length > 0) {
-                            const persistResult = await persistPlaidDataWithUserKey(
-                                plaidItemId,
-                                accounts,
-                                holdings,
-                                encrypt,
-                                portfolioId,
-                                instName
-                            );
-                            if (!persistResult.success) {
-                                console.error('[Plaid] User-key persist failed:', persistResult.error);
-                                toast({
-                                    title: 'Bank connected',
-                                    description: 'Account linked, but some details could not be saved securely. You can reconnect later.',
-                                    variant: 'destructive',
-                                });
-                            }
-                        } else if (accounts.length > 0 && !encrypt) {
-                            console.warn('[Plaid] Encryption not available; account/holding data not persisted (item only)');
+                        const persistResult = await persistPlaidData(
+                            plaidItemId, accounts, holdings, key, portfolioId, metadata.institution);
+                        if (!persistResult.success) {
+                            console.error('[Plaid] Saving failed:', persistResult.error);
+                            throw new Error('Your bank was connected, but its accounts could not be saved. Please try again.');
                         }
 
                         setStatus('success');
@@ -259,8 +252,8 @@ export function usePlaidLink() {
                             description: `${metadata.institution?.name || 'Account'} linked successfully`,
                         });
 
-                        // Fire GA4 Telemetry event as per PM requirement
-                        trackEvent('Plaid', 'plaid_investment_sync_success', metadata.institution?.name);
+                        // Never the bank's name: analytics must not learn where a person banks
+                        trackEvent('Plaid', 'plaid_investment_sync_success');
 
                         resolve({
                             success: true,
@@ -288,14 +281,11 @@ export function usePlaidLink() {
                     }
                     resolve({ success: false, error: err?.display_message });
                 },
-                onEvent: (eventName: string, metadata: unknown) => {
-                    console.log('[Plaid Link Event]', eventName, metadata);
-                },
             });
 
             linkHandler.open();
         });
-    }, [getAccessToken, linkToken, initializePlaid, toast, encrypt, encryptionReady]);
+    }, [getAccessToken, linkToken, initializePlaid, toast, user, getPortfolioId]);
 
     /**
      * Reset state
