@@ -13,6 +13,7 @@ import { describe, expect, it } from "vitest";
 import {
   GEMINI_MODEL,
   aggregateLegacyData,
+  anonymizedLogEntry,
   buildGeminiExtractionRequest,
 } from "../../../supabase/functions/parse-financial-document/extractionConfig";
 import {
@@ -20,6 +21,23 @@ import {
   type GoldenStatementCase,
 } from "../../../evals/document-extraction/golden-cases";
 import { checkStatementCase } from "../../../evals/document-extraction/run-extraction-evals";
+
+it.each(["parse-financial-document", "track-zakat-calculation"])("%s keeps people's amounts out of its logs", (name) => {
+  const source = fs.readFileSync(path.resolve(__dirname, `../../../supabase/functions/${name}/index.ts`), "utf8");
+  const logged = source.match(/console\.\w+\(.*\);/g)!;
+  expect(logged.length).toBeGreaterThan(0);
+  for (const line of logged) {
+    expect(line).not.toMatch(/JSON\.stringify\((data|args|extractedData|lineItems)\b|", .*\b(totalAssets|zakatDue)\b/);
+  }
+});
+
+it("logs only a rounded total and counts for a document", () => {
+  const entry = anonymizedLogEntry([
+    { description: "Jane Doe checking 4417", amount: 12345.67, inferredCategory: "CASH_CHECKING" },
+    { description: "VTI", amount: 40210, inferredCategory: "INVESTMENT_STOCK" },
+  ], "BROKERAGE");
+  expect(entry).toEqual({ accountType: "BROKERAGE", amountsFound: 2, totalToNearest1000: 53000 });
+});
 
 describe("extractionConfig", () => {
   it("uses gemini-helium as the default model", () => {

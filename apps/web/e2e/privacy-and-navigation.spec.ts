@@ -23,3 +23,41 @@ test('an unknown address shows the not-found page', async ({ page }) => {
     await page.goto('/calculator');
     await expect(page.getByText('404')).toBeVisible();
 });
+
+test.describe('without JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    for (const [path, title, text] of [
+        ['/privacy', 'Privacy Policy', 'A session expires 30 minutes after its last change'],
+        ['/terms', 'Terms of Service', 'AI Assistant Integration (ChatGPT and Claude)'],
+        ['/about', 'About', 'Zakat is worship.'],
+    ]) {
+        test(`${path} shows its full text`, async ({ page }) => {
+            await page.goto(path);
+            await expect(page).toHaveTitle(`${title} | ZakatFlow`);
+            await expect(page.getByText(text).first()).toBeVisible();
+            expect(await page.content()).not.toMatch(/opacity:\s*0[;"]/);
+            await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://zakatflow.org${path}`);
+        });
+    }
+});
+
+test('a prerendered page still works as part of the app', async ({ page }) => {
+    await page.goto('/privacy');
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('meta[name="description"]')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Back to Calculator' }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('h1').first()).toBeVisible();
+});
+
+test('a link to a section opens at that section', async ({ page }) => {
+    await page.goto('/privacy#chatgpt');
+    await expect(page.getByRole('heading', { name: /AI Assistants & MCP Server/ })).toBeInViewport();
+});
+
+test('the .html address of a prerendered page opens the page', async ({ page }) => {
+    await page.goto('/privacy.html');
+    await expect(page).toHaveURL(/\/privacy$/);
+    await expect(page.getByText('Key Privacy Highlights')).toBeVisible();
+});

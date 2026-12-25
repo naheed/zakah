@@ -2,12 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [MCP server 1.2.0] - 2026-12-25
 
-Merged, and live after the next MCP server release.
+### Added
+- **One total for every channel**: Estimates in Claude, ChatGPT and other assistants now count in the usage totals on the website, normally once per conversation and day. Each record is anonymized: total assets to the nearest $1,000, Zakat due to the nearest $100, the date and time, the assistant and a one-way code.
+
+### Changed
+- **Privacy wording**: The privacy summary in chat matches the full policy on step-by-step sessions, report links and usage totals.
 
 ### Fixed
 - **Outlined card buttons**: **Edit inputs** and similar buttons stay readable when you point at them.
+- **Logs**: Document reading on the website no longer writes exact amounts to server logs.
 
 ## [MCP server 1.1.1] - 2026-12-24
 

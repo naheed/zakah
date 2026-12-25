@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
+import { prerenderPages } from "./apps/web/prerender-plugin";
 
 // Root-level Vite config that wraps apps/web for Lovable Cloud builds
 export default defineConfig(({ mode }) => ({
@@ -9,7 +10,7 @@ export default defineConfig(({ mode }) => ({
     host: "::",
     port: 8080,
   },
-  plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
+  plugins: [react(), prerenderPages(), mode === "development" && componentTagger()].filter(Boolean),
   publicDir: path.resolve(__dirname, "apps/web/public"),
   resolve: {
     alias: {
