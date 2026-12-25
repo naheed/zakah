@@ -372,6 +372,9 @@ export default function Settings() {
                 }
                 hasChevron={false}
               />
+              <p className="px-4 py-3 text-sm text-muted-foreground">
+                Household mode covers you and your spouse. Leave out assets that belong to your children. Children are encouraged to work out their own Zakat separately, so that they build the habit.
+              </p>
             </SettingsCard>
           </SettingsSection>
 

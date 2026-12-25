@@ -45,12 +45,12 @@ export function LiquidAssetsStep({
       onRemoveDocument={onRemoveDocument}
       uploadLabel="Upload Bank Statement"
       uploadDescription="Auto-fill from your bank statement"
-      householdReminder="Include accounts for yourself, spouse, and children."
+      householdReminder="Include accounts for you and your spouse. Leave out children's accounts. Children are encouraged to work out their own Zakat separately."
     >
       <CurrencyInput
         label={isUK(data) ? "Current Accounts" : "Checking Accounts"}
         description={isUK(data) ? "Total balance across all current accounts" : "Total balance across all checking accounts"}
-        householdDescription={`Combined ${isUK(data) ? "current" : "checking"} accounts for all family members`}
+        householdDescription={`Combined ${isUK(data) ? "current" : "checking"} accounts for you and your spouse`}
         isHousehold={isHousehold}
         value={data.checkingAccounts}
         onChange={(value) => updateData({ checkingAccounts: value })}
@@ -61,7 +61,7 @@ export function LiquidAssetsStep({
       <CurrencyInput
         label="Savings Accounts"
         description={isUK(data) ? "Include cash ISAs. Exclude interest earned." : "Total balance (exclude interest earned)"}
-        householdDescription={`Combined savings for all family members (${isUK(data) ? "include cash ISAs, exclude interest" : "exclude interest"})`}
+        householdDescription={`Combined savings for you and your spouse (${isUK(data) ? "include cash ISAs, exclude interest" : "exclude interest"})`}
         isHousehold={isHousehold}
         value={data.savingsAccounts}
         onChange={(value) => updateData({ savingsAccounts: value })}
@@ -72,7 +72,7 @@ export function LiquidAssetsStep({
       <CurrencyInput
         label="Cash on Hand"
         description="Physical cash in wallet or home"
-        householdDescription="Cash held by all family members"
+        householdDescription="Cash held by you and your spouse"
         isHousehold={isHousehold}
         value={data.cashOnHand}
         onChange={(value) => updateData({ cashOnHand: value })}
@@ -83,7 +83,7 @@ export function LiquidAssetsStep({
       <CurrencyInput
         label="Digital Wallets"
         description={isUK(data) ? "PayPal, Revolut and similar" : "PayPal, Venmo, CashApp, Zelle"}
-        householdDescription="Combined digital wallet balances for all family members"
+        householdDescription="Combined digital wallet balances for you and your spouse"
         isHousehold={isHousehold}
         value={data.digitalWallets}
         onChange={(value) => updateData({ digitalWallets: value })}
@@ -94,7 +94,7 @@ export function LiquidAssetsStep({
       <CurrencyInput
         label="Foreign Currency"
         description={isUK(data) ? "Converted to pounds at today's rate" : "Converted to USD at today's rate"}
-        householdDescription={`Foreign currency held by all family members (in ${isUK(data) ? "pounds" : "USD"})`}
+        householdDescription={`Foreign currency held by you and your spouse (in ${isUK(data) ? "pounds" : "USD"})`}
         isHousehold={isHousehold}
         value={data.foreignCurrency}
         onChange={(value) => updateData({ foreignCurrency: value })}

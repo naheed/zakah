@@ -381,7 +381,7 @@ export const retirement = {
             { label: "529 Plans", text: "Accessible (10% penalty + taxes on non-qualified). Consider Zakatable on net value." },
             { label: "Shariah Compliance", text: "Verify the underlying investments are halal. Many 529 plans invest in bonds or mixed funds." },
             { label: "Coverdell ESA", text: "Similar to 529—Zakatable on accessible amount." },
-            { label: "UTMA/UGMA", text: "Custodied for minor. Guardian pays Zakat on child's behalf." }
+            { label: "UTMA/UGMA", text: "Belongs to the child. Leave it out of your household calculation. Children are encouraged to work out their own Zakat separately." }
         ]
     },
     loans: {
@@ -685,10 +685,9 @@ export const trusts = {
     },
     custodial: {
         title: "Custodial Accounts (UTMA/UGMA)",
-        ruling: "Zakatable",
-        text: "Assets belong to the child, but the guardian/custodian is responsible for paying Zakat from the child's property.",
-        detail: "Many scholars hold that Zakat is obligatory on the property of orphans and minors. The guardian manages the payment on behalf of the minor.",
-        source: "SemanticScholar, classical Hanafi/Shafi'i position"
+        ruling: "Calculated Separately",
+        text: "These assets belong to the child, so leave them out of your household calculation.",
+        detail: "Scholars differ on Zakat on a child's wealth. Children are encouraged to work out their own Zakat separately, so that they build the habit."
     },
     trustees: {
         title: "Trustees",
@@ -707,11 +706,11 @@ export const trusts = {
         title: "Minor Beneficiaries",
         intro: "Differing scholarly views on Zakat for minors:",
         views: [
-            { position: "Majority (Hanafi, Shafi'i)", text: "Zakat is obligatory on the property of orphans and minors. The guardian pays from the child's wealth." },
-            { position: "Minority View", text: "Some scholars hold that Zakat is not obligatory until the child reaches maturity (bulugh)." },
+            { position: "Majority (Maliki, Shafi'i, Hanbali)", text: "Zakat is obligatory on the property of orphans and minors. The guardian pays from the child's wealth." },
+            { position: "Hanafi", text: "Zakat is not obligatory until the child reaches maturity (bulugh)." },
             { position: "Child Trust Fund (UK)", text: "NZF UK: May be permissible to defer Zakat until funds are accessible. Once accessible, backdate and pay for all prior years." }
         ],
-        source: "IlmGate.org, NZF UK"
+        source: "NZF UK, SeekersGuidance"
     },
     unitTrusts: {
         title: "Unit Trust Funds (Malaysia)",

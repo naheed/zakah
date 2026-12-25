@@ -36,12 +36,12 @@ export function DebtOwedToYouStep({ data, updateData, uploadedDocuments, onDocum
       onDocumentAdded={onDocumentAdded}
       onRemoveDocument={onRemoveDocument}
       showUpload={false}
-      householdReminder="Include debts owed to yourself, spouse, and children."
+      householdReminder="Include debts owed to you and your spouse. Leave out money owed to children."
     >
       <CurrencyInput
         label="Good Debt (Collectible)"
         description="Borrower is willing and able to pay"
-        householdDescription="Combined good debt owed to all family members"
+        householdDescription="Combined good debt owed to you and your spouse"
         isHousehold={isHousehold}
         value={data.goodDebtOwedToYou}
         onChange={(value) => updateData({ goodDebtOwedToYou: value })}
@@ -51,7 +51,7 @@ export function DebtOwedToYouStep({ data, updateData, uploadedDocuments, onDocum
       <CurrencyInput
         label="Bad Debt Recovered This Year"
         description="Previously uncollectible debt you actually received"
-        householdDescription="Combined recovered debt for all family members"
+        householdDescription="Combined recovered debt for you and your spouse"
         isHousehold={isHousehold}
         value={data.badDebtRecovered}
         onChange={(value) => updateData({ badDebtRecovered: value })}

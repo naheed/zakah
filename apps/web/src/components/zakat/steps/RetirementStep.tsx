@@ -72,7 +72,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
       showUpload={!uk} // Statement reading only knows US retirement accounts
       uploadLabel="Upload Retirement Statement"
       uploadDescription="Auto-fill from your 401(k) or IRA statement"
-      householdReminder={uk ? "Include pensions for yourself and your spouse." : "Include retirement accounts for yourself, spouse, and children."}
+      householdReminder={uk ? "Include pensions for you and your spouse. Leave out children's pensions." : "Include retirement accounts for you and your spouse. Leave out children's accounts."}
     >
       {showUKPensions && <UKPensions data={data} updateData={updateData} config={effectiveConfig} />}
 
@@ -207,7 +207,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
         <CurrencyInput
           label="Vested Balance"
           description="Exclude unvested employer match"
-          householdDescription="Combined vested 401(k) for all family members"
+          householdDescription="Combined vested 401(k) for you and your spouse"
           isHousehold={isHousehold}
           value={data.fourOhOneKVestedBalance}
           onChange={(value) => updateData({ fourOhOneKVestedBalance: value })}
@@ -237,7 +237,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
         <CurrencyInput
           label="IRA Balance"
           description="Total Traditional IRA balance"
-          householdDescription="Combined Traditional IRA for all family members"
+          householdDescription="Combined Traditional IRA for you and your spouse"
           isHousehold={isHousehold}
           value={data.traditionalIRABalance}
           onChange={(value) => updateData({ traditionalIRABalance: value })}
@@ -265,7 +265,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
           description={rothContributionsPercent === 100
             ? "Always accessible, fully Zakatable"
             : `Always accessible. ${rothContributionsPercent}% of what you put in is Zakatable.`}
-          householdDescription="Combined Roth IRA contributions for all family members"
+          householdDescription="Combined Roth IRA contributions for you and your spouse"
           isHousehold={isHousehold}
           value={data.rothIRAContributions}
           onChange={(value) => updateData({ rothIRAContributions: value })}
@@ -274,7 +274,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
         <CurrencyInput
           label="Earnings (Growth)"
           description={showBradfordExempt ? "Exempt under Sheikh Joe Bradford rule" : isFundShareMode ? `${fundSharePercent}% is Zakatable at any age` : "Subject to penalty if under 59½"}
-          householdDescription="Combined Roth IRA earnings for all family members"
+          householdDescription="Combined Roth IRA earnings for you and your spouse"
           isHousehold={isHousehold}
           value={data.rothIRAEarnings}
           onChange={(value) => updateData({ rothIRAEarnings: value })}
@@ -300,7 +300,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
               ? "Cash HSA is 100% Zakatable (enter long-term invested HSA funds under Passive Investments for the 30% rule). Exclude FSAs and HRAs."
               : "Fully accessible for medical expenses—100% Zakatable. Exclude FSAs and HRAs."
           }
-          householdDescription="Combined HSA balances for all family members"
+          householdDescription="Combined HSA balances for you and your spouse"
           isHousehold={isHousehold}
           value={data.hsaBalance}
           onChange={(value) => updateData({ hsaBalance: value })}
