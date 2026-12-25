@@ -61,7 +61,6 @@ test.describe('a signed-in person', () => {
             'asset_snapshots?id=in.(snapshot-1)',
             'asset_accounts?id=in.(account-1)',
             'portfolios?id=in.(portfolio-1)',
-            `plaid_items?user_id=eq.${USER_ID}`,
             `donations?user_id=eq.${USER_ID}`,
             `zakat_years?user_id=eq.${USER_ID}`,
             `hawl_settings?user_id=eq.${USER_ID}`,
@@ -69,6 +68,8 @@ test.describe('a signed-in person', () => {
             `zakat_calculations?user_id=eq.${USER_ID}`,
         ]);
         expect(server.writes).not.toContain('delete-account');
+        // They have no bank connection
+        expect(server.writes).not.toContain('disconnect-banks');
     });
 
     test('is told when their data could not be deleted', async ({ page }) => {
@@ -76,6 +77,20 @@ test.describe('a signed-in person', () => {
         await confirm(page, ...DELETE_ALL);
         await expect(page.getByText('Could not delete all of your data')).toBeVisible();
         await expect(page.getByText('Local and cloud data deleted')).toHaveCount(0);
+    });
+
+    test('has their bank connections ended by the server, which can read the tokens', async ({ page }) => {
+        const server = await recordWrites(page, '', { plaid_items: [{ id: 'item-1' }] });
+        await confirm(page, ...DELETE_ALL);
+        await expect(page.getByText('Local and cloud data deleted')).toBeVisible();
+        expect(server.writes).toContain('disconnect-banks');
+        expect(server.deletes().filter(write => write.includes('plaid'))).toEqual([]);
+    });
+
+    test('is told when a bank connection could not be ended', async ({ page }) => {
+        await recordWrites(page, 'disconnect-banks', { plaid_items: [{ id: 'item-1' }] });
+        await confirm(page, ...DELETE_ALL);
+        await expect(page.getByText('Could not delete all of your data')).toBeVisible();
     });
 
     test('is told when the server kept their zakat year without an error', async ({ page }) => {

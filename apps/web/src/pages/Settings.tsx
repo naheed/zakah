@@ -109,8 +109,11 @@ export default function Settings() {
     await rows(supabase.from('asset_snapshots').delete().in('id', snapshots));
     await rows(supabase.from('asset_accounts').delete().in('id', accounts));
     await rows(supabase.from('portfolios').delete().in('id', portfolios));
-    // Also removes the bank accounts and holdings that belong to each connection
-    await rows(supabase.from('plaid_items').delete().eq('user_id', userId));
+    // The server must end each connection at the bank service before its token is deleted
+    if ((await rows(supabase.from('plaid_items').select('id').eq('user_id', userId))).length > 0) {
+      const { error } = await supabase.functions.invoke('disconnect-banks');
+      if (error) throw error;
+    }
     await rows(supabase.from('donations').delete().eq('user_id', userId));
     for (const table of ['zakat_years', 'hawl_settings'] as const) {
       await rows(supabase.from(table).delete().eq('user_id', userId));

@@ -129,3 +129,54 @@ describe("plaid-cleanup-all", () => {
     expect(fn.db.rows("plaid_items")).toEqual([]);
   });
 });
+
+describe("disconnect-banks", () => {
+  /** Two connections of this person, as plaid-exchange-token stores them, and one of somebody else. */
+  beforeEach(async () => {
+    await load("plaid-exchange-token");
+    fn.fetch.mockImplementation(async url => reply(String(url).endsWith("/exchange") ? { access_token: "access-secret-1", item_id: "i" } : { accounts: [] }));
+    await fn.send({ public_token: "public" }, { headers });
+    const [item] = fn.db.rows("plaid_items");
+    await load("disconnect-banks");
+    fn.db.tables.plaid_items = [{ ...item, id: "a" }, { ...item, id: "b" }, { ...item, id: "c", user_id: "user-other" }];
+  });
+  const left = () => fn.db.rows("plaid_items").map(({ id }) => id);
+
+  it("ends each of the person's connections with the real token, then deletes them", async () => {
+    plaidAnswers({ "/item/remove": () => reply({}) });
+    expect((await fn.send({}, { headers })).status).toBe(200);
+    expect(fn.fetch.mock.calls.map(([, init]) => JSON.parse(init!.body as string).access_token)).toEqual(["access-secret-1", "access-secret-1"]);
+    expect(left()).toEqual(["c"]);
+    expect(fn.logs()).not.toContain("access-secret-1");
+  });
+
+  it("keeps a connection that could not be ended, so that it can be tried again", async () => {
+    let calls = 0;
+    plaidAnswers({ "/item/remove": () => (++calls === 1 ? reply({ error_code: "INTERNAL_SERVER_ERROR" }, 500) : reply({})) });
+    expect((await fn.send({}, { headers })).status).toBe(502);
+    expect(left()).toEqual(["a", "c"]);
+    expect((await fn.send({}, { headers })).status).toBe(200);
+    expect(left()).toEqual(["c"]);
+  });
+
+  it("deletes a connection that was already ended, or whose token cannot be read", async () => {
+    fn.db.rows("plaid_items")[1].access_token = "AAAA";
+    plaidAnswers({ "/item/remove": () => reply({ error_code: "ITEM_NOT_FOUND" }, 400) });
+    expect((await fn.send({}, { headers })).status).toBe(200);
+    expect(left()).toEqual(["c"]);
+  });
+
+  it.each([
+    ["the bank service is not configured", () => { fn.env.PLAID_SECRET = undefined; }],
+    ["the connections cannot be read", () => { fn.db.failing.add("select plaid_items"); }],
+  ])("deletes nothing when %s", async (_name, prepare) => {
+    prepare();
+    expect((await fn.send({}, { headers })).status).toBe(500);
+    expect(left()).toEqual(["a", "b", "c"]);
+  });
+
+  it.each([["nobody", {}], ["an unknown token", { Authorization: "Bearer stolen" }]])("refuses %s", async (_name, sent) => {
+    expect((await fn.send({}, { headers: sent as Record<string, string> })).status).toBe(401);
+    expect(left()).toEqual(["a", "b", "c"]);
+  });
+});
