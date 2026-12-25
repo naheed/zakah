@@ -170,7 +170,7 @@ ZakatFlow adheres to the principle of **Data Minimization**. We collect only the
 | **User Identity** | Name, email, OAuth ID | Duration of account | Required for authentication |
 | **Banking Connectivity** | Plaid access tokens, item IDs | Duration of account | Tokens allow ongoing balance fetching |
 | **Financial Records** | Transactions, asset valuations | Duration of account | Required for year-over-year comparison |
-| **Raw Documents** | Uploaded PDFs/images | Not retained | Processed in memory by AI, typically for seconds, then discarded |
+| **Raw Documents** | Uploaded PDFs/images | Not retained | Processed in memory by AI, typically for seconds, then discarded. Logs keep only the document and account type, the number of amounts and their total to the nearest $1,000 |
 | **Audit Logs** | API logs, access logs | 1 year | Security auditing and forensics |
 
 ### 8.2 Deletion Protocols

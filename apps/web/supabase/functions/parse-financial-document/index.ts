@@ -5,6 +5,7 @@ import {
   GEMINI_MODEL,
   type ExtractionLineItem,
   aggregateLegacyData,
+  anonymizedLogEntry,
   buildGeminiExtractionRequest,
 } from "./extractionConfig.ts";
 
@@ -209,8 +210,7 @@ serve(async (req: Request) => {
     // Aggregate for backward compatibility with existing UI, using account type override
     const extractedData = aggregateLegacyData(lineItems, accountType);
 
-    console.log("Extracted line items count:", lineItems.length);
-    console.log("Detected accountType:", accountType);
+    console.log("Document read:", anonymizedLogEntry(lineItems, accountType));
 
     // Validate and sanitize documentDate
     let documentDate = (args as any).documentDate;
@@ -218,7 +218,7 @@ serve(async (req: Request) => {
       const parsedDate = new Date(documentDate);
       const today = new Date();
       if (isNaN(parsedDate.getTime()) || parsedDate > today) {
-        console.log(`Invalid or future date detected: ${documentDate}, using today's date`);
+        console.log("Invalid or future document date, using today's date");
         documentDate = today.toISOString().split('T')[0];
       }
     } else {

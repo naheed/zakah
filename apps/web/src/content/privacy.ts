@@ -92,7 +92,8 @@ export const privacySections: SectionContent[] = [
                 listItems: [
                     "Data Extracted: We parse these documents to extract numeric values (like account balances) needed for your calculation.",
                     "Ephemeral Processing: Documents are processed securely and not permanently stored. See Section 4 (AI Document Processing) for full security details.",
-                    "Metadata: Filenames are session-only and cleared when you close your browser."
+                    "Metadata: Filenames are session-only and cleared when you close your browser.",
+                    "Anonymized Logs: To keep document reading reliable, our logs record the document type, the account type, the number of amounts found and their total rounded to the nearest $1,000. They do not record exact amounts, names, account details or the document's text."
                 ]
             },
             {
@@ -338,7 +339,7 @@ export const privacySections: SectionContent[] = [
             "Session Data: Encrypted in browser localStorage; effectively deleted when you close your browser (encryption key is cleared from sessionStorage)",
             "Account Information: Retained while your account is active; deleted immediately upon account deletion",
             "Saved Calculations: End-to-end encrypted and retained until you delete them or delete your account",
-            "Uploaded Documents: Processed in memory only; not retained after extraction (typically seconds)",
+            "Uploaded Documents: Processed in memory only; not retained after extraction (typically seconds). Only anonymized log entries remain (see Section 2.3)",
             "Document Metadata: Shown during session only; not persisted to storage",
             "AI Assistant Calculations: Single calculations are discarded as soon as the response is sent. Step-by-step sessions expire 30 minutes after the last change (see Section 4a.2)",
             "Usage Analytics: Aggregated data retained for up to 24 months"
