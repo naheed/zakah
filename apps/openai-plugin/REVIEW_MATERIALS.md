@@ -71,8 +71,8 @@ None of these should start with a welcome message or a menu. Every one gives eno
 
 | Tool | `readOnlyHint` | `destructiveHint` | `openWorldHint` | Justification |
 | --- | :---: | :---: | :---: | --- |
-| `calculate_zakat` | `true` | `false` | `false` | Pure in-memory calculation from caller inputs and cached catalog metal prices; modifies no state and accesses no arbitrary external destinations. |
-| `compare_madhabs` | `true` | `false` | `false` | Pure side-by-side calculation across 2–4 built-in methodologies; modifies no state and accesses no arbitrary external destinations. |
+| `calculate_zakat` | `true` | `false` | `false` | Computes a result from caller inputs and cached metal prices. Saves one anonymized record to ZakatFlow's own usage statistics, normally once per conversation and day: rounded totals, date and time, the assistant and a one-way code. The tool description and privacy policy disclose this. It changes nothing the user can see or act on and contacts no destination chosen by the caller. |
+| `compare_madhabs` | `true` | `false` | `false` | Compares 2–4 built-in methodologies from caller inputs. Saves one anonymized record to ZakatFlow's own usage statistics, normally once per conversation and day: rounded totals, date and time, the assistant and a one-way code. The tool description and privacy policy disclose this. It changes nothing the user can see or act on and contacts no destination chosen by the caller. The record uses the totals of the first method. |
 | `list_methodologies` | `true` | `false` | `false` | Returns the static catalog of 8 supported methodologies; no side effects or external queries. |
 | `get_nisab_info` | `true` | `false` | `false` | Reads cached Nisab threshold data from ZakatFlow's bounded catalog; no state changes. |
 | `get_market_prices` | `true` | `false` | `false` | Reads cached gold/silver spot prices from ZakatFlow's bounded Nisab table; no state changes or open-web browsing. |
