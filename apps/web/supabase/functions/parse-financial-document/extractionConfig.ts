@@ -13,7 +13,9 @@
  * the golden document extraction eval suite.
  */
 
-export const GEMINI_MODEL = "gemini-helium";
+import { MODELS } from "../_shared/models.ts";
+
+export const GEMINI_MODEL = MODELS.google;
 
 // --- Types & Interfaces ---
 
@@ -93,6 +95,12 @@ export function aggregateLegacyData(
   }
 
   return legacyData;
+}
+
+/** What the logs may keep about a document: no exact amounts, names, account details or text. */
+export function anonymizedLogEntry(lineItems: ExtractionLineItem[], accountType: string) {
+  const total = lineItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+  return { accountType, amountsFound: lineItems.length, totalToNearest1000: Math.round(total / 1000) * 1000 };
 }
 
 // --- PROMPT REGISTRY ---

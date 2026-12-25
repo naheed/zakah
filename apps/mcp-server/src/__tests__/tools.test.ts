@@ -195,6 +195,13 @@ describe('view_legal', () => {
         const { content } = await mcp.call('view_legal', { document });
         for (const section of sections) expect(content[0].text).toContain(section);
     });
+
+    it.each(['privacy', 'terms'])('%s describes sessions and report links as the full policy does', async document => {
+        const { content } = await mcp.call('view_legal', { document });
+        expect(content[0].text).toMatch(/30 minutes after (its|the) last change/);
+        expect(content[0].text).toMatch(/anyone who has (the|a report) link can read/i);
+        expect(content[0].text).not.toMatch(/inputs[^\n]*immediately discarded/i);
+    });
 });
 
 describe('delete_my_data', () => {

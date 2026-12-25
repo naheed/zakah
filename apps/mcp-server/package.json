@@ -1,6 +1,6 @@
 {
     "name": "zakat-flow-mcp-server",
-    "version": "1.1.1",
+    "version": "1.2.0",
     "private": true,
     "type": "module",
     "repository": {
@@ -15,6 +15,7 @@
         "test:watch": "vitest",
         "contract": "tsx contract/cli.ts",
         "eval": "npm --prefix src/evals install && npm run eval:local",
+        "check:models": "tsx evals/models/check.ts",
         "eval:conversations": "tsx evals/conversations/cli.ts",
         "eval:local": "tsx src/evals/run-agentic-evals.ts",
         "eval:routing": "npx promptfoo eval --config promptfooconfig.yaml",

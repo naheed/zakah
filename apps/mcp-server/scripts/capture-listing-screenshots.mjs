@@ -37,16 +37,16 @@ if (ageDays > 3 && process.env.ALLOW_STALE_PRICES !== "1") {
     process.exit(1);
 }
 
-const { sessionId } = (await call("start_session", {})).structuredContent;
-await call("add_asset", { sessionId, assetType: "cash", amount: 20000 });
-await call("add_asset", { sessionId, assetType: "gold", amount: 10000 });
-
+// One household's amounts in every picture, so that the carousel reads as one story.
+const amounts = { cash: 25000, stocks: 40000, gold_jewelry: 5000 };
+const estimate = await call("calculate_zakat", { ...amounts, madhab: "bradford" });
 const shots = {
-    "1-calculate": await call("calculate_zakat", { cash: 25000, stocks: 40000, loans: 3000, madhab: "bradford" }),
-    "2-compare": await call("compare_madhabs", {
-        methodologies: ["hanafi", "shafii", "bradford"], cash: 15000, stocks: 50000, gold_jewelry: 5000,
+    "1-estimate": estimate,
+    "2-what-counted": estimate,
+    "3-compare": await call("compare_madhabs", { ...amounts, methodologies: ["hanafi", "shafii", "bradford"] }),
+    "4-correction": await call("calculate_zakat", {
+        ...amounts, cash: 33000, madhab: "bradford", corrects: estimate.structuredContent.estimateRef,
     }),
-    "3-session": await call("add_asset", { sessionId, assetType: "stocks", amount: 15000 }),
 };
 const widget = (await rpc("resources/read", { uri: "ui://zakatflow/calculator-widget.html" })).contents[0].text;
 
@@ -83,6 +83,11 @@ for (const [name, result] of Object.entries(shots)) {
 
     const card = page.frameLocator("iframe").locator(".zf-card");
     await card.waitFor({ timeout: 10_000 });
+    if (name === "2-what-counted") {
+        await card.getByRole("button", { name: "Review inputs" }).click();
+        await page.mouse.move(0, 0);
+        await page.frameLocator("iframe").locator("body").evaluate(() => document.activeElement.blur());
+    }
     await page.waitForTimeout(700); // let the bars finish animating
     await page.frameLocator("iframe").locator("#root").screenshot({ path: path.join(outDir, `${name}.png`) });
     console.log(`${name}.png`);

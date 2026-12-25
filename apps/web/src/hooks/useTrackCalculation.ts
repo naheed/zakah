@@ -45,6 +45,12 @@ async function hashSessionId(sessionId: string): Promise<string> {
 
 const REFERRAL_CODE_KEY = 'zakat_referred_by';
 
+/** Report links from calculate_zakat carry these, and the connector has already counted that estimate. */
+export function wasCountedInChat(search: string): boolean {
+  const params = new URLSearchParams(search);
+  return params.get('utm_medium') === 'widget' && ['chatgpt', 'claude', 'mcp'].includes(params.get('utm_source') ?? '');
+}
+
 interface TrackCalculationParams {
   totalAssets: number;
   zakatDue: number;
@@ -65,6 +71,7 @@ export function useTrackCalculation() {
     }
 
     hasTrackedRef.current = true;
+    if (wasCountedInChat(window.location.search)) return;
 
     try {
       const sessionId = getOrCreateSessionId();

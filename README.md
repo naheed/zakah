@@ -79,7 +79,7 @@ If you prefer running locally over Stdio (for example, in Claude Desktop or a lo
 Instead of walls of plain text, ZakatFlow serves a self-contained widget (`ui://zakatflow/calculator-widget.html`) rendered natively inside **ChatGPT** and **Claude** via the MCP Apps bridge, adapting automatically to the host's light/dark theme and typography:
 
 - **`ZakatResultCard`**: Displays the Zakat obligation hero figure, Nisab status with the pricing date, expandable **Review inputs** audit (`InputReview`), ruling explanations (`Explanation`), one-click **Edit inputs** chat follow-ups (`Actions`), and a privacy-warned link (`ReportLink`) to open the full report on `zakatflow.org`.
-- **`MethodologyComparisonCard`**: Compares 2 to 4 scholarly methodologies side-by-side with a selectable reference method, expandable **Compare assets** matrix (`AssetMatrix`), difference explanations, and fullscreen state persistence.
+- **`MethodologyComparisonCard`**: Compares 2 to 4 scholarly methodologies side-by-side with a selectable reference method, expandable **Compare assets** matrix (`AssetMatrix`), difference explanations, one chat question about the largest difference it can explain, and fullscreen state persistence.
 - **`SessionProgressCard`**: Guides multi-turn conversational intake with add, correct, remove, and skip actions, provisional subtotal badges when a category is unanswered or skipped, or an amount may already be part of another balance, and out-of-order revision protection. Like the estimate card, it shows what a correction replaced and why the total changed.
 - **`NisabCard`**: Displays methodology-specific gold or silver Nisab thresholds with live spot prices and pricing dates.
 
@@ -118,7 +118,7 @@ All tools run against `@zakatflow/core` and live daily gold/silver prices from S
 | **Live Market Data** | `get_nisab_info`, `get_market_prices` | Returns live daily gold and silver spot prices (with date) and methodology-specific Nisab thresholds in USD (`NisabCard`). |
 | **Web Handoff & Legal** | `create_report_link`, `view_legal` | Generates a pre-filled `zakatflow.org` report link from basic totals (cash, gold, silver, stocks, retirement, and debts due now) and summarizes the Privacy Policy or Terms of Service. |
 
-> **MCP Privacy Model:** Stateless requests are processed in memory and discarded immediately. Step-by-step sessions expire after 30 minutes of inactivity. When you request a `create_report_link`, the figures are encoded in the URL itself so anyone with the link can view them — share links with care. When optional persistent gateway storage is configured (`MCP_GATEWAY_SECRET`), an additional `delete_my_data` tool is exposed for user data deletion.
+> **MCP Privacy Model:** Single calculations are processed in memory and discarded after the response. Step-by-step sessions stay in server memory and expire 30 minutes after the last change. The production server also saves an anonymized usage record for each estimate or comparison, normally once per conversation and day: total assets to the nearest $1,000, Zakat due to the nearest $100, the date and time, which assistant was used, and a one-way code that prevents double counting. A report link contains the amounts in the URL itself, so anyone with the link can view them — share links with care. When optional persistent gateway storage is configured (`MCP_GATEWAY_SECRET`), an additional `delete_my_data` tool is exposed for user data deletion.
 
 ---
 
@@ -166,7 +166,7 @@ zakah/
 ├── apps/
 │   ├── web/                # React 18 / Vite web app (zakatflow.org), wizard, reports, methodology explorer
 │   ├── mcp-server/         # Streamable HTTP + Stdio MCP server (mcp.zakatflow.org), 11+ tools, conversation evals
-│   ├── chatgpt-widget/     # Self-contained MCP Apps React cards (Result, Comparison, Session, Nisab) + E2E checks
+│   ├── chatgpt-widget/     # Self-contained MCP Apps cards (Result, Comparison, Session, Nisab) + E2E checks
 │   └── openai-plugin/      # OpenAI Portable Agent Plugin manifest, companion SKILL.md, ZIP validator/builder
 ├── supabase/               # Edge Functions for the MCP gateway and daily metal prices
 │                           # (web migrations, Gemini extraction, and Plaid functions are in apps/web/supabase/)

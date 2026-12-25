@@ -2,13 +2,33 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
-
-Merged, and live after the next MCP server release.
+## [MCP server 1.2.0] - 2026-12-25
 
 ### Added
+- **One total for every channel**: Estimates in Claude, ChatGPT and other assistants now count in the usage totals on the website, normally once per conversation and day. Each record is anonymized: total assets to the nearest $1,000, Zakat due to the nearest $100, the date and time, the assistant and a one-way code.
+
+### Changed
+- **Privacy wording**: The privacy summary in chat matches the full policy on step-by-step sessions, report links and usage totals.
+
+### Fixed
+- **Logs**: Document reading on the website no longer writes exact amounts to server logs.
+
+## [MCP server 1.1.0] - 2026-12-24
+
+What changed for people who use ZakatFlow in Claude, ChatGPT and other assistants. New assets in guided sessions and the smaller card page went live earlier the same day.
+
+### Added
+- **Corrected estimates**: A corrected estimate shows the total it replaces, the difference and what changed.
 - **Every asset in guided sessions**: `add_asset` accepts every amount that `calculate_zakat` does, such as crypto, jewelry, metal by weight and a monthly mortgage payment. `reclassify` moves an amount between categories in one step. An amount that may already be part of another balance stays out of the subtotal until the user settles it.
-- **Corrected estimates**: Corrected estimates in Claude, ChatGPT and other assistants now show the total they replace, the difference and what changed.
+- **Questions about the methods**: `list_methodologies` gives each method's rules for worn jewelry, long-term investments, retirement accounts and debts, with its source. No balances are needed.
+- **A specific question on comparisons**: The comparison card offers one question about the largest difference it can explain, such as worn jewelry, instead of a general one.
+
+### Changed
+- **Fewer questions in guided sessions**: Only cash is needed. One optional question covers everything else, and the balances are confirmed once.
+- **Smaller, readable cards**: The card page is no longer minified and is about a fifth of its earlier size.
+
+### Fixed
+- **Outlined card buttons**: **Edit inputs** and similar buttons stay readable when you point at them.
 
 ## [0.33.0] - 2026-12-24
 

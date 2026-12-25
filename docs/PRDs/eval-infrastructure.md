@@ -56,7 +56,7 @@ These are hard pass/fail boundaries — not tunable trade-offs:
 
 ## 5. Explicit Non-Goals
 
-- **No evaluating or logging real production chat transcripts:** Public MCP traffic is stateless and unstored.
+- **No evaluating or logging real production chat transcripts:** The public MCP server never writes financial inputs to a database or log.
 - **No treating API model runs as a substitute for live host checks:** Model API runs measure our instructions and tools; live ChatGPT and Claude host checklists remain mandatory after widget or tool deploys because host apps layer their own instructions and card containers.
 - **No optimizing for shortest turn count at the expense of accuracy:** Asking one necessary clarifying question is a pass; blocking a complete, unambiguous request with an unnecessary question is a failure.
 

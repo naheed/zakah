@@ -19,6 +19,15 @@ import { motion, useInView, Variants, UseInViewOptions } from "framer-motion";
 import { useEffect, useRef, ReactNode, useState } from "react";
 import { cn } from "@/lib/utils";
 
+/**
+ * Prerendered pages must be readable before any script runs, so their content is never hidden first.
+ * The browser skips the reveal too on a page that arrived prerendered, or its text would blink.
+ */
+function skipsReveal() {
+  if (typeof window === "undefined") return true;
+  return document.documentElement.dataset.prerendered === window.location.pathname.replace(/\/$/, "");
+}
+
 interface ScrollRevealProps {
   children: ReactNode;
   className?: string;
@@ -67,7 +76,8 @@ export function ScrollReveal({
 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once, margin });
-  const [forceVisible, setForceVisible] = useState(false);
+  const [forceVisible, setForceVisible] = useState(skipsReveal);
+  const [startVisible] = useState(forceVisible);
 
   // Accessibility: Check for reduced motion preference
   // If true, we skip the 'hidden' state and render immediately visible.
@@ -102,7 +112,7 @@ export function ScrollReveal({
   return (
     <motion.div
       ref={ref}
-      initial={prefersReducedMotion ? "visible" : "hidden"}
+      initial={prefersReducedMotion || startVisible ? "visible" : "hidden"}
       animate={shouldShow ? "visible" : "hidden"}
       variants={variants[variant]}
       transition={{
@@ -136,7 +146,8 @@ export function StaggerContainer({
 }: StaggerContainerProps) {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once, margin });
-  const [forceVisible, setForceVisible] = useState(false);
+  const [forceVisible, setForceVisible] = useState(skipsReveal);
+  const [startVisible] = useState(forceVisible);
 
   useEffect(() => {
     if (!supportsIntersectionObserver()) {
@@ -162,7 +173,7 @@ export function StaggerContainer({
   return (
     <motion.div
       ref={ref}
-      initial="hidden"
+      initial={startVisible ? "visible" : "hidden"}
       animate={shouldShow ? "visible" : "hidden"}
       variants={{
         hidden: {},

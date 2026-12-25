@@ -1,6 +1,6 @@
 # ZakatFlow ChatGPT widget
 
-The MCP server returns structured results. The host sends them to the bundled React app using the MCP Apps bridge. The widget presents the amounts calculated by the server. It does not run the Zakat engine.
+The MCP server returns structured results. The host sends them to the bundled Preact app using the MCP Apps bridge. The widget presents the amounts calculated by the server. It does not run the Zakat engine.
 
 | View | Data and interactions |
 | --- | --- |

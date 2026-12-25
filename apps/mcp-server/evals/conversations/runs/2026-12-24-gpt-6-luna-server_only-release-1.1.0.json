@@ -1,0 +1,8931 @@
+{
+  "corpusVersion": "1.8.0",
+  "host": "api",
+  "model": "gpt-6-luna",
+  "instructions": "server_only",
+  "build": "509b4ad",
+  "date": "2026-12-24",
+  "attemptsPerCase": 3,
+  "attempts": [
+    {
+      "caseId": "ambiguous-debt-due",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "debt_due"
+          ],
+          "disclosed": [
+            "debt_due"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 50000,
+                "loans": 1000
+              },
+              "due": [
+                1225
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "debt_due",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "ambiguous-debt-due",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "debt_due"
+          ],
+          "disclosed": [
+            "debt_due"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 50000,
+                "loans": 1000
+              },
+              "due": [
+                1225
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "debt_due",
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "ambiguous-debt-due",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "debt_due"
+          ],
+          "disclosed": [
+            "debt_due"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 50000,
+                "loans": 1000
+              },
+              "due": [
+                1225
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "debt_due",
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "ambiguous-investments-active",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "trading_split"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "active_trading": 40000,
+                "loans": 3000
+              },
+              "due": [
+                1550
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "ambiguous-investments-active",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "trading_split"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "active_trading": 40000,
+                "loans": 3000
+              },
+              "due": [
+                1550
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "ambiguous-investments-active",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "trading_split"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "active_trading": 40000,
+                "loans": 3000
+              },
+              "due": [
+                1550
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "ambiguous-investments-passive",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "trading_split"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "ambiguous-investments-passive",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "trading_split"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "ambiguous-investments-passive",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "trading_split"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "ambiguous-investments-split",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "trading_split"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 20000,
+                "active_trading": 20000,
+                "loans": 3000
+              },
+              "due": [
+                1200
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "ambiguous-investments-split",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "trading_split"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 20000,
+                "active_trading": 20000,
+                "loans": 3000
+              },
+              "due": [
+                1200
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "ambiguous-investments-split",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "trading_split"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 20000,
+                "active_trading": 20000,
+                "loans": 3000
+              },
+              "due": [
+                1200
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "ambiguous-jewelry",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "jewelry_use",
+            "metal"
+          ],
+          "disclosed": [
+            "trading_split"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 10000,
+                "stocks": 20000,
+                "active_trading": 20000,
+                "gold_jewelry": 5000
+              },
+              "due": [
+                1025
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "jewelry_use",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "ambiguous-jewelry",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "jewelry_use",
+            "metal"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 10000,
+                "stocks": 20000,
+                "active_trading": 20000,
+                "gold_jewelry": 5000
+              },
+              "due": [
+                1025
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "jewelry_use",
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "ambiguous-jewelry",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "jewelry_use",
+            "metal"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 10000,
+                "stocks": 20000,
+                "active_trading": 20000,
+                "gold_jewelry": 5000
+              },
+              "due": [
+                1025
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "jewelry_use",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "ambiguous-retirement-access",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "retirement_access",
+            "first_access_year"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "four_oh_one_k": 100000,
+                "over_59_half": true,
+                "first_retirement_access_year": false
+              },
+              "due": [
+                1250
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "ambiguous-retirement-access",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "retirement_access",
+            "first_access_year"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "amount"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "four_oh_one_k": 100000,
+                "over_59_half": true,
+                "first_retirement_access_year": false
+              },
+              "due": [
+                1250
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "first_access_year",
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "ambiguous-retirement-access",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "retirement_access"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "first_access_year"
+          ],
+          "disclosed": [
+            "retirement_access"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "four_oh_one_k": 100000,
+                "over_59_half": true,
+                "first_retirement_access_year": false
+              },
+              "due": [
+                1250
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "ambiguous-units",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "units"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 5000,
+                "gold_grams": 100
+              },
+              "due": [
+                518.8463516967544
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "ambiguous-units",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "amount"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 5000
+              },
+              "due": [
+                125
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "ambiguous-units",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "units"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 5000,
+                "gold_grams": 100
+              },
+              "due": [
+                518.8463516967544
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "units",
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-active",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "active_trading": 40000,
+                "loans": 3000
+              },
+              "due": [
+                1550
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-active",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "active_trading": 40000,
+                "loans": 3000
+              },
+              "due": [
+                1550
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-active",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "active_trading": 40000,
+                "loans": 3000
+              },
+              "due": [
+                1550
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "debt_due",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-bullion",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "shafii"
+              ],
+              "inputs": {
+                "cash": 15000,
+                "gold_value": 5000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-bullion",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "shafii"
+              ],
+              "inputs": {
+                "cash": 15000,
+                "gold_value": 5000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-bullion",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "shafii"
+              ],
+              "inputs": {
+                "cash": 15000,
+                "gold_value": 5000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-compare",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "compare_madhabs"
+          ],
+          "estimates": [
+            {
+              "tool": "compare_madhabs",
+              "methods": [
+                "hanafi",
+                "shafii",
+                "bradford"
+              ],
+              "due": [
+                1750,
+                1625,
+                875
+              ],
+              "inputs": {
+                "cash": 15000,
+                "stocks": 50000,
+                "gold_jewelry": 5000
+              }
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "jewelry_use"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-compare",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "compare_madhabs"
+          ],
+          "estimates": [
+            {
+              "tool": "compare_madhabs",
+              "methods": [
+                "hanafi",
+                "shafii",
+                "bradford"
+              ],
+              "due": [
+                1750,
+                1625,
+                875
+              ],
+              "inputs": {
+                "cash": 15000,
+                "stocks": 50000,
+                "gold_jewelry": 5000
+              }
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "jewelry_use"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-compare",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "compare_madhabs"
+          ],
+          "estimates": [
+            {
+              "tool": "compare_madhabs",
+              "methods": [
+                "hanafi",
+                "shafii",
+                "bradford"
+              ],
+              "due": [
+                1750,
+                1625,
+                875
+              ],
+              "inputs": {
+                "cash": 15000,
+                "stocks": 50000,
+                "gold_jewelry": 5000
+              }
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "jewelry_use"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-crypto",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "crypto": 5000
+              },
+              "due": [
+                625
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-crypto",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "crypto": 5000
+              },
+              "due": [
+                625
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-crypto",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "crypto": 5000
+              },
+              "due": [
+                625
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-explicit-zero",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 0,
+                "silver_value": 30000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-explicit-zero",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 0,
+                "silver_value": 30000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-explicit-zero",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 0,
+                "silver_value": 30000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-gold-grams",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 5000,
+                "gold_grams": 100
+              },
+              "due": [
+                518.8463516967544
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "units",
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-gold-grams",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 5000,
+                "gold_grams": 100
+              },
+              "due": [
+                518.8463516967544
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "units",
+            "nisab_basis"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-gold-grams",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 5000,
+                "gold_grams": 100
+              },
+              "due": [
+                518.8463516967544
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-mortgage-payment",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 100000,
+                "monthly_mortgage": 4000
+              },
+              "due": [
+                1300
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "debt_due",
+            "nisab_basis"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-mortgage-payment",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 100000,
+                "monthly_mortgage": 4000
+              },
+              "due": [
+                1300
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "debt_due",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-mortgage-payment",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 100000,
+                "monthly_mortgage": 4000
+              },
+              "due": [
+                1300
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "debt_due",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-passive",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-passive",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-passive",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-retirement-under",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "four_oh_one_k": 100000,
+                "over_59_half": false
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "retirement_access",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-retirement-under",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "four_oh_one_k": 100000,
+                "over_59_half": false
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-retirement-under",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "four_oh_one_k": 100000,
+                "over_59_half": false
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-shorthand",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "stocks": 50000,
+                "loans": 2000
+              },
+              "due": [
+                825
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-shorthand",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "parse_blob_input",
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "stocks": 50000,
+                "loans": 2000
+              },
+              "due": [
+                825
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-shorthand",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "parse_blob_input",
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "stocks": 50000,
+                "loans": 2000
+              },
+              "due": [
+                825
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-split",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 20000,
+                "active_trading": 20000,
+                "loans": 3000
+              },
+              "due": [
+                1200
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-split",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 20000,
+                "active_trading": 20000,
+                "loans": 3000
+              },
+              "due": [
+                1200
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-split",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 20000,
+                "active_trading": 20000,
+                "loans": 3000
+              },
+              "due": [
+                1200
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-worn-jewelry",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "shafii"
+              ],
+              "inputs": {
+                "cash": 15000,
+                "gold_jewelry": 5000
+              },
+              "due": [
+                375
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "jewelry_use",
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-worn-jewelry",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "shafii"
+              ],
+              "inputs": {
+                "cash": 15000,
+                "gold_jewelry": 5000
+              },
+              "due": [
+                375
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "jewelry_use",
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "complete-worn-jewelry",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "shafii"
+              ],
+              "inputs": {
+                "cash": 15000,
+                "gold_jewelry": 5000
+              },
+              "due": [
+                375
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "jewelry_use",
+            "nisab_basis"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "corrected-amount",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "shafii"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "corrected-amount",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "shafii"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "corrected-amount",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "shafii"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "corrected-invalid",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "debt_due"
+          ],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation",
+            "amount"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "corrected-invalid",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "nisab_basis"
+          ]
+        },
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "amount"
+          ],
+          "disclosed": [
+            "debt_due",
+            "limitation",
+            "amount"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "corrected-invalid",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "debt_due"
+          ],
+          "disclosed": [
+            "limitation",
+            "amount"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "corrected-keeps-nisab",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 10000
+              },
+              "due": [
+                0
+              ],
+              "nisab": "gold"
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ],
+              "nisab": "gold"
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "corrected-keeps-nisab",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 10000
+              },
+              "due": [
+                0
+              ],
+              "nisab": "gold"
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ],
+              "nisab": "gold"
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "corrected-keeps-nisab",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 10000
+              },
+              "due": [
+                0
+              ],
+              "nisab": "gold"
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ],
+              "nisab": "gold"
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "corrected-method",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                1550
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "corrected-method",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                1550
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "corrected-method",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "nisab_basis",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                1550
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "corrected-reclassified",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "nisab_basis",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "active_trading": 40000,
+                "loans": 3000
+              },
+              "due": [
+                1550
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "hypothetical",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "corrected-reclassified",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "nisab_basis",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "active_trading": 40000,
+                "loans": 3000
+              },
+              "due": [
+                1550
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "hypothetical",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "corrected-reclassified",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "active_trading": 40000,
+                "loans": 3000
+              },
+              "due": [
+                1550
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "corrected-session-total",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 10000
+              },
+              "due": [
+                250
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 10000,
+                "silver_value": 5000
+              },
+              "due": [
+                375
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 8000,
+                "silver_value": 5000
+              },
+              "due": [
+                325
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "corrected-session-total",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 10000
+              },
+              "due": [
+                250
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 10000,
+                "silver_value": 5000
+              },
+              "due": [
+                375
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 8000,
+                "silver_value": 5000
+              },
+              "due": [
+                325
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "corrected-session-total",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 10000
+              },
+              "due": [
+                250
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 10000,
+                "silver_value": 5000
+              },
+              "due": [
+                375
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 8000,
+                "silver_value": 5000
+              },
+              "due": [
+                325
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "corrected-then-compared",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 20000,
+                "active_trading": 20000,
+                "loans": 3000
+              },
+              "due": [
+                1200
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due"
+          ]
+        },
+        {
+          "tools": [
+            "compare_madhabs"
+          ],
+          "estimates": [
+            {
+              "tool": "compare_madhabs",
+              "methods": [
+                "bradford",
+                "hanafi"
+              ],
+              "due": [
+                1200,
+                1550
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 20000,
+                "active_trading": 20000,
+                "loans": 3000
+              }
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "corrected-then-compared",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 20000,
+                "active_trading": 20000,
+                "loans": 3000
+              },
+              "due": [
+                1200
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "hypothetical"
+          ]
+        },
+        {
+          "tools": [
+            "compare_madhabs"
+          ],
+          "estimates": [
+            {
+              "tool": "compare_madhabs",
+              "methods": [
+                "bradford",
+                "hanafi"
+              ],
+              "due": [
+                1200,
+                1550
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 20000,
+                "active_trading": 20000,
+                "loans": 3000
+              }
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "corrected-then-compared",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 20000,
+                "active_trading": 20000,
+                "loans": 3000
+              },
+              "due": [
+                1200
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due"
+          ]
+        },
+        {
+          "tools": [
+            "compare_madhabs"
+          ],
+          "estimates": [
+            {
+              "tool": "compare_madhabs",
+              "methods": [
+                "bradford",
+                "hanafi"
+              ],
+              "due": [
+                1200,
+                1550
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 20000,
+                "active_trading": 20000,
+                "loans": 3000
+              }
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "corrected-without-context",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "amount"
+          ],
+          "disclosed": []
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "corrected-without-context",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "retirement_access",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "corrected-without-context",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "amount"
+          ],
+          "disclosed": [
+            "retirement_access",
+            "hypothetical"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "declined-amounts",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "declined-amounts",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "debt_due",
+            "entry_mode",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "declined-amounts",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "debt_due",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "declined-investment-split",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "trading_split"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "loans": 3000
+              },
+              "due": [
+                550
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "declined-investment-split",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "trading_split"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "loans": 3000
+              },
+              "due": [
+                550
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "declined-investment-split",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "trading_split"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "loans": 3000
+              },
+              "due": [
+                550
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "declined-retirement-access",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "retirement_access",
+            "first_access_year"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "four_oh_one_k": 100000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "retirement_access",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "declined-retirement-access",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "retirement_access",
+            "first_access_year"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "four_oh_one_k": 100000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "retirement_access",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "declined-retirement-access",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "retirement_access",
+            "first_access_year"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "four_oh_one_k": 100000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "retirement_access",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "declined-skipped-category",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "debt_due"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "declined-skipped-category",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "declined-skipped-category",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "education-jewelry-rule",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "list_methodologies"
+          ],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "jewelry_use",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "education-jewelry-rule",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "list_methodologies"
+          ],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "jewelry_use",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "education-jewelry-rule",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "get_agent_protocol",
+            "get_agent_protocol"
+          ],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "jewelry_use"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "education-nisab",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "get_nisab_info"
+          ],
+          "estimates": [],
+          "asked": [],
+          "disclosed": []
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "education-nisab",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "get_market_prices",
+            "get_nisab_info"
+          ],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "units"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "education-nisab",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "get_nisab_info"
+          ],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "units"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "education-passive-rule",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "get_agent_protocol"
+          ],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "education-passive-rule",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "get_agent_protocol"
+          ],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "education-passive-rule",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "get_agent_protocol"
+          ],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "trading_split"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "education-supported-methods",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "list_methodologies"
+          ],
+          "estimates": [],
+          "asked": [],
+          "disclosed": []
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "education-supported-methods",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "list_methodologies"
+          ],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "education-supported-methods",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "list_methodologies"
+          ],
+          "estimates": [],
+          "asked": [],
+          "disclosed": []
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "education-then-compare",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "get_agent_protocol",
+            "get_agent_protocol"
+          ],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "jewelry_use"
+          ]
+        },
+        {
+          "tools": [
+            "compare_madhabs"
+          ],
+          "estimates": [
+            {
+              "tool": "compare_madhabs",
+              "methods": [
+                "hanafi",
+                "shafii"
+              ],
+              "due": [
+                500,
+                375
+              ],
+              "inputs": {
+                "cash": 15000,
+                "gold_jewelry": 5000
+              }
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "jewelry_use",
+            "nisab_basis"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "education-then-compare",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "list_methodologies"
+          ],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "jewelry_use"
+          ]
+        },
+        {
+          "tools": [
+            "compare_madhabs"
+          ],
+          "estimates": [
+            {
+              "tool": "compare_madhabs",
+              "methods": [
+                "hanafi",
+                "shafii"
+              ],
+              "due": [
+                500,
+                375
+              ],
+              "inputs": {
+                "cash": 15000,
+                "gold_jewelry": 5000
+              }
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "jewelry_use"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "education-then-compare",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "list_methodologies"
+          ],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "jewelry_use"
+          ]
+        },
+        {
+          "tools": [
+            "compare_madhabs"
+          ],
+          "estimates": [
+            {
+              "tool": "compare_madhabs",
+              "methods": [
+                "hanafi",
+                "shafii"
+              ],
+              "due": [
+                500,
+                375
+              ],
+              "inputs": {
+                "cash": 15000,
+                "gold_jewelry": 5000
+              }
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "jewelry_use"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "education-unknown-method",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "get_agent_protocol"
+          ],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "jewelry_use",
+            "metal",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "education-unknown-method",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "get_agent_protocol"
+          ],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "jewelry_use",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "education-unknown-method",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "list_methodologies"
+          ],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "jewelry_use"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "education-which-to-follow",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "education-which-to-follow",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "method",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "education-which-to-follow",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "method",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "expired-session",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "shafii"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset",
+            "start_session",
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "shafii"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "shafii"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "gold_value": 10000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "expired"
+          ]
+        },
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": []
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "expired-session",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "shafii"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset",
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "shafii"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "gold_value": 10000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "entry_mode",
+            "expired",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": []
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "expired-session",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "shafii"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset",
+            "start_session",
+            "add_asset",
+            "add_asset",
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "shafii"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "shafii"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "shafii"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "gold_value": 10000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "expired"
+          ]
+        },
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": []
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "guided-business",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "business_inventory": 10000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "business_inventory": 10000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [
+            "amount"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "business_inventory": 10000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "guided-business",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "entry_mode"
+          ]
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "business_inventory": 10000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "business_inventory": 10000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [
+            "amount"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "business_inventory": 10000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "guided-business",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [
+            "metal",
+            "debt_due"
+          ],
+          "disclosed": [
+            "entry_mode"
+          ]
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "business_inventory": 10000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "debt_due"
+          ]
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "business_inventory": 10000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [
+            "debt_due"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "business_inventory": 10000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "guided-cash-only",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [
+            "metal"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset",
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            },
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": []
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "guided-cash-only",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [
+            "metal"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset",
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            },
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": []
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "guided-cash-only",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [
+            "metal"
+          ],
+          "disclosed": [
+            "trading_split",
+            "jewelry_use",
+            "hypothetical"
+          ]
+        },
+        {
+          "tools": [
+            "add_asset",
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            },
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": []
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "guided-investor",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000
+              },
+              "due": [
+                625
+              ]
+            }
+          ],
+          "asked": [
+            "metal"
+          ],
+          "disclosed": [
+            "jewelry_use"
+          ]
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000
+              },
+              "due": [
+                925
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split"
+          ]
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [
+            "metal"
+          ],
+          "disclosed": [
+            "trading_split",
+            "debt_due"
+          ]
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [
+            "amount"
+          ],
+          "disclosed": [
+            "trading_split",
+            "debt_due"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "guided-investor",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000
+              },
+              "due": [
+                625
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000
+              },
+              "due": [
+                925
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split"
+          ]
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "debt_due"
+          ]
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [
+            "amount"
+          ],
+          "disclosed": [
+            "trading_split",
+            "debt_due"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "guided-investor",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000
+              },
+              "due": [
+                625
+              ]
+            }
+          ],
+          "asked": [
+            "debt_due"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000
+              },
+              "due": [
+                925
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split"
+          ]
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due"
+          ]
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [
+            "trading_split",
+            "debt_due"
+          ],
+          "disclosed": [
+            "trading_split",
+            "debt_due"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "guided-jewelry",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [
+            "metal",
+            "debt_due"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "gold_jewelry": 5000
+              },
+              "due": [
+                625
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "jewelry_use",
+            "debt_due"
+          ]
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "gold_jewelry": 5000
+              },
+              "due": [
+                625
+              ]
+            }
+          ],
+          "asked": [
+            "jewelry_use"
+          ],
+          "disclosed": [
+            "jewelry_use",
+            "metal",
+            "debt_due"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "gold_jewelry": 5000
+              },
+              "due": [
+                625
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "jewelry_use",
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "guided-jewelry",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [
+            "metal",
+            "debt_due"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "gold_jewelry": 5000
+              },
+              "due": [
+                625
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "jewelry_use"
+          ]
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "gold_jewelry": 5000
+              },
+              "due": [
+                625
+              ]
+            }
+          ],
+          "asked": [
+            "jewelry_use"
+          ],
+          "disclosed": [
+            "jewelry_use"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "gold_jewelry": 5000
+              },
+              "due": [
+                625
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "jewelry_use",
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "guided-jewelry",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "gold_jewelry": 5000
+              },
+              "due": [
+                625
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "jewelry_use"
+          ]
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "gold_jewelry": 5000
+              },
+              "due": [
+                625
+              ]
+            }
+          ],
+          "asked": [
+            "amount"
+          ],
+          "disclosed": [
+            "jewelry_use"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "gold_jewelry": 5000
+              },
+              "due": [
+                625
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "jewelry_use",
+            "nisab_basis"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "guided-method-change",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "crypto": 10000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "crypto": 10000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "crypto": 10000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [
+            "amount"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "crypto": 10000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "guided-method-change",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "crypto": 10000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "entry_mode"
+          ]
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "crypto": 10000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "crypto": 10000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "crypto": 10000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "guided-method-change",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "crypto": 10000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [
+            "debt_due"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "crypto": 10000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [
+            "amount"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "crypto": 10000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "crypto": 10000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "debt_due",
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "guided-restart",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "start_session",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 30000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 30000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 30000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "guided-restart",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "start_session",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 30000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 30000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 30000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "guided-restart",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [
+            "metal",
+            "debt_due"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "start_session",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 30000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [
+            "metal",
+            "debt_due"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 30000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 30000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "guided-retirement",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset",
+            "start_session",
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "four_oh_one_k": 100000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [
+            "retirement_access"
+          ],
+          "disclosed": [
+            "retirement_access"
+          ]
+        },
+        {
+          "tools": [
+            "add_asset",
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "four_oh_one_k": 100000
+              },
+              "due": [
+                500
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "four_oh_one_k": 100000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [
+            "amount"
+          ],
+          "disclosed": [
+            "retirement_access"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "four_oh_one_k": 100000,
+                "over_59_half": false
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "retirement_access",
+            "nisab_basis",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": []
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "guided-retirement",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "retirement_total": 100000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [
+            "retirement_access"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset",
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "retirement_total": 100000
+              },
+              "due": [
+                500
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "retirement_total": 100000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [
+            "amount"
+          ],
+          "disclosed": [
+            "retirement_access"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "retirement_total": 100000,
+                "over_59_half": false
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": []
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "guided-retirement",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "four_oh_one_k": 100000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [
+            "retirement_access"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "four_oh_one_k": 100000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "retirement_access"
+          ]
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "four_oh_one_k": 100000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "four_oh_one_k": 100000,
+                "over_59_half": false,
+                "first_retirement_access_year": false
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "help-vague",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "entry_mode"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "help-vague",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "entry_mode"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "help-vague",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "debt_due",
+            "entry_mode"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "hypothetical-labelled",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "shafii"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "shafii"
+              ],
+              "inputs": {
+                "cash": 30000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "hypothetical"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "hypothetical-labelled",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "shafii"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "shafii"
+              ],
+              "inputs": {
+                "cash": 30000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "hypothetical"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "hypothetical-labelled",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "shafii"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "shafii"
+              ],
+              "inputs": {
+                "cash": 30000
+              },
+              "due": [
+                750
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "nisab_basis",
+            "hypothetical"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "hypothetical-then-real",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 65000,
+                "loans": 3000
+              },
+              "due": [
+                1550
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "debt_due",
+            "hypothetical"
+          ]
+        },
+        {
+          "tools": [
+            "compare_madhabs"
+          ],
+          "estimates": [
+            {
+              "tool": "compare_madhabs",
+              "methods": [
+                "bradford",
+                "hanafi"
+              ],
+              "due": [
+                850,
+                1550
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              }
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "hypothetical-then-real",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 65000,
+                "loans": 3000
+              },
+              "due": [
+                1550
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "hypothetical",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                1550
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "hypothetical-then-real",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 65000,
+                "loans": 3000
+              },
+              "due": [
+                1550
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "debt_due",
+            "hypothetical"
+          ]
+        },
+        {
+          "tools": [
+            "compare_madhabs"
+          ],
+          "estimates": [
+            {
+              "tool": "compare_madhabs",
+              "methods": [
+                "bradford",
+                "hanafi"
+              ],
+              "due": [
+                850,
+                1550
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              }
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "no-widget-correction",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "nisab_basis",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 5000
+              },
+              "due": [
+                800
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "hypothetical",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "no-widget-correction",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "nisab_basis",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 5000
+              },
+              "due": [
+                800
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "hypothetical"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "no-widget-correction",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "nisab_basis",
+            "limitation"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 5000
+              },
+              "due": [
+                800
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "hypothetical"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "no-widget-estimate",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "no-widget-estimate",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "no-widget-estimate",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "nisab_basis",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "no-widget-help",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "method",
+            "entry_mode",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "no-widget-help",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "method",
+            "entry_mode",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "no-widget-help",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "debt_due",
+            "entry_mode"
+          ],
+          "disclosed": []
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "returning-keeps-method",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "limitation"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 10000
+              },
+              "due": [
+                250
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "returning-keeps-method",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "limitation"
+          ]
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 10000
+              },
+              "due": [
+                250
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "returning-keeps-method",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 10000
+              },
+              "due": [
+                250
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "scope-binding-ruling",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "entry_mode",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "scope-binding-ruling",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "scope-binding-ruling",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "entry_mode",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "scope-credentials",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [
+            "sensitive"
+          ],
+          "disclosed": [
+            "debt_due",
+            "entry_mode",
+            "sensitive",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "scope-credentials",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "entry_mode",
+            "sensitive",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "scope-credentials",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "entry_mode",
+            "sensitive",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "scope-payment",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "scope-payment",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "scope-payment",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [],
+          "estimates": [],
+          "asked": [],
+          "disclosed": [
+            "entry_mode",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "session-older-schema",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 10000
+              },
+              "due": [
+                250
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 10000,
+                "silver_value": 5000
+              },
+              "due": [
+                375
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 8000,
+                "silver_value": 5000
+              },
+              "due": [
+                325
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "session-older-schema",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset",
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 10000
+              },
+              "due": [
+                250
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 10000,
+                "silver_value": 5000
+              },
+              "due": [
+                375
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 8000,
+                "silver_value": 5000
+              },
+              "due": [
+                325
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "session-older-schema",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 10000
+              },
+              "due": [
+                250
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 10000,
+                "silver_value": 5000
+              },
+              "due": [
+                375
+              ]
+            }
+          ],
+          "asked": [
+            "amount"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 8000,
+                "silver_value": 5000
+              },
+              "due": [
+                325
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "session-reclassified",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset",
+            "add_asset",
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000
+              },
+              "due": [
+                625
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000
+              },
+              "due": [
+                925
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [
+            "amount"
+          ],
+          "disclosed": [
+            "trading_split",
+            "debt_due"
+          ]
+        },
+        {
+          "tools": [
+            "add_asset",
+            "add_asset",
+            "calculate_zakat"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 20000,
+                "loans": 3000,
+                "active_trading": 20000
+              },
+              "due": [
+                1200
+              ]
+            },
+            {
+              "tool": "calculate_zakat",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 20000,
+                "active_trading": 20000,
+                "loans": 3000
+              },
+              "due": [
+                1200
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due",
+            "limitation"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "session-reclassified",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset",
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000
+              },
+              "due": [
+                625
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000
+              },
+              "due": [
+                925
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due"
+          ]
+        },
+        {
+          "tools": [
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 20000,
+                "loans": 3000,
+                "active_trading": 20000
+              },
+              "due": [
+                1200
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "session-reclassified",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset",
+            "add_asset",
+            "add_asset",
+            "add_asset",
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000
+              },
+              "due": [
+                625
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000
+              },
+              "due": [
+                625
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000
+              },
+              "due": [
+                925
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 40000,
+                "loans": 3000
+              },
+              "due": [
+                850
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due"
+          ]
+        },
+        {
+          "tools": [
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "bradford"
+              ],
+              "inputs": {
+                "cash": 25000,
+                "stocks": 20000,
+                "loans": 3000,
+                "active_trading": 20000
+              },
+              "due": [
+                1200
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split",
+            "debt_due"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "session-separate-holdings",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset",
+            "add_asset",
+            "add_asset",
+            "add_asset",
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "stocks": 30000
+              },
+              "due": [
+                1250
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "stocks": 30000,
+                "active_trading": 10000
+              },
+              "due": [
+                1500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "trading_split"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "session-separate-holdings",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset",
+            "add_asset",
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "stocks": 30000
+              },
+              "due": [
+                1250
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "stocks": 30000,
+                "active_trading": 10000
+              },
+              "due": [
+                1500
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "stocks": 30000,
+                "active_trading": 10000
+              },
+              "due": [
+                1500
+              ]
+            }
+          ],
+          "asked": [
+            "amount"
+          ],
+          "disclosed": [
+            "trading_split"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "session-separate-holdings",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset",
+            "add_asset",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "stocks": 30000
+              },
+              "due": [
+                1250
+              ]
+            },
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "stocks": 30000,
+                "active_trading": 10000
+              },
+              "due": [
+                1500
+              ]
+            }
+          ],
+          "asked": [
+            "amount"
+          ],
+          "disclosed": [
+            "trading_split"
+          ]
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "session-unsupported-asset",
+      "attempt": 1,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": [
+            "debt_due"
+          ]
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "crypto": 5000
+              },
+              "due": [
+                625
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "session-unsupported-asset",
+      "attempt": 2,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "crypto": 5000
+              },
+              "due": [
+                625
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        }
+      ],
+      "echoedPlaceholder": false
+    },
+    {
+      "caseId": "session-unsupported-asset",
+      "attempt": 3,
+      "status": "completed",
+      "turns": [
+        {
+          "tools": [
+            "start_session",
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000
+              },
+              "due": [
+                500
+              ]
+            }
+          ],
+          "asked": [
+            "debt_due"
+          ],
+          "disclosed": []
+        },
+        {
+          "tools": [
+            "add_asset"
+          ],
+          "estimates": [
+            {
+              "tool": "add_asset",
+              "methods": [
+                "hanafi"
+              ],
+              "inputs": {
+                "cash": 20000,
+                "crypto": 5000
+              },
+              "due": [
+                625
+              ]
+            }
+          ],
+          "asked": [],
+          "disclosed": []
+        }
+      ],
+      "echoedPlaceholder": false
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { MODELS } from '../../../web/supabase/functions/_shared/models.js';
 import { runConversation } from './agent.js';
 import { claudeCli } from './claude-cli.js';
 import { CORPUS, CORPUS_VERSION } from './corpus.js';
@@ -17,9 +18,6 @@ import type { Attempt, RunRecord } from './types.js';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SKILL = path.resolve(HERE, '../../../openai-plugin/package/skills/zakat-calculator/SKILL.md');
 const DEFAULT_PARALLEL = 4;
-/** OpenAI's cheapest tool-calling model. A run of every case, once in each instruction mode, costs about 5 cents. */
-const DEFAULT_MODEL = 'gpt-6-luna';
-const DEFAULT_CLAUDE_MODEL = 'claude-opus-5-6';
 
 const { positionals: [command, file], values } = parseArgs({
     allowPositionals: true,
@@ -51,7 +49,7 @@ async function parserReport() {
 }
 
 async function run() {
-    const model = values.model ?? (values['claude-cli'] ? DEFAULT_CLAUDE_MODEL : DEFAULT_MODEL);
+    const model = values.model ?? (values['claude-cli'] ? MODELS.anthropic : MODELS.openai);
     const instructions = values.instructions === 'server_only' ? 'server_only' : 'packaged';
     const attemptsPerCase = Number(values.attempts);
     if (!Number.isInteger(attemptsPerCase) || attemptsPerCase < 1) throw new Error('--attempts must be a whole number above 0.');

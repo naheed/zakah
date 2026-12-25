@@ -14,6 +14,43 @@ You don't need a ZakatFlow account, and there is nothing to sign in to.
 
 On Team and Enterprise plans, an Owner adds the connector for the organization first.
 
+### Claude Code
+
+```bash
+claude mcp add --transport http --scope user zakatflow https://mcp.zakatflow.org/mcp
+```
+
+Run `/mcp` in Claude Code to check that it is connected. Claude Code shows results as text instead of cards.
+
+### Claude API
+
+Use the [MCP connector](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector). ZakatFlow needs no token of its own.
+
+```bash
+curl https://api.anthropic.com/v1/messages \
+  -H "x-api-key: $ANTHROPIC_API_KEY" \
+  -H "anthropic-version: 2023-06-01" \
+  -H "anthropic-beta: mcp-client-2025-11-20" \
+  -H "content-type: application/json" \
+  -d '{
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 1024,
+    "messages": [{
+      "role": "user",
+      "content": "Calculate my zakat on $25,000 cash and $40,000 in long-term index funds using the Hanafi method."
+    }],
+    "mcp_servers": [{
+      "type": "url",
+      "url": "https://mcp.zakatflow.org/mcp",
+      "name": "zakatflow"
+    }],
+    "tools": [{
+      "type": "mcp_toolset",
+      "mcp_server_name": "zakatflow"
+    }]
+  }'
+```
+
 ## Try it
 
 - Calculate my zakat on $25,000 cash, $40,000 in long-term stocks and $3,000 in credit card debt due now using the Bradford methodology.
@@ -47,7 +84,7 @@ The amounts are examples. Metal prices change daily, so your nisab will differ. 
 | `parse_blob_input` | Picks dollar amounts out of notes you paste. Check them before you calculate | No |
 | `create_report_link` | Creates a link to the full report on zakatflow.org | No |
 | `view_legal` | Summarizes the privacy policy or terms | No |
-| `start_session` | Starts a temporary step-by-step calculation | Creates a session that expires after 30 minutes of inactivity |
+| `start_session` | Starts a temporary step-by-step calculation | Creates a session that expires 30 minutes after the last change |
 | `add_asset` | Adds, corrects, reclassifies, removes or skips an amount in that calculation, or finishes it | Updates the temporary session |
 
 ZakatFlow can't move money, make donations or connect to your bank.
@@ -58,7 +95,10 @@ Bradford (the default), Hanafi, Shafi'i, Maliki, Hanbali, AMJA, Al-Qaradawi and 
 
 ## Your data
 
-- The amounts you give Claude are sent to ZakatFlow's server, used for the calculation and discarded. Step-by-step sessions stay in server memory and expire after 30 minutes of inactivity.
+- The amounts you give Claude are sent to ZakatFlow's server, processed in memory and discarded after the response. Step-by-step sessions stay in server memory and expire 30 minutes after the last change.
+- When Claude makes an estimate or comparison, ZakatFlow saves an anonymized record for its usage statistics. The record holds your total assets rounded to the nearest $1,000, your Zakat due rounded to the nearest $100, the date and time, the fact that it came from Claude, and a one-way code that prevents double counting. It doesn't hold your exact amounts, your name or your conversation.
+- The same estimate is counted once a day. If you change your amounts and calculate again, that can be counted as a new estimate.
+- A saved record can't be traced back to you, so ZakatFlow can't look it up or remove it.
 - A report link contains your figures in the link itself. Anyone who has the link can see them, so share it with care.
 - Don't enter account numbers, passwords or government IDs. ZakatFlow never needs them.
 
