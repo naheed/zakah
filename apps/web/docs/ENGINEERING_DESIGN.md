@@ -186,7 +186,7 @@ The `Tests` workflow runs every layer on each pull request. If you change a ruli
 
 ### 6.1 ZMCS Compliance Tests
 
-All 8 presets are validated against a comprehensive compliance suite (`zmcs_compliance.test.ts`):
+All 9 presets are validated against a comprehensive compliance suite (`zmcs_compliance.test.ts`):
 
 - Schema validation (all presets pass Zod)
 - Metadata completeness

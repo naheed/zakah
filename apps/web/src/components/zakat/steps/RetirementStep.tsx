@@ -40,16 +40,18 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
   const accessibleIRA = calculateRetirementZakatable(data.traditionalIRABalance, data, effectiveConfig);
   const isHousehold = data.isHousehold;
   const isBradfordMode = data.madhab === 'bradford';
+  // Pensions counted by what the fund holds: age, tax and access make no difference
+  const isFundShareMode = effectiveConfig.assets.retirement.zakatability === 'underlying_assets';
   const rothContributionsPercent = Math.round((effectiveConfig.assets.retirement.roth_contributions_rate ?? 1) * 100);
   const asksFirstAccessYear = !isUnder59Half && !!effectiveConfig.assets.retirement.first_access_method;
   const isFirstAccess = isFirstAccessAssessment(data, effectiveConfig);
-  const amountNote = isFirstAccess ? '(One time, after tax)' : isBradfordMode ? '(30% of market value)' : '(After tax/penalty)';
+  const fundSharePercent = Math.round((effectiveConfig.assets.retirement.unspecified_fund_rate ?? 1) * 100);
+  const amountNote = isFundShareMode ? `(${fundSharePercent}% of the balance)` : isFirstAccess ? '(One time, after tax)' : isBradfordMode ? '(30% of market value)' : '(After tax/penalty)';
   const showBradfordExempt = isBradfordMode && isUnder59Half;
 
   return (
     <AssetStepWrapper
       content={retirementContent}
-      introMadhab={data.madhab}
       stepId="retirement"
       questionNumber={questionNumber}
       data={data}
@@ -79,101 +81,103 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
         </div>
       )}
 
-      <div className="flex flex-col gap-4 p-4 bg-accent rounded-lg">
-        <div className="flex items-center justify-between">
-          <div>
-            <Label className="text-foreground">Are you over 59½?</Label>
-            <p className="text-sm text-muted-foreground">No early withdrawal penalty</p>
-          </div>
-          <Switch
-            checked={!isUnder59Half}
-            onCheckedChange={(checked) => updateData({
-              isOver59Half: checked,
-              // An age from a report link would otherwise keep the switch on
-              ...(!checked ? { isFirstRetirementAccessYear: false } : {}),
-              ...(!checked && data.age >= 59.5 ? { age: defaultFormData.age } : {}),
-            })}
-            aria-label="Are you over 59 and a half years old"
-          />
-        </div>
-
-        {asksFirstAccessYear && (
-          <>
-            <div className="h-px bg-border/50" />
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <Label className="text-foreground">Is this your first Zakat since these accounts became penalty-free?</Label>
-                <p className="text-sm text-muted-foreground">
-                  Usually the year you turn 59½. Zakat is due once on the full balance after tax. In later years, turn this off and 30% counts.
-                </p>
-              </div>
-              <Switch
-                checked={!!data.isFirstRetirementAccessYear}
-                onCheckedChange={(checked) => updateData({ isFirstRetirementAccessYear: checked })}
-                aria-label="First Zakat since retirement accounts became penalty-free"
-              />
+      {!isFundShareMode && (
+        <div className="flex flex-col gap-4 p-4 bg-accent rounded-lg">
+          <div className="flex items-center justify-between">
+            <div>
+              <Label className="text-foreground">Are you over 59½?</Label>
+              <p className="text-sm text-muted-foreground">No early withdrawal penalty</p>
             </div>
-            {isFirstAccess && (
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <Label className="text-foreground">Estimated income tax rate</Label>
-                  <span className="text-sm font-mono bg-background px-2 py-0.5 rounded border">
-                    {Math.round(data.estimatedTaxRate * 100)}%
-                  </span>
+            <Switch
+              checked={!isUnder59Half}
+              onCheckedChange={(checked) => updateData({
+                isOver59Half: checked,
+                // An age from a report link would otherwise keep the switch on
+                ...(!checked ? { isFirstRetirementAccessYear: false } : {}),
+                ...(!checked && data.age >= 59.5 ? { age: defaultFormData.age } : {}),
+              })}
+              aria-label="Are you over 59 and a half years old"
+            />
+          </div>
+
+          {asksFirstAccessYear && (
+            <>
+              <div className="h-px bg-border/50" />
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <Label className="text-foreground">Is this your first Zakat since these accounts became penalty-free?</Label>
+                  <p className="text-sm text-muted-foreground">
+                    Usually the year you turn 59½. Zakat is due once on the full balance after tax. In later years, turn this off and 30% counts.
+                  </p>
                 </div>
-                <Slider
-                  value={[Math.round(data.estimatedTaxRate * 100)]}
-                  onValueChange={(vals) => updateData({ estimatedTaxRate: vals[0] / 100 })}
-                  max={60}
-                  step={1}
-                  aria-label="Estimated income tax rate"
+                <Switch
+                  checked={!!data.isFirstRetirementAccessYear}
+                  onCheckedChange={(checked) => updateData({ isFirstRetirementAccessYear: checked })}
+                  aria-label="First Zakat since retirement accounts became penalty-free"
                 />
-                <p className="text-xs text-muted-foreground mt-1.5">
-                  Federal and state tax if you withdrew the full balance. Roth earnings are counted without tax.
-                </p>
               </div>
-            )}
-          </>
-        )}
+              {isFirstAccess && (
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <Label className="text-foreground">Estimated income tax rate</Label>
+                    <span className="text-sm font-mono bg-background px-2 py-0.5 rounded border">
+                      {Math.round(data.estimatedTaxRate * 100)}%
+                    </span>
+                  </div>
+                  <Slider
+                    value={[Math.round(data.estimatedTaxRate * 100)]}
+                    onValueChange={(vals) => updateData({ estimatedTaxRate: vals[0] / 100 })}
+                    max={60}
+                    step={1}
+                    aria-label="Estimated income tax rate"
+                  />
+                  <p className="text-xs text-muted-foreground mt-1.5">
+                    Federal and state tax if you withdrew the full balance. Roth earnings are counted without tax.
+                  </p>
+                </div>
+              )}
+            </>
+          )}
 
-        <div className="h-px bg-border/50" />
+          <div className="h-px bg-border/50" />
 
-        <div className="flex items-center justify-between">
-          <div>
-            <Label className="text-foreground">Does your employer allow early withdrawal?</Label>
-            <p className="text-sm text-muted-foreground">Even if there is a penalty</p>
+          <div className="flex items-center justify-between">
+            <div>
+              <Label className="text-foreground">Does your employer allow early withdrawal?</Label>
+              <p className="text-sm text-muted-foreground">Even if there is a penalty</p>
+            </div>
+            <Switch
+              checked={data.retirementWithdrawalAllowed !== false} // Default to true if undefined
+              onCheckedChange={(checked) => updateData({ retirementWithdrawalAllowed: checked })}
+              aria-label="Does employer allow early withdrawal"
+            />
           </div>
-          <Switch
-            checked={data.retirementWithdrawalAllowed !== false} // Default to true if undefined
-            onCheckedChange={(checked) => updateData({ retirementWithdrawalAllowed: checked })}
-            aria-label="Does employer allow early withdrawal"
-          />
+
+          {data.retirementWithdrawalAllowed !== false && (
+            <div className="pt-2 animate-in fade-in slide-in-from-top-2">
+              <div className="flex items-center justify-between mb-2">
+                <Label className="text-foreground">Withdrawal Limit</Label>
+                <span className="text-sm font-mono bg-background px-2 py-0.5 rounded border">
+                  {Math.round((data.retirementWithdrawalLimit ?? 1) * 100)}%
+                </span>
+              </div>
+              <div className="flex items-center gap-4">
+                <Slider
+                  value={[(data.retirementWithdrawalLimit ?? 1) * 100]}
+                  onValueChange={(vals) => updateData({ retirementWithdrawalLimit: vals[0] / 100 })}
+                  max={100}
+                  step={5}
+                  aria-label="Share of the balance you can withdraw"
+                  className="flex-1"
+                />
+              </div>
+              <p className="text-xs text-muted-foreground mt-1.5">
+                Percentage of vested balance you can access today
+              </p>
+            </div>
+          )}
         </div>
-
-        {data.retirementWithdrawalAllowed !== false && (
-          <div className="pt-2 animate-in fade-in slide-in-from-top-2">
-            <div className="flex items-center justify-between mb-2">
-              <Label className="text-foreground">Withdrawal Limit</Label>
-              <span className="text-sm font-mono bg-background px-2 py-0.5 rounded border">
-                {Math.round((data.retirementWithdrawalLimit ?? 1) * 100)}%
-              </span>
-            </div>
-            <div className="flex items-center gap-4">
-              <Slider
-                value={[(data.retirementWithdrawalLimit ?? 1) * 100]}
-                onValueChange={(vals) => updateData({ retirementWithdrawalLimit: vals[0] / 100 })}
-                max={100}
-                step={5}
-                aria-label="Share of the balance you can withdraw"
-                className="flex-1"
-              />
-            </div>
-            <p className="text-xs text-muted-foreground mt-1.5">
-              Percentage of vested balance you can access today
-            </p>
-          </div>
-        )}
-      </div>
+      )}
 
       <div className="space-y-3">
         <div className="flex items-center gap-2">
@@ -254,7 +258,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
         />
         <CurrencyInput
           label="Earnings (Growth)"
-          description={showBradfordExempt ? "Exempt under Sheikh Joe Bradford rule" : "Subject to penalty if under 59½"}
+          description={showBradfordExempt ? "Exempt under Sheikh Joe Bradford rule" : isFundShareMode ? `${fundSharePercent}% is Zakatable at any age` : "Subject to penalty if under 59½"}
           householdDescription="Combined Roth IRA earnings for all family members"
           isHousehold={isHousehold}
           value={data.rothIRAEarnings}

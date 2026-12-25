@@ -66,6 +66,10 @@ export interface StepContent {
       summary: string;
       deepLink?: string;
     };
+    uk_nzf?: {
+      summary: string;
+      deepLink?: string;
+    };
   };
   /** Tips shown with the question. Use 'summary' for always-visible text, 'details' for expandable content */
   tips?: Array<{
@@ -133,13 +137,17 @@ export const nisabContent: StepContent = {
       summary: "Dr. Al-Qaradawi's view uses the gold standard (85g of gold), so that people with modest savings don't owe Zakat.",
       deepLink: "/methodology#nisab",
     },
+    uk_nzf: {
+      summary: "UK, based on NZF's published guidance: the silver standard is the default (612.36g). You can switch to gold (87.48g) in Settings.",
+      deepLink: "/methodology#nisab",
+    },
   },
   learnMore: {
     title: "Understanding the Niṣāb Threshold",
     content: `The niṣāb acts as the "poverty line in reverse"—it is the threshold of sufficiency. Wealth below this limit is exempt, while wealth above it triggers the Zakat obligation.
 
 **Historical Basis:**
-The Prophet Muhammad (ﷺ) set the niṣāb for gold at 20 mithqals (≈85 grams) and for silver at 200 dirhams (≈595 grams). Hanafi scholars convert these to 87.48 and 612.36 grams, which our Hanafi method uses.
+The Prophet Muhammad (ﷺ) set the niṣāb for gold at 20 mithqals (≈85 grams) and for silver at 200 dirhams (≈595 grams). Hanafi scholars convert these to 87.48 and 612.36 grams, which our Hanafi and UK methods use.
 
 **The Modern Divergence:**
 • **Gold Standard** (85g) ≈ $6,500–$7,000 USD — exempts more people
@@ -389,6 +397,10 @@ export const investmentsContent: StepContent = {
       summary: "Imam Tahir Anwar's view: All shares are Zakatable at 100% of market value, whether held long term or traded.",
       deepLink: "/methodology#stocks",
     },
+    uk_nzf: {
+      summary: "UK, based on NZF's published guidance: long-term shares count at 25% of their market value, including those in a stocks and shares ISA. Shares you bought to resell count in full.",
+      deepLink: "/methodology#stocks",
+    },
   },
   learnMore: {
     title: "Stocks & The Mudir/Muḥtakir Distinction",
@@ -452,6 +464,10 @@ export const retirementContent: StepContent = {
       summary: "Imam Tahir Anwar's view: Your full vested balance is Zakatable, including Roth contributions.",
       deepLink: "/methodology#retirement",
     },
+    uk_nzf: {
+      summary: "UK, based on NZF's published guidance: pensions count at any age, on the share of the fund held in Zakatable assets. US accounts have no UK fund type, so they count at 27%, the share for an equity fund.",
+      deepLink: "/methodology#retirement",
+    },
   },
   learnMore: {
     title: "Retirement Accounts & Complete Ownership",
@@ -512,6 +528,10 @@ export const preciousMetalsContent: StepContent = {
       summary: "Dr. Al-Qaradawi's view: Investment bullion is Zakatable. Personal jewelry is EXEMPT, though paying on it is recommended; hoarded or excessive jewelry is Zakatable.",
       deepLink: "/methodology#metals",
     },
+    uk_nzf: {
+      summary: "UK, based on NZF's published guidance: all gold and silver is Zakatable, including jewelry you wear.",
+      deepLink: "/methodology#metals",
+    },
   },
   learnMore: {
     title: "Gold, Silver & The Jewelry Debate",
@@ -569,6 +589,10 @@ export const cryptoContent: StepContent = {
     },
     hanbali: {
       summary: "Hanbali view: Crypto is treated as trade goods if held for profit. Full market value is Zakatable. Staking rewards are Zakatable when vested.",
+      deepLink: "/methodology#crypto",
+    },
+    uk_nzf: {
+      summary: "UK, based on NZF's published guidance: crypto is Zakatable at its full market value on your Zakat date.",
       deepLink: "/methodology#crypto",
     },
   },
@@ -661,6 +685,10 @@ export const realEstateContent: StepContent = {
       summary: "Dr. Al-Qaradawi's view: Pay 10% of net rental income, by analogy with farmland, and nothing on the property's value. Property held for sale is Zakatable at full market value.",
       deepLink: "/methodology#realestate",
     },
+    uk_nzf: {
+      summary: "UK, based on NZF's published guidance: property and land bought to resell, or for its price to rise, count at full market value. For a rental property, only the rent you still hold counts.",
+      deepLink: "/methodology#realestate",
+    },
   },
   learnMore: {
     title: "Real Estate Zakat Rules",
@@ -701,6 +729,10 @@ export const businessContent: StepContent = {
     },
     shafii: {
       summary: "Business assets held for trade are Zakatable. Calculate: (Liquid Assets + Inventory) - Immediate Debts.",
+      deepLink: "/methodology#business",
+    },
+    uk_nzf: {
+      summary: "UK, based on NZF's published guidance: business cash, stock, raw materials and unpaid invoices for goods count. Money owed for services does not count until it is paid, so leave it out. Fixed assets do not count.",
       deepLink: "/methodology#business",
     },
   },
@@ -793,6 +825,10 @@ export const debtOwedContent: StepContent = {
       summary: "Hanbali view: Good debt is Zakatable annually. Bad debt follows the one-year-upon-recovery rule.",
       deepLink: "/methodology#debts",
     },
+    uk_nzf: {
+      summary: "UK, based on NZF's published guidance: loans you expect to get back count now. Unpaid wages, dowry and inheritance count once you receive them.",
+      deepLink: "/methodology#debts",
+    },
   },
   learnMore: {
     title: "Receivables: Good Debt vs Bad Debt",
@@ -845,6 +881,10 @@ export const liabilitiesContent: StepContent = {
     },
     qaradawi: {
       summary: "Dr. Al-Qaradawi's view: Debts due within the coming year are deductible. Enter one month's mortgage and living costs, and we deduct the next 12 months of each.",
+      deepLink: "/methodology#debts",
+    },
+    uk_nzf: {
+      summary: "UK, based on NZF's published guidance: enter one month's mortgage and student loan payments, without the interest, and we deduct the next 12 months of each. Leave out a debt you can comfortably repay after paying Zakat. Bills already due are deducted, but upcoming living costs are not.",
       deepLink: "/methodology#debts",
     },
   },

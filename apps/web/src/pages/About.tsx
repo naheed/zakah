@@ -34,7 +34,7 @@ export default function About() {
       {/* Trust Signals */}
       <StaggerItem variant="slide-up">
         <p className="text-lg md:text-xl text-muted-foreground mt-4 leading-relaxed">
-          Eight scholarly methodologies. Open source code you can audit.
+          Nine scholarly methodologies. Open source code you can audit.
           <br />
           Built for the Ummah, by one of your own.
         </p>
@@ -71,7 +71,7 @@ export default function About() {
   return (
     <ArticleLayout
       title="About"
-      description="Zakat is worship. Eight scholarly methodologies, open source code, and precision tools — built for the Ummah."
+      description="Zakat is worship. Nine scholarly methodologies, open source code, and precision tools — built for the Ummah."
       urlPath="/about"
       headerContent={headerContent}
       showBackButton={true}
@@ -113,7 +113,7 @@ export default function About() {
               </summary>
               <div className="mt-4 text-muted-foreground leading-relaxed space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
                 <p>
-                  Every calculation rule is documented, sourced, and transparent. ZakatFlow supports eight scholarly methodologies — Hanafi, Shafi'i, Maliki, Hanbali, Bradford, AMJA, Tahir Anwar, and Al-Qaradawi — so you can choose the one that aligns with your conviction.
+                  Every calculation rule is documented, sourced, and transparent. ZakatFlow supports nine scholarly methodologies — Hanafi, Shafi'i, Maliki, Hanbali, Bradford, AMJA, Tahir Anwar, Al-Qaradawi, and one for the UK based on NZF's published guidance — so you can choose the one that aligns with your conviction.
                 </p>
                 <p>
                   We maintain a comprehensive{" "}

@@ -48,7 +48,7 @@ export function HeroSection({ onNext, ctaRef }: HeroSectionProps) {
                             <span className="text-primary">{hero.headlineAccent}</span>
                         </h1>
                         <p className="text-xl md:text-2xl text-muted-foreground leading-relaxed max-w-xl">
-                            Navigate your complex portfolio—401(k)s, crypto, gold, trusts, and more—across <a href="/methodology" className="text-foreground underline decoration-dotted underline-offset-4 hover:text-primary transition-colors">8 scholarly methodologies</a>. Generate a detailed PDF or CSV report in minutes. Private, secure, and accurate.
+                            Navigate your complex portfolio—401(k)s, crypto, gold, trusts, and more—across <a href="/methodology" className="text-foreground underline decoration-dotted underline-offset-4 hover:text-primary transition-colors">9 scholarly methodologies</a>. Generate a detailed PDF or CSV report in minutes. Private, secure, and accurate.
                         </p>
                     </div>
 

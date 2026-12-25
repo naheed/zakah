@@ -5,7 +5,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { calculateZakat, ZAKAT_PRESETS } from '@zakatflow/core';
 import { createMcpServer } from '../app.js';
 import { breakdownSchema, differenceSchema, explainResult } from '../tools/explanation.js';
-import { financialFields, toFormData } from '../tools/financial_input.js';
+import { financialFields, MADHAB_IDS, toFormData } from '../tools/financial_input.js';
 
 const prices = { silver: 42, gold: 3600, asOf: '2026-12-24' };
 vi.mock('../prices.js', async importOriginal => ({
@@ -98,7 +98,7 @@ describe('calculation explanations', () => {
         result.enhancedBreakdown.liquidAssets.items[0].zakatableAmount = 1;
         expect(explainResult(input, data, result)).toMatchObject({ reconciled: false, items: [] });
     });
-    it.each(Object.keys(ZAKAT_PRESETS))('reconciles every exposed balance independently for %s', (method) => {
+    it.each(MADHAB_IDS)('reconciles every exposed balance independently for %s', (method) => {
         const fields = Object.keys(financialFields).filter(field => !['over_59_half', 'first_retirement_access_year', 'gold_karat'].includes(field));
         expect(fields.length).toBeGreaterThan(30);
         for (const field of fields) {

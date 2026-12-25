@@ -23,7 +23,7 @@
 export const hero = {
     headline: 'Zakat,',
     headlineAccent: 'Clarified.',
-    subhead: "Navigate your complex portfolio—401(k)s, crypto, gold, trusts, and more—across 8 scholarly methodologies. Generate a detailed PDF or CSV report in minutes. Private, secure, and accurate.",
+    subhead: "Navigate your complex portfolio—401(k)s, crypto, gold, trusts, and more—across 9 scholarly methodologies. Generate a detailed PDF or CSV report in minutes. Private, secure, and accurate.",
     cta: "Start Calculating",
     previewPdf: "Preview PDF Report",
     downloadCsv: "Download CSV Sample",
@@ -79,7 +79,7 @@ export const threeWays = {
 } as const;
 
 export const whatsCovered = {
-    heading: '8 methodologies. 10 asset classes.',
+    heading: '9 methodologies. 10 asset classes.',
     subhead: 'Your scholar, your assets — calculated with precision.',
     // Methodologies with corrected labels and distinguishing keys
     methodologies: [
@@ -91,6 +91,7 @@ export const whatsCovered = {
         { name: "Shafi'i", tradition: "Classical", key: "No debt deductions" },
         { name: "Maliki", tradition: "Classical", key: "Jewelry exempt, 12-month debt rule" },
         { name: "Hanbali", tradition: "Classical", key: "Full debt deduction, jewelry exempt" },
+        { name: "UK (NZF guidance)", tradition: "UK", key: "Pensions by fund type, 25% of shares" },
     ],
     assets: [
         { id: "Cash & Savings", label: "Cash" },
@@ -134,5 +135,5 @@ export const finalCta = {
 } as const;
 
 export const footer = {
-    methodologyDisclaimer: "8 Scholarly Methodologies: Sheikh Joe Bradford (Default), AMJA & Classical Opinions",
+    methodologyDisclaimer: "9 Scholarly Methodologies: Sheikh Joe Bradford (Default), AMJA & Classical Opinions",
 } as const;

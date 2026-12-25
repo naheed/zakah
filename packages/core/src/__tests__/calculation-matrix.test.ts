@@ -16,7 +16,7 @@ import { ZakatFormData } from '../zakatTypes';
 // CALCULATION PERMUTATION MATRIX
 // =============================================================================
 // Replaces the 96-scenario Playwright E2E matrix with sub-second Vitest assertions.
-// Tests 8 madhabs × 4 asset mixes × 3 liability states = 96 cases.
+// Tests 9 madhabs × 4 asset mixes × 3 liability states = 108 cases.
 //
 // This validates that calculateZakat() produces correct results across the full
 // methodology × asset × debt permutation space — the same verification that
@@ -32,6 +32,7 @@ const STOCK_RATES: Partial<Record<Madhab, number>> = {
     qaradawi: 0.30,    // underlying_assets proxy
     amja: 0.0,         // income_only — passive investments NOT zakatable
     // All others: 1.0 (market_value)
+    uk_nzf: 0.25,      // NZF's published shortcut for long-term shares
 };
 
 // Liability handling: Shafii = no_deduction; all others deduct credit card
@@ -80,7 +81,7 @@ function calculateExpected(
 // ---------------------------------------------------------------------------
 const MADHABS: Madhab[] = [
     'bradford', 'hanafi', 'shafii', 'maliki',
-    'hanbali', 'amja', 'tahir_anwar', 'qaradawi'
+    'hanbali', 'amja', 'tahir_anwar', 'qaradawi', 'uk_nzf'
 ];
 
 const ASSET_MIXES = [
@@ -134,11 +135,11 @@ for (const madhab of MADHABS) {
 // ---------------------------------------------------------------------------
 // Matrix Runner
 // ---------------------------------------------------------------------------
-describe('Calculation Permutation Matrix (8×4×3 = 96 cases)', () => {
+describe('Calculation Permutation Matrix (9×4×3 = 108 cases)', () => {
 
-    // Sanity: we have exactly 96 cases
-    it('has 96 permutation cases', () => {
-        expect(MATRIX.length).toBe(96);
+    // Sanity: we have exactly 108 cases
+    it('has 108 permutation cases', () => {
+        expect(MATRIX.length).toBe(108);
     });
 
     it.each(MATRIX)(

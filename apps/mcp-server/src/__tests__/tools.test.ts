@@ -9,7 +9,8 @@
 
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { GRAMS_PER_OUNCE, ZAKAT_PRESETS, calculateZakat } from '@zakatflow/core';
-import { MADHABS, RENTAL_RATE, expectedZakat, type AssetField, type LiabilityField } from '../../../../packages/core/src/__tests__/methodologyRulebook.js';
+import { MADHAB_IDS } from '../tools/financial_input.js';
+import { RENTAL_RATE, expectedZakat, type AssetField, type LiabilityField } from '../../../../packages/core/src/__tests__/methodologyRulebook.js';
 import * as gateway from '../gateway.js';
 import { registerDeleteData } from '../tools/delete_data.js';
 import { connectClient, openReportLink, type ToolArgs } from './helpers/client.js';
@@ -74,7 +75,7 @@ describe('calculate_zakat', () => {
         expect(amounts.sort()).toEqual([...Object.keys(FIELDS), ...WEIGHTS].sort());
     });
 
-    describe.each(MADHABS)('%s', (madhab) => {
+    describe.each(MADHAB_IDS)('%s', (madhab) => {
         it.each(Object.entries(FIELDS))('counts %s as the rulebook says', async (field, formField) => {
             for (const over59Half of [false, true]) {
                 const amount = field === 'cash' ? CASH : 4321;
@@ -207,8 +208,8 @@ describe('a step-by-step session', () => {
 describe('list_methodologies', () => {
     it('lists all of them, with the special rental rate in the rulebook', async () => {
         const text = JSON.stringify(await mcp.call('list_methodologies'));
-        for (const madhab of MADHABS) expect(text).toContain(ZAKAT_PRESETS[madhab].meta.name);
-        for (const madhab of MADHABS) {
+        for (const madhab of MADHAB_IDS) expect(text).toContain(ZAKAT_PRESETS[madhab].meta.name);
+        for (const madhab of MADHAB_IDS) {
             expect(ZAKAT_PRESETS[madhab].assets.real_estate.rental_property.income_rate).toBe(RENTAL_RATE[madhab]);
         }
     });

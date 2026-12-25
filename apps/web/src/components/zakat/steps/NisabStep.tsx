@@ -46,7 +46,7 @@ export function NisabStep({ data, updateData, questionNumber }: NisabStepProps) 
   const currentNisab = data.nisabStandard === 'gold' ? goldNisab : silverNisab;
 
   return (
-    <QuestionLayout content={nisabContent} questionNumber={questionNumber}>
+    <QuestionLayout content={nisabContent} questionNumber={questionNumber} madhab={data.madhab}>
       {/* Nisab Standard Selection */}
       <div className="space-y-3">
         <h3 className="font-medium text-foreground">Niṣāb Standard</h3>
