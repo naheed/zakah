@@ -150,7 +150,7 @@ test('every control is reachable in reading order with a visible focus ring', as
         await send(page, payload);
         const controls = ui.locator('a[href], button, select');
         await expect(controls).toHaveCount(names.length);
-        // Two cards in a row can have as many controls. Focus set on the old card is lost with it.
+        // Two cards can have the same number of controls, so wait for this card before moving focus.
         await expect(controls.first()).toHaveAccessibleName(names[0]);
         await controls.first().focus();
         for (const [index, name] of names.entries()) {
