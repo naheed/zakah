@@ -137,7 +137,7 @@ serve(async (req) => {
             );
         }
 
-        const { public_token, institution } = await req.json();
+        const { public_token } = await req.json();
         if (!public_token) {
             throw new Error("Missing public_token");
         }
@@ -194,15 +194,13 @@ serve(async (req) => {
 
         // Store the encrypted access token and item
 
-        // Store Plaid item in database
+        // Store Plaid item in database. The browser adds the bank's name, encrypted with the user's key.
         const { data: plaidItem, error: itemError } = await supabase
             .from("plaid_items")
             .insert({
                 user_id: user.id,
                 access_token: await encryptToken(accessToken, Deno.env.get("PLAID_ENCRYPTION_KEY")!),
                 item_id: itemId,
-                institution_id: institution?.institution_id,
-                institution_name: institution?.name,
                 status: "ACTIVE",
             })
             .select()

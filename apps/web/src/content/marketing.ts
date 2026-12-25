@@ -74,7 +74,7 @@ export const threeWays = {
     },
     bank: {
         title: "Connect your bank",
-        description: "Link via Plaid for real-time balances. Your data is encrypted with a key only you control."
+        description: "Link via Plaid for real-time balances. Your data is encrypted before it is stored."
     }
 } as const;
 

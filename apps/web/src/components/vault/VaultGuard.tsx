@@ -80,9 +80,9 @@ export function VaultGuard({
         try {
             console.log('[VaultGuard] Initializing vault with mode:', mode);
             const result = await initializeVault(mode);
-            console.log('[VaultGuard] Vault initialized, showing phrase');
             setGeneratedPhrase(result.phrase ?? '');
-            setSetupStep('phrase');
+            // With the key in the account, there is no phrase to write down
+            setSetupStep(result.phrase ? 'phrase' : 'complete');
         } catch (error) {
             console.error('[VaultGuard] Initialization failed:', error);
             setInitError(error instanceof Error ? error.message : 'Failed to initialize vault');
@@ -149,6 +149,18 @@ export function VaultGuard({
                     phrase={generatedPhrase}
                     onConfirm={handlePhraseConfirm}
                 />
+            </>
+        );
+    }
+
+    // Never offer setup here: the account may already have a key
+    if (status === 'unavailable') {
+        return (
+            <>
+                <p role="alert" className="bg-destructive/10 px-4 py-3 text-center text-sm text-foreground">
+                    Your saved data can&apos;t be opened right now. Check your connection, then reload the page.
+                </p>
+                {children}
             </>
         );
     }
