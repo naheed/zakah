@@ -3,9 +3,8 @@
 
 async function backfill() {
     const SUPABASE_URL = process.env.VITE_SUPABASE_URL;
-    const SUPABASE_KEY = process.env.VITE_SUPABASE_ANON_KEY;
-    // In a real script we might need the service role key if RLS blocks us, 
-    // but for now let's try calling the function assuming it's public or we have the key.
+    const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    // The function refuses a backfill without the service role key
 
     if (!SUPABASE_URL || !SUPABASE_KEY) {
         console.error("Missing Env Variables");
