@@ -102,6 +102,7 @@ interface ResultsStepProps {
   calculationName?: string;
   savedCalculationId?: string;
   onCalculationSaved?: (id: string) => void;
+  onStartOver?: () => void;
   onEditCalculation?: () => void;
 }
 
@@ -112,6 +113,7 @@ export function ResultsStep({
   calculationName,
   savedCalculationId,
   onCalculationSaved,
+  onStartOver,
   onEditCalculation
 }: ResultsStepProps) {
   const { toast } = useToast();
@@ -251,6 +253,7 @@ export function ResultsStep({
   const handleReset = () => {
     isResetting.current = true;
     resetCalculator();
+    onStartOver?.();
     window.scrollTo({ top: 0 });
   };
 

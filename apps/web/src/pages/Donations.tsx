@@ -16,7 +16,7 @@
  */
 
 import { useCurrency } from "@/hooks/useCurrency";
-import { getMetalPrices } from "@/lib/region";
+import { getMetalPrices, isUK } from "@/lib/region";
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -285,6 +285,11 @@ export default function Donations() {
                         {/* Donation History */}
                         <div className="space-y-4">
                             <h2 className="text-lg font-semibold text-foreground">Donation History</h2>
+                            {isUK(formData) && summary.donations.length > 0 && (
+                                <p className="text-sm text-muted-foreground">
+                                    Amounts are shown in pounds. Anything you recorded in dollars has not been converted.
+                                </p>
+                            )}
 
                             {summary.donations.length === 0 ? (
                                 <Card className="text-center py-8">

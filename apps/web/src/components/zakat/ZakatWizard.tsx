@@ -296,6 +296,12 @@ export function ZakatWizard() {
 
   const questionNumber = getQuestionNumber();
 
+  // A new calculation must not be saved over the report that was open before it
+  const forgetSavedReport = () => {
+    setCalculationName(undefined);
+    setSavedCalculationId(undefined);
+  };
+
   // Handle loading a saved calculation from WelcomeStep
   const handleLoadCalculation = (calc: SavedCalculation) => {
     setFormData(calc.form_data);
@@ -327,7 +333,7 @@ export function ZakatWizard() {
 
     switch (currentStep.id) {
       case 'welcome':
-        return <WelcomeStep onNext={goToNext} onLoadCalculation={handleLoadCalculation} onViewResults={handleViewResults} />;
+        return <WelcomeStep onNext={goToNext} onLoadCalculation={handleLoadCalculation} onStartOver={forgetSavedReport} onViewResults={handleViewResults} />;
       case 'setup':
         return <SetupStep />;
       case 'upload-first':
@@ -373,6 +379,7 @@ export function ZakatWizard() {
             calculationName={calculationName}
             savedCalculationId={savedCalculationId}
             onCalculationSaved={setSavedCalculationId}
+            onStartOver={forgetSavedReport}
             onEditCalculation={() => setCurrentStepIndex(1)}
           />
         );

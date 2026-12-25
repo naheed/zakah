@@ -69,6 +69,7 @@ import { PrivacyShield } from "@/components/vault/PrivacyShield";
 interface WelcomeStepProps {
   onNext: () => void;
   onLoadCalculation?: (calculation: SavedCalculation) => void;
+  onStartOver?: () => void;
   onViewResults?: () => void;
 }
 
@@ -76,7 +77,7 @@ interface WelcomeStepProps {
 // Value proposition badges removed for cleaner UI
 // import { valueBadges } from "@/content/marketing";
 
-export function WelcomeStep({ onNext, onLoadCalculation, onViewResults }: WelcomeStepProps) {
+export function WelcomeStep({ onNext, onLoadCalculation, onStartOver, onViewResults }: WelcomeStepProps) {
   const { user, signInWithGoogle } = useAuth();
   const { data: metrics, isLoading: metricsLoading } = useUsageMetrics();
   const { stats: userStats, fetchStats: fetchUserStats } = useReferral();
@@ -275,7 +276,7 @@ export function WelcomeStep({ onNext, onLoadCalculation, onViewResults }: Welcom
                       </CardContent>
                     </Card>
                     <div className="text-center mt-3">
-                      <Button variant="link" size="sm" onClick={() => { startFresh(); onNext(); }} className="text-muted-foreground hover:text-destructive text-xs">
+                      <Button variant="link" size="sm" onClick={() => { startFresh(); onStartOver?.(); onNext(); }} className="text-muted-foreground hover:text-destructive text-xs">
                         {c.wizard.welcome.discardPrompt}
                       </Button>
                     </div>
@@ -351,7 +352,7 @@ export function WelcomeStep({ onNext, onLoadCalculation, onViewResults }: Welcom
                 >
                   <Button
                     variant="outline"
-                    onClick={() => { startFresh(); onNext(); }}
+                    onClick={() => { startFresh(); onStartOver?.(); onNext(); }}
                     className="gap-2"
                   >
                     <Calculator weight="duotone" className="w-4 h-4" />

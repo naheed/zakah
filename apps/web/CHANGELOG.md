@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - **Start Over** on the results page now clears the calculation, after asking. Before, it only reloaded the page.
+- **Saved reports**: A calculation started after opening a saved report is saved as a new one. Before, it could replace the saved report.
 - **Hijri date**: Reports show the real Hijri date. Before, every report said Jumada II 4, 1447.
 - **Metal prices in reports**: The results page and the CSV show the prices the calculation used, and say when backup prices are in use.
 - **Zakat rate**: Reports for a solar year say 2.577% instead of 2.5%.
