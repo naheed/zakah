@@ -178,7 +178,17 @@ describe('deductions without a rule for each debt', () => {
         expect(deductions('no_deduction')).toEqual({});
         expect(deductions('full_deduction', false)).toEqual({});
     });
+    it('leaves out every kind of debt that a methodology excludes', () => {
+        const none = Object.fromEntries(['living_expenses', 'insurance', 'credit_cards', 'unpaid_bills', 'housing', 'student_loans', 'taxes'].map(type => [type, 'none']));
+        const personal_debt = { ...DEFAULT_CONFIG.liabilities.personal_debt, types: none } as ZakatMethodologyConfig['liabilities']['personal_debt'];
+        expect(calculateLiabilityDeductions(debts, { ...DEFAULT_CONFIG, liabilities: { ...DEFAULT_CONFIG.liabilities, personal_debt } })).toEqual([]);
+    });
     it('leaves out debts that were not entered', () => {
         expect(deductions('full_deduction', true, { ...defaultFormData, hasTaxPayments: true, creditCardBalance: 300 })).toEqual({ 'Credit Card': 300 });
     });
+});
+
+it('starts with every category switched off', () => {
+    const on = Object.entries(defaultFormData).filter(([, value]) => value === true).map(([field]) => field);
+    expect(on).toEqual(['retirementWithdrawalAllowed']);
 });
