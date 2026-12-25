@@ -14,7 +14,7 @@ When an AI assistant calls a ZakatFlow MCP tool, `apps/mcp-server` returns both 
 graph TB
     User["User (ChatGPT / Claude)"] --> Host["AI Host Client"]
     Host -->|"Streamable HTTP (POST /mcp)"| MCP["apps/mcp-server"]
-    MCP -->|"@zakatflow/core"| Engine["ZMCS v1.1.0 Engine"]
+    MCP -->|"@zakatflow/core"| Engine["ZMCS v1.2.0 Engine"]
     MCP -->|"structuredContent + ui:// resource"| Bridge["MCP Apps bridge (src/host.ts)"]
     Bridge -->|"PostMessage + Host Styles"| Widget["apps/chatgpt-widget (Sandboxed iframe)"]
     Widget -->|"User-initiated deep link"| Web["zakatflow.org"]
@@ -24,7 +24,7 @@ graph TB
 
 | Package | Responsibility | Key Dependencies |
 | :--- | :--- | :--- |
-| `packages/core` | ZMCS `v1.1.0` calculation engine, 8 presets, 8 agent protocols, Zod schemas | `zod` (zero UI deps) |
+| `packages/core` | ZMCS `v1.2.0` calculation engine, 8 presets, 8 agent protocols, Zod schemas | `zod` (zero UI deps) |
 | `apps/mcp-server` | Streamable HTTP & Stdio MCP tools, widget URI registration, ephemeral sessions, conversation evals | `@zakatflow/core`, `@modelcontextprotocol/sdk` |
 | `apps/chatgpt-widget` | Self-contained, unminified single-file widget + Playwright E2E/a11y suite | Preact (through the React API), Tailwind 4 |
 | `apps/openai-plugin` | OpenAI Portable Agent Plugin manifest (`plugin.json`), companion `SKILL.md`, ZIP builder | Zero runtime deps |
@@ -44,7 +44,7 @@ graph TB
 
 The Nisab card, and the result card with **Review inputs** open (example amounts):
 
-<img src="../images/nisab.png" alt="Nisab card for Hanafi showing $810.51 for 595 g of silver and the pricing date" width="480">
+<img src="../images/nisab.png" alt="Nisab card for Hanafi showing $834.16 for 612.36 g of silver and the pricing date" width="480">
 
 <img src="../images/review-inputs.png" alt="Result card with Review inputs open, listing each entered amount and how much of it counted" width="480">
 

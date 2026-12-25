@@ -47,6 +47,7 @@ const sessionInput = z.strictObject({
     separateHolding: z.boolean().optional()
         .describe("True when the user has made clear that this amount is not already part of a related balance, such as active trades listed apart from long-term stocks, or a mortgage payment apart from card debt. Otherwise a possible double count stays out of the subtotal."),
     madhab: method.optional().describe("New method for change_method only."),
+    gold_karat: financialFields.gold_karat.describe("Purity in karats, sent with gold_grams. One session has one purity. For pieces of different purity, enter the total pure weight (weight × karat ÷ 24) with gold_karat 24. Omit it if unknown. Pure gold is then assumed."),
     ...retirementAnswers,
 });
 
@@ -77,8 +78,8 @@ const pick = (details: ZakatSessionState['details'], fields: DetailField[]): Zak
     Object.fromEntries(fields.map(field => [field, details[field]]));
 
 /** The label, kind and unit that calculate_zakat shows for the same amount. */
-function describeDetail(field: DetailField, value: number) {
-    const { label, kind, unit } = reviewInputs({ cash: 0, [field]: value }).inputs.at(-1)!;
+function describeDetail(field: DetailField, value: number, gold_karat?: number) {
+    const { label, kind, unit } = reviewInputs({ cash: 0, [field]: value, gold_karat }).inputs.at(-1)!;
     return { field, label, kind, unit, value };
 }
 const isDollarAsset = (field: DetailField) => {
@@ -101,6 +102,7 @@ function confirmedInput(session: ZakatSessionState) {
         ...(session.review.loans === 'reviewed' && { loans }),
         ...(session.review.retirement === 'reviewed' && { retirement_total: retirement }),
         ...pick(session.details, enteredDetails(session).filter(field => !held.includes(field))),
+        ...(session.details.gold_grams && session.gold_karat !== undefined && { gold_karat: session.gold_karat }),
         ...(hasRetirement(session) && {
             over_59_half: session.over_59_half,
             first_retirement_access_year: session.first_retirement_access_year,
@@ -127,7 +129,8 @@ function nextStep(session: ZakatSessionState, unanswered: SessionAssetType[]) {
 function correction(before: ZakatSessionState, after: ZakatSessionState) {
     const entered = [...SESSION_ASSET_ORDER.filter(type => before.review[type] === 'reviewed'), ...enteredDetails(before)];
     const corrected = before.madhab !== after.madhab ? entered.length > 0
-        : entered.some(type => amountOf(before, type) !== amountOf(after, type));
+        : entered.some(type => amountOf(before, type) !== amountOf(after, type)
+            || (type === 'gold_grams' && (before.gold_karat ?? 24) !== (after.gold_karat ?? 24)));
     if (!corrected || !before.prices || !after.prices) return undefined;
     const basis = (session: ZakatSessionState, prices: MetalPrices) => {
         const { madhab, ...input } = confirmedInput(session);
@@ -169,7 +172,7 @@ function progress(session: ZakatSessionState, finish: boolean) {
         unanswered, skipped,
         provisional: held.length > 0 || unanswered.length > 0 || skipped.length > 0,
         nextHint: hints.join(' '),
-        details: enteredDetails(session).filter(field => !held.includes(field)).map(field => describeDetail(field, session.details[field]!)),
+        details: enteredDetails(session).filter(field => !held.includes(field)).map(field => describeDetail(field, session.details[field]!, session.gold_karat)),
         ...(held.length && { handoff: { tool: 'calculate_zakat' as const, amounts: pick(session.details, held), confirmedInput: confirmed, possibleOverlaps: overlaps } }),
         ...(ready && { calculationInput: { cash: 0, ...confirmed } }),
     };
@@ -254,7 +257,7 @@ function reclassify(session: ZakatSessionState, from: SessionAssetType | DetailF
 
 /** Build a candidate first. Validation failures never mutate the stored session. */
 function edit(session: ZakatSessionState, request: z.infer<typeof sessionInput>): ZakatSessionState | string {
-    const { operation = 'add', assetType, fromType, amount, separateHolding, madhab, over_59_half, first_retirement_access_year } = request;
+    const { operation = 'add', assetType, fromType, amount, separateHolding, madhab, over_59_half, first_retirement_access_year, gold_karat } = request;
     const reading = operation === 'review' || operation === 'finish';
     if (request.expectedRevision !== undefined && request.expectedRevision !== session.revision) return stale;
     if (!reading && request.operation && request.expectedRevision === undefined) {
@@ -271,6 +274,7 @@ function edit(session: ZakatSessionState, request: z.infer<typeof sessionInput>)
     const answersAccess = over_59_half !== undefined || first_retirement_access_year !== undefined;
     if (answersAccess && !needsAmount && !moving) return "Retirement answers can only accompany add, set or reclassify.";
     if (over_59_half === false && first_retirement_access_year) return "Check the two retirement access answers.";
+    if (gold_karat !== undefined && (!needsAmount || assetType !== 'gold_grams')) return "gold_karat can only accompany add or set for gold_grams.";
     if (reading) return session;
     if (madhab) return { ...session, madhab };
     if (!assetType) return "Choose a category.";
@@ -287,10 +291,18 @@ function edit(session: ZakatSessionState, request: z.infer<typeof sessionInput>)
         const balance = operation === 'add' ? sumAmounts(current, amount!) : amount ?? 0;
         if (!Number.isFinite(balance)) return "The resulting balance is too large.";
         if (balance < 0) return `Cannot reduce ${assetType} below $0. The session currently has ${inUnits(assetType, current)} of ${assetType}.`;
+        // Added gold has to match the purity of the gold already there. A reduction may leave it out.
+        const added = assetType === 'gold_grams' && operation === 'add' && current > 0 ? gold_karat ?? (amount! > 0 ? 24 : undefined) : undefined;
+        if (added !== undefined && added !== (session.gold_karat ?? 24)) {
+            return `The session already has ${inUnits(assetType, current)} at ${session.gold_karat ?? 24} karat. Set the total pure weight (weight × karat ÷ 24) with gold_karat 24 instead.`;
+        }
         next = withAmount(session, assetType, balance);
         if (operation === 'skip' && !isDetail(assetType)) next.review = { ...next.review, [assetType]: 'skipped' };
         if (separateHolding !== undefined) next = markSeparate(next, [assetType], separateHolding);
     }
+
+    if (!next.details.gold_grams) next = { ...next, gold_karat: undefined };
+    else if (gold_karat !== undefined) next = { ...next, gold_karat };
 
     const conflict = findConflict({ cash: 0, ...confirmedInput(next) });
     if (conflict) {

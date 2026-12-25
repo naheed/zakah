@@ -50,7 +50,7 @@ export type PassiveInvestmentTreatment = 'market_value' | 'underlying_assets' | 
 /**
  * Retirement zakatability method.
  */
-export type RetirementZakatability = 'full' | 'net_accessible' | 'conditional_age' | 'deferred_upon_access' | 'exempt';
+export type RetirementZakatability = 'full' | 'net_accessible' | 'conditional_age' | 'deferred_upon_access' | 'underlying_assets' | 'exempt';
 
 /**
  * Post-threshold retirement calculation method (for conditional_age).

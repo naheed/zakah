@@ -90,7 +90,8 @@ const RuleCard = ({ title, icon: Icon, config, type, className, viewMode, calcul
             status = `Exempt Under ${rule.exemption_age ?? 59.5}`;
             statusColor = "text-emerald-700 bg-emerald-50 border-emerald-200";
         } else {
-            status = rule.zakatability === 'full' ? "100% Zakatable" : "Net Accessible";
+            status = rule.zakatability === 'full' ? "100% Zakatable"
+                : rule.zakatability === 'underlying_assets' ? "Share of the Fund" : "Net Accessible";
             statusColor = "text-amber-700 bg-amber-50 border-amber-200";
         }
         description = rule.description || "";
@@ -108,6 +109,8 @@ const RuleCard = ({ title, icon: Icon, config, type, className, viewMode, calcul
                 practiceExplanation = `The 401(k) is assessed after estimated taxes and the early withdrawal penalty. Roth contributions are assessed at ${rothRate}.`;
             } else if (rule.zakatability === 'full') {
                 practiceExplanation = "The full balance is assessed.";
+            } else if (rule.zakatability === 'underlying_assets') {
+                practiceExplanation = `The 401(k) is assessed at ${Number(((rule.unspecified_fund_rate ?? 1) * 100).toFixed(1))}%, an estimate of its zakatable holdings. Roth contributions are assessed at ${rothRate}.`;
             } else {
                 practiceExplanation = "Exempt until the money is withdrawn.";
             }

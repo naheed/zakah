@@ -73,7 +73,7 @@ export const ASSET_SHARES = {
 const DEDUCTED_ONCE = row(1, 1, 0, 1, 1, 1, 1, 1);
 export const LIABILITY_MULTIPLIERS = {
     //                     bradford hanafi shafii maliki hanbali amja tahir qaradawi
-    monthlyLivingExpenses: row(1, 12, 0, 1, 12, 1, 1, 12),
+    monthlyLivingExpenses: row(1, 1, 0, 1, 1, 1, 1, 12),
     monthlyMortgage: row(1, 12, 0, 12, 12, 1, 1, 12),
     studentLoansDue: row(1, 12, 0, 1, 12, 1, 1, 1),
     insuranceExpenses: DEDUCTED_ONCE,
@@ -103,6 +103,11 @@ export const CATEGORY_FLAGS = {
 export const DEFAULT_NISAB: Record<Madhab, 'gold' | 'silver'> = {
     bradford: 'silver', hanafi: 'silver', shafii: 'gold', maliki: 'gold',
     hanbali: 'silver', amja: 'silver', tahir_anwar: 'silver', qaradawi: 'gold',
+};
+/** Nisab weights in grams, as [gold, silver]. Hanafi scholars convert 20 mithqal and 200 dirhams to heavier modern weights. */
+export const NISAB_GRAMS: Record<Madhab, readonly [gold: number, silver: number]> = {
+    bradford: [85, 595], hanafi: [87.48, 612.36], shafii: [85, 595], maliki: [85, 595],
+    hanbali: [85, 595], amja: [85, 595], tahir_anwar: [85, 595], qaradawi: [85, 595],
 };
 /** Rate on net rental income; everything else uses the calendar's rate. */
 export const RENTAL_RATE: Partial<Record<Madhab, number>> = { qaradawi: 0.1 };

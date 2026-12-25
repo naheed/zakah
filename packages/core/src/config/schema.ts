@@ -18,7 +18,7 @@
 import { z } from 'zod';
 
 // =============================================================================
-// ZMCS: Zakat Methodology Configuration Standard — Schema Definition v1.1.0
+// ZMCS: Zakat Methodology Configuration Standard — Schema Definition v1.2.0
 // =============================================================================
 //
 // PURPOSE:
@@ -42,6 +42,10 @@ import { z } from 'zod';
 //   v1.1.0 adds optional fields (`assets.retirement.first_access_method`,
 //   `assets.crypto.liquidity_pool_rate`) and is 100% backward-compatible with
 //   v1.0.0 and v1.0.1 configs.
+//   v1.2.0 adds the 'underlying_assets' retirement method and optional fields
+//   (`assets.retirement.fund_rates`, `assets.retirement.unspecified_fund_rate`,
+//   `assets.investments.fund_rates`, `assets.business.service_receivables_rate`).
+//   Every v1.x config stays valid and calculates the same amounts.
 //
 // =============================================================================
 
@@ -63,7 +67,7 @@ export const MetaSchema = z.object({
 
     /** ZMCS schema version this config targets. Enables forward-compatibility checking. */
     zmcs_version: z.string().default('1.0.0')
-        .describe("ZMCS schema version this configuration targets (e.g., '1.1.0'; v1.0.x configs remain fully compatible)."),
+        .describe("ZMCS schema version this configuration targets (e.g., '1.2.0'; earlier v1.x configs remain fully compatible)."),
 
     /** Author or organization responsible for this configuration. */
     author: z.string()
@@ -150,6 +154,19 @@ export const ThresholdsSchema = z.object({
     }),
 });
 
+
+/** What a pension or investment fund mainly holds (v1.2.0). */
+export const FUND_TYPES = ['equity', 'shariah', 'property', 'mixed', 'fixed_income', 'gold'] as const;
+
+/** Zakatable share of a fund's value, by what it mainly holds. Leave out a type the methodology does not address. */
+const FundRatesSchema = z.object({
+    equity: z.number().min(0).max(1).optional().describe("Zakatable share of an equity fund."),
+    shariah: z.number().min(0).max(1).optional().describe("Zakatable share of a Shariah-compliant fund."),
+    property: z.number().min(0).max(1).optional().describe("Zakatable share of a fund that owns property directly."),
+    mixed: z.number().min(0).max(1).optional().describe("Zakatable share of a mixed-asset fund."),
+    fixed_income: z.number().min(0).max(1).optional().describe("Zakatable share of a bond, gilt or fixed-interest fund."),
+    gold: z.number().min(0).max(1).optional().describe("Zakatable share of a fund that holds physical gold."),
+});
 
 // ---------------------------------------------------------------------------
 // 3. ASSETS — Zakatability rules for each asset class
@@ -268,6 +285,9 @@ export const AssetsSchema = z.object({
             scholarly_basis: z.string().optional()
                 .describe("Scholarly evidence for the passive investment treatment (e.g., AAOIFI Standard 35, exploited asset analogy)."),
         }),
+        /** Rates for long-term holdings when the user knows the fund type. A missing type uses the passive_investments rule. */
+        fund_rates: FundRatesSchema.optional()
+            .describe("Optional zakatable share of long-term holdings by fund type (v1.2.0). A type left out follows passive_investments."),
         /** Rate for REITs (Equity Real Estate Investment Trusts). */
         reits_rate: z.number().min(0).max(1)
             .describe("Zakat rate on Equity REITs. Usually follows passive investment rate. Avoid Mortgage REITs (Shariah compliance concern)."),
@@ -305,10 +325,19 @@ export const AssetsSchema = z.object({
          * - 'net_accessible': Balance minus taxes and penalties (AMJA/Fiqh Council standard).
          * - 'conditional_age': Exempt below a threshold age, then apply post_threshold_method (Bradford).
          * - 'deferred_upon_access': Zakat due only when funds are withdrawn (Māl ḍimār view).
+         * - 'underlying_assets': The zakatable share of what the fund holds, at any age, with no tax or penalty deducted (v1.2.0).
          * - 'exempt': Fully exempt from Zakat.
          */
-        zakatability: z.enum(['full', 'net_accessible', 'deferred_upon_access', 'conditional_age', 'exempt'])
+        zakatability: z.enum(['full', 'net_accessible', 'deferred_upon_access', 'conditional_age', 'underlying_assets', 'exempt'])
             .describe("Primary method for calculating zakatable amount of tax-deferred retirement accounts (401k, Traditional IRA)."),
+
+        /** Zakatable share of a pension by fund type (for 'underlying_assets' method). */
+        fund_rates: FundRatesSchema.optional()
+            .describe("Zakatable share of a pension by fund type, for the 'underlying_assets' method (v1.2.0). A type left out uses unspecified_fund_rate."),
+
+        /** Zakatable share when the fund type is unknown (for 'underlying_assets' method, which requires it). */
+        unspecified_fund_rate: z.number().min(0).max(1).optional()
+            .describe("Zakatable share of a retirement balance whose fund type is unknown. Required by the 'underlying_assets' method (v1.2.0)."),
 
         /** Age threshold below which funds are exempt (for 'conditional_age' method). Typically 59.5 (US). */
         exemption_age: z.number().optional()
@@ -380,6 +409,9 @@ export const AssetsSchema = z.object({
         /** Tooltip for the retirement section. */
         tooltip: z.string().optional()
             .describe("User-facing tooltip explaining this section."),
+    }).refine((rules) => rules.zakatability !== 'underlying_assets' || rules.unspecified_fund_rate !== undefined, {
+        path: ['unspecified_fund_rate'],
+        message: "The 'underlying_assets' method needs a rate for balances whose fund type is unknown",
     }),
 
     // ── Real Estate ────────────────────────────────────────────────────────
@@ -430,6 +462,9 @@ export const AssetsSchema = z.object({
         /** Rate on business cash and accounts receivable. Usually 1.0. */
         cash_receivables_rate: z.number().min(0).max(1)
             .describe("Zakat rate on business cash and accounts receivable. Universally 1.0 (100%)."),
+        /** Rate on money owed to the business for services. Defaults to cash_receivables_rate if omitted. */
+        service_receivables_rate: z.number().min(0).max(1).optional()
+            .describe("Optional Zakat rate on money owed to the business for services (v1.2.0). Omit to inherit cash_receivables_rate."),
         /** Rate on trade inventory. Usually 1.0 (trade goods = zakatable). */
         inventory_rate: z.number().min(0).max(1)
             .describe("Zakat rate on trade inventory (raw materials, finished goods). Usually 1.0 (100%)."),

@@ -323,7 +323,7 @@ export function MethodologyZMCS() {
             </div >
             <div className="bg-muted p-4 rounded-lg text-sm text-muted-foreground">
                 <p className="font-bold text-foreground mb-1">Version Info</p>
-                <p>ZMCS Standard: v1.1.0</p>
+                <p>ZMCS Standard: v1.2.0</p>
                 <p>Engine Build: 2.1.0</p>
             </div>
         </div >

@@ -51,6 +51,7 @@ import {
   calculateAssetBreakdown,
   calculateEnhancedAssetBreakdown,
   calculateRateOverrides,
+  calculateUnassessedAssets,
   type RateOverridePool,
 } from './calculators/assets';
 import { calculateTotalLiabilities } from './calculators/liabilities';
@@ -174,6 +175,7 @@ export function calculateZakat(
   // 6. Breakdown for Visualization
   // ═══════════════════════════════════════════════════════════════════════
   const assetBreakdown = calculateAssetBreakdown(data, effectiveConfig);
+  const unassessedAssets = calculateUnassessedAssets(data, effectiveConfig);
   const enhancedBreakdown = calculateEnhancedAssetBreakdown(data, netZakatableWealth, effectiveConfig);
 
   return {
@@ -188,6 +190,7 @@ export function calculateZakat(
     dividendsToPurify,
     assetBreakdown,
     enhancedBreakdown,
+    ...(unassessedAssets.length > 0 && { unassessedAssets }),
   };
 }
 
