@@ -88,6 +88,12 @@ export const ACCOUNT_TYPE_ZAKAT_FIELD_OVERRIDE: Partial<Record<AccountType, keyo
     'SAVINGS': 'savingsAccounts',
 };
 
+/** The category of an account that Plaid reports as money owed. Its balance is a debt, not cash. */
+export const LINKED_DEBT_CATEGORY: Record<string, string> = {
+    credit: 'LIABILITY_CREDIT_CARD',
+    loan: 'LIABILITY_LOAN',
+};
+
 const RETIREMENT_CONTAINERS: AccountType[] = ['RETIREMENT_401K', 'RETIREMENT_IRA', 'ROTH_IRA', 'HSA'];
 
 /**
