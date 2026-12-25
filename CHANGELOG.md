@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [ZMCS 1.2.0] - 2026-12-25
+
+For people who write methodologies. No built-in methodology uses the new fields, so no Zakat amount changes.
+
+### Added
+- **Pensions by fund type**: the `underlying_assets` retirement method counts the zakatable share of what a pension fund holds, using `fund_rates` and `unspecified_fund_rate`.
+- **Investments by fund type**: optional `assets.investments.fund_rates` sets a share for equity, Shariah, property, mixed, fixed-interest and gold funds.
+- **Service receivables**: optional `assets.business.service_receivables_rate` treats money owed for services differently from money owed for goods.
+- **Unassessed amounts**: the calculator returns `unassessedAssets` when a methodology has no rule for a pension entered by fund type.
+
 ## [MCP server 1.3.0] - 2026-12-25
 
 ### Added

@@ -34,7 +34,8 @@ A scholar can instantly verify that the `exemption_age` is `59.5`.
 - `packages/core/src/calculators/` - The execution engine that parses the config.
 - `packages/core/src/zakatTypes.ts` - Central definitions.
 
-## Schema Levers to Note (ZMCS v1.1.0)
+## Schema Levers to Note (ZMCS v1.2.0)
 - **Multi-Rate Support (`v1.0.1`)**: Certain assets (like rental income) can be configured to be taxed at distinct rates (e.g., 10%) instead of the global lunar 2.5%, handled by `calculateRateOverrides`.
 - **Debt Deductibility**: The `liabilities` config supports granular toggles for annualizing (×12) vs taking only the current month's due (`current_due_only` for Bradford/AMJA), allowing strict compliance with different fatwas.
 - **First-Access Retirement & DeFi LP Rules (`v1.1.0`)**: Optional backward-compatible fields `assets.retirement.first_access_method` (`"net_of_tax"`) and `assets.crypto.liquidity_pool_rate` (defaults to `trading_rate` when omitted) allow `1.0.x` presets to remain untouched while modeling Bradford's exact rulings.
+- **Fund Types & Service Receivables (`v1.2.0`)**: `assets.retirement.zakatability: 'underlying_assets'` counts a pension by what its fund holds, using `fund_rates` and `unspecified_fund_rate`. Optional `assets.investments.fund_rates` and `assets.business.service_receivables_rate` fall back to the existing investment and receivables rules. Amounts a methodology has no rule for are returned in `unassessedAssets`, never silently dropped.

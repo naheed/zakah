@@ -2,8 +2,8 @@
 
 > **Parent PRD:** [ZakatFlow Canonical Master PRD](ZAKATFLOW_PRD.md)  
 > **Product Strategy:** [ZakatFlow Product Strategy](../PRODUCT_STRATEGY.md)  
-> **Status:** Shipped (`ZMCS v1.1.0`, full `1.0.x` backward compatibility)  
-> **Specification & Architecture:** [ZMCS v1.1.0 Specification](../../apps/web/docs/ZMCS_SPECIFICATION.md) · [ZMCS Architecture](../architecture/ZMCS.md) · [Contributing a Methodology](../../apps/web/docs/CONTRIBUTING_METHODOLOGY.md)
+> **Status:** Shipped (`ZMCS v1.2.0`, full `1.0.x` backward compatibility)  
+> **Specification & Architecture:** [ZMCS v1.2.0 Specification](../../apps/web/docs/ZMCS_SPECIFICATION.md) · [ZMCS Architecture](../architecture/ZMCS.md) · [Contributing a Methodology](../../apps/web/docs/CONTRIBUTING_METHODOLOGY.md)
 
 ---
 
@@ -14,7 +14,7 @@ Traditional Zakat calculators hardcode scholarly rulings inside application code
 2. **Adding a new methodology requires rewriting engine logic:** Regional fatwa councils (for example, UK, Canada, South Africa, Malaysia) or individual scholars cannot publish their methodology without engineering forks.
 3. **Rule changes silently break trust:** Without versioned, schema-validated rules and explicit scholarly citations, subtle updates cause unexplained changes in a giver's Zakat obligation.
 
-**ZMCS solves this** by turning Islamic Zakat jurisprudence into a transparent, versioned, human-readable configuration standard (`v1.1.0`) that drives every ZakatFlow calculation across Web and AI assistants.
+**ZMCS solves this** by turning Islamic Zakat jurisprudence into a transparent, versioned, human-readable configuration standard (`v1.2.0`) that drives every ZakatFlow calculation across Web and AI assistants.
 
 ---
 
@@ -49,7 +49,7 @@ ZMCS directly embodies two **"Even Over" Product Principles** from [Product Stra
 
 - **R1 — Exhaustive Declarative Coverage:** Every juristic decision point encountered by the calculator — Nisab standard, lunar/solar rates, jewelry, active vs. passive equities, multi-mode retirement (including `first_access_method`), crypto/staking/DeFi LP tokens, real estate (including multi-rate rental income overrides and inactive land banking), business net current assets, trusts, receivables, and granular liability deductions — must be expressed in configuration data.
 - **R2 — Dual-Purpose Rules & Citations:** Every major configuration section supports human-readable `description`, `scholarly_basis`, `reference` attribution, and UI `tooltip` fields so user explanations never drift from calculation math.
-- **R3 — SemVer Backward Compatibility:** All `1.x` minor releases (`1.0.0`, `1.0.1`, `1.1.0`) must remain strictly backward-compatible — any new lever must be optional with safe defaults so existing official and third-party `1.0.x` configs validate and compute identically without modification.
+- **R3 — SemVer Backward Compatibility:** All `1.x` minor releases (`1.0.0`, `1.0.1`, `1.1.0`, `1.2.0`) must remain strictly backward-compatible — any new lever must be optional with safe defaults so existing official and third-party `1.0.x` configs validate and compute identically without modification.
 - **R4 — Public Exploration & Authoring:** Users and scholars can browse every parameter, inspect live preset JSON, download a valid starter template, and follow the contributor guide at `/methodology/zmcs/contributing`.
 - **R5 — Automated Compliance Verification:** Every official and contributed preset must pass schema validation, metadata completeness, canonical profile sanity checks, and cross-methodology rulebook tests before merge.
 
