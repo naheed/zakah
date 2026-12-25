@@ -161,9 +161,11 @@ describe('Streamable HTTP server', () => {
         for (const tool of tools) {
             expect(tool.title, `${tool.name} should have top-level title`).toBeTruthy();
             expect(tool.description, `${tool.name} should have description`).toBeTruthy();
-            expect(typeof tool.annotations?.readOnlyHint, `${tool.name}.readOnlyHint`).toBe('boolean');
-            expect(typeof tool.annotations?.destructiveHint, `${tool.name}.destructiveHint`).toBe('boolean');
-            expect(typeof tool.annotations?.openWorldHint, `${tool.name}.openWorldHint`).toBe('boolean');
+            // Only a guided session changes anything, and only in memory. No public tool deletes or reaches outside.
+            const changes = ['start_session', 'add_asset'].includes(tool.name);
+            expect(tool.annotations, tool.name).toEqual({
+                readOnlyHint: !changes, destructiveHint: false, openWorldHint: false, idempotentHint: !changes,
+            });
         }
 
         const expectedOutputSchema = [

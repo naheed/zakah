@@ -125,3 +125,10 @@ it('values metal entered by weight at today\'s price, the same one the nisab use
     expect(latest.silverInvestmentValue).toBeCloseTo(100);
     expect(latest.silverJewelryValue).toBeCloseTo(200);
 });
+
+it.each([['5', 5], ['150', 100], ['-20', 0], ['', 0]])('takes a purification share of "%s" as %d%%', (typed, share) => {
+    render(<Harness Step={InvestmentsStep} />);
+    fireEvent.change(screen.getByLabelText(/Purification %/), { target: { value: '7' } });
+    fireEvent.change(screen.getByLabelText(/Purification %/), { target: { value: typed } });
+    expect(latest.dividendPurificationPercent).toBe(share);
+});

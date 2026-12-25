@@ -31,7 +31,7 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { AssetAccount, AccountType } from "@/types/assets";
-import { formatCurrency } from "@zakatflow/core";
+import { formatCurrency, parseDay } from "@zakatflow/core";
 import { cn } from "@/lib/utils";
 import { Link } from "react-router-dom";
 import { getInstitutionLogoUrl, getInstitutionDisplayName } from "@/lib/institutionLogos";
@@ -103,7 +103,7 @@ export function AccountCard({ account, latestValue, lastUpdated, onClick, compac
 
     // Calculate freshness
     const daysSinceUpdate = lastUpdated
-        ? Math.floor((Date.now() - new Date(lastUpdated).getTime()) / (1000 * 60 * 60 * 24))
+        ? Math.floor((Date.now() - parseDay(lastUpdated).getTime()) / (1000 * 60 * 60 * 24))
         : null;
 
     const isFresh = daysSinceUpdate !== null && daysSinceUpdate <= 30;

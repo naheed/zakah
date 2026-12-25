@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZakatFormData, formatCurrency, formatPercent, Madhab, EnhancedAssetBreakdown, createZakatReport } from "@zakatflow/core";
+import { ZakatFormData, formatCurrency, formatPercent, Madhab, EnhancedAssetBreakdown, createZakatReport, toDay } from "@zakatflow/core";
 import { StepHeader } from "../StepHeader";
 import { InfoCard } from "../InfoCard";
 import { Button } from "@/components/ui/button";
@@ -243,7 +243,7 @@ export function ResultsStep({
     // Create unified report object using imported factory
     const report = createZakatReport(data, calculations, referralCode || undefined);
 
-    generateCSV(report, `zakat-report-${new Date().toISOString().split('T')[0]}.csv`, {
+    generateCSV(report, `zakat-report-${toDay()}.csv`, {
       goldPrice: metalPrices.goldPrice,
       silverPrice: metalPrices.silverPrice,
       lastUpdated: metalPrices.lastUpdated,

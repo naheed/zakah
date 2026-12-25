@@ -23,7 +23,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { CalendarType } from '@/types/donations';
-import { toHijri, fromHijri, formatHijri, HIJRI_MONTHS, getDaysInHijriMonth } from '@zakatflow/core';
+import { toHijri, fromHijri, formatHijri, parseDay, toDay, addYears, HIJRI_MONTHS, getDaysInHijriMonth } from '@zakatflow/core';
 
 interface HawlDatePickerProps {
     /** Current Hawl start date (ISO string) */
@@ -40,7 +40,7 @@ interface HawlDatePickerProps {
 }
 
 function HijriDateInput({ value, onChange }: { value: string, onChange: (date: string) => void }) {
-    const date = new Date(value);
+    const date = parseDay(value);
     const hijri = toHijri(date);
 
     const currentYear = hijri.year;
@@ -54,11 +54,7 @@ function HijriDateInput({ value, onChange }: { value: string, onChange: (date: s
     const updateDate = (d: number, m: number, y: number) => {
         try {
             const newGregorian = fromHijri(d, m, y);
-            // Adjust for timezone offset to keep date string consistent "YYYY-MM-DD"
-            // The fromHijri returns a date at 00:00 local time usually
-            // We want ISO YYYY-MM-DD part
-            const isoDate = newGregorian.toLocaleDateString('en-CA'); // 'en-CA' is YYYY-MM-DD
-            onChange(isoDate);
+            onChange(toDay(newGregorian));
         } catch (e) {
             console.error("Invalid Hijri Date", e);
         }
@@ -118,7 +114,7 @@ function HijriDateInput({ value, onChange }: { value: string, onChange: (date: s
  * Calculate days remaining until next Hawl
  */
 function calculateDaysRemaining(hawlStart: string): number {
-    const start = new Date(hawlStart);
+    const start = parseDay(hawlStart);
     const now = new Date();
 
     // Calculate the end of the current Hawl year
@@ -150,7 +146,7 @@ export function HawlDatePicker({
     showCountdown = true,
     className,
 }: HawlDatePickerProps) {
-    const [selectedDate, setSelectedDate] = useState(value || new Date().toISOString().split('T')[0]);
+    const [selectedDate, setSelectedDate] = useState(value || toDay());
     const [activeCalendar, setActiveCalendar] = useState<CalendarType>(calendarType);
 
     // Update when props change
@@ -177,7 +173,7 @@ export function HawlDatePicker({
             <div className={cn("flex items-center gap-2 text-sm", className)}>
                 <CalendarBlank className="w-4 h-4 text-muted-foreground" />
                 <span className="text-muted-foreground">
-                    Hawl: {activeCalendar === 'hijri' ? formatHijri(selectedDate) : new Date(selectedDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                    Hawl: {activeCalendar === 'hijri' ? formatHijri(selectedDate) : parseDay(selectedDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                 </span>
                 {showCountdown && (
                     <span className="text-xs text-primary font-medium">
@@ -267,7 +263,7 @@ export function HawlDatePicker({
                     <div>
                         <p className="font-medium text-foreground text-sm">days until your next Zakat is due</p>
                         <p className="text-xs text-muted-foreground">
-                            Hawl ends {new Date(new Date(selectedDate).setFullYear(new Date(selectedDate).getFullYear() + 1)).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+                            Hawl ends {parseDay(addYears(selectedDate, 1)).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
                         </p>
                     </div>
                 </div>
