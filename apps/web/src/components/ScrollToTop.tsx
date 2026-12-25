@@ -22,7 +22,10 @@ export default function ScrollToTop(): null {
     const { pathname } = useLocation();
 
     useEffect(() => {
-        window.scrollTo(0, 0);
+        // Links such as /privacy#chatgpt open at their section
+        const section = document.getElementById(window.location.hash.slice(1));
+        if (section) section.scrollIntoView();
+        else window.scrollTo(0, 0);
     }, [pathname]);
 
     return null;

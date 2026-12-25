@@ -59,7 +59,7 @@ export const privacyHighlights: HighlightItem[] = [
     },
     {
         icon: ChatCircleDots,
-        text: "Calculations made through ChatGPT, Claude or another AI assistant are processed in-memory and discarded — only anonymized, rounded totals may be stored for aggregate metrics"
+        text: "Calculations made through ChatGPT, Claude or another AI assistant are processed in memory and never saved to a database. Step-by-step sessions expire after 30 minutes without a change. Only anonymized, rounded totals may be stored for aggregate metrics"
     }
 ];
 
@@ -182,9 +182,11 @@ export const privacySections: SectionContent[] = [
                 content: "When your AI assistant calls ZakatFlow to calculate your Zakat, the following data flow occurs:",
                 listItems: [
                     "Your financial inputs (asset values, liabilities) are sent from the assistant to our MCP server",
-                    "Our server computes your Zakat obligation in-memory using our calculation engine",
+                    "Our server computes your Zakat obligation in memory using our calculation engine",
                     "The calculation result is returned to the assistant for display",
-                    "Your raw financial inputs are immediately discarded — they are NOT stored on our servers in any form"
+                    "Single calculations: Your financial inputs are discarded as soon as the response is sent",
+                    "Step-by-step calculations: The amounts you enter are held temporarily in server memory so that you can add to them or correct them. See Section 4a.2 for when they are removed",
+                    "In both cases, your raw financial inputs are never written to a database"
                 ],
                 note: "Important: When your assistant sends data to ZakatFlow, it leaves that provider's infrastructure. Our privacy protections (described below) apply to the data we receive, and the provider's own privacy policy applies to your conversation with the assistant. This is the 'privacy gap' you should be aware of."
             },
@@ -194,13 +196,13 @@ export const privacySections: SectionContent[] = [
                 listItems: [
                     "Anonymized Analytics: A cryptographic hash (SHA-256) of your session ID combined with the date — this cannot be reversed to identify you. Rounded asset totals (nearest $1,000) and Zakat amounts (nearest $100) for aggregate metrics only.",
                     "Operational Logs: Our hosting provider (Google Cloud) keeps standard request logs, such as time, path and the connecting IP address. These logs do not contain your financial inputs.",
-                    "Multi-Step Sessions: If you build a calculation step by step, the amounts are held in server memory only and deleted after 30 minutes of inactivity. They are not written to a database."
+                    "Step-by-Step Sessions: If you build a calculation step by step, the amounts are held in server memory only and are not written to a database. A session expires 30 minutes after its last change and can no longer be opened. The expired amounts are cleared from memory the next time the server handles a step-by-step session, or when it restarts."
                 ]
             },
             {
                 title: "4a.3 What We Do NOT Store or Do",
                 listItems: [
-                    "We do NOT store your raw financial inputs (cash, investments, debts, etc.) in plaintext",
+                    "We do NOT save your raw financial inputs (cash, investments, debts, etc.) to a database or write them to our logs",
                     "We do NOT use your data to train any AI models",
                     "We do NOT sell, share, or rent your data to third parties",
                     "We do NOT use IP addresses, browser, or device information to identify or profile you",
@@ -214,6 +216,16 @@ export const privacySections: SectionContent[] = [
             {
                 title: "4a.5 Source Tracking",
                 content: "We tag analytics events with a 'source' field (e.g., 'web' or 'chatgpt') to understand how our calculator is used across platforms. This helps us improve the service but does not identify individual users."
+            },
+            {
+                title: "4a.6 Report Links",
+                content: "Each estimate from an AI assistant can include a link to the full report on zakatflow.org. That link contains the amounts you entered:",
+                listItems: [
+                    "The amounts are encoded in the link, not encrypted. Anyone who has the link can read them, so share it only with people you want to see your finances",
+                    "Links do not expire, and we cannot revoke one after it has been shared",
+                    "Opening a link sends the full address, including the amounts, to our website host so that the page can load. The page then removes the amounts from the address bar, and we leave them out of our analytics",
+                    "The link also stays in your conversation with the assistant until you delete that conversation"
+                ]
             }
         ]
     },
@@ -328,6 +340,7 @@ export const privacySections: SectionContent[] = [
             "Saved Calculations: End-to-end encrypted and retained until you delete them or delete your account",
             "Uploaded Documents: Processed in memory only; not retained after extraction (typically seconds)",
             "Document Metadata: Shown during session only; not persisted to storage",
+            "AI Assistant Calculations: Single calculations are discarded as soon as the response is sent. Step-by-step sessions expire 30 minutes after the last change (see Section 4a.2)",
             "Usage Analytics: Aggregated data retained for up to 24 months"
         ],
         subsections: [
