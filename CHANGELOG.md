@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [MCP server 1.2.0] - 2026-12-25
+
+### Added
+- **One total for every channel**: Estimates in Claude, ChatGPT and other assistants now count in the usage totals on the website, normally once per conversation and day. Each record is anonymized: total assets to the nearest $1,000, Zakat due to the nearest $100, the date and time, the assistant and a one-way code.
+
+### Changed
+- **Privacy wording**: The privacy summary in chat matches the full policy on step-by-step sessions, report links and usage totals.
+
+### Fixed
+- **Logs**: Document reading on the website no longer writes exact amounts to server logs.
+
 ## [MCP server 1.1.0] - 2026-12-24
 
 What changed for people who use ZakatFlow in Claude, ChatGPT and other assistants. New assets in guided sessions and the smaller card page went live earlier the same day.

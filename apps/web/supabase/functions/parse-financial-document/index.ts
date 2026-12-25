@@ -5,6 +5,7 @@ import {
   GEMINI_MODEL,
   type ExtractionLineItem,
   aggregateLegacyData,
+  anonymizedLogEntry,
   buildGeminiExtractionRequest,
 } from "./extractionConfig.ts";
 
@@ -167,7 +168,6 @@ serve(async (req: Request) => {
     }
 
     const data = await response.json();
-    console.log("Gemini response received:", JSON.stringify(data).substring(0, 500));
 
     const candidate = data.candidates?.[0];
     const content = candidate?.content;
@@ -175,7 +175,8 @@ serve(async (req: Request) => {
 
     // --- RESPONSE HANDLING ---
     if (!functionCallPart) {
-      console.error("No function call in Gemini response. Full response:", JSON.stringify(data).substring(0, 1000));
+      // The response can quote the document, so log only why the model stopped
+      console.error("No function call in Gemini response. Finish reason:", candidate?.finishReason);
       return new Response(
         JSON.stringify({ error: "AI could not extract structured data from this document. Please try a clearer image or PDF." }),
         { status: 422, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -209,9 +210,7 @@ serve(async (req: Request) => {
     // Aggregate for backward compatibility with existing UI, using account type override
     const extractedData = aggregateLegacyData(lineItems, accountType);
 
-    console.log("Extracted line items count:", lineItems.length);
-    console.log("Detected accountType:", accountType);
-    console.log("Aggregated Legacy Data:", JSON.stringify(extractedData));
+    console.log("Document read:", anonymizedLogEntry(lineItems, accountType));
 
     // Validate and sanitize documentDate
     let documentDate = (args as any).documentDate;
@@ -219,7 +218,7 @@ serve(async (req: Request) => {
       const parsedDate = new Date(documentDate);
       const today = new Date();
       if (isNaN(parsedDate.getTime()) || parsedDate > today) {
-        console.log(`Invalid or future date detected: ${documentDate}, using today's date`);
+        console.log("Invalid or future document date, using today's date");
         documentDate = today.toISOString().split('T')[0];
       }
     } else {

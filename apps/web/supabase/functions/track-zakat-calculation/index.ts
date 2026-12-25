@@ -6,6 +6,9 @@ import { getCorsHeaders } from "../_shared/domainConfig.ts";
 const MAX_TOTAL_ASSETS = 100_000_000_000; // $100 billion
 const MAX_ZAKAT_DUE = 10_000_000_000; // $10 billion
 
+// Where a calculation was made. The website sends none.
+const SOURCES = ["web", "chatgpt", "claude", "mcp"];
+
 serve(async (req) => {
   const origin = req.headers.get('origin');
   const corsHeaders = getCorsHeaders(origin);
@@ -16,7 +19,7 @@ serve(async (req) => {
   }
 
   try {
-    const { sessionHash, totalAssets, zakatDue, referredBy } = await req.json();
+    const { sessionHash, totalAssets, zakatDue, referredBy, source } = await req.json();
 
     // Validate input
     if (!sessionHash || typeof sessionHash !== "string" || sessionHash.length !== 64) {
@@ -28,7 +31,7 @@ serve(async (req) => {
     }
 
     if (typeof totalAssets !== "number" || totalAssets < 0 || totalAssets > MAX_TOTAL_ASSETS) {
-      console.error("Invalid totalAssets:", totalAssets);
+      console.error("Invalid totalAssets");
       return new Response(
         JSON.stringify({ error: "Invalid totalAssets value" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -36,7 +39,7 @@ serve(async (req) => {
     }
 
     if (typeof zakatDue !== "number" || zakatDue < 0 || zakatDue > MAX_ZAKAT_DUE) {
-      console.error("Invalid zakatDue:", zakatDue);
+      console.error("Invalid zakatDue");
       return new Response(
         JSON.stringify({ error: "Invalid zakatDue value" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -45,7 +48,7 @@ serve(async (req) => {
 
     // Validate that zakatDue doesn't exceed totalAssets (basic sanity check)
     if (zakatDue > totalAssets) {
-      console.error("zakatDue exceeds totalAssets:", { zakatDue, totalAssets });
+      console.error("zakatDue exceeds totalAssets");
       return new Response(
         JSON.stringify({ error: "Invalid calculation values" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -74,6 +77,7 @@ serve(async (req) => {
           event_date: today,
           total_assets: roundedAssets,
           zakat_due: roundedZakat,
+          source: SOURCES.includes(source) ? source : "web",
         },
         { onConflict: "session_hash,event_date", ignoreDuplicates: true }
       )

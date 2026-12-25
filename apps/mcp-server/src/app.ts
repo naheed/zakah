@@ -125,7 +125,7 @@ export function createMcpServer(options: { clientSource?: McpClientSource } = {}
     registerMarketTools(mcp);
     registerDiscoveryTools(mcp);
     registerReportingTools(mcp);
-    registerCompareMadhabs(mcp);
+    registerCompareMadhabs(mcp, { clientSource: options.clientSource });
     // Only expose delete_my_data when persistent gateway storage is configured
     if (isGatewayConfigured()) {
         registerDeleteData(mcp);

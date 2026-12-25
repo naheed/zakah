@@ -14,9 +14,6 @@ vi.mock('../prices.js', async importOriginal => ({
     ...await importOriginal<typeof import('../prices.js')>(),
     getMetalPrices: async () => prices,
 }));
-vi.mock('../analytics.js', () => ({
-    getDefaultSessionId: () => 'synthetic', recordAnonymousCalculation: async () => {},
-}));
 
 const client = new Client({ name: 'review-test', version: '1' });
 beforeAll(async () => {

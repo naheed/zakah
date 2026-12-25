@@ -11,9 +11,6 @@ vi.mock('../prices.js', async importOriginal => ({
     ...await importOriginal<typeof import('../prices.js')>(),
     getMetalPrices: vi.fn(),
 }));
-vi.mock('../analytics.js', () => ({
-    getDefaultSessionId: () => 'synthetic', recordAnonymousCalculation: async () => {},
-}));
 
 const snapshot = { gold: 3600, silver: 42, asOf: '2026-12-24' };
 const client = new Client({ name: 'nisab-test', version: '1' });

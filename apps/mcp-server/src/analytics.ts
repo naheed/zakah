@@ -8,129 +8,77 @@
  */
 
 /**
- * Anonymized calculation analytics — routes through the mcp-gateway
- * edge function instead of using the service role key directly.
+ * Counts estimates made in AI assistants in the same usage totals as the website, through the same
+ * `track-zakat-calculation` function.
  *
- * Privacy guarantees (identical to the web app):
- *   1. Session hash: SHA-256 of sessionId + date (no PII)
- *   2. Values rounded: assets → nearest $1,000, zakat → nearest $100
- *   3. Deduplication: UNIQUE(session_hash, event_date) prevents double-counting
- *   4. Fire-and-forget: errors are logged, never block the user
+ *   1. Only totals leave this server, rounded: assets to $1,000 and zakat to $100.
+ *   2. A one-way code stops a conversation from being counted twice in a day.
+ *   3. A failure is logged and never reaches the user.
  */
 
-import { createHash, randomUUID } from 'node:crypto';
-import { callGateway, isGatewayConfigured } from './gateway.js';
+import { createHash, createHmac, randomBytes } from 'node:crypto';
+import { getSupabase } from './supabase.js';
+import type { McpClientSource } from './tools/report_link.js';
 
-// ---------------------------------------------------------------------------
-// Constants
-// ---------------------------------------------------------------------------
-const MAX_TOTAL_ASSETS = 100_000_000_000;  // $100 billion
-const MAX_ZAKAT_DUE = 10_000_000_000;      // $10 billion
-const SOURCE = 'chatgpt';
+/** Test copies, local servers and other people's deployments must not change the public totals. */
+const COUNTED_SERVICE = 'zakah-git';
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
+/** Cloud Run can pause the server once it has answered, so an answer waits this long for the count. */
+const MAX_WAIT_MS = 1500;
 
-/**
- * Generate a SHA-256 session hash for deduplication.
- * Uses sessionId + date to ensure one event per session per day.
- */
-export function generateSessionHash(sessionId: string): string {
-    const today = new Date().toISOString().split('T')[0];
-    return createHash('sha256')
-        .update(`${sessionId}:${today}`)
-        .digest('hex');
+/** Never stored or sent. It keeps a code made from amounts from being guessed. */
+const amountsKey = randomBytes(32);
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+export interface Estimate {
+    source: McpClientSource;
+    /** `_meta` of the tool call. ChatGPT puts an anonymized conversation ID in it. */
+    meta?: Record<string, unknown>;
+    /** The amounts entered, without the methodology, so that comparing methods is not a new estimate. */
+    input: Record<string, unknown>;
+    /** Whether this replaces an earlier estimate, which has already been counted. */
+    isCorrection?: boolean;
+    totalAssets: number;
+    zakatDue: number;
 }
 
-/**
- * Round a value for additional privacy.
- *   - Assets → nearest $1,000
- *   - Zakat  → nearest $100
- */
-export function roundForPrivacy(value: number, granularity: number): number {
-    return Math.round(value / granularity) * granularity;
-}
-
-// ---------------------------------------------------------------------------
-// Public API
-// ---------------------------------------------------------------------------
-
-/**
- * Record an anonymized calculation event.
- *
- * This is a fire-and-forget function — call it with `.catch(() => {})`
- * so analytics never blocks the user's Zakat calculation response.
- *
- * @param sessionId - Unique session identifier (UUID or any string)
- * @param totalAssets - Total zakatable assets (unrounded)
- * @param zakatDue - Zakat due amount (unrounded)
- */
-export async function recordAnonymousCalculation(
-    sessionId: string,
-    totalAssets: number,
-    zakatDue: number
-): Promise<void> {
-    if (!isGatewayConfigured()) return; // Graceful fallback: no gateway = no analytics
-
-    // Validate
-    if (totalAssets < 0 || totalAssets > MAX_TOTAL_ASSETS) return;
-    if (zakatDue < 0 || zakatDue > MAX_ZAKAT_DUE) return;
-    if (zakatDue > totalAssets) return;
-
-    // Privacy: round values
-    const roundedAssets = roundForPrivacy(totalAssets, 1000);
-    const roundedZakat = roundForPrivacy(zakatDue, 100);
-
-    // Generate deduplication hash
-    const sessionHash = generateSessionHash(sessionId);
-
-    try {
-        // Track calculation event via gateway
-        await callGateway('track_calculation', {
-            session_hash: sessionHash,
-            total_assets: roundedAssets,
-            zakat_due: roundedZakat,
-            source: SOURCE,
-        });
-
-        // Update aggregates via gateway
-        const today = new Date().toISOString().split('T')[0];
-        const currentMonth = today.substring(0, 7); // YYYY-MM
-        const currentYear = today.substring(0, 4);   // YYYY
-
-        const periods = [
-            { period_type: 'monthly', period_value: currentMonth },
-            { period_type: 'yearly', period_value: currentYear },
-            { period_type: 'all_time', period_value: 'all' },
-        ];
-
-        for (const period of periods) {
-            try {
-                await callGateway('update_aggregates', {
-                    ...period,
-                    assets: roundedAssets,
-                    zakat: roundedZakat,
-                });
-            } catch (e) {
-                console.error(`[Analytics] Error updating ${period.period_type} aggregate:`, (e as Error).message);
-            }
-        }
-
-        console.log('[Analytics] Recorded ChatGPT calculation event');
-    } catch (e) {
-        console.error('[Analytics] Unexpected error:', (e as Error).message);
+/** One code per conversation and day, or per set of amounts and day if the assistant names no conversation. */
+export function countingCode({ meta, input }: Pick<Estimate, 'meta' | 'input'>): string {
+    const conversation = meta?.['openai/session'];
+    if (typeof conversation === 'string' && conversation) {
+        return createHash('sha256').update(`${conversation}:${today()}`).digest('hex');
     }
+    const amounts = Object.entries(input).filter(([, value]) => value !== undefined && value !== 0).sort(([a], [b]) => a.localeCompare(b));
+    return createHmac('sha256', amountsKey).update(`${JSON.stringify(amounts)}:${today()}`).digest('hex');
 }
 
-/**
- * Generate a deterministic session ID for calculations without an explicit session.
- * Uses a random UUID — one per process lifecycle.
- */
-let _defaultSessionId: string | null = null;
-export function getDefaultSessionId(): string {
-    if (!_defaultSessionId) {
-        _defaultSessionId = randomUUID();
-    }
-    return _defaultSessionId;
+export const roundTo = (value: number, step: number): number => Math.round(value / step) * step;
+
+/** Adds an estimate to the usage totals. Resolves within MAX_WAIT_MS and never rejects. */
+export async function countEstimate(estimate: Estimate): Promise<void> {
+    const { source, meta, isCorrection, totalAssets, zakatDue } = estimate;
+    if (process.env.K_SERVICE !== COUNTED_SERVICE || totalAssets <= 0) return;
+    // With a conversation ID, a correction already has the same code as the first estimate
+    if (isCorrection && !meta?.['openai/session']) return;
+    const supabase = getSupabase();
+    if (!supabase) return;
+
+    const sent = supabase.functions.invoke('track-zakat-calculation', {
+        body: {
+            sessionHash: countingCode(estimate),
+            totalAssets: roundTo(totalAssets, 1000),
+            zakatDue: roundTo(zakatDue, 100),
+            source,
+        },
+    }).then(({ error }) => {
+        if (error) console.error('[Analytics] Could not count an estimate:', error.message);
+    }, (error: Error) => console.error('[Analytics] Could not count an estimate:', error.message));
+
+    let timer: NodeJS.Timeout | undefined;
+    await Promise.race([sent, new Promise<void>(resolve => { timer = setTimeout(resolve, MAX_WAIT_MS); })]);
+    clearTimeout(timer);
 }
+
+/** For tool descriptions, so that counting is never a hidden side effect. */
+export const COUNTING_NOTICE = "ZakatFlow adds an anonymized record to its usage statistics, normally once per conversation and day: total assets to the nearest $1,000, zakat due to the nearest $100, the date and time, the assistant used and a one-way code that prevents double counting. It does not save the exact amounts.";
