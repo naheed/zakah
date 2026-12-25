@@ -16,19 +16,19 @@
  */
 
 /**
- * TEST FOR LIVING EXPENSES BUG FIX
- * 
- * Regression test to ensure living expenses are properly annualized.
- * Bug was: monthlyLivingExpenses added directly without × 12
- * Fix: Now multiplied by 12 to get annual deduction
+ * How many months of living expenses and mortgage each method deducts.
+ *
+ * Hanafi deducts one month of living expenses, because later months are not yet
+ * owed, and 12 months of mortgage payments, because that debt already exists.
+ * Only Al-Qaradawi's preset deducts 12 months of living expenses.
  */
 
 import { describe, it, expect } from 'vitest';
 import { calculateZakat, defaultFormData, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE } from "@zakatflow/core";
 
-describe('Living Expenses Annualization - Bug Fix Test', () => {
+describe('Months of living expenses and mortgage deducted', () => {
 
-    it('Monthly living expenses should be multiplied by 12 for 12-month methodologies (Hanafi)', () => {
+    it('Hanafi deducts one month of living expenses', () => {
         const result = calculateZakat({
             ...defaultFormData,
             madhab: 'hanafi',
@@ -36,9 +36,9 @@ describe('Living Expenses Annualization - Bug Fix Test', () => {
             monthlyLivingExpenses: 1000,
         }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
 
-        expect(result.totalLiabilities).toBe(12000);
-        expect(result.netZakatableWealth).toBe(3000);
-        expect(result.zakatDue).toBe(75);
+        expect(result.totalLiabilities).toBe(1000);
+        expect(result.netZakatableWealth).toBe(14000);
+        expect(result.zakatDue).toBe(350);
     });
 
     it('Bradford deducts only 1 month of living expenses and 1 month of mortgage (Simple Zakat Guide pp. 96-99)', () => {
@@ -69,7 +69,7 @@ describe('Living Expenses Annualization - Bug Fix Test', () => {
         expect(result.zakatDue).toBe(150);
     });
 
-    it('Combined: Living + Mortgage both annualized for Hanafi', () => {
+    it('Hanafi combines one month of living expenses with 12 months of mortgage', () => {
         const result = calculateZakat({
             ...defaultFormData,
             madhab: 'hanafi',
@@ -78,9 +78,9 @@ describe('Living Expenses Annualization - Bug Fix Test', () => {
             monthlyMortgage: 2000,
         }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
 
-        expect(result.totalLiabilities).toBe(36000);
-        expect(result.enhancedBreakdown.liabilities.total).toBe(36000);
-        expect(result.netZakatableWealth).toBe(14000);
-        expect(result.zakatDue).toBe(350);
+        expect(result.totalLiabilities).toBe(25000);
+        expect(result.enhancedBreakdown.liabilities.total).toBe(25000);
+        expect(result.netZakatableWealth).toBe(25000);
+        expect(result.zakatDue).toBe(625);
     });
 });

@@ -27,7 +27,7 @@ import { ExtractionReview } from "./ExtractionReview";
 import { ExtractionLineItem } from "@/hooks/useDocumentParsingV2";
 import { AccountChip } from "./AccountChip";
 import { AssetAccount, AssetLineItem } from "@/types/assets";
-import { LOAN_BALANCE_NOTICE, hasLoanBalance, mapExtractionToFormData } from "@/lib/accountImportMapper";
+import { extractionNotice, mapExtractionToFormData } from "@/lib/accountImportMapper";
 import { Button } from "@/components/ui/button";
 
 /** Account with line items for selection */
@@ -225,9 +225,8 @@ export function DocumentUpload({
 
     toast({
       title: "Document processed",
-      description: hasLoanBalance(confirmed.lineItems)
-        ? LOAN_BALANCE_NOTICE
-        : `Data extracted from ${confirmed.institutionName}`,
+      description: extractionNotice(confirmed.lineItems, confirmed.accountType)
+        ?? `Data extracted from ${confirmed.institutionName}`,
     });
   };
 

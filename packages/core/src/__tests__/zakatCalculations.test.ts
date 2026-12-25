@@ -79,10 +79,10 @@ describe('Zakat Calculations - Super Ahmed Benchmark', () => {
         {
             madhab: 'hanafi',
             // Assets: Cash(10k) + Jewelry(5k) + 401k(65k) + Stock(50k) = 130,000
-            // Liabil: All Debt (38k)
+            // Liabil: CC(2k) + 12mo Mortgage(24k) + 1mo Living(1k) = 27k
             expectedAssets: 130000,
-            expectedLiabilities: 38000,
-            expectedNet: 92000,
+            expectedLiabilities: 27000,
+            expectedNet: 103000,
             breakdown: { jewelry: 5000, retirement: 65000, investments: 50000 }
         },
         {
@@ -107,10 +107,10 @@ describe('Zakat Calculations - Super Ahmed Benchmark', () => {
         {
             madhab: 'hanbali',
             // Assets: Same as Shafii (125k) - Jewelry Exempt
-            // Liabil: Full Deduction (38k) - Like Hanafi
+            // Liabil: 27k, like Hanafi
             expectedAssets: 125000,
-            expectedLiabilities: 38000,
-            expectedNet: 87000,
+            expectedLiabilities: 27000,
+            expectedNet: 98000,
             breakdown: { jewelry: 0, retirement: 65000, investments: 50000 }
         }
     ] as const;

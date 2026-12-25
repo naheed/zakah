@@ -36,7 +36,8 @@ export const financialFields = {
 
     // ─── Precious Metals ─────────────────────────────────────
     gold_value: z.number().nonnegative().optional().describe("Value of gold INVESTMENT (coins, bars, bullion) in USD. Always 100% zakatable. Gold the user wears belongs in gold_jewelry, and a weight in gold_grams."),
-    gold_grams: z.number().nonnegative().optional().describe("Weight of gold in grams (converted to USD at the current price). Send this or gold_value, not both."),
+    gold_grams: z.number().nonnegative().optional().describe("Weight of gold in grams (converted to USD at the current price). Send this or gold_value, not both. Counted as pure gold unless gold_karat is given."),
+    gold_karat: z.number().min(1).max(24).optional().describe("Purity of gold_grams in karats, such as 24, 22 or 18. 22 karat gold counts at 22/24 of its weight. Applies only to gold_grams. Omit it if unknown. Pure gold is then assumed."),
     gold_jewelry: z.number().nonnegative().optional().describe(`Value of WEARABLE gold jewelry in USD. Jewelry of an unknown metal does not belong here until the user says it is gold. ${WORN_JEWELRY_RULE}`),
     silver_value: z.number().nonnegative().optional().describe("Value of silver INVESTMENT in USD."),
     silver_grams: z.number().nonnegative().optional().describe("Weight of silver in grams (converted to USD at the current price). Send this or silver_value, not both."),
@@ -53,7 +54,7 @@ export const financialFields = {
     stocks: z.number().nonnegative().optional().describe("Value of stocks, index funds, ETFs, mutual funds, or other equity investments HELD LONG TERM. Unspecified stocks or investments may belong here, in active_trading or partly in each. Only the user knows which. This is the most common investment type. Subject to methodology-specific rates (e.g., Bradford 30%, Hanafi 100%)."),
     active_trading: z.number().nonnegative().optional().describe("Value of day-trading portfolios or short-term speculative investments. 100% zakatable. An amount counted here is not also in stocks."),
     reits: z.number().nonnegative().optional().describe("Value of equity REIT investments (avoid mortgage REITs). Treated like passive stock investments."),
-    dividends: z.number().nonnegative().optional().describe("Total dividends received this year. May require purification if from non-halal sources."),
+    dividends: z.number().nonnegative().optional().describe("Dividends received and still held. They are added to cash, so cash must exclude any amount entered here. May require purification if from non-halal sources."),
 
     // ─── Retirement ──────────────────────────────────────────
     retirement_total: z.number().nonnegative().optional().describe("Total vested balance of ALL retirement accounts combined (401k, IRA, etc). Send this or the detailed fields below, not both."),
@@ -71,8 +72,8 @@ export const financialFields = {
 
     // ─── Real Estate ─────────────────────────────────────────
     real_estate_for_sale: z.number().nonnegative().optional().describe("Market value of property held for flipping/sale. 100% zakatable as trade goods."),
-    land_banking: z.number().nonnegative().optional().describe("Value of undeveloped land held for future appreciation. 100% zakatable."),
-    rental_income: z.number().nonnegative().optional().describe("Net rental income received and currently in bank (not the property value itself)."),
+    land_banking: z.number().nonnegative().optional().describe("Value of undeveloped land held for future appreciation. Some methodologies count all of it, others none until it is sold."),
+    rental_income: z.number().nonnegative().optional().describe("Net rental income received and still held (not the property value itself). Some methodologies give it its own rate, so rent held in a bank account belongs here. It is added to cash, so cash must exclude any amount entered here."),
 
     // ─── Business ────────────────────────────────────────────
     business_cash: z.number().nonnegative().optional().describe("Business cash, accounts receivable, and liquid business assets."),
@@ -124,6 +125,12 @@ export function treatmentNotes(input: FinancialInput, passiveRates: number[]): s
     return [
         ...(input.stocks && passiveRates.some((rate) => rate !== 1)
             ? [`The ${usd(input.stocks)} in stocks was treated as held long term. Any part that is actively traded counts in full.`] : []),
+        ...(input.gold_grams && input.gold_karat === undefined
+            ? [`The ${input.gold_grams.toLocaleString('en-US')} g of gold was valued as pure 24 karat. Lower purity is worth less, and gold_karat adjusts for it.`] : []),
+        ...(input.dividends && input.cash
+            ? [`The ${usd(input.dividends)} in dividends was added to the ${usd(input.cash)} in cash. Any part that is also in the cash balance is counted twice until it is taken out of cash.`] : []),
+        ...(input.rental_income && input.cash
+            ? [`The ${usd(input.rental_income)} in rental income was added to the ${usd(input.cash)} in cash. Any part that is also in the cash balance is counted twice until it is taken out of cash.`] : []),
         ...(input.loans ? [`The ${usd(input.loans)} in loans was treated as due now. A long-term balance does not belong there.`] : []),
     ];
 }
@@ -154,7 +161,7 @@ export function toFormData(
     madhab: (typeof MADHAB_IDS)[number],
     nisabStandard?: 'silver' | 'gold',
 ): ZakatFormData {
-    const goldValue = input.gold_value || (input.gold_grams ? input.gold_grams * perGram(prices.gold) : 0);
+    const goldValue = input.gold_value || (input.gold_grams ? input.gold_grams * (input.gold_karat ?? 24) / 24 * perGram(prices.gold) : 0);
     const silverValue = input.silver_value || (input.silver_grams ? input.silver_grams * perGram(prices.silver) : 0);
 
     return {

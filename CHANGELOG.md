@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file.
 
+## [ZMCS 1.2.0] - 2026-12-25
+
+For people who write methodologies. No built-in methodology uses the new fields, so no Zakat amount changes.
+
+### Added
+- **Pensions by fund type**: the `underlying_assets` retirement method counts the zakatable share of what a pension fund holds, using `fund_rates` and `unspecified_fund_rate`.
+- **Investments by fund type**: optional `assets.investments.fund_rates` sets a share for equity, Shariah, property, mixed, fixed-interest and gold funds.
+- **Service receivables**: optional `assets.business.service_receivables_rate` treats money owed for services differently from money owed for goods.
+- **Unassessed amounts**: the calculator returns `unassessedAssets` when a methodology has no rule for a pension entered by fund type.
+
+## [MCP server 1.3.0] - 2026-12-25
+
+### Added
+- **Gold purity**: `gold_karat` values gold by weight at its purity, such as 22 karat. Without it, the estimate says that it assumed pure gold.
+
+### Changed
+- **Hanafi and Hanbali living expenses**: These methods deduct one month of living expenses instead of 12, because later months are not yet owed. Mortgage and student loan payments still deduct 12 months.
+- **Hanafi nisab**: The Hanafi method uses 87.48 g of gold or 612.36 g of silver instead of 85 g and 595 g.
+
+### Fixed
+- **Dividends and rent counted twice**: The inputs say that cash must exclude dividends and rent entered separately. An estimate that adds them to cash says so.
+
 ## [MCP server 1.2.0] - 2026-12-25
 
 ### Added

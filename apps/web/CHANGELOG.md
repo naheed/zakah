@@ -28,6 +28,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Changed
+- **Hanafi and Hanbali living expenses**: These methods deduct one month of living expenses instead of 12, because later months are not yet owed. Mortgage and student loan payments still deduct 12 months.
+- **Hanafi nisab**: The Hanafi method uses 87.48 g of gold or 612.36 g of silver instead of 85 g and 595 g. The wizard and Settings show the weights of the method you choose.
+
+---
+
 ## [MCP server 1.1.1] - 2026-12-24
 
 ### Added

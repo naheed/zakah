@@ -109,7 +109,7 @@ test('actual MCP comparison keeps the reference and focus across expansion', asy
     await ui.getByRole('button', {name:/^Why /}).hover();
     await audit(page);
     await send(page, server.nisab);
-    await expect(ui.getByText(/595 g silver/)).toBeVisible();
+    await expect(ui.getByText(/612\.36 g silver/)).toBeVisible();
     await audit(page);
 });
 

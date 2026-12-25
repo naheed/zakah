@@ -80,7 +80,7 @@ const MASTER_MATRIX = [
         madhab: 'hanafi',
         inputs: COMMON_AHMED_INPUTS,
         expected: {
-            zakatDue: 8125,
+            zakatDue: 8950,
         }
     },
     {
@@ -146,6 +146,7 @@ const mcpToolSchema = {
             cash: { type: "number", description: "Total cash assets (checking, savings, cash on hand)." },
             gold_value: { type: "number", description: "Value of gold investment in USD." },
             gold_grams: { type: "number", description: "Weight of gold in grams (for conversion)." },
+            gold_karat: { type: "number", description: "Purity of gold_grams in karats. Omit if unknown." },
             gold_jewelry: { type: "number", description: "Value of personal-use gold jewelry in USD. Zakatability varies by madhab." },
             silver_value: { type: "number", description: "Value of silver investment in USD." },
             silver_grams: { type: "number", description: "Weight of silver in grams." },
@@ -158,7 +159,7 @@ const mcpToolSchema = {
             stocks: { type: "number", description: "Value of long-term passive hold assets (stocks, index funds, ETFs). Rate varies by madhab." },
             active_trading: { type: "number", description: "Value of short-term/active trading positions (100% zakatable)." },
             reits: { type: "number", description: "Value of Real Estate Investment Trusts." },
-            dividends: { type: "number", description: "Annual dividends received from passive investments. Critical for AMJA income-only method." },
+            dividends: { type: "number", description: "Dividends received and still held that are not already in cash. Critical for AMJA income-only method." },
             retirement_total: { type: "number", description: "Total vested balance of retirement accounts (401k, IRA). Tax-adjusted by engine." },
             roth_ira_contributions: { type: "number", description: "Roth IRA contribution principal (tax-free)." },
             roth_ira_earnings: { type: "number", description: "Roth IRA earnings above contributions." },
@@ -182,7 +183,7 @@ const mcpToolSchema = {
             monthly_mortgage: { type: "number", description: "Monthly primary residence mortgage payment (annualized for deduction)." },
             student_loans: { type: "number", description: "Monthly student loan payment." },
             property_tax: { type: "number", description: "Annual property tax." },
-            living_expenses: { type: "number", description: "Monthly living expenses (annualized for Hanafi/Bradford deduction)." },
+            living_expenses: { type: "number", description: "Monthly living expenses (one month; annualized only for Qaradawi)." },
             madhab: {
                 type: "string",
                 enum: ['bradford', 'hanafi', 'shafii', 'maliki', 'hanbali', 'amja', 'qaradawi', 'tahir_anwar'],

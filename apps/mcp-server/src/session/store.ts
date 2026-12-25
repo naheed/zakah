@@ -16,6 +16,8 @@ export interface ZakatSessionState {
     review: Partial<Record<SessionAssetType, 'reviewed' | 'skipped'>>;
     over_59_half?: boolean;
     first_retirement_access_year?: boolean;
+    // Purity of all gold_grams. Unset means pure gold is assumed.
+    gold_karat?: number;
     // Signed changes for existing widget clients. Periodically compact to current balances.
     assets: { type: SessionAssetType; amount: number }[];
     // Nonzero amounts beyond the six categories, by calculate_zakat field.

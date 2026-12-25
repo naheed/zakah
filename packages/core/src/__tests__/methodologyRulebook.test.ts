@@ -4,13 +4,11 @@ import { ZAKAT_PRESETS } from '../config';
 import type { EnhancedAssetBreakdown, Madhab, ZakatCalculationResult, ZakatFormData } from '../zakatTypes';
 import {
     ALL_CATEGORIES_ON, ASSET_FIELDS, ASSET_SHARES, CATEGORY_FLAGS, DEFAULT_NISAB, LIABILITY_FIELDS,
-    LIABILITY_MULTIPLIERS, MADHABS, NEVER_COUNTED, NOT_MONEY, expectedZakat,
+    LIABILITY_MULTIPLIERS, MADHABS, NEVER_COUNTED, NISAB_GRAMS, NOT_MONEY, expectedZakat,
 } from './methodologyRulebook';
 
 const SILVER = 40;
 const GOLD = 3600;
-const SILVER_NISAB = (595 / 31.1035) * SILVER;
-const GOLD_NISAB = (85 / 31.1035) * GOLD;
 
 const run = (data: Partial<ZakatFormData>) => calculateZakat({ ...defaultFormData, ...ALL_CATEGORIES_ON, ...data }, SILVER, GOLD);
 
@@ -36,6 +34,9 @@ it('covers every methodology and every number on the form', () => {
 });
 
 describe.each(MADHABS)('%s', (madhab) => {
+    const goldNisab = (NISAB_GRAMS[madhab][0] / 31.1035) * GOLD;
+    const silverNisab = (NISAB_GRAMS[madhab][1] / 31.1035) * SILVER;
+
     describe.each([false, true])('over 59½: %s', (over59Half) => {
         it.each(ASSET_FIELDS)('counts the right share of %s', (field) => {
             // Cash keeps the total above nisab, whichever standard applies
@@ -69,14 +70,14 @@ describe.each(MADHABS)('%s', (madhab) => {
     });
 
     it('starts Zakat exactly at nisab, on its own default standard', () => {
-        const nisab = DEFAULT_NISAB[madhab] === 'gold' ? GOLD_NISAB : SILVER_NISAB;
+        const nisab = DEFAULT_NISAB[madhab] === 'gold' ? goldNisab : silverNisab;
         const at = (cashOnHand: number) => run({ madhab, cashOnHand, nisabStandard: '' as never });
         expect(at(1).nisab).toBeCloseTo(nisab, 6);
         expect(at(at(1).nisab).zakatDue).toBeCloseTo(nisab * 0.025, 6);
         expect(at(nisab - 0.01).zakatDue).toBe(0);
         // The user's own choice wins over the methodology's default
-        expect(run({ madhab, nisabStandard: 'gold' }).nisab).toBeCloseTo(GOLD_NISAB, 6);
-        expect(run({ madhab, nisabStandard: 'silver' }).nisab).toBeCloseTo(SILVER_NISAB, 6);
+        expect(run({ madhab, nisabStandard: 'gold' }).nisab).toBeCloseTo(goldNisab, 6);
+        expect(run({ madhab, nisabStandard: 'silver' }).nisab).toBeCloseTo(silverNisab, 6);
     });
 
     it('uses the solar rate, except on income with its own rate', () => {
@@ -117,7 +118,7 @@ describe.each(MADHABS)('%s', (madhab) => {
             const over59Half = random() < 0.5;
             const solar = random() < 0.3;
             const nisabStandard = random() < 0.5 ? 'gold' : 'silver';
-            const expected = expectedZakat(madhab, amounts, { over59Half, solar, nisab: nisabStandard === 'gold' ? GOLD_NISAB : SILVER_NISAB });
+            const expected = expectedZakat(madhab, amounts, { over59Half, solar, nisab: nisabStandard === 'gold' ? goldNisab : silverNisab });
             const result = run({ madhab, isOver59Half: over59Half, calendarType: solar ? 'solar' : 'lunar', nisabStandard, ...amounts });
             const context = JSON.stringify({ amounts, over59Half, solar, nisabStandard });
             expect(result.totalAssets, context).toBeCloseTo(expected.assets, 4);

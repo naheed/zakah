@@ -98,11 +98,8 @@ serve(async (req) => {
 
     const thresholdMet = data.total_referrals >= PRIVACY_THRESHOLD;
 
-    console.log("Fetched referral stats:", {
-      ...data,
-      thresholdMet,
-      privacyThreshold: PRIVACY_THRESHOLD
-    });
+    // Below the threshold the amounts can belong to one person, so they stay out of the logs too
+    console.log("Fetched referral stats:", { totalReferrals: data.total_referrals, thresholdMet });
 
     return new Response(
       JSON.stringify({
