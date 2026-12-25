@@ -123,9 +123,9 @@ serve(async (req: Request) => {
       );
     }
 
-    console.log(`Processing ${documentType} document (${mimeType}), extractionType: ${extractionType}`);
+    console.log(`Processing document (${mimeType}), extractionType: ${extractionType}`);
 
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
     const requestBody = buildGeminiExtractionRequest({
       documentType,
@@ -140,13 +140,16 @@ serve(async (req: Request) => {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        // Not in the URL: a failed request reports its URL in the error message
+        "x-goog-api-key": GEMINI_API_KEY,
       },
       body: JSON.stringify(requestBody),
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
-      console.error("Gemini API error:", response.status, errorText);
+      // Google's message can name the API key, so keep only its error code
+      const code = (await response.json().catch(() => null))?.error?.status;
+      console.error("Gemini API error:", response.status, code);
 
       if (response.status === 429) {
         return new Response(
@@ -162,7 +165,7 @@ serve(async (req: Request) => {
       }
 
       return new Response(
-        JSON.stringify({ error: "Failed to process document", details: errorText }),
+        JSON.stringify({ error: "Failed to process document" }),
         { status: response.status, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -242,9 +245,10 @@ serve(async (req: Request) => {
     );
 
   } catch (error) {
-    console.error("Error processing document:", error);
+    // The message can hold the request URL or part of the document, so log only the kind of error
+    console.error("Error processing document:", error instanceof Error ? error.name : typeof error);
     return new Response(
-      JSON.stringify({ error: error instanceof Error ? error.message : "Unknown error" }),
+      JSON.stringify({ error: "Failed to process document" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

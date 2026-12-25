@@ -62,7 +62,7 @@ export const useDocumentParser = () => {
                 const { data, error } = await supabase.functions.invoke('parse-financial-document', {
                     body: {
                         documentBase64: base64Data,
-                        documentType: file.name,
+                        documentType: 'financial statement',
                         mimeType: file.type,
                         extractionType: 'financial_statement' // Default for now
                     }
