@@ -29,7 +29,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import { LockedError, getAccountKey, useAccountKeyVersion } from '@/lib/accountKey';
-import { openRows } from '@/lib/savedRows';
+import { openRows, readRows } from '@/lib/savedRows';
 import { openRow, sealRow } from '../../supabase/functions/_shared/savedData';
 import { usePrivacyVault } from '@/hooks/usePrivacyVault';
 import { encryptData, decryptData, isVaultEncrypted } from '@/lib/unifiedEncryption';
@@ -150,18 +150,17 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
             if (!user) return;
             const userId = user.id;
 
-            const [hawl, years, given] = await Promise.all([
+            const [hawl, years, donationsData] = await Promise.all([
                 supabase.from('hawl_settings').select('*').eq('user_id', userId),
                 supabase.from('zakat_years').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
-                supabase.from('donations').select('*').eq('user_id', userId),
+                readRows('donations', 'user_id', [userId], userId) as unknown as Promise<Donation[]>,
             ]);
             // An answer that is missing is not an empty one. Going on could save a second year.
-            const failure = hawl.error ?? years.error ?? given.error;
+            const failure = hawl.error ?? years.error;
             if (failure) throw new Error(failure.message);
 
             const hawlData = (await openRows('hawl_settings', hawl.data, userId))[0];
             const yearsData = await openRows('zakat_years', years.data, userId) as unknown as ZakatYear[];
-            const donationsData = await openRows('donations', given.data, userId) as unknown as Donation[];
 
             if (hawlData) setHawlSettingsState(hawlData as unknown as HawlSettings);
             const current = yearsData.find(y => y.is_current) || yearsData[0] || null;

@@ -112,6 +112,14 @@ describe('tracking donations while signed in', () => {
         state.vault = { status: 'unlocked', persistenceMode: 'managed' };
     });
 
+    it('counts every donation when there are more than the server returns at once', async () => {
+        await track(await open());
+        db.maxRows = 1000;
+        const [first] = db.rows('donations');
+        db.tables.donations = Array.from({ length: 1203 }, (_, i) => ({ ...first, id: `10000000-0000-0000-0000-${String(i).padStart(12, '0')}` }));
+        expect((await open()).result.current.summary).toMatchObject({ totalDonated: 1203 * 300 });
+    });
+
     it('saves to the account and finds it again', async () => {
         await track(await open());
         expect(localStorage.getItem('zakat-donations')).toBeNull();
