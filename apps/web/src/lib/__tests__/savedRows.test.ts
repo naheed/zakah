@@ -20,18 +20,19 @@ import { generateDEK } from '../CryptoService';
 let db: FakeDatabase;
 let userId = '';
 let count = 0;
+const savedBy = (person: string) => JSON.parse(JSON.stringify(SAVED).replace(/user-me/g, person)) as typeof SAVED;
 beforeEach(() => {
     stored.clear();
     db = runtime.database = new FakeDatabase();
-    db.tables = structuredClone(SAVED);
     userId = `user-${++count}`; // Each test is a new sign-in
+    db.tables = savedBy(userId);
     vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 const everything = () => JSON.stringify(SAVED_TABLES.map(table => db.rows(table)));
 /** What the person sees, without the payload. */
 const opened = async (table: SavedTable) =>
     (await openRows(table, structuredClone(db.rows(table)), userId)).map(({ encrypted_payload: _payload, ...row }: Row) => row);
-const original = (table: SavedTable) => SAVED[table].map(({ encrypted_payload: _payload, ...row }) => row);
+const original = (table: SavedTable) => savedBy(userId)[table].map(({ encrypted_payload: _payload, ...row }) => row);
 
 describe('one row', () => {
     const row = { id: '1', amount: 1234.56, recipient_name: 'Jane زكاة', recipient_category: 'X', donation_date: '2026-02-01', notes: null };
@@ -72,6 +73,14 @@ describe('rows from before encryption', () => {
         for (const table of SAVED_TABLES) expect(await opened(table)).toEqual(original(table));
     });
 
+    it('of another person are never touched, also when another tab signs in as them', async () => {
+        // The shared client then sees their rows instead
+        const theirs = structuredClone(SAVED);
+        db.tables = structuredClone(SAVED);
+        await encryptEarlierData(userId);
+        for (const table of SAVED_TABLES) expect(db.rows(table)).toEqual(theirs[table]);
+    });
+
     it('are encrypted once', async () => {
         await encryptEarlierData(userId);
         const before = everything();
@@ -80,7 +89,7 @@ describe('rows from before encryption', () => {
     });
 
     it('are all found when there are more than one page', async () => {
-        db.tables = { donations: Array.from({ length: 1203 }, (_, i) => ({ ...SAVED.donations[0], id: String(i).padStart(5, '0') })) };
+        db.tables = { donations: Array.from({ length: 1203 }, (_, i) => ({ ...SAVED.donations[0], user_id: userId, id: String(i).padStart(5, '0') })) };
         await encryptEarlierData(userId);
         expect(db.rows('donations').filter(row => row.recipient_name !== '🔒')).toEqual([]);
     });
@@ -88,7 +97,7 @@ describe('rows from before encryption', () => {
     it('stay readable when the key cannot be saved, and are tried again', async () => {
         db.failing.add('upsert user_profiles');
         await encryptEarlierData(userId);
-        for (const table of SAVED_TABLES) expect(db.rows(table)).toEqual(SAVED[table]);
+        for (const table of SAVED_TABLES) expect(db.rows(table)).toEqual(savedBy(userId)[table]);
         db.failing.clear();
         await encryptEarlierData(userId);
         for (const secret of SECRETS) expect(everything()).not.toContain(secret);
@@ -97,7 +106,7 @@ describe('rows from before encryption', () => {
     it('stay as they are when one table fails, while the others are encrypted', async () => {
         db.failing.add('update donations');
         await encryptEarlierData(userId);
-        expect(db.rows('donations')).toEqual(SAVED.donations);
+        expect(db.rows('donations')).toEqual(savedBy(userId).donations);
         expect(db.rows('zakat_years')[0]).toMatchObject(HIDDEN_COLUMNS.zakat_years);
     });
 
@@ -111,8 +120,8 @@ describe('rows from before encryption', () => {
     });
 
     it('keep an old payload that no readable value stands beside', async () => {
-        const row = { id: '1', ...HIDDEN_COLUMNS.plaid_accounts, encrypted_payload: 'older-format' };
-        db.tables = { plaid_accounts: [{ ...row }] };
+        const row = { id: '1', plaid_item_id: 'plaid-item-1', ...HIDDEN_COLUMNS.plaid_accounts, encrypted_payload: 'older-format' };
+        db.tables = { plaid_items: SAVED.plaid_items.map(item => ({ ...item, user_id: userId })), plaid_accounts: [{ ...row }] };
         await encryptEarlierData(userId);
         expect(db.rows('plaid_accounts')).toEqual([row]);
     });
