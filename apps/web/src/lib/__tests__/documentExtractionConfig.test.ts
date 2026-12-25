@@ -21,6 +21,15 @@ import {
 } from "../../../evals/document-extraction/golden-cases";
 import { checkStatementCase } from "../../../evals/document-extraction/run-extraction-evals";
 
+it.each(["parse-financial-document", "track-zakat-calculation"])("%s keeps people's amounts out of its logs", (name) => {
+  const source = fs.readFileSync(path.resolve(__dirname, `../../../supabase/functions/${name}/index.ts`), "utf8");
+  const logged = source.match(/console\.\w+\(.*\);/g)!;
+  expect(logged.length).toBeGreaterThan(0);
+  for (const line of logged) {
+    expect(line).not.toMatch(/JSON\.stringify\((data|args|extractedData|lineItems)\b|", .*\b(totalAssets|zakatDue)\b/);
+  }
+});
+
 describe("extractionConfig", () => {
   it("uses gemini-helium as the default model", () => {
     expect(GEMINI_MODEL).toBe("gemini-helium");

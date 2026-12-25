@@ -84,7 +84,7 @@ The amounts are examples. Metal prices change daily, so your nisab will differ. 
 | `parse_blob_input` | Picks dollar amounts out of notes you paste. Check them before you calculate | No |
 | `create_report_link` | Creates a link to the full report on zakatflow.org | No |
 | `view_legal` | Summarizes the privacy policy or terms | No |
-| `start_session` | Starts a temporary step-by-step calculation | Creates a session that expires after 30 minutes of inactivity |
+| `start_session` | Starts a temporary step-by-step calculation | Creates a session that expires 30 minutes after the last change |
 | `add_asset` | Adds, corrects, reclassifies, removes or skips an amount in that calculation, or finishes it | Updates the temporary session |
 
 ZakatFlow can't move money, make donations or connect to your bank.
@@ -95,7 +95,7 @@ Bradford (the default), Hanafi, Shafi'i, Maliki, Hanbali, AMJA, Al-Qaradawi and 
 
 ## Your data
 
-- The amounts you give Claude are sent to ZakatFlow's server, used for the calculation and discarded. Step-by-step sessions stay in server memory and expire after 30 minutes of inactivity.
+- The amounts you give Claude are sent to ZakatFlow's server, processed in memory and discarded after the response. Step-by-step sessions stay in server memory and expire 30 minutes after the last change.
 - A report link contains your figures in the link itself. Anyone who has the link can see them, so share it with care.
 - Don't enter account numbers, passwords or government IDs. ZakatFlow never needs them.
 

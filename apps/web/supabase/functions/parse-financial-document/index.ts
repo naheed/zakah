@@ -167,7 +167,6 @@ serve(async (req: Request) => {
     }
 
     const data = await response.json();
-    console.log("Gemini response received:", JSON.stringify(data).substring(0, 500));
 
     const candidate = data.candidates?.[0];
     const content = candidate?.content;
@@ -175,7 +174,8 @@ serve(async (req: Request) => {
 
     // --- RESPONSE HANDLING ---
     if (!functionCallPart) {
-      console.error("No function call in Gemini response. Full response:", JSON.stringify(data).substring(0, 1000));
+      // The response can quote the document, so log only why the model stopped
+      console.error("No function call in Gemini response. Finish reason:", candidate?.finishReason);
       return new Response(
         JSON.stringify({ error: "AI could not extract structured data from this document. Please try a clearer image or PDF." }),
         { status: 422, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -211,7 +211,6 @@ serve(async (req: Request) => {
 
     console.log("Extracted line items count:", lineItems.length);
     console.log("Detected accountType:", accountType);
-    console.log("Aggregated Legacy Data:", JSON.stringify(extractedData));
 
     // Validate and sanitize documentDate
     let documentDate = (args as any).documentDate;

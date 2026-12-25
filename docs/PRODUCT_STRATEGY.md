@@ -111,7 +111,7 @@ Non-goals are product spaces we consciously decline to enter (distinct from Cons
 1. **No payment processing, donation checkout, or charity commissions:** ZakatFlow calculates your obligation and helps you log your giving, but never touches money, brokers donations, or accepts referral fees. This keeps our incentives neutral and avoids financial custody risk.
 2. **No tax, legal, or investment advice:** We never advise on IRS deductibility, portfolio allocation, or Shariah stock screening beyond applying the user's selected Zakat methodology.
 3. **No collecting bank credentials, SSNs, or exact birthdates:** Bank sync uses read-only balances; chat asks only the yes/no 59½ threshold.
-4. **No training AI models on user financial data:** Statement extraction uses ephemeral enterprise calls; public MCP calculations run statelessly in memory.
+4. **No training AI models on user financial data:** Statement extraction uses ephemeral enterprise calls; public MCP calculations and guided sessions stay in server memory.
 5. **No premium tiers, paywalls, or ads:** Core accuracy and every methodology remain permanently free.
 
 ---

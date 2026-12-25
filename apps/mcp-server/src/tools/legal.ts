@@ -19,20 +19,21 @@ const PRIVACY_SUMMARY = `# ZakatFlow Privacy Policy Summary
 ## What We Collect
 - **Account Info**: Email, display name, profile picture (Google OAuth sign-in)
 - **Financial Data**: Asset values and liabilities you enter (encrypted before storage)
-- **Uploaded Documents**: Processed by AI in-memory, immediately discarded
+- **Uploaded Documents** (website only): Processed by AI in memory, immediately discarded
 - **Usage Analytics**: Anonymized, aggregate statistics only
 
 ## AI Assistants (§4a)
 When you use ZakatFlow through ChatGPT, Claude or another AI assistant:
-- Your financial inputs are processed **in-memory** and immediately discarded
-- We do **NOT** store your raw financial data in plaintext
+- **Single calculations**: Processed in memory and discarded as soon as the response is sent
+- **Step-by-step sessions**: Amounts are held temporarily in server memory. A session expires 30 minutes after its last change and can no longer be opened
+- **Report links**: A link contains the amounts entered. They are encoded, not encrypted, so anyone who has the link can read them. Links do not expire
+- We do **NOT** save your raw financial inputs to a database or write them to our logs
 - **Anonymized analytics only**: SHA-256 session hash + rounded totals (assets to $1K, Zakat to $100)
-- **Multi-step sessions**: Held in memory only, and deleted after 30 minutes of inactivity
 - We do **NOT** use your data to train AI models
 - We do **NOT** sell, share, or rent your data
 
 ## Data Deletion
-- **AI assistants**: Raw financial inputs are processed in-memory and are not stored persistently on ZakatFlow servers
+- **AI assistants**: We keep no user record or saved calculations, so there is nothing to delete after a session expires. To delete the conversation, use your assistant's own settings
 - **Web users**: Settings → Danger Zone → Delete All Data / Delete Account
 - **Manual requests**: Contact privacy@vora.dev
 
@@ -69,7 +70,7 @@ We recommend you:
 ## AI Assistant Integration (§8)
 - **Financial Disclaimer**: The AI may help organize your financial information, but calculations use scholarly methodologies — not AI judgment
 - **Multi-Methodology**: Supporting 8 methodologies does not constitute endorsement of any one approach
-- **Data Handling**: Inputs processed in-memory, immediately discarded (see Privacy Policy §4a)
+- **Data Handling**: Inputs are processed in memory and never saved to a database. Single calculations are discarded after the response, and step-by-step sessions expire 30 minutes after the last change. Anyone who has a report link can read the amounts in it (see Privacy Policy §4a)
 - **Age Restriction**: 13+, or your AI assistant's minimum age if higher. Under 18 requires parental supervision
 - **Open Source**: AGPL v3 — inspect the code at github.com/naheed/zakah
 - **Third-Party**: Also subject to your AI assistant provider's terms, such as OpenAI's or Anthropic's

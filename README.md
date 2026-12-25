@@ -118,7 +118,7 @@ All tools run against `@zakatflow/core` and live daily gold/silver prices from S
 | **Live Market Data** | `get_nisab_info`, `get_market_prices` | Returns live daily gold and silver spot prices (with date) and methodology-specific Nisab thresholds in USD (`NisabCard`). |
 | **Web Handoff & Legal** | `create_report_link`, `view_legal` | Generates a pre-filled `zakatflow.org` report link from basic totals (cash, gold, silver, stocks, retirement, and debts due now) and summarizes the Privacy Policy or Terms of Service. |
 
-> **MCP Privacy Model:** Stateless requests are processed in memory and discarded immediately. Step-by-step sessions expire after 30 minutes of inactivity. When you request a `create_report_link`, the figures are encoded in the URL itself so anyone with the link can view them — share links with care. When optional persistent gateway storage is configured (`MCP_GATEWAY_SECRET`), an additional `delete_my_data` tool is exposed for user data deletion.
+> **MCP Privacy Model:** Single calculations are processed in memory and discarded after the response. Step-by-step sessions stay in server memory and expire 30 minutes after the last change. A report link contains the amounts in the URL itself, so anyone with the link can view them — share links with care. When optional persistent gateway storage is configured (`MCP_GATEWAY_SECRET`), an additional `delete_my_data` tool is exposed for user data deletion.
 
 ---
 
