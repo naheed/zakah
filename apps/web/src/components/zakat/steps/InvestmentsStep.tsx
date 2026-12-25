@@ -52,7 +52,7 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
       onRemoveDocument={onRemoveDocument}
       uploadLabel="Upload Brokerage Statement"
       uploadDescription="Auto-fill from your investment statement"
-      householdReminder="Include investment accounts for yourself, spouse, and children."
+      householdReminder="Include investment accounts for you and your spouse. Leave out children's accounts."
     >
       <div className="space-y-3">
         <div className="flex items-center gap-2">
@@ -62,7 +62,7 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
         <CurrencyInput
           label="Stocks held for trading"
           description="Short-term holdings (<365 days) for capital gain. Include brokerage cash."
-          householdDescription="Combined short-term holdings for all family members"
+          householdDescription="Combined short-term holdings for you and your spouse"
           isHousehold={isHousehold}
           value={data.activeInvestments}
           onChange={(value) => updateData({ activeInvestments: value })}
@@ -89,7 +89,7 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
         <CurrencyInput
           label="Stocks held long-term"
           description="Buy-and-hold investments (>365 days)"
-          householdDescription="Combined long-term investments for all family members"
+          householdDescription="Combined long-term investments for you and your spouse"
           isHousehold={isHousehold}
           value={data.passiveInvestmentsValue}
           onChange={(value) => updateData({ passiveInvestmentsValue: value })}
@@ -120,7 +120,7 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
             </span>
           }
           description="Market value of Equity REIT shares only"
-          householdDescription="Combined REITs for all family members"
+          householdDescription="Combined REITs for you and your spouse"
           isHousehold={isHousehold}
           value={data.reitsValue}
           onChange={(value) => updateData({ reitsValue: value })}
@@ -143,7 +143,7 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
         <CurrencyInput
           label="Dividends Received"
           description="Total dividends this year (don't double-count if in checking/savings)"
-          householdDescription="Combined dividends for all family members"
+          householdDescription="Combined dividends for you and your spouse"
           isHousehold={isHousehold}
           value={data.dividends}
           onChange={(value) => updateData({ dividends: value })}

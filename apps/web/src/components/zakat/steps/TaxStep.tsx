@@ -36,7 +36,7 @@ export function TaxStep({ data, updateData, uploadedDocuments, onDocumentAdded, 
       onDocumentAdded={onDocumentAdded}
       onRemoveDocument={onRemoveDocument}
       showUpload={false}
-      householdReminder="Include taxes due for your entire household."
+      householdReminder="Include taxes that you and your spouse owe. Leave out children's taxes."
     >
       <CurrencyInput
         label="Property Tax Due"
@@ -51,7 +51,7 @@ export function TaxStep({ data, updateData, uploadedDocuments, onDocumentAdded, 
       <CurrencyInput
         label="Late Tax Payments or Fines"
         description="Overdue taxes, penalties, or fines"
-        householdDescription="Combined late taxes for all family members"
+        householdDescription="Combined late taxes for you and your spouse"
         isHousehold={isHousehold}
         value={data.lateTaxPayments}
         onChange={(value) => updateData({ lateTaxPayments: value })}

@@ -191,20 +191,17 @@ This ensures your charity is precise regardless of which calendar you use.`,
 
 export const familyContent: StepContent = {
   questionNumber: 3,
-  title: "Are you calculating for yourself or your family?",
-  subtitle: "Zakat is an individual obligation, but you can pay on behalf of family.",
+  title: "Are you calculating for yourself or your household?",
+  subtitle: "Zakat is an individual obligation, but you can calculate together with your spouse.",
   learnMore: {
-    title: "Family & Zakat Obligations",
-    content: `Zakat is due by **any person who owns the wealth**, whether man, woman, or child, if they possess above the niṣāb.
+    title: "Household & Zakat",
+    content: `Zakat follows **ownership**. You and your spouse each have your own Zakat obligation on the wealth you own.
 
-**Individual Obligation:**
-Each family member who owns wealth above niṣāb has their own Zakat obligation. A wife's jewelry, a child's custodial account—each is calculated separately.
-
-**Paying on Behalf of Family:**
-If you choose to pay Zakat on behalf of your family, **sum the total for each individual** in the following questions.
+**Calculating With Your Spouse:**
+If you choose **My household**, enter the combined total for you and your spouse in the following questions.
 
 **Children's Assets:**
-Custodial accounts (UTMA/UGMA), trusts in children's names, and any wealth owned by minors is subject to Zakat if above the niṣāb. A parent or guardian typically pays on their behalf.`,
+Leave out wealth that belongs to your children, such as custodial accounts (UTMA/UGMA) and trusts in their names. Scholars differ on Zakat on a child's wealth. Children are encouraged to work out their own Zakat separately, so that they build the habit.`,
   },
 };
 

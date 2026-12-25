@@ -40,7 +40,7 @@ export function BusinessStep({ data, updateData, uploadedDocuments, onDocumentAd
       onDocumentAdded={onDocumentAdded}
       onRemoveDocument={onRemoveDocument}
       showUpload={false}
-      householdReminder="Include business assets owned by yourself, spouse, and children."
+      householdReminder="Include business assets owned by you and your spouse. Leave out children's assets."
     >
       {/* Service Business Toggle */}
       <div className="flex items-center justify-between p-4 bg-accent rounded-lg mb-4">
@@ -77,7 +77,7 @@ export function BusinessStep({ data, updateData, uploadedDocuments, onDocumentAd
           ? "Business cash + accounts receivable + accumulated net profits"
           : "Business cash + accounts receivable"
         }
-        householdDescription="Combined business cash for all family members"
+        householdDescription="Combined business cash for you and your spouse"
         isHousehold={isHousehold}
         value={data.businessCashAndReceivables}
         onChange={(value) => updateData({ businessCashAndReceivables: value })}
@@ -89,7 +89,7 @@ export function BusinessStep({ data, updateData, uploadedDocuments, onDocumentAd
         <CurrencyInput
           label="Inventory"
           description="Goods for sale at current selling price"
-          householdDescription="Combined inventory for all family members"
+          householdDescription="Combined inventory for you and your spouse"
           isHousehold={isHousehold}
           value={data.businessInventory}
           onChange={(value) => updateData({ businessInventory: value })}

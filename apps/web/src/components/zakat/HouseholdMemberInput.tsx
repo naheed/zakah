@@ -63,7 +63,7 @@ export function HouseholdMemberInput({
 }: HouseholdMemberInputProps) {
   const [isAdding, setIsAdding] = useState(false);
   const [newName, setNewName] = useState("");
-  const [newRelationship, setNewRelationship] = useState<HouseholdMember['relationship']>('child');
+  const [newRelationship, setNewRelationship] = useState<HouseholdMember['relationship']>('spouse');
 
   const handleAddMember = () => {
     if (!newName.trim()) return;
@@ -76,7 +76,7 @@ export function HouseholdMemberInput({
     
     onMembersChange([...members, newMember]);
     setNewName("");
-    setNewRelationship('child');
+    setNewRelationship('spouse');
     setIsAdding(false);
   };
 
@@ -163,7 +163,6 @@ export function HouseholdMemberInput({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="spouse">Spouse</SelectItem>
-                  <SelectItem value="child">Child</SelectItem>
                   <SelectItem value="other">Other</SelectItem>
                 </SelectContent>
               </Select>
@@ -197,7 +196,7 @@ export function HouseholdMemberInput({
               className="gap-1.5 min-h-12"
             >
               <Plus className="w-4 h-4" weight="bold" />
-              Add family member
+              Add household member
             </Button>
           </motion.div>
         )}

@@ -28,6 +28,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Changed
+- **Household mode**: It now covers you and your spouse, and asks you to leave out assets that belong to your children. Children are encouraged to work out their own Zakat separately. Amounts and household members that you already saved do not change.
+
+### Fixed
+- **Zakat on a child's wealth**: The jurisprudence guide listed the Hanafi view with the majority. It now lists it separately.
+
 ## [MCP server 1.1.0] - 2026-12-24
 
 What changed for people who use ZakatFlow in Claude, ChatGPT and other assistants. New assets in guided sessions and the smaller card page went live earlier the same day.
