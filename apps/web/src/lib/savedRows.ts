@@ -3,8 +3,8 @@
 import { supabase } from '@/integrations/supabase/runtimeClient';
 import type { Database } from '@/integrations/supabase/types';
 import { LockedError, getAccountKey, loadAccountKey } from '@/lib/accountKey';
-import { SAVED_TABLES, isSealed, openRow, type SavedTable } from '../../supabase/functions/_shared/savedData';
-import { encryptOldRows, type SavedDatabase } from '../../supabase/functions/_shared/encryptOldRows';
+import { isSealed, openRow, type SavedTable } from '../../supabase/functions/_shared/savedData';
+import { encryptOldRows, rowsOf, type SavedDatabase } from '../../supabase/functions/_shared/encryptOldRows';
 
 /** Throws when a row can't be opened, because leaving one out would make a total wrong. */
 export async function openRows<T extends object>(table: SavedTable, rows: T[] | null, userId: string): Promise<T[]> {
@@ -45,8 +45,8 @@ export async function encryptEarlierData(userId: string): Promise<void> {
     if (finished.has(userId)) return;
     finished.add(userId);
     try {
-        // Row level security limits this to the person's own rows
-        const { failed } = await encryptOldRows(supabase as unknown as SavedDatabase, SAVED_TABLES, () => getAccountKey(userId));
+        const db = supabase as unknown as SavedDatabase;
+        const { failed } = await encryptOldRows(db, await rowsOf(db, userId), () => getAccountKey(userId));
         if (failed === 0) return;
         console.error(`${failed} saved rows could not be encrypted`);
     } catch (error) {
