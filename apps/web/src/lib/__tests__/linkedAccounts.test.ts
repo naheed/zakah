@@ -1,29 +1,54 @@
-// @vitest-environment node
+// @vitest-environment jsdom
 /* Copyright (C) 2026 ZakatFlow · AGPL-3.0-or-later */
+import { renderHook } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { FakeDatabase, createClient, SERVICE_KEY } from '../../../tests/edge-functions/fakes/supabase';
 import { runtime } from '../../../tests/edge-functions/fakes/runtime';
-import type { AccountType } from '@/types/assets';
+import { stored } from '../../test/fakeIdb';
 
+const ME = { id: 'user-me' };
+vi.mock('idb-keyval', () => import('../../test/fakeIdb'));
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: ME }) }));
 vi.mock('@/integrations/supabase/runtimeClient', () => ({
     supabase: { from: (table: string) => createClient('', SERVICE_KEY).from(table) },
 }));
 
+import { useAssetPersistence } from '@/hooks/useAssetPersistence';
+import { getAccountKey } from '../accountKey';
 import { mapLineItemsToFormData, savedAccountNotice } from '../accountImportMapper';
-import { persistPlaidDataWithUserKey, type PlaidAccountPayload } from '../plaidEncryptedPersistence';
-import { latestLineItems } from '../savedAccounts';
+import { persistPlaidData, type PlaidAccountPayload } from '../plaidEncryptedPersistence';
 
 let db: FakeDatabase;
-beforeEach(() => { db = runtime.database = new FakeDatabase(); });
+beforeEach(() => {
+    stored.clear();
+    db = runtime.database = new FakeDatabase();
+    db.tables.portfolios = [{ id: 'portfolio', user_id: ME.id }];
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+});
 
+const load = async () => {
+    const { result } = renderHook(() => useAssetPersistence());
+    return result.current.fetchAccountsWithItems();
+};
 const link = async (type: string, subtype: string | null) => {
     const account: PlaidAccountPayload = {
         account_id: 'a', name: 'Linked', official_name: null, type, subtype, mask: '1', balance_current: 5000,
         balance_available: null, balance_iso_currency_code: 'USD', is_active_trader: false,
     };
-    expect(await persistPlaidDataWithUserKey('item', [account], [], async () => 'encrypted', 'portfolio')).toEqual({ success: true });
-    const saved = db.rows('asset_accounts')[0] as { id: string; type: AccountType };
-    return { saved, items: await latestLineItems(saved) };
+    expect(await persistPlaidData('item', [account], [], await getAccountKey(ME.id), 'portfolio')).toEqual({ success: true });
+};
+/** An account saved before encryption. */
+const saveReadable = (type: string, items: { snapshot_id: string; amount: number; zakat_category: string }[]) => {
+    db.tables.asset_accounts = [{ id: 'x', portfolio_id: 'portfolio', type }];
+    db.tables.asset_snapshots = [
+        { id: 'old', account_id: 'x', statement_date: '2026-01-01' },
+        { id: 'new', account_id: 'x', statement_date: '2026-02-01' },
+    ];
+    db.tables.asset_line_items = items.map((item, i) => ({ id: `id-${String(i).padStart(5, '0')}`, ...item }));
+};
+const imported = async () => {
+    const [account] = await load();
+    return mapLineItemsToFormData(account.lineItems, account.type);
 };
 
 it.each([
@@ -37,35 +62,34 @@ it.each([
     ['investment', 'crypto exchange', { cryptoCurrency: 5000 }],
     ['investment', 'hsa', { hsaBalance: 5000 }],
 ])('imports the balance of a linked %s account (%s) as %o', async (type, subtype, expected) => {
-    const { saved, items } = await link(type, subtype);
-    expect(mapLineItemsToFormData(items, saved.type)).toEqual(expected);
-    if (type === 'loan') expect(savedAccountNotice(items, saved.type)).toMatch(/monthly payment/);
+    await link(type, subtype);
+    const [account] = await load();
+    expect(mapLineItemsToFormData(account.lineItems, account.type)).toEqual(expected);
+    if (type === 'loan') expect(savedAccountNotice(account.lineItems, account.type)).toMatch(/monthly payment/);
 });
 
 it.each([['credit', { creditCardBalance: 5000 }], ['loan', {}]])('does not count a %s account that was saved as cash before', async (type, expected) => {
-    const { saved } = await link(type, null);
-    for (const item of db.rows('asset_line_items')) Object.assign(item, { inferred_category: 'OTHER', zakat_category: 'OTHER' });
-    expect(mapLineItemsToFormData(await latestLineItems(saved), saved.type)).toEqual(expected);
+    saveReadable('OTHER', [{ snapshot_id: 'new', amount: 5000, zakat_category: 'OTHER' }]);
+    db.tables.plaid_accounts = [{ id: 'p', asset_account_id: 'x', type }];
+    expect(await imported()).toEqual(expected);
 });
 
 it('keeps other items that the person saved as cash', async () => {
-    db.tables.asset_snapshots = [{ id: 's', account_id: 'x', statement_date: '2026-01-01' }];
-    db.tables.asset_line_items = [{ id: 'i', snapshot_id: 's', amount: 40, zakat_category: 'OTHER' }];
-    expect(mapLineItemsToFormData(await latestLineItems({ id: 'x', type: 'OTHER' }), 'OTHER')).toEqual({ cashOnHand: 40 });
+    saveReadable('OTHER', [{ snapshot_id: 'new', amount: 40, zakat_category: 'OTHER' }]);
+    expect(await imported()).toEqual({ cashOnHand: 40 });
 });
 
-it('reads all the holdings of the latest statement, however many there are', async () => {
-    db.tables.asset_snapshots = [
-        { id: 'old', account_id: 'x', statement_date: '2026-01-01' },
-        { id: 'new', account_id: 'x', statement_date: '2026-02-01' },
-    ];
-    db.tables.asset_line_items = Array.from({ length: 120 }, (_, i) => ({ id: `${i}`, snapshot_id: 'new', amount: 1, zakat_category: 'INVESTMENT_STOCK' }));
-    db.tables.asset_line_items.push({ id: 'o', snapshot_id: 'old', amount: 999, zakat_category: 'INVESTMENT_STOCK' });
-    expect(mapLineItemsToFormData(await latestLineItems({ id: 'x', type: 'BROKERAGE' }), 'BROKERAGE')).toEqual({ passiveInvestmentsValue: 120 });
+it.each([120, 1000, 2500])('reads all %d holdings of the latest statement, although the server returns 1,000 at a time', async (count) => {
+    db.maxRows = 1000;
+    saveReadable('BROKERAGE', [
+        ...Array.from({ length: count }, () => ({ snapshot_id: 'new', amount: 1, zakat_category: 'INVESTMENT_STOCK' })),
+        { snapshot_id: 'old', amount: 999, zakat_category: 'INVESTMENT_STOCK' },
+    ]);
+    expect(await imported()).toEqual({ passiveInvestmentsValue: count });
 });
 
-it('reports a failed read instead of importing part of an account', async () => {
-    db.tables.asset_snapshots = [{ id: 's', account_id: 'x', statement_date: '2026-01-01' }];
-    db.failing.add('select asset_line_items');
-    await expect(latestLineItems({ id: 'x', type: 'BROKERAGE' })).rejects.toBeTruthy();
+it.each(['asset_line_items', 'asset_snapshots', 'plaid_accounts'])('imports nothing instead of part of an account when %s cannot be read', async (table) => {
+    saveReadable('OTHER', [{ snapshot_id: 'new', amount: 40, zakat_category: 'OTHER' }]);
+    db.failing.add(`select ${table}`);
+    expect(await load()).toEqual([]);
 });

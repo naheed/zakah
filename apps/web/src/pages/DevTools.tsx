@@ -50,13 +50,6 @@ export default function DevTools() {
             path: "/extraction-test",
             color: "text-blue-500",
         },
-        {
-            title: "Adapter Test",
-            description: "Debug V2 → Legacy form adapter mapping",
-            icon: <Database className="h-6 w-6" weight="duotone" />,
-            path: "/debug-adapter",
-            color: "text-purple-500",
-        },
     ];
 
     return (

@@ -17,6 +17,7 @@ export type Database = {
       asset_accounts: {
         Row: {
           created_at: string
+          encrypted_payload: string | null
           id: string
           institution_name: string
           logo_url: string | null
@@ -29,6 +30,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          encrypted_payload?: string | null
           id?: string
           institution_name: string
           logo_url?: string | null
@@ -41,6 +43,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          encrypted_payload?: string | null
           id?: string
           institution_name?: string
           logo_url?: string | null
@@ -65,6 +68,7 @@ export type Database = {
         Row: {
           amount: number
           created_at: string
+          encrypted_payload: string | null
           currency: string
           description: string
           id: string
@@ -77,6 +81,7 @@ export type Database = {
         Insert: {
           amount: number
           created_at?: string
+          encrypted_payload?: string | null
           currency?: string
           description: string
           id?: string
@@ -89,6 +94,7 @@ export type Database = {
         Update: {
           amount?: number
           created_at?: string
+          encrypted_payload?: string | null
           currency?: string
           description?: string
           id?: string
@@ -112,6 +118,7 @@ export type Database = {
         Row: {
           account_id: string
           created_at: string
+          encrypted_payload: string | null
           id: string
           method: string
           source_document_path: string | null
@@ -123,6 +130,7 @@ export type Database = {
         Insert: {
           account_id: string
           created_at?: string
+          encrypted_payload?: string | null
           id?: string
           method: string
           source_document_path?: string | null
@@ -134,6 +142,7 @@ export type Database = {
         Update: {
           account_id?: string
           created_at?: string
+          encrypted_payload?: string | null
           id?: string
           method?: string
           source_document_path?: string | null
@@ -245,6 +254,7 @@ export type Database = {
         Row: {
           amount: number
           created_at: string
+          encrypted_payload: string | null
           donation_date: string
           extracted_via_ai: boolean | null
           id: string
@@ -259,6 +269,7 @@ export type Database = {
         Insert: {
           amount: number
           created_at?: string
+          encrypted_payload?: string | null
           donation_date: string
           extracted_via_ai?: boolean | null
           id?: string
@@ -273,6 +284,7 @@ export type Database = {
         Update: {
           amount?: number
           created_at?: string
+          encrypted_payload?: string | null
           donation_date?: string
           extracted_via_ai?: boolean | null
           id?: string
@@ -298,6 +310,7 @@ export type Database = {
         Row: {
           calendar_type: string
           created_at: string
+          encrypted_payload: string | null
           hawl_start_date: string
           id: string
           updated_at: string
@@ -306,6 +319,7 @@ export type Database = {
         Insert: {
           calendar_type?: string
           created_at?: string
+          encrypted_payload?: string | null
           hawl_start_date: string
           id?: string
           updated_at?: string
@@ -314,6 +328,7 @@ export type Database = {
         Update: {
           calendar_type?: string
           created_at?: string
+          encrypted_payload?: string | null
           hawl_start_date?: string
           id?: string
           updated_at?: string
@@ -496,6 +511,7 @@ export type Database = {
           access_token: string
           consent_expiration_time: string | null
           created_at: string | null
+          encrypted_payload: string | null
           error_code: string | null
           error_message: string | null
           id: string
@@ -510,6 +526,7 @@ export type Database = {
           access_token: string
           consent_expiration_time?: string | null
           created_at?: string | null
+          encrypted_payload?: string | null
           error_code?: string | null
           error_message?: string | null
           id?: string
@@ -524,6 +541,7 @@ export type Database = {
           access_token?: string
           consent_expiration_time?: string | null
           created_at?: string | null
+          encrypted_payload?: string | null
           error_code?: string | null
           error_message?: string | null
           id?: string
@@ -840,6 +858,7 @@ export type Database = {
           calculated_amount: number
           calculation_id: string | null
           created_at: string
+          encrypted_payload: string | null
           hawl_end: string
           hawl_start: string
           id: string
@@ -852,6 +871,7 @@ export type Database = {
           calculated_amount?: number
           calculation_id?: string | null
           created_at?: string
+          encrypted_payload?: string | null
           hawl_end: string
           hawl_start: string
           id?: string
@@ -864,6 +884,7 @@ export type Database = {
           calculated_amount?: number
           calculation_id?: string | null
           created_at?: string
+          encrypted_payload?: string | null
           hawl_end?: string
           hawl_start?: string
           id?: string

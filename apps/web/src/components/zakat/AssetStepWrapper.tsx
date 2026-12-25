@@ -28,7 +28,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { ProTip } from "./ProTip";
 import { QuestionContext, filterRelevantAccounts, mergeAccountIntoFormData, savedAccountNotice } from "@/lib/accountImportMapper";
-import { latestLineItems } from "@/lib/savedAccounts";
 
 interface AssetStepWrapperProps {
   content: StepContent;
@@ -63,7 +62,7 @@ export function AssetStepWrapper({
   children,
 }: AssetStepWrapperProps) {
   const { handleDataExtracted } = useDocumentExtraction(stepId, data, updateData);
-  const { persistExtraction, fetchAccounts } = useAssetPersistence();
+  const { persistExtraction, fetchAccountsWithItems } = useAssetPersistence();
   const { user } = useAuth();
   const { toast } = useToast();
   const isHousehold = data.isHousehold;
@@ -97,12 +96,7 @@ export function AssetStepWrapper({
 
     const loadAccounts = async () => {
       try {
-        const accounts = await fetchAccounts();
-
-        // For each account, fetch line items
-        const accountsWithItems = await Promise.all(
-          accounts.map(async (account): Promise<AccountWithLineItems> => ({ ...account, lineItems: await latestLineItems(account) }))
-        );
+        const accountsWithItems = await fetchAccountsWithItems();
 
         // Filter by context and recency (6 months)
         const context = getContextForStep(stepId);
@@ -125,7 +119,7 @@ export function AssetStepWrapper({
     };
 
     loadAccounts();
-  }, [user, stepId, fetchAccounts]);
+  }, [user, stepId, fetchAccountsWithItems]);
 
   // Handle account selection - merge line items into form data
   const handleAccountSelected = useCallback((account: AccountWithLineItems) => {

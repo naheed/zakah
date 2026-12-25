@@ -22,7 +22,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { ThemeProvider } from "next-themes";
-import { AuthProvider } from "@/hooks/useAuth";
+import { useEffect } from "react";
+import { AuthProvider, useAuth } from "@/hooks/useAuth";
+import { useAccountKeyVersion } from "@/lib/accountKey";
+import { encryptEarlierData } from "@/lib/savedRows";
 import { VaultProvider } from "@/context/VaultContext";
 import { ZakatPersistenceProvider } from "@/context/ZakatPersistenceContext";
 import { VaultGuard } from "@/components/vault";
@@ -38,7 +41,6 @@ import Terms from "./pages/Terms";
 import Invite from "./pages/Invite";
 import About from "./pages/About";
 import NotFound from "./pages/NotFound";
-import ZakatAdapterTest from "./components/debug/ZakatAdapterTest";
 import ExtractionTest from "./pages/ExtractionTest";
 import Assets from "./pages/Assets";
 import AddAccount from "./pages/AddAccount";
@@ -62,6 +64,12 @@ const queryClient = new QueryClient();
 
 function AppContent() {
   usePageTracking();
+  const { user } = useAuth();
+  const keyVersion = useAccountKeyVersion();
+  // Also after a person enters their phrase, because nothing can be encrypted before
+  useEffect(() => {
+    if (user) void encryptEarlierData(user.id);
+  }, [user, keyVersion]);
 
   return (
     <>
@@ -131,7 +139,6 @@ function AppContent() {
         {import.meta.env.DEV && (
           <>
             <Route path="/dev" element={<DevTools />} />
-            <Route path="/debug-adapter" element={<ZakatAdapterTest />} />
             <Route path="/extraction-test" element={<ExtractionTest />} />
             <Route path="/sankey-test" element={<SankeyTest />} />
           </>
