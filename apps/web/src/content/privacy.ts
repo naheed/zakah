@@ -92,7 +92,8 @@ export const privacySections: SectionContent[] = [
                 listItems: [
                     "Data Extracted: We parse these documents to extract numeric values (like account balances) needed for your calculation.",
                     "Ephemeral Processing: Documents are processed securely and not permanently stored. See Section 4 (AI Document Processing) for full security details.",
-                    "Metadata: Filenames are session-only and cleared when you close your browser."
+                    "Metadata: Filenames are session-only and cleared when you close your browser.",
+                    "Anonymized Logs: To keep document reading reliable, our logs record the document type, the account type, the number of amounts found and their total rounded to the nearest $1,000. They do not record exact amounts, names, account details or the document's text."
                 ]
             },
             {
@@ -139,8 +140,8 @@ export const privacySections: SectionContent[] = [
                     "Is fully anonymous — we use a cryptographically hashed session ID that cannot be reversed or linked to you",
                     "Is anonymized immediately — we strictly retain only rounded totals (assets rounded to nearest $1,000, Zakat to nearest $100)",
                     "Is not linked to your account — even if you're signed in, this data cannot identify you",
-                    "Records only the date — no timestamp, IP address, or browser information",
-                    "Is deduplicated per session per day — recalculating doesn't inflate numbers"
+                    "Records only the date and time and where the calculation was made (our website or an AI assistant) — no IP address or browser information",
+                    "Is deduplicated per session per day — recalculating doesn't inflate numbers, and a report opened from an AI assistant is not counted again"
                 ],
                 note: "This anonymous data helps demonstrate the utility of our tool to new visitors while maintaining complete privacy for all users."
             },
@@ -186,15 +187,15 @@ export const privacySections: SectionContent[] = [
                     "The calculation result is returned to the assistant for display",
                     "Single calculations: Your financial inputs are discarded as soon as the response is sent",
                     "Step-by-step calculations: The amounts you enter are held temporarily in server memory so that you can add to them or correct them. See Section 4a.2 for when they are removed",
-                    "In both cases, your raw financial inputs are never written to a database"
+                    "In both cases, your raw financial inputs are never written to a database. We keep only an anonymized, rounded total for our usage statistics (see Section 4a.2)"
                 ],
                 note: "Important: When your assistant sends data to ZakatFlow, it leaves that provider's infrastructure. Our privacy protections (described below) apply to the data we receive, and the provider's own privacy policy applies to your conversation with the assistant. This is the 'privacy gap' you should be aware of."
             },
             {
                 title: "4a.2 What We Store",
-                content: "We may store the following data from AI assistant interactions:",
+                content: "We store the following data from AI assistant interactions:",
                 listItems: [
-                    "Anonymized Analytics: A cryptographic hash (SHA-256) of your session ID combined with the date — this cannot be reversed to identify you. Rounded asset totals (nearest $1,000) and Zakat amounts (nearest $100) for aggregate metrics only.",
+                    "Anonymized Usage Totals: For each estimate or comparison, we record the date and time, which assistant it came from, your total assets rounded to the nearest $1,000 and your Zakat due rounded to the nearest $100. For a comparison, these are the totals for the first method compared. We add these to the usage totals shown on our website. A one-way code stops the same conversation from being counted twice in a day. It is made from the anonymized conversation ID if your assistant sends one, or otherwise from the amounts and a random key that we never store. Without a conversation ID, an estimate with different amounts can be counted again on the same day. The code cannot be used to identify you.",
                     "Operational Logs: Our hosting provider (Google Cloud) keeps standard request logs, such as time, path and the connecting IP address. These logs do not contain your financial inputs.",
                     "Step-by-Step Sessions: If you build a calculation step by step, the amounts are held in server memory only and are not written to a database. A session expires 30 minutes after its last change and can no longer be opened. The expired amounts are cleared from memory the next time the server handles a step-by-step session, or when it restarts."
                 ]
@@ -215,7 +216,7 @@ export const privacySections: SectionContent[] = [
             },
             {
                 title: "4a.5 Source Tracking",
-                content: "We tag analytics events with a 'source' field (e.g., 'web' or 'chatgpt') to understand how our calculator is used across platforms. This helps us improve the service but does not identify individual users."
+                content: "We tag analytics events with a 'source' field (e.g., 'web', 'chatgpt' or 'claude') to understand how our calculator is used across platforms. This helps us improve the service but does not identify individual users."
             },
             {
                 title: "4a.6 Report Links",
@@ -338,7 +339,7 @@ export const privacySections: SectionContent[] = [
             "Session Data: Encrypted in browser localStorage; effectively deleted when you close your browser (encryption key is cleared from sessionStorage)",
             "Account Information: Retained while your account is active; deleted immediately upon account deletion",
             "Saved Calculations: End-to-end encrypted and retained until you delete them or delete your account",
-            "Uploaded Documents: Processed in memory only; not retained after extraction (typically seconds)",
+            "Uploaded Documents: Processed in memory only; not retained after extraction (typically seconds). Only anonymized log entries remain (see Section 2.3)",
             "Document Metadata: Shown during session only; not persisted to storage",
             "AI Assistant Calculations: Single calculations are discarded as soon as the response is sent. Step-by-step sessions expire 30 minutes after the last change (see Section 4a.2)",
             "Usage Analytics: Aggregated data retained for up to 24 months"

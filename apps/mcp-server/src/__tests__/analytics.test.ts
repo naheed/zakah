@@ -4,142 +4,117 @@
  * AGPL-3.0-or-later
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { generateSessionHash, roundForPrivacy, getDefaultSessionId, recordAnonymousCalculation } from '../analytics.js';
-import { createHash } from 'node:crypto';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { countEstimate, countingCode, roundTo } from '../analytics.js';
+import * as supabase from '../supabase.js';
+import { connectClient } from './helpers/client.js';
 
-// ---------------------------------------------------------------------------
-// Unit Tests — Pure Functions
-// ---------------------------------------------------------------------------
+const invoke = vi.fn();
+const sent = () => invoke.mock.calls.map(([, { body }]) => body);
+const estimate = { source: 'claude' as const, input: { cash: 12_345 }, totalAssets: 12_345, zakatDue: 308.62 };
+const inChat = (id: string) => ({ 'openai/session': id });
 
-describe('Analytics — generateSessionHash', () => {
-    it('returns a 64-char hex SHA-256 hash', () => {
-        const hash = generateSessionHash('test-session-id');
-        expect(hash).toMatch(/^[0-9a-f]{64}$/);
+beforeEach(() => {
+    vi.stubEnv('K_SERVICE', 'zakah-git');
+    invoke.mockReset().mockResolvedValue({ error: null });
+    vi.spyOn(supabase, 'getSupabase').mockReturnValue({ functions: { invoke } } as never);
+});
+afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+});
+
+describe('what is sent', () => {
+    it('is a code, the assistant and rounded totals, and nothing else', async () => {
+        await countEstimate(estimate);
+        expect(invoke.mock.calls[0][0]).toBe('track-zakat-calculation');
+        expect(sent()).toEqual([{ sessionHash: expect.stringMatching(/^[0-9a-f]{64}$/), totalAssets: 12_000, zakatDue: 300, source: 'claude' }]);
+        expect(JSON.stringify(sent())).not.toMatch(/12345|308/);
     });
 
-    it('is deterministic for the same session ID on the same day', () => {
-        const hash1 = generateSessionHash('session-abc');
-        const hash2 = generateSessionHash('session-abc');
-        expect(hash1).toBe(hash2);
-    });
-
-    it('produces different hashes for different session IDs', () => {
-        const hash1 = generateSessionHash('session-1');
-        const hash2 = generateSessionHash('session-2');
-        expect(hash1).not.toBe(hash2);
-    });
-
-    it('includes date in the hash to ensure daily deduplication', () => {
-        // Verify the hash contains the date component
-        const today = new Date().toISOString().split('T')[0];
-        const expectedHash = createHash('sha256')
-            .update(`my-session:${today}`)
-            .digest('hex');
-        const actual = generateSessionHash('my-session');
-        expect(actual).toBe(expectedHash);
+    it.each([[12_345, 1000, 12_000], [12_500, 1000, 13_000], [350, 100, 400], [0, 100, 0]])('rounds %d to the nearest %d', (value, step, rounded) => {
+        expect(roundTo(value, step)).toBe(rounded);
     });
 });
 
-describe('Analytics — roundForPrivacy', () => {
-    it('rounds assets to nearest $1,000', () => {
-        expect(roundForPrivacy(12345, 1000)).toBe(12000);
-        expect(roundForPrivacy(12500, 1000)).toBe(13000);
-        expect(roundForPrivacy(12999, 1000)).toBe(13000);
-        expect(roundForPrivacy(0, 1000)).toBe(0);
+describe('one count per conversation and day', () => {
+    it('uses the conversation when the assistant names it, whatever the amounts', () => {
+        const first = countingCode({ meta: inChat('a'), input: { cash: 1 } });
+        expect(countingCode({ meta: inChat('a'), input: { cash: 2 } })).toBe(first);
+        expect(countingCode({ meta: inChat('b'), input: { cash: 1 } })).not.toBe(first);
     });
 
-    it('rounds zakat to nearest $100', () => {
-        expect(roundForPrivacy(308.50, 100)).toBe(300);
-        expect(roundForPrivacy(350, 100)).toBe(400);
-        expect(roundForPrivacy(99.99, 100)).toBe(100);
-        expect(roundForPrivacy(0, 100)).toBe(0);
+    it('otherwise uses the amounts, in any order and without empty ones', () => {
+        const first = countingCode({ input: { cash: 5, stocks: 7 } });
+        expect(countingCode({ input: { stocks: 7, cash: 5, crypto: 0, loans: undefined } })).toBe(first);
+        expect(countingCode({ input: { cash: 5, stocks: 8 } })).not.toBe(first);
     });
 
-    it('handles large values correctly', () => {
-        expect(roundForPrivacy(99_999_999, 1000)).toBe(100_000_000);
-        expect(roundForPrivacy(1_000_000_000, 1000)).toBe(1_000_000_000);
-    });
-});
-
-describe('Analytics — getDefaultSessionId', () => {
-    it('returns a string', () => {
-        const id = getDefaultSessionId();
-        expect(typeof id).toBe('string');
-        expect(id.length).toBeGreaterThan(0);
+    it('counts again the next day', () => {
+        vi.useFakeTimers({ now: new Date('2026-12-25T12:00:00Z') });
+        const codes = [{ meta: inChat('a'), input: {} }, { input: { cash: 5 } }].map(countingCode);
+        vi.setSystemTime(new Date('2026-12-26T12:00:00Z'));
+        expect([{ meta: inChat('a'), input: {} }, { input: { cash: 5 } }].map(countingCode)).not.toEqual(codes);
     });
 
-    it('returns the same ID on repeated calls (singleton)', () => {
-        const id1 = getDefaultSessionId();
-        const id2 = getDefaultSessionId();
-        expect(id1).toBe(id2);
+    it('leaves out a correction only when nothing else ties it to the first estimate', async () => {
+        await countEstimate({ ...estimate, isCorrection: true });
+        expect(invoke).not.toHaveBeenCalled();
+        await countEstimate({ ...estimate, isCorrection: true, meta: inChat('a') });
+        expect(invoke).toHaveBeenCalledTimes(1);
     });
 });
 
-// ---------------------------------------------------------------------------
-// Integration Tests — recordAnonymousCalculation
-// ---------------------------------------------------------------------------
-
-describe('Analytics — recordAnonymousCalculation', () => {
-    it('returns silently when gateway is not configured', async () => {
-        // Without MCP_GATEWAY_SECRET, isGatewayConfigured() returns false
-        // recordAnonymousCalculation should just return without error
-        await expect(
-            recordAnonymousCalculation('test-session', 10000, 250)
-        ).resolves.toBeUndefined();
+describe('what is not counted', () => {
+    it.each([undefined, 'zakatflow-mcp-test'])('an estimate on service %s', async service => {
+        vi.stubEnv('K_SERVICE', service);
+        await countEstimate(estimate);
+        expect(invoke).not.toHaveBeenCalled();
     });
 
-    it('returns silently for negative totalAssets', async () => {
-        await expect(
-            recordAnonymousCalculation('test-session', -100, 0)
-        ).resolves.toBeUndefined();
-    });
-
-    it('returns silently for negative zakatDue', async () => {
-        await expect(
-            recordAnonymousCalculation('test-session', 10000, -50)
-        ).resolves.toBeUndefined();
-    });
-
-    it('returns silently when zakatDue exceeds totalAssets', async () => {
-        await expect(
-            recordAnonymousCalculation('test-session', 1000, 2000)
-        ).resolves.toBeUndefined();
-    });
-
-    it('returns silently for values exceeding maximum thresholds', async () => {
-        await expect(
-            recordAnonymousCalculation('test-session', 200_000_000_000, 250)
-        ).resolves.toBeUndefined();
+    it('an estimate with no assets', async () => {
+        await countEstimate({ ...estimate, totalAssets: 0, zakatDue: 0 });
+        expect(invoke).not.toHaveBeenCalled();
     });
 });
 
-// ---------------------------------------------------------------------------
-// Migration Validation
-// ---------------------------------------------------------------------------
-
-describe('Analytics — SQL Migration', () => {
-    it('migration file exists', async () => {
-        const fs = await import('node:fs');
-        const path = await import('node:path');
-        const migrationPath = path.resolve(
-            import.meta.dirname || '.',
-            '../../../web/supabase/migrations/20260222000000_analytics_source_column.sql'
-        );
-        const exists = fs.existsSync(migrationPath);
-        expect(exists).toBe(true);
+describe('a failure never reaches the user', () => {
+    it.each([
+        ['refused', () => Promise.resolve({ error: new Error('no') })],
+        ['unreachable', () => Promise.reject(new Error('down'))],
+    ])('when the service is %s', async (_, answer) => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        invoke.mockImplementation(answer);
+        await expect(countEstimate(estimate)).resolves.toBeUndefined();
     });
 
-    it('migration adds source column with web default', async () => {
-        const fs = await import('node:fs');
-        const path = await import('node:path');
-        const migrationPath = path.resolve(
-            import.meta.dirname || '.',
-            '../../../web/supabase/migrations/20260222000000_analytics_source_column.sql'
-        );
-        const content = fs.readFileSync(migrationPath, 'utf-8');
-        expect(content).toContain('source');
-        expect(content).toContain("DEFAULT 'web'");
-        expect(content).toContain('zakat_anonymous_events');
+    it('when the service is slow', async () => {
+        vi.useFakeTimers();
+        invoke.mockReturnValue(new Promise(() => {}));
+        const counted = countEstimate(estimate);
+        await vi.advanceTimersByTimeAsync(1500);
+        await expect(counted).resolves.toBeUndefined();
+    });
+});
+
+describe('the tools', () => {
+    it('count an estimate and a comparison of the same amounts once, and say so in their descriptions', async () => {
+        const mcp = await connectClient();
+        try {
+            // Prices come from the same client, so let them fall back
+            vi.spyOn(console, 'error').mockImplementation(() => {});
+            const amounts = { cash: 30_000, stocks: 50_000 };
+            await mcp.call('calculate_zakat', { ...amounts, madhab: 'hanafi' });
+            await mcp.call('compare_madhabs', { ...amounts, methodologies: ['shafii', 'bradford'] });
+            expect(sent()).toHaveLength(2);
+            expect(new Set(sent().map(body => body.sessionHash)).size).toBe(1);
+
+            const { tools } = await mcp.client.listTools();
+            const saying = tools.filter(tool => tool.description?.includes('usage statistics')).map(tool => tool.name);
+            expect(saying.sort()).toEqual(['calculate_zakat', 'compare_madhabs']);
+        } finally {
+            await mcp.close?.();
+        }
     });
 });
