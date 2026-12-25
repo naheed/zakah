@@ -20,7 +20,9 @@ import { ASSET_CATEGORIES, calculateZakat, defaultFormData, type ZakatFormData }
 import { ACCOUNT_TYPE_OVERRIDE, CATEGORY_TO_FORM_FIELD, TOOLS_STATEMENT } from '../../../supabase/functions/parse-financial-document/extractionConfig';
 import { getFieldsForStep } from '@/hooks/useDocumentExtraction';
 import type { AssetLineItem } from '@/types/assets';
-import { hasLoanBalance, mapExtractionToFormData, mergeAccountIntoFormData } from '../accountImportMapper';
+import { mapToAssetCategory } from '@/hooks/useAssetPersistence';
+import { accountTypeLabels } from '@/content/assets';
+import { extractionNotice, filterRelevantAccounts, mapExtractionToFormData, mergeAccountIntoFormData, savedAccountNotice } from '../accountImportMapper';
 
 const extracted = (inferredCategory: string, amount = 1000) => ({ description: 'Holding', amount, inferredCategory, confidence: 1 });
 const saved = (inferred_category: string, amount = 100000) => ({ inferred_category, amount }) as AssetLineItem;
@@ -62,8 +64,27 @@ describe('statement uploads', () => {
 
     it('leaves loan balances for the person to enter, because the form wants one monthly payment', () => {
         expect(mapExtractionToFormData([extracted('LIABILITY_LOAN', 40000)])).toEqual({});
-        expect(hasLoanBalance([extracted('LIABILITY_LOAN', 40000)])).toBe(true);
-        expect(hasLoanBalance([extracted('LIABILITY_CREDIT_CARD')])).toBe(false);
+        expect(extractionNotice([extracted('LIABILITY_LOAN', 40000)])).toContain('Loan balances');
+        expect(extractionNotice([extracted('LIABILITY_CREDIT_CARD')])).toBeUndefined();
+    });
+
+    it('names an amount whose category it does not know instead of dropping it silently', () => {
+        const items = [extracted('CASH_SAVINGS', 7), { ...extracted('HIGH_YIELD_SAVINGS', 12000), description: 'Ally' }];
+        expect(mapExtractionToFormData(items)).toEqual({ savingsAccounts: 7 });
+        expect(extractionNotice(items)).toBe('Not added: Ally ($12,000). Enter it in the step it belongs to.');
+    });
+
+    it('leaves out exempt amounts and categories that are never counted without a notice', () => {
+        for (const category of ['EXEMPT', 'DEDUCTIBLE', 'INCOME_INTEREST', 'EXPENSE_UTILITY']) {
+            expect(mapExtractionToFormData([extracted(category)])).toEqual({});
+            expect(extractionNotice([extracted(category)])).toBeUndefined();
+        }
+        expect(mapExtractionToFormData([extracted('EXEMPT')], 'RETIREMENT_401K')).toEqual({});
+    });
+
+    it('needs no notice inside a retirement account, where every holding counts towards the account', () => {
+        expect(mapExtractionToFormData([extracted('TARGET_DATE_FUND')], 'RETIREMENT_401K')).toEqual({ fourOhOneKVestedBalance: 1000 });
+        expect(extractionNotice([extracted('TARGET_DATE_FUND')], 'RETIREMENT_401K')).toBeUndefined();
     });
 });
 
@@ -72,9 +93,38 @@ describe('saved account imports', () => {
 
     it.each([
         ['CASH_SAVINGS', 2500], ['INVESTMENT_REIT', 2500], ['CRYPTO', 2500], ['CRYPTO_STAKED', 2500],
-        ['COMMODITY_GOLD', 2500], ['COMMODITY_SILVER', 2500], ['BUSINESS', 2500], ['REAL_ESTATE', 2500], ['RECEIVABLES', 2500],
+        ['COMMODITY_GOLD', 2500], ['COMMODITY_SILVER', 2500], ['BUSINESS', 2500], ['RECEIVABLES', 2500],
     ])('counts %s in the total without any other step', (category, due) => {
         expect(zakat(mergeAccountIntoFormData(defaultFormData, [saved(category)]))).toBeCloseTo(due);
+    });
+
+    /** As the database returns an account added by hand, whose category is its account type. */
+    const stored = (category: string, amount = 100000) =>
+        ({ description: 'My account', inferred_category: category, zakat_category: mapToAssetCategory(category), amount }) as AssetLineItem;
+
+    it.each(Object.keys(accountTypeLabels))('either adds an account entered by hand as %s or says that it did not', (type) => {
+        const added = zakat(mergeAccountIntoFormData(defaultFormData, [stored(type)])) > 0;
+        expect(savedAccountNotice([stored(type)])).toEqual(added ? undefined : 'Not added: My account ($100,000). Enter it in the step it belongs to.');
+    });
+
+    it('counts a brokerage account entered by hand as investments and a crypto account as crypto', () => {
+        expect(mergeAccountIntoFormData(defaultFormData, [stored('BROKERAGE')]).passiveInvestmentsValue).toBe(100000);
+        expect(mergeAccountIntoFormData(defaultFormData, [stored('CRYPTO_WALLET')])).toMatchObject({ cryptoCurrency: 100000, hasCrypto: true });
+        const account = { id: '1', updated_at: new Date().toISOString(), lineItems: [stored('CRYPTO_WALLET')] };
+        expect(filterRelevantAccounts([account], 'crypto')).toHaveLength(1);
+    });
+
+    it('does not count the value of a property as rental income', () => {
+        expect(zakat(mergeAccountIntoFormData(defaultFormData, [stored('REAL_ESTATE', 500000)]))).toBe(0);
+        expect(savedAccountNotice([stored('REAL_ESTATE', 500000)])).toContain('$500,000');
+    });
+
+    it('never counts an exempt item, also when an earlier version saved it as OTHER', () => {
+        const earlier = { inferred_category: 'EXEMPT', zakat_category: 'OTHER', amount: 100000 } as AssetLineItem;
+        for (const item of [stored('EXEMPT'), earlier]) {
+            expect(mergeAccountIntoFormData(defaultFormData, [item])).toEqual(defaultFormData);
+            expect(savedAccountNotice([item])).toBeUndefined();
+        }
     });
 
     it('treats stocks inside a saved 401(k) as retirement savings', () => {

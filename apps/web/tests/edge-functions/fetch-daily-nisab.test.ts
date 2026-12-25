@@ -2,6 +2,10 @@
 /* Copyright (C) 2026 ZakatFlow · AGPL-3.0-or-later */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { loadFunction, reply, ROOT_FUNCTIONS, WEB_FUNCTIONS, type EdgeFunction } from "./harness";
+import { SERVICE_KEY } from "./fakes/supabase";
+
+/** Only our own server may rewrite prices, so these requests carry its key. */
+const asServer = { headers: { authorization: `Bearer ${SERVICE_KEY}` } };
 
 const NOW = new Date("2026-03-15T12:00:00Z");
 const minutesAgo = (minutes: number) => new Date(NOW.getTime() - minutes * 60_000).toISOString();
@@ -37,7 +41,7 @@ describe.each([["website", WEB_FUNCTIONS], ["repository root", ROOT_FUNCTIONS]])
     "replaces the day's prices when %s", async (_when, age, body) => {
       stored(age);
       livePrices();
-      await fn.send(body);
+      await fn.send(body, asServer);
       expect(fn.db.rows("nisab_values")).toEqual([expect.objectContaining({ gold_price: 3010.25 })]);
     });
 
@@ -52,7 +56,7 @@ describe.each([["website", WEB_FUNCTIONS], ["repository root", ROOT_FUNCTIONS]])
 
   it("fills in history, with silver from the gold to silver ratio", async () => {
     fn.fetch.mockResolvedValue(new Response("date,price,currency,ratio\n2026-01-01,2900,USD,100\n2026-01-01,3000,USD,100\n2026-01-02,bad,USD,90\n"));
-    expect(await (await fn.send({ mode: "backfill" })).json()).toMatchObject({ processed: 1 });
+    expect(await (await fn.send({ mode: "backfill" }, asServer)).json()).toMatchObject({ processed: 1 });
     expect(fn.db.rows("nisab_values")).toEqual([expect.objectContaining({ date: "2026-01-01", gold_price: 3000, silver_price: 30 })]);
   });
 
