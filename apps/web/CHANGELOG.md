@@ -28,6 +28,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [MCP server 1.1.1] - 2026-12-24
+
+### Added
+- **Claude's Connectors Directory** (December 25): ZakatFlow is listed, so people can connect it from **Customize > Connectors** in Claude without copying its address.
+
+### Fixed
+- **Card page**: Removed an unused Apple Pay browser check that came from the styling tool. The cards never took payments.
+
 ## [MCP server 1.1.0] - 2026-12-24
 
 What changed for people who use ZakatFlow in Claude, ChatGPT and other assistants. New assets in guided sessions and the smaller card page went live earlier the same day.

@@ -42,7 +42,7 @@ Every Ramadan, millions of Muslims ask ChatGPT, Claude, or Gemini to help calcul
 - **R3 — Guided Step-by-Step Sessions (`SessionProgressCard`):** Provide a temporary 30-minute session supporting add, correct (replacing rather than summing), remove, and skip — transparently flagging provisional subtotals when a category is unanswered or skipped, or an amount may already be part of another balance. A corrected estimate or session names the total it replaces, the difference and everything that changed.
 - **R4 — Live Nisab & Scholarly Rule Lookups (`NisabCard`):** Surface daily gold/silver spot prices, methodology-specific Nisab thresholds, and cited fiqh rules without asking for personal balances.
 - **R5 — Optional Chat-to-Web Report Handoff:** Generate a pre-filled `zakatflow.org` report link only when helpful or requested, showing a clear privacy warning that anyone with the link can see the embedded figures before opening.
-- **R6 — Cross-Host Packaging:** Support Claude Custom Connectors (`docs/claude-connector.md`), ChatGPT via the OpenAI Portable Agent Plugin (`apps/openai-plugin`), and Gemini / any MCP client over Streamable HTTP or local Stdio.
+- **R6 — Cross-Host Packaging:** Support Claude through its Connectors Directory or a custom connector (`docs/claude-connector.md`), ChatGPT via the OpenAI Portable Agent Plugin (`apps/openai-plugin`), and Gemini / any MCP client over Streamable HTTP or local Stdio.
 
 ---
 

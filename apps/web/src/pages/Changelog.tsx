@@ -37,6 +37,7 @@ const RELEASES: Release[] = [
         added: [
             "ZMCS v1.1.0 Specification: Optional backward-compatible fields for first-access retirement assessment (first_access_method) and DeFi liquidity pool principal rate (liquidity_pool_rate), with zero breaking impact on 1.0.x configs",
             "Live MCP Server (mcp.zakatflow.org): Streamable HTTP connector for Claude and ChatGPT, plus OpenAI Portable Agent Plugin support",
+            "In Claude's Connectors Directory: Find ZakatFlow in Claude under Customize > Connectors, with no address to copy",
             "Gemini Helium Document Extraction: Upgraded statement and receipt extraction pipeline",
             "Review Inputs: The estimate card in Claude and ChatGPT shows each amount you entered and how much of it counted",
             "Clearer Corrections in Claude and ChatGPT: A corrected estimate shows the total it replaces, the difference and what changed",
