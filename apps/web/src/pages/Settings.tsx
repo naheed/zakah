@@ -92,56 +92,74 @@ export default function Settings() {
 
   const { resetVault } = usePrivacyVault();
 
-  // --- Deletion Logic (Kept same as before) ---
-  const deleteUserAssets = async (userId: string) => {
+  // --- Deletion Logic ---
+  const deleteSavedData = async (userId: string) => {
+    // Supabase returns errors instead of throwing them
+    const rows = async <T,>(query: PromiseLike<{ data: T[] | null; error: Error | null }>) => {
+      const { data, error } = await query;
+      if (error) throw error;
+      return data ?? [];
+    };
+    const ids = (found: { id: string }[]) => found.map(row => row.id);
+
+    const portfolios = ids(await rows(supabase.from('portfolios').select('id').eq('user_id', userId)));
+    const accounts = ids(await rows(supabase.from('asset_accounts').select('id').in('portfolio_id', portfolios)));
+    const snapshots = ids(await rows(supabase.from('asset_snapshots').select('id').in('account_id', accounts)));
+    await rows(supabase.from('asset_line_items').delete().in('snapshot_id', snapshots));
+    await rows(supabase.from('asset_snapshots').delete().in('id', snapshots));
+    await rows(supabase.from('asset_accounts').delete().in('id', accounts));
+    await rows(supabase.from('portfolios').delete().in('id', portfolios));
+    // The server must end each connection at the bank service before its token is deleted
+    if ((await rows(supabase.from('plaid_items').select('id').eq('user_id', userId))).length > 0) {
+      const { error } = await supabase.functions.invoke('disconnect-banks');
+      if (error) throw error;
+    }
+    await rows(supabase.from('donations').delete().eq('user_id', userId));
+    for (const table of ['zakat_years', 'hawl_settings'] as const) {
+      await rows(supabase.from(table).delete().eq('user_id', userId));
+      // Without permission to delete, the database keeps the rows and reports no error
+      const left = await rows(supabase.from(table).select('id').eq('user_id', userId));
+      if (left.length > 0) throw new Error(`${table} could not be deleted`);
+    }
+    await rows(supabase.from('zakat_calculation_shares').delete().eq('owner_id', userId));
+    await rows(supabase.from('zakat_calculations').delete().eq('user_id', userId));
+  };
+
+  const clearLocalData = () => {
+    resetCalculator();
+    localStorage.removeItem('zakat_private_key');
+    localStorage.removeItem('zakat-guest-history');
+    localStorage.removeItem('zakat-donations');
+  };
+
+  const handleClearLocalData = async () => {
+    setIsDeleting(true);
     try {
-      const { data: portfolios } = await supabase.from('portfolios').select('id').eq('user_id', userId);
-      const portfolioIds = portfolios?.map(p => p.id) || [];
-      if (portfolioIds.length > 0) {
-        const { data: accounts } = await supabase.from('asset_accounts').select('id').in('portfolio_id', portfolioIds);
-        const accountIds = accounts?.map(a => a.id) || [];
-        if (accountIds.length > 0) {
-          const { data: snapshots } = await supabase.from('asset_snapshots').select('id').in('account_id', accountIds);
-          const snapshotIds = snapshots?.map(s => s.id) || [];
-          if (snapshotIds.length > 0) {
-            await supabase.from('asset_line_items').delete().in('snapshot_id', snapshotIds);
-            await supabase.from('asset_snapshots').delete().in('id', snapshotIds);
-          }
-          await supabase.from('asset_accounts').delete().in('id', accountIds);
-        }
-        await supabase.from('portfolios').delete().in('id', portfolioIds);
-      }
-    } catch (e) {
-      console.error("Asset deletion check failed", e);
+      clearLocalData();
+      // A signed-in person still needs their key to read the data in their account
+      if (!user) await resetVault();
+      toast.success('Local data cleared');
+      navigate('/');
+    } catch (error) {
+      console.error('Error clearing local data:', error);
+      toast.error('Failed to clear local data');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
   const handleDeleteAllData = async () => {
+    if (!user) return;
     setIsDeleting(true);
     try {
-      resetCalculator();
-      localStorage.removeItem('zakat_private_key');
-      localStorage.removeItem('zakat-guest-history');
-      localStorage.removeItem('zakat-donations');
+      await deleteSavedData(user.id);
+      clearLocalData();
       await resetVault();
-
-      if (user) {
-        try {
-          await deleteUserAssets(user.id);
-          await supabase.from('zakat_calculation_shares').delete().eq('owner_id', user.id);
-          await supabase.from('zakat_calculations').delete().eq('user_id', user.id);
-          toast.success('Local and cloud data deleted');
-        } catch (e) {
-          console.error("Cloud delete failed", e);
-          toast.error('Cloud cleanup failed, but local data cleared');
-        }
-      } else {
-        toast.success('Local data cleared');
-      }
+      toast.success('Local and cloud data deleted');
       navigate('/');
     } catch (error) {
       console.error('Error deleting data:', error);
-      toast.error('Failed to delete data');
+      toast.error('Could not delete all of your data. Please try again.');
     } finally {
       setIsDeleting(false);
     }
@@ -151,7 +169,6 @@ export default function Settings() {
     if (!user) return;
     setIsDeleting(true);
     try {
-      await deleteUserAssets(user.id);
       const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
       if (sessionError) throw sessionError;
       const accessToken = sessionData.session?.access_token;
@@ -175,9 +192,10 @@ export default function Settings() {
   const { data: nisabData } = useNisab();
   const silverPrice = nisabData?.silver_price ?? SILVER_PRICE_PER_OUNCE;
   const goldPrice = nisabData?.gold_price ?? GOLD_PRICE_PER_OUNCE;
-  const silverNisab = calculateNisab(silverPrice, goldPrice, 'silver');
-  const goldNisab = calculateNisab(silverPrice, goldPrice, 'gold');
-  const methodologyNisab = ZAKAT_PRESETS[formData.madhab]?.thresholds.nisab.default_standard;
+  const nisabRules = (ZAKAT_PRESETS[formData.madhab] ?? ZAKAT_PRESETS.bradford).thresholds.nisab;
+  const silverNisab = calculateNisab(silverPrice, goldPrice, 'silver', nisabRules.gold_grams, nisabRules.silver_grams);
+  const goldNisab = calculateNisab(silverPrice, goldPrice, 'gold', nisabRules.gold_grams, nisabRules.silver_grams);
+  const methodologyNisab = nisabRules.default_standard;
 
   const handleBack = () => {
     navigate(-1);
@@ -395,12 +413,42 @@ export default function Settings() {
                   </AlertDialogHeader>
                   <AlertDialogFooter>
                     <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleDeleteAllData} className="bg-destructive hover:bg-destructive/90">
+                    <AlertDialogAction onClick={handleClearLocalData} className="bg-destructive hover:bg-destructive/90">
                       Clear Data
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
+
+              {user && (
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <SettingsRow
+                      icon={<Trash className="w-5 h-5" />}
+                      label="Delete All Data"
+                      description="Removes saved calculations, assets, bank connections, donations and shares"
+                      destructive
+                      onClick={() => { }}
+                    />
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Delete all your data?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This will permanently delete your saved calculations, assets, bank connections, donations and shares,
+                        from your account and from this device. Your account stays active.
+                        This action cannot be undone. Anonymized usage totals are kept. They can't be linked to you.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction onClick={handleDeleteAllData} className="bg-destructive hover:bg-destructive/90">
+                        Delete All Data
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              )}
 
               {user ? (
                 <AlertDialog>
@@ -419,7 +467,7 @@ export default function Settings() {
                       <AlertDialogDescription>
                         This will permanently delete your account, profile, all saved calculations,
                         and shared access. You will be signed out immediately.
-                        This action cannot be undone.
+                        This action cannot be undone. Anonymized usage totals are kept. They can't be linked to you.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>

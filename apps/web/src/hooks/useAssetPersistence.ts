@@ -78,7 +78,6 @@ export function mapToAssetCategory(inferredCategory: string): string {
         'PROXY_30': 'INVESTMENT_STOCK',
         'PROXY_100': 'INVESTMENT_ACTIVE',
         'LIQUID': 'CASH_ON_HAND',
-        'EXEMPT': 'OTHER',
     };
 
     return LEGACY_MAPPING_FALLBACKS[cat] ?? cat;
@@ -194,9 +193,11 @@ export function useAssetPersistence() {
         }
 
         // 2. Exact Name Match (High Priority)
+        // Two accounts can share a name, such as "Checking". Different numbers mean different accounts.
         if (accountName) {
             const normalizedAccountName = accountName.toLowerCase().trim();
-            const nameMatch = candidates.find(a => (a.name || '').toLowerCase().trim() === normalizedAccountName);
+            const nameMatch = candidates.find(a =>
+                (a.name || '').toLowerCase().trim() === normalizedAccountName && !(mask && a.mask));
             if (nameMatch) {
                 console.log(`[findAccount] MATCH: Exact name match found: ${nameMatch.id}`);
                 return {

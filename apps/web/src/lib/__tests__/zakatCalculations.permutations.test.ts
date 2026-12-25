@@ -72,10 +72,10 @@ describe('Ahmed Benchmark - Madhab Comparisons', () => {
 
         const result = calculateZakat(formData);
 
-        // Updated after living expenses bug fix: $38K liabilities (was $27K)
-        // Assets $130K - Liabilities $38K = $92K
-        expect(result.netZakatableWealth).toBe(92000);
-        expect(result.zakatDue).toBeGreaterThan(2000); // Should be ~$2,300
+        // Liabilities: $2K card + $24K mortgage (12 months) + $1K living (1 month) = $27K
+        // Assets $130K - Liabilities $27K = $103K
+        expect(result.netZakatableWealth).toBe(103000);
+        expect(result.zakatDue).toBe(2575);
     });
 
     it('Ahmed - Shafii: No debt deduction = highest zakat', () => {

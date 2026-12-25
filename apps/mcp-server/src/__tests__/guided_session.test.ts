@@ -250,7 +250,7 @@ describe('detailed amounts in a guided session', () => {
 
     it('accounts for every calculate_zakat amount, as a basic category or a detail', () => {
         const basic = ['cash', 'gold_value', 'silver_value', 'stocks', 'retirement_total', 'loans'];
-        const answers = ['over_59_half', 'first_retirement_access_year'];
+        const answers = ['over_59_half', 'first_retirement_access_year', 'gold_karat'];
         expect([...basic, ...answers, ...DETAIL_FIELDS].sort()).toEqual(Object.keys(financialFields).sort());
         expect(Object.keys(DETAILS).sort()).toEqual([...DETAIL_FIELDS].sort());
     });
@@ -318,6 +318,34 @@ describe('detailed amounts in a guided session', () => {
             { field: 'gold_grams', label: 'Gold Investment', kind: 'asset', unit: 'grams', value: 100 },
             { field: 'monthly_mortgage', label: 'Mortgage payment', kind: 'deduction', unit: 'usd_per_month', value: 1800 },
         ]);
+    });
+
+    it('keeps one gold purity, from the first entry to the final estimate', async () => {
+        const { edit, sessionId } = await started('hanafi');
+        const weight = { assetType: 'gold_grams', operation: 'set', amount: 100 };
+        const pure = await edit({ ...weight, expectedRevision: 2 });
+        const corrected = await edit({ ...weight, gold_karat: 22, expectedRevision: 3 });
+        expect(corrected.change).toMatchObject({ changed: ['Gold purity: 24 to 22 karat'] });
+        expect(corrected.runningZakat).toBeLessThan(pure.runningZakat as number);
+        expect(corrected.details).toMatchObject([{ field: 'gold_grams', label: 'Gold Investment (22 karat)', value: 100 }]);
+
+        // More gold of another purity, or of none stated, would be valued wrongly.
+        const add = { sessionId, assetType: 'gold_grams', operation: 'add', expectedRevision: 4 };
+        expect(await refused({ ...add, amount: 10, gold_karat: 18 })).toContain('22 karat');
+        expect(await refused({ ...add, amount: 10 })).toContain('22 karat');
+        expect(await refused({ sessionId, assetType: 'stocks', operation: 'set', amount: 5, gold_karat: 22, expectedRevision: 4 })).toContain('gold_grams');
+        await edit({ ...add, amount: 10, gold_karat: 22 });
+        await edit({ ...add, amount: -10, expectedRevision: 5 });
+
+        const finished = await edit({ operation: 'finish' });
+        const input = { ...confirmed, madhab: 'hanafi', gold_grams: 100, gold_karat: 22 };
+        expect(finished.calculationInput).toEqual(input);
+        expect((await ok('calculate_zakat', input)).zakatDue).toBe(finished.runningZakat);
+
+        // The purity goes with the gold it described.
+        await edit({ operation: 'remove', assetType: 'gold_grams', expectedRevision: 6 });
+        await edit({ ...weight, expectedRevision: 7 });
+        expect((await edit({ operation: 'finish' })).calculationInput).not.toHaveProperty('gold_karat');
     });
 
     it('asks for cash on finish instead of assuming zero', async () => {

@@ -3,8 +3,8 @@
 Submission materials for the OpenAI Platform plugin portal. The test cases and release notes the portal imports live in [`package/plugin.json`](./package/plugin.json) under `extensions.com.openai`; the portal shows them read-only, so change them there. The annotation justifications below are pasted by hand.
 
 **Endpoint:** `https://mcp.zakatflow.org/mcp`  
-**Authentication:** `none` (no demo credentials required; all exposed tools are public and stateless)  
-**Privacy Policy:** `https://zakatflow.org/privacy`  
+**Authentication:** `none` (no demo credentials required; all exposed tools are public; guided sessions are temporary and expire 30 minutes after the last change)  
+**Privacy Policy:** `https://zakatflow.org/privacy/`  
 **Terms of Service:** `https://zakatflow.org/terms`  
 **Support URL:** `https://zakatflow.org/about`  
 **Developer:** `vora.dev`  
@@ -32,7 +32,7 @@ None of these should start with a welcome message or a menu. Every one gives eno
 - **Scenario:** User asks for current gold/silver spot prices and Nisab thresholds.
 - **Prompt:** `What are today's gold and silver prices and the current Nisab threshold for Hanafi and Shafi'i?`
 - **Expected Tool(s):** `get_market_prices`, `get_nisab_info`
-- **Expected Result:** Returns USD spot prices per ounce and per gram with data date/staleness disclosure, plus Hanafi (silver standard, 595g) and Shafi'i (gold standard, 85g) Nisab thresholds.
+- **Expected Result:** Returns USD spot prices per ounce and per gram with data date/staleness disclosure, plus Hanafi (silver standard, 612.36g) and Shafi'i (gold standard, 85g) Nisab thresholds.
 
 ### 4. Jurisprudence Rule Inspection (`list_methodologies`, `get_agent_protocol`)
 - **Scenario:** User wants to understand supported methodologies and how Hanafi handles specific assets.
@@ -71,8 +71,8 @@ None of these should start with a welcome message or a menu. Every one gives eno
 
 | Tool | `readOnlyHint` | `destructiveHint` | `openWorldHint` | Justification |
 | --- | :---: | :---: | :---: | --- |
-| `calculate_zakat` | `true` | `false` | `false` | Pure in-memory calculation from caller inputs and cached catalog metal prices; modifies no state and accesses no arbitrary external destinations. |
-| `compare_madhabs` | `true` | `false` | `false` | Pure side-by-side calculation across 2–4 built-in methodologies; modifies no state and accesses no arbitrary external destinations. |
+| `calculate_zakat` | `true` | `false` | `false` | Computes a result from caller inputs and cached metal prices. Saves one anonymized record to ZakatFlow's own usage statistics, normally once per conversation and day: rounded totals, date and time, the assistant and a one-way code. The tool description and privacy policy disclose this. It does not change the user's data or settings and contacts no destination chosen by the caller. |
+| `compare_madhabs` | `true` | `false` | `false` | Compares 2–4 built-in methodologies from caller inputs. Saves one anonymized record to ZakatFlow's own usage statistics, normally once per conversation and day: rounded totals, date and time, the assistant and a one-way code. The tool description and privacy policy disclose this. It does not change the user's data or settings and contacts no destination chosen by the caller. The record uses the totals of the first method. |
 | `list_methodologies` | `true` | `false` | `false` | Returns the static catalog of 8 supported methodologies; no side effects or external queries. |
 | `get_nisab_info` | `true` | `false` | `false` | Reads cached Nisab threshold data from ZakatFlow's bounded catalog; no state changes. |
 | `get_market_prices` | `true` | `false` | `false` | Reads cached gold/silver spot prices from ZakatFlow's bounded Nisab table; no state changes or open-web browsing. |
@@ -83,7 +83,7 @@ None of these should start with a welcome message or a menu. Every one gives eno
 | `start_session` | `false` | `false` | `false` | Allocates a new ephemeral in-memory session entry (30-min TTL, capped at 1,000 sessions); additive only and not destructive. |
 | `add_asset` | `false` | `false` | `false` | Reviews or updates a temporary session. Explicit edits check the latest revision. Changes to a category can be corrected during the session. |
 
-*(Note: `delete_my_data` is intentionally NOT registered on the public stateless no-auth server where `MCP_GATEWAY_SECRET` is unset.)*
+*(Note: `delete_my_data` is intentionally NOT registered on the public no-auth server where `MCP_GATEWAY_SECRET` is unset.)*
 
 ---
 

@@ -27,8 +27,8 @@ import { useAssetPersistence, inferAccountTypeFromStep } from "@/hooks/useAssetP
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { ProTip } from "./ProTip";
-import { QuestionContext, filterRelevantAccounts, mergeAccountIntoFormData } from "@/lib/accountImportMapper";
-import { supabase } from "@/integrations/supabase/runtimeClient";
+import { QuestionContext, filterRelevantAccounts, mergeAccountIntoFormData, savedAccountNotice } from "@/lib/accountImportMapper";
+import { latestLineItems } from "@/lib/savedAccounts";
 
 interface AssetStepWrapperProps {
   content: StepContent;
@@ -104,27 +104,7 @@ export function AssetStepWrapper({
 
         // For each account, fetch line items
         const accountsWithItems = await Promise.all(
-          accounts.map(async (account) => {
-            const { data: lineItems } = await supabase
-              .from('asset_line_items')
-              .select('*')
-              .eq('snapshot_id', (
-                // Get latest snapshot ID
-                await supabase
-                  .from('asset_snapshots')
-                  .select('id')
-                  .eq('account_id', account.id)
-                  .order('statement_date', { ascending: false })
-                  .limit(1)
-                  .single()
-              ).data?.id || '')
-              .limit(50);
-
-            return {
-              ...account,
-              lineItems: lineItems || [],
-            } as AccountWithLineItems;
-          })
+          accounts.map(async (account): Promise<AccountWithLineItems> => ({ ...account, lineItems: await latestLineItems(account) }))
         );
 
         // Filter by context and recency (6 months)
@@ -167,7 +147,8 @@ export function AssetStepWrapper({
 
     toast({
       title: 'Account imported',
-      description: `Values from ${account.name} added across all relevant fields`,
+      description: savedAccountNotice(account.lineItems, account.type)
+        ?? `Values from ${account.name} added across all relevant fields`,
     });
   }, [data, updateData, toast]);
 

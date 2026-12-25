@@ -53,7 +53,7 @@ describe('calculate_zakat and compare_madhabs', () => {
     it('agree on every amount field, one at a time', async () => {
         const { tools } = await client.listTools();
         const properties = tools.find((tool) => tool.name === 'calculate_zakat')!.inputSchema.properties as Record<string, { type?: string }>;
-        const amounts = Object.keys(properties).filter((field) => properties[field].type === 'number' && !['cash', 'retirement_total'].includes(field));
+        const amounts = Object.keys(properties).filter((field) => properties[field].type === 'number' && !['cash', 'retirement_total', 'gold_karat'].includes(field));
         expect(amounts.length).toBeGreaterThan(30);
         for (const field of amounts) {
             const args = { cash: 100000, [field]: 1234 };

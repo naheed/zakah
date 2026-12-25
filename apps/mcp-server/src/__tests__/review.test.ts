@@ -5,7 +5,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { calculateZakat } from '@zakatflow/core';
 import { createMcpServer } from '../app.js';
 import type { breakdownSchema } from '../tools/explanation.js';
-import { financialFields, MADHAB_IDS, toFormData } from '../tools/financial_input.js';
+import { financialFields, MADHAB_IDS, toFormData, type FinancialInput } from '../tools/financial_input.js';
 import { describeAdjustments, describeInputs, reviewInputs, reviewSchema, type Review } from '../tools/review.js';
 import type { z } from 'zod';
 
@@ -79,6 +79,14 @@ describe('review data', () => {
         expect(reviewInputs({ cash: 1, gold_value: 500, gold_grams: 0 }).inputs[1]).toMatchObject({ value: 500, unit: 'usd' });
     });
 
+    it('labels exactly the amounts that are asked for by the month as monthly', () => {
+        const monthly = Object.entries(financialFields).filter(([, field]) => /ONE month/.test(field.description ?? '')).map(([id]) => id);
+        expect(monthly).toEqual(['monthly_mortgage', 'student_loans', 'living_expenses']);
+        const everyAmount = Object.fromEntries(Object.keys(financialFields).map(id => [id, 100])) as unknown as FinancialInput;
+        const labelled = reviewInputs(everyAmount).inputs.filter(item => item.unit === 'usd_per_month').map(item => item.id);
+        expect(labelled).toEqual(monthly);
+    });
+
     it('reports debts as sent, without a counted amount for each one', async () => {
         const debts = { loans: 5000, monthly_mortgage: 2000 };
         const estimate = await calculate({ madhab: 'hanafi', cash: 500, ...debts });
@@ -124,7 +132,7 @@ describe('review data', () => {
 
     it('stays small and keeps field names out of the text result, even with every field and four methods', async () => {
         const amounts = Object.fromEntries(Object.keys(financialFields)
-            .filter(field => !['over_59_half', 'first_retirement_access_year', 'gold_grams', 'silver_grams', 'retirement_total'].includes(field))
+            .filter(field => !['over_59_half', 'first_retirement_access_year', 'gold_karat', 'gold_grams', 'silver_grams', 'retirement_total'].includes(field))
             .map((field, index) => [field, 1234.56 + index]));
         const { content, text } = await call('compare_madhabs', { ...amounts, methodologies: ['hanafi', 'bradford', 'shafii', 'amja'] });
         const size = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).length;
@@ -176,7 +184,7 @@ describe('review data', () => {
     });
 
     it.each(MADHAB_IDS)('joins every entered asset to the breakdown and leaves the engine result alone: %s', async madhab => {
-        const fields = Object.keys(financialFields).filter(field => !['over_59_half', 'first_retirement_access_year'].includes(field));
+        const fields = Object.keys(financialFields).filter(field => !['over_59_half', 'first_retirement_access_year', 'gold_karat'].includes(field));
         for (const field of fields) {
             const input = { cash: 12345.67, [field]: 123.45 };
             const estimate = await calculate({ ...input, madhab });

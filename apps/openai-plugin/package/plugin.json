@@ -23,7 +23,7 @@
       "interface": {
         "displayName": "ZakatFlow",
         "shortDescription": "Multi-madhab Zakat calculator",
-        "longDescription": "ZakatFlow helps you estimate your annual Zakat obligation using transparent, deterministic calculations across eight Islamic jurisprudence methodologies: Bradford Method, Hanafi, Shafi'i, Maliki, Hanbali, AMJA, Al-Qaradawi, and Tahir Anwar.\n\nCalculate across cash, precious metals (gold and silver by value or grams, with madhab-aware jewelry handling), stocks, index funds, ETFs, REITs, cryptocurrency, staking, retirement accounts (401k, Traditional IRA, Roth IRA contributions and earnings, HSA), trusts, real estate, business cash and inventory, receivables, and deductible liabilities. Compare 2 to 4 methodologies side-by-side in an interactive widget, look up current gold and silver Nisab thresholds, inspect detailed scholarly calculation rules, or generate a shareable ZakatFlow.org report link.\n\nPrivacy and scholarly integrity: Raw financial inputs entered through ChatGPT are processed statelessly in memory and are not stored on ZakatFlow servers. ZakatFlow provides mathematical calculations based on published scholarly methodologies, not fatwas, tax advice, or financial advice. Please consult a qualified scholar for personal rulings.",
+        "longDescription": "ZakatFlow helps you estimate your annual Zakat obligation using transparent, deterministic calculations across eight Islamic jurisprudence methodologies: Bradford Method, Hanafi, Shafi'i, Maliki, Hanbali, AMJA, Al-Qaradawi, and Tahir Anwar.\n\nCalculate across cash, precious metals (gold and silver by value or grams, with madhab-aware jewelry handling), stocks, index funds, ETFs, REITs, cryptocurrency, staking, retirement accounts (401k, Traditional IRA, Roth IRA contributions and earnings, HSA), trusts, real estate, business cash and inventory, receivables, and deductible liabilities. Compare 2 to 4 methodologies side-by-side in an interactive widget, look up current gold and silver Nisab thresholds, inspect detailed scholarly calculation rules, or generate a shareable ZakatFlow.org report link.\n\nPrivacy and scholarly integrity: Exact amounts from single calculations are discarded after the response. Guided sessions keep amounts temporarily in server memory and expire 30 minutes after the last change. For each estimate or comparison, ZakatFlow adds an anonymized record to its usage statistics, normally once per conversation and day: total assets to the nearest $1,000, Zakat due to the nearest $100, the date and time, the assistant used, and a one-way code that prevents double counting. ZakatFlow provides mathematical calculations based on published scholarly methodologies, not fatwas, tax advice, or financial advice. Please consult a qualified scholar for personal rulings.",
         "developerName": "vora.dev",
         "category": "Finance",
         "capabilities": [
@@ -35,7 +35,7 @@
           "Generate ZakatFlow.org report links that carry the amounts in the link itself"
         ],
         "websiteURL": "https://zakatflow.org",
-        "privacyPolicyURL": "https://zakatflow.org/privacy",
+        "privacyPolicyURL": "https://zakatflow.org/privacy/",
         "termsOfServiceURL": "https://zakatflow.org/terms",
         "supportURL": "https://zakatflow.org/about",
         "defaultPrompt": [
@@ -67,7 +67,7 @@
               "description": "Current metal prices and Nisab thresholds",
               "prompt": "What are today's gold and silver prices and the current Nisab threshold for Hanafi and Shafi'i?",
               "tools_triggered": "get_market_prices, get_nisab_info",
-              "expected_behavior": "Returns gold and silver prices in USD with the date they are from, the Hanafi Nisab (silver standard, 595 g) and the Shafi'i Nisab (gold standard, 85 g). Dollar amounts change daily with metal prices. The model may skip get_market_prices because get_nisab_info also returns both prices."
+              "expected_behavior": "Returns gold and silver prices in USD with the date they are from, the Hanafi Nisab (silver standard, 612.36 g) and the Shafi'i Nisab (gold standard, 85 g). Dollar amounts change daily with metal prices. The model may skip get_market_prices because get_nisab_info also returns both prices."
             },
             {
               "description": "Methodology rules lookup",
@@ -100,7 +100,7 @@
         "commerce": false
       },
       "publication": {
-        "release_notes": "First release of ZakatFlow. Calculate Zakat across 8 Islamic jurisprudence methodologies, compare 2 to 4 of them side by side, look up current Nisab thresholds, and create a report link to zakatflow.org. ZakatFlow is free, needs no account, and does not store the amounts entered."
+        "release_notes": "First release of ZakatFlow. Calculate Zakat across 8 Islamic jurisprudence methodologies, compare 2 to 4 of them side by side, look up current Nisab thresholds, and create a report link to zakatflow.org. ZakatFlow is free and needs no account. Exact amounts from single calculations are discarded after the response, and guided sessions expire 30 minutes after the last change. Anonymized, rounded totals are added to ZakatFlow's usage statistics."
       }
     }
   }

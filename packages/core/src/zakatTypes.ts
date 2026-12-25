@@ -15,6 +15,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import type { FUND_TYPES } from './config/schema';
+
 export type CalendarType = 'lunar' | 'solar';
 export type NisabStandard = 'silver' | 'gold';
 /**
@@ -40,6 +42,11 @@ export type Madhab = 'bradford' | 'hanafi' | 'shafii' | 'maliki' | 'hanbali' | '
 
 // Maliki distinction: Mudir (active trader) vs Muhtakir (long-term holder)
 export type InvestmentIntent = 'mudir' | 'muhtakir';
+
+/** What a pension or investment fund mainly holds. */
+export type FundType = (typeof FUND_TYPES)[number];
+/** Amounts held in each type of fund. */
+export type FundAmounts = Partial<Record<FundType, number>>;
 
 export interface HouseholdMember {
     id: string;
@@ -99,6 +106,7 @@ export interface ZakatFormData {
     activeInvestments: number;
     passiveInvestmentsValue: number;
     passiveInvestmentIntent: InvestmentIntent; // Mudir (trade) or Muhtakir (hold)
+    investmentFunds?: FundAmounts; // Long-term funds whose type is known. Not also in passiveInvestmentsValue
     reitsValue: number; // Equity REITs - market value (avoid Mortgage REITs)
     dividends: number;
 
@@ -110,6 +118,7 @@ export interface ZakatFormData {
     traditionalIRABalance: number; // Vested balance
     fourOhOneKVestedBalance: number; // Vested balance
     fourOhOneKUnvestedMatch: number; // Not Zakatable
+    pensionFunds?: FundAmounts; // Defined contribution pensions by fund type
     iraWithdrawals: number;
     esaWithdrawals: number;
     fiveTwentyNineWithdrawals: number;
@@ -134,6 +143,7 @@ export interface ZakatFormData {
     // Business
     isServiceBusiness: boolean; // Toggle for service businesses (no inventory)
     businessCashAndReceivables: number;
+    businessServiceReceivables?: number; // Owed to the business for services. Not also in businessCashAndReceivables
     businessInventory: number;
 
     // Illiquid Assets
@@ -225,6 +235,7 @@ export interface ZakatCalculationResult {
     dividendsToPurify: number;
     assetBreakdown: AssetBreakdown;
     enhancedBreakdown: EnhancedAssetBreakdown;
+    unassessedAssets?: AssetItem[]; // Present when the methodology has no rule for an amount, so the result is a subtotal
 }
 
 export interface ZakatReport {

@@ -30,6 +30,8 @@ import { ZakatMethodologyConfig } from '../types';
 // KEY DISTINGUISHING FEATURES:
 //   - Jewelry: Zakatable (gold/silver are inherently monetary — thaman)
 //   - Debt: Full deduction (debts reduce strength of ownership)
+//   - Living expenses: One month only. Later months are not yet a debt.
+//   - Nisab: 87.48g gold or 612.36g silver, heavier than the other schools' 85g and 595g
 //   - Retirement: Net accessible (balance minus taxes/penalties)
 //   - Investments: 100% market value (trade goods)
 //
@@ -44,7 +46,7 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
     meta: {
         id: 'hanafi-standard',
         name: 'Hanafi',
-        version: '1.0.0',
+        version: '1.1.0',
         zmcs_version: '1.0.0',
         author: 'ZakatFlow Official',
         description: 'Classical Hanafi: jewelry zakatable, full debt deduction, net accessible retirement, 100% investments.',
@@ -59,10 +61,11 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
     thresholds: {
         nisab: {
             default_standard: 'silver',
-            gold_grams: 85.0,
-            silver_grams: 595.0,
-            description: 'Standard Hanafi Nisab: 85g gold (20 Mithqal) or 595g silver (200 Dirhams).',
-            tooltip: 'Standard Hanafi Nisab: 85g gold (20 Mithqal) or 595g silver (200 Dirhams).',
+            // nzf.org.uk/?p=7530 and islamqa.org/?p=2324 (Askimam)
+            gold_grams: 87.48,
+            silver_grams: 612.36,
+            description: 'Hanafi Nisab: 87.48g gold (20 Mithqal) or 612.36g silver (200 Dirhams). Hanafi scholars convert the classical units to slightly heavier modern weights than the 85g and 595g used by other schools.',
+            tooltip: 'Hanafi Nisab: 87.48g gold (20 Mithqal) or 612.36g silver (200 Dirhams).',
         },
         zakat_rate: {
             lunar: 0.025,
@@ -184,15 +187,15 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
                 housing: '12_months',
                 student_loans: 'full',
                 credit_cards: 'full',
-                living_expenses: '12_months',
+                living_expenses: 'current_due',
                 insurance: 'full',
                 unpaid_bills: 'full',
                 taxes: 'full',
             },
-            description: 'Full deduction: all debts reduce zakatable wealth. "Debt weakens ownership" (al-dayn yunqiṣ al-milk).',
-            scholarly_basis: 'Hanafi Position: All debts owed to other humans (dayn al-\'ibād) that are demandable prevent Zakat obligation by reducing net wealth below Nisab. Al-Kasani in Badai\' al-Sanai\': "Debt prevents Zakat because it negates the meaning of wealth (al-ghinā) which is the basis of the obligation." Al-Marghinani in Al-Hidaya: "Debt that has a claimant reduces the zakatable estate." This applies to all types of personal debt — housing, student loans, credit cards, and taxes owed.',
+            description: 'Full deduction: all debts reduce zakatable wealth. "Debt weakens ownership" (al-dayn yunqiṣ al-milk). Long-term loans deduct the next 12 monthly payments. Living expenses deduct one month, because later months are not yet owed.',
+            scholarly_basis: 'Hanafi Position: All debts owed to other humans (dayn al-\'ibād) that are demandable prevent Zakat obligation by reducing net wealth below Nisab. Al-Kasani in Badai\' al-Sanai\': "Debt prevents Zakat because it negates the meaning of wealth (al-ghinā) which is the basis of the obligation." Al-Marghinani in Al-Hidaya: "Debt that has a claimant reduces the zakatable estate." This applies to all types of personal debt — housing, student loans, credit cards, and taxes owed. Living expenses: known upcoming expenses may be deducted for the next month, "yet not beyond that", while a long-term debt may deduct a lunar year of payments (Ustadh Tabraze Azam, SeekersGuidance, 2017).',
         },
-        description: 'Hanafi: debts are a full offset against zakatable wealth.',
+        description: 'Hanafi: debts are a full offset against zakatable wealth. Long-term loans deduct the next 12 monthly payments, and living expenses deduct one month.',
         tooltip: 'Full deduction: all debts reduce zakatable wealth. "Debt weakens ownership".',
     },
 };

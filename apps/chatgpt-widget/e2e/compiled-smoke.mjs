@@ -76,7 +76,7 @@ try {
     await show(server.trading, 'This replaces the earlier estimate');
     assert.ok(document.body.textContent.includes('+$700.00'));
     await show(server.comparison, 'Why estimates differ');
-    await show(server.nisab, '595 g silver');
+    await show(server.nisab, '612.36 g silver');
     await show(server.edit, '$1,263.00');
     await show(server.handoff, 'Not in the subtotal yet');
     assert.ok(document.body.textContent.includes('$40,000.00') && document.body.textContent.includes('$1,263.00'));

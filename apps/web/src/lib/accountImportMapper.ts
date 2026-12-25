@@ -22,7 +22,7 @@
  * Uses unified category IDs from assetCategories.ts.
  */
 
-import { ZakatFormData } from '@zakatflow/core';
+import { formatCurrency, type ZakatFormData } from '@zakatflow/core';
 import { AssetLineItem, AccountType } from '@/types/assets';
 import type { ExtractionLineItem } from '@/hooks/useDocumentParsingV2';
 import { getCategoryFlags } from '@/lib/categoryFlags';
@@ -86,6 +86,12 @@ export const ACCOUNT_TYPE_ZAKAT_FIELD_OVERRIDE: Partial<Record<AccountType, keyo
     'HSA': 'hsaBalance',
     'CHECKING': 'checkingAccounts',
     'SAVINGS': 'savingsAccounts',
+};
+
+/** The category of an account that Plaid reports as money owed. Its balance is a debt, not cash. */
+export const LINKED_DEBT_CATEGORY: Record<string, string> = {
+    credit: 'LIABILITY_CREDIT_CARD',
+    loan: 'LIABILITY_LOAN',
 };
 
 const RETIREMENT_CONTAINERS: AccountType[] = ['RETIREMENT_401K', 'RETIREMENT_IRA', 'ROTH_IRA', 'HSA'];
@@ -177,8 +183,6 @@ const CATEGORY_TO_FIELDS: Record<string, keyof ZakatFormData | null> = {
     'METALS': 'goldInvestmentValue',
     'GOLD_FULL': 'goldInvestmentValue',
     'SILVER_FULL': 'silverInvestmentValue',
-    'REAL_ESTATE': 'rentalPropertyIncome',
-    'PROPERTY': 'rentalPropertyIncome',
     'BUSINESS': 'businessCashAndReceivables',
     'INVENTORY': 'businessInventory',
     'RECEIVABLES': 'goodDebtOwedToYou',
@@ -189,7 +193,14 @@ const CATEGORY_TO_FIELDS: Record<string, keyof ZakatFormData | null> = {
     'LIABILITY': 'unpaidBills',
     'EXEMPT': null,
     'DEDUCTIBLE': null,
+
+    // Account types, which accounts added by hand use as their category
+    'BROKERAGE': 'passiveInvestmentsValue',
+    'CRYPTO_WALLET': 'cryptoCurrency',
+    'HSA': 'hsaBalance',
 };
+// Categories missing from this list, such as TRUST and REAL_ESTATE, are reported by importNotice.
+// A property's value could be a home, a rental or land for sale, and only some of those count.
 
 /**
  * Question context to relevant categories mapping
@@ -217,7 +228,7 @@ const CONTEXT_TO_CATEGORIES: Record<QuestionContext, string[]> = {
         'BROKERAGE', 'SECURITIES',
     ],
     'crypto': [
-        'CRYPTO', 'CRYPTO_STAKED',
+        'CRYPTO', 'CRYPTO_STAKED', 'CRYPTO_WALLET',
         'CRYPTOCURRENCY', 'BITCOIN', 'ETHEREUM', 'STAKING', 'NFT',
         'DEFI', 'WALLET', 'ALTCOIN', 'TOKEN',
     ],
@@ -286,19 +297,40 @@ export function filterRelevantAccounts<T extends {
     });
 }
 
+type ImportedItem = { category: string; amount: number; description?: string };
+
+/** Exempt items used to be saved as OTHER, which counts as cash, so the original category wins. */
+const savedItem = (item: AssetLineItem): ImportedItem => ({
+    category: (item.inferred_category?.toUpperCase() === 'EXEMPT' && 'EXEMPT') || item.zakat_category || item.inferred_category || 'OTHER',
+    amount: item.amount,
+    description: item.description,
+});
+const extractedItem = (item: ExtractionLineItem): ImportedItem => ({
+    category: item.inferredCategory || 'OTHER',
+    amount: item.amount,
+    description: item.description,
+});
+
 /**
- * Sum categorized amounts into form fields. Everything held inside a retirement account or HSA
- * counts towards that account, whatever it is invested in.
+ * The form field for a category: null when it is left out on purpose, undefined when the category
+ * is unknown. Everything held inside a retirement account or HSA counts towards that account,
+ * whatever it is invested in.
  */
-function sumIntoFields(items: { category?: string | null; amount: number }[], accountType?: string): Partial<ZakatFormData> {
+function fieldFor(category: string, accountType?: string): keyof ZakatFormData | null | undefined {
+    const id = category.toUpperCase();
+    if (id === 'EXEMPT' || id === 'DEDUCTIBLE') return null;
     const container = RETIREMENT_CONTAINERS.includes(accountType as AccountType)
         ? ACCOUNT_TYPE_ZAKAT_FIELD_OVERRIDE[accountType as AccountType]
         : undefined;
+    return (!id.startsWith('LIABILITY') && container) || CATEGORY_TO_FIELDS[id];
+}
+
+/** Sum categorized amounts into form fields. */
+function sumIntoFields(items: ImportedItem[], accountType?: string): Partial<ZakatFormData> {
     const updates: Partial<Record<keyof ZakatFormData, number>> = {};
 
     for (const { category, amount } of items) {
-        const id = (category || 'OTHER').toUpperCase();
-        const field = (!id.startsWith('LIABILITY') && container) || CATEGORY_TO_FIELDS[id];
+        const field = fieldFor(category, accountType);
         if (field) updates[field] = (updates[field] ?? 0) + amount;
     }
 
@@ -307,23 +339,33 @@ function sumIntoFields(items: { category?: string | null; amount: number }[], ac
 
 /** Form fields filled by the line items of a saved account. */
 export function mapLineItemsToFormData(lineItems: AssetLineItem[], accountType?: string): Partial<ZakatFormData> {
-    return sumIntoFields(
-        lineItems.map(item => ({ category: item.zakat_category || item.inferred_category, amount: item.amount })),
-        accountType
-    );
+    return sumIntoFields(lineItems.map(savedItem), accountType);
 }
 
 /** Form fields filled by the line items the AI read from a statement. */
 export function mapExtractionToFormData(lineItems: ExtractionLineItem[], accountType?: string): Partial<ZakatFormData> {
-    return sumIntoFields(lineItems.map(item => ({ category: item.inferredCategory, amount: item.amount })), accountType);
+    return sumIntoFields(lineItems.map(extractedItem), accountType);
 }
 
-export const LOAN_BALANCE_NOTICE = "Loan balances aren't added for you. Enter your monthly payment in the debts step.";
+const LOAN_BALANCE_NOTICE = "Loan balances aren't added for you. Enter your monthly payment in the debts step.";
 
-/** Whether a statement lists a loan, which the person has to enter as a monthly payment. */
-export function hasLoanBalance(lineItems: ExtractionLineItem[]): boolean {
-    return lineItems.some(item => ['LIABILITY_LOAN', 'LOAN'].includes((item.inferredCategory || '').toUpperCase()));
+/** What the person still has to enter themselves, or undefined if nothing was left out unexpectedly. */
+function importNotice(items: ImportedItem[], accountType?: string): string | undefined {
+    const unknown = items.filter(({ category, amount }) => amount && fieldFor(category, accountType) === undefined);
+    const notices = [
+        ...(unknown.length
+            ? [`Not added: ${unknown.map(({ description, category, amount }) => `${description || category} (${formatCurrency(amount)})`).join(', ')}. Enter it in the step it belongs to.`]
+            : []),
+        ...(items.some(({ category }) => ['LIABILITY_LOAN', 'LOAN'].includes(category.toUpperCase())) ? [LOAN_BALANCE_NOTICE] : []),
+    ];
+    return notices.join(' ') || undefined;
 }
+
+export const extractionNotice = (lineItems: ExtractionLineItem[], accountType?: string) =>
+    importNotice(lineItems.map(extractedItem), accountType);
+
+export const savedAccountNotice = (lineItems: AssetLineItem[], accountType?: string) =>
+    importNotice(lineItems.map(savedItem), accountType);
 
 /**
  * Merge imported account data into existing form data
