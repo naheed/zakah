@@ -133,7 +133,7 @@ describe('calculation explanations', () => {
         expect(explainDifferences([row('a', 100), row('b', 200)])).toHaveLength(1);
     });
     it.each(Object.keys(ZAKAT_PRESETS))('reconciles every exposed balance independently for %s', (method) => {
-        const fields = Object.keys(financialFields).filter(field => !['over_59_half', 'first_retirement_access_year'].includes(field));
+        const fields = Object.keys(financialFields).filter(field => !['over_59_half', 'first_retirement_access_year', 'gold_karat'].includes(field));
         expect(fields.length).toBeGreaterThan(30);
         for (const field of fields) {
             const args = { cash: 12345.67, [field]: 123.45 };

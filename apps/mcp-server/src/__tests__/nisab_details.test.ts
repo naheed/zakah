@@ -44,14 +44,14 @@ it('compares default thresholds on one shared snapshot', async () => {
     expect(text).toContain('method default');
     const [hanafi, shafii] = data.comparisons as Record<string, unknown>[];
     expect(hanafi).toMatchObject({ zakatDue: 125, isAboveNisab: true, nisabDetails: {
-        basis: 'default', standard: 'silver', gramsRequired: 595, nisabValue: hanafi.nisab,
+        basis: 'default', standard: 'silver', gramsRequired: 612.36, nisabValue: hanafi.nisab,
         asOf: snapshot.asOf, freshness: 'current',
     } });
     expect(shafii).toMatchObject({ zakatDue: 0, isAboveNisab: false, nisabDetails: {
         basis: 'default', standard: 'gold', gramsRequired: 85, nisabValue: shafii.nisab,
         asOf: snapshot.asOf, freshness: 'current',
     } });
-    expect(hanafi.nisab).toBeCloseTo(snapshot.silver * 595 / 31.1035, 2);
+    expect(hanafi.nisab).toBeCloseTo(snapshot.silver * 612.36 / 31.1035, 2);
     expect(shafii.nisab).toBeCloseTo(snapshot.gold * 85 / 31.1035, 2);
 });
 

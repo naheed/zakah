@@ -35,6 +35,7 @@ How each amount that `calculate_zakat` accepts is entered in a guided session (`
 | `cash` | Basic: `cash` | |
 | `gold_value` | Basic: `gold` | |
 | `gold_grams` | Detail, in grams | Either this or `gold` |
+| `gold_karat` | Purity, sent with `gold_grams` in `add` or `set` | |
 | `gold_jewelry` | Detail | May already be inside `gold` |
 | `silver_value` | Basic: `silver` | |
 | `silver_grams` | Detail, in grams | Either this or `silver` |

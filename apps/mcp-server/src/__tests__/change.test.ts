@@ -109,6 +109,14 @@ describe('prices between two estimates', () => {
         expect(change!.notes).toContainEqual(expect.stringContaining('does not come from any single change'));
     });
 
+    it('are not blamed for a change of gold purity', async () => {
+        const inputs = { madhab: 'hanafi', cash: 25000, gold_grams: 100 };
+        const { estimateRef, zakatDue } = await calculate(inputs);
+        const corrected = await calculate({ ...inputs, gold_karat: 22, corrects: estimateRef });
+        expect(corrected.change).toMatchObject({ changed: ['Gold purity: 24 to 22 karat'] });
+        expect(corrected.zakatDue).toBeLessThan(zakatDue);
+    });
+
     it('are disclosed without blame when they had no effect', async () => {
         const { estimateRef } = await calculate(passive);
         prices = { ...PRICES, gold: 5000 };
