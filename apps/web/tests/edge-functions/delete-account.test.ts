@@ -53,26 +53,44 @@ describe("deleting an account", () => {
   });
 
   it("keeps the referral counts, but nothing that leads from them to the person", async () => {
-    const counts = { referrer_session_hash: "b".repeat(64), total_referrals: 6, total_zakat_calculated: 7_700 };
-    const referral = { referrer_session_hash: "b".repeat(64), referred_session_hash: "c".repeat(64), zakat_due: 1_300 };
-    fn.db.tables.referral_aggregates = [{ referral_code: "myinvite", referrer_user_id: ME, ...counts }, { referral_code: "other001", referrer_user_id: OTHER, ...counts }];
+    const mySession = "b".repeat(64), otherSession = "d".repeat(64), friendSession = "c".repeat(64);
+    const counts = { total_referrals: 6, total_zakat_calculated: 7_700 };
+    const others = { referral_code: "other001", referrer_user_id: OTHER, referrer_session_hash: otherSession, ...counts };
+    fn.db.tables.referral_aggregates = [{ referral_code: "myinvite", referrer_user_id: ME, referrer_session_hash: mySession, ...counts }, others];
+    const mine = { referral_code: "myinvite", referrer_session_hash: mySession, referred_session_hash: friendSession, zakat_due: 1_300 };
+    const invitedMe = { referral_code: "other001", referrer_user_id: OTHER, referrer_session_hash: otherSession, zakat_due: 900 };
     fn.db.tables.referrals = [
-      { referral_code: "myinvite", referrer_user_id: ME, ...referral },
-      { referral_code: "myinvite", referrer_user_id: null, ...referral }, // Made before the person signed in
-      { referral_code: "other001", referrer_user_id: OTHER, referred_user_id: ME, ...referral },
+      { ...mine, referrer_user_id: ME },
+      { ...mine, referrer_user_id: null }, // Made before the person signed in
+      { ...invitedMe, referred_user_id: ME, referred_session_hash: mySession },
     ];
     await fn.send({}, { headers });
 
-    const [mine, others] = fn.db.rows("referral_aggregates");
-    expect(mine).toMatchObject({ referrer_user_id: null, ...counts });
-    expect(others).toEqual({ referral_code: "other001", referrer_user_id: OTHER, ...counts });
-    // The code changes everywhere at once, so the counts still belong together
+    const [kept, untouched] = fn.db.rows("referral_aggregates");
+    expect(kept).toMatchObject({ referrer_user_id: null, ...counts });
+    expect(untouched).toEqual(others);
+    // The code and the session change everywhere at once, so direct and indirect counts still add up
+    const anonymous = { ...mine, referrer_user_id: null, referral_code: kept.referral_code, referrer_session_hash: kept.referrer_session_hash };
     expect(fn.db.rows("referrals")).toEqual([
-      { referral_code: mine.referral_code, referrer_user_id: null, ...referral },
-      { referral_code: mine.referral_code, referrer_user_id: null, ...referral },
-      { referral_code: "other001", referrer_user_id: OTHER, referred_user_id: null, ...referral },
+      anonymous, anonymous, { ...invitedMe, referred_user_id: null, referred_session_hash: kept.referrer_session_hash },
     ]);
-    expect(JSON.stringify(fn.db.tables)).not.toMatch(/myinvite|user-me/);
+    expect(JSON.stringify(fn.db.tables)).not.toMatch(new RegExp(`myinvite|user-me|${mySession}`));
+  });
+
+  it("gives a new account in the same browser tab its own invite, without the old counts", async () => {
+    const session = "b".repeat(64);
+    const old = { referral_code: "myinvite", referrer_user_id: ME, referrer_session_hash: session, total_referrals: 6 };
+    fn.db.tables.referral_aggregates = [old];
+    await fn.send({}, { headers });
+
+    const invite = await loadFunction("generate-referral-code");
+    invite.db.tables.referral_aggregates = fn.db.rows("referral_aggregates");
+    const { code } = await (await invite.send({ sessionHash: session, userId: "user-new" })).json();
+    expect(code).toMatch(/^[a-z0-9]{8}$/);
+    expect(invite.db.rows("referral_aggregates")).toEqual([
+      expect.objectContaining({ referrer_user_id: null, total_referrals: 6 }),
+      expect.objectContaining({ referral_code: code, referrer_user_id: "user-new", total_referrals: 0 }),
+    ]);
   });
 
   it("knows every table in the database types that holds a person's id", () => {
