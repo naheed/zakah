@@ -4,7 +4,7 @@ Submission materials for the OpenAI Platform plugin portal. The test cases and r
 
 **Endpoint:** `https://mcp.zakatflow.org/mcp`  
 **Authentication:** `none` (no demo credentials required; all exposed tools are public; guided sessions are temporary and expire 30 minutes after the last change)  
-**Privacy Policy:** `https://zakatflow.org/privacy`  
+**Privacy Policy:** `https://zakatflow.org/privacy/`  
 **Terms of Service:** `https://zakatflow.org/terms`  
 **Support URL:** `https://zakatflow.org/about`  
 **Developer:** `vora.dev`  

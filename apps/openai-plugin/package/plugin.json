@@ -35,7 +35,7 @@
           "Generate ZakatFlow.org report links that carry the amounts in the link itself"
         ],
         "websiteURL": "https://zakatflow.org",
-        "privacyPolicyURL": "https://zakatflow.org/privacy",
+        "privacyPolicyURL": "https://zakatflow.org/privacy/",
         "termsOfServiceURL": "https://zakatflow.org/terms",
         "supportURL": "https://zakatflow.org/about",
         "defaultPrompt": [
@@ -100,7 +100,7 @@
         "commerce": false
       },
       "publication": {
-        "release_notes": "First release of ZakatFlow. Calculate Zakat across 8 Islamic jurisprudence methodologies, compare 2 to 4 of them side by side, look up current Nisab thresholds, and create a report link to zakatflow.org. ZakatFlow is free, needs no account, and does not store the amounts entered."
+        "release_notes": "First release of ZakatFlow. Calculate Zakat across 8 Islamic jurisprudence methodologies, compare 2 to 4 of them side by side, look up current Nisab thresholds, and create a report link to zakatflow.org. ZakatFlow is free and needs no account. Single calculations are discarded after the response, and guided sessions expire 30 minutes after the last change."
       }
     }
   }
