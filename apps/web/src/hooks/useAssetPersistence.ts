@@ -78,7 +78,6 @@ export function mapToAssetCategory(inferredCategory: string): string {
         'PROXY_30': 'INVESTMENT_STOCK',
         'PROXY_100': 'INVESTMENT_ACTIVE',
         'LIQUID': 'CASH_ON_HAND',
-        'EXEMPT': 'OTHER',
     };
 
     return LEGACY_MAPPING_FALLBACKS[cat] ?? cat;
