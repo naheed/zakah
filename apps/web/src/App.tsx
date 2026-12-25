@@ -19,7 +19,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/hooks/useAuth";
@@ -53,6 +53,7 @@ import Changelog from "./pages/Changelog";
 import { MethodologyContributing } from "./pages/MethodologyContributing";
 import { initAnalytics } from "./lib/analytics";
 import { usePageTracking } from "./hooks/usePageTracking";
+import { PRERENDERED_PATHS } from "./lib/prerenderedPaths";
 
 // Initialize Analytics (once)
 initAnalytics();
@@ -81,6 +82,11 @@ function AppContent() {
         <Route path="/changelog" element={<Changelog />} />
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<Terms />} />
+
+        {/* The build also writes these pages as /privacy.html and so on */}
+        {PRERENDERED_PATHS.map((path) => (
+          <Route key={path} path={`${path}.html`} element={<Navigate to={path} replace />} />
+        ))}
 
         {/* Protected data routes - Vault required */}
         <Route path="/calculations" element={
