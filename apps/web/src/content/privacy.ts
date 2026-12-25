@@ -253,7 +253,6 @@ export const privacySections: SectionContent[] = [
                     "Sovereign Mode (Opt-in): Your encryption key is wrapped using a 12-word recovery phrase that only you know. Our servers never see the unencrypted key. This is a true zero-knowledge, zero-friction-protection model.",
                     "Encryption Standard: All saved data uses AES-256-GCM symmetric encryption, regardless of mode.",
                     "What's Encrypted: Calculation names, asset values, Zakat amounts, saved accounts and statements, bank connection data, donations, and your Zakat year dates. Record ids, the times when records were saved, the currency, the calendar type, and how an account was added are not encrypted.",
-                    "Older Data in Sovereign Mode: Donations, Zakat years and bank connections saved before December 25, 2026 were not encrypted at first. If you use Sovereign Mode, only your phrase opens your key, so your browser encrypts this older data the next time you sign in and enter the phrase. Until then, we can read it.",
                     "Device-Specific Keys: Keys are generated client-side and handled in memory for maximum security."
                 ]
             }
