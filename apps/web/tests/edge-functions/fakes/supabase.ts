@@ -17,6 +17,8 @@ export class FakeDatabase {
   deletedUsers: string[] = [];
   /** Calls that must fail, such as "delete donations" or "rpc increment_usage_aggregate". */
   failing = new Set<string>();
+  /** The real server cuts longer answers off here, and does not say so. */
+  maxRows = Infinity;
   rpcs: Record<string, (args: Row) => unknown> = {};
 
   rows(table: string): Row[] {
@@ -42,6 +44,14 @@ class Query implements PromiseLike<Result> {
   update(values: Row) { return this.write("update", values); }
   delete() { this.action = "delete"; return this; }
   eq(column: string, value: unknown) { this.filters.push(row => row[column] === value); return this; }
+  is(column: string, value: null) { this.filters.push(row => (row[column] ?? null) === value); return this; }
+  gt(column: string, value: string) { this.filters.push(row => String(row[column]) > value); return this; }
+  /** Knows the one filter that is used: rows whose payload is missing or in another format. */
+  or(filter: string) {
+    if (filter !== 'encrypted_payload.is.null,encrypted_payload.not.like."v1:%"') throw new Error(`Unknown filter ${filter}`);
+    this.filters.push(row => !String(row.encrypted_payload ?? "").startsWith("v1:"));
+    return this;
+  }
   in(column: string, values: unknown[]) { this.filters.push(row => values.includes(row[column])); return this; }
   order(column: string, { ascending = true } = {}) { this.sort = { column, ascending }; return this; }
   limit(max: number) { this.max = max; return this; }
@@ -84,7 +94,7 @@ class Query implements PromiseLike<Result> {
       const sorted = sort
         ? [...matches].sort((a, b) => String(a[sort.column]).localeCompare(String(b[sort.column])) * (sort.ascending ? 1 : -1))
         : matches;
-      return this.answer(sorted.slice(0, this.max));
+      return this.answer(sorted.slice(0, Math.min(this.max, this.db.maxRows)));
     }
 
     const written: Row[] = [];
