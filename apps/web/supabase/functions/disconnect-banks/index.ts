@@ -29,10 +29,9 @@ serve(async (req) => {
 
     let failed = 0;
     for (const item of items ?? []) {
-      // A token that can't be read can't be used by anyone, so that row is only deleted
-      const accessToken = await decryptToken(item.access_token, masterKey!).catch(() => null);
-      const ended = accessToken === null || await endConnection(accessToken).catch(() => false);
-      // Without its token, a connection that is still open could never be ended. Keep it for another try.
+      // Without its token, a connection that is still open could never be ended. Keep it for another try,
+      // also when the token can't be decrypted, because the server may have the wrong key for now.
+      const ended = await decryptToken(item.access_token, masterKey!).then(endConnection).catch(() => false);
       const deleted = ended && !(await db.from("plaid_items").delete().eq("id", item.id)).error;
       if (!deleted) failed++;
     }
