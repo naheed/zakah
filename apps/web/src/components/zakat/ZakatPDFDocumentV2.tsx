@@ -25,6 +25,8 @@
  * - Footer: Purification + Impact
  */
 
+import { formatHijri } from "@zakatflow/core";
+import { getSubtotalNote } from "@/lib/region";
 import React from "react";
 import {
     Document,
@@ -427,6 +429,7 @@ export interface ZakatPDFDataV2 {
     enhancedBreakdown: EnhancedAssetBreakdown;
     generatedAt: string;
     generatedAtHijri: string;
+    subtotalNote?: string | null;
     reportId: string;
     referralCode?: string;
     formData?: ZakatFormData;
@@ -536,6 +539,10 @@ export function ZakatPDFDocumentV2({
                         <Text style={styles.hijriValue}>{data.generatedAtHijri}</Text>
                     </View>
                 </View>
+
+                {data.subtotalNote && (
+                    <Text style={{ fontSize: 9, fontWeight: 700, padding: 8, marginBottom: 10, backgroundColor: "#FEF3C7", color: "#78350F", borderRadius: 4 }}>{data.subtotalNote}</Text>
+                )}
 
                 {/* Hero */}
                 <View style={styles.heroSection}>
@@ -754,7 +761,8 @@ export async function generateZakatPDFV2(
                 enhancedBreakdown: calculations.enhancedBreakdown as EnhancedAssetBreakdown, // Use actual breakdown!
                 madhab: data.madhab, // Pass methodology for rule explanations
                 generatedAt: new Date().toLocaleDateString(),
-                generatedAtHijri: "1447 AH",
+                generatedAtHijri: formatHijri(new Date()),
+                subtotalNote: getSubtotalNote(calculations, amount => formatCurrency(amount, data.currency)),
                 reportId: report.meta.reportId, // Use ID from report object
                 formData: data, // Pass in original form payload for liability itemization
                 referralStats: referralStats || undefined,

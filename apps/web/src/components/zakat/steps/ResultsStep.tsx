@@ -15,12 +15,14 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZakatFormData, formatCurrency, formatPercent, Madhab, EnhancedAssetBreakdown, createZakatReport } from "@zakatflow/core";
+import { AssetItem, ZakatFormData, formatCurrency, formatPercent, Madhab, EnhancedAssetBreakdown, createZakatReport } from "@zakatflow/core";
 import { StepHeader } from "../StepHeader";
 import { InfoCard } from "../InfoCard";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, WarningCircle, DownloadSimple, ArrowCounterClockwise, GearSix, SignIn, ShareNetwork, CaretDown, CaretUp, PencilSimple, EnvelopeSimple, WhatsappLogo, XLogo, FacebookLogo, Copy, Check, Heart, Sparkle, Users, Warning, FileText, Table } from "@phosphor-icons/react";
-import { SubtotalNotice } from "../UKDraft";
+import { SubtotalNotice } from "../SubtotalNotice";
+import { useNisab } from "@/hooks/useNisab";
+import { getMetalPrices, toDollars } from "@/lib/region";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect, useRef } from "react";
 import { CharityRecommendations } from "../CharityRecommendations";
@@ -35,7 +37,6 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useReferral } from "@/hooks/useReferral";
 import { useSavedCalculations } from "@/hooks/useSavedCalculations";
 import { useZakatPersistence } from "@/hooks/useZakatPersistence";
-import { useMetalPrices, formatMetalPrice } from "@/hooks/useMetalPrices";
 import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
 import { Confetti, useConfetti } from "@/components/ui/confetti";
@@ -94,7 +95,7 @@ interface ResultsStepProps {
       exemptAssets: number;
     };
     enhancedBreakdown: EnhancedAssetBreakdown;
-    unassessedAssets?: { name: string; value: number }[];
+    unassessedAssets?: AssetItem[];
   };
   calculationName?: string;
   savedCalculationId?: string;
@@ -139,8 +140,9 @@ export function ResultsStep({
   } = calculations;
   // useReferral hook for stats
   const { stats, fetchStats, referralCode } = useReferral();
-  // Live metal prices
-  const metalPrices = useMetalPrices();
+  // The same prices as the calculation
+  const { data: priceRow, isLoading: pricesLoading } = useNisab();
+  const metalPrices = getMetalPrices(priceRow, currency);
   useEffect(() => {
     fetchStats();
   }, [fetchStats]);
@@ -153,8 +155,12 @@ export function ResultsStep({
 
   // Track anonymous usage metrics when results are shown
   useEffect(() => {
-    trackCalculation({ totalAssets, zakatDue });
-  }, [totalAssets, zakatDue, trackCalculation]);
+    if (pricesLoading) return;
+    trackCalculation({
+      totalAssets: toDollars(totalAssets, priceRow, currency),
+      zakatDue: toDollars(zakatDue, priceRow, currency),
+    });
+  }, [totalAssets, zakatDue, priceRow, pricesLoading, currency, trackCalculation]);
 
   // Fetch saved calculations for YoY chart
   useEffect(() => {
@@ -246,9 +252,9 @@ export function ResultsStep({
     const report = createZakatReport(data, calculations, referralCode || undefined);
 
     generateCSV(report, `zakat-report-${new Date().toISOString().split('T')[0]}.csv`, {
-      goldPrice: metalPrices.goldPrice,
-      silverPrice: metalPrices.silverPrice,
-      lastUpdated: metalPrices.lastUpdated,
+      goldPrice: metalPrices.gold,
+      silverPrice: metalPrices.silver,
+      lastUpdated: metalPrices.isLive ? priceRow?.date : undefined,
     });
     toast({
       title: "CSV Exported",
@@ -263,7 +269,7 @@ export function ResultsStep({
   };
 
   // Empty state guard — no data to show
-  if (totalAssets === 0 && zakatDue === 0 && totalLiabilities === 0) {
+  if (totalAssets === 0 && zakatDue === 0 && totalLiabilities === 0 && !calculations.unassessedAssets?.length) {
     return (
       <div className="max-w-md mx-auto text-center py-20 space-y-6 animate-fade-in">
         <div className="w-16 h-16 rounded-full bg-muted/50 flex items-center justify-center mx-auto">
@@ -296,9 +302,9 @@ export function ResultsStep({
             <span className="text-xs text-muted-foreground bg-white dark:bg-card border border-border px-2 py-0.5 rounded shadow-sm">
               {getMethodologyDisplayName(data.madhab)} Mode
             </span>
-            {metalPrices.lastUpdated && (
+            {metalPrices.isLive && (
               <span className="text-xs text-muted-foreground bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 px-2 py-0.5 rounded">
-                {currency === "GBP" ? "Gold: £2,840.20/oz • Silver: £33.26/oz" : `Gold: ${formatMetalPrice(metalPrices.goldPrice)}/oz • Silver: ${formatMetalPrice(metalPrices.silverPrice)}/oz`}
+                Gold: {formatCurrency(metalPrices.gold, currency, 2)}/oz • Silver: {formatCurrency(metalPrices.silver, currency, 2)}/oz
               </span>
             )}
           </div>
@@ -365,7 +371,7 @@ export function ResultsStep({
           reportId={savedCalculationId ? `ZF-${savedCalculationId.slice(0, 6).toUpperCase()}` : undefined}
         />
 
-        {!!calculations.unassessedAssets?.length && <SubtotalNotice items={calculations.unassessedAssets} currency={currency} />}
+        <SubtotalNotice items={calculations.unassessedAssets} currency={currency} />
 
         <ReportHero
           zakatDue={zakatDue}

@@ -15,7 +15,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZakatReport } from "@zakatflow/core";
+import { getSubtotalNote } from "@/lib/region";
+import { formatCurrency, ZakatReport } from "@zakatflow/core";
 import type { CalculatedAssetCategory, AssetItem } from "@zakatflow/core";
 import { format } from "date-fns";
 import { saveAs } from "file-saver";
@@ -25,7 +26,7 @@ import { getAssetRuleExplanations, getMethodologyDisplayName } from "@zakatflow/
 export interface MetalPricesForExport {
     goldPrice: number;
     silverPrice: number;
-    lastUpdated?: Date | null;
+    lastUpdated?: string;
 }
 
 export function generateCSV(
@@ -69,14 +70,16 @@ export function generateCSV(
     rows.push(["Total Liabilities", money(totalLiabilities), "Deductible debts/expenses"]);
     rows.push(["Net Zakatable Wealth", money(netZakatableWealth), "Wealth subject to Zakat"]);
     rows.push(["Zakat Due", money(zakatDue), "2.5% of Net Zakatable Wealth"]);
+    const subtotalNote = getSubtotalNote(calculations, amount => formatCurrency(amount, currency));
+    if (subtotalNote) rows.push(["Note", "", safe(subtotalNote)]);
     rows.push([]);
 
     // 2.5. Market Prices (if available)
     if (metalPrices) {
         rows.push(["MARKET PRICES USED"]);
-        rows.push(["Metal", "Price per Troy Ounce (USD)", "Last Updated"]);
-        rows.push(["Gold", money(metalPrices.goldPrice), safe(metalPrices.lastUpdated ? format(metalPrices.lastUpdated, "PPpp") : "Default")]);
-        rows.push(["Silver", money(metalPrices.silverPrice), safe(metalPrices.lastUpdated ? format(metalPrices.lastUpdated, "PPpp") : "Default")]);
+        rows.push(["Metal", `Price per Troy Ounce (${currency || "USD"})`, "Price Date"]);
+        rows.push(["Gold", money(metalPrices.goldPrice), safe(metalPrices.lastUpdated ?? "Default")]);
+        rows.push(["Silver", money(metalPrices.silverPrice), safe(metalPrices.lastUpdated ?? "Default")]);
         rows.push([]);
     }
 

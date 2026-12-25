@@ -15,11 +15,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { getMetalPrices } from "@/lib/region";
 import { useEffect, useState, useCallback } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence, PanInfo } from "framer-motion";
 import { useTheme } from "next-themes";
-import { calculateZakat, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE, ZakatFormData } from "@zakatflow/core";
+import { calculateZakat, ZakatFormData } from "@zakatflow/core";
 import { useNisab } from "@/hooks/useNisab";
 import { trackEvent, setUserProperties, AnalyticsEvents } from "@/lib/analytics";
 import { useZakatPersistence } from "@/hooks/useZakatPersistence";
@@ -205,10 +206,9 @@ export function ZakatWizard() {
     }
   }, [savedCalculationId, currentStep, updatePresence]);
 
-  // Use live nisab prices, falling back to hardcoded constants
+  // Live prices in the person's currency, or our fallback prices
   const { data: nisabData } = useNisab();
-  const liveSilverPrice = formData.currency === "GBP" ? 33.26 : nisabData?.silver_price ?? SILVER_PRICE_PER_OUNCE;
-  const liveGoldPrice = formData.currency === "GBP" ? 2840.2 : nisabData?.gold_price ?? GOLD_PRICE_PER_OUNCE;
+  const { silver: liveSilverPrice, gold: liveGoldPrice } = getMetalPrices(nisabData, formData.currency);
 
   // Calculate Zakat (Moved up to be available for Analytics effect)
   const calculations = calculateZakat(formData, liveSilverPrice, liveGoldPrice);

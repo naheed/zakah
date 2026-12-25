@@ -56,7 +56,7 @@ export function MiniReportWidget({ calculation, onLoad }: MiniReportWidgetProps)
                             Report Ready
                         </div>
                         <div className="font-bold text-foreground flex items-baseline gap-2">
-                            <span>{formatCurrency(calculation.zakat_due || 0)}</span>
+                            <span>{formatCurrency(calculation.zakat_due || 0, calculation.form_data?.currency)}</span>
                             <span className="text-xs font-normal text-muted-foreground hidden sm:inline">
                                 • {getRelativeTime(calculation.updated_at)}
                             </span>

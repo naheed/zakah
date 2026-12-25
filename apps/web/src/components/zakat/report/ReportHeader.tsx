@@ -15,6 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { formatHijri } from "@zakatflow/core";
 import { format } from "date-fns";
 
 interface ReportHeaderProps {
@@ -24,10 +25,6 @@ interface ReportHeaderProps {
 }
 
 export function ReportHeader({ userName, reportDate, reportId }: ReportHeaderProps) {
-    // Mock Hijri date for now (or use library if available)
-    // Simple fallback logic
-    const hijriDate = "Jumada II 4, 1447 AH"; // Dynamic calc would be better but keeping simple for UI
-
     return (
         <header className="flex flex-col sm:flex-row justify-between items-start mb-10 pb-6 border-b border-border">
             <div>
@@ -53,7 +50,7 @@ export function ReportHeader({ userName, reportDate, reportId }: ReportHeaderPro
                     {format(reportDate, "MMM d, yyyy")}
                 </div>
                 <div className="text-xs text-muted-foreground">
-                    {hijriDate}
+                    {formatHijri(reportDate)}
                 </div>
                 {reportId && (
                     <div className="text-[10px] text-muted-foreground/40 font-mono mt-1">Ref: {reportId}</div>

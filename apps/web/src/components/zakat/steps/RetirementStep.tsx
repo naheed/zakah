@@ -15,6 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { useState } from "react";
 import { ZakatFormData, defaultFormData, formatCurrency, calculateRetirementZakatable, getRetirementAge, isFirstAccessAssessment } from "@zakatflow/core";
 import { ZAKAT_PRESETS } from "@zakatflow/core";
 import { DEFAULT_CONFIG } from "@zakatflow/core";
@@ -25,7 +26,8 @@ import { UploadedDocument } from "@zakatflow/core";
 import { AssetStepProps, getDocumentContributionsForField } from "@/hooks/useDocumentExtraction";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { UKPensions, isUK, ukPensionContent } from "../UKDraft";
+import { UKPensions, getUKPensionContent } from "../UKPensions";
+import { currencySymbol, getUKPensionTotal, hasUSRetirement, isUK } from "@/lib/region";
 import { WhyTooltip } from "../WhyTooltip";
 import { getFiqhExplanations } from "@/content/fiqhExplanations";
 import { Badge } from "@/components/ui/badge";
@@ -50,20 +52,16 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
   const amountNote = isFundShareMode ? `(${fundSharePercent}% of the balance)` : isFirstAccess ? '(One time, after tax)' : isBradfordMode ? '(30% of market value)' : '(After tax/penalty)';
   const showBradfordExempt = isBradfordMode && isUnder59Half;
 
-  if (isUK(data)) {
-    return (
-      <AssetStepWrapper content={ukPensionContent(retirementContent, isFundShareMode)} stepId="retirement" questionNumber={questionNumber} data={data} updateData={updateData}
-        uploadedDocuments={uploadedDocuments} onDocumentAdded={onDocumentAdded} onRemoveDocument={onRemoveDocument}
-        uploadLabel="Upload Pension Statement" uploadDescription="Auto-fill from your pension statement"
-        householdReminder="Include pensions for yourself and your spouse.">
-        <UKPensions data={data} updateData={updateData} config={effectiveConfig} />
-      </AssetStepWrapper>
-    );
-  }
+  // Amounts for the other country stay visible, because they still count after a change of country
+  const uk = isUK(data);
+  const [hadUSAccounts] = useState(() => hasUSRetirement(data));
+  const [hadUKPensions] = useState(() => getUKPensionTotal(data) > 0);
+  const showUKPensions = uk || hadUKPensions;
+  const showUSAccounts = !uk || hadUSAccounts || hasUSRetirement(data);
 
   return (
     <AssetStepWrapper
-      content={retirementContent}
+      content={uk ? getUKPensionContent(retirementContent, isFundShareMode) : retirementContent}
       stepId="retirement"
       questionNumber={questionNumber}
       data={data}
@@ -71,10 +69,15 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
       uploadedDocuments={uploadedDocuments}
       onDocumentAdded={onDocumentAdded}
       onRemoveDocument={onRemoveDocument}
+      showUpload={!uk} // Statement reading only knows US retirement accounts
       uploadLabel="Upload Retirement Statement"
       uploadDescription="Auto-fill from your 401(k) or IRA statement"
-      householdReminder="Include retirement accounts for yourself, spouse, and children."
+      householdReminder={uk ? "Include pensions for yourself and your spouse." : "Include retirement accounts for yourself, spouse, and children."}
     >
+      {showUKPensions && <UKPensions data={data} updateData={updateData} config={effectiveConfig} />}
+
+      {showUSAccounts && (<>
+      {uk && <h3 className="font-medium text-foreground pt-4 border-t border-border">US retirement accounts</h3>}
       {/* Bradford Mode Callout */}
       {isBradfordMode && (
         <div className="flex items-start gap-3 p-4 bg-tertiary/10 border border-tertiary/20 rounded-lg">
@@ -214,7 +217,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
           <div className="p-3 bg-accent rounded-lg text-sm">
             <span className="text-muted-foreground">Zakatable amount: </span>
             {showBradfordExempt ? (
-              <span className="font-medium text-amber-800 dark:text-amber-400">$0.00 (Exempt)</span>
+              <span className="font-medium text-amber-800 dark:text-amber-400">{currencySymbol(data.currency)}0.00 (Exempt)</span>
             ) : (
               <span className="font-medium text-primary">{formatCurrency(accessible401k, data.currency)} {amountNote}</span>
             )}
@@ -244,7 +247,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
           <div className="p-3 bg-accent rounded-lg text-sm">
             <span className="text-muted-foreground">Zakatable amount: </span>
             {showBradfordExempt ? (
-              <span className="font-medium text-amber-800 dark:text-amber-400">$0.00 (Exempt)</span>
+              <span className="font-medium text-amber-800 dark:text-amber-400">{currencySymbol(data.currency)}0.00 (Exempt)</span>
             ) : (
               <span className="font-medium text-primary">{formatCurrency(accessibleIRA, data.currency)} {amountNote}</span>
             )}
@@ -280,7 +283,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
         {data.rothIRAEarnings > 0 && showBradfordExempt && (
           <div className="p-3 bg-accent rounded-lg text-sm">
             <span className="text-muted-foreground">Roth earnings: </span>
-            <span className="font-medium text-tertiary">$0.00 (Exempt under Sheikh Joe Bradford rule)</span>
+            <span className="font-medium text-tertiary">{currencySymbol(data.currency)}0.00 (Exempt under Sheikh Joe Bradford rule)</span>
           </div>
         )}
       </div>
@@ -304,6 +307,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
           documentContributions={getDocumentContributionsForField(uploadedDocuments, 'hsaBalance')}
         />
       </div>
+      </>)}
     </AssetStepWrapper>
   );
 }

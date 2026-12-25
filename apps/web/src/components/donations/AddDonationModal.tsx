@@ -15,6 +15,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { useCurrency } from "@/hooks/useCurrency";
+import { currencySymbol } from "@/lib/region";
 import { useState, useRef, useCallback } from 'react';
 import { X, UploadSimple, Receipt, SpinnerGap, Check, CalendarBlank } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
@@ -47,6 +49,7 @@ interface AddDonationModalProps {
  * - 8 Quranic categories dropdown
  */
 export function AddDonationModal({ open, onClose, onSave, zakatYearId }: AddDonationModalProps) {
+    const symbol = currencySymbol(useCurrency());
     // Form state
     const [amount, setAmount] = useState('');
     const [recipientName, setRecipientName] = useState('');
@@ -249,7 +252,7 @@ export function AddDonationModal({ open, onClose, onSave, zakatYearId }: AddDona
                             <div className="space-y-2">
                                 <Label htmlFor="amount">Amount *</Label>
                                 <div className="relative">
-                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
+                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">{symbol}</span>
                                     <Input
                                         id="amount"
                                         type="number"

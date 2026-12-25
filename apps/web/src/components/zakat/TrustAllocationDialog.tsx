@@ -15,6 +15,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { useCurrency } from "@/hooks/useCurrency";
+import { currencySymbol } from "@/lib/region";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -41,6 +43,8 @@ export function TrustAllocationDialog({
   const [trustType, setTrustType] = useState<"revocable" | "irrevocable" | "split">("revocable");
   const [revocableAmount, setRevocableAmount] = useState(extractedValue);
   const [irrevocableAmount, setIrrevocableAmount] = useState(0);
+
+  const currency = useCurrency();
 
   const handleTypeChange = (value: string) => {
     const type = value as "revocable" | "irrevocable" | "split";
@@ -74,7 +78,7 @@ export function TrustAllocationDialog({
           <div className="p-3 bg-accent rounded-lg">
             <p className="text-sm font-medium">{documentName}</p>
             <p className="text-lg font-semibold text-primary">
-              {formatCurrency(extractedValue)}
+              {formatCurrency(extractedValue, currency)}
             </p>
           </div>
 
@@ -124,7 +128,7 @@ export function TrustAllocationDialog({
               <div className="space-y-2">
                 <Label htmlFor="revocable-amount">Revocable Amount</Label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">{currencySymbol(currency)}</span>
                   <Input
                     id="revocable-amount"
                     type="number"
@@ -142,7 +146,7 @@ export function TrustAllocationDialog({
               <div className="space-y-2">
                 <Label htmlFor="irrevocable-amount">Irrevocable Amount</Label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">{currencySymbol(currency)}</span>
                   <Input
                     id="irrevocable-amount"
                     type="number"
@@ -159,7 +163,7 @@ export function TrustAllocationDialog({
               
               {revocableAmount + irrevocableAmount !== extractedValue && (
                 <p className="text-sm text-destructive">
-                  Amounts should total {formatCurrency(extractedValue)}
+                  Amounts should total {formatCurrency(extractedValue, currency)}
                 </p>
               )}
             </div>

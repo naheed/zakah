@@ -15,6 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { getMetalPrices } from "@/lib/region";
 import { ZakatFormData, ZAKAT_PRESETS, calculateNisab, formatCurrency, NisabStandard } from "@zakatflow/core";
 import { nisabContent } from "@/content/steps";
 import { QuestionLayout } from "../QuestionLayout";
@@ -31,14 +32,7 @@ interface NisabStepProps {
 export function NisabStep({ data, updateData, questionNumber }: NisabStepProps) {
   const { data: nisabData, isLoading } = useNisab();
 
-  // Fallback to defaults if loading or error, but ideally show loading state
-  // Using 0 as fallback or keeping old constants as backup?
-  // Let's use the old constants as fallback to prevent UI breakage if API fails.
-  const SILVER_FALLBACK = 73.00;
-  const GOLD_FALLBACK = 4900;
-
-  const silverPrice = nisabData?.silver_price ?? SILVER_FALLBACK;
-  const goldPrice = nisabData?.gold_price ?? GOLD_FALLBACK;
+  const { silver: silverPrice, gold: goldPrice, isLive } = getMetalPrices(nisabData, data.currency);
 
   const { gold_grams, silver_grams } = (ZAKAT_PRESETS[data.madhab] ?? ZAKAT_PRESETS.bradford).thresholds.nisab;
   const silverNisab = calculateNisab(silverPrice, goldPrice, 'silver', gold_grams, silver_grams);
@@ -102,10 +96,10 @@ export function NisabStep({ data, updateData, questionNumber }: NisabStepProps) 
           {formatCurrency(currentNisab, data.currency)}
         </p>
         <p className="text-xs text-muted-foreground mt-2">
-          Based on {nisabData ? 'live' : 'standard'} {data.nisabStandard} prices
-          {nisabData && ` (${formatCurrency(data.nisabStandard === 'gold' ? goldPrice : silverPrice, 'USD', 2)}/oz)`}
+          Based on {isLive ? 'live' : 'standard'} {data.nisabStandard} prices
+          {isLive && ` (${formatCurrency(data.nisabStandard === 'gold' ? goldPrice : silverPrice, data.currency, 2)}/oz)`}
         </p>
-        {nisabData && (
+        {isLive && nisabData && (
           <p className="text-[10px] text-muted-foreground mt-1">
             Updated: {nisabData.date}
           </p>

@@ -19,7 +19,7 @@ import { ZakatFormData, formatCurrency } from "@zakatflow/core";
 import { MADHAB_RULES } from "@zakatflow/core";
 import { investmentsContent } from "@/content/steps";
 import { AssetStepWrapper } from "../AssetStepWrapper";
-import { isUK } from "../UKDraft";
+import { isUK } from "@/lib/region";
 import { CurrencyInput } from "../CurrencyInput";
 import { WhyTooltip } from "../WhyTooltip";
 import { getFiqhExplanations } from "@/content/fiqhExplanations";
@@ -72,7 +72,7 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
         />
 
         {/* RSU/Stock Options Clarification */}
-        <div hidden={isUK(data)} className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
+        <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
           <p className="text-sm text-foreground font-medium mb-1">Have RSUs or Stock Options?</p>
           <p className="text-xs text-muted-foreground">
             <strong>Unvested RSUs/options:</strong> Not zakatable — you don't own them yet.<br />
@@ -90,7 +90,7 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
         <CurrencyInput
           label={isUK(data) ? "Shares and funds held long term" : "Stocks held long-term"}
           description={isUK(data) ? "Include stocks and shares ISAs. Cash ISAs go under Cash." : "Buy-and-hold investments (>365 days)"}
-          householdDescription="Combined long-term investments for all family members"
+          householdDescription={isUK(data) ? "Combined long-term investments, with stocks and shares ISAs" : "Combined long-term investments for all family members"}
           isHousehold={isHousehold}
           value={data.passiveInvestmentsValue}
           onChange={(value) => updateData({ passiveInvestmentsValue: value })}
@@ -143,7 +143,7 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
 
         <CurrencyInput
           label="Dividends Received"
-          description="Total dividends this year (don't double-count if in checking/savings)"
+          description={`Total dividends this year (don't double-count if in ${isUK(data) ? "current/savings accounts" : "checking/savings"})`}
           householdDescription="Combined dividends for all family members"
           isHousehold={isHousehold}
           value={data.dividends}

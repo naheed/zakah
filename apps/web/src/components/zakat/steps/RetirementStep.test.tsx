@@ -47,6 +47,38 @@ describe('RetirementStep for a method that counts the share of the fund', () => 
   });
 });
 
+describe('RetirementStep in the UK', () => {
+  const pension = () => screen.getByTestId('pension-equity');
+
+  it('counts a pension by fund type and hides US accounts', () => {
+    render(<Harness initial={{ currency: 'GBP', madhab: 'uk_nzf' }} />);
+    fireEvent.change(pension(), { target: { value: '100000' } });
+    expect(screen.getByText(/£27,000.*27% of the value/)).toBeInTheDocument();
+    expect(screen.queryByText('Roth IRA')).not.toBeInTheDocument();
+    expect(calculateZakat(latest).netZakatableWealth).toBeCloseTo(27000);
+  });
+
+  it('warns when the method leaves pensions out', () => {
+    render(<Harness initial={{ currency: 'GBP', madhab: 'hanafi' }} />);
+    fireEvent.change(pension(), { target: { value: '100000' } });
+    expect(screen.getByText(/will be left out/)).toBeInTheDocument();
+    expect(calculateZakat(latest).unassessedAssets).toHaveLength(1);
+  });
+
+  it('keeps amounts from the other country in sight, because they still count', () => {
+    const { unmount } = render(<Harness initial={{ currency: 'GBP', madhab: 'uk_nzf', fourOhOneKVestedBalance: 500 }} />);
+    expect(screen.getByText('US retirement accounts')).toBeInTheDocument();
+    unmount();
+    render(<Harness initial={{ currency: 'USD', pensionFunds: { equity: 500 } }} />);
+    expect(pension()).toBeInTheDocument();
+  });
+
+  it('shows no UK questions for the US', () => {
+    render(<Harness initial={{ madhab: 'bradford' }} />);
+    expect(screen.queryByTestId('pension-equity')).not.toBeInTheDocument();
+  });
+});
+
 describe('RetirementStep over-59½ switch', () => {
   it('changes the Zakat total and the amount shown', () => {
     render(<Harness initial={{ madhab: 'bradford', fourOhOneKVestedBalance: 100000 }} />);

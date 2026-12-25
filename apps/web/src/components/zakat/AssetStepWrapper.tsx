@@ -21,6 +21,7 @@ import { StepContent } from "@/content/steps";
 import { QuestionLayout } from "./QuestionLayout";
 import { DocumentUpload, AccountWithLineItems } from "./DocumentUpload";
 import { StepDocumentsDisplay } from "./DocumentsManager";
+import { isUK } from "@/lib/region";
 import { UploadedDocument } from "@zakatflow/core";
 import { useDocumentExtraction } from "@/hooks/useDocumentExtraction";
 import { useAssetPersistence, inferAccountTypeFromStep } from "@/hooks/useAssetPersistence";
@@ -66,6 +67,8 @@ export function AssetStepWrapper({
   const { user } = useAuth();
   const { toast } = useToast();
   const isHousehold = data.isHousehold;
+  // Saved accounts are in dollars, so they are neither offered nor added to for the UK
+  const usesSavedAccounts = !!user && !isUK(data);
 
   // State for existing accounts
   const [existingAccounts, setExistingAccounts] = useState<AccountWithLineItems[]>([]);
@@ -89,8 +92,9 @@ export function AssetStepWrapper({
 
   // Fetch and filter accounts for this step
   useEffect(() => {
-    if (!user) {
+    if (!usesSavedAccounts) {
       setExistingAccounts([]);
+      setAllAccounts([]);
       return;
     }
 
@@ -119,7 +123,7 @@ export function AssetStepWrapper({
     };
 
     loadAccounts();
-  }, [user, stepId, fetchAccountsWithItems]);
+  }, [usesSavedAccounts, stepId, fetchAccountsWithItems]);
 
   // Handle account selection - merge line items into form data
   const handleAccountSelected = useCallback((account: AccountWithLineItems) => {
@@ -151,7 +155,7 @@ export function AssetStepWrapper({
     onDocumentAdded(doc);
 
     // If user is logged in, persist to V2 tables
-    if (user && doc.institutionName) {
+    if (usesSavedAccounts && doc.institutionName) {
       try {
         // Use granular line items if available (from Review UI), otherwise fallback to legacy conversion
         let lineItems: { description: string; amount: number; inferredCategory: string; confidence: number }[] = [];
@@ -198,7 +202,7 @@ export function AssetStepWrapper({
         // Don't show error to user - V2 persistence is silent enhancement
       }
     }
-  }, [onDocumentAdded, user, persistExtraction, stepId, toast]);
+  }, [onDocumentAdded, usesSavedAccounts, persistExtraction, stepId, toast]);
 
   return (
     <QuestionLayout content={content} questionNumber={questionNumber} madhab={data.madhab}>

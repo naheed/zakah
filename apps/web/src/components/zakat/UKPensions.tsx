@@ -14,29 +14,15 @@
  * You should have received a copy of the GNU Affero General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+
+
+import { useState } from "react";
 import { FundAmounts, FundType, ZakatFormData, ZakatMethodologyConfig, formatCurrency } from "@zakatflow/core";
 import { Info, Plus, Trash } from "@phosphor-icons/react";
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { StepContent } from "@/content/steps";
 import { CurrencyInput } from "./CurrencyInput";
-
-const ukPensionIntro = (summary: string) => ({ summary, deepLink: "/methodology#retirement" });
-/** Replaces the US account names on the retirement step. */
-export const ukPensionContent = (content: StepContent, hasRule: boolean): StepContent => ({
-  ...content,
-  title: "What pensions do you have?",
-  subtitle: "Workplace pensions, personal pensions and SIPPs.",
-  introByMethodology: Object.fromEntries(Object.keys(content.introByMethodology ?? {}).map((k) => [k, ukPensionIntro(hasRule
-    ? "UK, based on NZF's published guidance: a pension counts at any age, on the share of the fund held in Zakatable assets. That share depends on the type of fund."
-    : "This method was written for US retirement accounts. It has no rule for UK pensions.")])) as StepContent["introByMethodology"],
-  tips: [],
-  learnMore: undefined,
-});
-
-export const isUK = (data: Pick<ZakatFormData, "currency">) => data.currency === "GBP";
 
 const FUNDS: { type: FundType; label: string }[] = [
   { type: "equity", label: "Shares (equity)" },
@@ -46,36 +32,31 @@ const FUNDS: { type: FundType; label: string }[] = [
   { type: "fixed_income", label: "Bonds or cash" },
 ];
 
-export function RegionPicker({ data, updateData }: { data: ZakatFormData; updateData: (u: Partial<ZakatFormData>) => void }) {
-  const uk = isUK(data);
-  return (
-    <div className="space-y-3 pt-4 border-t border-border">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <Label className="text-base font-semibold text-foreground">Country</Label>
-          <p className="text-sm text-muted-foreground">Sets the currency and the account names</p>
-        </div>
-        <Select value={uk ? "GB" : "US"} onValueChange={(v) => updateData({ currency: v === "GB" ? "GBP" : "USD" })}>
-          <SelectTrigger className="w-full sm:w-64 min-h-12" aria-label="Country"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="US">United States ($)</SelectItem>
-            <SelectItem value="GB">United Kingdom (£)</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-      {uk && data.madhab !== "uk_nzf" && (
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 bg-accent rounded-lg">
-          <p className="flex-1 text-sm text-foreground">
-            The UK method has rules for UK pensions. Other methods leave them out. It is based on NZF's published guidance. NZF has not reviewed or endorsed it.
-          </p>
-          <Button className="min-h-12 shrink-0" onClick={() => updateData({ madhab: "uk_nzf" })}>Use the UK method</Button>
-        </div>
-      )}
-    </div>
-  );
+/** Replaces the US account names on the retirement step. */
+export function getUKPensionContent(content: StepContent, methodHasRule: boolean): StepContent {
+  const intro = {
+    summary: methodHasRule
+      ? "UK, based on NZF's published guidance: a pension counts at any age, on the share of the fund held in Zakatable assets. That share depends on the type of fund."
+      : "In ZakatFlow, this method covers US retirement accounts. It has no rule for UK pensions.",
+    deepLink: "/methodology#retirement",
+  };
+  return {
+    ...content,
+    title: "What pensions do you have?",
+    subtitle: "Workplace pensions, personal pensions and SIPPs.",
+    introByMethodology: Object.fromEntries(Object.keys(content.introByMethodology ?? {}).map((key) => [key, intro])) as StepContent["introByMethodology"],
+    tips: [],
+    learnMore: undefined,
+  };
 }
 
-export function UKPensions({ data, updateData, config }: { data: ZakatFormData; updateData: (u: Partial<ZakatFormData>) => void; config: ZakatMethodologyConfig }) {
+interface UKPensionsProps {
+  data: ZakatFormData;
+  updateData: (updates: Partial<ZakatFormData>) => void;
+  config: ZakatMethodologyConfig;
+}
+
+export function UKPensions({ data, updateData, config }: UKPensionsProps) {
   const funds = data.pensionFunds ?? {};
   const [rows, setRows] = useState<FundType[]>(() => {
     const used = FUNDS.map((f) => f.type).filter((t) => (funds[t] ?? 0) > 0);
@@ -91,7 +72,7 @@ export function UKPensions({ data, updateData, config }: { data: ZakatFormData; 
         <div className="flex items-start gap-3 p-4 rounded-lg bg-amber-500/10 border border-amber-500/20">
           <Info className="w-5 h-5 shrink-0 mt-0.5 text-amber-700 dark:text-amber-400" />
           <p className="text-sm text-foreground">
-            Your chosen method has no rule for UK pensions. We'll leave them out and show your result as a subtotal.
+            Your pensions will be left out, and your result will be shown as a subtotal.
           </p>
         </div>
       )}
@@ -146,20 +127,6 @@ export function UKPensions({ data, updateData, config }: { data: ZakatFormData; 
         <p className="text-sm font-medium text-foreground">Leave these out</p>
         <p className="text-sm text-muted-foreground">
           Final salary (defined benefit) pensions and the State Pension count only once they are paid to you.
-        </p>
-      </div>
-    </div>
-  );
-}
-
-export function SubtotalNotice({ items, currency }: { items: { name: string; value: number }[]; currency: string }) {
-  return (
-    <div role="status" className="flex items-start gap-3 p-4 mb-8 rounded-xl bg-amber-500/10 border border-amber-500/30">
-      <Info className="w-5 h-5 shrink-0 mt-0.5 text-amber-700 dark:text-amber-400" />
-      <div className="space-y-1">
-        <p className="font-medium text-foreground">This is a subtotal. Your UK pensions are not included.</p>
-        <p className="text-sm text-muted-foreground">
-          Your chosen method has no rule for {formatCurrency(items.reduce((s, i) => s + i.value, 0), currency)} of UK pensions. Ask a scholar you trust, or switch to the UK method.
         </p>
       </div>
     </div>

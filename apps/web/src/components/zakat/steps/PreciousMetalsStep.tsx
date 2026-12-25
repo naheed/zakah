@@ -15,8 +15,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { getMetalPrices, isUK } from "@/lib/region";
 import { useState } from "react";
-import { ZakatFormData, GOLD_PRICE_PER_OUNCE, SILVER_PRICE_PER_OUNCE } from "@zakatflow/core";
+import { ZakatFormData } from "@zakatflow/core";
 import { preciousMetalsContent } from "@/content/steps";
 import { AssetStepWrapper } from "../AssetStepWrapper";
 import { CurrencyInput } from "../CurrencyInput";
@@ -37,8 +38,7 @@ import { cn } from "@/lib/utils";
 export function PreciousMetalsStep({ data, updateData, uploadedDocuments, onDocumentAdded, onRemoveDocument, questionNumber }: AssetStepProps) {
   const isHousehold = data.isHousehold;
   const { data: prices } = useNisab();
-  const goldPrice = prices?.gold_price ?? GOLD_PRICE_PER_OUNCE;
-  const silverPrice = prices?.silver_price ?? SILVER_PRICE_PER_OUNCE;
+  const { gold: goldPrice, silver: silverPrice } = getMetalPrices(prices, data.currency);
   const [inputMode, setInputMode] = useState<'weight' | 'value'>('weight');
   const config = ZAKAT_PRESETS[data.madhab] || ZAKAT_PRESETS['bradford'];
   const fiqhExplanations = getFiqhExplanations(config);
@@ -65,7 +65,7 @@ export function PreciousMetalsStep({ data, updateData, uploadedDocuments, onDocu
           </TabsTrigger>
           <TabsTrigger value="value" className="gap-2 h-10 min-h-[40px] touch-manipulation">
             <CurrencyDollar weight="duotone" className="w-4 h-4" />
-            Enter USD Value
+            {isUK(data) ? "Enter Value (£)" : "Enter USD Value"}
           </TabsTrigger>
         </TabsList>
 

@@ -112,6 +112,9 @@ export const AnalyticsEvents = {
         REACTION: "feedback_reaction",
         SURVEY_CLICK: "survey_link_click",
     },
+    SETTINGS: {
+        CURRENCY_CHANGED: "currency_changed",
+    },
     SHARE: {
         METHODOLOGY_LINK: "share_methodology_link",
         CONFIG_JSON: "share_config_json"

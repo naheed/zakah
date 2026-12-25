@@ -15,6 +15,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { useCurrency } from "@/hooks/useCurrency";
+import { getMetalPrices } from "@/lib/region";
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -28,7 +30,7 @@ import { Badge } from '@/components/ui/badge';
 import { Footer } from '@/components/zakat/Footer';
 import { getPrimaryUrl } from '@/lib/domainConfig';
 import { cn } from '@/lib/utils';
-import { formatCurrency, calculateZakat, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE } from '@zakatflow/core';
+import { formatCurrency, calculateZakat } from '@zakatflow/core';
 import { useNisab } from '@/hooks/useNisab';
 import { formatHijri } from '@zakatflow/core';
 import { Donation, ZAKAT_RECIPIENT_CATEGORIES, CalendarType } from '@/types/donations';
@@ -63,8 +65,7 @@ export default function Donations() {
     // Zakat calculator persistence hook (for reading calculated amount)
     const { formData } = useZakatPersistence();
     const { data: nisabData } = useNisab();
-    const liveSilverPrice = nisabData?.silver_price ?? SILVER_PRICE_PER_OUNCE;
-    const liveGoldPrice = nisabData?.gold_price ?? GOLD_PRICE_PER_OUNCE;
+    const { silver: liveSilverPrice, gold: liveGoldPrice } = getMetalPrices(nisabData, formData.currency);
 
     const [showAddModal, setShowAddModal] = useState(false);
     const [showHawlOnboarding, setShowHawlOnboarding] = useState(false);
@@ -233,16 +234,16 @@ export default function Donations() {
                                     <div className="flex items-baseline justify-between">
                                         <div className="flex flex-col">
                                             <span className="text-3xl font-bold text-foreground">
-                                                {formatCurrency(summary.remaining)}
+                                                {formatCurrency(summary.remaining, formData.currency)}
                                             </span>
                                             {summary.totalDonated > summary.zakatYear.calculated_amount && (
                                                 <span className="text-xs text-emerald-600 font-medium mt-1">
-                                                    + {formatCurrency(summary.totalDonated - summary.zakatYear.calculated_amount)} surplus
+                                                    + {formatCurrency(summary.totalDonated - summary.zakatYear.calculated_amount, formData.currency)} surplus
                                                 </span>
                                             )}
                                         </div>
                                         <span className="text-sm text-muted-foreground text-right pl-4">
-                                            remaining of {formatCurrency(summary.zakatYear.calculated_amount)}
+                                            remaining of {formatCurrency(summary.zakatYear.calculated_amount, formData.currency)}
                                         </span>
                                     </div>
 
@@ -374,6 +375,7 @@ export default function Donations() {
  * Individual Donation Card
  */
 function DonationCard({ donation }: { donation: Donation }) {
+    const currency = useCurrency();
     const category = ZAKAT_RECIPIENT_CATEGORIES[donation.recipient_category];
 
     return (
@@ -403,7 +405,7 @@ function DonationCard({ donation }: { donation: Donation }) {
                     </div>
                     <div className="text-right shrink-0">
                         <p className="text-lg font-bold text-foreground">
-                            {formatCurrency(donation.amount)}
+                            {formatCurrency(donation.amount, currency)}
                         </p>
                         <div className="opacity-0 group-hover:opacity-100 transition-opacity">
                             <Button variant="ghost" size="sm" className="text-xs h-6 px-2">

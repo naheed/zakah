@@ -18,7 +18,7 @@
 import { ZakatFormData } from "@zakatflow/core";
 import { liquidAssetsContent } from "@/content/steps";
 import { AssetStepWrapper } from "../AssetStepWrapper";
-import { isUK } from "../UKDraft";
+import { isUK } from "@/lib/region";
 import { CurrencyInput } from "../CurrencyInput";
 import { UploadedDocument } from "@zakatflow/core";
 import { AssetStepProps, getDocumentContributionsForField } from "@/hooks/useDocumentExtraction";
@@ -50,7 +50,7 @@ export function LiquidAssetsStep({
       <CurrencyInput
         label={isUK(data) ? "Current Accounts" : "Checking Accounts"}
         description={isUK(data) ? "Total balance across all current accounts" : "Total balance across all checking accounts"}
-        householdDescription="Combined checking accounts for all family members"
+        householdDescription={`Combined ${isUK(data) ? "current" : "checking"} accounts for all family members`}
         isHousehold={isHousehold}
         value={data.checkingAccounts}
         onChange={(value) => updateData({ checkingAccounts: value })}
@@ -61,7 +61,7 @@ export function LiquidAssetsStep({
       <CurrencyInput
         label="Savings Accounts"
         description={isUK(data) ? "Include cash ISAs. Exclude interest earned." : "Total balance (exclude interest earned)"}
-        householdDescription="Combined savings for all family members (exclude interest)"
+        householdDescription={`Combined savings for all family members (${isUK(data) ? "include cash ISAs, exclude interest" : "exclude interest"})`}
         isHousehold={isHousehold}
         value={data.savingsAccounts}
         onChange={(value) => updateData({ savingsAccounts: value })}
@@ -94,7 +94,7 @@ export function LiquidAssetsStep({
       <CurrencyInput
         label="Foreign Currency"
         description={isUK(data) ? "Converted to pounds at today's rate" : "Converted to USD at today's rate"}
-        householdDescription="Foreign currency held by all family members (in USD)"
+        householdDescription={`Foreign currency held by all family members (in ${isUK(data) ? "pounds" : "USD"})`}
         isHousehold={isHousehold}
         value={data.foreignCurrency}
         onChange={(value) => updateData({ foreignCurrency: value })}
