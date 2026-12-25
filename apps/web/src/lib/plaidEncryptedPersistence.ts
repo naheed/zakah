@@ -15,6 +15,7 @@
  */
 
 import { supabase } from '@/integrations/supabase/runtimeClient';
+import { toDay } from '@zakatflow/core';
 import { AccountType } from '@/types/assets';
 import { plaidSubtypeToAccountType, LINKED_DEBT_CATEGORY } from '@/lib/accountImportMapper';
 import { insertLineItems } from '@/hooks/useAssetPersistence';
@@ -181,7 +182,7 @@ export async function persistPlaidData(
 
                     if (lineItems.length > 0) {
                         const totalValue = lineItems.reduce((sum, li) => sum + li.amount, 0);
-                        const statementDate = new Date().toISOString().split('T')[0];
+                        const statementDate = toDay();
 
                         const { data: snapshot, error: snapError } = await supabase
                             .from('asset_snapshots')

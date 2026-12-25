@@ -16,6 +16,7 @@
  */
 
 import { useState, useEffect } from 'react';
+import { toDay } from '@zakatflow/core';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
@@ -90,7 +91,7 @@ export default function AddAccount() {
 
             const result = await persistExtraction(
                 institutionName,
-                new Date().toISOString().split('T')[0],
+                toDay(),
                 lineItems,
                 undefined,
                 accountName

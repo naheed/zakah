@@ -40,7 +40,7 @@ import {
 } from "@react-pdf/renderer";
 import { DOMAIN_CONFIG } from "@/lib/domainConfig";
 import { getLiabilityRows, getReportAssets } from "@/lib/reportRows";
-import { EnhancedAssetBreakdown, AssetCategory, ZakatFormData, ZakatReport, Madhab } from "@zakatflow/core";
+import { EnhancedAssetBreakdown, AssetCategory, ZakatFormData, ZakatReport, Madhab, toDay } from "@zakatflow/core";
 // QR code removed for cleaner reports
 import { getAssetRuleExplanations, getMethodologyDisplayName } from "@zakatflow/core";
 
@@ -764,6 +764,6 @@ export async function generateZakatPDFV2(
     );
 
     const blob = await pdf(doc).toBlob();
-    saveAs(blob, `ZakatReport-${new Date().toISOString().split('T')[0]}.pdf`);
+    saveAs(blob, `ZakatReport-${toDay()}.pdf`);
 }
 
