@@ -25,7 +25,7 @@ import { breakdownSchema, explainResult } from './explanation.js';
 import { describeInputs, reviewInputs, reviewSchema } from './review.js';
 import { changeSchema, describeChange, estimateRef, explainChange, readEstimateRef, UNVERIFIED } from './change.js';
 import { WIDGET_URI } from "../widget/template.js";
-import { countEstimate, COUNTING_NOTICE, notCounted } from "../analytics.js";
+import { countEstimate, COUNTING_NOTICE } from "../analytics.js";
 import { financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toFormData, treatmentNotes, INPUT_RULES } from "./financial_input.js";
 import { buildCompactReportLink, REPORT_LINK_PRIVACY_NOTE, type McpClientSource } from "./report_link.js";
 
@@ -49,7 +49,6 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 madhab: z.enum(MADHAB_IDS).optional().describe("School of thought for calculation rules. Use the one the user named in this conversation, not one inferred from anything else about them. Defaults to bradford when omitted, and the result names the methodology used. Available: bradford (modern synthesis), hanafi, shafii, maliki, hanbali, amja, qaradawi, tahir_anwar."),
                 nisab_standard: z.enum(['silver', 'gold']).optional().describe("Nisab threshold standard. Silver = lower threshold (more people owe Zakat), Gold = higher threshold. Only set this if the user asks for a specific standard. Defaults to the selected methodology's own standard."),
                 corrects: z.string().max(4000).optional().describe("Only when the user's real numbers or method changed. Omit for a what-if ('what if I had…'), because the earlier estimate then stays current. The value is the estimateRef of the estimate this call replaces, copied exactly. The result then gives the earlier total, the difference and what changed. It does not fill in amounts, so this call still needs all of them."),
-                not_counted: notCounted,
             }),
             outputSchema: {
                 zakatDue: z.number(),
@@ -81,7 +80,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
             },
         },
         async (params, extra) => {
-            const { madhab, nisab_standard, corrects, not_counted, ...input } = params;
+            const { madhab, nisab_standard, corrects, ...input } = params;
 
             const conflict = findConflict(input);
             if (conflict) {
@@ -134,7 +133,6 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 source: options.utmSource ?? 'mcp',
                 meta: extra._meta,
                 input,
-                declined: not_counted,
                 isCorrection: corrects !== undefined,
                 totalAssets: result.totalAssets,
                 zakatDue: result.zakatDue,

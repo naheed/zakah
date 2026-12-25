@@ -24,7 +24,7 @@ import { describePrices, getMetalPrices } from "../prices.js";
 import { breakdownSchema, differenceSchema, explainDifferences, explainResult } from './explanation.js';
 import { describeAdjustments, describeInputs, reviewInputs, reviewSchema } from './review.js';
 import { WIDGET_URI } from "../widget/template.js";
-import { countEstimate, COUNTING_NOTICE, notCounted } from "../analytics.js";
+import { countEstimate, COUNTING_NOTICE } from "../analytics.js";
 import type { McpClientSource } from "./report_link.js";
 import { financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toFormData, treatmentNotes, INPUT_RULES } from "./financial_input.js";
 
@@ -53,7 +53,6 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
 
                 ...sharedFields,
                 retirement,
-                not_counted: notCounted,
             }),
             outputSchema: {
                 type: z.literal('comparison'),
@@ -95,7 +94,7 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
             },
         },
         async (params, extra) => {
-            const { methodologies, retirement: retirementTotal, not_counted, ...shared } = params;
+            const { methodologies, retirement: retirementTotal, ...shared } = params;
             const input = { ...shared, retirement_total: retirementTotal };
 
             const conflict = findConflict(input, 'retirement');
@@ -167,7 +166,6 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
                     source: options.clientSource ?? 'mcp',
                     meta: extra._meta,
                     input,
-                    declined: not_counted,
                     totalAssets: firstValid.totalAssets,
                     zakatDue: firstValid.zakatDue,
                 });

@@ -184,7 +184,7 @@ Build `packages/core` first, because the tests use the built copy. They call the
 
 ## Security
 
-The public server keeps sessions in memory only, and adds anonymized, rounded totals to the usage statistics unless the user declines. The first two points apply when saved data is turned on.
+The public server keeps sessions in memory only, and saves an anonymized usage record for each estimate or comparison. The record holds rounded total assets and Zakat due, the date and time, the assistant and a one-way code. See [Data Persistence & Security](../../docs/architecture/MCP_SERVER.md#4-data-persistence--security). The first two points apply when saved data is turned on.
 
 - **Encryption:** AES-256-GCM with scrypt key derivation (N=16384, r=8, p=1). Unique salt + IV per encryption — ciphertext is never reused.
 - **RLS:** Supabase Row Level Security enabled with zero public policies on `chatgpt_users` and `chatgpt_sessions` tables. The anon key cannot read ChatGPT data.

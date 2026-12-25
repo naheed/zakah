@@ -1231,9 +1231,6 @@
      "corrects": {
       "type": "string",
       "maxLength": 4000
-     },
-     "not_counted": {
-      "type": "boolean"
      }
     },
     "required": [
@@ -1765,9 +1762,6 @@
      "retirement": {
       "type": "number",
       "minimum": 0
-     },
-     "not_counted": {
-      "type": "boolean"
      }
     },
     "required": [

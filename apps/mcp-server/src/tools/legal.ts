@@ -28,7 +28,7 @@ When you use ZakatFlow through ChatGPT, Claude or another AI assistant:
 - **Step-by-step sessions**: Amounts are held temporarily in server memory. A session expires 30 minutes after its last change and can no longer be opened
 - **Report links**: A link contains the amounts entered. They are encoded, not encrypted, so anyone who has the link can read them. Links do not expire
 - We do **NOT** save your raw financial inputs to a database or write them to our logs
-- **Anonymized usage totals**: For each estimate or comparison we keep the date and time, which assistant it came from, and totals rounded to the nearest $1,000 (assets) and $100 (Zakat). A one-way code stops the same conversation from being counted twice in a day. To opt out, tell your assistant that you don't want to be counted
+- **Anonymized usage totals**: For each estimate or comparison we save the date and time, which assistant it came from, your total assets rounded to the nearest $1,000 and your Zakat due rounded to the nearest $100. A one-way code stops the same conversation from being counted twice in a day. If your assistant sends no conversation ID, an estimate with different amounts can be counted again
 - We do **NOT** use your data to train AI models
 - We do **NOT** sell, share, or rent your data
 

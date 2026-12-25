@@ -73,11 +73,6 @@ describe('what is not counted', () => {
         expect(invoke).not.toHaveBeenCalled();
     });
 
-    it('an estimate from someone who declined', async () => {
-        await countEstimate({ ...estimate, declined: true });
-        expect(invoke).not.toHaveBeenCalled();
-    });
-
     it('an estimate with no assets', async () => {
         await countEstimate({ ...estimate, totalAssets: 0, zakatDue: 0 });
         expect(invoke).not.toHaveBeenCalled();
@@ -114,11 +109,6 @@ describe('the tools', () => {
             await mcp.call('compare_madhabs', { ...amounts, methodologies: ['shafii', 'bradford'] });
             expect(sent()).toHaveLength(2);
             expect(new Set(sent().map(body => body.sessionHash)).size).toBe(1);
-
-            const declined = await mcp.call('calculate_zakat', { ...amounts, madhab: 'hanafi', not_counted: true });
-            await mcp.call('compare_madhabs', { ...amounts, methodologies: ['shafii', 'bradford'], not_counted: true });
-            expect(sent()).toHaveLength(2);
-            expect(JSON.stringify(declined)).not.toContain('not_counted');
 
             const { tools } = await mcp.client.listTools();
             const saying = tools.filter(tool => tool.description?.includes('usage statistics')).map(tool => tool.name);

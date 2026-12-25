@@ -96,7 +96,9 @@ Bradford (the default), Hanafi, Shafi'i, Maliki, Hanbali, AMJA, Al-Qaradawi and 
 ## Your data
 
 - The amounts you give Claude are sent to ZakatFlow's server, processed in memory and discarded after the response. Step-by-step sessions stay in server memory and expire 30 minutes after the last change.
-- ZakatFlow counts each conversation once a day in its usage statistics, with totals rounded to the nearest $1,000 (assets) and $100 (zakat). To opt out, ask Claude not to count you before it calculates.
+- When Claude makes an estimate or comparison, ZakatFlow saves an anonymized record for its usage statistics. The record holds your total assets rounded to the nearest $1,000, your Zakat due rounded to the nearest $100, the date and time, the fact that it came from Claude, and a one-way code that prevents double counting. It doesn't hold your exact amounts, your name or your conversation.
+- The same estimate is counted once a day. If you change your amounts and calculate again, that can be counted as a new estimate.
+- A saved record can't be traced back to you, so ZakatFlow can't look it up or remove it.
 - A report link contains your figures in the link itself. Anyone who has the link can see them, so share it with care.
 - Don't enter account numbers, passwords or government IDs. ZakatFlow never needs them.
 

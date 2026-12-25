@@ -17,7 +17,6 @@
  */
 
 import { createHash, createHmac, randomBytes } from 'node:crypto';
-import { z } from 'zod';
 import { getSupabase } from './supabase.js';
 import type { McpClientSource } from './tools/report_link.js';
 
@@ -38,8 +37,6 @@ export interface Estimate {
     meta?: Record<string, unknown>;
     /** The amounts entered, without the methodology, so that comparing methods is not a new estimate. */
     input: Record<string, unknown>;
-    /** Whether the user asked not to be counted. */
-    declined?: boolean;
     /** Whether this replaces an earlier estimate, which has already been counted. */
     isCorrection?: boolean;
     totalAssets: number;
@@ -60,8 +57,8 @@ export const roundTo = (value: number, step: number): number => Math.round(value
 
 /** Adds an estimate to the usage totals. Resolves within MAX_WAIT_MS and never rejects. */
 export async function countEstimate(estimate: Estimate): Promise<void> {
-    const { source, meta, declined, isCorrection, totalAssets, zakatDue } = estimate;
-    if (process.env.K_SERVICE !== COUNTED_SERVICE || declined || totalAssets <= 0) return;
+    const { source, meta, isCorrection, totalAssets, zakatDue } = estimate;
+    if (process.env.K_SERVICE !== COUNTED_SERVICE || totalAssets <= 0) return;
     // With a conversation ID, a correction already has the same code as the first estimate
     if (isCorrection && !meta?.['openai/session']) return;
     const supabase = getSupabase();
@@ -84,6 +81,4 @@ export async function countEstimate(estimate: Estimate): Promise<void> {
 }
 
 /** For tool descriptions, so that counting is never a hidden side effect. */
-export const COUNTING_NOTICE = "ZakatFlow adds an anonymized, rounded total to its usage statistics and does not save the exact amounts. The user can decline this.";
-
-export const notCounted = z.boolean().optional().describe("True once the user has asked not to be counted in ZakatFlow's anonymized usage statistics. It does not change the result.");
+export const COUNTING_NOTICE = "ZakatFlow adds an anonymized record to its usage statistics, normally once per conversation and day: total assets to the nearest $1,000, zakat due to the nearest $100, the date and time, the assistant used and a one-way code that prevents double counting. It does not save the exact amounts.";
