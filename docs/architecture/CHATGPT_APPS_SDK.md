@@ -44,7 +44,7 @@ graph TB
 
 The Nisab card, and the result card with **Review inputs** open (example amounts):
 
-<img src="../images/nisab.png" alt="Nisab card for Hanafi showing $810.51 for 595 g of silver and the pricing date" width="480">
+<img src="../images/nisab.png" alt="Nisab card for Hanafi showing $834.16 for 612.36 g of silver and the pricing date" width="480">
 
 <img src="../images/review-inputs.png" alt="Result card with Review inputs open, listing each entered amount and how much of it counted" width="480">
 

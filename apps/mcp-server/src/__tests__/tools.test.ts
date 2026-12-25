@@ -70,7 +70,7 @@ describe('calculate_zakat', () => {
     it('has a ruling here for every amount it accepts', async () => {
         const { tools } = await mcp.client.listTools();
         const properties = tools.find(tool => tool.name === 'calculate_zakat')!.inputSchema.properties as Record<string, { type?: string }>;
-        const amounts = Object.keys(properties).filter(field => properties[field].type === 'number');
+        const amounts = Object.keys(properties).filter(field => properties[field].type === 'number' && field !== 'gold_karat');
         expect(amounts.sort()).toEqual([...Object.keys(FIELDS), ...WEIGHTS].sort());
     });
 
@@ -110,6 +110,27 @@ describe('calculate_zakat', () => {
         const result = await calculate({ cash: 0, gold_grams: 100, silver_grams: 1000, madhab: 'hanafi' });
         const { gold, silver } = result.metalPrices;
         expect(result.totalAssets).toBeCloseTo((100 * gold + 1000 * silver) / GRAMS_PER_OUNCE, 2);
+    });
+
+    it('counts gold by weight at its purity, and says when it assumed pure gold', async () => {
+        const pure = await calculate({ cash: 20000, gold_grams: 100, madhab: 'hanafi' });
+        const karat22 = await calculate({ cash: 20000, gold_grams: 100, gold_karat: 22, madhab: 'hanafi' });
+        const gram = pure.metalPrices.gold / GRAMS_PER_OUNCE;
+        expect(pure.totalAssets).toBeCloseTo(20000 + 100 * gram, 2);
+        expect(karat22.totalAssets).toBeCloseTo(20000 + 100 * gram * 22 / 24, 2);
+        expect(pure.breakdown.assumptions).toContain('Gold by weight is valued as pure (24 karat).');
+        expect(karat22.breakdown.assumptions).toEqual([]);
+        expect(karat22.review.inputs).toContainEqual(expect.objectContaining({ id: 'gold_value', label: 'Gold Investment (22 karat)', value: 100 }));
+    });
+
+    it.each([
+        [{ cash: 20000, dividends: 2000 }, 'The $2,000 in dividends was added to the $20,000 in cash.'],
+        [{ cash: 20000, rental_income: 2000 }, 'The $2,000 in rental income was added to the $20,000 in cash.'],
+        [{ cash: 20000, gold_grams: 100 }, 'The 100 g of gold was valued as pure 24 karat.'],
+    ])('discloses the assumption in %o', async (args, note) => {
+        const text = async (input: ToolArgs) => (await mcp.call('calculate_zakat', input)).content[0].text;
+        expect(await text(args)).toContain(note);
+        expect(await text({ ...args, cash: 0, gold_karat: 22 })).not.toContain(note);
     });
 
     it('owes nothing below the nisab', async () => {

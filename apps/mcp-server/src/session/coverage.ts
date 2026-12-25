@@ -13,7 +13,7 @@ export const SESSION_CATEGORIES: Record<SessionAssetType, string> = {
 };
 
 type Basic = 'cash' | 'gold_value' | 'silver_value' | 'stocks' | 'retirement_total' | 'loans';
-type NotAnAmount = 'over_59_half' | 'first_retirement_access_year';
+type NotAnAmount = 'over_59_half' | 'first_retirement_access_year' | 'gold_karat';
 export type DetailField = Exclude<keyof typeof financialFields, Basic | NotAnAmount>;
 
 /** Another way to enter a basic category. findConflict rejects both at once, so one replaces the other. */

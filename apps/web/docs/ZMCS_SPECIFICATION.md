@@ -90,8 +90,8 @@ Defines the baseline numbers for Zakat liability.
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `nisab.default_standard` | `"gold"` \| `"silver"` | Yes | Default metal standard. Silver has the lower threshold (about $800 at December 2026 prices), so more people give. Gold (about $10,000) exempts more people. |
-| `nisab.gold_grams` | number | Yes | Nisab in grams of gold. Classical: 85g (20 Mithqal). |
-| `nisab.silver_grams` | number | Yes | Nisab in grams of silver. Classical: 595g (200 Dirhams). |
+| `nisab.gold_grams` | number | Yes | Nisab in grams of gold. Classical: 85g (20 Mithqal). Hanafi: 87.48g. |
+| `nisab.silver_grams` | number | Yes | Nisab in grams of silver. Classical: 595g (200 Dirhams). Hanafi: 612.36g. |
 | `nisab.description` | string | No | Methodology-specific notes. |
 | `zakat_rate.lunar` | number (0-1) | Yes | Rate for Hijri year. Standard: 0.025 (2.5%). |
 | `zakat_rate.solar` | number (0-1) | Yes | Rate for Gregorian year. Standard: 0.02577 (2.577%). |
@@ -268,7 +268,7 @@ Defines how debts are deducted from wealth.
   "meta": {
     "id": "hanafi-standard",
     "name": "Hanafi",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "zmcs_version": "1.0.0",
     "author": "ZakatFlow Official",
     "description": "Classical Hanafi: jewelry zakatable, full debt deduction, net accessible retirement, 100% investments."
@@ -276,8 +276,8 @@ Defines how debts are deducted from wealth.
   "thresholds": {
     "nisab": {
       "default_standard": "silver",
-      "gold_grams": 85.0,
-      "silver_grams": 595.0
+      "gold_grams": 87.48,
+      "silver_grams": 612.36
     },
     "zakat_rate": {
       "lunar": 0.025,
@@ -347,7 +347,7 @@ Defines how debts are deducted from wealth.
         "housing": "12_months",
         "student_loans": "full",
         "credit_cards": "full",
-        "living_expenses": "12_months",
+        "living_expenses": "current_due",
         "insurance": "full",
         "unpaid_bills": "full",
         "taxes": "full"
@@ -400,15 +400,15 @@ Defines how debts are deducted from wealth.
 | **Al-Qaradawi** | Yes | **10%** (override) | Agricultural analogy — rental buildings = land watered by rain (ʿushr rate). Implemented via `income_rate` override in ZMCS v1.0.1 multi-rate calculation. |
 
 ### Debt Deduction
-| Methodology | Method | Mortgage Treatment | Credit Card |
-|-------------|--------|--------------------|-------------|
-| **Hanafi/Hanbali** | Full deduction | 12 months | Full balance |
-| **Imam Tahir Anwar** | Full deduction | This month only | Full balance |
-| **Bradford** | Current due only | This month only | Full balance |
-| **Al-Qaradawi** | 12-month rule | 12 months | Full balance |
-| **Maliki** | 12-month rule | 12 months | Full balance |
-| **AMJA** | Current due only | This month only | Full balance |
-| **Shafi'i** | No deduction | None | None |
+| Methodology | Method | Mortgage Treatment | Credit Card | Living Expenses |
+|-------------|--------|--------------------|-------------|-----------------|
+| **Hanafi/Hanbali** | Full deduction | 12 months | Full balance | One month |
+| **Imam Tahir Anwar** | Full deduction | This month only | Full balance | One month |
+| **Bradford** | Current due only | This month only | Full balance | One month |
+| **Al-Qaradawi** | 12-month rule | 12 months | Full balance | 12 months |
+| **Maliki** | 12-month rule | 12 months | Full balance | One month |
+| **AMJA** | Current due only | This month only | Full balance | One month |
+| **Shafi'i** | No deduction | None | None | None |
 
 ---
 

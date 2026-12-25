@@ -175,9 +175,10 @@ export default function Settings() {
   const { data: nisabData } = useNisab();
   const silverPrice = nisabData?.silver_price ?? SILVER_PRICE_PER_OUNCE;
   const goldPrice = nisabData?.gold_price ?? GOLD_PRICE_PER_OUNCE;
-  const silverNisab = calculateNisab(silverPrice, goldPrice, 'silver');
-  const goldNisab = calculateNisab(silverPrice, goldPrice, 'gold');
-  const methodologyNisab = ZAKAT_PRESETS[formData.madhab]?.thresholds.nisab.default_standard;
+  const nisabRules = (ZAKAT_PRESETS[formData.madhab] ?? ZAKAT_PRESETS.bradford).thresholds.nisab;
+  const silverNisab = calculateNisab(silverPrice, goldPrice, 'silver', nisabRules.gold_grams, nisabRules.silver_grams);
+  const goldNisab = calculateNisab(silverPrice, goldPrice, 'gold', nisabRules.gold_grams, nisabRules.silver_grams);
+  const methodologyNisab = nisabRules.default_standard;
 
   const handleBack = () => {
     navigate(-1);

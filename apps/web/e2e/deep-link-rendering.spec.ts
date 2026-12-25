@@ -16,7 +16,7 @@ const AHMED = {
 
 test.describe('Report links', () => {
     for (const [name, data, zakatDue] of [
-        ['Ahmed, Hanafi', { ...AHMED, madhab: 'hanafi' }, '$8,125'],
+        ['Ahmed, Hanafi', { ...AHMED, madhab: 'hanafi' }, '$8,950'],
         ['Ahmed, Shafi\'i', { ...AHMED, madhab: 'shafii' }, '$9,500'],
         ['Ahmed, Bradford', { ...AHMED, madhab: 'bradford', isOver59Half: false }, '$3,625'],
         ['Ahmed, Bradford over 59½', { ...AHMED, madhab: 'bradford', isOver59Half: true }, '$5,125'],
@@ -44,7 +44,7 @@ test.describe('Report links', () => {
 
     test('a link never mixes in amounts from the report opened before it', async ({ page }) => {
         await page.goto(reportLink({ ...AHMED, madhab: 'hanafi' }));
-        await expectZakatDue(page, '$8,125');
+        await expectZakatDue(page, '$8,950');
         await page.goto(reportLink({ checkingAccounts: 20000, madhab: 'hanafi' }));
         await expectZakatDue(page, '$500');
     });
