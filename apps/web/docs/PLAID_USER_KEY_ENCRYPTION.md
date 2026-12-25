@@ -42,16 +42,3 @@ Losing or replacing the key loses the data, so:
 1. The browser gets the account's key. Without it, the connection does not start.
 2. `plaid-exchange-token` stores the encrypted token, and returns accounts and holdings. It stores and logs none of them, nor the bank's name.
 3. The browser encrypts and saves them.
-
-## Rows from before encryption
-
-- The website reads both forms. After sign-in it encrypts the person's earlier rows. It opens each result again and compares it before it replaces a readable value.
-- `encrypt-saved-data` does the same for people who have not come back. Run it by hand. It only counts unless the body is `{"apply": true}`, and it is safe to run again:
-
-  ```bash
-  curl -X POST "https://<project-ref>.supabase.co/functions/v1/encrypt-saved-data" \
-    -H "x-encrypt-secret: <ENCRYPT_SAVED_DATA_SECRET>" -H "Content-Type: application/json" -d '{}'
-  ```
-
-- People with a recovery phrase are skipped there (`waitingForPhrase`). Their rows are encrypted when they sign in and enter it.
-- Database backups keep readable values until they expire.
