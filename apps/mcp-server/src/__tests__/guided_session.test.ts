@@ -115,6 +115,7 @@ describe('guided sessions', () => {
         expect(finished.calculationInput).toEqual({ cash: 0, madhab: 'shafii', gold_value: 0 });
         expect(finished.unansweredCategories).toEqual(['silver', 'retirement', 'loans']);
         expect(finished.nextHint).toContain('Left out by choice: stocks');
+        expect(finished.nextHint).toContain('Not asked: silver, retirement, loans.');
         expect(finished.reviewedCategories).toEqual(['cash', 'gold']);
         expect(finished.skippedCategories).toEqual(['stocks']);
     });
@@ -129,6 +130,14 @@ describe('guided sessions', () => {
         const ledger = end.assets as {type: string; amount: number}[];
         expect(ledger.length).toBeLessThan(65);
         expect(ledger.reduce((sum, row) => sum + row.amount, 0)).toBe(650);
+        // Cash went back to zero, so the shortened history has no line for it.
+        expect(ledger.every(row => row.amount > 0)).toBe(true);
+    });
+
+    it('adds a fraction of a cent without rounding it', async () => {
+        const { edit } = await newSession();
+        await edit({ assetType: 'cash', amount: 1 });
+        expect(await edit({ assetType: 'cash', amount: 0.005 })).toMatchObject({ balances: { cash: 1.005 } });
     });
 
     it('expires at the stated time and requires an explicit restart', async () => {
@@ -430,6 +439,25 @@ describe('detailed amounts in a guided session', () => {
             .toContain('may be the same money');
     });
 
+    it('moves an asset while an unrelated amount is still unclear', async () => {
+        const { edit } = await started();
+        await edit({ assetType: 'stocks', amount: 40000 });
+        await edit({ assetType: 'active_trading', amount: 10000 });
+        const moved = await edit({ operation: 'reclassify', fromType: 'stocks', assetType: 'crypto', amount: 5000, expectedRevision: 4 });
+        expect(moved).toMatchObject({ balances: { stocks: 35000 }, details: [{ field: 'crypto', value: 5000 }], handoff: { amounts: { active_trading: 10000 } } });
+    });
+
+    it('settles only the amount the user spoke about, and remembers the answer after a correction', async () => {
+        const { edit } = await started();
+        await edit({ assetType: 'stocks', amount: 40000 });
+        await edit({ assetType: 'active_trading', amount: 10000 });
+        await edit({ assetType: 'dividends', amount: 800 });
+        const settled = await edit({ operation: 'set', assetType: 'active_trading', amount: 10000, separateHolding: true, expectedRevision: 5 });
+        expect((settled.handoff as Args).amounts).toEqual({ dividends: 800 });
+        const corrected = await edit({ operation: 'set', assetType: 'stocks', amount: 30000, expectedRevision: 6 });
+        expect((corrected.handoff as Args).amounts).toEqual({ dividends: 800 });
+    });
+
     it('leaves a specific nisab standard to calculate_zakat, which takes the session input unchanged', async () => {
         const { edit, sessionId } = await started('hanafi');
         await refused({ sessionId, operation: 'review', nisab_standard: 'gold' });
@@ -463,6 +491,27 @@ describe('detailed amounts in a guided session', () => {
         expect((await edit({ operation: 'finish' })).calculationInput).not.toHaveProperty('over_59_half');
     });
 
+    it('forgets the 59½ answer with the last retirement account, whatever else was entered', async () => {
+        const { edit } = await started();
+        await edit({ assetType: 'crypto', amount: 1000 });
+        await edit({ operation: 'set', assetType: 'retirement', amount: 80000, over_59_half: true, expectedRevision: 3 });
+        await edit({ operation: 'remove', assetType: 'retirement', expectedRevision: 4 });
+        expect((await edit({ operation: 'finish' })).calculationInput).not.toHaveProperty('over_59_half');
+    });
+
+    it.each([
+        [{ over_59_half: false }, { over_59_half: false, first_retirement_access_year: false }],
+        [{ over_59_half: true }, { over_59_half: true, first_retirement_access_year: undefined }],
+        [{ first_retirement_access_year: true }, { over_59_half: true, first_retirement_access_year: true }],
+    ])('takes the answer %o as given', async (answer, expected) => {
+        const { edit } = await started();
+        await edit({ operation: 'set', assetType: 'retirement', amount: 80000, expectedRevision: 2, ...answer });
+        const { calculationInput, runningZakat } = await edit({ operation: 'finish' });
+        const { over_59_half, first_retirement_access_year } = calculationInput as Args;
+        expect({ over_59_half, first_retirement_access_year }).toEqual(expected);
+        expect(runningZakat).toBe((await ok('calculate_zakat', { ...confirmed, madhab: 'bradford', retirement_total: 80000, ...answer })).zakatDue);
+    });
+
     it('respects a declined cash balance and says that it was left out', async () => {
         const { edit } = await newSession();
         await edit({ operation: 'skip', assetType: 'cash', expectedRevision: 0 });
@@ -480,6 +529,7 @@ describe('detailed amounts in a guided session', () => {
             await edit({ operation: 'set', assetType, amount: 0, expectedRevision: revision++ });
         }
         expect(await edit({ operation: 'review' })).toMatchObject({ provisional: false, unansweredCategories: [] });
+        expect((await edit({ operation: 'finish' })).nextHint).not.toMatch(/Not asked|Left out/);
     });
 
     it('points an expired session at the balances already confirmed in chat', async () => {
