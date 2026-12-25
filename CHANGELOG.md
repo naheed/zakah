@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [MCP server 1.2.0] - Unreleased
+## [MCP server 1.2.0] - 2026-12-25
 
 ### Added
 - **One total for every channel**: Estimates in Claude, ChatGPT and other assistants now count in the usage totals on the website, once per conversation and day. Totals are anonymized and rounded, and `not_counted` leaves a user out.

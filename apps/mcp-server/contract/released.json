@@ -1,5 +1,5 @@
 {
- "version": "1.1.1",
+ "version": "1.2.0",
  "resources": [
   "ui://zakatflow/calculator-widget.html"
  ],
@@ -1231,6 +1231,9 @@
      "corrects": {
       "type": "string",
       "maxLength": 4000
+     },
+     "not_counted": {
+      "type": "boolean"
      }
     },
     "required": [
@@ -1762,6 +1765,9 @@
      "retirement": {
       "type": "number",
       "minimum": 0
+     },
+     "not_counted": {
+      "type": "boolean"
      }
     },
     "required": [
