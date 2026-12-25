@@ -86,6 +86,18 @@ describe('the vault of a signed-in person', () => {
         expect(seen).not.toContain('needs_setup');
     });
 
+    it('stays open when the session is refreshed', async () => {
+        vi.mocked(loadAccountKey).mockResolvedValue({ state: 'ready', key, mode: 'managed' });
+        const seen: string[] = [];
+        const { rerender } = renderHook(() => { seen.push(usePrivacyVault().status); });
+        await waitFor(() => expect(seen.at(-1)).toBe('unlocked'));
+        seen.length = 0;
+        state.user = { id: 'me' };
+        rerender();
+        await act(() => new Promise(resolve => setTimeout(resolve, 10)));
+        expect(new Set(seen)).toEqual(new Set(['unlocked']));
+    });
+
     it('never keeps the account key among this browser\'s own data, where it would stay after sign-out', async () => {
         vi.mocked(loadAccountKey).mockResolvedValue({ state: 'ready', key, mode: 'managed' });
         await open('unlocked');

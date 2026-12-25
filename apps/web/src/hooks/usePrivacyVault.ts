@@ -80,6 +80,8 @@ export interface UsePrivacyVaultReturn {
 
 export function usePrivacyVault(): UsePrivacyVaultReturn {
     const { user, loading: authLoading } = useAuth();
+    // Refreshing the session makes a new user object. Starting over then would close the page a person is working on.
+    const userId = user?.id;
     const keyVersion = useAccountKeyVersion();
     const [status, setStatus] = useState<VaultStatus>('loading');
     const [persistenceMode, setPersistenceModeState] = useState<PersistenceMode>(null);
@@ -103,8 +105,8 @@ export function usePrivacyVault(): UsePrivacyVaultReturn {
                 if (!current) return;
 
                 // Signed in: the account decides, also on a device that has never seen this account
-                if (user && mode !== 'local') {
-                    const account = await loadAccountKey(user.id);
+                if (userId && mode !== 'local') {
+                    const account = await loadAccountKey(userId);
                     if (!current) return;
                     if (account.state === 'locked') {
                         setPersistenceModeState(account.mode);
@@ -134,13 +136,13 @@ export function usePrivacyVault(): UsePrivacyVaultReturn {
                 if (!current) return;
                 console.error('[PrivacyVault] Initialization error:', error);
                 // Setting up again could replace a key that is only out of reach
-                setStatus(user ? 'unavailable' : 'needs_setup');
+                setStatus(userId ? 'unavailable' : 'needs_setup');
             }
         }
 
         checkVaultState();
         return () => { current = false; };
-    }, [user, authLoading, keyVersion]);
+    }, [userId, authLoading, keyVersion]);
 
     // -------------------------------------------------------------------------
     // Initialize a new vault
@@ -149,7 +151,7 @@ export function usePrivacyVault(): UsePrivacyVaultReturn {
         if (!mode) throw new Error('Persistence mode is required');
 
         // Signed in: use the account's key, which this never replaces
-        if (user && mode !== 'local') {
+        if (userId && mode !== 'local') {
             const openAs = async (accountMode: PersistenceMode) => {
                 if (!vault.isUnlocked) await vault.openForDevice();
                 await setPersistenceMode(accountMode);
@@ -157,11 +159,11 @@ export function usePrivacyVault(): UsePrivacyVaultReturn {
                 setStatus('unlocked');
             };
             if (mode === 'sovereign') {
-                const { phrase, finish } = await startRecoveryPhrase(user.id);
+                const { phrase, finish } = await startRecoveryPhrase(userId);
                 await openAs('managed');
                 return { phrase, finish: async () => { await finish(); await openAs('sovereign'); } };
             }
-            await getAccountKey(user.id);
+            await getAccountKey(userId);
             await openAs('managed');
             return {};
         }
@@ -175,15 +177,15 @@ export function usePrivacyVault(): UsePrivacyVaultReturn {
         await vault.setRawKey(dek);
         setStatus('unlocked');
         return { phrase };
-    }, [user]);
+    }, [userId]);
 
     // -------------------------------------------------------------------------
     // Unlock vault
     // -------------------------------------------------------------------------
     const unlockVault = useCallback(async (phrase?: string): Promise<void> => {
-        if (user && persistenceMode !== 'local') {
-            if (phrase) await unlockAccountKey(user.id, phrase);
-            else await getAccountKey(user.id);
+        if (userId && persistenceMode !== 'local') {
+            if (phrase) await unlockAccountKey(userId, phrase);
+            else await getAccountKey(userId);
             if (!vault.isUnlocked) await vault.openForDevice();
         } else {
             if (!phrase) throw new Error('Recovery phrase required');
@@ -193,7 +195,7 @@ export function usePrivacyVault(): UsePrivacyVaultReturn {
         }
 
         setStatus('unlocked');
-    }, [wrappedDEK, persistenceMode, user]);
+    }, [wrappedDEK, persistenceMode, userId]);
 
     // -------------------------------------------------------------------------
     // Lock vault (clear session)
@@ -211,12 +213,12 @@ export function usePrivacyVault(): UsePrivacyVaultReturn {
     const resetVault = useCallback(async (): Promise<void> => {
         await clearVault();
 
-        if (user) await deleteAccountKey(user.id);
+        if (userId) await deleteAccountKey(userId);
 
         setPersistenceModeState(null);
         setWrappedDEK(null);
         setStatus('needs_setup');
-    }, [user]);
+    }, [userId]);
 
     // -------------------------------------------------------------------------
     // Encrypt/Decrypt (proxy to vault instance)
