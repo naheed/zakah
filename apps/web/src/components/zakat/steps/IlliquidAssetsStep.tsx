@@ -36,12 +36,12 @@ export function IlliquidAssetsStep({ data, updateData, uploadedDocuments, onDocu
       onDocumentAdded={onDocumentAdded}
       onRemoveDocument={onRemoveDocument}
       showUpload={false}
-      householdReminder="Include illiquid assets owned by yourself, spouse, and children."
+      householdReminder="Include illiquid assets owned by you and your spouse. Leave out children's assets."
     >
       <CurrencyInput
         label="Illiquid Assets Value"
         description="Art, antiques, collectibles held for sale"
-        householdDescription="Combined illiquid assets for all family members"
+        householdDescription="Combined illiquid assets for you and your spouse"
         isHousehold={isHousehold}
         value={data.illiquidAssetsValue}
         onChange={(value) => updateData({ illiquidAssetsValue: value })}
@@ -51,7 +51,7 @@ export function IlliquidAssetsStep({ data, updateData, uploadedDocuments, onDocu
       <CurrencyInput
         label="Livestock Value"
         description="Animals raised for sale"
-        householdDescription="Combined livestock value for all family members"
+        householdDescription="Combined livestock value for you and your spouse"
         isHousehold={isHousehold}
         value={data.livestockValue}
         onChange={(value) => updateData({ livestockValue: value })}

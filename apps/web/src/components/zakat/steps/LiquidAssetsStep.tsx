@@ -44,12 +44,12 @@ export function LiquidAssetsStep({
       onRemoveDocument={onRemoveDocument}
       uploadLabel="Upload Bank Statement"
       uploadDescription="Auto-fill from your bank statement"
-      householdReminder="Include accounts for yourself, spouse, and children."
+      householdReminder="Include accounts for you and your spouse. Leave out children's accounts. Children are encouraged to work out their own Zakat separately."
     >
       <CurrencyInput
         label="Checking Accounts"
         description="Total balance across all checking accounts"
-        householdDescription="Combined checking accounts for all family members"
+        householdDescription="Combined checking accounts for you and your spouse"
         isHousehold={isHousehold}
         value={data.checkingAccounts}
         onChange={(value) => updateData({ checkingAccounts: value })}
@@ -60,7 +60,7 @@ export function LiquidAssetsStep({
       <CurrencyInput
         label="Savings Accounts"
         description="Total balance (exclude interest earned)"
-        householdDescription="Combined savings for all family members (exclude interest)"
+        householdDescription="Combined savings for you and your spouse (exclude interest)"
         isHousehold={isHousehold}
         value={data.savingsAccounts}
         onChange={(value) => updateData({ savingsAccounts: value })}
@@ -71,7 +71,7 @@ export function LiquidAssetsStep({
       <CurrencyInput
         label="Cash on Hand"
         description="Physical cash in wallet or home"
-        householdDescription="Cash held by all family members"
+        householdDescription="Cash held by you and your spouse"
         isHousehold={isHousehold}
         value={data.cashOnHand}
         onChange={(value) => updateData({ cashOnHand: value })}
@@ -82,7 +82,7 @@ export function LiquidAssetsStep({
       <CurrencyInput
         label="Digital Wallets"
         description="PayPal, Venmo, CashApp, Zelle"
-        householdDescription="Combined digital wallet balances for all family members"
+        householdDescription="Combined digital wallet balances for you and your spouse"
         isHousehold={isHousehold}
         value={data.digitalWallets}
         onChange={(value) => updateData({ digitalWallets: value })}
@@ -93,7 +93,7 @@ export function LiquidAssetsStep({
       <CurrencyInput
         label="Foreign Currency"
         description="Converted to USD at today's rate"
-        householdDescription="Foreign currency held by all family members (in USD)"
+        householdDescription="Foreign currency held by you and your spouse (in USD)"
         isHousehold={isHousehold}
         value={data.foreignCurrency}
         onChange={(value) => updateData({ foreignCurrency: value })}

@@ -53,7 +53,7 @@ export function PreciousMetalsStep({ data, updateData, uploadedDocuments, onDocu
       onDocumentAdded={onDocumentAdded}
       onRemoveDocument={onRemoveDocument}
       showUpload={false}
-      householdReminder="Include gold and silver owned by yourself, spouse, and children."
+      householdReminder="Include gold and silver owned by you and your spouse. Leave out children's gold and silver."
     >
       {/* Input Mode Toggle */}
       <Tabs value={inputMode} onValueChange={(v) => setInputMode(v as 'weight' | 'value')} className="mb-6">
