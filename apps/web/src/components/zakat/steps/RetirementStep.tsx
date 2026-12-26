@@ -273,7 +273,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
         />
         <CurrencyInput
           label="Earnings (Growth)"
-          description={showBradfordExempt ? "Exempt under Sheikh Joe Bradford rule" : isFundShareMode ? `${fundSharePercent}% is Zakatable at any age` : "Subject to penalty if under 59½"}
+          description={showBradfordExempt ? "Exempt under Sheikh Joe Bradford rule" : isFundShareMode ? `${fundSharePercent}% is Zakatable at any age` : isUnder59Half || isBradfordMode ? "Subject to penalty if under 59½" : "No tax or penalty is deducted, if your first Roth IRA is at least 5 years old"}
           householdDescription="Combined Roth IRA earnings for you and your spouse"
           isHousehold={isHousehold}
           value={data.rothIRAEarnings}
