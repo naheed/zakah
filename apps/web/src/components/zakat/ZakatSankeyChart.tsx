@@ -260,6 +260,7 @@ export function ZakatSankeyChart({
     const chartTheme = {
       text: {
         fill: isDark ? "#e2e8f0" : "#334155",
+        fontFamily: "inherit", // The site's font, so labels have the same width in every browser
         fontSize: 11,
         fontWeight: 600,
       },
@@ -314,8 +315,8 @@ export function ZakatSankeyChart({
   // We need tighter margins on mobile.
   const isSmallScreen = (width || 800) < 500;
   const margin = isSmallScreen
-    ? { top: 10, right: 108, bottom: 10, left: 118 } // Room for the longest short label and its amount
-    : { top: 20, right: 130, bottom: 20, left: 180 }; // Increased left from 130->180 to fit long labels
+    ? { top: 10, right: 112, bottom: 10, left: 128 } // Room for the longest short label and its amount
+    : { top: 20, right: 145, bottom: 20, left: 180 }; // Increased left from 130->180 to fit long labels
 
   // Adjust align based on screen size/flow
   // 'justify' stretches nodes to edges, 'center' might be better if we have space issues?
