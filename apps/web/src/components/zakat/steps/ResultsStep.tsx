@@ -29,7 +29,7 @@ import { useZakatPersistence } from "@/hooks/useZakatPersistence";
 import { generateCSV } from "@/lib/csvExport";
 import { getMetalPrices, toDollars } from "@/lib/region";
 import { hasSameAnswers, priceSourceOf, type ReportPrices } from "@/lib/reportPrices";
-import { getPricesText, getZakatFormula } from "@/lib/reportRows";
+import { getDebtConditions, getNothingDueText, getPricesText, getZakatFormula } from "@/lib/reportRows";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -191,6 +191,8 @@ export function ResultsStep({ data, updateData, calculations, calculationName, s
     toast({ title: "Spreadsheet downloaded" });
   };
 
+  const conditions = getDebtConditions(data);
+
   // Nothing was entered
   if (totalAssets === 0 && zakatDue === 0 && totalLiabilities === 0 && !calculations.unassessedAssets?.length) {
     return (
@@ -224,13 +226,20 @@ export function ResultsStep({ data, updateData, calculations, calculationName, s
           <p className="mt-2 text-muted-foreground" data-testid="zakat-formula">
             {isAboveNisab
               ? `${getZakatFormula(data, calculations, format)}. `
-              : `Your zakatable wealth is ${format(netZakatableWealth)}. That is below the nisab, ${format(nisab)}, so no Zakat is due. `}
+              : `${getNothingDueText(calculations, format)} `}
             Method: {getMethodName(data.madhab)}.{" "}
             <Button variant="link" className="h-auto p-0 font-normal underline" aria-expanded={isComparing} onClick={() => setIsComparing(!isComparing)}>
               {isComparing ? "Close the comparison" : "Compare methods"}
             </Button>
           </p>
         </div>
+        {conditions.length > 0 && (
+          <div className="space-y-1 text-foreground" data-testid="debt-conditions">
+            <p className="font-semibold">Check your debts</p>
+            {conditions.map(text => <p key={text}>{text}</p>)}
+            <p className="text-muted-foreground">If this changes your debts, choose Edit amounts and enter only what counts.</p>
+          </div>
+        )}
         {isComparing && <CompareMethods data={data} onChange={handleMethodChange} format={format} />}
 
         <div className="flex flex-wrap items-center gap-2">

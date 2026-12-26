@@ -16,10 +16,11 @@
  */
 
 import { useMemo } from "react";
-import { type Madhab, type ZakatFormData } from "@zakatflow/core";
+import { type Madhab, ZAKAT_PRESETS, type ZakatFormData } from "@zakatflow/core";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useMetalPrices } from "@/hooks/useMetalPrices";
 import { compareMethods, isMissingAmounts } from "@/lib/compareMethods";
+import { getDebtConditions } from "@/lib/reportRows";
 import { getMethodName, getMethodSummary } from "../MethodPicker";
 
 interface CompareMethodsProps {
@@ -52,6 +53,7 @@ export function CompareMethods({ data, onChange, format }: CompareMethodsProps) 
             <span className="flex-1">
               <span id={`compare-${method}-name`} className="block text-foreground">{getMethodName(method)}</span>
               <span id={`compare-${method}-summary`} className="block text-sm text-muted-foreground">{getMethodSummary(method)}</span>
+              {getDebtConditions(data, ZAKAT_PRESETS[method]).map((text) => <span key={text} className="mt-1 block text-sm text-foreground">{text}</span>)}
             </span>
             <span id={`compare-${method}-due`} className="tabular-nums text-foreground">{format(zakatDue)}</span>
           </label>

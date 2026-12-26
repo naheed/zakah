@@ -1094,6 +1094,22 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 group: "Personal Debt",
             },
             {
+                path: "liabilities.personal_debt.loans_only_in_hardship",
+                type: "boolean",
+                description: "If true, loan payments are deducted only if paying Zakat would make them hard to afford. Results that deduct them say so.",
+                default: "false",
+                required: false,
+                group: "Personal Debt",
+            },
+            {
+                path: "liabilities.personal_debt.exclude_loan_interest",
+                type: "boolean",
+                description: "If true, the interest in a loan payment can't be deducted, and the calculator asks for the payment without it.",
+                default: "false",
+                required: false,
+                group: "Personal Debt",
+            },
+            {
                 path: "liabilities.personal_debt.cap",
                 type: "enum",
                 description: "Maximum cap on total personal debt deduction.",

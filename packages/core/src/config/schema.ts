@@ -705,6 +705,14 @@ export const LiabilitiesSchema = z.object({
         surplus_assets_first: z.boolean().optional()
             .describe("If true, debts are first set against belongings beyond the owner's needs, such as a second home, and only the rest is deducted. The calculator asks the user to do this before entering debts. Defaults to false."),
 
+        /** Whether loan payments are deducted only when paying Zakat would make them hard to afford. */
+        loans_only_in_hardship: z.boolean().optional()
+            .describe("If true, mortgage and student loan payments may be deducted only if paying Zakat would make them hard to afford. The user decides whether this applies, so results that deduct them say so. Defaults to false."),
+
+        /** Whether the interest in a loan payment must be left out. */
+        exclude_loan_interest: z.boolean().optional()
+            .describe("If true, the interest in a loan payment can't be deducted. The user is asked to leave it out, and results that deduct loan payments say so. Defaults to false, which means that the method states no rule."),
+
         /** Per-category debt deduction rules. */
         types: z.object({
             /**

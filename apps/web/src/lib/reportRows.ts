@@ -267,6 +267,34 @@ export function getZakatFormula(
     return `${rate} of ${format(Math.max(0, netZakatableWealth - rent))} and ${toPercent(rentalRate)} of ${format(rent)} in rent${earlier}`;
 }
 
+/** Why no Zakat is due. Says so when debts are the reason, because $0 alone looks like a mistake. */
+export function getNothingDueText(
+    { totalAssets, totalLiabilities, netZakatableWealth, nisab }: Pick<ZakatCalculationResult, 'totalAssets' | 'totalLiabilities' | 'netZakatableWealth' | 'nisab'>,
+    format: (amount: number) => string,
+): string {
+    if (totalAssets > 0 && totalLiabilities >= totalAssets) {
+        return `Your method takes off ${format(totalLiabilities)} for debts and costs. That uses up all of the ${format(totalAssets)} that counts, so no Zakat is due.`;
+    }
+    const after = totalLiabilities > 0 ? `, after ${format(totalLiabilities)} for debts and costs` : '';
+    return `The zakatable wealth is ${format(netZakatableWealth)}${after}. That is below the nisab, ${format(nisab)}, so no Zakat is due.`;
+}
+
+/**
+ * What must be true for the debts that a method took off. The calculator can't check it, and someone
+ * who switches methods on the result has not seen the debts page of the new method.
+ */
+export function getDebtConditions(data: ZakatFormData, config: ZakatMethodologyConfig = ZAKAT_PRESETS[data.madhab] ?? DEFAULT_CONFIG): string[] {
+    const { surplus_assets_first, loans_only_in_hardship, exclude_loan_interest } = config.liabilities.personal_debt;
+    const { monthlyMortgage, studentLoansDue } = data;
+    const takesOffDebts = calculateTotalLiabilities(data, config) > 0;
+    const takesOffLoans = calculateTotalLiabilities({ ...defaultFormData, monthlyMortgage, studentLoansDue }, { ...config, liabilities: { ...config.liabilities, personal_debt: { ...config.liabilities.personal_debt, cap: 'none' } } }) > 0;
+    return [
+        ...(surplus_assets_first && takesOffDebts ? ["Debts count only if you own nothing beyond your needs, such as a second car, that could pay them."] : []),
+        ...(loans_only_in_hardship && takesOffLoans ? ['Loan payments count only if paying Zakat would make them hard to afford.'] : []),
+        ...(exclude_loan_interest && takesOffLoans ? ["The interest in a loan payment doesn't count."] : []),
+    ];
+}
+
 /** What the person gives away on top of the Zakat, or null if there is nothing. */
 export function getGiveAway(
     { interestToPurify, dividendsToPurify }: Pick<ZakatCalculationResult, 'interestToPurify' | 'dividendsToPurify'>,

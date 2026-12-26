@@ -34,7 +34,7 @@ vi.mock('@react-pdf/renderer', () => {
 
 import { ZakatPDFDocumentV2 } from '@/components/zakat/ZakatPDFDocumentV2';
 import { generateCSV, type MetalPricesForExport } from '../csvExport';
-import { getDebtRows, getGiveAway, getLiabilityRows, getReportAssets, getReportRows, getReportSum, getZakatFormula } from '../reportRows';
+import { getDebtConditions, getDebtRows, getGiveAway, getLiabilityRows, getNothingDueText, getReportAssets, getReportRows, getReportSum, getZakatFormula } from '../reportRows';
 
 const format = (amount: number) => formatCurrency(amount, 'USD', 0);
 const total = (values: number[]) => values.reduce((sum, value) => sum + value, 0);
@@ -181,4 +181,47 @@ it('says why a 401(k) counts before 59½ when they left that employer at 55 or l
     expect(reason({})).toMatch(/^30% .*companies' cash and goods/);
     expect(reason({ separatedPlanBalance: 100_000 })).toMatch(/^15% .*Only the plan of the employer you left counts/);
     expect(reason({ employerSeparationAge: undefined })).toMatch(/without a penalty until you are 59½/);
+});
+
+describe('conditions on debts', () => {
+    const loan = { ...defaultFormData, checkingAccounts: 12_000, monthlyMortgage: 1_000 };
+    const conditions = (data: ZakatFormData, madhab: ZakatFormData['madhab']) => getDebtConditions({ ...data, madhab }).join(' ');
+
+    it('come from the config of the method', () => {
+        for (const madhab of MADHABS) {
+            const { surplus_assets_first, loans_only_in_hardship, exclude_loan_interest } = ZAKAT_PRESETS[madhab].liabilities.personal_debt;
+            const text = conditions(loan, madhab);
+            expect(text.includes('beyond your needs'), madhab).toBe(!!surplus_assets_first);
+            expect(text.includes('hard to afford'), madhab).toBe(!!loans_only_in_hardship);
+            expect(text.includes('interest'), madhab).toBe(!!exclude_loan_interest);
+        }
+        expect(conditions(loan, 'maliki')).toContain('beyond your needs');
+        expect(conditions(loan, 'uk_nzf')).toMatch(/hard to afford.*interest/);
+        expect(conditions(loan, 'qaradawi')).toContain('interest');
+    });
+
+    it('are left out when the method took off no such debt', () => {
+        const card = { ...defaultFormData, checkingAccounts: 12_000, creditCardBalance: 500 };
+        expect(conditions(card, 'uk_nzf')).toBe('');
+        expect(conditions(card, 'maliki')).toContain('beyond your needs');
+        for (const madhab of MADHABS) expect(conditions({ ...defaultFormData, checkingAccounts: 12_000 }, madhab)).toBe('');
+    });
+
+    it('are in the PDF and the spreadsheet', async () => {
+        const data = { ...loan, madhab: 'uk_nzf' as const };
+        const pdf = textOf(ZakatPDFDocumentV2({ report: createZakatReport(data, calculateZakat(data)), metalPrices: { goldPrice: 3000, silverPrice: 30, lastUpdated: null } }));
+        const cells = (await exportCsv(data)).flat();
+        for (const text of getDebtConditions(data)) {
+            expect(pdf).toContain(text);
+            expect(cells).toContain(text);
+        }
+        expect(pdf).toContain('uses up all of the $12,000 that counts');
+    });
+});
+
+it('says why nothing is due', () => {
+    const text = (data: Partial<ZakatFormData>) => getNothingDueText(calculateZakat({ ...defaultFormData, madhab: 'hanafi', ...data }, 30, 3000), format);
+    expect(text({ checkingAccounts: 12_000, monthlyMortgage: 1_100 })).toBe('Your method takes off $13,200 for debts and costs. That uses up all of the $12,000 that counts, so no Zakat is due.');
+    expect(text({ checkingAccounts: 1_000, creditCardBalance: 900 })).toMatch(/^The zakatable wealth is \$100, after \$900 for debts and costs\. That is below the nisab/);
+    expect(text({ checkingAccounts: 100 })).toMatch(/^The zakatable wealth is \$100\. That is below the nisab/);
 });
