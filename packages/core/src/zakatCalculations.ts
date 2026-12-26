@@ -138,8 +138,8 @@ export function calculateZakat(
       //
       // Important: Override amounts were included in totalAssets, so we
       // subtract them from netZakatableWealth to get the standard pool.
-      // Liabilities are deducted from the standard pool only (not from
-      // rate-override assets, which represent gross income already received).
+      // Liabilities are deducted from the standard pool first. The methodology's
+      // income_rate_after_debts decides whether the rest reduces the override pool.
       const standardPool = Math.max(0, netZakatableWealth - totalOverrideAmount);
       const standardZakat = standardPool * zakatRate;
 

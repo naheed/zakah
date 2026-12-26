@@ -8,6 +8,7 @@ ZakatFlow utilizes an OpenClaw-inspired "Swarm" model for AI-assisted developmen
 3. **No Competence Creep**: UX Writers do not write SQL; Backend Engineers do not tweak CSS tokens.
 4. **Local Testing Principle**: *Before any push or tool assumption, agents MUST run `npm run build` from the repository root.* Lovable deploys from the root; if the root build fails, the deploy will fail.
 5. **Test Models**: Tests and evaluations that call a model use the ones below, because most users are likely to have a fast, cheap model. Use a more expensive one only when a decision depends on it, and say why.
+6. **Methodology Lives in Config**: To change a ruling, change the ZMCS preset, not the calculation code. If no field expresses the ruling, add an optional one to the schema. Calculators, pages and tools never hold a rate or an age, or check for a methodology's name. See [ZMCS architecture](docs/architecture/ZMCS.md#no-rules-in-code).
 
 ### Choosing a test model
 Check the provider's own model, pricing and deprecation pages, not memory. Apply these in order:

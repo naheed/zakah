@@ -19,6 +19,7 @@ import { debugLog } from '../debug';
 import { LiabilityItem, ZakatFormData } from '../zakatTypes';
 import { ZakatMethodologyConfig } from '../config/types';
 import { DEFAULT_CONFIG } from '../config/defaults';
+import { calculateTotalAssets } from './assets';
 
 // =============================================================================
 // Liability Calculation Engine (ZMCS v1.0)
@@ -64,6 +65,17 @@ function calcLumpSum(amount: number, rule: string | undefined): number {
     return rule === 'full' || rule === '12_months' || rule === 'current_due' ? amount : 0;
 }
 
+/** Shrinks every deduction by the same share when the methodology caps their total. */
+function applyCap(items: LiabilityItem[], data: ZakatFormData, config: ZakatMethodologyConfig): LiabilityItem[] {
+    const { cap } = config.liabilities.personal_debt;
+    if (!cap || cap === 'none') return items;
+    const limit = cap === 'total_cash'
+        ? data.checkingAccounts + data.savingsAccounts + data.cashOnHand + data.digitalWallets + data.foreignCurrency
+        : calculateTotalAssets(data, config);
+    const total = items.reduce((sum, item) => sum + item.value, 0);
+    return total <= limit ? items : items.map((item) => ({ ...item, value: item.value * limit / total })).filter((item) => item.value > 0);
+}
+
 /** What each debt deducts from zakatable wealth. Debts that deduct nothing are left out. */
 export function calculateLiabilityDeductions(
     data: ZakatFormData,
@@ -81,7 +93,7 @@ export function calculateLiabilityDeductions(
         credit_cards: 'full',
         unpaid_bills: 'full',
         housing: monthlyRule,
-        student_loans: 'current_due',
+        student_loans: monthlyRule,
         taxes: 'full',
     };
 
@@ -99,7 +111,7 @@ export function calculateLiabilityDeductions(
             { name: 'Late Taxes', value: calcLumpSum(data.lateTaxPayments, types.taxes) },
         );
     }
-    return items.filter((item) => item.value > 0);
+    return applyCap(items.filter((item) => item.value > 0), data, config);
 }
 
 export function calculateTotalLiabilities(
@@ -108,11 +120,6 @@ export function calculateTotalLiabilities(
 ): number {
     const items = calculateLiabilityDeductions(data, config);
     const total = items.reduce((sum, item) => sum + item.value, 0);
-
-    const { cap } = config.liabilities.personal_debt;
-    if (cap && cap !== 'none') {
-        debugLog(`[ZMCS Liabilities] Cap '${cap}' is configured but not yet enforced. Total deduction: ${total}`);
-    }
 
     debugLog('[ZMCS Liabilities] Deductions:', items, 'total:', total);
     return total;
