@@ -16,10 +16,14 @@
  */
 
 import { ZakatMethodologyConfig } from './types';
+import { DEFAULT_COUNTRY } from './countries';
 import { DEFAULT_METHOD, ZAKAT_PRESETS } from './presets';
 
 /** Used when a methodology is missing or fails validation. config/releases.json names the method. */
 export const DEFAULT_CONFIG: ZakatMethodologyConfig = ZAKAT_PRESETS[DEFAULT_METHOD];
+
+// The default country has accounts that open at an age, so it has these. countryFiles.test.ts checks it.
+const LAW = DEFAULT_COUNTRY.retirement.law!;
 
 /**
  * What an optional ZMCS field means when a methodology leaves it out.
@@ -29,13 +33,13 @@ export const DEFAULT_CONFIG: ZakatMethodologyConfig = ZAKAT_PRESETS[DEFAULT_METH
  */
 export const RULE_DEFAULTS = {
     retirement: {
-        /** US law: 26 U.S.C. § 72(t) for the penalty, § 408A(d) for Roth earnings. */
-        penalty_free_age: 59.5,
-        roth_earnings_tax_free_age: 59.5,
-        exemption_age: 59.5,
+        /** The default country's law, for amounts whose country isn't known. applyLaw fills in the others. */
+        penalty_free_age: LAW.penalty_free_age,
+        roth_earnings_tax_free_age: LAW.tax_free_growth_age,
+        exemption_age: LAW.penalty_free_age,
+        penalty_rate: LAW.penalty_rate,
         post_threshold_method: 'net_accessible',
         post_threshold_rate: 0.30,
-        penalty_rate: 0.10,
         flat_tax_rate: 0.30,
         pension_vested_rate: 1.0,
         unspecified_fund_rate: 1.0,

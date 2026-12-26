@@ -17,13 +17,13 @@
 
 
 import { useState } from "react";
-import { ZAKAT_PRESETS, ZakatFormData } from "@zakatflow/core";
+import { COUNTRIES, type Madhab, ZakatFormData, getCountry } from "@zakatflow/core";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { trackEvent, AnalyticsEvents } from "@/lib/analytics";
-import { COUNTRIES, currencySymbol, hasAmounts, isUK } from "@/lib/region";
-import { METHODS } from "@/lib/methods";
+import { hasAmounts } from "@/lib/region";
+import { isMethod } from "@/lib/methods";
 
 interface CountryPickerProps {
   data: ZakatFormData;
@@ -34,15 +34,22 @@ interface CountryPickerProps {
 /** Sets the currency and account names. The methodology stays the person's own choice. */
 export function CountryPicker({ data, updateData, className }: CountryPickerProps) {
   const [changedWithAmounts, setChangedWithAmounts] = useState(false);
-  const country = COUNTRIES.find((c) => c.currency === data.currency) ?? COUNTRIES[0];
-  const localMethod = METHODS.find((id) => ZAKAT_PRESETS[id].meta.country === country.code);
+  const country = getCountry(data);
+  const { suggested_method: suggested } = country;
 
   const handleChange = (code: string) => {
-    const next = COUNTRIES.find((c) => c.code === code);
-    if (!next || next.currency === data.currency) return;
-    setChangedWithAmounts(hasAmounts(data));
-    updateData({ currency: next.currency });
-    trackEvent("Settings", AnalyticsEvents.SETTINGS.CURRENCY_CHANGED, next.currency);
+    const next = COUNTRIES.find(({ meta }) => meta.code === code);
+    if (!next || next === country) return;
+    const currency = next.currency.code;
+    const [oldTaxRate, taxRate] = [country, next].map(({ retirement }) => retirement.law?.default_tax_rate);
+    setChangedWithAmounts(currency !== data.currency && hasAmounts(data));
+    updateData({
+      country: code,
+      currency,
+      // A rate the person chose stays
+      ...(taxRate !== undefined && (oldTaxRate === undefined || data.estimatedTaxRate === oldTaxRate) && { estimatedTaxRate: taxRate }),
+    });
+    if (currency !== data.currency) trackEvent("Settings", AnalyticsEvents.SETTINGS.CURRENCY_CHANGED, currency);
   };
 
   return (
@@ -52,24 +59,24 @@ export function CountryPicker({ data, updateData, className }: CountryPickerProp
           <Label htmlFor="country" className="text-base font-semibold text-foreground">Country</Label>
           <p className="text-sm text-muted-foreground">Sets the currency and the account names</p>
         </div>
-        <Select value={country.code} onValueChange={handleChange}>
+        <Select value={country.meta.code} onValueChange={handleChange}>
           <SelectTrigger id="country" className="w-full sm:w-64 h-12"><SelectValue /></SelectTrigger>
           <SelectContent>
-            {COUNTRIES.map((c) => <SelectItem key={c.code} value={c.code}>{c.label}</SelectItem>)}
+            {COUNTRIES.map(({ meta, currency }) => <SelectItem key={meta.code} value={meta.code}>{meta.name} ({currency.symbol})</SelectItem>)}
           </SelectContent>
         </Select>
       </div>
       {changedWithAmounts && (
         <p role="status" className="mt-3 text-tertiary font-semibold">
-          The amounts you already entered are not converted. They now count as {currencySymbol(data.currency)}, so please check them.
+          The amounts you already entered are not converted. They now count as {country.currency.symbol}, so please check them.
         </p>
       )}
-      {isUK(data) && localMethod && data.madhab !== localMethod && (
+      {suggested && isMethod(suggested.id) && data.madhab !== suggested.id && (
         <div className="mt-3 flex flex-col sm:flex-row sm:items-center gap-3 p-4 bg-accent rounded-lg">
           <p className="flex-1 text-sm text-foreground">
-            The UK method has rules for UK pensions. Other methods leave them out. It is based on NZF's published guidance. NZF has not reviewed or endorsed it.
+            {suggested.why}
           </p>
-          <Button className="min-h-12 shrink-0" onClick={() => updateData({ madhab: localMethod })}>Use the UK method</Button>
+          <Button className="min-h-12 shrink-0" onClick={() => updateData({ madhab: suggested.id as Madhab })}>Use the {suggested.name}</Button>
         </div>
       )}
     </div>

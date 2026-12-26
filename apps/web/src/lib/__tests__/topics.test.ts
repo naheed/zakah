@@ -65,7 +65,7 @@ describe('unticking', () => {
     it('clears funds and pensions too', () => {
         const data = form({ investmentFunds: { fixed_income: 9 }, pensionFunds: { equity: 9 } });
         expect(getTopicUpdate(getTopic('investments')!, data, false).investmentFunds).toEqual({ fixed_income: 0 });
-        expect(getTopicUpdate(getTopic('retirement')!, data, false).pensionFunds).toEqual({});
+        expect(getTopicUpdate(getTopic('retirement')!, data, false).pensionFunds).toEqual({ equity: 0 });
     });
 });
 

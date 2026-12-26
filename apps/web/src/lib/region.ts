@@ -16,68 +16,64 @@
  */
 
 
-import { GOLD_PRICE_PER_OUNCE, SILVER_PRICE_PER_OUNCE, type ZakatCalculationResult, type ZakatFormData } from '@zakatflow/core';
+import { COUNTRIES, type Country, type CountryAccount, FUND_TYPES, type ZakatCalculationResult, type ZakatFormData, getAccountAmount, getAccountKey, getAccounts, getCountry, getFundPensionCountry } from '@zakatflow/core';
+import { type AmountField, listAmounts } from './formAmounts';
 
-export type Country = 'US' | 'GB';
-
-export const COUNTRIES: { code: Country; currency: string; label: string }[] = [
-    { code: 'US', currency: 'USD', label: 'United States ($)' },
-    { code: 'GB', currency: 'GBP', label: 'United Kingdom (£)' },
-];
-
-/** Used only when the day's pound prices can't be loaded. From the same day as the dollar backup prices, 2026-12-25. */
-const GBP_FALLBACK = { gold: 2840, silver: 33.26 };
-
-export const isUK = (data: Pick<ZakatFormData, 'currency'>) => data.currency === 'GBP';
-export const currencySymbol = (currency: string) => (currency === 'GBP' ? '£' : '$');
+const getCurrency = (code: string) => getCountry({ currency: code }).currency;
+export const currencySymbol = (currency: string) => getCurrency(currency).symbol;
 
 interface PriceRow {
     gold_price: number;
     silver_price: number;
-    meta?: { gbp?: { gold_price: number; silver_price: number } } | null;
+    /** The prices in other currencies are under their codes, such as gbp */
+    meta?: object | null;
 }
 
 /** Gold and silver per troy ounce in the person's currency. isLive is false when these are our fallback prices. */
 export function getMetalPrices(row: PriceRow | null | undefined, currency: string) {
-    if (currency === 'GBP') {
-        const gbp = row?.meta?.gbp;
-        return gbp
-            ? { gold: gbp.gold_price, silver: gbp.silver_price, isLive: true }
-            : { ...GBP_FALLBACK, isLive: false };
-    }
-    return {
-        gold: row?.gold_price ?? GOLD_PRICE_PER_OUNCE,
-        silver: row?.silver_price ?? SILVER_PRICE_PER_OUNCE,
-        isLive: !!row,
-    };
+    const live = currency === 'USD' ? row : (row?.meta as Record<string, PriceRow | undefined> | null | undefined)?.[currency.toLowerCase()];
+    if (live) return { gold: live.gold_price, silver: live.silver_price, isLive: true };
+    const { gold, silver } = getCurrency(currency).backup_prices;
+    return { gold, silver, isLive: false };
 }
 
 /** Our usage totals are in dollars. */
 export function toDollars(amount: number, row: PriceRow | null | undefined, currency: string) {
-    if (currency !== 'GBP') return amount;
-    return amount * (getMetalPrices(row, 'USD').gold / getMetalPrices(row, 'GBP').gold);
+    if (currency === 'USD') return amount;
+    return amount * (getMetalPrices(row, 'USD').gold / getMetalPrices(row, currency).gold);
 }
 
-export const hasUSRetirement = (data: ZakatFormData) =>
-    [data.fourOhOneKVestedBalance, data.traditionalIRABalance, data.rothIRAContributions, data.rothIRAEarnings, data.hsaBalance]
-        .some(value => value > 0);
+/** The box of an account. A pension counted by fund type has one for each type, and the first is for shares. */
+export const getAccountField = (country: Country, account: CountryAccount): AmountField =>
+    account.kind === 'fund_pension' ? `pensionFunds.${FUND_TYPES[0]}`
+        : (account.field as AmountField | undefined) ?? `countryAccounts.${getAccountKey(country, account)}`;
 
-export const getUKPensionTotal = (data: ZakatFormData) =>
-    Object.values(data.pensionFunds ?? {}).reduce((sum, value) => sum + (value ?? 0), 0);
+/** Whether its accounts hold anything */
+export const hasAccountsIn = (country: Country, data: ZakatFormData) =>
+    country.retirement.accounts.some(account => getAccountAmount(data, country, account) > 0);
 
-const getFundTotal = (data: ZakatFormData) =>
-    Object.values(data.investmentFunds ?? {}).reduce((sum, value) => sum + (value ?? 0), 0);
+/** Pensions counted by fund type follow other rules than the rest, and some methods have none for them. */
+export const hasOnlyFundPensions = (country: Country) =>
+    country.retirement.accounts.length === getAccounts(country, 'fund_pension').length;
+
+/** Such as "59½" */
+export const formatAge = (age: number) => `${Math.floor(age)}${age % 1 === 0.5 ? '½' : ''}`;
+
+/** Every box for a retirement account that is in a country file */
+export const ACCOUNT_FIELDS: AmountField[] = [
+    ...FUND_TYPES.map(type => `pensionFunds.${type}` as const),
+    ...COUNTRIES.flatMap(country => getAccounts(country, 'locked', 'contributions', 'growth', 'open').map(account => getAccountField(country, account))),
+];
 
 /** Whether any amount is filled in, to warn that a new currency does not convert it. */
 export function hasAmounts(data: ZakatFormData) {
     const settings = new Set(['age', 'estimatedTaxRate', 'retirementWithdrawalLimit', 'dividendPurificationPercent', 'badDebtYears', 'employerSeparationAge']);
-    return getUKPensionTotal(data) + getFundTotal(data) > 0
-        || Object.entries(data).some(([key, value]) => typeof value === 'number' && value > 0 && !settings.has(key));
+    return listAmounts(data).some(([field, value]) => value > 0 && !settings.has(field));
 }
 
 /** One sentence for reports when the methodology had no rule for some amounts, or null. */
-export function getSubtotalNote({ unassessedAssets }: Pick<ZakatCalculationResult, 'unassessedAssets'>, format: (amount: number) => string) {
+export function getSubtotalNote({ unassessedAssets }: Pick<ZakatCalculationResult, 'unassessedAssets'>, data: Pick<ZakatFormData, 'country' | 'currency'>, format: (amount: number) => string) {
     if (!unassessedAssets?.length) return null;
     const total = unassessedAssets.reduce((sum, item) => sum + item.value, 0);
-    return `This is a subtotal. The chosen method has no rule for ${format(total)} of UK pensions, so they are not included.`;
+    return `This is a subtotal. The chosen method has no rule for ${format(total)} of ${getFundPensionCountry(data)?.retirement.name}, so they are not included.`;
 }

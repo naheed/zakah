@@ -15,15 +15,16 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZAKAT_PRESETS, type ZakatFormData, getRetirementAge, DEFAULT_CONFIG } from '@zakatflow/core';
-import { isUK } from '@/lib/region';
+import { ZAKAT_PRESETS, type ZakatFormData, getRetirementAge, DEFAULT_CONFIG, applyLaw, getAccounts, getCountry } from '@zakatflow/core';
+import { formatAge, hasOnlyFundPensions } from '@/lib/region';
 import { isFieldUsed } from '@/lib/countedAmounts';
 
 const percent = (rate: number) => `${Math.round(rate * 100)}%`;
 
 /** What the chosen method does on each page, in a sentence or two. It follows the method's own settings, as the calculator does. */
 export function getPageRule(stepId: string, data: ZakatFormData): string {
-    const { assets, liabilities } = ZAKAT_PRESETS[data.madhab] ?? DEFAULT_CONFIG;
+    const country = getCountry(data);
+    const { assets, liabilities } = applyLaw(ZAKAT_PRESETS[data.madhab] ?? DEFAULT_CONFIG, country);
     switch (stepId) {
         case 'liquid-assets':
             return 'All of it counts, except interest.';
@@ -34,16 +35,24 @@ export function getPageRule(stepId: string, data: ZakatFormData): string {
             return `Shares you trade count in full. Shares you keep long term count at ${percent(rate)}.`;
         }
         case 'retirement': {
-            const { zakatability, unspecified_fund_rate, roth_contributions_rate, first_access_method, post_threshold_rate, separation_age } = assets.retirement;
-            if (isUK(data)) {
+            const { zakatability, unspecified_fund_rate, roth_contributions_rate, first_access_method, post_threshold_rate, separation_age, exemption_age } = assets.retirement;
+            if (hasOnlyFundPensions(country)) {
                 return zakatability === 'underlying_assets'
                     ? 'A pension counts at any age. How much depends on the type of fund.'
-                    : 'Your method has no rule for UK pensions, so they are left out.';
+                    : `Your method has no rule for ${country.retirement.name}, so they are left out.`;
             }
             if (zakatability === 'conditional_age') {
-                return getRetirementAge(data) < 59.5
-                    ? `Until you are 59½, a 401(k) and a traditional IRA don't count. ${percent(roth_contributions_rate ?? 1)} of what you put into a Roth IRA does.${separation_age && (data.employerSeparationAge ?? 0) >= separation_age ? ' So does the 401(k) of the employer you left.' : ''}`
-                    : `Once you are 59½, your accounts count${first_access_method ? ': in full after tax the first year, and' : ''} at ${percent(post_threshold_rate ?? 1)}${first_access_method ? ' in later years' : ''}.`;
+                const age = formatAge(exemption_age!);
+                if (getRetirementAge(data) >= exemption_age!) {
+                    return `Once you are ${age}, your accounts count${first_access_method ? ': in full after tax the first year, and' : ''} at ${percent(post_threshold_rate ?? 1)}${first_access_method ? ' in later years' : ''}.`;
+                }
+                const phrases = (kind: 'locked' | 'contributions') => getAccounts(country, kind).map(account => account.in_a_sentence).join(' and ');
+                const isPlanOpen = separation_age !== undefined && (data.employerSeparationAge ?? 0) >= separation_age;
+                return [
+                    `Until you are ${age}, ${phrases('locked')} ${getAccounts(country, 'locked').length === 1 ? "doesn't" : "don't"} count.`,
+                    phrases('contributions') && `${percent(roth_contributions_rate ?? 1)} of ${phrases('contributions')} does.`,
+                    isPlanOpen && 'So does the plan of the employer you left.',
+                ].filter(Boolean).join(' ');
             }
             if (zakatability === 'full') return 'Your full vested balance counts, at any age.';
             if (zakatability === 'underlying_assets') return `${percent(unspecified_fund_rate ?? 1)} of the balance counts, at any age.`;

@@ -133,13 +133,9 @@
     "retirement": {
       "zakatability": "net_accessible",
       "pension_vested_rate": 1,
-      "penalty_rate": 0.1,
-      "penalty_free_age": 59.5,
-      "separation_age": 55,
       "tax_rate_source": "user_input",
       "roth_contributions_rate": 1,
       "roth_earnings_follow_traditional": true,
-      "roth_earnings_tax_free_age": 59.5,
       "distributions_always_zakatable": true,
       "description": "Zakat is due on retirement accounts based on the net accessible value. This is ZakatFlow's reading, because we found no ruling of his on these accounts. If funds are legally withdrawable (even with penalties), they are zakatable on the net amount. Pension funds not yet possessed (defined benefit not yet paid out) are exempt until distribution.",
       "scholarly_basis": "ZakatFlow's reading. We found no ruling of Dr. Al-Qaradawi on retirement accounts. The IslamOnline page that we used to cite gives the answers of Dr. Muzammil Siddiqi and Dr. Abdul-Azeez Al-Qassar, not his (https://fiqh.islamonline.net/en/zakah-on-retirement-accounts). Dr. Siddiqi says that Zakat is due on wealth \"that one owns and has the freedom to use\", and that money an employee puts in by choice counts.",

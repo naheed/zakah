@@ -15,16 +15,15 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZAKAT_PRESETS, DEFAULT_CONFIG } from "@zakatflow/core";
+import { ZAKAT_PRESETS, DEFAULT_CONFIG, getCountry } from "@zakatflow/core";
 import { liquidAssetsContent } from "@/content/steps";
 import { getFiqhExplanations } from "@/content/fiqhExplanations";
-import { isUK } from "@/lib/region";
 import type { AssetStepProps } from "@/hooks/useDocumentExtraction";
 import { AmountFields } from "../AmountFields";
 import { AssetStepWrapper } from "../AssetStepWrapper";
 
 export function LiquidAssetsStep(props: AssetStepProps) {
-  const uk = isUK(props.data);
+  const { currency, wording: { fields } } = getCountry(props.data);
   const why = getFiqhExplanations(ZAKAT_PRESETS[props.data.madhab] ?? DEFAULT_CONFIG);
 
   return (
@@ -40,7 +39,7 @@ export function LiquidAssetsStep(props: AssetStepProps) {
         fields={[
           {
             field: "checkingAccounts",
-            label: uk ? "Current accounts" : "Checking accounts",
+            label: fields.checkingAccounts.label,
             help: "All of them together. You can type a sum, such as 1000 + 500.",
             why: why.checkingAccounts,
             testId: "checking-accounts-input",
@@ -48,20 +47,20 @@ export function LiquidAssetsStep(props: AssetStepProps) {
           {
             field: "savingsAccounts",
             label: "Savings accounts",
-            help: uk ? "Include cash ISAs. Leave out interest you earned." : "Leave out interest you earned.",
+            help: fields.savingsAccounts.help,
             testId: "savings-accounts-input",
           },
           { field: "cashOnHand", label: "Cash at home or in your wallet", testId: "cash-on-hand-input" },
           {
             field: "digitalWallets",
             label: "Payment apps",
-            help: uk ? "PayPal, Revolut and similar" : "PayPal, Venmo, Cash App, Zelle",
+            help: fields.digitalWallets.help,
             testId: "digital-wallets-input",
           },
           {
             field: "foreignCurrency",
             label: "Foreign currency",
-            help: `In ${uk ? "pounds" : "dollars"}, at today's rate`,
+            help: `In ${currency.name}, at today's rate`,
             testId: "foreign-currency-input",
           },
           {

@@ -46,7 +46,8 @@
 //   - `config.meta.name` → calculationModes
 //
 
-import { ZakatMethodologyConfig } from '@zakatflow/core';
+import { type Country, DEFAULT_COUNTRY, ZakatMethodologyConfig, applyLaw, getAccounts } from '@zakatflow/core';
+import { formatAge } from '@/lib/region';
 
 // =============================================================================
 // Types
@@ -68,7 +69,7 @@ export interface FiqhExplanations {
 
     // ── Methodology ──
     calculationModes: FiqhExplanation;
-    bradfordExclusion: FiqhExplanation;
+    beforeAccess: FiqhExplanation;
 
     // ── Liquid Assets ──
     checkingAccounts: FiqhExplanation;
@@ -85,7 +86,7 @@ export interface FiqhExplanations {
     rothContributions: FiqhExplanation;
     rothEarnings: FiqhExplanation;
     traditional401k: FiqhExplanation;
-    hsaAccount: FiqhExplanation;
+    openAccount: FiqhExplanation;
 
     // ── Precious Metals ──
     goldSilver: FiqhExplanation;
@@ -155,16 +156,6 @@ const staticExplanations = {
     passiveInvestments: {
         title: "Muḥtakir (Long-Term Investor)",
         explanation: "One who holds for appreciation/dividends. Zakat shifts to the company's zakatable assets—estimated as a share of the market value.",
-    },
-
-    // ── Retirement (static entries) ──
-    hsaAccount: {
-        title: "Why is HSA zakatable?",
-        explanation: "HSA funds carry permanent ownership and penalty-free medical access (milk tām): cash balances are 100% zakatable, while invested portions follow this methodology's rule for investments. FSAs, HRAs, and commuter accounts are employer-controlled and exempt.",
-    },
-    bradfordExclusion: {
-        title: "Why nothing counts before 59½",
-        explanation: "Traditional 401(k)/IRA under 59½ lack milk tām and qudrah 'ala al-tasarruf. The 10% penalty plus taxes create a barrier similar to māl ḍimār.",
     },
 
     // ── Precious Metals ──
@@ -265,7 +256,15 @@ function getMonthlyDebtTreatment(config: ZakatMethodologyConfig, rule: string | 
  * // 4. Set helpText: "myNewEntry" on the matching ZMCSField in zmcs-docs.ts
  * ```
  */
-export function getFiqhExplanations(config: ZakatMethodologyConfig): FiqhExplanations {
+export function getFiqhExplanations(methodology: ZakatMethodologyConfig, country: Country = DEFAULT_COUNTRY): FiqhExplanations {
+    const config = applyLaw(methodology, country);
+    const { law } = country.retirement;
+    const { retirement } = config.assets;
+    const age = formatAge(retirement.exemption_age ?? retirement.penalty_free_age ?? law?.penalty_free_age ?? 0);
+    const taxFreeAge = formatAge(retirement.roth_earnings_tax_free_age ?? law?.tax_free_growth_age ?? 0);
+    const penalty_rate = retirement.penalty_rate ?? law?.penalty_rate ?? 0;
+    const penalty = `${Math.round(penalty_rate * 100)}% penalty`;
+    const [contributions, growth, open] = (['contributions', 'growth', 'open'] as const).map(kind => getAccounts(country, kind)[0]);
     const liabMethod = config.liabilities.method;
     const passive = config.assets.investments.passive_investments;
     const passiveRate = passive.rate;
@@ -304,10 +303,18 @@ export function getFiqhExplanations(config: ZakatMethodologyConfig): FiqhExplana
         },
 
         // ── Retirement (dynamic) ──
+        openAccount: {
+            title: "Why it counts",
+            explanation: `${open?.why_open ?? ''} That is complete ownership (milk tām), so cash in it counts in full. Money in it that you invested follows this methodology's rule for investments.`.trim(),
+        },
+        beforeAccess: {
+            title: `Why nothing counts before ${age}`,
+            explanation: `Before ${age}, these accounts lack milk tām and qudrah 'ala al-tasarruf. ${penalty_rate === 1 ? 'You can\'t take the money out, which is' : `The ${penalty} plus taxes create a barrier`} similar to māl ḍimār.`,
+        },
         retirementAccounts: {
             title: "Retirement Account Approach",
             explanation: retirementMethod === 'conditional_age'
-                ? `Traditional 401(k)/IRA under ${config.assets.retirement.exemption_age ?? 59.5} are exempt (lack complete ownership). After that age, the net accessible or proxy rate applies.`
+                ? `These accounts are exempt before ${age} (lack complete ownership). After that age, the net accessible or proxy rate applies.`
                 : retirementMethod === 'exempt'
                     ? "Under this methodology, retirement accounts are fully exempt from Zakat."
                     : retirementMethod === 'full'
@@ -319,7 +326,7 @@ export function getFiqhExplanations(config: ZakatMethodologyConfig): FiqhExplana
                                 : "Retirement accounts are subject to Zakat only when funds are actually withdrawn (deferred approach).",
         },
         rothIRA: {
-            title: "Roth IRA Treatment",
+            title: contributions?.label ?? '',
             explanation: `Contributions: accessible tax-free anytime, so ${rothContributionsShare} zakatable at any age. Earnings: follow this methodology's rules for traditional retirement accounts.`,
         },
         rothContributions: {
@@ -327,15 +334,15 @@ export function getFiqhExplanations(config: ZakatMethodologyConfig): FiqhExplana
             explanation: `Your after-tax contributions can be withdrawn anytime without penalty, so you have complete ownership. Under this methodology, ${rothContributionsShare} zakatable.`,
         },
         rothEarnings: {
-            title: "Roth Earnings (Growth)",
+            title: growth?.label ?? '',
             explanation: config.assets.retirement.roth_earnings_follow_traditional
-                ? "Investment gains are subject to 10% penalty plus taxes if withdrawn before 59½. From 59½, neither applies if your first Roth IRA is at least 5 years old. Under this methodology, earnings follow the same treatment as traditional retirement accounts."
-                : "Investment gains in a Roth IRA are always fully zakatable under this methodology, regardless of age.",
+                ? `Investment gains are subject to ${penalty} plus taxes if withdrawn before ${age}. From ${taxFreeAge}, neither applies${growth?.tax_free_condition ? ` ${growth.tax_free_condition}` : ''}. Under this methodology, earnings follow the same treatment as traditional retirement accounts.`
+                : "Investment gains are always fully zakatable under this methodology, regardless of age.",
         },
         traditional401k: {
             title: "Traditional 401(k)/403(b)",
             explanation: retirementMethod === 'conditional_age'
-                ? `Pre-tax contributions with 10% penalty plus income tax on early withdrawal. Under this methodology, fully exempt below age ${config.assets.retirement.exemption_age ?? 59.5}.`
+                ? `Pre-tax contributions with ${penalty} plus income tax on early withdrawal. Under this methodology, fully exempt below age ${age}.`
                 : retirementMethod === 'net_accessible'
                     ? "Zakatable at net accessible value (balance minus applicable taxes and penalties)."
                     : retirementMethod === 'full'

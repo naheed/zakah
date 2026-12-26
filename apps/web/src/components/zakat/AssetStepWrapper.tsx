@@ -22,7 +22,6 @@ import { StepContent } from "@/content/steps";
 import { QuestionLayout } from "./QuestionLayout";
 import { DocumentUpload, AccountWithLineItems } from "./DocumentUpload";
 import { StepDocumentsDisplay } from "./DocumentsManager";
-import { isUK } from "@/lib/region";
 import { UploadedDocument } from "@zakatflow/core";
 import { getFieldsForStep } from "@/hooks/useDocumentExtraction";
 import { type NewStatement, isSameAccount } from "@/lib/statements";
@@ -66,8 +65,8 @@ export function AssetStepWrapper({
   const { persistExtraction, fetchAccountsWithItems } = useAssetPersistence();
   const { user } = useAuth();
   const { toast } = useToast();
-  // Saved accounts are in dollars, so they are neither offered nor added to for the UK
-  const usesSavedAccounts = !!user && !isUK(data);
+  // Saved accounts are in dollars, so they are neither offered nor added to in another currency
+  const usesSavedAccounts = !!user && data.currency === 'USD';
 
   // State for existing accounts
   const [existingAccounts, setExistingAccounts] = useState<AccountWithLineItems[]>([]);

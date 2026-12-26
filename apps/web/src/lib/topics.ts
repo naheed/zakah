@@ -15,10 +15,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import type { ZakatFormData } from '@zakatflow/core';
+import { type Country, type ZakatFormData, getCountry } from '@zakatflow/core';
 import { getFieldsForStep } from '@/hooks/useDocumentExtraction';
 import { getAmount, setAmount } from './formAmounts';
-import { getUKPensionTotal, isUK } from './region';
+import { ACCOUNT_FIELDS } from './region';
 import type { StepId } from './wizardSteps';
 
 type TopicFlag = keyof Pick<ZakatFormData,
@@ -34,27 +34,15 @@ export interface Topic {
     /** The page that asks for its amounts */
     id: StepId;
     flag: TopicFlag;
-    text: TopicText;
-    ukText?: TopicText;
+    /** Left out when it depends on the country, whose file then has it */
+    text?: TopicText;
 }
 
 /** Everything a person can tick, in the order of the pages. */
 export const TOPICS: Topic[] = [
-    {
-        id: 'liquid-assets', flag: 'hasCash',
-        text: { label: 'Cash and bank accounts', examples: 'Checking, savings, cash at home, PayPal, Venmo' },
-        ukText: { label: 'Cash and bank accounts', examples: 'Current accounts, savings, cash ISAs, cash at home, PayPal' },
-    },
-    {
-        id: 'investments', flag: 'hasInvestments',
-        text: { label: 'Investments', examples: 'Stocks, funds, bonds, company shares from work' },
-        ukText: { label: 'Investments', examples: 'Shares, funds, bonds, stocks and shares ISAs' },
-    },
-    {
-        id: 'retirement', flag: 'hasRetirement',
-        text: { label: 'Retirement accounts', examples: '401(k), 403(b), IRA, Roth IRA, HSA' },
-        ukText: { label: 'Pensions', examples: 'Workplace pensions, personal pensions, SIPPs' },
-    },
+    { id: 'liquid-assets', flag: 'hasCash' },
+    { id: 'investments', flag: 'hasInvestments' },
+    { id: 'retirement', flag: 'hasRetirement' },
     { id: 'precious-metals', flag: 'hasPreciousMetals', text: { label: 'Gold and silver', examples: 'Jewelry, coins, bars' } },
     { id: 'crypto', flag: 'hasCrypto', text: { label: 'Crypto', examples: 'Bitcoin, Ethereum, tokens, staking' } },
     { id: 'real-estate', flag: 'hasRealEstate', text: { label: 'Property to rent or sell', examples: 'Rental income, land, homes you plan to sell' } },
@@ -67,17 +55,20 @@ export const TOPICS: Topic[] = [
 
 export const getTopic = (id: string) => TOPICS.find(topic => topic.id === id);
 
-export const getTopicText = (topic: Topic, data: Pick<ZakatFormData, 'currency'>) =>
-    (isUK(data) && topic.ukText) || topic.text;
+export const getTopicText = (topic: Topic, data: Pick<ZakatFormData, 'country' | 'currency'>): TopicText =>
+    topic.text ?? getCountry(data).wording.topics[topic.id as keyof Country['wording']['topics']];
 
 /** Cash, investments and retirement count whether or not they are ticked. The engine skips the others when they are not. */
 const alwaysCounts = ({ flag }: Topic) => flag === 'hasCash' || flag === 'hasInvestments' || flag === 'hasRetirement';
 
 /** The amounts asked for on a topic's page. Statement reading knows the page for loans by a shorter name. */
-export const getTopicFields = ({ id }: Topic) => getFieldsForStep(id === 'debt-owed-to-you' ? 'debt-owed' : id);
+export const getTopicFields = ({ id }: Topic) => {
+    const fields = getFieldsForStep(id === 'debt-owed-to-you' ? 'debt-owed' : id);
+    return id === 'retirement' ? [...new Set([...fields, ...ACCOUNT_FIELDS])] : fields;
+};
 
 const getTopicTotal = (topic: Topic, data: ZakatFormData) =>
-    getTopicFields(topic).reduce((sum, field) => sum + getAmount(data, field), topic.id === 'retirement' ? getUKPensionTotal(data) : 0);
+    getTopicFields(topic).reduce((sum, field) => sum + getAmount(data, field), 0);
 
 /** Whether the page for this topic is shown. An amount that counts always has its page. */
 export function isTopicOn(topic: Topic, data: ZakatFormData): boolean {
@@ -95,6 +86,5 @@ export function getTopicUpdate(topic: Topic, data: ZakatFormData, isOn: boolean)
     for (const field of getTopicFields(topic)) {
         if (getAmount(data, field) !== 0) Object.assign(updates, setAmount({ ...data, ...updates }, field, 0));
     }
-    if (topic.id === 'retirement' && data.pensionFunds) updates.pensionFunds = {};
     return updates;
 }

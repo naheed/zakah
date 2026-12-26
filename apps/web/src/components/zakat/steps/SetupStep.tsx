@@ -16,10 +16,9 @@
  */
 
 import { useId, useState } from "react";
-import { ZAKAT_PRESETS, type ZakatFormData, DEFAULT_CONFIG } from "@zakatflow/core";
+import { ZAKAT_PRESETS, type ZakatFormData, DEFAULT_CONFIG, getCountry } from "@zakatflow/core";
 import { familyContent, getLearnMore } from "@/content/steps";
 import { TOPICS, type Topic, getTopicText, getTopicUpdate, isTopicOn } from "@/lib/topics";
-import { isUK } from "@/lib/region";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -78,7 +77,7 @@ export function SetupStep({ data, updateData }: SetupStepProps) {
 
       <section className="space-y-6">
         <p className="text-muted-foreground">
-          {isUK(data) ? "United Kingdom" : "United States"}. Method: <span className="text-foreground">{getMethodName(data.madhab)}</span>.
+          {getCountry(data).meta.name}. Method: <span className="text-foreground">{getMethodName(data.madhab)}</span>.
           {data.isHousehold ? " For you and your spouse." : " For yourself."}{" "}
           <Button variant="link" className="h-auto p-0 font-normal underline" aria-expanded={showChoices} onClick={() => setShowChoices(!showChoices)}>
             {showChoices ? "Done" : "Change"}

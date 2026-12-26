@@ -1,4 +1,5 @@
 import { ZakatMethodologyConfig } from './types';
+import { applyLaw } from './countries';
 
 export interface MethodologyDifference {
     category: string;
@@ -58,7 +59,7 @@ export class DifferenceEngine {
             switch (method) {
                 case 'full': return '100% of Balance';
                 case 'net_accessible': return 'Net Accessible (Minus Taxes/Penalties)';
-                case 'conditional_age': return `Exempt until Age ${c.assets.retirement.exemption_age}`;
+                case 'conditional_age': return `Exempt until Age ${applyLaw(c).assets.retirement.exemption_age}`;
                 case 'underlying_assets': return 'Zakatable Share of the Fund';
                 case 'deferred_upon_access': return 'Exempt until Withdrawn';
                 case 'exempt': return 'Exempt';

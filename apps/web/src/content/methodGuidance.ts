@@ -15,8 +15,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZAKAT_PRESETS, type MethodologyGuidance, type ZakatFormData, type ZakatMethodologyConfig, DEFAULT_CONFIG } from '@zakatflow/core';
-import { isUK } from '@/lib/region';
+import { ZAKAT_PRESETS, type MethodologyGuidance, type ZakatFormData, type ZakatMethodologyConfig, DEFAULT_CONFIG, getCountry } from '@zakatflow/core';
+import { hasOnlyFundPensions } from '@/lib/region';
 
 interface RuleText {
     description?: string;
@@ -47,7 +47,7 @@ export function getRuleText({ thresholds, assets, liabilities }: ZakatMethodolog
 /** The reason for the chosen method's rule on a page, if its config gives one */
 export function getMethodGuidance(stepId: string, data: ZakatFormData): MethodologyGuidance | undefined {
     const config = ZAKAT_PRESETS[data.madhab] ?? DEFAULT_CONFIG;
-    // Any other retirement rule is about US accounts, so its reason says nothing about a UK pension
-    if (stepId === 'retirement' && isUK(data) && config.assets.retirement.zakatability !== 'underlying_assets') return undefined;
+    // Any other rule is about accounts with taxes and penalties, so its reason says nothing about these pensions
+    if (stepId === 'retirement' && hasOnlyFundPensions(getCountry(data)) && config.assets.retirement.zakatability !== 'underlying_assets') return undefined;
     return getRuleText(config, stepId).guidance;
 }

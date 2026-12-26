@@ -17,7 +17,7 @@
 
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { ZAKAT_PRESETS } from "@zakatflow/core";
+import { ZAKAT_PRESETS, applyLaw } from "@zakatflow/core";
 import { MADHAB_IDS } from "./financial_input.js";
 
 /** Accept both the tool IDs ("hanafi") and the ZMCS config IDs ("hanafi-standard"). */
@@ -67,7 +67,9 @@ export function registerAgentProtocol(mcp: McpServer) {
 
             // Only the published rules. The core package's interview scripts tell a model how to
             // behave, which app directories do not allow in tool results.
-            const [id, { meta, thresholds, assets, liabilities }] = match;
+            const [id, preset] = match;
+            // With the US ages and rates, because the chat apps only ask about US accounts
+            const { meta, thresholds, assets, liabilities } = applyLaw(preset);
             const rules = {
                 methodology_id: id,
                 name: meta.name,

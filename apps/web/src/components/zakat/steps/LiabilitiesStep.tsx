@@ -15,16 +15,15 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZAKAT_PRESETS, DEFAULT_CONFIG } from "@zakatflow/core";
+import { ZAKAT_PRESETS, DEFAULT_CONFIG, getCountry } from "@zakatflow/core";
 import { liabilitiesContent } from "@/content/steps";
 import { getFiqhExplanations } from "@/content/fiqhExplanations";
-import { isUK } from "@/lib/region";
 import type { AssetStepProps } from "@/hooks/useDocumentExtraction";
 import { AmountFields } from "../AmountFields";
 import { AssetStepWrapper } from "../AssetStepWrapper";
 
 export function LiabilitiesStep(props: AssetStepProps) {
-  const uk = isUK(props.data);
+  const { fields } = getCountry(props.data).wording;
   const config = ZAKAT_PRESETS[props.data.madhab] ?? DEFAULT_CONFIG;
   const rules = (config.liabilities.personal_debt?.types ?? {}) as Record<string, string>;
   const why = getFiqhExplanations(config);
@@ -88,7 +87,7 @@ export function LiabilitiesStep(props: AssetStepProps) {
           {
             field: "studentLoansDue",
             label: "Monthly student loan payment",
-            help: `${uk ? "Only if you are repaying it now. " : ""}${loanHelp("student_loans")}`,
+            help: [fields.studentLoansDue?.help, loanHelp("student_loans")].filter(Boolean).join(" "),
             why: why.studentLoans,
             describeCounted,
             getWarning: getWarning("student_loans", 5_000),

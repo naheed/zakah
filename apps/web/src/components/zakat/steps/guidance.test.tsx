@@ -53,7 +53,7 @@ type Keys = (keyof FiqhExplanations)[];
 const PAGES: [string, ComponentType<AssetStepProps>, guide.StepContent, Keys][] = [
     ['cash', LiquidAssetsStep, guide.liquidAssetsContent, ['checkingAccounts', 'interestEarned']],
     ['investments', InvestmentsStep, guide.investmentsContent, ['activeInvestments']],
-    ['retirement', RetirementStep, guide.retirementContent, ['rothIRA', 'rothEarnings', 'hsaAccount']],
+    ['retirement', RetirementStep, guide.retirementContent, ['rothIRA', 'rothEarnings', 'openAccount']],
     ['metals', PreciousMetalsStep, guide.preciousMetalsContent, ['goldSilver', 'jewelryExemption']],
     ['crypto', CryptoStep, guide.cryptoContent, ['cryptoCurrency', 'cryptoTrading', 'stakedAssets', 'defiLiquidity']],
     ['property', RealEstateStep, guide.realEstateContent, []],

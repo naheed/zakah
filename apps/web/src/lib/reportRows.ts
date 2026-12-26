@@ -16,14 +16,17 @@
  */
 
 import type { MetalPricesForExport } from './csvExport';
-import { isUK } from './region';
+import { formatAge } from './region';
 import { getTopic, getTopicText } from './topics';
 import {
     DEFAULT_CONFIG,
     ZAKAT_PRESETS,
     calculateTotalLiabilities,
     defaultFormData,
+    findAccountByName,
     formatCurrency,
+    getCountry,
+    applyLaw,
     getRetirementAge,
     parseDay,
     type AssetItem,
@@ -121,7 +124,6 @@ const TOPIC_OF: Record<ReportAssetKey, string> = {
 
 /** The engine's names for amounts, in the words of the calculator's own boxes. */
 const ITEM_LABELS: Record<string, string> = {
-    'Checking Accounts': 'Checking accounts',
     'Savings Accounts': 'Savings accounts',
     'Cash on Hand': 'Cash at home or in your wallet',
     'Digital Wallets': 'Payment apps',
@@ -135,16 +137,11 @@ const ITEM_LABELS: Record<string, string> = {
     'Staked Assets': 'Staked coins',
     'Staking Rewards': 'Staking rewards',
     'Liquidity Pools': 'Liquidity pools',
-    'Active Investments': 'Shares you trade',
     'Passive Investments': 'Shares you keep long term',
     'Bond Funds': 'Bonds and bond funds',
     'Gold Funds': 'Funds that hold gold',
     'REITs (Equity)': 'Property funds (REITs)',
-    'Roth IRA Contributions': 'Roth IRA: what you put in',
-    'Roth IRA Earnings': 'Roth IRA: growth',
-    '401(k) Vested': '401(k) or 403(b)',
     '401(k) Unvested': '401(k): not vested',
-    'HSA Balance': 'Health savings account (HSA)',
     'Revocable Trust': 'Trusts you can cancel',
     'Irrevocable Trust (Accessible)': 'Trust you can take money from',
     'Irrevocable Trust': "Trust you can't take money from",
@@ -162,8 +159,10 @@ const ITEM_LABELS: Record<string, string> = {
 };
 
 function getItemLabel(name: string, data: ZakatFormData) {
-    if (name === 'Checking Accounts' && isUK(data)) return 'Current accounts';
-    return ITEM_LABELS[name] ?? name;
+    const { fields } = getCountry(data).wording;
+    if (name === 'Checking Accounts') return fields.checkingAccounts.label;
+    if (name === 'Active Investments') return fields.activeInvestments.label;
+    return findAccountByName(name)?.account.label ?? ITEM_LABELS[name] ?? name;
 }
 
 export interface ReportRow {
@@ -175,11 +174,11 @@ export interface ReportRow {
 }
 
 const SHARE_OF_COMPANIES = "It stands for the companies' cash and goods.";
-const RETIREMENT_ITEMS = ['401(k) Vested', 'Traditional IRA', 'Roth IRA Earnings'];
 
 /** Why an amount did not count in full. Empty for amounts that need no reason. */
-function getReason({ name, zakatablePercent: percent = 0 }: AssetItem, data: ZakatFormData): string {
-    const { retirement, real_estate } = (ZAKAT_PRESETS[data.madhab] ?? DEFAULT_CONFIG).assets;
+function getReason({ name, value, zakatablePercent: percent = 0 }: AssetItem, data: ZakatFormData): string {
+    const config = ZAKAT_PRESETS[data.madhab] ?? DEFAULT_CONFIG;
+    const { retirement, real_estate } = config.assets;
     if (name === 'Rental Income' && real_estate.rental_property.income_rate) {
         return `You pay ${toPercent(real_estate.rental_property.income_rate)} of it.`;
     }
@@ -194,14 +193,17 @@ function getReason({ name, zakatablePercent: percent = 0 }: AssetItem, data: Zak
     if (name === 'Collectible Loans') return 'A loan counts once, when it is repaid.';
     if (name === 'Service Receivables') return 'It counts once you are paid.';
     if (name === 'Passive Investments') return percent === 0 ? 'Only the dividends count with your method.' : SHARE_OF_COMPANIES;
-    if (name === 'Roth IRA Contributions') return SHARE_OF_COMPANIES;
-    if (RETIREMENT_ITEMS.includes(name) && retirement.zakatability === 'conditional_age') {
-        const isUnderAge = getRetirementAge(data) < (retirement.exemption_age ?? 59.5);
-        if (isUnderAge && percent > 0 && data.separatedPlanBalance && data.separatedPlanBalance < data.fourOhOneKVestedBalance) return 'Only the plan of the employer you left counts.';
-        if (isUnderAge && percent === 0) return "You can't take it out without a penalty until you are 59½.";
+    const { account, country } = findAccountByName(name) ?? {};
+    if (account?.kind === 'contributions') return SHARE_OF_COMPANIES;
+    const isRestricted = account?.kind === 'locked' || account?.kind === 'growth';
+    if (isRestricted && retirement.zakatability === 'conditional_age') {
+        const age = applyLaw(config, country).assets.retirement.exemption_age!;
+        const isUnderAge = getRetirementAge(data) < age;
+        if (isUnderAge && percent > 0 && data.separatedPlanBalance && data.separatedPlanBalance < value) return 'Only the plan of the employer you left counts.';
+        if (isUnderAge && percent === 0) return `You can't take it out ${country?.retirement.law?.penalty_rate === 1 ? '' : 'without a penalty '}until you are ${formatAge(age)}.`;
         return data.isFirstRetirementAccessYear ? 'It is what is left after tax.' : SHARE_OF_COMPANIES;
     }
-    if (RETIREMENT_ITEMS.includes(name) && retirement.zakatability === 'net_accessible') {
+    if (isRestricted && retirement.zakatability === 'net_accessible') {
         return percent === 0 ? "You can't take it out today." : 'It is what you could take out today, after tax and penalties.';
     }
     if (percent > 0) return 'It stands for what the fund holds that counts.';
