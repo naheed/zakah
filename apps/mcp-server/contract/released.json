@@ -1,5 +1,5 @@
 {
- "version": "1.3.0",
+ "version": "1.4.0",
  "resources": [
   "ui://zakatflow/calculator-widget.html"
  ],
@@ -59,6 +59,7 @@
        "staked_assets",
        "staked_rewards",
        "liquidity_pool",
+       "bonds",
        "active_trading",
        "reits",
        "dividends",
@@ -103,6 +104,7 @@
        "staked_assets",
        "staked_rewards",
        "liquidity_pool",
+       "bonds",
        "active_trading",
        "reits",
        "dividends",
@@ -266,6 +268,7 @@
           "staked_assets",
           "staked_rewards",
           "liquidity_pool",
+          "bonds",
           "active_trading",
           "reits",
           "dividends",
@@ -435,6 +438,10 @@
           "minimum": 0
          },
          "stocks": {
+          "type": "number",
+          "minimum": 0
+         },
+         "bonds": {
           "type": "number",
           "minimum": 0
          },
@@ -611,6 +618,10 @@
           "type": "number",
           "minimum": 0
          },
+         "bonds": {
+          "type": "number",
+          "minimum": 0
+         },
          "active_trading": {
           "type": "number",
           "minimum": 0
@@ -771,6 +782,7 @@
              "staked_assets",
              "staked_rewards",
              "liquidity_pool",
+             "bonds",
              "active_trading",
              "reits",
              "dividends",
@@ -868,6 +880,10 @@
         "minimum": 0
        },
        "stocks": {
+        "type": "number",
+        "minimum": 0
+       },
+       "bonds": {
         "type": "number",
         "minimum": 0
        },
@@ -1058,7 +1074,7 @@
    "name": "calculate_zakat",
    "resourceUri": "ui://zakatflow/calculator-widget.html",
    "annotations": {
-    "readOnlyHint": true,
+    "readOnlyHint": false,
     "destructiveHint": false,
     "idempotentHint": true,
     "openWorldHint": false
@@ -1120,6 +1136,10 @@
       "minimum": 0
      },
      "stocks": {
+      "type": "number",
+      "minimum": 0
+     },
+     "bonds": {
       "type": "number",
       "minimum": 0
      },
@@ -1600,7 +1620,7 @@
    "name": "compare_madhabs",
    "resourceUri": "ui://zakatflow/calculator-widget.html",
    "annotations": {
-    "readOnlyHint": true,
+    "readOnlyHint": false,
     "destructiveHint": false,
     "idempotentHint": true,
     "openWorldHint": false
@@ -1680,6 +1700,10 @@
       "minimum": 0
      },
      "stocks": {
+      "type": "number",
+      "minimum": 0
+     },
+     "bonds": {
       "type": "number",
       "minimum": 0
      },
@@ -2201,6 +2225,10 @@
       "type": "number",
       "minimum": 0
      },
+     "bonds": {
+      "type": "number",
+      "minimum": 0
+     },
      "retirement": {
       "type": "number",
       "minimum": 0
@@ -2652,6 +2680,7 @@
             "staked_rewards",
             "liquidity_pool",
             "stocks",
+            "bonds",
             "active_trading",
             "reits",
             "dividends",
@@ -2767,6 +2796,7 @@
              "staked_rewards",
              "liquidity_pool",
              "stocks",
+             "bonds",
              "active_trading",
              "reits",
              "dividends",
@@ -2871,6 +2901,7 @@
              "staked_rewards",
              "liquidity_pool",
              "stocks",
+             "bonds",
              "active_trading",
              "reits",
              "dividends",

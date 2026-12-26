@@ -66,12 +66,7 @@ describe('a methodology with the v1.2.0 fields', () => {
     });
 });
 
-describe.each(PRESETS)('%s, which has none of them', (madhab) => {
-    it('treats every investment fund as a passive investment', () => {
-        const passive = run({ madhab, passiveInvestmentsValue: 10_000 }).totalAssets;
-        for (const type of FUND_TYPES) expect(run({ madhab, investmentFunds: { [type]: 10_000 } }).totalAssets).toBeCloseTo(passive, 6);
-    });
-
+describe.each(PRESETS)('%s, which has no rule for pensions or service receivables', (madhab) => {
     it('treats service receivables as other receivables', () => {
         expect(run({ madhab, hasBusiness: true, businessServiceReceivables: 3_000 }).totalAssets)
             .toBe(run({ madhab, hasBusiness: true, businessCashAndReceivables: 3_000 }).totalAssets);

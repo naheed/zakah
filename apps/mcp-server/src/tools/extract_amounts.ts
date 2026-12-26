@@ -19,7 +19,7 @@ import type { FinancialInput } from "./financial_input.js";
 
 type Field = keyof FinancialInput;
 type Category =
-    | 'cash' | 'gold' | 'silver' | 'stocks' | 'crypto' | 'retirement' | 'loans'
+    | 'cash' | 'gold' | 'silver' | 'stocks' | 'bonds' | 'crypto' | 'retirement' | 'loans'
     | 'jewelry' | 'mortgage' | 'rent' | 'income' | 'expenses' | 'bills';
 
 export const UNITS = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'NZD', 'SGD', 'HKD', 'INR', 'PKR', 'SAR', 'AED', 'JPY', 'MYR', 'other_currency', 'grams', 'count'] as const;
@@ -90,9 +90,12 @@ const KEYWORDS: [category: Category, pattern: string][] = [
     ['bills', 'bills'],
     ['retirement', String.raw`(?:401|403|457)\s*\(?[kb]\)?|(?:roth\s+|traditional\s+)?ira|retirement(?:\s+savings)?`],
     ['loans', String.raw`(?:student\s+)?loans?|debts?|credit\s+cards?`],
+    ['bonds', String.raw`(?:(?:savings?|treasury|corporate|government|municipal)\s+)?bonds?(?:\s+(?:index\s+)?(?:funds?|etfs?))?|treasur(?:y\s+(?:bills?|notes?)|ies)|t-bills?`],
     ['cash', String.raw`cash|checking|savings?|bank`],
-    ['gold', String.raw`gold(?:\s+jewell?e?ry)?`],
-    ['silver', String.raw`silver(?:\s+jewell?e?ry)?`],
+    // A mining company is a business that holds little metal
+    ['stocks', String.raw`(?:gold|silver)\s+(?:mining|miners?)(?:\s+(?:compan(?:y|ies)|stocks?|shares?|etfs?|funds?))*`],
+    ['gold', String.raw`gold(?:\s+(?:jewell?e?ry|etfs?|funds?))?`],
+    ['silver', String.raw`silver(?:\s+(?:jewell?e?ry|etfs?|funds?))?`],
     ['jewelry', String.raw`jewell?e?ry`],
     ['stocks', String.raw`stocks?|investments?|shares?|etfs?|index\s+funds?`],
     ['crypto', String.raw`crypto(?:currency)?|bitcoins?|btc|eth(?:ereum)?`],
@@ -374,12 +377,14 @@ function classify({ amount, category, word, context }: Item): Outcome {
                 if (amount.unit === 'grams') return ask('jewelry_value', jewelry);
                 return /\b(?:wear(?:able|ing)?|worn|personal)\b/.test(context) ? to(jewelry) : ask('jewelry_use', jewelry, bullion);
             }
-            return /\b(?:coins?|bars?|bullion|investment)\b/.test(context) ? to(bullion) : ask('bullion_or_jewelry', bullion, jewelry);
+            return /\b(?:coins?|bars?|bullion|investment|etfs?|funds?)\b/.test(context) ? to(bullion) : ask('bullion_or_jewelry', bullion, jewelry);
         }
         case 'jewelry':
             return ask('jewelry_metal_and_use', 'gold_jewelry', 'silver_jewelry', 'gold_value', 'silver_value');
         case 'stocks':
             return value === 0 ? to('stocks') : classifyStocks(value, context);
+        case 'bonds':
+            return to('bonds');
         case 'crypto':
             return to(/\bstak(?:ed|ing)\b/.test(context) ? 'staked_assets' : 'crypto');
         case 'retirement':

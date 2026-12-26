@@ -34,8 +34,9 @@ export function createZakatReport(data: ZakatFormData, calculations: ZakatCalcul
 // --- Constants ---
 export const SILVER_NISAB_GRAMS = 595;
 export const GOLD_NISAB_GRAMS = 85;
-export const SILVER_PRICE_PER_OUNCE = 73.00; // Fallback, overridden by live data from useNisab
-export const GOLD_PRICE_PER_OUNCE = 4900; // Fallback, overridden by live data from useNisab
+// Backup prices, used only when the day's prices can't be loaded. Rounded from 2026-12-25.
+export const SILVER_PRICE_PER_OUNCE = 42.60;
+export const GOLD_PRICE_PER_OUNCE = 3640;
 export const GRAMS_PER_OUNCE = 31.1035;
 
 export const ZAKAT_RATE = 0.025; // 2.5% for lunar year

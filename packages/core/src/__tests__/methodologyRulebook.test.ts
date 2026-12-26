@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { calculateAllMethodologies, calculateZakat, defaultFormData } from '../zakatCalculations';
-import { ZAKAT_PRESETS } from '../config';
+import { FUND_TYPES, ZAKAT_PRESETS } from '../config';
 import type { EnhancedAssetBreakdown, Madhab, ZakatCalculationResult, ZakatFormData } from '../zakatTypes';
 import {
-    ALL_CATEGORIES_ON, ASSET_FIELDS, ASSET_SHARES, CATEGORY_FLAGS, DEFAULT_NISAB, LIABILITY_FIELDS,
+    ALL_CATEGORIES_ON, ASSET_FIELDS, ASSET_SHARES, CATEGORY_FLAGS, DEFAULT_NISAB, FUND_SHARES, LIABILITY_FIELDS,
     LIABILITY_MULTIPLIERS, MADHABS, NEVER_COUNTED, NISAB_GRAMS, NOT_MONEY, expectedZakat,
 } from './methodologyRulebook';
 
@@ -46,6 +46,12 @@ describe.each(MADHABS)('%s', (madhab) => {
             expect(result.zakatDue).toBeCloseTo(expectedZakat(madhab, amounts, { over59Half }).zakatDue, 4);
             expectBreakdownToMatch(result);
         });
+    });
+
+    it.each(FUND_TYPES)('counts the right share of a long-term %s fund', (type) => {
+        const result = run({ madhab, cashOnHand: 100_000, investmentFunds: { [type]: 10_000 } });
+        expect(result.totalAssets).toBeCloseTo(100_000 + 10_000 * FUND_SHARES[type][madhab], 4);
+        expectBreakdownToMatch(result);
     });
 
     it.each(LIABILITY_FIELDS)('deducts the right amount for %s', (field) => {

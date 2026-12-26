@@ -39,7 +39,8 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
             title: "Compare Methodologies",
             description: `Compare Zakat calculations across 2-4 Islamic jurisprudence methodologies side-by-side. Uses each method’s default Nisab standard. If the user previously chose an override, confirm a switch to defaults or use separate calculate_zakat calls to retain it. ${INPUT_RULES} Returns the amounts entered and what each method counts differently, excludes and deducts. Shows how different schools of thought affect the Zakat obligation for the same financial inputs. ${COUNTING_NOTICE} NOTE: ZakatFlow provides calculations, not fatwas.`,
             annotations: {
-                readOnlyHint: true,
+                // Each estimate saves an anonymized usage record
+                readOnlyHint: false,
                 destructiveHint: false,
                 openWorldHint: false,
                 idempotentHint: true,

@@ -35,11 +35,11 @@ export const financialFields = {
     cash: z.number().nonnegative().describe("Total liquid cash: checking accounts, savings, cash on hand, digital wallets (PayPal/Venmo/CashApp), and foreign currency combined."),
 
     // ─── Precious Metals ─────────────────────────────────────
-    gold_value: z.number().nonnegative().optional().describe("Value of gold INVESTMENT (coins, bars, bullion) in USD. Always 100% zakatable. Gold the user wears belongs in gold_jewelry, and a weight in gold_grams."),
+    gold_value: z.number().nonnegative().optional().describe("Value of gold INVESTMENT (coins, bars, bullion, and funds that hold physical gold) in USD. Always 100% zakatable. Gold the user wears belongs in gold_jewelry, and a weight in gold_grams."),
     gold_grams: z.number().nonnegative().optional().describe("Weight of gold in grams (converted to USD at the current price). Send this or gold_value, not both. Counted as pure gold unless gold_karat is given."),
     gold_karat: z.number().min(1).max(24).optional().describe("Purity of gold_grams in karats, such as 24, 22 or 18. 22 karat gold counts at 22/24 of its weight. Applies only to gold_grams. Omit it if unknown. Pure gold is then assumed."),
     gold_jewelry: z.number().nonnegative().optional().describe(`Value of WEARABLE gold jewelry in USD. Jewelry of an unknown metal does not belong here until the user says it is gold. ${WORN_JEWELRY_RULE}`),
-    silver_value: z.number().nonnegative().optional().describe("Value of silver INVESTMENT in USD."),
+    silver_value: z.number().nonnegative().optional().describe("Value of silver INVESTMENT in USD, including funds that hold physical silver."),
     silver_grams: z.number().nonnegative().optional().describe("Weight of silver in grams (converted to USD at the current price). Send this or silver_value, not both."),
     silver_jewelry: z.number().nonnegative().optional().describe(`Value of wearable silver jewelry in USD. ${WORN_JEWELRY_RULE}`),
 
@@ -51,7 +51,8 @@ export const financialFields = {
     liquidity_pool: z.number().nonnegative().optional().describe("Current redeemable value of liquidity pool positions (e.g., Uniswap LP tokens; 100% in most methodologies, 0% principal while held under Bradford where only yield/sale proceeds are zakatable)."),
 
     // ─── Investments ─────────────────────────────────────────
-    stocks: z.number().nonnegative().optional().describe("Value of stocks, index funds, ETFs, mutual funds, or other equity investments HELD LONG TERM. Unspecified stocks or investments may belong here, in active_trading or partly in each. Only the user knows which. This is the most common investment type. Subject to methodology-specific rates (e.g., Bradford 30%, Hanafi 100%)."),
+    stocks: z.number().nonnegative().optional().describe("Value of stocks, index funds, ETFs, mutual funds, or other equity investments HELD LONG TERM. Bonds and bond funds belong in bonds, and funds that hold gold in gold_value. Unspecified stocks or investments may belong here, in active_trading or partly in each. Only the user knows which. This is the most common investment type. Subject to methodology-specific rates (e.g., Bradford 30%, Hanafi 100%)."),
+    bonds: z.number().nonnegative().optional().describe("Principal of bonds, Treasuries and bond funds, without the interest. 100% zakatable, unlike stocks. An amount counted here is not also in stocks."),
     active_trading: z.number().nonnegative().optional().describe("Value of day-trading portfolios or short-term speculative investments. 100% zakatable. An amount counted here is not also in stocks."),
     reits: z.number().nonnegative().optional().describe("Value of equity REIT investments (avoid mortgage REITs). Treated like passive stock investments."),
     dividends: z.number().nonnegative().optional().describe("Dividends received and still held. They are added to cash, so cash must exclude any amount entered here. May require purification if from non-halal sources."),
@@ -84,7 +85,7 @@ export const financialFields = {
     livestock: z.number().nonnegative().optional().describe("Value of livestock held for trade (not personal use animals)."),
 
     // ─── Debt Owed TO You ────────────────────────────────────
-    good_debt_owed: z.number().nonnegative().optional().describe("Money owed TO the user that is collectible (borrower is willing and able to repay). Zakatable."),
+    good_debt_owed: z.number().nonnegative().optional().describe("Money owed TO the user that is collectible (borrower is willing and able to repay). Most methodologies count it every year. Maliki counts a loan once, when it is repaid."),
     bad_debt_recovered: z.number().nonnegative().optional().describe("Bad debt that was recovered this year. Zakatable in the year of recovery."),
 
     // ─── Liabilities (Deductions) ────────────────────────────
@@ -124,7 +125,7 @@ export function treatmentNotes(input: FinancialInput, passiveRates: number[]): s
     const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
     return [
         ...(input.stocks && passiveRates.some((rate) => rate !== 1)
-            ? [`The ${usd(input.stocks)} in stocks was treated as held long term. Any part that is actively traded counts in full.`] : []),
+            ? [`The ${usd(input.stocks)} in stocks was treated as held long term. Any part that is actively traded, in bonds or in a fund that holds gold counts in full.`] : []),
         ...(input.gold_grams && input.gold_karat === undefined
             ? [`The ${input.gold_grams.toLocaleString('en-US')} g of gold was valued as pure 24 karat. Lower purity is worth less, and gold_karat adjusts for it.`] : []),
         ...(input.dividends && input.cash
@@ -186,6 +187,7 @@ export function toFormData(
         // Investments
         activeInvestments: input.active_trading || 0,
         passiveInvestmentsValue: input.stocks || 0,
+        ...(input.bonds ? { investmentFunds: { fixed_income: input.bonds } } : {}),
         reitsValue: input.reits || 0,
         dividends: input.dividends || 0,
 
