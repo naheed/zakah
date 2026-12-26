@@ -35,7 +35,8 @@ const retirementAnswers = {
     first_retirement_access_year: financialFields.first_retirement_access_year,
 };
 const sessionInput = z.strictObject({
-    sessionId: z.string().describe("The session ID returned by start_session."),
+    sessionId: z.string()
+        .describe("The session ID returned by start_session in this conversation. The user never sees it, so never ask them for it. Without one, ask for their amounts again."),
     operation: z.enum(['add', 'set', 'remove', 'skip', 'reclassify', 'change_method', 'review', 'finish']).optional()
         .describe("Add a signed change, set an absolute balance (including reviewed zero), remove a balance, skip an empty category, reclassify money from one category to another, change method, review or finish. Omission preserves legacy signed additions."),
     expectedRevision: z.number().int().nonnegative().optional()
