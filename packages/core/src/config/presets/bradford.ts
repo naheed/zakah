@@ -21,7 +21,7 @@ export const bradford: ZakatMethodologyConfig = {
     meta: {
         id: 'bradford',
         name: 'Sheikh Joe Bradford',
-        version: '1.3.0',
+        version: '1.3.1',
         zmcs_version: '1.3.0',
         author: 'ZakatFlow Official',
         description: 'Contemporary rulings optimized for modern assets (401k, Crypto) where classical texts are silent. This is the default setting for ZakatFlow.',
@@ -43,6 +43,13 @@ export const bradford: ZakatMethodologyConfig = {
             silver_grams: 595.0,
             description: 'Uses silver standard (lower threshold) as the safer option for ensuring Zakat obligations are met.',
             tooltip: 'Uses silver standard (lower threshold) as the safer option for ensuring Zakat obligations are met.',
+            guidance: {
+                why: "Silver was the common currency in the Prophet's time and is the standard named most often in hadith. It is also lower, so more people give and more people are helped.",
+                sources: [
+                    { title: 'Sheikh Joe Bradford, Nisab: The Minimum Wealth Threshold', url: 'https://joebradford.substack.com/p/nisab-the-minimum-wealth-threshold' },
+                ],
+                basis: 'published',
+            },
         },
         zakat_rate: {
             lunar: 0.025,
@@ -60,6 +67,13 @@ export const bradford: ZakatMethodologyConfig = {
             description: 'All liquid cash holdings (checking, savings, digital wallets, foreign currency) are fully zakatable.',
             scholarly_basis: 'Unanimous scholarly consensus (Ijma\'): cash is zakatable wealth by definition.',
             tooltip: 'All liquid cash holdings (checking, savings, digital wallets) are fully zakatable.',
+            guidance: {
+                why: 'Cash is wealth you can use at once and own completely.',
+                sources: [
+                    { title: 'Sheikh Joe Bradford, How to Calculate Your Zakat', url: 'https://joebradford.substack.com/p/how-to-calculate-your-zakat' },
+                ],
+                basis: 'published',
+            },
         },
 
         // ── Precious Metals ──
@@ -75,6 +89,13 @@ export const bradford: ZakatMethodologyConfig = {
             },
             description: 'Investment metals are universally zakatable. Bradford rules jewelry zakatable as well (precautionary/Hanafi-aligned position).',
             tooltip: 'Investment metals are universally zakatable. Jewelry is also zakatable in this methodology (precautionary view).',
+            guidance: {
+                why: 'The hadith on gold and silver is general, and no text exempts jewelry that you wear.',
+                sources: [
+                    { title: 'Sheikh Joe Bradford, Zakat on Gold and Silver Jewelry', url: 'https://joebradford.net/zakat-gold-silver-jewelry-2/' },
+                ],
+                basis: 'published',
+            },
         },
 
         // ── Crypto ──
@@ -90,6 +111,13 @@ export const bradford: ZakatMethodologyConfig = {
             description: 'Cryptocurrency (BTC, ETH, stablecoins, staked principal & distributed rewards) is zakatable at 2.5% on full market value. DeFi LP tokens represent ongoing project equity: principal is not taxed annually while held—only yield/dividends received and gross proceeds upon sale are zakatable.',
             scholarly_basis: 'Simple Zakat Guide (3rd ed., pp. 69–76) & "Zakat on Cryptocurrency" (Feb 2026): Fungible crypto acts as currency/store of value (100% market value). Non-currency LP tokens representing project stakes are assessed on dividends/yield when received and on sales price when sold.',
             tooltip: 'Crypto & staking: 100% market value. DeFi LP tokens: principal exempt while held (only yield received or sale proceeds are zakatable).',
+            guidance: {
+                why: 'A coin that people accept as payment does the work of gold and silver, so it counts like money. A liquidity pool token is a share in a project that is still running, so you pay on what it pays out, and on the price when you sell it.',
+                sources: [
+                    { title: 'Sheikh Joe Bradford, Zakat on Cryptocurrency', url: 'https://joebradford.substack.com/p/zakat-on-cryptocurrency' },
+                ],
+                basis: 'published',
+            },
         },
 
         // ── Investments ──
@@ -114,6 +142,13 @@ export const bradford: ZakatMethodologyConfig = {
             description: 'Active trading: full market value (trade goods). Passive/long-term: 30% proxy. Bonds, bond funds and funds that hold gold: full value. REITs treated same as passive.',
             scholarly_basis: 'Bradford distinguishes between day-trader (full value) and long-term buy-and-hold (30% proxy for underlying assets). He treats the principal of a bond as a receivable, which is zakatable in full, and says to give the interest away.',
             tooltip: 'Active trading: full market value. Passive/long-term: 30% proxy rule applies to stocks. Bonds and gold funds: full value.',
+            guidance: {
+                why: 'A shareholder owns part of what the company has. Only its cash, stock and money owed to it are Zakatable, not its buildings and machines, so long-term shares count at an estimate of that part. Shares you trade are goods for sale.',
+                sources: [
+                    { title: 'Sheikh Joe Bradford, How to Calculate Your Zakat', url: 'https://joebradford.substack.com/p/how-to-calculate-your-zakat' },
+                ],
+                basis: 'published',
+            },
         },
 
         // ── Retirement ──
@@ -135,6 +170,13 @@ export const bradford: ZakatMethodologyConfig = {
             description: '401k/IRA exempt under 59.5 (Māl ḍimār — inaccessible wealth lacking milk tām and qudrah). A 401(k) or 403(b) stops being exempt earlier for someone who left that employer at 55 or later. In the first year of penalty-free access, assess the full balance after income tax, once. In later years, use 30% proxy on market value. Roth contributions: 30% proxy always. Cash distributions taken before retirement: zakatable on the amount withdrawn.',
             scholarly_basis: 'Based on the concept of "Māl ḍimār" (inaccessible wealth). Funds are not fully owned (Milk Tām) until penalty-free access (age 59.5). On access, zakat is paid once on the post-tax value, which stands in place of the restricted years. After that, the 30% proxy applies each year to estimate liquid zakatable assets. (Source: JoeBradford.net, "Zakat on Retirement, Health, and Education Accounts", March 2026. For leaving an employer after 55: "Zakat on your 401(k)", February 17, 2026, https://joebradford.substack.com/p/zakat-on-your-401k)',
             tooltip: '401k/IRA exempt under 59.5 (Māl ḍimār). First year of access: once on the after-tax balance. Later years: 30% proxy on market value.',
+            guidance: {
+                why: "You can't take money out of a 401(k) or a traditional IRA early without a penalty, so you don't fully own it yet. What you put into a Roth IRA you can take out at any age.",
+                sources: [
+                    { title: 'Sheikh Joe Bradford, Zakat on Retirement Accounts: A Complete Guide', url: 'https://joebradford.substack.com/p/zakat-on-retirement-accounts-a-complete' },
+                ],
+                basis: 'published',
+            },
         },
 
         // ── Education Savings ──
@@ -171,6 +213,13 @@ export const bradford: ZakatMethodologyConfig = {
             },
             description: 'Personal property = no Zakat. Rental = 2.5% of net income. Active property for sale = 2.5% of value. Inactive land banking = exempt until sold.',
             tooltip: 'Personal property = no Zakat. Rental = 2.5% of net income. Active property for sale = 2.5% of value. Inactive land banking = exempt until sold.',
+            guidance: {
+                why: 'A rental property is there to earn, so only its rent counts. Property that is up for sale is trade goods. Land you just hold is not up for sale, so Zakat is due once, when you sell it.',
+                sources: [
+                    { title: 'Simple Zakat Guide, 3rd ed., p. 64', url: 'https://simplezakatguide.com/' },
+                ],
+                basis: 'published',
+            },
         },
 
         // ── Business ──
@@ -181,6 +230,13 @@ export const bradford: ZakatMethodologyConfig = {
             description: 'Business Zakat on liquid assets and inventory. Fixed assets (equipment, machinery) are exempt.',
             scholarly_basis: 'Classical consensus: trade goods (cash + receivables + inventory) are zakatable. Fixed assets used in production are exempt (not \'urūḍ al-tijāra).',
             tooltip: 'Business Zakat on liquid assets and inventory. Fixed assets (equipment, machinery) are exempt.',
+            guidance: {
+                why: 'Equipment and buildings are the means of the work, not surplus wealth. Cash, goods for sale and money that customers will pay are.',
+                sources: [
+                    { title: 'Sheikh Joe Bradford, How to Calculate Your Zakat', url: 'https://joebradford.substack.com/p/how-to-calculate-your-zakat' },
+                ],
+                basis: 'published',
+            },
         },
 
         // ── Debts Owed To User ──
@@ -191,6 +247,13 @@ export const bradford: ZakatMethodologyConfig = {
             description: 'Good debts (collectible) are fully zakatable annually. Bad debts are exempt while uncollectible; upon recovery, pay Zakat for one year on receipt (precautionary view) or hold for one lunar year before paying.',
             scholarly_basis: 'Simple Zakat Guide (3rd ed., pp. 63, 79–82): Collectible loans are treated like cash in hand. For bad debts once actually recovered, no retroactive multi-year Zakat is due—pay for one year upon receipt (precautionary/Maliki option) or wait one lunar year (Hanafi option).',
             tooltip: 'Good debts (collectible) are fully zakatable. Bad debts are exempt until actually recovered.',
+            guidance: {
+                why: "A loan that will be repaid is like cash in your hand. Money you may never see isn't in your control, so it counts for one year once it is repaid, not for the years before.",
+                sources: [
+                    { title: 'Simple Zakat Guide, 3rd ed., pp. 63, 79–82', url: 'https://simplezakatguide.com/' },
+                ],
+                basis: 'published',
+            },
         },
 
         // ── Trusts ──
@@ -199,6 +262,10 @@ export const bradford: ZakatMethodologyConfig = {
             irrevocable_rate: 1.0,
             description: 'Trusts are look-through entities. Zakat is due on the underlying assets if the beneficiary has ownership/access. Bradford applies the principle of milk tām: if the grantor or beneficiary retains actual control, Zakat is due.',
             tooltip: 'Trusts are look-through entities. Zakat is due on the underlying assets if the beneficiary has ownership.',
+            guidance: {
+                why: 'Zakat follows ownership. Money in a trust is yours to count if you can still take it out, and not if you have given up control of it.',
+                basis: 'our_reading',
+            },
         },
     },
 
@@ -221,5 +288,12 @@ export const bradford: ZakatMethodologyConfig = {
         },
         description: 'Only immediately due debts and expenses reduce zakatable wealth. Future installments and long-term loan balances are not deductible.',
         tooltip: 'Immediately due only: Deduct current month\'s mortgage, living expenses, and loan installment, plus credit cards and unpaid bills due now.',
+        guidance: {
+            why: "Zakat is due on wealth that you truly have. What a creditor can demand today is already theirs. Later installments can't be demanded yet, so they don't lower your Zakat.",
+            sources: [
+                { title: 'Sheikh Joe Bradford, Deducting Debt from Your Zakat Calculation', url: 'https://joebradford.substack.com/p/deducting-debt-from-your-zakat-calculation' },
+            ],
+            basis: 'published',
+        },
     },
 };

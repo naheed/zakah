@@ -16,8 +16,10 @@
  */
 
 import { ZAKAT_PRESETS, type ZakatFormData, calculateNisab, formatCurrency } from "@zakatflow/core";
+import { getMethodGuidance } from "@/content/methodGuidance";
 import { getDipRule, getLearnMore, hawlContent, nisabContent, nisabReasons } from "@/content/steps";
 import { useMetalPrices } from "@/hooks/useMetalPrices";
+import { MethodReason } from "./MethodReason";
 import { RichText } from "./RichText";
 import { Why } from "./Why";
 
@@ -28,7 +30,7 @@ export function NisabNote({ data }: { data: ZakatFormData }) {
   const { gold_grams, silver_grams } = method.thresholds.nisab;
   const nisab = (standard: "gold" | "silver") =>
     formatCurrency(calculateNisab(silverPrice, goldPrice, standard, gold_grams, silver_grams), data.currency);
-  const intros = nisabContent.introByMethodology as Record<string, { summary: string } | undefined>;
+  const guidance = getMethodGuidance("nisab", data);
   const explanation = getLearnMore(nisabContent, method)
     .replace("{goldGrams}", String(gold_grams)).replace("{silverGrams}", String(silver_grams))
     .replace("{gold}", nisab("gold")).replace("{silver}", nisab("silver"));
@@ -41,7 +43,7 @@ export function NisabNote({ data }: { data: ZakatFormData }) {
         about="The nisab"
         className="text-muted-foreground"
       >
-        <p>{(intros[data.madhab] ?? intros.balanced)!.summary}</p>
+        {guidance && <MethodReason guidance={guidance} />}
         <p className="font-semibold">{nisabContent.learnMore!.title}</p>
         <RichText content={explanation} />
         <RichText content={nisabReasons[data.nisabStandard]} />

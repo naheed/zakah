@@ -68,11 +68,11 @@ test.describe('Links to a methodology or step', () => {
     });
 
     test('each step explains the rule of the chosen methodology', async ({ page }) => {
-        for (const step of ['investments', 'liabilities']) {
+        for (const [step, source] of [['investments', 'NZF, Zakat on Stocks and Shares'], ['liabilities', 'NZF, Deductible Liabilities']]) {
             await page.goto(`/?methodology=uk_nzf&step=${step}`);
             await page.getByRole('button', { name: /^Why\? (Investments|What you owe)$/ }).click();
-            await expect(page.getByText("UK, based on NZF's published guidance")).toBeVisible();
-            await expect(page.getByText(/^(Long-term investments use the 30% rule|Under Sheikh Joe Bradford)/)).toHaveCount(0);
+            await expect(page.getByRole('link', { name: source })).toBeVisible();
+            await expect(page.getByRole('link', { name: /^Sheikh Joe Bradford/ })).toHaveCount(0);
         }
     });
 

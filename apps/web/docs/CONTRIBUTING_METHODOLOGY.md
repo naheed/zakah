@@ -20,12 +20,13 @@ Create a new TypeScript file in `packages/core/src/config/presets/` (e.g., `my_m
 - **Metadata**: Define the `meta` section with a unique ID, descriptive name, author, ZMCS version, tier, and source attribution (`reference`)
 - **Rules**: Configure `thresholds`, `assets`, and `liabilities` sections according to scholarly references
 - **Documentation**: Every section must include `description` and `scholarly_basis` strings citing authoritative sources
+- **Reasons**: Add `guidance` with the reason for each rule in plain words, and its sources. The calculator shows it under "Why?". Don't write text for a methodology in the website's code
 
 ```typescript
 import { ZakatMethodologyConfig } from '../types';
 
 /**
- * My Custom Methodology — ZMCS v1.1.0 Configuration
+ * My Custom Methodology — ZMCS v1.3.0 Configuration
  *
  * Based on [source scholar/institution] rulings on Zakat calculation.
  * Key positions:
@@ -39,7 +40,7 @@ export const MY_METHODOLOGY_CONFIG: ZakatMethodologyConfig = {
     id: 'my-methodology-v1',
     name: 'My Custom Methodology',
     version: '1.0.0',
-    zmcs_version: '1.1.0',
+    zmcs_version: '1.3.0',
     author: 'Scholar Name / Institution',
     description: 'Brief summary of key positions and approach.',
     ui_label: 'My Methodology',
@@ -109,6 +110,11 @@ export const MY_METHODOLOGY_CONFIG: ZakatMethodologyConfig = {
       distributions_always_zakatable: true,
       description: 'Explain the retirement approach.',
       scholarly_basis: 'Cite fatwa or classical precedent.',
+      guidance: {
+        why: 'The reason, in plain words, without rates or ages.',
+        sources: [{ title: 'Name of the ruling', url: 'https://example.com/fatwa' }],
+        basis: 'published',  // or 'our_reading' if no source gives this reason
+      },
     },
     real_estate: {
       primary_residence: { zakatable: false },

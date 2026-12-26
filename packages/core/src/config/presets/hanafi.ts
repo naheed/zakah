@@ -46,7 +46,7 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
     meta: {
         id: 'hanafi-standard',
         name: 'Hanafi',
-        version: '1.2.0',
+        version: '1.2.1',
         zmcs_version: '1.3.0',
         author: 'ZakatFlow Official',
         description: 'Classical Hanafi: jewelry zakatable, full debt deduction, net accessible retirement, 100% investments.',
@@ -68,6 +68,10 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
             year_rule: 'start_and_end', // ZAKAT_JURISPRUDENCE.md, section 2.3
             description: 'Hanafi Nisab: 87.48g gold (20 Mithqal) or 612.36g silver (200 Dirhams). Hanafi scholars convert the classical units to slightly heavier modern weights than the 85g and 595g used by other schools.',
             tooltip: 'Hanafi Nisab: 87.48g gold (20 Mithqal) or 612.36g silver (200 Dirhams).',
+            guidance: {
+                why: 'The silver standard is lower, so more people give and more people are helped. If you own only gold, the gold standard applies.',
+                basis: 'our_reading',
+            },
         },
         zakat_rate: {
             lunar: 0.025,
@@ -84,6 +88,13 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
             description: 'All cash holdings are fully zakatable.',
             scholarly_basis: 'Quran 9:34-35: "Those who hoard gold and silver and do not spend them in the way of Allah — give them tidings of a painful punishment." Hadith in Sahih Muslim (Book of Zakat): The Prophet ﷺ prescribed Zakat on gold and silver. Cash is the modern equivalent of gold and silver coinage (thaman). Consensus (ijma\') of all four schools.',
             tooltip: 'All cash holdings are fully zakatable.',
+            guidance: {
+                why: 'Money does today what gold and silver coins did, and scholars agree that Zakat is due on those.',
+                sources: [
+                    { title: 'Quran 9:34-35' },
+                ],
+                basis: 'published',
+            },
         },
 
         precious_metals: {
@@ -98,6 +109,13 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
             },
             description: 'All gold and silver is zakatable — investment and personal jewelry alike.',
             tooltip: 'All gold and silver is zakatable — investment and personal jewelry alike.',
+            guidance: {
+                why: "Gold and silver are money by nature, and making jewelry from them doesn't change that.",
+                sources: [
+                    { title: "Al-Kasani, Badai' al-Sanai'" },
+                ],
+                basis: 'published',
+            },
         },
 
         crypto: {
@@ -111,6 +129,10 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
             description: 'Crypto classified as trade goods or currency — fully zakatable at market value on the assessment date.',
             scholarly_basis: 'Contemporary Hanafi scholars apply analogical reasoning (qiyās) to classify cryptocurrency as either currency (nuqūd) based on its medium-of-exchange function, or trade goods (\'urūḍ al-tijāra) based on its store-of-value function. In either case, it is fully zakatable at market value. Dar al-Ifta al-Misriyyah (2018) and various Hanafi muftis have issued fatwas supporting zakatability.',
             tooltip: 'Crypto classified as trade goods or currency — fully zakatable.',
+            guidance: {
+                why: "People accept it in payment and trade it, so it counts like money or like goods for sale. Either way it counts at today's value.",
+                basis: 'our_reading',
+            },
         },
 
         investments: {
@@ -130,6 +152,14 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
             description: 'All investments at full market value. Stocks treated as trade goods.',
             scholarly_basis: 'Classical Hanafi: \'urūḍ al-tijāra (trade goods) are valued at market price (al-qīma al-sūqiyya) on the Zakat assessment date. Al-Marghinani in Al-Hidaya confirms valuation at current market price.',
             tooltip: '100% of market value is zakatable. Stocks are treated as trade goods.',
+            guidance: {
+                why: "Shares are trade goods, so they count at the price they would sell for. Shares you were promised but don't own yet, such as unvested RSUs, aren't yours to count.",
+                sources: [
+                    { title: "Al-Kasani, Badai' al-Sanai'" },
+                    { title: 'Al-Marghinani, Al-Hidaya' },
+                ],
+                basis: 'published',
+            },
         },
 
         retirement: {
@@ -146,6 +176,10 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
             description: 'Zakatable on net accessible amount: vested balance minus taxes and early withdrawal penalties.',
             scholarly_basis: 'Mainstream contemporary Hanafi application: Zakat is due on what you could access today. Early withdrawal penalties and taxes reduce the net accessible amount, as they represent costs that diminish the owner\'s actual claim (milk tām). This is the position of most contemporary Hanafi scholars including those at Dar al-Ifta and SeekersGuidance. Note: Imam Tahir Anwar holds the stricter "full balance" view — see his dedicated preset.',
             tooltip: 'Zakatable on net accessible amount: vested balance minus taxes and early withdrawal penalties.',
+            guidance: {
+                why: 'Tax and penalties reduce what you can really claim, so only what you could take out today is fully yours.',
+                basis: 'our_reading',
+            },
         },
 
         real_estate: {
@@ -155,6 +189,10 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
             land_banking: { zakatable: true, rate: 1.0, description: 'Held for appreciation — trade goods by intent (niyyat al-tijāra).' },
             description: 'Personal property exempt. Rental income zakatable. Trade property at full value.',
             tooltip: 'Personal property exempt. Rental income zakatable. Trade property at full value.',
+            guidance: {
+                why: "A rental property is there to earn, not to be sold, so its rent counts and its value doesn't. Property bought to sell is trade goods.",
+                basis: 'our_reading',
+            },
         },
 
         business: {
@@ -164,6 +202,13 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
             description: 'Cash, receivables, and inventory are fully zakatable. Fixed assets (machinery, buildings) are exempt.',
             scholarly_basis: 'Al-Kasani in Badai\' al-Sanai\': trade goods (\'urūḍ al-tijāra) — including inventory and receivables — are zakatable at market value. Fixed assets used in production (ālāt al-hirfa) are exempt as they are personal-use tools, not items of trade.',
             tooltip: 'Cash, receivables, and inventory are fully zakatable. Fixed assets (machinery, buildings) are exempt.',
+            guidance: {
+                why: 'Goods for sale count at the price they would sell for. Equipment is a tool of the trade, not something to sell.',
+                sources: [
+                    { title: "Al-Kasani, Badai' al-Sanai'" },
+                ],
+                basis: 'published',
+            },
         },
 
         debts_owed_to_user: {
@@ -173,6 +218,13 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
             description: 'Good debts (dayn qawī — owed by a willing, solvent debtor) are fully zakatable. Bad debts (dayn ḍa\'īf) are not zakatable until actually recovered.',
             scholarly_basis: 'Hanafi fiqh classifies debts into three categories: strong (dayn qawī, e.g., trade receivables), medium (dayn mutawassiṭ, e.g., loans), and weak (dayn ḍa\'īf, e.g., inheritance before possession). Al-Kasani: strong debts are zakatable immediately; weak debts only upon recovery of Nisab equivalent.',
             tooltip: 'Good debts zakatable. Bad debts upon recovery only.',
+            guidance: {
+                why: "A loan that will be repaid is as good as money you hold. Money you may never see isn't in your control, so nothing is due for the past years. Once it is repaid, it counts with your other wealth.",
+                sources: [
+                    { title: "Al-Kasani, Badai' al-Sanai'" },
+                ],
+                basis: 'published',
+            },
         },
 
         trusts: {
@@ -180,6 +232,10 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
             irrevocable_rate: 1.0,
             description: 'Revocable trusts: grantor retains ownership (milk tām), so assets are fully zakatable. Irrevocable trusts: zakatable if the beneficiary has actual access and control.',
             tooltip: 'Trusts are look-through entities. Zakat on underlying assets if ownership/access exists.',
+            guidance: {
+                why: 'Zakat follows ownership. Money in a trust is yours to count if you can still take it out, and not if you have given up control of it.',
+                basis: 'our_reading',
+            },
         },
     },
 
@@ -202,5 +258,13 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
         },
         description: 'Hanafi: debts are a full offset against zakatable wealth. Long-term loans deduct the next 12 monthly payments, and living expenses deduct one month.',
         tooltip: 'Full deduction: all debts reduce zakatable wealth. "Debt weakens ownership".',
+        guidance: {
+            why: 'Zakat is due from people who have more than they need, and someone in debt has less than it seems.',
+            sources: [
+                { title: "Al-Kasani, Badai' al-Sanai'" },
+                { title: 'Al-Marghinani, Al-Hidaya' },
+            ],
+            basis: 'published',
+        },
     },
 };

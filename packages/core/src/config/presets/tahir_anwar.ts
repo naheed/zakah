@@ -59,8 +59,8 @@ export const TAHIR_ANWAR_CONFIG: ZakatMethodologyConfig = {
     meta: {
         id: 'tahir-anwar-hanafi',
         name: 'Imam Tahir Anwar (Hanafi)',
-        version: '1.1.0',
-        zmcs_version: '1.0.0',
+        version: '1.1.1',
+        zmcs_version: '1.3.0',
         author: 'ZakatFlow Official (based on Imam Tahir Anwar teachings)',
         description: 'Hanafi "strong ownership" approach: full retirement balance zakatable, jewelry zakatable, 100% investment market value, full debt deduction for short-term debts.',
         ui_label: 'Imam Tahir Anwar',
@@ -83,6 +83,10 @@ export const TAHIR_ANWAR_CONFIG: ZakatMethodologyConfig = {
             year_rule: 'start_and_end', // ZAKAT_JURISPRUDENCE.md, section 2.3
             description: 'Standard Hanafi Nisab: 87.48g gold (20 Mithqal) or 612.36g silver (200 Dirhams). Silver standard preferred (lower threshold, more inclusive).',
             tooltip: 'Standard Hanafi Nisab: 87.48g gold (20 Mithqal) or 612.36g silver (200 Dirhams). Silver standard preferred.',
+            guidance: {
+                why: 'The silver standard is lower, so more people give and nobody who owes Zakat is missed.',
+                basis: 'our_reading',
+            },
         },
         zakat_rate: {
             lunar: 0.025,
@@ -100,6 +104,13 @@ export const TAHIR_ANWAR_CONFIG: ZakatMethodologyConfig = {
             description: 'All liquid cash holdings are fully zakatable.',
             scholarly_basis: 'Unanimous consensus (Ijma\').',
             tooltip: 'All liquid cash holdings are fully zakatable.',
+            guidance: {
+                why: 'Money does today what gold and silver coins did, and scholars agree that Zakat is due on those.',
+                sources: [
+                    { title: 'Quran 9:34-35' },
+                ],
+                basis: 'published',
+            },
         },
 
         // ── Precious Metals ──
@@ -115,6 +126,13 @@ export const TAHIR_ANWAR_CONFIG: ZakatMethodologyConfig = {
             },
             description: 'All gold and silver — investment or jewelry — is zakatable. Hanafi foundational principle.',
             tooltip: 'ALL gold and silver jewelry is zakatable, including worn jewelry. Hanafi position.',
+            guidance: {
+                why: "Gold and silver are money by nature, and making jewelry from them doesn't change that.",
+                sources: [
+                    { title: "Al-Kasani, Badai' al-Sanai'" },
+                ],
+                basis: 'published',
+            },
         },
 
         // ── Crypto ──
@@ -129,6 +147,10 @@ export const TAHIR_ANWAR_CONFIG: ZakatMethodologyConfig = {
             description: 'Cryptocurrency treated as trade goods (\'urūḍ al-tijāra) — full market value zakatable.',
             scholarly_basis: 'Contemporary Hanafi scholars apply the principle of analogical reasoning (qiyās) to classify crypto as either currency or trade goods, both of which are zakatable at full value.',
             tooltip: 'Crypto treated as trade goods — full market value zakatable.',
+            guidance: {
+                why: 'By our reading, crypto has value that people accept and trade, so it counts like money. That includes what you hold in a liquidity pool. Staking rewards count once you can use them.',
+                basis: 'our_reading',
+            },
         },
 
         // ── Investments ──
@@ -149,6 +171,10 @@ export const TAHIR_ANWAR_CONFIG: ZakatMethodologyConfig = {
             description: 'All investments at full market value. Active and passive treated equally — your ownership stake is your zakatable amount.',
             scholarly_basis: 'Hanafi fiqh treats stocks as trade goods (\'urūḍ al-tijāra) valued at market price on the Zakat assessment date.',
             tooltip: '100% of market value is zakatable. No proxy reduction.',
+            guidance: {
+                why: 'Shares are goods that you could sell today, so they count at the price you would get.',
+                basis: 'our_reading',
+            },
         },
 
         // ── Retirement ──
@@ -161,6 +187,13 @@ export const TAHIR_ANWAR_CONFIG: ZakatMethodologyConfig = {
             description: 'FULL vested balance is zakatable regardless of age, penalties, or access restrictions. Strong ownership (milk tām): if you own the money and it is legally yours, Zakat is due on it. No deduction for potential penalties or taxes — those are hypothetical until withdrawal.',
             scholarly_basis: 'Hanafi principle of strong ownership (milk tām): "The person possesses the capacity to exercise authority over the designated sum." Even with early withdrawal penalties, the funds are legally yours. The penalty is a cost of access, not a reduction in ownership. Supported by: Al-Hidaya (Al-Marghinani), Shariahboard.org ruling #234473. Imam Tahir Anwar teaches: Zakat on the full deposited amount if it meets Nisab, even if withdrawal is restricted.',
             tooltip: 'FULL vested balance is zakatable regardless of age or penalties. Strong ownership (milk tām).',
+            guidance: {
+                why: "The money is legally yours even while it is hard to reach. A penalty is the cost of taking it out, and doesn't make you own less.",
+                sources: [
+                    { title: 'Al-Marghinani, Al-Hidaya' },
+                ],
+                basis: 'published',
+            },
         },
 
         // ── Real Estate ──
@@ -186,6 +219,10 @@ export const TAHIR_ANWAR_CONFIG: ZakatMethodologyConfig = {
             },
             description: 'Hanafi real estate treatment: personal use exempt, income-producing = income zakatable, trade = full value.',
             tooltip: 'Hanafi: personal use exempt, income-producing = income zakatable, trade = full value.',
+            guidance: {
+                why: "A rental property is there to earn, not to be sold, so its rent counts and its value doesn't. Property bought to sell is trade goods.",
+                basis: 'our_reading',
+            },
         },
 
         // ── Business ──
@@ -196,6 +233,10 @@ export const TAHIR_ANWAR_CONFIG: ZakatMethodologyConfig = {
             description: 'Business Zakat on cash, receivables, and inventory. Fixed assets exempt.',
             scholarly_basis: 'Classical Hanafi: \'urūḍ al-tijāra (trade goods) are zakatable at market value. Fixed assets (āt al-hirfa) used in production are exempt.',
             tooltip: 'Business Zakat on cash, receivables, and inventory. Fixed assets exempt.',
+            guidance: {
+                why: 'Goods for sale are there to grow in value, so they count with the cash of the business. Equipment is a tool of the work, not something to sell.',
+                basis: 'our_reading',
+            },
         },
 
         // ── Debts Owed To User ──
@@ -206,6 +247,10 @@ export const TAHIR_ANWAR_CONFIG: ZakatMethodologyConfig = {
             description: 'Good debts are zakatable. Bad debts only upon actual recovery.',
             scholarly_basis: 'Hanafi: Receivable debts (dayn) owed by a solvent debtor are zakatable. Debts owed by an insolvent debtor are not zakatable until recovered.',
             tooltip: 'Good debts are zakatable. Bad debts only upon actual recovery.',
+            guidance: {
+                why: "A loan that will be repaid is as good as money you hold. Money you may never see isn't in your control, so nothing is due for the past years. Once it is repaid, it counts with your other wealth.",
+                basis: 'our_reading',
+            },
         },
 
         // ── Trusts ──
@@ -214,6 +259,10 @@ export const TAHIR_ANWAR_CONFIG: ZakatMethodologyConfig = {
             irrevocable_rate: 1.0,
             description: 'Trusts are look-through entities. Zakat is due on the underlying assets if the beneficiary has ownership (milk tām) and access.',
             tooltip: 'Trusts are look-through entities. Zakat on underlying assets if ownership/access exists.',
+            guidance: {
+                why: 'Zakat follows ownership. Money in a trust is yours to count if you can still take it out, and not if you have given up control of it.',
+                basis: 'our_reading',
+            },
         },
     },
 
@@ -236,5 +285,12 @@ export const TAHIR_ANWAR_CONFIG: ZakatMethodologyConfig = {
         },
         description: 'Deduct only your current month\'s obligations, not annualized projections or the balance of a long-term loan.',
         tooltip: 'Full deduction: Deduct only what you plan to pay this month.',
+        guidance: {
+            why: "A long-term loan isn't taken off your wealth. By our reading, the payment that is due now is a debt like any other bill, so it is.",
+            sources: [
+                { title: 'Imam Tahir Anwar, All Things Zakat: From Stocks to Livestock', url: 'https://www.youtube.com/watch?v=ZNBkJzQ9MPs' },
+            ],
+            basis: 'published',
+        },
     },
 };

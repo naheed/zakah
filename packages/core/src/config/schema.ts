@@ -47,7 +47,7 @@ import { z } from 'zod';
 //   `assets.investments.fund_rates`, `assets.business.service_receivables_rate`).
 //   v1.3.0 adds optional fields for rules that the calculators used to hold themselves
 //   (ages, flat tax rate, and rates for withdrawals, HSAs, dividends, recovered debts,
-//   unvested matches and trusts), and `meta.country`.
+//   unvested matches and trusts), `meta.country`, and `guidance` with the reason for a rule.
 //   Every v1.x config stays valid and calculates the same amounts. What a field means
 //   when it is left out is in RULE_DEFAULTS (config/defaults.ts).
 //
@@ -121,6 +121,26 @@ export const MetaSchema = z.object({
 });
 
 
+/**
+ * Why a rule is what it is, in plain words, for the person who follows it (v1.3.0).
+ * It gives the reason only. What the rule does, with its rates and ages, is worded from the rule itself.
+ */
+const GuidanceSchema = z.object({
+    why: z.string().trim().min(1)
+        .describe("The reason for the rule, in plain words for the person who follows it. Plain text: no page names, layout or HTML. Leave out rates and ages that the rule already states."),
+    sources: z.array(z.object({
+        title: z.string().trim().min(1).describe("Name of the ruling, book or article."),
+        url: z.string().url().regex(/^https?:/i).optional().describe("URL of the ruling, if it is online."),
+    })).optional()
+        .describe("Where the reason is published."),
+    basis: z.enum(['published', 'our_reading'])
+        .describe("'published' = the sources give this reason, so at least one is needed. 'our_reading' = the config's author explains the rule, and readers are told so."),
+}).refine(({ basis, sources }) => basis !== 'published' || !!sources?.length, {
+    path: ['sources'],
+    message: "Guidance with the basis 'published' needs at least one source",
+}).optional()
+    .describe("Optional reason for the rule, with its sources (v1.3.0).");
+
 // ---------------------------------------------------------------------------
 // 2. THRESHOLDS — Nisab and Zakat rates
 // ---------------------------------------------------------------------------
@@ -153,6 +173,7 @@ export const ThresholdsSchema = z.object({
         /** Tooltip for the Nisab section. */
         tooltip: z.string().optional()
             .describe("User-facing tooltip explaining this section."),
+        guidance: GuidanceSchema,
     }),
 
     /** Zakat percentage rates for lunar and solar calendar years. */
@@ -210,6 +231,7 @@ export const AssetsSchema = z.object({
         /** Tooltip for the cash section. */
         tooltip: z.string().optional()
             .describe("User-facing tooltip explaining this section."),
+        guidance: GuidanceSchema,
     }),
 
     // ── Precious Metals (Gold & Silver) ───────────────────────────────────
@@ -244,6 +266,7 @@ export const AssetsSchema = z.object({
         /** Tooltip for the jewelry zakatability field. */
         tooltip: z.string().optional()
             .describe("User-facing tooltip explaining this section."),
+        guidance: GuidanceSchema,
     }),
 
     // ── Cryptocurrency & Digital Assets ────────────────────────────────────
@@ -278,6 +301,7 @@ export const AssetsSchema = z.object({
         /** Tooltip for the crypto section. */
         tooltip: z.string().optional()
             .describe("User-facing tooltip explaining this section."),
+        guidance: GuidanceSchema,
     }),
 
     // ── Investments (Stocks, ETFs, Mutual Funds, REITs) ────────────────────
@@ -338,6 +362,7 @@ export const AssetsSchema = z.object({
         /** Tooltip for the investments section. */
         tooltip: z.string().optional()
             .describe("User-facing tooltip explaining this section."),
+        guidance: GuidanceSchema,
     }),
 
     // ── Retirement Accounts (401k, IRA, Roth, Pension) ─────────────────────
@@ -467,6 +492,7 @@ export const AssetsSchema = z.object({
         /** Tooltip for the retirement section. */
         tooltip: z.string().optional()
             .describe("User-facing tooltip explaining this section."),
+        guidance: GuidanceSchema,
     }).refine((rules) => rules.zakatability !== 'underlying_assets' || rules.unspecified_fund_rate !== undefined, {
         path: ['unspecified_fund_rate'],
         message: "The 'underlying_assets' method needs a rate for balances whose fund type is unknown",
@@ -543,6 +569,7 @@ export const AssetsSchema = z.object({
         /** Tooltip for the real estate section. */
         tooltip: z.string().optional()
             .describe("User-facing tooltip explaining this section."),
+        guidance: GuidanceSchema,
     }),
 
     // ── Business Assets ────────────────────────────────────────────────────
@@ -568,6 +595,7 @@ export const AssetsSchema = z.object({
         /** Tooltip for the business section. */
         tooltip: z.string().optional()
             .describe("User-facing tooltip explaining this section."),
+        guidance: GuidanceSchema,
     }),
 
     // ── Debts Owed To You ──────────────────────────────────────────────────
@@ -596,6 +624,7 @@ export const AssetsSchema = z.object({
         /** Tooltip for the debts section. */
         tooltip: z.string().optional()
             .describe("User-facing tooltip explaining this section."),
+        guidance: GuidanceSchema,
     }),
 
     // ── Illiquid Assets (Optional) ─────────────────────────────────────────
@@ -609,6 +638,7 @@ export const AssetsSchema = z.object({
         /** Tooltip for the illiquid assets section. */
         tooltip: z.string().optional()
             .describe("User-facing tooltip explaining this section."),
+        guidance: GuidanceSchema,
     }).optional()
         .describe("Optional: Rules for illiquid assets like commodities and livestock."),
 
@@ -632,6 +662,7 @@ export const AssetsSchema = z.object({
         /** Tooltip for the trusts section. */
         tooltip: z.string().optional()
             .describe("User-facing tooltip explaining this section."),
+        guidance: GuidanceSchema,
     }).optional()
         .describe("Optional: Rules for revocable and irrevocable trusts."),
 });
@@ -758,6 +789,8 @@ export const LiabilitiesSchema = z.object({
     /** Tooltip for the liabilities section. */
     tooltip: z.string().optional()
         .describe("User-facing tooltip explaining this section."),
+
+    guidance: GuidanceSchema,
 });
 
 
