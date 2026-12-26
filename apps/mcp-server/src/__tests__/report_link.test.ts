@@ -72,8 +72,10 @@ describe('encrypted report links', () => {
 
     it.each([
         ['the key can not be reached', () => reply({ error: 'down' }, 500)],
+        ['the server has no Supabase project', () => reply([]), ''],
         ['the key is not valid', () => reply({ day: '2026-12-26', publicKey: 'x' })],
-    ])('gives no link when %s, instead of one that is not encrypted', async (_, broken) => {
+    ])('gives no link when %s', async (_, broken, project = 'https://example.supabase.co') => {
+        vi.stubEnv('SUPABASE_URL', project);
         answer = broken;
         const mcp = await connect();
         const estimate = await mcp.call('calculate_zakat', AMOUNTS);

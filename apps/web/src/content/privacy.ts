@@ -38,7 +38,7 @@ export const privacyHighlights: string[] = [
     "Google's AI reads the documents you upload. We don't keep the file. Google keeps it for 55 days, to detect misuse",
     "When you use ChatGPT, Claude or another AI assistant, we save an anonymized usage record with rounded totals. We don't save the exact amounts from the chat",
     "If you open a report link from an assistant and are signed in, or sign in afterwards, we save that report to your account, encrypted",
-    "Report links that start with zakatflow.org/?data=1 are encrypted and stop opening after 90 days. Older links are not encrypted and do not expire",
+    "Report links from assistants are encrypted and stop opening after 90 days",
 ];
 
 export const privacySections: SectionContent[] = [
@@ -200,14 +200,13 @@ export const privacySections: SectionContent[] = [
             },
             {
                 title: "4a.6 Report Links",
-                content: "Each estimate from an AI assistant can include a link to the full report on zakatflow.org. The report, with the amounts you entered, is in the link and not on our servers. Assistants are moving from older links to encrypted ones. Until yours has, it can still give you an older link:",
+                content: "Each estimate from an AI assistant can include a link to the full report on zakatflow.org. The report, with the amounts you entered, is in the link and not on our servers:",
                 listItems: [
-                    "Encrypted links: These start with zakatflow.org/?data=1. The amounts are encrypted, in a part of the link that browsers do not send to us. To open one, your browser asks our server for the key to that link. We never receive the encrypted report, so we can't read it",
-                    "Expiry: An encrypted link opens for 90 days. After that we delete what is needed to work out its key, and it can't be opened again, by us or anyone else",
-                    "Turning off a link: Open an encrypted link and choose \"Turn off the link\". Anyone who has the link can do this. It stops the link, but not reports that someone already opened, saved or downloaded",
-                    "What we store for encrypted links: One pair of keys for each day, used for every link made that day, and a list of links that were turned off. The list holds a random code for each link, not your name or amounts. We delete both 90 days after the links were made",
-                    "Older links: In these the amounts are encoded, not encrypted. They do not expire, and we cannot turn one off. Opening one sends the full address, including the amounts, to our website host so that the page can load",
-                    "Both kinds: Anyone who has a link that still opens can see your amounts, so share it only with people you want to see your finances. The page removes the report from the address bar before anything else on it runs, and we leave it out of our analytics",
+                    "Encryption: The amounts are encrypted, in a part of the link that browsers do not send to us. To open one, your browser asks our server for the key to that link. We never receive the encrypted report, so we can't read it",
+                    "Expiry: A link opens for 90 days. After that we delete what is needed to work out its key, and it can't be opened again, by us or anyone else",
+                    "Turning off a link: Open it and choose \"Turn off the link\". Anyone who has the link can do this. It stops the link, but not reports that someone already opened, saved or downloaded",
+                    "What we store: One pair of keys for each day, used for every link made that day, and a list of links that were turned off. The list holds a random code for each link, not your name or amounts. We delete both 90 days after the links were made",
+                    "Who can see it: Anyone who has a link that still opens can see your amounts, so share it only with people you want to see your finances. The page removes the report from the address bar before anything else on it runs, and we leave it out of our analytics",
                     "Your conversation: The link stays in your conversation with the assistant until you delete it. So do the amounts you typed there, which the link's expiry doesn't change"
                 ]
             },

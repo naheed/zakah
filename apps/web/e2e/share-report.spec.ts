@@ -4,8 +4,9 @@ import type { Browser, Page } from '@playwright/test';
 import { expect, isolate, test } from './fixtures';
 import { checkA11y } from './utils/a11y-helper';
 import { signIn, USER_ID } from './helpers/sign-in';
+import { reportLink } from './helpers/wizard-helpers';
 
-const REPORT = `/?data=${Buffer.from(JSON.stringify({ checkingAccounts: 50000, madhab: 'bradford' })).toString('base64')}`;
+const REPORT = reportLink({ checkingAccounts: 50000, madhab: 'bradford' }, '');
 const SPOUSE = { id: '00000000-0000-4000-8000-000000000002', email: 'spouse@example.com' };
 
 type Row = Record<string, unknown>;

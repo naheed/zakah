@@ -1,5 +1,6 @@
 /** Steps shared by the tests that walk through the calculator. */
 
+import { createCipheriv } from 'node:crypto';
 import { expect, type Page } from '@playwright/test';
 
 export async function startWizard(page: Page): Promise<void> {
@@ -37,12 +38,15 @@ export async function expectZakatDue(page: Page, amount: string): Promise<void> 
     await expect(page.getByTestId('zakat-due-amount')).toHaveText(amount, { timeout: 20000 });
 }
 
-const encodeReport = (formData: Record<string, unknown>) => encodeURIComponent(Buffer.from(JSON.stringify(formData)).toString('base64'));
+/** The key of every report link in these tests. The function that answers with it is in fixtures.ts. */
+export const LINK_KEY = Buffer.alloc(32, 7);
+export const LINK_POINT = 'A'.repeat(43);
+
+function encryptReport(formData: Record<string, unknown>): string {
+    const cipher = createCipheriv('aes-256-gcm', LINK_KEY, Buffer.alloc(12));
+    return Buffer.concat([cipher.update(JSON.stringify(formData)), cipher.final(), cipher.getAuthTag()]).toString('base64url');
+}
 
 /** A link like the ones ChatGPT and Claude give people, which opens a finished report. */
-export const reportLink = (formData: Record<string, unknown>) =>
-    `/?data=${encodeReport(formData)}&utm_source=chatgpt&utm_medium=widget`;
-
-/** The same, with the amounts after the #, so that the browser doesn't send them to the website's host. */
-export const privateReportLink = (formData: Record<string, unknown>) =>
-    `/?data=1&utm_source=chatgpt&utm_medium=widget#data=${encodeReport(formData)}`;
+export const reportLink = (formData: Record<string, unknown>, utm = '&utm_source=chatgpt&utm_medium=widget') =>
+    `/?data=1${utm}#data=20261226.${LINK_POINT}.${encryptReport(formData)}`;

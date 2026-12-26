@@ -38,7 +38,7 @@ export async function getDayKey(): Promise<DayKey | null> {
     const today = new Date().toISOString().slice(0, 10);
     if (current?.day === today || Date.now() < retryAt) return current;
     const supabase = getSupabase();
-    if (!supabase) return null;
+    if (!supabase) return current;
     try {
         const { data, error } = await supabase.functions.invoke('report-link', {
             body: { action: 'today' },
@@ -68,8 +68,7 @@ export async function encryptForLink(text: string, { day, publicKey }: DayKey): 
     return [day.replaceAll('-', ''), point.toString('base64url'), Buffer.from(encrypted).toString('base64url')].join('.');
 }
 
-/** Reset the cache (used for testing). */
-export function resetDayKey(): void {
-    current = null;
-    retryAt = 0;
+/** Use this key instead of asking for one (used for testing). */
+export function setDayKey(key: DayKey): void {
+    current = key;
 }

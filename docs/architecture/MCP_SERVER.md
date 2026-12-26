@@ -110,10 +110,10 @@ https://zakatflow.org/?data=1&utm_source=claude&utm_medium=widget#data=<day>.<po
 | :--- | :--- |
 | 90 days pass | The function refuses the link and deletes the key pair of that day (`report_link_keys`) the next time it is called. Copies in database backups last until those expire, but can't open anything without a link. |
 | Someone turns a link off | Its point is added to `report_links_off`, until the key pair is deleted. Everyone who has the link can do this. |
-| The function can't be reached | The server uses its last key. If it has none, it gives no link. It never falls back to a link that isn't encrypted. `calculate_zakat` then returns the website's address as `reportLink`, for which the card shows no button. |
-| The server has no Supabase project | The report is only encoded, after the `#`. |
+| The function can't be reached | The server uses its last key. If it has none, it gives no link. `calculate_zakat` then returns the website's address as `reportLink`, for which the card shows no button. |
+| The server has no Supabase project | It gives no link. |
 
-The website also opens the links made before this (`/?data=<encoded report>`), which don't expire. The reader is `apps/web/src/lib/reportLink.ts`.
+The website reads links in `apps/web/src/lib/reportLink.ts`.
 
 To close every encrypted link at once, for example after a leak, delete all rows of `report_link_keys`. The MCP server keeps the key it has until the end of the day (UTC), so also restart it.
 
@@ -126,7 +126,7 @@ To close every encrypted link at once, for example after a leak, delete all rows
 | `NODE_ENV` | `development` | Runtime mode (`development` or `production`). |
 | `PORT` | `8080` (Docker) / `3001` (local) | HTTP listen port. |
 | `MCP_RATE_LIMIT_PER_MIN` | `120` | Requests per minute allowed from one IP address. |
-| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | *(none)* | Read access to the daily `nisab_values` metal price table, and calls to the `track-zakat-calculation` and `report-link` Edge Functions. Without them, report links are not encrypted. |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | *(none)* | Read access to the daily `nisab_values` metal price table, and calls to the `track-zakat-calculation` and `report-link` Edge Functions. Without them, the server gives no report links. |
 | `CLIENT_URL` | `https://zakatflow.org` (prod) / `http://localhost:8080` (dev) | Base URL for generated report deep links. |
 | `MCP_GATEWAY_SECRET` | *(none)* | Optional shared secret for the authenticated `mcp-gateway` Edge Function. Leave unset on unauthenticated public deployments. |
 | `ENCRYPTION_MASTER_KEY` | *(none)* | Optional 64-char hex key for AES-256-GCM session envelope encryption when persistence is enabled. |

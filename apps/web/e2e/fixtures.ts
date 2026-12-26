@@ -1,4 +1,5 @@
 import { test as base, expect, type BrowserContext } from '@playwright/test';
+import { LINK_KEY } from './helpers/wizard-helpers';
 
 export { expect };
 
@@ -21,6 +22,7 @@ export async function isolate(context: BrowserContext) {
         let json: unknown = [];
         if (pathname.endsWith('/nisab_values')) json = [{ date: now.split('T')[0], currency: 'USD', updated_at: now, ...PRICES, meta: { gbp: GBP_PRICES } }];
         if (pathname.endsWith('/get-usage-metrics')) json = { allTime: period, currentMonth: period, currentYear: period, lastUpdated: now };
+        if (pathname.endsWith('/report-link')) json = { status: 'open', key: LINK_KEY.toString('base64'), lastDay: '2027-03-26' };
         return route.fulfill({ status: 200, headers, json });
     });
 }

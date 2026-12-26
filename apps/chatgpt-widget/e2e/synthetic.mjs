@@ -21,7 +21,7 @@ export const estimate = {
     methodologyId: 'bradford', methodology: 'Sheikh Joe Bradford',
     totalAssets: 37000, totalLiabilities: 3000, netZakatableWealth: 34000,
     nisab: 800, isAboveNisab: true, zakatDue: 850,
-    reportLink: 'https://zakatflow.org/?data=synthetic',
+    reportLink: 'https://zakatflow.org/?data=1#data=synthetic',
 };
 
 export const comparison = {

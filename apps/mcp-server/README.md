@@ -50,7 +50,7 @@ cp apps/mcp-server/.env.example apps/mcp-server/.env.local
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `SUPABASE_URL` | Optional | Supabase project URL. Without it, prices are the built-in ones and report links are not encrypted |
+| `SUPABASE_URL` | Optional | Supabase project URL. Without it, prices are the built-in ones and there are no report links |
 | `SUPABASE_ANON_KEY` | Optional | Publishable anon key (respects RLS) |
 | `MCP_GATEWAY_SECRET` | Optional | Shared secret for mcp-gateway edge function |
 | `ENCRYPTION_MASTER_KEY` | Optional | 64-char hex string for AES-256-GCM encryption |

@@ -64,20 +64,6 @@ Sessions are held in memory, so a release ends any guided session that is open.
 
 While a directory is reviewing ZakatFlow, release only what that review needs.
 
-### Before the release that encrypts report links
-
-Do these in order, or the server can't give report links:
-
-1. Publish the website, so that it can open the new links.
-2. Apply the migration `20261226190000_report_link_keys.sql`, then deploy the `report-link` function.
-3. Check that the function answers with a `day` and a `publicKey`:
-
-   ```bash
-   curl -fsS https://pcwdpsoheoiiavkeyeyx.supabase.co/functions/v1/report-link -H "Content-Type: application/json" -d '{"action":"today"}'
-   ```
-
-4. Release the server, then open a link from both Claude and ChatGPT, on a computer and a phone.
-
 ## Fix one assistant
 
 1. Branch from `production`, not `main`, and make only the fix.
