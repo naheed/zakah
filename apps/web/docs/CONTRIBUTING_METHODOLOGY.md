@@ -162,7 +162,7 @@ export const ZAKAT_PRESETS: Record<string, ZakatMethodologyConfig> = {
 };
 ```
 
-Also add the methodology key to the `Madhab` type in `packages/core/src/zakatTypes.ts`, add a display entry in `packages/core/src/madhahRules.ts`, and rebuild `@zakatflow/core`:
+Also add the methodology key to the `Madhab` type in `packages/core/src/zakatTypes.ts` and rebuild `@zakatflow/core`:
 
 ```bash
 npm --workspace=packages/core run build

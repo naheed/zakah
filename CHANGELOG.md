@@ -38,6 +38,17 @@ All notable changes to this project will be documented in this file.
 - **iPhone**: After choosing a page from the list of pages, the calculator scrolls again.
 - **Landing page menu**: It no longer runs off the side of narrow phones and tablets.
 
+## [Every rule in the methodology config] - 2026-12-26
+
+### Changed
+- **ZMCS v1.3.0**: Rules that the calculation code held itself are now optional fields of a methodology, such as the age when the early withdrawal penalty ends. No built-in method calculates a different amount.
+- **One Bradford config**: The fallback methodology is now the Sheikh Joe Bradford preset itself, not a second copy of it.
+
+### Fixed
+- **Report**: Some categories said "100%" where the method leaves part of them out: liquidity pools and undeveloped land for Sheikh Joe Bradford, loans not yet repaid for Maliki, and unpaid invoices for services for the UK method. The amounts were right.
+- **Methodology page**: The nisab weights include the heavier ones that the Hanafi, Imam Tahir Anwar and UK methods use.
+- **Custom configs**: A cap on debts is now applied. Student loans follow the general debt rule when a config has no rule for each debt.
+
 ## [Roth earnings after 59½] - 2026-12-26
 
 ### Fixed
