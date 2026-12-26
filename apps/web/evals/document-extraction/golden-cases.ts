@@ -128,6 +128,70 @@ Vested Investments:
     },
   },
   {
+    id: "401k-partly-vested",
+    label: "401(k) that is partly vested (vested balance, not the funds or the total)",
+    extractionType: "financial_statement",
+    documentType: "401k retirement statement",
+    mimeType: "text/plain",
+    textContent: `Harborline Retirement
+Acme Widgets 401(k) Savings Plan
+July 1 - September 30, 2026
+
+Total account balance: $128,436.52
+Vested balance: $104,182.77
+
+Balance by source (balance, vested %, vested balance)
+- Employee pre-tax: $79,929.02, 100%, $79,929.02
+- Employer match: $48,507.50, 50%, $24,253.75
+
+Investments
+- Target Retirement 2050 Trust: $90,000.00
+- Large Company Index Trust: $38,436.52
+`,
+    expected: {
+      documentDate: "2026-09-30",
+      accountType: "RETIREMENT_401K",
+      exactLineItems: true,
+      lineItems: [{ category: "RETIREMENT_401K", amount: 104182.77 }],
+      forbiddenAmounts: [128436.52, 90000, 38436.52, 79929.02, 48507.5, 24253.75],
+      legacyTotals: { fourOhOneKVestedBalance: 104182.77 },
+    },
+  },
+  {
+    id: "several-accounts-with-roth",
+    label: "One statement for a brokerage and a Roth IRA (funds count towards their account)",
+    extractionType: "financial_statement",
+    documentType: "consolidated statement",
+    mimeType: "text/plain",
+    textContent: `Marigold Wealth
+Consolidated Statement, as of September 30, 2026
+Total portfolio: $126,080.00
+
+Joint Brokerage ...2201
+- Northwind 500 Index Fund: $63,120.00
+- Northwind Treasury Bond ETF: $17,600.00
+- Cash: $4,000.00
+
+Roth IRA ...2202
+- Northwind International Index Fund: $33,360.00
+- Northwind Corporate Bond Fund: $8,000.00
+`,
+    expected: {
+      documentDate: "2026-09-30",
+      accountType: "OTHER",
+      exactLineItems: true,
+      lineItems: [
+        { category: "INVESTMENT_MUTUAL_FUND", amount: 63120 },
+        { category: "INVESTMENT_BOND", amount: 17600 },
+        { category: "CASH_SAVINGS", amount: 4000 },
+        { category: "RETIREMENT_ROTH", amount: 33360 },
+        { category: "RETIREMENT_ROTH", amount: 8000 },
+      ],
+      forbiddenAmounts: [126080],
+      legacyTotals: { passiveInvestmentsValue: 63120, "investmentFunds.fixed_income": 17600, savingsAccounts: 4000, rothIRAContributions: 41360 },
+    },
+  },
+  {
     id: "mixed-assets-and-liabilities",
     label: "Mixed Assets & Liabilities (Roth, crypto, staked, metals, credit card)",
     extractionType: "financial_statement",

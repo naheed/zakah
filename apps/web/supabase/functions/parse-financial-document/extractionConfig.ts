@@ -93,7 +93,9 @@ export function aggregateLegacyData(
   const overrideField = accountType ? ACCOUNT_TYPE_OVERRIDE[accountType] : null;
 
   for (const item of lineItems) {
-    const field = overrideField || mapLineItemToLegacyField(item);
+    // A loan from a 401(k) is not part of its balance
+    const isDebt = item.inferredCategory.toUpperCase().startsWith("LIABILITY");
+    const field = (!isDebt && overrideField) || mapLineItemToLegacyField(item);
     if (field) {
       legacyData[field] = (legacyData[field] || 0) + item.amount;
     }
@@ -158,6 +160,15 @@ DISTINGUISHING RULES:
 - Day trading or options → INVESTMENT_ACTIVE
 - If a brokerage holds BOTH stocks and a cash sweep, create SEPARATE line items for each
 
+VESTING (401(k), 403(b), 457 and other US workplace plans):
+- If the statement shows a vested balance that is lower than the total balance, extract the vested balance as ONE line item with the category RETIREMENT_401K. Do NOT extract the funds, the sources or the total, because they include employer money that the person does not own yet.
+- If everything is vested, or the statement says nothing about vesting, extract each fund.
+- Never extract shares, options or awards that have not vested.
+
+STATEMENTS THAT COVER SEVERAL ACCOUNTS:
+- Call the function once, with the line items of every account.
+- Everything held inside a retirement account or HSA gets the category of that account (RETIREMENT_401K, RETIREMENT_IRA, RETIREMENT_ROTH or RETIREMENT_HSA), also its funds, bonds and cash. The accountType is "OTHER".
+
 UK PENSIONS (workplace pension, personal pension, stakeholder pension, SIPP):
 - Every holding in the pension gets a PENSION_ category, also shares, bonds and cash. The accountType is "PENSION".
 - Extract what the pension is worth today: the fund value, plan value or pot. If the funds are listed, extract each fund and not the total.
@@ -168,7 +179,7 @@ UK PENSIONS (workplace pension, personal pension, stakeholder pension, SIPP):
 CRITICAL EXTRACTION RULES:
 1. Extract exact amounts as numbers (no currency symbols).
 2. Extract the 'description' exactly as it appears on the statement.
-3. Provide a 'confidence' score (0.0 to 1.0) for your categorization.
+3. Provide a 'confidence' score (0.0 to 1.0) for the amount and its category together. If any digit of the amount is blurred, faint or could be another digit, the score is 0.5 or lower, however sure you are of the category.
 4. For each distinct holding or balance, create a separate line item.
 
 DATE EXTRACTION (CRITICAL):
@@ -251,7 +262,7 @@ export const TOOLS_STATEMENT = [
                     type: "string",
                     description: "One of the OUTPUT CATEGORIES (exact ID)",
                   },
-                  confidence: { type: "number", description: "Confidence 0.0-1.0" },
+                  confidence: { type: "number", description: "Confidence 0.0-1.0 in the amount and the category. 0.5 or lower if any digit is hard to read" },
                 },
                 required: ["description", "amount", "inferredCategory"],
               },
