@@ -386,7 +386,10 @@ In the first year, Zakat is due once on the full balance after income tax. In la
 • **The growth** follows the rule for your other retirement accounts.
 
 **HSA:**
-You own it and can use it for medical costs, so cash in it counts in full.${rate < 1 ? ` Money in it that you invested long term counts at ${percent(rate)}.` : ' So does money in it that you invested.'} FSAs and HRAs belong to your employer and don't count.`,
+You own it and can use it for medical costs, so cash in it counts in full.${rate < 1 ? ` Money in it that you invested long term counts at ${percent(rate)}.` : ' So does money in it that you invested.'} FSAs and HRAs belong to your employer and don't count.${retirement.zakatability === 'net_accessible' ? `
+
+**529 college savings plan:**
+Count what you could take out today, after tax, fees and the penalty ([fatwa](https://www.amjaonline.org/fatwa/en/82415/college-savings-plan-and-zakat)). Enter it with your cash.` : ''}`,
   },
   tips: [
     {
@@ -508,6 +511,9 @@ Bitcoin, Ethereum and other major coins take the ruling of currency. Their full 
 **Tokens and NFTs you trade:**
 They are goods for sale. Their full value counts. NFTs you keep as art are personal belongings and don't.
 
+**Tokens you only use:**
+A token you bought to use a service, and not to sell again, [doesn't count](https://www.islamicfinanceguru.com/articles/calculate-zakat-on-crypto-bitcoin-cryptocurrency).
+
 **Staking:**
 The coins you staked are still yours, so they count in full. Rewards count once you can take them out.
 
@@ -610,7 +616,7 @@ export const realEstateContent: StepContent = {
   },
   learnMore: {
     title: 'What the property is for',
-    content: ({ assets: { real_estate: { land_banking, rental_property } } }) => `**A home you live in:**
+    content: ({ meta, assets: { real_estate: { land_banking, rental_property } } }) => `**A home you live in:**
 It is for personal use (qunya) and doesn't count.
 
 **A property you rent out:**
@@ -621,6 +627,9 @@ It is goods for sale (ʿurūḍ al-tijārah), so its full value counts every yea
 
 **Land you keep for its price to rise:**
 ${land_banking.zakatable ? 'Your method counts its full value every year.' : 'Your method leaves it out while you keep it (Simple Zakat Guide, p. 64). Zakat is due once, on what you sell it for.'}
+
+**Property you haven't decided about:**
+${meta.id === 'amja-standard' ? 'It counts every year, unless you bought it to live in ([AMJA fatwa 76477](https://www.amjaonline.org/fatwa/en/76477/paying-zakat-on-land-when-i-am-unsure-what-i-intend-to-do-with-it)).' : "Zakat may not be due until you firmly intend to sell. This is the view of [Shaykh Ibn 'Uthaymin](https://islamqa.info/en/answers/117711)."}
 
 **Cars:**
 Your own car doesn't count, also if you drive it for Uber or Lyft. What you earned with it is cash.`,
@@ -650,7 +659,7 @@ export const businessContent: StepContent = {
   },
   learnMore: {
     title: "Business Zakat",
-    content: `**What's Zakatable:**
+    content: ({ liabilities: { method } }) => `**What's Zakatable:**
 • Cash and bank balances
 • Accounts receivable (money owed to you)
 • Inventory (goods for sale at current selling price)
@@ -661,7 +670,10 @@ export const businessContent: StepContent = {
 • Real estate used for business operations
 • Goodwill and intangible assets
 
-**Inventory Valuation:**
+${method === 'no_deduction' ? '' : `**What the business owes:**
+Bills and loan payments that are due now lower your Zakat. Enter them under "What you owe".
+
+`}**Inventory Valuation:**
 Value at **current selling price**, not cost. This follows the treatment of trade goods in classical fiqh.`,
   },
 };
@@ -778,7 +790,7 @@ export const liabilitiesContent: StepContent = {
       deepLink: "/methodology#debts",
     },
     maliki: {
-      summary: "Only debts due soon are deductible. We deduct the next 12 months of mortgage payments, one month of living costs and student loan payments, and cards and bills in full.",
+      summary: "Debts are deductible only if you own nothing else beyond your needs that could pay them. We deduct the next 12 months of mortgage payments, one month of living costs and student loan payments, and cards and bills in full.",
       deepLink: "/methodology#debts",
     },
     hanbali: {

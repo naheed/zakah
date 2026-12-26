@@ -118,6 +118,7 @@ describe('guidance that must not be missed is there without opening anything', (
         [PreciousMetalsStep, { madhab: 'shafii' }, [/jewelry you wear doesn't/, /more of than is customary/, /not stones or craftsmanship/]],
         [LiabilitiesStep, { madhab: 'hanafi', monthlyMortgage: 250_000 }, [/Enter one month\. We take off 12/, /looks like the full balance/]],
         [LiabilitiesStep, { madhab: 'bradford', studentLoansDue: 40_000 }, [/Later ones aren't due yet/, /Enter only this month's payment/]],
+        [LiabilitiesStep, { madhab: 'maliki' }, [/beyond your needs.*Set their value against your debts first/]],
         [LiabilitiesStep, { madhab: 'shafii' }, [/Debts don't lower your Zakat with this method/, /Your method doesn't count: Credit cards/]],
         [RealEstateStep, { madhab: 'bradford' }, [/Leave out the home you live in/, /Your method doesn't count: Land/]],
     ] as [ComponentType<AssetStepProps>, Partial<ZakatFormData>, RegExp[]][])('%o', (Step, data, texts) => {

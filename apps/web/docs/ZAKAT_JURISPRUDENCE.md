@@ -95,6 +95,10 @@ This is **unique to the Maliki school** and addresses the concept of "velocity o
 
 **Crucial Condition**: Debt can only be deducted if the debtor has **no other fixed assets** (house, furniture) to cover it. This prevents the wealthy from using debt as a tax shield.
 
+**Sources**: Imam Malik in the [Muwatta, book 17](https://barakah.life/hadith/muwatta/17): someone whose goods cover the debt pays Zakat on their cash. [Islamweb fatwa 493495](https://www.islamweb.net/en/fatwa/493495/how-to-calculate-zakat-on-trade-goods-taking-into-account-debts-and-high-profit-items) gives the same rule for exempt property beyond one's needs.
+
+**In ZakatFlow**: The calculator asks people to set such property against their debts first, and to enter only what is left.
+
 ### 3.3 Jewelry
 
 > **Maliki Position**: Permissible jewelry for personal adornment is **exempt**.
@@ -302,6 +306,10 @@ Al-Qaradawi explicitly rejects Bradford's total exemption for accessible defined
 | **Imam Tahir Anwar** | `full` | 100% of vested balance | 100% of vested balance | 100% |
 | **Classical Madhabs** | `net_accessible` | Net accessible | Net accessible | 100% (accessible) |
 
+### 529 College Savings Plans
+
+**AMJA**: Zakat is due every year on the amount that could be withdrawn, after penalties, taxes and fees ([fatwa 82415](https://www.amjaonline.org/fatwa/en/82415/college-savings-plan-and-zakat)). ZakatFlow gives this guidance for every methodology that uses the net accessible value. We have no source yet for Sheikh Joe Bradford or Imam Tahir Anwar.
+
 ### Account Type Nuances
 
 | Account | Notes |
@@ -352,6 +360,10 @@ Al-Qaradawi explicitly rejects Bradford's total exemption for accessible defined
 **Caution**: Many DeFi protocols involve riba (interest-bearing lending). Scholars differ on the permissibility of participation. If impermissible, the interest portion must be purified through charitable donation.
 
 **Impermanent Loss**: Under redeemable-value methodologies, calculate Zakat on what you can actually withdraw today, not original deposit value.
+
+### Tokens Held for Use
+
+**Ruling**: Exempt when bought to use a service and not to sell again. Any token bought to resell is zakatable in full ([Islamic Finance Guru](https://www.islamicfinanceguru.com/articles/calculate-zakat-on-crypto-bitcoin-cryptocurrency)).
 
 ### NFTs (Non-Fungible Tokens)
 
@@ -494,13 +506,18 @@ Dr. Yusuf Al-Qaradawi agrees that the rental building itself is an exempt produc
 
 **Alternative Timing**: Some scholars permit deferring payment until the land is sold, then paying for all prior years based on each year's value.
 
+### Undecided Intent
+
+- **Shaykh Ibn 'Uthaymin** (Hanbali): no Zakat until there is a firm intention to sell ([IslamQA 117711](https://islamqa.info/en/answers/117711), *Majmu' al-Fatawa* 18/232).
+- **AMJA**: Zakat is due every year on land that was not bought to live on, also while the owner is unsure ([fatwa 76477](https://www.amjaonline.org/fatwa/en/76477/paying-zakat-on-land-when-i-am-unsure-what-i-intend-to-do-with-it)).
+
 ### REITs (Real Estate Investment Trusts)
 
-REIT shares are treated like stock shares, not direct property:
+REIT shares are treated like stock shares, not direct property. The methodology's rule for shares decides how much counts:
 
 | REIT Type | Ruling |
 |-----------|--------|
-| **Equity REITs** | Zakatable at 2.5% market value (ensure Shariah-compliance) |
+| **Equity REITs** | Zakatable by the rule for shares (ensure Shariah-compliance) |
 | **Mortgage REITs** | Impermissible—avoid entirely (interest-based) |
 | **Dividends** | Add to cash holdings for Zakat calculation |
 

@@ -365,7 +365,7 @@ export function getFiqhExplanations(config: ZakatMethodologyConfig): FiqhExplana
             explanation: liabMethod === '12_month_rule'
                 ? "Only immediate debts reduce zakatable wealth: current bills, credit cards, and 12 months of installments. This avoids the extremes of full deduction or no deduction."
                 : liabMethod === 'full_deduction'
-                    ? "All outstanding debts are fully deductible from zakatable wealth. This includes mortgages, student loans, and all other obligations."
+                    ? "Debts that are due reduce zakatable wealth. For a mortgage or student loan, that is the payments and not the full balance."
                     : liabMethod === 'no_deduction'
                         ? "Debts do not reduce your zakatable wealth under this methodology. Zakat is calculated on gross assets."
                         : "Only debts currently due (this month's payments) are deductible. Future obligations do not reduce current wealth.",

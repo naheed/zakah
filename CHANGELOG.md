@@ -17,6 +17,7 @@ All notable changes to this project will be documented in this file.
 - **Sources of rulings**: The calculator said one thing and its longer text another about an old debt that is repaid. It now shows what your method says, and that the calculator counts one year. A quotation that we could not find in Dr. Al-Qaradawi's work and a wrong book reference are gone. The 30% share of long-term investments names its real source.
 - **Nisab during the year**: The guidance now says what your method rules when your wealth drops below the nisab for a while.
 - **Rent with the Al-Qaradawi method**: The page told people to leave out rent they had entered as cash, which takes 2.5% instead of the 10% of this method. It now says to enter the rent there and take it out of the cash.
+- **Rulings that follow the documents**: Where the calculator, the Methodology page and our documents differed, the text now follows the documents. This covers Maliki debts, the debts of a business, 529 plans, tokens you only use, and property you haven't decided about. The Methodology page now also covers a dip below the nisab, repaid bad debts, and the retirement rules of Imam Tahir Anwar and NZF.
 - **iPhone**: After choosing a page from the list of pages, the calculator scrolls again.
 - **Landing page menu**: It no longer runs off the side of narrow phones and tablets.
 
