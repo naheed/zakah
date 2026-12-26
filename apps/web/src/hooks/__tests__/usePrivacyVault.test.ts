@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 
 const state = vi.hoisted(() => ({ user: null as { id: string } | null, loading: false }));
+const deviceKey = vi.hoisted(() => ({ type: 'secret', name: 'device' }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: state.user, loading: state.loading }) }));
 vi.mock('@/lib/accountKey', () => ({
     useAccountKeyVersion: () => 0,
@@ -9,7 +10,8 @@ vi.mock('@/lib/accountKey', () => ({
 }));
 vi.mock('@/integrations/supabase/runtimeClient', () => ({ supabase: {} }));
 vi.mock('@/lib/CryptoService', () => ({
-    vault: { restoreFromCache: vi.fn(async () => false), setRawKey: vi.fn(async () => {}), openForDevice: vi.fn(async () => {}) },
+    vault: { restoreFromCache: vi.fn(async () => false), setRawKey: vi.fn(async () => {}), openForDevice: vi.fn(async () => {}), isUnlocked: true },
+    getCachedDEK: vi.fn(async () => deviceKey),
     generateDEK: vi.fn(async () => ({ type: 'secret' })),
     generateRecoveryPhrase: vi.fn(() => 'test phrase'),
     wrapDEK: vi.fn(async () => 'wrapped-key'),
@@ -21,37 +23,55 @@ vi.mock('@/lib/CryptoService', () => ({
 }));
 
 import { usePrivacyVault } from '../usePrivacyVault';
-import { vault, generateRecoveryPhrase, setPersistenceMode, storeLocalWrappedDEK, getPersistenceMode, type PersistenceMode } from '@/lib/CryptoService';
+import { vault, wrapDEK, setPersistenceMode, storeLocalWrappedDEK, getLocalWrappedDEK, getPersistenceMode, type PersistenceMode } from '@/lib/CryptoService';
 import { deleteAccountKey, getAccountKey, loadAccountKey, startRecoveryPhrase, unlockAccountKey } from '@/lib/accountKey';
 
 describe('privacy vault setup', () => {
     beforeEach(() => { vi.clearAllMocks(); state.user = null; });
     afterEach(() => vi.restoreAllMocks());
 
-    it('does not commit keys or a storage preference when phrase generation fails', async () => {
-        vi.mocked(generateRecoveryPhrase).mockImplementationOnce(() => { throw new Error('generation failed'); });
+    const open = async (status: string) => {
         const { result } = renderHook(() => usePrivacyVault());
-        await waitFor(() => expect(result.current.status).toBe('needs_setup'));
-        await act(async () => {
-            await expect(result.current.initializeVault('local')).rejects.toThrow('generation failed');
-        });
-        expect(setPersistenceMode).not.toHaveBeenCalled();
+        await waitFor(() => expect(result.current.status).toBe(status));
+        return result;
+    };
+
+    it('opens for a guest with the key of this device, without a phrase or a stored choice', async () => {
+        const result = await open('needs_setup');
+        let setup: { phrase?: string } = {};
+        await act(async () => { setup = await result.current.initializeVault('local'); });
+        expect(setup.phrase).toBeUndefined();
+        expect(vault.openForDevice).toHaveBeenCalledOnce();
+        // A new key would make what is already saved here unreadable
         expect(vault.setRawKey).not.toHaveBeenCalled();
-        expect(storeLocalWrappedDEK).not.toHaveBeenCalled();
+        expect(setPersistenceMode).not.toHaveBeenCalled();
+        expect(result.current.status).toBe('unlocked');
+    });
+
+    it('stays closed when the browser cannot keep a key', async () => {
+        vi.mocked(vault.openForDevice).mockRejectedValueOnce(new Error('no storage'));
+        const result = await open('needs_setup');
+        await act(async () => { await expect(result.current.initializeVault('local')).rejects.toThrow('no storage'); });
         expect(result.current.status).toBe('needs_setup');
     });
 
-    it('unlocks local storage only after storing its wrapped recovery key', async () => {
-        const { result } = renderHook(() => usePrivacyVault());
-        await waitFor(() => expect(result.current.status).toBe('needs_setup'));
-        await act(async () => { await result.current.initializeVault('local'); });
+    it('makes a phrase for the key that is already in use, and stores it only when confirmed', async () => {
+        vi.mocked(vault.restoreFromCache).mockResolvedValueOnce(true);
+        const result = await open('unlocked');
+        let setup!: { phrase: string; finish: () => Promise<void> };
+        await act(async () => { setup = await result.current.startDevicePhrase(); });
+        expect(setup.phrase).toBe('test phrase');
+        expect(wrapDEK).toHaveBeenCalledWith(deviceKey, 'test phrase');
+        expect(storeLocalWrappedDEK).not.toHaveBeenCalled();
+        expect(result.current.hasDevicePhrase).toBe(false);
+        await act(() => setup.finish());
         expect(storeLocalWrappedDEK).toHaveBeenCalledWith('wrapped-key');
-        expect(setPersistenceMode).toHaveBeenCalledWith('local');
-        expect(vault.setRawKey).toHaveBeenCalledOnce();
-        expect(result.current.status).toBe('unlocked');
-        expect(vi.mocked(storeLocalWrappedDEK).mock.invocationCallOrder[0]).toBeLessThan(
-            vi.mocked(vault.setRawKey).mock.invocationCallOrder[0]
-        );
+        expect(result.current.hasDevicePhrase).toBe(true);
+    });
+
+    it('asks a guest for their phrase when the browser has lost the key', async () => {
+        vi.mocked(getLocalWrappedDEK).mockResolvedValueOnce('wrapped-key');
+        expect((await open('needs_phrase')).current.hasDevicePhrase).toBe(true);
     });
 });
 describe('the vault of a signed-in person', () => {
@@ -129,6 +149,16 @@ describe('the vault of a signed-in person', () => {
         expect(setup.phrase).toBeUndefined();
         expect(getAccountKey).toHaveBeenCalledWith('me');
         expect(result.current).toMatchObject({ status: 'unlocked', persistenceMode: 'managed' });
+    });
+
+    it('still asks a person who used this device as a guest, and keeps their key', async () => {
+        vi.mocked(loadAccountKey).mockResolvedValue({ state: 'none' });
+        vi.mocked(vault.restoreFromCache).mockResolvedValueOnce(true);
+        const result = await open('needs_setup');
+        await act(async () => { await result.current.initializeVault('local'); });
+        expect(vault.setRawKey).not.toHaveBeenCalled();
+        expect(setPersistenceMode).toHaveBeenCalledWith('local');
+        expect(result.current).toMatchObject({ status: 'unlocked', persistenceMode: 'local' });
     });
 
     it('stays managed until a new phrase is confirmed', async () => {

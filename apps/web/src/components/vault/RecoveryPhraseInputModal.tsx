@@ -123,7 +123,7 @@ export function RecoveryPhraseInputModal({
 
                 {/* Info */}
                 <div className="text-xs text-muted-foreground bg-muted/50 p-3 rounded-lg">
-                    <strong>New device?</strong> Enter the recovery phrase you saved when you first set up ZakatFlow.
+                    This is the phrase you saved when it was shown to you in ZakatFlow.
                 </div>
 
                 <div className="flex gap-2 mt-4">

@@ -32,7 +32,7 @@ import {
 
 export function SecuritySettings() {
     const { user } = useAuth();
-    const { persistenceMode, status, initializeVault } = usePrivacyVault();
+    const { persistenceMode, status, initializeVault, startDevicePhrase, hasDevicePhrase } = usePrivacyVault();
     const [isUpgrading, setIsUpgrading] = useState(false);
     const [phrase, setPhrase] = useState<string | null>(null);
     const [finish, setFinish] = useState<(() => Promise<void>) | null>(null);
@@ -42,15 +42,18 @@ export function SecuritySettings() {
     // The phrase locks the key in the account. Data that stays on this device has its own key and phrase.
     const isManaged = !!user && persistenceMode === 'managed';
 
+    const isOnDevice = !user || persistenceMode === 'local';
+    const canMakeDevicePhrase = isOnDevice && (status === 'unlocked' || (!user && status === 'needs_setup'));
+
     const handleUpgrade = async () => {
         try {
-            const result = await initializeVault('sovereign');
+            const result = await (isOnDevice ? startDevicePhrase() : initializeVault('sovereign'));
             if (!result.phrase || !result.finish) throw new Error('No recovery phrase was made');
             setPhrase(result.phrase);
             setFinish(() => result.finish!);
         } catch (error) {
-            console.error('Upgrade failed:', error);
-            toast.error('Failed to upgrade security mode');
+            console.error('Recovery phrase failed:', error);
+            toast.error(isOnDevice ? 'The recovery phrase could not be made' : 'Failed to upgrade security mode');
         }
     };
 
@@ -58,11 +61,11 @@ export function SecuritySettings() {
     const handleSaved = async () => {
         try {
             await finish?.();
-            toast.success('Privacy Vault upgraded to Sovereign Mode');
+            toast.success(isOnDevice ? 'Your recovery phrase is ready to use' : 'Privacy Vault upgraded to Sovereign Mode');
             close();
         } catch (error) {
             console.error('Upgrade failed:', error);
-            toast.error('Failed to upgrade security mode. Your data opens as before.');
+            toast.error(isOnDevice ? 'The recovery phrase could not be saved. Your data opens as before.' : 'Failed to upgrade security mode. Your data opens as before.');
         }
     };
 
@@ -119,6 +122,20 @@ export function SecuritySettings() {
                         </Button>
                     </div>
                 )}
+
+                {canMakeDevicePhrase && (
+                    <div className="p-4 border-t border-border/50 space-y-3">
+                        <p className="text-sm text-muted-foreground">
+                            {hasDevicePhrase ? 'You have a recovery phrase. A new one replaces it.' : 'A recovery phrase is optional.'}
+                            {' '}It opens your data if this browser loses the key. It can&apos;t bring back data after you clear this browser.
+                            {!user && ' To keep a copy elsewhere, sign in.'}
+                        </p>
+                        <Button variant="outline" className="gap-2" onClick={() => setIsUpgrading(true)}>
+                            <Key className="w-4 h-4" />
+                            {hasDevicePhrase ? 'Make a new recovery phrase' : 'Make a recovery phrase'}
+                        </Button>
+                    </div>
+                )}
             </SettingsCard>
 
             <Dialog open={isUpgrading} onOpenChange={open => { if (!open) close(); }}>
@@ -126,10 +143,12 @@ export function SecuritySettings() {
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
                             <WarningOctagon className="w-6 h-6 text-amber-500" />
-                            Sovereign Mode Upgrade
+                            {isOnDevice ? 'Recovery phrase' : 'Sovereign Mode Upgrade'}
                         </DialogTitle>
                         <DialogDescription>
-                            This will generate a 12-word recovery phrase. You must save this phrase to access your data on new devices. If you lose this phrase, we cannot recover your data.
+                            {isOnDevice
+                                ? 'Write down 12 words that open the data in this browser. Anyone who has them and this browser can read it.'
+                                : 'This will generate a 12-word recovery phrase. You must save this phrase to access your data on new devices. If you lose this phrase, we cannot recover your data.'}
                         </DialogDescription>
                     </DialogHeader>
 
@@ -150,7 +169,7 @@ export function SecuritySettings() {
                                 Store this somewhere safe (like a password manager). If you close this window without confirming, nothing changes.
                             </p>
                         </div>
-                    ) : (
+                    ) : !isOnDevice && (
                         <div className="py-6 flex flex-col items-center justify-center gap-4">
                             <p className="text-sm text-center">
                                 Are you sure you want to switch to Sovereign mode? This process is encryption-level and cannot be undone without resetting your vault.
@@ -163,7 +182,7 @@ export function SecuritySettings() {
                             <>
                                 <Button variant="ghost" onClick={() => setIsUpgrading(false)}>Cancel</Button>
                                 <Button onClick={handleUpgrade} className="bg-emerald-600 hover:bg-emerald-700">
-                                    I Understand, Generate Phrase
+                                    {isOnDevice ? 'Show my recovery phrase' : 'I Understand, Generate Phrase'}
                                 </Button>
                             </>
                         ) : (

@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Website: no recovery phrase needed on one device] - 2026-12-26
+
+### Added
+- **Optional recovery phrase**: People whose data stays on their device can make a 12-word phrase in Settings. It opens the data if the browser loses its key. It can't bring back data after the browser is cleared.
+
+### Changed
+- **Saved pages without an account**: Saved Calculations, Assets and Donations open right away and keep data on this device. Nobody has to choose storage or write down 12 words first.
+- **After signing in**: People still choose between this device and their account. "This Device Only" no longer asks for a phrase and keeps what is already saved there. Nothing is sent to the account before the choice.
+- **Privacy policy**: It says that the key stays in the browser once a saved page has been opened.
+
+### Fixed
+- **Calculation lost on reload**: Reloading the page erased the calculation of anyone who had set up storage.
+
 ## [Website: simpler landing page] - 2026-12-26
 
 ### Changed

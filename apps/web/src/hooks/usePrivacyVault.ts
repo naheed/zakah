@@ -30,7 +30,7 @@ import { useAuth } from '@/hooks/useAuth';
 import {
     vault,
     generateRecoveryPhrase,
-    generateDEK,
+    getCachedDEK,
     wrapDEK,
     getLocalWrappedDEK,
     storeLocalWrappedDEK,
@@ -63,8 +63,13 @@ export interface UsePrivacyVaultReturn {
     persistenceMode: PersistenceMode;
     isUnlocked: boolean;
 
+    /** This device's key can also be opened with a recovery phrase. */
+    hasDevicePhrase: boolean;
+
     // Actions
     initializeVault: (mode: PersistenceMode) => Promise<{ phrase?: string; finish?: () => Promise<void> }>;
+    /** Makes a phrase for the key on this device. It takes effect with `finish`. */
+    startDevicePhrase: () => Promise<{ phrase: string; finish: () => Promise<void> }>;
     unlockVault: (phrase?: string) => Promise<void>;
     lockVault: () => Promise<void>;
     resetVault: () => Promise<void>;
@@ -124,13 +129,14 @@ export function usePrivacyVault(): UsePrivacyVaultReturn {
                 }
 
                 setPersistenceModeState(mode);
-                if (restored) {
+                const wrapped = !userId || mode === 'local' ? await getLocalWrappedDEK() : null;
+                if (!current) return;
+                setWrappedDEK(wrapped);
+                // Someone who used this device as a guest still chooses where to keep data after signing in
+                if (restored && (mode || !userId)) {
                     setStatus('unlocked');
                     return;
                 }
-                const wrapped = mode === 'local' ? await getLocalWrappedDEK() : null;
-                if (!current) return;
-                setWrappedDEK(wrapped);
                 setStatus(wrapped ? 'needs_phrase' : 'needs_setup');
             } catch (error) {
                 if (!current) return;
@@ -168,16 +174,33 @@ export function usePrivacyVault(): UsePrivacyVaultReturn {
             return {};
         }
 
-        const dek = await generateDEK();
-        const phrase = generateRecoveryPhrase();
-        // Commit setup only after phrase generation and key wrapping succeed.
-        await storeLocalWrappedDEK(await wrapDEK(dek, phrase));
-        await setPersistenceMode(mode);
-        setPersistenceModeState(mode);
-        await vault.setRawKey(dek);
+        // Kept on this device. An existing key stays, because it opens what is already saved here.
+        await vault.openForDevice();
+        if (!vault.isUnlocked) throw new Error('This browser could not keep the encryption key');
+        // Only a signed-in person had a choice. A guest can still choose after signing in.
+        if (userId) {
+            await setPersistenceMode('local');
+            setPersistenceModeState('local');
+        }
         setStatus('unlocked');
-        return { phrase };
+        return {};
     }, [userId]);
+
+    const startDevicePhrase = useCallback(async () => {
+        await vault.openForDevice();
+        const dek = await getCachedDEK();
+        if (!dek) throw new Error('This browser could not keep the encryption key');
+        const phrase = generateRecoveryPhrase();
+        const wrapped = await wrapDEK(dek, phrase);
+        return {
+            phrase,
+            finish: async () => {
+                await storeLocalWrappedDEK(wrapped);
+                setWrappedDEK(wrapped);
+                setStatus('unlocked');
+            },
+        };
+    }, []);
 
     // -------------------------------------------------------------------------
     // Unlock vault
@@ -244,7 +267,9 @@ export function usePrivacyVault(): UsePrivacyVaultReturn {
         status,
         persistenceMode,
         isUnlocked: status === 'unlocked',
+        hasDevicePhrase: wrappedDEK !== null,
         initializeVault,
+        startDevicePhrase,
         unlockVault,
         lockVault,
         resetVault,
@@ -253,7 +278,9 @@ export function usePrivacyVault(): UsePrivacyVaultReturn {
     }), [
         status,
         persistenceMode,
+        wrappedDEK,
         initializeVault,
+        startDevicePhrase,
         unlockVault,
         lockVault,
         resetVault,
