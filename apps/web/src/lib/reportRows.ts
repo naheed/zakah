@@ -196,7 +196,9 @@ function getReason({ name, zakatablePercent: percent = 0 }: AssetItem, data: Zak
     if (name === 'Passive Investments') return percent === 0 ? 'Only the dividends count with your method.' : SHARE_OF_COMPANIES;
     if (name === 'Roth IRA Contributions') return SHARE_OF_COMPANIES;
     if (RETIREMENT_ITEMS.includes(name) && retirement.zakatability === 'conditional_age') {
-        if (getRetirementAge(data) < (retirement.exemption_age ?? 59.5)) return "You can't take it out without a penalty until you are 59½.";
+        const isUnderAge = getRetirementAge(data) < (retirement.exemption_age ?? 59.5);
+        if (isUnderAge && percent > 0 && data.separatedPlanBalance && data.separatedPlanBalance < data.fourOhOneKVestedBalance) return 'Only the plan of the employer you left counts.';
+        if (isUnderAge && percent === 0) return "You can't take it out without a penalty until you are 59½.";
         return data.isFirstRetirementAccessYear ? 'It is what is left after tax.' : SHARE_OF_COMPANIES;
     }
     if (RETIREMENT_ITEMS.includes(name) && retirement.zakatability === 'net_accessible') {

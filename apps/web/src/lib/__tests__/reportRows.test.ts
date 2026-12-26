@@ -171,3 +171,14 @@ it('shares a cap on debts between them, so that the rows add up to the total', (
     expect(getLiabilityRows(data, config).map(({ deduction }) => deduction)).toEqual([4_000, 2_000]);
     expect(getDebtRows(data, String, config)[0].reason).toMatch(/limits what debts take off/);
 });
+
+it('says why a 401(k) counts before 59½ when they left that employer at 55 or later', () => {
+    const data = { ...defaultFormData, madhab: 'bradford' as const, fourOhOneKVestedBalance: 200_000, employerSeparationAge: 55 };
+    const reason = (updates: Partial<ZakatFormData>) => {
+        const report = { ...data, ...updates };
+        return getReportRows(report, calculateZakat(report), format)[0].reason;
+    };
+    expect(reason({})).toMatch(/^30% .*companies' cash and goods/);
+    expect(reason({ separatedPlanBalance: 100_000 })).toMatch(/^15% .*Only the plan of the employer you left counts/);
+    expect(reason({ employerSeparationAge: undefined })).toMatch(/without a penalty until you are 59½/);
+});

@@ -41,7 +41,7 @@ export const MALIKI_CONFIG: ZakatMethodologyConfig = {
     meta: {
         id: 'maliki-standard',
         name: 'Maliki',
-        version: '1.1.0',
+        version: '1.2.0',
         zmcs_version: '1.3.0',
         author: 'ZakatFlow Official',
         description: 'Classical Maliki: jewelry exempt, 12-month debt deduction, commercial debt ring-fenced to business assets, 100% investments.',
@@ -131,6 +131,7 @@ export const MALIKI_CONFIG: ZakatMethodologyConfig = {
             pension_vested_rate: 1.0,
             penalty_rate: 0.10,
             penalty_free_age: 59.5,
+            separation_age: 55,
             tax_rate_source: 'user_input',
             roth_contributions_rate: 1.0,
             roth_earnings_follow_traditional: true,

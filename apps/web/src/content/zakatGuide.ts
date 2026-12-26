@@ -24,7 +24,7 @@
  * This file centralizes all UI text content for consistency and easy updates.
  */
 
-import type { Madhab, ZakatMethodologyConfig } from '@zakatflow/core';
+import { ZAKAT_PRESETS, type Madhab, type ZakatMethodologyConfig } from '@zakatflow/core';
 
 /** The general guidance of a page, for someone who follows this method */
 export const getLearnMore = ({ learnMore }: StepContent, method: ZakatMethodologyConfig) =>
@@ -338,6 +338,13 @@ If a company earns a small part of its income from interest, alcohol or gambling
 };
 
 // [RESTORED_MIDDLE_ASSETS]
+/** A method's own ruling on 529 plans. Without one, a method that counts what you could take out today follows AMJA's. */
+function getEducationRule(own: ZakatMethodologyConfig['assets']['education_savings'], { zakatability }: ZakatMethodologyConfig['assets']['retirement']): string {
+  const rule = own ?? (zakatability === 'net_accessible' ? ZAKAT_PRESETS.amja.assets.education_savings : undefined);
+  if (!rule) return '';
+  return `\n\n**529 college savings plan:**\n${rule.description} [Source](${rule.reference.url}).${rule.zakatability === 'net_accessible' ? ' Enter it with your cash.' : ''}`;
+}
+
 export const retirementContent: StepContent = {
   questionNumber: 8,
   title: "What retirement accounts do you have?",
@@ -382,23 +389,23 @@ export const retirementContent: StepContent = {
   },
   learnMore: {
     title: 'Retirement accounts and complete ownership',
-    content: ({ assets: { retirement, investments: { passive_investments: { rate } } } }) => `Zakat is due on what you fully own and can use (milk tām). Tax and penalties on early withdrawals make that hard to judge for retirement accounts.
+    content: ({ assets: { retirement, education_savings, investments: { passive_investments: { rate } } } }) => `Zakat is due on what you fully own and can use (milk tām). Tax and penalties on early withdrawals make that hard to judge for retirement accounts.
 
 ${retirement.zakatability === 'conditional_age' ? `**401(k) and traditional IRA before age 59½:**
 The 10% penalty and the tax stand between you and the money. That resembles wealth out of reach (māl ḍimār), so it doesn't count yet.
 
 **After age 59½:**
-In the first year, Zakat is due once on the full balance after income tax. In later years, 30% of the value counts.
-
+In the first year, Zakat is due once on the full balance after income tax. In later years, ${percent(retirement.post_threshold_rate ?? 1)} of the value counts.
+${retirement.separation_age ? `
+**If you left an employer at ${retirement.separation_age} or later:**
+Its 401(k) or 403(b) has no penalty anymore, so it counts from then. An IRA still waits until 59½.
+` : ''}
 ` : ''}**Roth IRA:**
 • **What you put in** can be taken out at any time, without tax. ${percent(retirement.roth_contributions_rate ?? 1)} of it counts.
 • **The growth** follows the rule for your other retirement accounts.
 
 **HSA:**
-You own it and can use it for medical costs, so cash in it counts in full.${rate < 1 ? ` Money in it that you invested long term counts at ${percent(rate)}.` : ' So does money in it that you invested.'} FSAs and HRAs belong to your employer and don't count.${retirement.zakatability === 'net_accessible' ? `
-
-**529 college savings plan:**
-Count what you could take out today, after tax, fees and the penalty ([fatwa](https://www.amjaonline.org/fatwa/en/82415/college-savings-plan-and-zakat)). Enter it with your cash.` : ''}`,
+You own it and can use it for medical costs, so cash in it counts in full.${rate < 1 ? ` Money in it that you invested long term counts at ${percent(rate)}.` : ' So does money in it that you invested.'} FSAs and HRAs belong to your employer and don't count.${getEducationRule(education_savings, retirement)}`,
   },
   tips: [
     {
@@ -759,7 +766,7 @@ export const debtOwedContent: StepContent = {
       deepLink: "/methodology#debts",
     },
     hanbali: {
-      summary: "Good debt is Zakatable annually. For a bad debt that is repaid, two views are reported from Imam Ahmad: nothing for the past years, or Zakat for all of them. This calculator counts one year, so ask a scholar about the earlier ones.",
+      summary: "Good debt is Zakatable annually. For a bad debt that is repaid, two views are reported from Imam Ahmad: nothing for the past years, or Zakat for all of them. This calculator follows the second, which [Al-Insaf calls the correct view of the school](https://shamela.ws/book/808/213). Each year counts what is left after the Zakat of the year before.",
       deepLink: "/methodology#debts",
     },
     uk_nzf: {

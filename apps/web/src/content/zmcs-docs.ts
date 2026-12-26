@@ -612,6 +612,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 group: "Retirement",
             },
             {
+                path: "assets.retirement.separation_age",
+                type: "number",
+                description: "Age from which leaving an employer makes its plan penalty-free (v1.3.0). IRAs are not affected. US law: 55. Omit it for no exception.",
+                required: false,
+                group: "Retirement",
+            },
+            {
                 path: "assets.retirement.tax_rate_source",
                 type: "enum",
                 description: "How the tax rate for net-accessible calculation is determined.",
@@ -702,6 +709,18 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 category: "content",
             },
 
+            // ── Education Savings ──
+            {
+                path: "assets.education_savings.zakatability",
+                type: "enum",
+                description: "Rule for education savings such as a US 529 plan (v1.3.0). The calculator doesn't ask for their balance, so it only explains the rule. Omit the section if the methodology has no published ruling.",
+                options: [
+                    { value: "net_accessible", label: "Net Accessible — Count what could be withdrawn today, after taxes, fees and penalties." },
+                    { value: "deferred_upon_access", label: "Deferred — Nothing is due until money is withdrawn." },
+                ],
+                required: false,
+                group: "Retirement",
+            },
 
             // ── Real Estate ──
             {

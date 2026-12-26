@@ -25,6 +25,7 @@ import type { AssetStepProps } from "@/hooks/useDocumentExtraction";
 import { Slider } from "@/components/ui/slider";
 import { AmountFields } from "../AmountFields";
 import { AssetStepWrapper } from "../AssetStepWrapper";
+import { CurrencyInput } from "../CurrencyInput";
 import { UKPensions, getUKPensionContent } from "../UKPensions";
 import { YesNoRow } from "../YesNoRow";
 
@@ -63,6 +64,11 @@ export function RetirementStep(props: AssetStepProps) {
   const rothPercent = Math.round((rules.roth_contributions_rate ?? 1) * 100);
   const isFirstAccess = isFirstAccessAssessment(data, config);
 
+  // An employer's plan can be penalty-free before 59½, but an IRA can't
+  const { separation_age: separationAge } = rules;
+  const leftEmployer = !isOver59Half && !!separationAge && (data.employerSeparationAge ?? 0) >= separationAge;
+  const isFirstPlanAccess = isFirstAccessAssessment(data, config, { employerPlan: true });
+
   // Tax-free from 59½, in the methods that take tax off the other accounts
   const isRothUntaxed = isFirstAccess || (isOver59Half && rules.zakatability === "net_accessible");
 
@@ -72,11 +78,18 @@ export function RetirementStep(props: AssetStepProps) {
   const asksAge = doesAnswerMatter(data, sample, { isOver59Half: true, age: 60 }, { isOver59Half: false, age: 40 });
   const asksWithdrawal = doesAnswerMatter(data, { ...sample, retirementWithdrawalLimit: 1 }, { retirementWithdrawalAllowed: true }, { retirementWithdrawalAllowed: false });
 
-  const describeCounted = (counted: string, value: number) =>
+  const asksSeparation = !isOver59Half && !!separationAge
+    && doesAnswerMatter({ ...data, separatedPlanBalance: undefined }, sample, { employerSeparationAge: separationAge }, { employerSeparationAge: undefined });
+
+  const describe = (isFirstYear: boolean) => (counted: string, value: number) =>
     rules.zakatability === "underlying_assets" ? `${counted} counts (${Math.round((rules.unspecified_fund_rate ?? 1) * 100)}% of the balance)`
-      : isFirstAccess ? `${counted} counts. One time, after tax.`
+      : isFirstYear ? `${counted} counts. One time, after tax.`
         : waitsForAge && rules.post_threshold_method === "proxy_rate" ? `${counted} counts (${laterRate} of market value)`
           : `${counted} of ${formatCurrency(value, data.currency)} counts, after tax and penalties`;
+  const describeCounted = describe(isFirstAccess);
+  const describePlan = leftEmployer && data.separatedPlanBalance
+    ? (counted: string) => `${counted} counts${waitsForAge ? ". Only the plan of the employer you left counts." : ", after tax and penalties. The plan of the employer you left has no penalty."}`
+    : describe(isFirstPlanAccess);
 
   // Amounts for the other country stay visible, because they still count after a change of country
   const uk = isUK(data);
@@ -98,7 +111,7 @@ export function RetirementStep(props: AssetStepProps) {
       {showUSAccounts && (
         <>
           {uk && <h2 className="pt-6 text-lg font-semibold text-foreground">US retirement accounts</h2>}
-          {(asksAge || asksWithdrawal) && (
+          {(asksAge || asksSeparation || asksWithdrawal) && (
             <div className="space-y-4">
               {asksAge && (
                 <YesNoRow
@@ -113,15 +126,34 @@ export function RetirementStep(props: AssetStepProps) {
                   })}
                 />
               )}
-              {isOver59Half && !!rules.first_access_method && (
+              {asksSeparation && (
+                <YesNoRow
+                  label={`Did you${data.isHousehold ? " or your spouse" : ""} leave an employer at ${separationAge} or later?`}
+                  help="Money in its 401(k) or 403(b) can then be taken out without a penalty. This doesn't apply to IRAs."
+                  checked={leftEmployer}
+                  onChange={(checked) => updateData({
+                    employerSeparationAge: checked ? separationAge : undefined,
+                    ...(!checked ? { isFirstRetirementAccessYear: false, separatedPlanBalance: undefined } : {}),
+                  })}
+                />
+              )}
+              {leftEmployer && (
+                <CurrencyInput
+                  label="How much of your 401(k) or 403(b) is from that employer?"
+                  help="Leave this empty if all of it is."
+                  value={data.separatedPlanBalance ?? 0}
+                  onChange={(value) => updateData({ separatedPlanBalance: value || undefined })}
+                />
+              )}
+              {(isOver59Half || leftEmployer) && !!rules.first_access_method && (
                 <YesNoRow
                   label="Is this your first Zakat since then?"
-                  help={`Usually the year you turn 59½. Zakat is due once on the full balance after tax. In later years, turn this off and ${laterRate} counts.`}
+                  help={`Usually the year you ${leftEmployer ? "left" : "turn 59½"}. Zakat is due once on the full balance after tax. In later years, turn this off and ${laterRate} counts.`}
                   checked={!!data.isFirstRetirementAccessYear}
                   onChange={(checked) => updateData({ isFirstRetirementAccessYear: checked })}
                 />
               )}
-              {isFirstAccess && (
+              {isFirstPlanAccess && (
                 <PercentRow
                   label="Your income tax rate"
                   help="Federal and state tax if you took out the full balance. Roth earnings are counted without tax."
@@ -163,8 +195,8 @@ export function RetirementStep(props: AssetStepProps) {
                 field: "fourOhOneKVestedBalance",
                 label: "401(k) or 403(b)",
                 help: "Your vested balance. Leave out employer money that hasn't vested.",
-                why: waitsForAge && !isOver59Half ? why.bradfordExclusion : why.retirementAccounts,
-                describeCounted,
+                why: waitsForAge && !isOver59Half && !leftEmployer ? why.bradfordExclusion : why.retirementAccounts,
+                describeCounted: describePlan,
                 testId: "401k-input",
               },
               { field: "traditionalIRABalance", label: "Traditional IRA", help: "The full balance.", describeCounted },

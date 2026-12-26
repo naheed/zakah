@@ -46,7 +46,7 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
     meta: {
         id: 'hanafi-standard',
         name: 'Hanafi',
-        version: '1.1.0',
+        version: '1.2.0',
         zmcs_version: '1.3.0',
         author: 'ZakatFlow Official',
         description: 'Classical Hanafi: jewelry zakatable, full debt deduction, net accessible retirement, 100% investments.',
@@ -137,6 +137,7 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
             pension_vested_rate: 1.0,
             penalty_rate: 0.10,
             penalty_free_age: 59.5,
+            separation_age: 55,
             tax_rate_source: 'user_input',
             roth_contributions_rate: 1.0,
             roth_earnings_follow_traditional: true,
