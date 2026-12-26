@@ -46,6 +46,22 @@ test("gold entered by weight is valued at the day's price", async ({ page }) => 
     await expect(page.getByText(/9,645.*at \$96\.45 a gram/)).toBeVisible({ timeout: 15000 });
 });
 
+test("a weight typed before the day's price loads gets that price once it does", async ({ page }) => {
+    let sendPrices = () => {};
+    const held = new Promise<void>(resolve => { sendPrices = resolve; });
+    await page.route(/nisab_values/, async route => {
+        await held;
+        await route.fallback();
+    });
+    await page.goto('/?step=precious-metals');
+    await page.getByLabel('Gold coins and bars').first().fill('100');
+    await expect(page.getByText(/ a gram/)).toBeVisible();
+    await expect(page.getByText(/at \$96\.45 a gram/)).toHaveCount(0);
+    sendPrices();
+    await expect(page.getByText(/9,645.*at \$96\.45 a gram/)).toBeVisible();
+    await expect(page.getByLabel('Gold coins and bars').first()).toHaveValue('100');
+});
+
 test('the CSV report lists the prices that the calculation used', async ({ page }) => {
     await page.goto(reportLink({ checkingAccounts: 20000, madhab: 'hanafi' }));
     await expectZakatDue(page, '$500');

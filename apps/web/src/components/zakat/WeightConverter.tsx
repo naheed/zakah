@@ -17,7 +17,7 @@
 
 import { useCurrency } from "@/hooks/useCurrency";
 import { currencySymbol } from "@/lib/region";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   Select,
   SelectContent,
@@ -55,6 +55,8 @@ export function WeightConverter({
   const [unit, setUnit] = useState<WeightUnit>('grams');
   const [weightInput, setWeightInput] = useState('');
   const [isFocused, setIsFocused] = useState(false);
+  /** The weight typed here and the value it gave */
+  const typed = useRef<{ ounces: number; value: number }>();
   
   // Calculate USD value from weight and unit
   const calculateUsdValue = (weight: number, weightUnit: WeightUnit): number => {
@@ -109,8 +111,18 @@ export function WeightConverter({
     
     const weight = parseFloat(input) || 0;
     const usdValue = calculateUsdValue(weight, unit);
+    typed.current = { ounces: usdValue / pricePerOunce, value: usdValue };
     onChange(usdValue);
   };
+
+  // The day's price can arrive after a weight was typed. The weight stays and its value follows.
+  useEffect(() => {
+    if (!typed.current || typed.current.value !== value) return;
+    const newValue = typed.current.ounces * pricePerOunce;
+    if (newValue === value) return;
+    typed.current.value = newValue;
+    onChange(newValue);
+  }, [pricePerOunce, value, onChange]);
   
   const handleUnitChange = (newUnit: WeightUnit) => {
     // Convert current weight to new unit for display
