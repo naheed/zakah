@@ -777,6 +777,49 @@ export type Database = {
         }
         Relationships: []
       }
+      report_link_keys: {
+        Row: {
+          day: string
+          private_key: string
+          public_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          private_key: string
+          public_key: string
+        }
+        Update: {
+          day?: string
+          private_key?: string
+          public_key?: string
+        }
+        Relationships: []
+      }
+      report_links_off: {
+        Row: {
+          day: string
+          point: string
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          point: string
+        }
+        Update: {
+          day?: string
+          point?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_links_off_day_fkey"
+            columns: ["day"]
+            isOneToOne: false
+            referencedRelation: "report_link_keys"
+            referencedColumns: ["day"]
+          },
+        ]
+      }
       user_profiles: {
         Row: {
           created_at: string
