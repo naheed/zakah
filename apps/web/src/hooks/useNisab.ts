@@ -25,7 +25,7 @@ interface NisabData {
     silver_price: number;
     currency: string;
     updated_at?: string;
-    meta?: { source?: string; ratio?: number; fetched_at?: string } | null;
+    meta?: { source?: string; ratio?: number; fetched_at?: string; gbp?: { gold_price: number; silver_price: number } } | null;
 }
 
 const REFRESH_CACHE_MS = 60 * 60 * 1000;

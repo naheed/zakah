@@ -15,7 +15,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { useEffect } from "react";
+import { getUKPensionTotal, hasUSRetirement, isUK } from "@/lib/region";
+import { SubtotalNotice } from "../SubtotalNotice";
+import { useEffect, useState } from "react";
 import { ZakatFormData, calculateZakat, formatCurrency, getRetirementAge } from "@zakatflow/core";
 import { CurrencyInput } from "../CurrencyInput";
 import { motion } from "framer-motion";
@@ -84,12 +86,18 @@ export function SimpleModeStep({ data, updateData, questionNumber }: SimpleModeS
   }, [hasMissingFlags, data, updateData]);
 
   // Same engine as the results page, so the two always agree
-  const { netZakatableWealth } = calculateZakat({ ...data, ...missingFlags });
+  const { netZakatableWealth, unassessedAssets } = calculateZakat({ ...data, ...missingFlags });
 
   const getDescription = (input: SimpleModeInput) =>
     input.id === 'retirement' && getRetirementAge(data) < 59.5
       ? `${input.description}. Assumes you are under 59½.`
       : input.description;
+
+  // US retirement amounts stay visible, because they still count after a change of country
+  const [hadUSAccounts] = useState(() => hasUSRetirement(data));
+  const isShown = (input: SimpleModeInput) => input.id !== 'retirement' || !isUK(data) || hadUSAccounts;
+  const pensionTotal = getUKPensionTotal(data);
+  const [hadUKPensions] = useState(pensionTotal > 0);
 
   return (
     <div className="w-full max-w-2xl mx-auto space-y-8">
@@ -146,7 +154,7 @@ export function SimpleModeStep({ data, updateData, questionNumber }: SimpleModeS
               </div>
 
               <div className="mt-2 space-y-4">
-                {section.inputs.map(input => (
+                {section.inputs.filter(isShown).map(input => (
                   <CurrencyInput
                     key={input.id}
                     label={input.label}
@@ -156,11 +164,22 @@ export function SimpleModeStep({ data, updateData, questionNumber }: SimpleModeS
                     testId={`simple-${input.id}-input`}
                   />
                 ))}
+                {section.id === 'investments' && (isUK(data) || hadUKPensions) && (
+                  <CurrencyInput
+                    label="UK Pensions"
+                    description="Workplace and personal pensions, counted as share funds. For other fund types, use Detailed Breakdown."
+                    value={pensionTotal}
+                    onChange={(value) => updateData({ pensionFunds: { equity: value } })}
+                    testId="simple-uk-pensions-input"
+                  />
+                )}
               </div>
             </motion.div>
           );
         })}
       </div>
+
+      <SubtotalNotice items={unassessedAssets} currency={data.currency} />
 
       {/* Summary */}
       <motion.div

@@ -15,6 +15,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { useCurrency } from "@/hooks/useCurrency";
+import { currencySymbol } from "@/lib/region";
 import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -50,6 +52,7 @@ export function WeightConverter({
   isHousehold = false,
   className,
 }: WeightConverterProps) {
+  const symbol = currencySymbol(useCurrency());
   const [unit, setUnit] = useState<WeightUnit>('grams');
   const [weightInput, setWeightInput] = useState('');
   const [isFocused, setIsFocused] = useState(false);
@@ -206,7 +209,7 @@ export function WeightConverter({
       {/* Live price calculation */}
       <div className="flex items-center justify-between text-sm">
         <span className="text-muted-foreground">
-          @ ${pricePerUnit.toFixed(2)}/{getUnitLabel(unit)}
+          @ {symbol}{pricePerUnit.toFixed(2)}/{getUnitLabel(unit)}
         </span>
         {value > 0 && (
           <motion.span 
@@ -214,7 +217,7 @@ export function WeightConverter({
             initial={{ opacity: 0, y: -5 }}
             animate={{ opacity: 1, y: 0 }}
           >
-            ≈ ${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            ≈ {symbol}{value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </motion.span>
         )}
       </div>

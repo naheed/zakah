@@ -15,12 +15,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZakatFormData, ZAKAT_PRESETS, calculateNisab, formatCurrency, GOLD_PRICE_PER_OUNCE, NisabStandard, SILVER_PRICE_PER_OUNCE } from "@zakatflow/core";
+import { ZakatFormData, ZAKAT_PRESETS, calculateNisab, formatCurrency, NisabStandard } from "@zakatflow/core";
 import { nisabContent } from "@/content/steps";
 import { QuestionLayout } from "../QuestionLayout";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Spinner } from "@phosphor-icons/react";
-import { useNisab } from "@/hooks/useNisab";
+import { useMetalPrices } from "@/hooks/useMetalPrices";
 
 interface NisabStepProps {
   data: ZakatFormData;
@@ -29,10 +29,7 @@ interface NisabStepProps {
 }
 
 export function NisabStep({ data, updateData, questionNumber }: NisabStepProps) {
-  const { data: nisabData, isLoading } = useNisab();
-
-  const silverPrice = nisabData?.silver_price ?? SILVER_PRICE_PER_OUNCE;
-  const goldPrice = nisabData?.gold_price ?? GOLD_PRICE_PER_OUNCE;
+  const { silverPrice, goldPrice, lastUpdated, isLoading } = useMetalPrices();
 
   const { gold_grams, silver_grams } = (ZAKAT_PRESETS[data.madhab] ?? ZAKAT_PRESETS.bradford).thresholds.nisab;
   const silverNisab = calculateNisab(silverPrice, goldPrice, 'silver', gold_grams, silver_grams);
@@ -96,12 +93,12 @@ export function NisabStep({ data, updateData, questionNumber }: NisabStepProps) 
           {formatCurrency(currentNisab, data.currency)}
         </p>
         <p className="text-xs text-muted-foreground mt-2">
-          Based on {nisabData ? 'live' : 'standard'} {data.nisabStandard} prices
-          {nisabData && ` (${formatCurrency(data.nisabStandard === 'gold' ? goldPrice : silverPrice, 'USD', 2)}/oz)`}
+          Based on {lastUpdated ? 'live' : 'standard'} {data.nisabStandard} prices
+          {lastUpdated && ` (${formatCurrency(data.nisabStandard === 'gold' ? goldPrice : silverPrice, data.currency, 2)}/oz)`}
         </p>
-        {nisabData && (
+        {lastUpdated && (
           <p className="text-[10px] text-muted-foreground mt-1">
-            Updated: {nisabData.date}
+            Updated: {lastUpdated}
           </p>
         )}
       </div>

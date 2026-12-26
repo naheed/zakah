@@ -59,7 +59,7 @@ interface ZakatPersistenceContextType {
     saveToLocalHistory: (currentFormData: ZakatFormData, currentId?: string) => Promise<string>;
 }
 
-const ZakatPersistenceContext = createContext<ZakatPersistenceContextType | null>(null);
+export const ZakatPersistenceContext = createContext<ZakatPersistenceContextType | null>(null);
 
 export function ZakatPersistenceProvider({ children }: { children: ReactNode }) {
     const [formData, setFormData] = useState<ZakatFormData>(defaultFormData);

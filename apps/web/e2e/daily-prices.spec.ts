@@ -70,3 +70,11 @@ test("when the day's prices can't be loaded, the page and the CSV say so", async
     await page.goto('/?step=precious-metals');
     await expect(page.getByText(NOTICE)).toBeVisible({ timeout: 20000 });
 });
+
+test("when pound prices can't be loaded, the UK report uses pound backup prices and says so", async ({ page }) => {
+    await withoutPrices(page);
+    await page.goto(reportLink({ checkingAccounts: 20000, madhab: 'hanafi', currency: 'GBP' }));
+    await expectZakatDue(page, '£500');
+    await expect(page.getByText(NOTICE)).toContainText('gold £2,840.00 and silver £33.26', { timeout: 20000 });
+    for (const line of await csvPrices(page)) expect(line).toContain('Approximate');
+});
