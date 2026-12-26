@@ -83,7 +83,7 @@ test('the first page works with the keyboard', async ({ page }) => {
     await expect(page.getByRole('radio', { name: 'AMJA Standard' })).toBeChecked();
 });
 
-test('the results open on the amount, and show one sum from what was entered', async ({ page }) => {
+test('the results open on the amount, and show how it was worked out', async ({ page }) => {
     await page.goto(reportLink({
         madhab: 'bradford', checkingAccounts: 62000, passiveInvestmentsValue: 20000, goldJewelryValue: 5000,
         hasPreciousMetals: true, monthlyMortgage: 500, fourOhOneKVestedBalance: 80000,
@@ -96,7 +96,7 @@ test('the results open on the amount, and show one sum from what was entered', a
         const { left, top, height } = el.getBoundingClientRect();
         return el.contains(document.elementFromPoint(left + 10, top + height / 2));
     })).toBe(true);
-    await expect(page.getByTestId('report-sum').locator('dd')).toHaveText(['$167,000', '−$94,000', '−$500', '$72,500']);
+    await expect(page.getByTestId('worked-out').locator('dd')).toHaveText(['$62,000', '$6,000', '$0', '$5,000', '−$500', '$72,500']);
     await page.getByRole('button', { name: 'Edit amounts' }).click();
     await expect(page.getByTestId('checking-accounts-input')).toHaveValue('62,000');
 });

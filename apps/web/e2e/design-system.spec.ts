@@ -6,7 +6,7 @@ const MENU = ['Calculate', 'Reports', 'Donations', 'Accounts', 'Settings', 'Sign
 const TEXT_SIZES = [14, 16, 20, 28, 48];
 const PAGES = [
     '/', '/?step=setup', '/?step=liquid-assets', '/?step=results', '/calculations', '/donations', '/assets',
-    '/settings', '/auth', '/invite/ABC123', '/logout', '/methodology', '/methodology/zmcs', '/privacy', '/terms', '/about',
+    '/settings', '/share', '/auth', '/invite/ABC123', '/logout', '/methodology', '/methodology/zmcs', '/privacy', '/terms', '/about',
     '/changelog', '/no-such-page',
 ];
 

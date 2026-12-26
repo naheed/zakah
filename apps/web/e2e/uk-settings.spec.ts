@@ -26,7 +26,7 @@ test.describe('UK settings', () => {
         await page.getByRole('button', { name: 'Use the UK method' }).click();
         await enterPension(page);
         await expect(page.getByTestId('zakat-due-amount')).toHaveText('£1,175'); // 2.5% of 20,000 + 27% of 100,000
-        await expect(page.getByText('Gold: £2,400.00/oz')).toBeVisible();
+        await expect(page.getByTestId('prices')).toContainText('Gold is £2,400.00');
         await expect(page.getByText('This is a subtotal.')).toHaveCount(0);
     });
 

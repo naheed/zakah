@@ -38,6 +38,7 @@ import Methodology from "./pages/Methodology";
 import { MethodologyZMCS } from "./pages/MethodologyZMCS";
 import Settings from "./pages/Settings";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
+import Share from "./pages/Share";
 import Terms from "./pages/Terms";
 import Invite from "./pages/Invite";
 import About from "./pages/About";
@@ -133,6 +134,7 @@ function AppContent() {
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/about" element={<About />} />
+        <Route path="/share" element={<Share />} />
         <Route path="/invite/:code" element={<Invite />} />
         <Route path="/logout" element={<LogoutSuccess />} />
         <Route path="/account-deleted" element={<AccountDeleted />} />
