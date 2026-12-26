@@ -73,10 +73,13 @@ test.describe('Auto-save for signed-in users', () => {
         await expect(page.getByText('Could not save calculation.', { exact: true })).toHaveCount(0);
         expect(rows).toHaveLength(1);
 
-        // Opening it again updates the same calculation
-        const before = saves.length;
+        // Opening it again, unchanged, saves nothing
+        const before = structuredClone(rows);
+        const savesBefore = saves.length;
         await page.reload();
-        await expect.poll(() => saves.length, { timeout: 20000 }).toBeGreaterThan(before);
-        expect(rows).toHaveLength(1);
+        await expect(page.getByTestId('zakat-due-amount')).toHaveText('$1,250', { timeout: 20000 });
+        await page.waitForTimeout(3000);
+        expect(saves).toHaveLength(savesBefore);
+        expect(rows).toEqual(before);
     });
 });
