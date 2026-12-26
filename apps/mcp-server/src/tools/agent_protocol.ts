@@ -27,7 +27,7 @@ function findPreset(id: string) {
 
 /** JSON replacer that drops UI copy duplicating each rule's description. */
 const withoutUiCopy = (key: string, value: unknown) =>
-    key === "tooltip" || key === "ui_label" ? undefined : value;
+    key === "tooltip" || key === "ui_label" || key === "guidance" ? undefined : value;
 
 /** Sections with no citation of their own, so a gap is stated instead of filled in. */
 const withoutBasis = (sections: Record<string, unknown>) =>

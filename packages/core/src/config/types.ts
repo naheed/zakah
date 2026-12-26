@@ -61,3 +61,6 @@ export type PostThresholdMethod = 'net_accessible' | 'proxy_rate' | 'full';
  * Global debt deduction philosophy.
  */
 export type DebtMethod = 'full_deduction' | 'no_deduction' | '12_month_rule' | 'current_due_only';
+
+/** The reason for a rule, with its sources. */
+export type MethodologyGuidance = NonNullable<MethodologyThresholds['nisab']['guidance']>;

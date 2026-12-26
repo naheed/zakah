@@ -18,6 +18,7 @@
 import { describe, expect, it } from 'vitest';
 import { type Madhab, ZAKAT_PRESETS, defaultFormData } from '@zakatflow/core';
 import { ASSET_SHARES, LIABILITY_MULTIPLIERS, MADHABS, RENTAL_RATE } from '../../../../../packages/core/src/__tests__/methodologyRulebook';
+import { getFiqhExplanations } from '../fiqhExplanations';
 import { getPageRule } from '../pageRules';
 import { getDipRule } from '../zakatGuide';
 
@@ -48,6 +49,11 @@ describe.each(MADHABS)('short texts for %s match what the calculator does', (mad
         expect(rule('debt-owed-to-you').includes('counts once, when it is repaid')).toBe(ASSET_SHARES.goodDebtOwedToYou[0][madhab] === 0);
         expect(rule('tax').includes("don't lower")).toBe(LIABILITY_MULTIPLIERS.propertyTax[madhab] === 0);
         expect(rule('retirement').includes('Until you are 59½')).toBe(madhab === 'bradford');
+    });
+
+    it('the share of Roth contributions', () => {
+        const rate = ZAKAT_PRESETS[madhab].assets.retirement.roth_contributions_rate;
+        expect(getFiqhExplanations(ZAKAT_PRESETS[madhab]).rothContributions.explanation).toContain(rate === 1 ? 'fully zakatable' : `${rate * 100}%`);
     });
 
     it('there is a rule for every page', () => {

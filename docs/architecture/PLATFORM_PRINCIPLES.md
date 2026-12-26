@@ -34,7 +34,7 @@ A country file says what each account is, such as "pension, locked until an age"
 | Text | Where it lives |
 | --- | --- |
 | What the method does | Built from the rule, never written by hand |
-| Why, with its source | Method config, beside the rule |
+| Why, with its source | Method config, in `guidance` beside the rule |
 | What a box means, and local names | Country file |
 | General help and buttons | Site text |
 
@@ -45,9 +45,8 @@ Text in a config is plain. It has no page names, layout or HTML, so the website,
 Today only method files exist, as TypeScript in `packages/core/src/config/presets/`. Until the rest is built:
 
 - Legal ages and penalty rates stay in the method configs (`penalty_free_age`, `separation_age`, `penalty_rate`).
-- Written introductions for each method stay in `apps/web/src/content/zakatGuide.ts`.
 - Saved reports don't record a config version.
 
-The planned order is guidance in the config, methods as data files, country files, a trial with one new method and one new country, then languages. None of the first three steps changes a Zakat amount.
+Guidance is in the config. Next come methods as data files, country files, a trial with one new method and one new country, then languages. Data files and country files change no Zakat amount.
 
 See [ZMCS architecture](ZMCS.md) for how the engine reads a method.
