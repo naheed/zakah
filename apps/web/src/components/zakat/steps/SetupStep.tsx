@@ -19,7 +19,6 @@ import { useId, useState } from "react";
 import { ZAKAT_PRESETS, type ZakatFormData, DEFAULT_CONFIG, getCountry } from "@zakatflow/core";
 import { familyContent, getLearnMore } from "@/content/steps";
 import { TOPICS, type Topic, getTopicText, getTopicUpdate, isTopicOn } from "@/lib/topics";
-import { hasLinkedBanks } from "@/lib/region";
 import type { AssetStepProps } from "@/hooks/useDocumentExtraction";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -54,11 +53,9 @@ export function SetupStep(props: AssetStepProps) {
       <div>
         <h1 className="text-xl font-semibold text-foreground">What do you have?</h1>
         <p className="mb-4 mt-2 text-muted-foreground">We only ask about what you tick. Not sure? Tick it. You can leave boxes empty.</p>
-        {hasLinkedBanks(data) && (
-          <div className="mb-4">
-            <FillIn {...props} openLabel="Have statements? We can fill this in for you" />
-          </div>
-        )}
+        <div className="mb-4">
+          <FillIn {...props} openLabel="Have statements? We can fill this in for you" />
+        </div>
         <div>
           {TOPICS.slice(0, showAll ? undefined : COMMON).map(topic => (
             <TopicRow key={topic.id} topic={topic} data={data} onChange={(isOn) => toggle(topic, isOn)} />

@@ -149,4 +149,7 @@ test('a UK pension statement fills in its types of fund', async ({ page }) => {
     await expect(page.getByRole('status').filter({ hasText: 'Added' })).toHaveText('Added £40,000 to Pensions.');
     await expect(page.getByTestId('pension-mixed')).toHaveValue('30,000');
     await expect(page.getByTestId('pension-equity')).toHaveValue('10,000');
+
+    await page.goto('/?step=setup');
+    await expect(page.getByRole('button', { name: 'Have statements? We can fill this in for you' })).toBeVisible();
 });
