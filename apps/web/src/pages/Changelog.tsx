@@ -22,12 +22,66 @@ interface Release {
     version: string;
     date: string;
     title?: string;
+    /** Amounts that were wrong and are now right, so that people can check theirs again */
+    corrected?: { check: string; byMethod: string[]; anyMethod: string[] };
     added?: string[];
     changed?: string[];
     fixed?: string[];
 }
 
 const RELEASES: Release[] = [
+    {
+        version: "0.34.0",
+        date: "2026-12-26",
+        title: "Corrected amounts, a simpler website and a UK method",
+        corrected: {
+            check: "We found amounts that ZakatFlow worked out incorrectly, and corrected them. If something below applies to you, please check your calculation again. A saved report tells you when its total would now be different, and does not change the saved amount. For bonds, funds that hold gold and repaid debts, first enter them again in their own boxes. The examples assume that your other wealth is above the nisab.",
+            byMethod: [
+                "Hanafi: One month of living costs is taken off, not 12. The nisab uses 87.48 g of gold or 612.36 g of silver, not 85 g or 595 g",
+                "Shafi'i: An old debt that is finally repaid to you counts for every year it was owed, not for one. If you get back $10,000 after 5 years, the Zakat on it is $1,189, not $250",
+                "Maliki: A personal loan that you are owed counts once, when it is repaid, not every year. For a student loan, the next 12 monthly payments are taken off, not one",
+                "Hanbali: One month of living costs is taken off, not 12. An old debt that is finally repaid to you counts for every year it was owed, as in the Shafi'i example",
+                "Sheikh Joe Bradford: Bonds and funds that hold gold count in full, not at 30%. The Zakat on a $10,000 bond is $250, not $75",
+                "AMJA: Bonds and funds that hold gold count in full. They did not count before. The Zakat on a $10,000 bond is $250, not $0",
+                "Imam Tahir Anwar: The nisab uses the same weights as the Hanafi method, 87.48 g of gold or 612.36 g of silver",
+                "Al-Qaradawi: Bonds and funds that hold gold count in full, not at 30%. One month of living costs is taken off, not 12. For a student loan, the next 12 monthly payments are taken off, not one",
+                "Roth IRA earnings after 59½: The Hanafi, Shafi'i, Maliki, Hanbali, AMJA and Al-Qaradawi methods count them in full. Income tax was taken off before, but these withdrawals are tax-free if your first Roth IRA is at least 5 years old",
+                "Leaving an employer at 55 or later: The website now asks about this, because that employer's 401(k) or 403(b) no longer has a 10% penalty. The six methods above stop taking the penalty off. Sheikh Joe Bradford's method counts the plan from then"
+            ],
+            anyMethod: [
+                "Linked bank accounts: Some credit cards and loans counted as cash. Cards are now debts, and the website asks for the monthly payment of a loan. Some brokerage and crypto accounts also counted as cash. Link those again to correct them",
+                "Accounts you added by hand: Brokerage and crypto accounts were left out, and the value of real estate counted as rent. Both are corrected, and you now enter real estate yourself. Items marked exempt counted as cash, and are now left out",
+                "Accounts with more than 50 holdings: Only the first 50 were counted",
+                "Gold and silver prices: When the day's prices did not load, the website used prices that were too high. It could show $0 when Zakat was due. A weight typed before the prices loaded also kept an approximate value",
+                "Saved reports: Opening a report could replace its total with one at that day's prices. Reports now keep their prices and total. We cannot restore a total that was already replaced",
+                "Amounts below zero: A minus sign typed by mistake lowered the total. Such an amount now counts as 0",
+                "Counting with your spouse: The questions told you to include your children's assets. They now cover you and your spouse only. If you entered amounts that belong to your children, take them out"
+            ]
+        },
+        added: [
+            "A method for the UK: It follows the published guidance of the National Zakat Foundation (NZF), which has not reviewed or endorsed it. You can calculate in pounds, and enter ISAs and pensions by type of fund. It is on the website only",
+            "Compare methods on your result: One tap shows what each method gives for the same amounts",
+            "Reasons and sources: \"Why?\" in the calculator explains the rule of your method and links to its source. If we have no published source, it says so",
+            "Conditions on debts: The result says what must be true for the debts that your method takes off",
+            "Donations: You can change or delete a donation",
+            "In ChatGPT and Claude: You can give the purity of gold, such as 22 karat, and enter bonds separately"
+        ],
+        changed: [
+            "Calculator: The first page asks what you have, and only those pages follow",
+            "Result and PDF: The Zakat amount comes first. One list shows what counts and what is taken off",
+            "Menu: It is the same on every page. Saved Calculations is now Reports, and My Assets is now Accounts",
+            "Encryption: Saved accounts, bank data and donations are encrypted before they leave your browser. We keep the key for you, unless you choose to hold it yourself",
+            "Without an account: What you save on your device opens right away. You no longer need to write down 12 words first"
+        ],
+        fixed: [
+            "On this device only: If you chose this and were signed in, donations and uploaded statements were still sent to your account. They now stay on your device",
+            "Deleting your account: Donations could be left behind. Everything linked to you is now deleted",
+            "Clear this device (was Clear Local Data): It also deleted the data in your account. It now clears only this browser",
+            "Dates: In the US, donation and Zakat dates could show a day early. A Zakat year in the Hijri calendar now ends after a Hijri year",
+            "Back button: It returns to the previous page of the calculator, and reloading no longer loses your place",
+            "New accounts: You can start a calculation from the home page"
+        ]
+    },
     {
         version: "0.33.0",
         date: "2026-12-24",
@@ -50,8 +104,6 @@ const RELEASES: Release[] = [
             "Quick Estimate: Gold, long-term stocks, crypto, retirement, and jewelry each follow the rule of your methodology",
             "Retirement: The over 59½ switch now changes the total, and the breakdown shows Roth contributions at the rate the total uses",
             "Uploads & Exports: Uploaded statements no longer drop stocks, credit cards, metals, or property tax. PDF and CSV reports include trusts and illiquid assets",
-            "Bonds and Gold Funds: The Bradford, AMJA and Al-Qaradawi methods count them in full instead of by their rule for stocks, also when they come from a statement or a linked account",
-            "Maliki and Imam Tahir Anwar: Under the Maliki method, a personal loan you are owed counts once, when it is repaid. Imam Tahir Anwar's method uses the Hanafi Nisab weights",
             "Saved Reports: Reports save automatically when you are signed in"
         ]
     },
@@ -221,13 +273,20 @@ export default function Changelog() {
             urlPath="/changelog"
             summary={<p>What was added, changed and fixed in each version of ZakatFlow.</p>}
         >
-            {RELEASES.map(({ version, date, title, added, changed, fixed }) => (
+            {RELEASES.map(({ version, date, title, corrected, added, changed, fixed }) => (
                 <Section
                     key={version}
                     id={`v${version}`}
                     title={title ?? `Version ${version}`}
                     intro={<>Version {version}, <time dateTime={date}>{DATE.format(new Date(date))}</time></>}
                 >
+                    {corrected && (
+                        <>
+                            <p>{corrected.check}</p>
+                            <Changes title="Corrected amounts, by method" items={corrected.byMethod} />
+                            <Changes title="Corrected amounts, with any method" items={corrected.anyMethod} />
+                        </>
+                    )}
                     <Changes title="Added" items={added} />
                     <Changes title="Changed" items={changed} />
                     <Changes title="Fixed" items={fixed} />
