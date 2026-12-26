@@ -146,3 +146,23 @@ test('rows from before encryption are encrypted after sign-in, and still shown',
     await expect(page.getByText('$250').first()).toBeVisible();
     await close();
 });
+
+test('a guest who signs in is asked where to keep their data before anything is sent', async ({ browser, contextOptions, baseURL }) => {
+    const context = await browser.newContext({ ...contextOptions, baseURL });
+    const page = await context.newPage();
+    const tables: Tables = {};
+    await serve(page, tables);
+    await page.goto('/donations');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+
+    await signIn(page);
+    await page.goto('/donations');
+    await expect(page.getByRole('button', { name: /Access from any device/ })).toBeVisible();
+    expect(Object.values(tables).flat()).toEqual([]);
+
+    await addAccount(page);
+    await expect(page.getByText('Marigold Bank').first()).toBeVisible();
+    expect(JSON.stringify(tables)).not.toMatch(SECRET);
+    await context.close();
+});

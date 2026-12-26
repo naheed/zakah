@@ -70,7 +70,8 @@ export async function decryptData<T>(encryptedData: string): Promise<T | null> {
     if (isVaultEncrypted(encryptedData)) {
         const jwe = encryptedData.slice(VAULT_PREFIX.length);
 
-        if (!vault.isUnlocked) {
+        // On startup, the calculator reads its data before anything else has opened the vault
+        if (!vault.isUnlocked && !(await vault.restoreFromCache())) {
             console.warn('[UnifiedEncryption] Vault is locked, cannot decrypt vault data');
             return null;
         }
