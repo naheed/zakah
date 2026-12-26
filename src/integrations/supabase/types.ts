@@ -17,6 +17,7 @@ export type Database = {
       asset_accounts: {
         Row: {
           created_at: string
+          encrypted_payload: string | null
           id: string
           institution_name: string
           logo_url: string | null
@@ -30,6 +31,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          encrypted_payload?: string | null
           id?: string
           institution_name: string
           logo_url?: string | null
@@ -42,6 +44,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          encrypted_payload?: string | null
           id?: string
           institution_name?: string
           logo_url?: string | null
@@ -68,6 +71,7 @@ export type Database = {
           created_at: string
           currency: string
           description: string
+          encrypted_payload: string | null
           id: string
           inferred_category: string | null
           raw_category: string | null
@@ -81,6 +85,7 @@ export type Database = {
           created_at?: string
           currency?: string
           description: string
+          encrypted_payload?: string | null
           id?: string
           inferred_category?: string | null
           raw_category?: string | null
@@ -93,6 +98,7 @@ export type Database = {
           created_at?: string
           currency?: string
           description?: string
+          encrypted_payload?: string | null
           id?: string
           inferred_category?: string | null
           raw_category?: string | null
@@ -114,6 +120,7 @@ export type Database = {
         Row: {
           account_id: string
           created_at: string
+          encrypted_payload: string | null
           id: string
           method: string
           source_document_path: string | null
@@ -126,6 +133,7 @@ export type Database = {
         Insert: {
           account_id: string
           created_at?: string
+          encrypted_payload?: string | null
           id?: string
           method: string
           source_document_path?: string | null
@@ -137,6 +145,7 @@ export type Database = {
         Update: {
           account_id?: string
           created_at?: string
+          encrypted_payload?: string | null
           id?: string
           method?: string
           source_document_path?: string | null
@@ -330,6 +339,7 @@ export type Database = {
           amount: number
           created_at: string
           donation_date: string
+          encrypted_payload: string | null
           extracted_via_ai: boolean | null
           id: string
           notes: string | null
@@ -345,6 +355,7 @@ export type Database = {
           amount: number
           created_at?: string
           donation_date: string
+          encrypted_payload?: string | null
           extracted_via_ai?: boolean | null
           id?: string
           notes?: string | null
@@ -359,6 +370,7 @@ export type Database = {
           amount?: number
           created_at?: string
           donation_date?: string
+          encrypted_payload?: string | null
           extracted_via_ai?: boolean | null
           id?: string
           notes?: string | null
@@ -383,6 +395,7 @@ export type Database = {
         Row: {
           calendar_type: string
           created_at: string
+          encrypted_payload: string | null
           hawl_start_date: string
           id: string
           updated_at: string
@@ -392,6 +405,7 @@ export type Database = {
         Insert: {
           calendar_type?: string
           created_at?: string
+          encrypted_payload?: string | null
           hawl_start_date: string
           id?: string
           updated_at?: string
@@ -400,6 +414,7 @@ export type Database = {
         Update: {
           calendar_type?: string
           created_at?: string
+          encrypted_payload?: string | null
           hawl_start_date?: string
           id?: string
           updated_at?: string
@@ -586,6 +601,7 @@ export type Database = {
           consent_expiration_time: string | null
           created_at: string | null
           encrypted_metadata: string | null
+          encrypted_payload: string | null
           error_code: string | null
           error_message: string | null
           id: string
@@ -602,6 +618,7 @@ export type Database = {
           consent_expiration_time?: string | null
           created_at?: string | null
           encrypted_metadata?: string | null
+          encrypted_payload?: string | null
           error_code?: string | null
           error_message?: string | null
           id?: string
@@ -617,6 +634,7 @@ export type Database = {
           consent_expiration_time?: string | null
           created_at?: string | null
           encrypted_metadata?: string | null
+          encrypted_payload?: string | null
           error_code?: string | null
           error_message?: string | null
           id?: string
@@ -945,6 +963,7 @@ export type Database = {
           calculated_amount: number
           calculation_id: string | null
           created_at: string
+          encrypted_payload: string | null
           hawl_end: string
           hawl_start: string
           id: string
@@ -958,6 +977,7 @@ export type Database = {
           calculated_amount?: number
           calculation_id?: string | null
           created_at?: string
+          encrypted_payload?: string | null
           hawl_end: string
           hawl_start: string
           id?: string
@@ -970,6 +990,7 @@ export type Database = {
           calculated_amount?: number
           calculation_id?: string | null
           created_at?: string
+          encrypted_payload?: string | null
           hawl_end?: string
           hawl_start?: string
           id?: string
@@ -1018,22 +1039,6 @@ export type Database = {
         Returns: undefined
       }
       is_share_recipient: { Args: { share_id: string }; Returns: boolean }
-      update_calculation_with_version: {
-        Args: {
-          p_expected_version: number
-          p_form_data: Json
-          p_id: string
-          p_is_above_nisab: boolean
-          p_name: string
-          p_user_id: string
-          p_zakat_due: number
-        }
-        Returns: {
-          current_data: Json
-          new_version: number
-          success: boolean
-        }[]
-      }
     }
     Enums: {
       calendar_type: "gregorian" | "hijri"
