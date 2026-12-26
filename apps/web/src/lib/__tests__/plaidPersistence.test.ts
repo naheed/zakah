@@ -35,7 +35,8 @@ const opened = (table: SavedTable) => Promise.all(db.rows(table).map(row => open
 
 it('saves a connected bank so that nothing can be read, and everything comes back with the key', async () => {
     expect(await connect()).toEqual({ success: true });
-    expect(JSON.stringify(db.tables)).not.toMatch(/First Bank|ins_1|Everyday|Trading|4417|9001|1500|1400|1010|900\.5|101\.025|World fund|VTWAX|depository|checking|brokerage|etf|CHECKING|STOCK|2026-03-01/);
+    // Short values only as a whole value, because random ids and encrypted text can contain them
+    expect(JSON.stringify(db.tables)).not.toMatch(/First Bank|ins_1|Everyday|Trading|900\.5|101\.025|World fund|VTWAX|depository|checking|brokerage|CHECKING|STOCK|2026-03-01|[:"](4417|9001|1500|1400|1010|etf)\b/);
 
     expect(await opened('plaid_items')).toEqual([expect.objectContaining({ institution_name: 'First Bank', institution_id: 'ins_1', status: 'ACTIVE' })]);
     expect(await opened('plaid_accounts')).toEqual([expect.objectContaining(account), expect.objectContaining(brokerage)]);
