@@ -15,28 +15,19 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-interface StepHeaderProps {
-  questionNumber?: number;
-  emoji?: React.ReactNode;
-  title: string;
-  subtitle?: string;
-}
+import { Helmet } from "react-helmet-async";
+import { Footer } from "@/components/zakat/Footer";
+import { ReferralWidget } from "@/components/zakat/ReferralWidget";
 
-export function StepHeader({ questionNumber, emoji, title, subtitle }: StepHeaderProps) {
+/** Everything about sharing ZakatFlow, so that no other page has to carry it. */
+export default function Share() {
   return (
-    <div className="space-y-2 mb-8">
-      {questionNumber && (
-        <span className="text-sm font-semibold text-muted-foreground">
-          Question {questionNumber}
-        </span>
-      )}
-      <h1 className="text-xl md:text-xl font-semibold text-foreground">
-        {emoji && <span className="mr-2">{emoji}</span>}
-        {title}
-      </h1>
-      {subtitle && (
-        <p className="text-base text-muted-foreground leading-relaxed">{subtitle}</p>
-      )}
-    </div>
+    <>
+      <Helmet><title>Share ZakatFlow</title></Helmet>
+      <main className="mx-auto max-w-2xl px-6 py-12">
+        <ReferralWidget variant="full" title="Share ZakatFlow" />
+      </main>
+      <Footer />
+    </>
   );
 }

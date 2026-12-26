@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Website: a shorter result and report] - 2026-12-26
+
+### Added
+- **Compare methods on the result**: One tap shows what each method would give for the same amounts. Choosing another method changes the report.
+- **What to do next**: The result says how much to give, when to count again and where the report is kept.
+- **Share page**: Sharing ZakatFlow has its own page instead of a panel on the result.
+
+### Changed
+- **One list from amounts to Zakat**: Every amount and debt has one row with how much of it counted and why. It replaces the tables, the summary and the separate notes.
+- **PDF**: The same list on white paper, usually one page, and less than a tenth of the earlier file size.
+- **Give feedback** is in the footer of every page instead of a survey on the result.
+
+### Fixed
+- **Reports on a phone**: Debts no longer overlap in the table, and every amount has a label.
+- **Rounding**: The amount could be $1 lower on the page than in the PDF.
+
 ## [Website: a shorter calculator that explains itself] - 2026-12-26
 
 ### Changed

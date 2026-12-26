@@ -190,11 +190,11 @@ Balances:
   },
   {
     id: "sample-zakat-report-pdf",
-    label: "Real PDF Sample (sample-zakat-report.pdf, 1.1 MB)",
+    label: "Real PDF Sample (zakat-report-january-2026.pdf, 1.1 MB)",
     extractionType: "financial_statement",
     documentType: "financial statement",
     mimeType: "application/pdf",
-    filePath: "public/samples/sample-zakat-report.pdf",
+    filePath: "evals/document-extraction/fixtures/zakat-report-january-2026.pdf",
     expected: {
       documentDate: "2026-01-19",
       minLineItems: 7,

@@ -38,6 +38,7 @@ import { DebtOwedToYouStep } from "./steps/DebtOwedToYouStep";
 import { LiabilitiesStep } from "./steps/LiabilitiesStep";
 import { TaxStep } from "./steps/TaxStep";
 import { ResultsStep } from "./steps/ResultsStep";
+import { Footer } from "./Footer";
 import { OtherTopics } from "./OtherTopics";
 import { StepNavigation } from "./StepNavigation";
 import { StepNavigatorDrawer } from "./StepNavigatorDrawer";
@@ -337,7 +338,6 @@ export function ZakatWizard() {
             calculations={calculations}
             calculationName={calculationName}
             savedCalculationId={savedCalculationId}
-            onCalculationSaved={setSavedCalculationId}
             onStartOver={forgetSavedReport}
             onEditCalculation={() => goToStep(activeSteps.findIndex(step => step.id === 'setup') + 1)}
           />
@@ -350,7 +350,7 @@ export function ZakatWizard() {
   return (
     <div className="min-h-[calc(100dvh-4rem)] bg-background">
 
-      <main className={`overflow-x-clip ${isWelcomePage ? 'w-full' : 'max-w-4xl mx-auto px-6 pb-32 pt-4'}`}>
+      <main className={`overflow-x-clip ${isWelcomePage ? 'w-full' : `max-w-4xl mx-auto px-6 pt-4 ${currentStep.id === 'results' ? 'pb-12' : 'pb-32'}`}`}>
         {!isWelcomePage && (
           <div className="mb-2 flex min-h-12 items-center justify-between gap-2">
             {currentStep.id === 'setup' ? <span /> : (
@@ -374,6 +374,7 @@ export function ZakatWizard() {
           {renderStep()}
         </div>
       </main>
+      {currentStep.id === 'results' && <Footer />}
 
       {currentStep.id === 'setup' && (
         <StepNavigation onNext={() => startAmounts(false)}>

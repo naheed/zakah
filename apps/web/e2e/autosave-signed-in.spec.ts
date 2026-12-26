@@ -108,12 +108,12 @@ test.describe('Auto-save for signed-in users', () => {
         await update.click({ timeout: 20000 });
         await expect(page.getByText('Could not save calculation.', { exact: true })).toBeVisible();
         await expect(update).toBeVisible();
-        await expect(page.getByText(/Silver: \$30\.00/)).toBeVisible();
+        await expect(page.getByTestId('prices')).toContainText('silver $30.00');
         expect(rows).toEqual(before);
 
         isOffline = false;
         await update.click();
-        await expect(page.getByText(/Silver: \$40\.00/)).toBeVisible();
+        await expect(page.getByTestId('prices')).toContainText('silver $40.00');
         await expect(update).toHaveCount(0);
         expect(rows).not.toEqual(before);
     });
