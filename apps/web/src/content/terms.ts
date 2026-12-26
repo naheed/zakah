@@ -148,6 +148,15 @@ export const termsSections: TermSection[] = [
         id: "indemnification",
         number: 11,
         title: "Indemnification",
+        content: "We offer this Service in good faith, and we ask you to use it the same way. To the extent permitted by law, you agree to indemnify, defend, and hold harmless ZakatFlow and its creator, contributors, and volunteers from claims made by third parties, and the resulting losses, damages, and reasonable attorneys' fees, that arise from:",
+        listItems: [
+            "Misuse: Your misuse of the Service",
+            "Violations: Your violation of these Terms or of any law",
+            "Uploaded Content: Content you upload that violates someone else's rights"
+        ],
+        disclaimer: {
+            text: "Our Responsibility: This does not apply to the extent that a claim results from our own negligence, fraud, willful misconduct, or violation of law. We will notify you promptly of any claim. You may not settle a claim in a way that admits fault on our behalf without our written consent."
+        }
     },
     {
         id: "intellectual",
