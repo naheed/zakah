@@ -15,19 +15,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { useState, useEffect, useRef, ReactNode } from "react";
-import { Input } from "@/components/ui/input";
-import { parseMathExpression } from "@zakatflow/core";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { formatCurrency, parseMathExpression } from "@zakatflow/core";
 import { useCurrency } from "@/hooks/useCurrency";
 import { currencySymbol } from "@/lib/region";
 import { cn } from "@/lib/utils";
-import { FileDoc, CaretDown } from "@phosphor-icons/react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { Explanation, Why } from "./Why";
 
 interface DocumentContribution {
   documentId: string;
@@ -37,249 +30,119 @@ interface DocumentContribution {
 }
 
 interface CurrencyInputProps {
-  label: ReactNode;
+  label: string;
   value: number;
   onChange: (value: number) => void;
-  description?: string;
-  householdDescription?: string;
-  isHousehold?: boolean;
-  placeholder?: string;
-  currency?: string;
-  className?: string;
-  fieldName?: string;
+  /** What to enter, below the box */
+  help?: ReactNode;
+  /** The ruling behind it, opened in place */
+  why?: { title: string; explanation: string };
+  /** What the method makes of the amount, or a warning about it */
+  note?: ReactNode;
   documentContributions?: DocumentContribution[];
   testId?: string;
 }
 
-export function CurrencyInput({
-  label,
-  value,
-  onChange,
-  description,
-  householdDescription,
-  isHousehold = false,
-  placeholder = "0",
-  currency: symbol,
-  className,
-  fieldName,
-  documentContributions = [],
-  testId,
-}: CurrencyInputProps) {
-  const appCurrency = useCurrency();
-  const currency = symbol ?? currencySymbol(appCurrency);
-  // Helper: strip commas from a string for numeric parsing
-  const stripCommas = (str: string) => str.replace(/,/g, '');
+const withoutCommas = (text: string) => text.replace(/,/g, "");
+const withCommas = (amount: number) => (amount > 0 ? amount.toLocaleString("en-US", { maximumFractionDigits: 10 }) : "");
+const isSum = (text: string) => /^[0-9+\-*/().\s,]*$/.test(text);
 
-  // Helper: format a number with US locale commas (e.g., 50000 → "50,000")
-  const formatWithCommas = (num: number) =>
-    num > 0 ? num.toLocaleString('en-US', { maximumFractionDigits: 10 }) : '';
-
-  const [inputValue, setInputValue] = useState(value > 0 ? formatWithCommas(value) : "");
+/** A box for an amount. It also takes sums, such as 1000 + 500. */
+export function CurrencyInput({ label, value, onChange, help, why, note, documentContributions = [], testId }: CurrencyInputProps) {
+  const id = useId();
+  const currency = useCurrency();
+  const [text, setText] = useState(withCommas(value));
   const [isFocused, setIsFocused] = useState(false);
-  const [showBreakdown, setShowBreakdown] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const lastExternalValue = useRef(value);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const lastValue = useRef(value);
 
-  // Determine if label should float (focused or has value)
-  const shouldFloat = isFocused || inputValue.length > 0;
-
-  // Sync inputValue when external value changes (from document upload)
+  // Show an amount that changed elsewhere, such as from a statement
   useEffect(() => {
-    // Only update if the value was changed externally (not by user input)
-    if (value !== lastExternalValue.current && !isFocused) {
-      setInputValue(value > 0 ? formatWithCommas(value) : "");
+    if (value !== lastValue.current && !isFocused) {
+      setText(withCommas(value));
       setError(null);
-      lastExternalValue.current = value;
+      lastValue.current = value;
     }
   }, [value, isFocused]);
 
-  // The field can't show an amount below zero, so it must not pass one on either
-  const acceptAmount = (text: string) => {
-    const parsed = parseMathExpression(text);
+  // The box can't show an amount below zero, so it must not pass one on either
+  const acceptAmount = (sum: string) => {
+    const parsed = parseMathExpression(withoutCommas(sum));
     const amount = Math.max(0, parsed);
     setError(parsed < 0 ? "An amount can't be below zero" : null);
     onChange(amount);
-    lastExternalValue.current = amount;
+    lastValue.current = amount;
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newValue = e.target.value;
-    setInputValue(newValue);
-
-    // Strip commas before validation and parsing
-    const stripped = stripCommas(newValue);
-
-    // Strict Validation: Allow only numbers, math operators, parens, decimal, commas, and spaces
-    const isValid = /^[0-9+\-*/().\s,]*$/.test(newValue);
-
-    if (!isValid) {
-      setError("Invalid character: Only numbers and math symbols allowed");
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const typed = event.target.value;
+    setText(typed);
+    if (isSum(typed)) {
+      acceptAmount(typed);
+    } else {
+      setError("Use only numbers and + − × ÷ signs");
       onChange(0);
-      return;
     }
-
-    acceptAmount(stripped);
   };
 
   const handleBlur = () => {
     setIsFocused(false);
-    if (inputValue) {
-      const parsed = Math.max(0, parseMathExpression(stripCommas(inputValue)));
-      // On blur, show the formatted number with commas
-      setInputValue(parsed > 0 ? formatWithCommas(parsed) : "");
-      lastExternalValue.current = parsed;
-    }
+    if (!text) return;
+    const amount = Math.max(0, parseMathExpression(withoutCommas(text)));
+    setText(withCommas(amount));
+    lastValue.current = amount;
   };
 
-  const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
-    const pasted = e.clipboardData.getData('text');
-    // If pasted text contains commas, strip them and let handleChange process it
-    if (pasted.includes(',')) {
-      e.preventDefault();
-      const stripped = stripCommas(pasted).trim();
-      const input = e.currentTarget;
-      const start = input.selectionStart ?? 0;
-      const end = input.selectionEnd ?? 0;
-      const before = inputValue.substring(0, start);
-      const after = inputValue.substring(end);
-      const newValue = before + stripped + after;
-      setInputValue(newValue);
-
-      const isValid = /^[0-9+\-*/().\s,]*$/.test(newValue);
-      if (isValid) {
-        acceptAmount(stripCommas(newValue));
-      }
-    }
+  const handlePaste = (event: React.ClipboardEvent<HTMLInputElement>) => {
+    const pasted = event.clipboardData.getData("text");
+    if (!pasted.includes(",")) return;
+    event.preventDefault();
+    const { selectionStart, selectionEnd } = event.currentTarget;
+    const next = text.slice(0, selectionStart ?? 0) + withoutCommas(pasted).trim() + text.slice(selectionEnd ?? 0);
+    setText(next);
+    if (isSum(next)) acceptAmount(next);
   };
 
-  const handleContainerClick = () => {
-    inputRef.current?.focus();
-  };
-
-  const displayDescription = isHousehold && householdDescription
-    ? householdDescription
-    : description;
-
-  const hasContributions = documentContributions.length > 0;
-  const totalFromDocs = documentContributions.reduce((sum, c) => sum + c.amount, 0);
+  const documentTotal = documentContributions.reduce((sum, { amount }) => sum + amount, 0);
+  const helpId = `${id}-help`;
+  const errorId = `${id}-error`;
 
   return (
-    <div className={cn("space-y-2", className)}>
-      {displayDescription && (
-        <p className="text-sm text-muted-foreground">{displayDescription}</p>
-      )}
-
-      {/* M3 Filled Text Field Container */}
-      <motion.div
-        onClick={handleContainerClick}
+    <div className="space-y-2">
+      <label htmlFor={id} className="block font-semibold text-foreground">{label}</label>
+      <div
         className={cn(
-          "relative bg-surface-container-high rounded-xl overflow-hidden cursor-text transition-all duration-200",
-          error
-            ? "ring-2 ring-destructive bg-destructive/5"
-            : isFocused
-              ? "ring-2 ring-ring bg-primary-container"
-              : "ring-1 ring-border hover:bg-surface-container-highest"
+          "flex h-[52px] items-center gap-2 rounded-lg border bg-card px-4 focus-within:ring-2",
+          error ? "border-destructive focus-within:ring-destructive" : "border-input focus-within:border-ring focus-within:ring-ring",
         )}
-        initial={false}
-        animate={isFocused ? { scale: 1.005 } : { scale: 1 }}
-        transition={{ type: "spring", stiffness: 400, damping: 25 }}
       >
-        {/* Always-Floating Label (Stripe/Wise pattern) */}
-        <label
-          htmlFor={typeof label === 'string' ? label : undefined}
-          className={cn(
-            "absolute left-5 top-2 text-xs font-medium pointer-events-none z-10 transition-colors duration-200",
-            isFocused ? "text-primary" : "text-muted-foreground"
-          )}
-        >
-          {label}
-        </label>
-
-        {/* Input Row: Flexbox with baseline alignment */}
-        <div className="flex items-baseline pt-8 pb-3 px-5">
-          {/* Currency Symbol */}
-          <span className={cn(
-            "shrink-0 text-lg font-mono transition-colors mr-2",
-            isFocused ? "text-primary" : "text-muted-foreground"
-          )}>
-            {currency}
-          </span>
-
-          {/* Input */}
-          <Input
-            ref={inputRef}
-            id={typeof label === 'string' ? label : undefined}
-            type="text"
-            value={inputValue}
-            onChange={handleChange}
-            onFocus={() => setIsFocused(true)}
-            onBlur={handleBlur}
-            onPaste={handlePaste}
-            placeholder={shouldFloat ? placeholder : undefined}
-            aria-label={typeof label === 'string' ? label : fieldName || 'Currency input'}
-            aria-invalid={!!error}
-            autoComplete="off"
-            className={cn(
-              "flex-1 font-mono tabular-nums tracking-wide text-lg",
-              "h-auto p-0 bg-transparent border-none rounded-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0",
-              className
-            )}
-            data-testid={testId}
-          />
-        </div>
-      </motion.div>
-
-      {/* Error Message */}
-      <AnimatePresence>
-        {error && (
-          <motion.p
-            initial={{ opacity: 0, y: -5 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -5 }}
-            className="text-xs text-destructive font-medium ml-1"
-          >
-            {error}
-          </motion.p>
-        )}
-      </AnimatePresence>
-
-      {hasContributions && (
-        <Collapsible open={showBreakdown} onOpenChange={setShowBreakdown}>
-          <CollapsibleTrigger className="flex items-center gap-1.5 text-xs text-primary hover:underline w-full">
-            <FileDoc className="w-3 h-3" weight="fill" />
-            <span>
-              Includes {currency}{totalFromDocs.toLocaleString()} from {documentContributions.length} document{documentContributions.length > 1 ? 's' : ''}
-            </span>
-            <CaretDown className={cn(
-              "w-3 h-3 transition-transform ml-auto",
-              showBreakdown && "rotate-180"
-            )} weight="bold" />
-          </CollapsibleTrigger>
-          <CollapsibleContent className="pt-2">
-            <div className="bg-muted/50 rounded-lg p-3 space-y-2">
-              {documentContributions.map((contribution) => (
-                <div
-                  key={contribution.documentId}
-                  className="flex items-center justify-between text-sm"
-                >
-                  <span className="text-muted-foreground truncate mr-2">
-                    {contribution.institutionName || contribution.documentName}
-                  </span>
-                  <span className="font-medium text-foreground shrink-0">
-                    {currency}{contribution.amount.toLocaleString()}
-                  </span>
-                </div>
-              ))}
-              <div className="flex items-center justify-between text-sm pt-2 border-t border-border">
-                <span className="text-muted-foreground">Total from documents</span>
-                <span className="font-medium text-foreground">
-                  {currency}{totalFromDocs.toLocaleString()}
-                </span>
-              </div>
-            </div>
-          </CollapsibleContent>
-        </Collapsible>
+        <span aria-hidden className="text-lg text-muted-foreground">{currencySymbol(currency)}</span>
+        <input
+          id={id}
+          type="text"
+          value={text}
+          onChange={handleChange}
+          onFocus={() => setIsFocused(true)}
+          onBlur={handleBlur}
+          onPaste={handlePaste}
+          aria-invalid={!!error}
+          aria-describedby={cn(error && errorId, help && helpId) || undefined}
+          autoComplete="off"
+          className="h-full min-w-0 flex-1 bg-transparent text-lg tabular-nums text-foreground focus:outline-none"
+          data-testid={testId}
+        />
+      </div>
+      {error && <p id={errorId} role="alert" className="font-semibold text-destructive">{error}</p>}
+      {why ? (
+        <Why text={help && <span id={helpId}>{help}</span>} about={label} className="text-muted-foreground"><Explanation {...why} /></Why>
+      ) : help && (
+        <p id={helpId} className="text-muted-foreground">{help}</p>
+      )}
+      {note && <div className="text-foreground">{note}</div>}
+      {documentContributions.length > 0 && (
+        <p className="text-muted-foreground">
+          {formatCurrency(documentTotal, currency)} is from {documentContributions.map(doc => doc.institutionName || doc.documentName).join(", ")}.
+        </p>
       )}
     </div>
   );

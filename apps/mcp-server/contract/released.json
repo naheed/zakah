@@ -1,5 +1,5 @@
 {
- "version": "1.4.0",
+ "version": "1.5.0",
  "resources": [
   "ui://zakatflow/calculator-widget.html"
  ],
@@ -531,6 +531,11 @@
           "type": "number",
           "minimum": 0
          },
+         "bad_debt_years": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+         },
          "loans": {
           "type": "number",
           "minimum": 0
@@ -707,6 +712,11 @@
          "bad_debt_recovered": {
           "type": "number",
           "minimum": 0
+         },
+         "bad_debt_years": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
          },
          "loans": {
           "type": "number",
@@ -973,6 +983,11 @@
         "type": "number",
         "minimum": 0
        },
+       "bad_debt_years": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+       },
        "loans": {
         "type": "number",
         "minimum": 0
@@ -1074,7 +1089,7 @@
    "name": "calculate_zakat",
    "resourceUri": "ui://zakatflow/calculator-widget.html",
    "annotations": {
-    "readOnlyHint": true,
+    "readOnlyHint": false,
     "destructiveHint": false,
     "idempotentHint": true,
     "openWorldHint": false
@@ -1228,6 +1243,11 @@
      "bad_debt_recovered": {
       "type": "number",
       "minimum": 0
+     },
+     "bad_debt_years": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
      },
      "loans": {
       "type": "number",
@@ -1620,7 +1640,7 @@
    "name": "compare_madhabs",
    "resourceUri": "ui://zakatflow/calculator-widget.html",
    "annotations": {
-    "readOnlyHint": true,
+    "readOnlyHint": false,
     "destructiveHint": false,
     "idempotentHint": true,
     "openWorldHint": false
@@ -1788,6 +1808,11 @@
      "bad_debt_recovered": {
       "type": "number",
       "minimum": 0
+     },
+     "bad_debt_years": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
      },
      "loans": {
       "type": "number",
@@ -2703,6 +2728,7 @@
             "livestock",
             "good_debt_owed",
             "bad_debt_recovered",
+            "bad_debt_years",
             "loans",
             "unpaid_bills",
             "monthly_mortgage",
@@ -2819,6 +2845,7 @@
              "livestock",
              "good_debt_owed",
              "bad_debt_recovered",
+             "bad_debt_years",
              "loans",
              "unpaid_bills",
              "monthly_mortgage",
@@ -2924,6 +2951,7 @@
              "livestock",
              "good_debt_owed",
              "bad_debt_recovered",
+             "bad_debt_years",
              "loans",
              "unpaid_bills",
              "monthly_mortgage",

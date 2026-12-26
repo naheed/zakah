@@ -13,13 +13,9 @@
  */
 
 import React, { useState } from 'react';
-import { ShieldCheck, Key, Info, WarningOctagon, Copy, Check } from '@phosphor-icons/react';
-import { SettingsSection, SettingsCard } from './SettingsContainers';
-import { SettingsRow } from './SettingsRow';
 import { usePrivacyVault } from '@/hooks/usePrivacyVault';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import {
     Dialog,
@@ -32,7 +28,7 @@ import {
 
 export function SecuritySettings() {
     const { user } = useAuth();
-    const { persistenceMode, status, initializeVault } = usePrivacyVault();
+    const { persistenceMode, status, initializeVault, startDevicePhrase, hasDevicePhrase } = usePrivacyVault();
     const [isUpgrading, setIsUpgrading] = useState(false);
     const [phrase, setPhrase] = useState<string | null>(null);
     const [finish, setFinish] = useState<(() => Promise<void>) | null>(null);
@@ -42,15 +38,18 @@ export function SecuritySettings() {
     // The phrase locks the key in the account. Data that stays on this device has its own key and phrase.
     const isManaged = !!user && persistenceMode === 'managed';
 
+    const isOnDevice = !user || persistenceMode === 'local';
+    const canMakeDevicePhrase = isOnDevice && (status === 'unlocked' || (!user && status === 'needs_setup'));
+
     const handleUpgrade = async () => {
         try {
-            const result = await initializeVault('sovereign');
+            const result = await (isOnDevice ? startDevicePhrase() : initializeVault('sovereign'));
             if (!result.phrase || !result.finish) throw new Error('No recovery phrase was made');
             setPhrase(result.phrase);
             setFinish(() => result.finish!);
         } catch (error) {
-            console.error('Upgrade failed:', error);
-            toast.error('Failed to upgrade security mode');
+            console.error('Recovery phrase failed:', error);
+            toast.error('The recovery phrase could not be made. Please try again.');
         }
     };
 
@@ -58,11 +57,11 @@ export function SecuritySettings() {
     const handleSaved = async () => {
         try {
             await finish?.();
-            toast.success('Privacy Vault upgraded to Sovereign Mode');
+            toast.success(isOnDevice ? 'Your recovery phrase is ready to use' : 'Now only you hold the key');
             close();
         } catch (error) {
             console.error('Upgrade failed:', error);
-            toast.error('Failed to upgrade security mode. Your data opens as before.');
+            toast.error('The recovery phrase could not be saved. Your data opens as before.');
         }
     };
 
@@ -80,100 +79,72 @@ export function SecuritySettings() {
         toast.success('Recovery phrase copied to clipboard');
     };
 
-    return (
-        <SettingsSection title="Security & Encryption">
-            <SettingsCard>
-                <SettingsRow
-                    icon={<ShieldCheck className="w-5 h-5 text-emerald-600" />}
-                    label="Encryption Mode"
-                    value={
-                        <Badge variant={isSovereign ? "default" : "secondary"} className="font-mono">
-                            {isSovereign ? "SOVEREIGN" : isManaged ? "MANAGED" : "THIS DEVICE"}
-                        </Badge>
-                    }
-                    description={
-                        isSovereign
-                            ? "Zero-knowledge: You hold the recovery phrase."
-                            : isManaged
-                                ? "Seamless: Encryption key is managed by your login session."
-                                : "Your data and its key stay in this browser."
-                    }
-                    hasChevron={false}
-                />
+    const [title, detail] = isSovereign
+        ? ['Only you hold the key', "You open your data with your recovery phrase. We can't read it, and we can't get it back for you."]
+        : isManaged
+            ? ['We keep the key for you', 'Your data is encrypted, and it opens when you sign in.']
+            : ['On this device only', 'Your data and its key stay in this browser.'];
 
+    return (
+        <section>
+            <h2 className="text-lg font-semibold text-foreground">Security</h2>
+            <div className="border-b border-border py-4">
+                <p className="text-foreground">{title}</p>
+                <p className="text-sm text-muted-foreground">{detail}</p>
                 {isManaged && status === 'unlocked' && (
-                    <div className="p-4 bg-muted/30 border-t border-border/50">
-                        <div className="flex gap-3 items-start mb-4">
-                            <Info className="w-5 h-5 text-blue-500 shrink-0 mt-0.5" />
-                            <p className="text-sm text-muted-foreground">
-                                Managed mode is frictionless but custodial. Upgrade to Sovereign mode to ensure only you can ever access your data, even if our servers are compromised.
-                            </p>
-                        </div>
-                        <Button
-                            variant="outline"
-                            className="w-full justify-start gap-2"
-                            onClick={() => setIsUpgrading(true)}
-                        >
-                            <Key className="w-4 h-4" />
-                            Upgrade to Sovereign Mode
-                        </Button>
-                    </div>
+                    <>
+                        <p className="mt-2 text-sm text-muted-foreground">
+                            You can hold the key yourself. Then nobody else can open your data, and we can&apos;t help if you lose the key.
+                        </p>
+                        <Button variant="outline" className="mt-4" onClick={() => setIsUpgrading(true)}>Hold the key myself</Button>
+                    </>
                 )}
-            </SettingsCard>
+                {canMakeDevicePhrase && (
+                    <>
+                        <p className="mt-2 text-sm text-muted-foreground">
+                            {hasDevicePhrase ? 'You have a recovery phrase. A new one replaces it.' : 'A recovery phrase is optional.'}
+                            {' '}It opens your data if this browser loses the key. It can&apos;t bring back data after you clear this browser.
+                            {!user && ' To keep a copy elsewhere, sign in.'}
+                        </p>
+                        <Button variant="outline" className="mt-4" onClick={() => setIsUpgrading(true)}>
+                            {hasDevicePhrase ? 'Make a new recovery phrase' : 'Make a recovery phrase'}
+                        </Button>
+                    </>
+                )}
+            </div>
 
             <Dialog open={isUpgrading} onOpenChange={open => { if (!open) close(); }}>
                 <DialogContent className="max-w-md">
                     <DialogHeader>
-                        <DialogTitle className="flex items-center gap-2">
-                            <WarningOctagon className="w-6 h-6 text-amber-500" />
-                            Sovereign Mode Upgrade
-                        </DialogTitle>
-                        <DialogDescription>
-                            This will generate a 12-word recovery phrase. You must save this phrase to access your data on new devices. If you lose this phrase, we cannot recover your data.
+                        <DialogTitle>{phrase ? 'Your recovery phrase' : isOnDevice ? 'Make a recovery phrase' : 'Hold the key yourself'}</DialogTitle>
+                        <DialogDescription className="text-base">
+                            {phrase
+                                ? 'Keep these words somewhere safe, such as a password manager. Nothing changes until you say you saved them.'
+                                : isOnDevice
+                                    ? 'You get 12 words that open the data in this browser. Anyone who has them and this browser can read it.'
+                                    : "You get 12 words that open your data on a new device. If you lose them, nobody can get your data back. You can't switch back."}
                         </DialogDescription>
                     </DialogHeader>
 
-                    {phrase ? (
-                        <div className="space-y-4 py-4">
-                            <div className="p-4 bg-secondary/50 rounded-lg font-mono text-sm leading-relaxed text-center break-words select-all">
-                                {phrase}
-                            </div>
-                            <Button
-                                variant="outline"
-                                className="w-full gap-2"
-                                onClick={copyPhrase}
-                            >
-                                {hasCopied ? <Check className="text-emerald-500" /> : <Copy />}
-                                {hasCopied ? "Copied!" : "Copy Recovery Phrase"}
-                            </Button>
-                            <p className="text-xs text-center text-muted-foreground">
-                                Store this somewhere safe (like a password manager). If you close this window without confirming, nothing changes.
-                            </p>
-                        </div>
-                    ) : (
-                        <div className="py-6 flex flex-col items-center justify-center gap-4">
-                            <p className="text-sm text-center">
-                                Are you sure you want to switch to Sovereign mode? This process is encryption-level and cannot be undone without resetting your vault.
-                            </p>
+                    {phrase && (
+                        <div className="space-y-4">
+                            <p className="select-all break-words rounded-lg bg-muted p-4 font-mono">{phrase}</p>
+                            <Button variant="outline" onClick={copyPhrase}>{hasCopied ? 'Copied' : 'Copy the phrase'}</Button>
                         </div>
                     )}
 
-                    <DialogFooter>
-                        {!phrase ? (
-                            <>
-                                <Button variant="ghost" onClick={() => setIsUpgrading(false)}>Cancel</Button>
-                                <Button onClick={handleUpgrade} className="bg-emerald-600 hover:bg-emerald-700">
-                                    I Understand, Generate Phrase
-                                </Button>
-                            </>
-                        ) : (
-                            <Button className="w-full" onClick={handleSaved}>
-                                I've Saved the Phrase
-                            </Button>
-                        )}
+                    <DialogFooter className="gap-2">
+                        {phrase
+                            ? <Button onClick={handleSaved}>I saved the phrase</Button>
+                            : (
+                                <>
+                                    <Button variant="outline" onClick={close}>Cancel</Button>
+                                    <Button onClick={handleUpgrade}>Show my recovery phrase</Button>
+                                </>
+                            )}
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-        </SettingsSection>
+        </section>
     );
 }

@@ -10,6 +10,9 @@ on:
       - .github/workflows/widget-checks.yml
 permissions:
   contents: read
+concurrency:
+  group: widget-checks-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -21,16 +24,29 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 22
+          cache: npm
       - run: npm ci --ignore-scripts --no-fund --no-audit
-      - run: npm run build -w packages/core && npm run build
+      - run: npm run build -w packages/core
       - run: npm run build -w apps/chatgpt-widget && npm run build -w apps/mcp-server
       - run: node_modules/.bin/tsc -p apps/chatgpt-widget --noEmit
       - run: node_modules/.bin/tsc -p apps/mcp-server/evals --noEmit
       - run: npm test -w packages/core
-      - run: npm test -w apps/web -- --maxWorkers=3
       - run: node apps/openai-plugin/scripts/build-zip.mjs --validate-only
       - run: npm test -w apps/chatgpt-widget && npm test -w apps/mcp-server
       - run: node --experimental-vm-modules apps/chatgpt-widget/e2e/compiled-smoke.mjs
-      - run: node_modules/.bin/playwright install --with-deps chromium
+      - id: pw-version
+        run: echo "version=$(node -p "require('./node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: pw-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw-version.outputs.version }}-chromium
+      - name: Install Playwright Chromium and system dependencies
+        run: |
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
+            node_modules/.bin/playwright install-deps chromium
+          else
+            node_modules/.bin/playwright install --with-deps chromium
+          fi
       - run: ../../node_modules/.bin/playwright test
         working-directory: apps/chatgpt-widget

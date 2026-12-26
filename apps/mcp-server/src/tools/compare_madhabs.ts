@@ -21,7 +21,7 @@ import { z } from "zod";
 import { calculateZakat, ZAKAT_PRESETS } from "@zakatflow/core";
 import { nisabDetails, nisabDetailsSchema } from './nisab_details.js';
 import { describePrices, getMetalPrices } from "../prices.js";
-import { breakdownSchema, differenceSchema, explainDifferences, explainResult } from './explanation.js';
+import { breakdownSchema, differenceSchema, explainDifferences, explainResult, pastYearsNote } from './explanation.js';
 import { describeAdjustments, describeInputs, reviewInputs, reviewSchema } from './review.js';
 import { WIDGET_URI } from "../widget/template.js";
 import { countEstimate, COUNTING_NOTICE } from "../analytics.js";
@@ -39,7 +39,8 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
             title: "Compare Methodologies",
             description: `Compare Zakat calculations across 2-4 Islamic jurisprudence methodologies side-by-side. Uses each method’s default Nisab standard. If the user previously chose an override, confirm a switch to defaults or use separate calculate_zakat calls to retain it. ${INPUT_RULES} Returns the amounts entered and what each method counts differently, excludes and deducts. Shows how different schools of thought affect the Zakat obligation for the same financial inputs. ${COUNTING_NOTICE} NOTE: ZakatFlow provides calculations, not fatwas.`,
             annotations: {
-                readOnlyHint: true,
+                // Each estimate saves an anonymized usage record
+                readOnlyHint: false,
                 destructiveHint: false,
                 openWorldHint: false,
                 idempotentHint: true,
@@ -104,6 +105,7 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
 
             const prices = await getMetalPrices();
 
+            const pastYears: string[] = [];
             const comparisons = methodologies.map((madhabId) => {
                 const preset = ZAKAT_PRESETS[madhabId];
                 if (!preset) {
@@ -116,6 +118,8 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
 
                 const formData = toFormData(input, prices, madhabId);
                 const result = calculateZakat(formData, prices.silver, prices.gold);
+                const pastYearsText = pastYearsNote(input, formData, result);
+                if (pastYearsText) pastYears.push(pastYearsText);
 
                 return {
                     methodologyId: madhabId,
@@ -157,6 +161,7 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
             const notes = [
                 ...treatmentNotes(input, comparisons.map((c) => c.keyRules?.passiveInvestmentRate ?? 1)),
                 ...(accessNote ? [accessNote] : []),
+                ...pastYears,
             ];
 
             // A comparison counts as one estimate, with the totals of its first method

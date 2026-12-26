@@ -82,20 +82,24 @@ describe('loading a methodology', () => {
 });
 
 describe('describing a methodology', () => {
-    const METHODS: Record<string, string> = {
-        full_deduction: 'full', no_deduction: 'none', '12_month_rule': 'twelve_month', current_due_only: 'current_due',
-    };
-    const RETIREMENT: Record<string, string> = { conditional_age: 'bradford_exempt', full: 'full', net_accessible: 'net_accessible', underlying_assets: 'fund_share' };
-
-    it.each(MADHABS)('%s summary matches its rules', (madhab) => {
-        const { assets, liabilities } = ZAKAT_PRESETS[madhab];
-        const passive = assets.investments.passive_investments;
-        expect(MADHAB_RULES[madhab]).toMatchObject({
-            jewelryZakatable: assets.precious_metals.jewelry.zakatable,
-            debtDeductionMethod: METHODS[liabilities.method],
-            retirementMethod: RETIREMENT[assets.retirement.zakatability],
+    it.each(MADHABS)('takes the name and rate of %s from its preset', (madhab) => {
+        const { meta, assets: { investments: { passive_investments: passive } } } = ZAKAT_PRESETS[madhab];
+        expect(MADHAB_RULES[madhab]).toEqual({
+            name: madhab, displayName: meta.name, description: meta.description,
             passiveInvestmentRate: passive.treatment === 'income_only' ? 0 : passive.rate,
         });
+    });
+
+    it('says what a methodology leaves out of a category, instead of 100%', () => {
+        expect(getAssetRuleExplanations('bradford')).toMatchObject({
+            crypto: { ruling: 'Mixed', sub: 'Digital Currency & Tokens (Liquidity Pools Exempt)' },
+            realEstate: { ruling: 'Mixed', sub: 'Trade Goods & Inventory (Undeveloped Land Exempt)' },
+        });
+        expect(getAssetRuleExplanations('maliki').debtOwedToYou).toEqual({ ruling: 'Mixed', sub: 'Strong/Collectible Debts (Loans Not Yet Repaid Exempt)' });
+        expect(getAssetRuleExplanations('uk_nzf').business).toEqual({ ruling: 'Mixed', sub: 'Cash, Receivables & Inventory (Service Receivables Exempt)' });
+        for (const category of ['liquidAssets', 'crypto', 'realEstate', 'business', 'debtOwedToYou', 'trusts', 'illiquidAssets'] as const) {
+            expect(getAssetRuleExplanations('hanafi')[category].ruling, category).toBe('100%');
+        }
     });
 
     it.each([

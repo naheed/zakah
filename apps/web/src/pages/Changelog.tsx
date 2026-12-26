@@ -15,10 +15,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { ArticleLayout } from "@/components/layout/ArticleLayout";
-import { Text } from "@/components/ui/typography";
-import { cn } from "@/lib/utils";
+import { Bullets, Labelled, Part, Section } from "@/components/layout/ArticleParts";
 
 interface Release {
     version: string;
@@ -209,90 +207,33 @@ const RELEASES: Release[] = [
     }
 ];
 
-export default function Changelog() {
-    const headerContent = (
-        <Text variant="lead">
-            A timeline of features, fixes, and improvements.
-        </Text>
-    );
+const DATE = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
 
+function Changes({ title, items }: { title: string; items?: string[] }) {
+    if (!items) return null;
+    return <Part title={title}><Bullets items={items.map((item) => <Labelled key={item} text={item} />)} /></Part>;
+}
+
+export default function Changelog() {
     return (
         <ArticleLayout
-            title="Changelog"
-            description="Full developer changelog with release notes, bug fixes, and feature additions for ZakatFlow."
+            title="What's new"
+            description="What was added, changed and fixed in each version of ZakatFlow."
             urlPath="/changelog"
-            headerContent={headerContent}
+            summary={<p>What was added, changed and fixed in each version of ZakatFlow.</p>}
         >
-            <div className="space-y-8">
-                {RELEASES.map((release) => (
-                    <ScrollReveal key={release.version}>
-                        <div className="relative flex items-start gap-4">
-                            {/* Timeline dot */}
-                            <div className="flex items-center justify-center w-10 h-10 rounded-full border bg-background shadow-sm shrink-0 mt-1">
-                                <div className="w-3 h-3 bg-primary rounded-full" />
-                            </div>
-
-                            {/* Content Card */}
-                            <div className="bg-card border rounded-xl shadow-sm p-6 flex-1 min-w-0">
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-                                    <div>
-                                        <span className="font-mono text-sm text-primary font-medium">v{release.version}</span>
-                                        {release.title && (
-                                            <h3 className="text-lg font-serif font-medium mt-1">{release.title}</h3>
-                                        )}
-                                    </div>
-                                    <time className="text-sm text-muted-foreground font-mono">{release.date}</time>
-                                </div>
-
-                                <div className="space-y-4 text-sm">
-                                    {release.added && (
-                                        <div>
-                                            <h4 className="font-medium mb-2 flex items-center gap-2">
-                                                <span className="bg-success-container text-on-success-container rounded px-1.5 py-0.5 text-xs">Added</span>
-                                            </h4>
-                                            <ul className="list-disc pl-4 space-y-1 text-muted-foreground marker:text-success">
-                                                {release.added.map((item, i) => (
-                                                    <li key={i}>{item}</li>
-                                                ))}
-                                            </ul>
-                                        </div>
-                                    )}
-
-                                    {release.changed && (
-                                        <div>
-                                            <h4 className="font-medium mb-2 flex items-center gap-2">
-                                                <span className="bg-primary-container text-on-primary-container rounded px-1.5 py-0.5 text-xs">Changed</span>
-                                            </h4>
-                                            <ul className="list-disc pl-4 space-y-1 text-muted-foreground marker:text-primary">
-                                                {release.changed.map((item, i) => (
-                                                    <li key={i}>{item}</li>
-                                                ))}
-                                            </ul>
-                                        </div>
-                                    )}
-
-                                    {release.fixed && (
-                                        <div>
-                                            <h4 className="font-medium mb-2 flex items-center gap-2">
-                                                <span className="bg-destructive/10 text-destructive rounded px-1.5 py-0.5 text-xs">Fixed</span>
-                                            </h4>
-                                            <ul className="list-disc pl-4 space-y-1 text-muted-foreground marker:text-destructive">
-                                                {release.fixed.map((item, i) => (
-                                                    <li key={i}>{item}</li>
-                                                ))}
-                                            </ul>
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-                    </ScrollReveal>
-                ))}
-            </div>
-
-            <div className="text-center pt-4">
-                <p className="text-muted-foreground">End of public history.</p>
-            </div>
+            {RELEASES.map(({ version, date, title, added, changed, fixed }) => (
+                <Section
+                    key={version}
+                    id={`v${version}`}
+                    title={title ?? `Version ${version}`}
+                    intro={<>Version {version}, <time dateTime={date}>{DATE.format(new Date(date))}</time></>}
+                >
+                    <Changes title="Added" items={added} />
+                    <Changes title="Changed" items={changed} />
+                    <Changes title="Fixed" items={fixed} />
+                </Section>
+            ))}
         </ArticleLayout>
     );
 }

@@ -87,6 +87,21 @@ describe('tracking donations as a guest', () => {
         expect(view.result.current.summary).toMatchObject({ totalDonated: 300 });
     });
 
+    it.each([['gregorian', '2025-03-15'], ['hijri', '2025-03-26']] as const)('starts with one year that ends today, because the Zakat is due now (%s)', async (calendar, start) => {
+        const view = await open();
+        await act(() => view.result.current.setCalculatedAmount(1000, calendar));
+        const expected = {
+            currentZakatYear: { hawl_start: start, hawl_end: '2026-03-15', calculated_amount: 1000 },
+            hawlSettings: { hawl_start_date: start, calendar_type: calendar },
+            summary: { remaining: 1000 },
+        };
+        expect(view.result.current).toMatchObject(expected);
+        expect((await open()).result.current).toMatchObject(expected);
+        // What is given after the due date still counts
+        await act(async () => { await view.result.current.addDonation({ ...donation, donation_date: '2026-04-20' }); });
+        expect(view.result.current.summary).toMatchObject({ totalDonated: 300, remaining: 700 });
+    });
+
     it('changes and deletes a donation', async () => {
         const view = await open();
         await track(view);
@@ -127,6 +142,14 @@ describe('tracking donations while signed in', () => {
             expect(db.rows(table)).toEqual([expect.objectContaining({ user_id: ME.id })]);
         }
         expect((await open()).result.current.summary).toMatchObject({ totalDonated: 300, remaining: 700 });
+    });
+
+    it('saves only one year and one date for the first amount', async () => {
+        const view = await open();
+        await act(() => view.result.current.setCalculatedAmount(1000));
+        expect(db.rows('zakat_years')).toHaveLength(1);
+        expect(db.rows('hawl_settings')).toHaveLength(1);
+        expect((await open()).result.current.currentZakatYear).toMatchObject({ hawl_start: '2025-03-15', hawl_end: '2026-03-15' });
     });
 
     it('stores nothing that can be read', async () => {
@@ -211,6 +234,20 @@ describe('tracking donations while signed in', () => {
         expect(JSON.stringify(db.tables)).not.toMatch(READABLE);
         expect(localStorage.getItem('zakat-donations')).toBeNull();
         expect(result.current.summary).toMatchObject({ totalDonated: 300, remaining: 700 });
+    });
+});
+
+describe('a guest who signs in and has not chosen yet', () => {
+    it('keeps their donations here until they choose their account', async () => {
+        await track(await open());
+        state.user = ME;
+        await open();
+        expect(cloudRows()).toBe(0);
+        expect(localStorage.getItem('zakat-donations')).not.toBeNull();
+
+        state.vault = { status: 'unlocked', persistenceMode: 'managed' };
+        expect((await open()).result.current.summary).toMatchObject({ totalDonated: 300, remaining: 700 });
+        expect(db.rows('donations')).toHaveLength(1);
     });
 });
 

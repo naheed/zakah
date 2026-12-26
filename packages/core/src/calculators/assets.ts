@@ -25,10 +25,12 @@ import {
     FundType,
 } from '../zakatTypes';
 import { ZakatMethodologyConfig } from '../config/types';
-import { ASSET_COLORS } from './utils';
-import { calculateLiabilityDeductions } from './liabilities';
-import { DEFAULT_CONFIG } from '../config/defaults';
+import { ASSET_COLORS, RETIREMENT_QUESTION_AGE } from './utils';
+import { calculateLiabilityDeductions, calculateTotalLiabilities } from './liabilities';
+import { DEFAULT_CONFIG, RULE_DEFAULTS } from '../config/defaults';
 import { FUND_TYPES } from '../config/schema';
+
+const DEFAULTS = RULE_DEFAULTS.retirement;
 
 // =============================================================================
 // Enhanced Retirement Calculation Logic (ZMCS v1.0)
@@ -55,7 +57,9 @@ export function calculateRetirementAccessible(
     taxRate: number,
     config: ZakatMethodologyConfig,
     withdrawalAllowed: boolean = true,
-    withdrawalLimit: number = 1.0
+    withdrawalLimit: number = 1.0,
+    /** Roth earnings: no income tax is deducted from roth_earnings_tax_free_age */
+    taxFree: boolean = false
 ): number {
     const rules = config.assets.retirement;
 
@@ -73,18 +77,17 @@ export function calculateRetirementAccessible(
 
     // 3. Conditional Age (Bradford) — Exempt below threshold age
     if (rules.zakatability === 'conditional_age') {
-        const threshold = rules.exemption_age ?? 59.5;
+        const threshold = rules.exemption_age ?? DEFAULTS.exemption_age;
         if (age < threshold) {
             debugLog(`[ZMCS Retirement] Method: conditional_age, age ${age} < ${threshold} → exempt (0)`);
             return 0;
         }
 
         // Age threshold met — apply post-threshold method
-        const postMethod = rules.post_threshold_method ?? 'net_accessible';
+        const postMethod = rules.post_threshold_method ?? DEFAULTS.post_threshold_method;
 
         if (postMethod === 'proxy_rate') {
-            // Bradford post-59.5: (Market Value × proxy%) 
-            const proxyRate = rules.post_threshold_rate ?? 0.30;
+            const proxyRate = rules.post_threshold_rate ?? DEFAULTS.post_threshold_rate;
             const result = vestedBalance * proxyRate;
             debugLog(`[ZMCS Retirement] Method: conditional_age → proxy_rate (${proxyRate}), balance ${vestedBalance} → ${result}`);
             return result;
@@ -107,7 +110,7 @@ export function calculateRetirementAccessible(
 
     // 6. Underlying Assets — these balances have no fund type, so the unspecified rate applies
     if (rules.zakatability === 'underlying_assets') {
-        return vestedBalance * (rules.unspecified_fund_rate ?? 1);
+        return vestedBalance * (rules.unspecified_fund_rate ?? DEFAULTS.unspecified_fund_rate);
     }
 
     // 5. Net Accessible (AMJA / Majority / Fallthrough from conditional_age)
@@ -122,16 +125,11 @@ export function calculateRetirementAccessible(
     // Apply withdrawal limit (e.g., employer caps early withdrawal at 50%)
     const accessiblePrincipal = vestedBalance * withdrawalLimit;
 
-    // Apply pension_vested_rate from config (e.g., 1.0 for most, could vary for custom configs)
-    const pensionVestedRate = rules.pension_vested_rate ?? 1.0;
+    const pensionVestedRate = rules.pension_vested_rate ?? DEFAULTS.pension_vested_rate;
     const ratedPrincipal = accessiblePrincipal * pensionVestedRate;
 
-    // Apply penalties (10% if under 59.5, 0% if over)
-    const isUnderAge = age < 59.5;
-    const penalty = isUnderAge ? (rules.penalty_rate ?? 0.10) : 0;
-
-    // Tax rate: user-provided or flat rate override
-    const effectiveTaxRate = rules.tax_rate_source === 'flat_rate' ? 0.30 : taxRate;
+    const penalty = age < (rules.penalty_free_age ?? DEFAULTS.penalty_free_age) ? (rules.penalty_rate ?? DEFAULTS.penalty_rate) : 0;
+    const effectiveTaxRate = getRetirementTaxRate(age, taxRate, config, taxFree);
 
     // Net factor = 1 - (tax + penalty), floored at 0
     const netFactor = Math.max(0, 1 - (effectiveTaxRate + penalty));
@@ -141,42 +139,68 @@ export function calculateRetirementAccessible(
     return result;
 }
 
+/** Income tax rate to deduct: none on Roth earnings once the methodology treats them as tax-free. */
+function getRetirementTaxRate(age: number, taxRate: number, { assets: { retirement: rules } }: ZakatMethodologyConfig, isRothEarnings: boolean): number {
+    if (isRothEarnings && age >= (rules.roth_earnings_tax_free_age ?? DEFAULTS.roth_earnings_tax_free_age)) return 0;
+    return rules.tax_rate_source === 'flat_rate' ? rules.flat_tax_rate ?? DEFAULTS.flat_tax_rate : taxRate;
+}
+
 /**
  * Age to use for retirement rules. The website only asks "Are you over 59½?" (isOver59Half),
  * as do the MCP tools. Older report links carry an age, so either one can say the threshold is met.
+ * A methodology with a later age than that needs the person's exact age.
  */
 export function getRetirementAge(data: Pick<ZakatFormData, 'age' | 'isOver59Half'>): number {
-    return data.isOver59Half ? Math.max(data.age, 59.5) : data.age;
+    return data.isOver59Half ? Math.max(data.age, RETIREMENT_QUESTION_AGE) : data.age;
+}
+
+/** Age to use for an employer's plan. One that became penalty-free when the person left counts as past the age thresholds. */
+function getEmployerPlanAge(data: ZakatFormData, { assets: { retirement: rules } }: ZakatMethodologyConfig): number {
+    const age = getRetirementAge(data);
+    if (!isPenaltyFreeBySeparation(data, rules)) return age;
+    return Math.max(age, rules.penalty_free_age ?? DEFAULTS.penalty_free_age, rules.exemption_age ?? DEFAULTS.exemption_age);
+}
+
+/** Zakatable amount of 401(k) and 403(b) plans. Only the part from an employer they left can be penalty-free early. */
+export function calculateEmployerPlansZakatable(data: ZakatFormData, config: ZakatMethodologyConfig): number {
+    const balance = data.fourOhOneKVestedBalance;
+    const fromThatEmployer = Math.min(data.separatedPlanBalance || balance, balance);
+    return calculateRetirementZakatable(fromThatEmployer, data, config, { employerPlan: true })
+        + calculateRetirementZakatable(balance - fromThatEmployer, data, config);
+}
+
+function isPenaltyFreeBySeparation({ employerSeparationAge }: ZakatFormData, { separation_age }: ZakatMethodologyConfig['assets']['retirement']): boolean {
+    return !!employerSeparationAge && separation_age !== undefined && employerSeparationAge >= separation_age;
 }
 
 /**
  * Whether the one-time assessment on newly accessible retirement funds applies (Bradford).
  * It replaces the yearly method for that year only.
  */
-export function isFirstAccessAssessment(data: ZakatFormData, config: ZakatMethodologyConfig): boolean {
+export function isFirstAccessAssessment(data: ZakatFormData, config: ZakatMethodologyConfig, { employerPlan = false }: { employerPlan?: boolean } = {}): boolean {
     const rules = config.assets.retirement;
     return rules.zakatability === 'conditional_age'
         && rules.first_access_method === 'net_of_tax'
         && !!data.isFirstRetirementAccessYear
-        && getRetirementAge(data) >= (rules.exemption_age ?? 59.5);
+        && (employerPlan ? getEmployerPlanAge(data, config) : getRetirementAge(data)) >= (rules.exemption_age ?? DEFAULTS.exemption_age);
 }
 
 /**
- * Zakatable amount of a tax-deferred balance, or of Roth earnings (taxFree: no income tax is
- * owed on them once they are accessible).
+ * Zakatable amount of a tax-deferred balance, or of Roth earnings (taxFree). Those are tax-free from
+ * roth_earnings_tax_free_age, which assumes that the person's first Roth IRA is at least five years
+ * old. Nobody asks them. An employerPlan can be penalty-free earlier than the person's other accounts.
  */
 export function calculateRetirementZakatable(
     balance: number,
     data: ZakatFormData,
     config: ZakatMethodologyConfig,
-    { taxFree = false }: { taxFree?: boolean } = {}
+    { taxFree = false, employerPlan = false }: { taxFree?: boolean; employerPlan?: boolean } = {}
 ): number {
-    if (isFirstAccessAssessment(data, config)) {
-        if (taxFree) return balance;
-        const taxRate = config.assets.retirement.tax_rate_source === 'flat_rate' ? 0.30 : data.estimatedTaxRate;
-        return balance * Math.max(0, 1 - taxRate);
+    const age = employerPlan ? getEmployerPlanAge(data, config) : getRetirementAge(data);
+    if (isFirstAccessAssessment(data, config, { employerPlan })) {
+        return balance * Math.max(0, 1 - getRetirementTaxRate(age, data.estimatedTaxRate, config, taxFree));
     }
-    return calculateRetirementAccessible(balance, getRetirementAge(data), data.estimatedTaxRate, config, data.retirementWithdrawalAllowed, data.retirementWithdrawalLimit);
+    return calculateRetirementAccessible(balance, age, data.estimatedTaxRate, config, data.retirementWithdrawalAllowed, data.retirementWithdrawalLimit, taxFree);
 }
 
 const FUND_LABELS: Record<FundType, string> = {
@@ -193,16 +217,25 @@ function fundItems(amounts: FundAmounts | undefined, suffix: string, rateOf: (ty
 
 /** Long-term funds by type. A type the methodology does not address follows its rule for passive investments. */
 function investmentFundItems(data: ZakatFormData, config: ZakatMethodologyConfig): AssetItem[] {
-    const { fund_rates, passive_investments: passive } = config.assets.investments;
-    const passiveRate = passive.treatment === 'income_only' ? 0 : passive.rate;
-    return fundItems(data.investmentFunds, 'Funds', (type) => fund_rates?.[type] ?? passiveRate);
+    const { fund_rates } = config.assets.investments;
+    return fundItems(data.investmentFunds, 'Funds', (type) => fund_rates?.[type] ?? getPassiveRate(config));
+}
+
+/** Share of long-term holdings that counts. 'income_only' counts their dividends instead. */
+export function getPassiveRate({ assets: { investments: { passive_investments: passive } } }: ZakatMethodologyConfig): number {
+    return passive.treatment === 'income_only' ? 0 : passive.rate;
+}
+
+/** Share of a bad debt that counts in the year it is repaid. */
+export function getRecoveredDebtRate({ assets: { debts_owed_to_user: debts } }: ZakatMethodologyConfig): number {
+    return debts.bad_debt_on_recovery ? debts.bad_debt_recovery_rate ?? RULE_DEFAULTS.debts_owed_to_user.bad_debt_recovery_rate : debts.bad_debt_rate;
 }
 
 /** Pensions by fund type. Only the 'underlying_assets' method has a rule for them. */
 function pensionFundItems(data: ZakatFormData, config: ZakatMethodologyConfig): AssetItem[] {
     const { zakatability, fund_rates, unspecified_fund_rate } = config.assets.retirement;
     if (zakatability !== 'underlying_assets') return [];
-    return fundItems(data.pensionFunds, 'Pension', (type) => fund_rates?.[type] ?? unspecified_fund_rate ?? 1);
+    return fundItems(data.pensionFunds, 'Pension', (type) => fund_rates?.[type] ?? unspecified_fund_rate ?? DEFAULTS.unspecified_fund_rate);
 }
 
 /** Amounts the methodology has no rule for. They are left out of the total, which makes it a subtotal. */
@@ -211,174 +244,10 @@ export function calculateUnassessedAssets(data: ZakatFormData, config: ZakatMeth
     return fundItems(data.pensionFunds, 'Pension', () => 0).map(({ name, value }) => ({ name, value }));
 }
 
-const sumZakatable = (items: AssetItem[]) => items.reduce((sum, item) => sum + (item.zakatableAmount ?? 0), 0);
-
+/** Counted wealth. It is the sum of the itemized report, so each rule is applied in one place and the two can't disagree. */
 export function calculateTotalAssets(data: ZakatFormData, config: ZakatMethodologyConfig = DEFAULT_CONFIG): number {
-    let total = 0;
-
-    // Module A: Liquid Assets
-    if (config.assets.cash.zakatable) {
-        total += data.checkingAccounts * config.assets.cash.rate;
-        total += data.savingsAccounts * config.assets.cash.rate;
-        total += data.cashOnHand * config.assets.cash.rate;
-        total += data.digitalWallets * config.assets.cash.rate;
-        total += data.foreignCurrency * config.assets.cash.rate;
-    }
-
-    // Precious Metals
-    if (data.hasPreciousMetals) {
-        // Investment Metals
-        total += data.goldInvestmentValue * config.assets.precious_metals.investment_gold_rate;
-        total += data.silverInvestmentValue * config.assets.precious_metals.investment_silver_rate;
-
-        // Jewelry
-        if (config.assets.precious_metals.jewelry.zakatable) {
-            total += data.goldJewelryValue * config.assets.precious_metals.jewelry.rate;
-            total += data.silverJewelryValue * config.assets.precious_metals.jewelry.rate;
-        }
-    }
-
-    // Crypto & Digital Assets
-    if (data.hasCrypto) {
-        const cryptoRules = config.assets.crypto;
-        total += data.cryptoCurrency * cryptoRules.currency_rate;
-        total += data.cryptoTrading * cryptoRules.trading_rate;
-
-        // Staking
-        total += data.stakedAssets * cryptoRules.staking.principal_rate;
-        if (cryptoRules.staking.vested_only) {
-            total += data.stakedRewardsVested * cryptoRules.staking.rewards_rate;
-        } else {
-            // If we had unvested, we'd add it here. For now assume form only has Vested.
-            total += data.stakedRewardsVested * cryptoRules.staking.rewards_rate;
-        }
-
-        const lpRate = cryptoRules.liquidity_pool_rate ?? cryptoRules.trading_rate;
-        total += data.liquidityPoolValue * lpRate;
-    }
-
-    // Module B: Investments
-    const invRules = config.assets.investments;
-    total += data.activeInvestments * invRules.active_trading_rate;
-
-    // Passive investments — respect treatment philosophy
-    const passiveTreatment = invRules.passive_investments.treatment;
-    if (passiveTreatment === 'income_only') {
-        // Income-only view: principal market value is exempt; only dividends (handled separately) are zakatable
-        debugLog(`[ZMCS Assets] Passive investments: treatment=income_only → principal $${data.passiveInvestmentsValue} excluded`);
-    } else {
-        // market_value or underlying_assets: apply the rate to principal
-        total += data.passiveInvestmentsValue * invRules.passive_investments.rate;
-    }
-
-    total += sumZakatable(investmentFundItems(data, config));
-
-    // REITs
-    total += data.reitsValue * invRules.reits_rate;
-
-    // Dividends
-    if (invRules.dividends.zakatable) {
-        let dividends = data.dividends;
-        if (invRules.dividends.deduct_purification) {
-            dividends -= (data.dividends * (data.dividendPurificationPercent / 100));
-        }
-        total += dividends;
-    }
-
-    // Module C: Retirement Accounts
-    // ── Roth IRA Contributions ──
-    // Config-driven rate: Bradford uses 0.30 (30% proxy), most others use 1.0 (fully zakatable)
-    const rothContributionsRate = config.assets.retirement.roth_contributions_rate ?? 1.0;
-    total += data.rothIRAContributions * rothContributionsRate;
-    debugLog(`[ZMCS Assets] Roth contributions: ${data.rothIRAContributions} × ${rothContributionsRate} = ${data.rothIRAContributions * rothContributionsRate}`);
-
-    // ── Roth IRA Earnings ──
-    const rothFollowTraditional = config.assets.retirement.roth_earnings_follow_traditional ?? true;
-    if (rothFollowTraditional) {
-        // Roth earnings follow same rules as Traditional/401k retirement
-        total += calculateRetirementZakatable(data.rothIRAEarnings, data, config, { taxFree: true });
-    } else {
-        // Roth earnings are always fully zakatable (accessible wealth)
-        total += data.rothIRAEarnings;
-    }
-
-    // Traditional 401k & IRA
-    total += calculateRetirementZakatable(data.fourOhOneKVestedBalance, data, config);
-    total += calculateRetirementZakatable(data.traditionalIRABalance, data, config);
-
-    // Pensions by fund type
-    total += sumZakatable(pensionFundItems(data, config));
-
-    // Withdrawals (already net) — guarded by distributions_always_zakatable config
-    const distAlwaysZakatable = config.assets.retirement.distributions_always_zakatable ?? true;
-    if (distAlwaysZakatable) {
-        total += data.iraWithdrawals;
-        total += data.esaWithdrawals;
-        total += data.fiveTwentyNineWithdrawals;
-        total += data.hsaBalance;
-    } else {
-        debugLog('[ZMCS Assets] distributions_always_zakatable=false → withdrawals excluded');
-    }
-
-    // Trusts
-    const trustRules = config.assets.trusts || { revocable_rate: 1.0, irrevocable_rate: 1.0 };
-    if (data.hasTrusts) {
-        total += data.revocableTrustValue * trustRules.revocable_rate;
-        if (data.irrevocableTrustAccessible) {
-            total += data.irrevocableTrustValue * trustRules.irrevocable_rate;
-        }
-    }
-
-    // Real Estate
-    if (data.hasRealEstate) {
-        const reRules = config.assets.real_estate;
-        if (reRules.for_sale.zakatable) {
-            total += data.realEstateForSale * reRules.for_sale.rate;
-        }
-        if (reRules.land_banking.zakatable) {
-            total += data.landBankingValue * reRules.land_banking.rate;
-        }
-        if (reRules.rental_property.income_zakatable) {
-            // If a rental income_rate override is configured, the rental income
-            // is STILL added to totalAssets (for reporting), but will be taxed
-            // at the override rate in calculateZakat() instead of the global rate.
-            total += data.rentalPropertyIncome;
-        }
-    }
-
-    // Business Assets
-    if (data.hasBusiness) {
-        const bizRules = config.assets.business;
-        total += data.businessCashAndReceivables * bizRules.cash_receivables_rate;
-        total += (data.businessServiceReceivables ?? 0) * (bizRules.service_receivables_rate ?? bizRules.cash_receivables_rate);
-        total += data.businessInventory * bizRules.inventory_rate;
-    }
-
-    // Illiquid Assets
-    if (data.hasIlliquidAssets) {
-        const rate = config.assets.illiquid_assets?.rate ?? 1.0;
-        total += data.illiquidAssetsValue * rate;
-        total += data.livestockValue * rate;
-    }
-
-    // Debt Owed To You
-    if (data.hasDebtOwedToYou) {
-        const debtRules = config.assets.debts_owed_to_user;
-        total += data.goodDebtOwedToYou * debtRules.good_debt_rate;
-
-        if (debtRules.bad_debt_on_recovery) {
-            // bad_debt_rate covers debt still outstanding; once recovered it is ordinary wealth
-            total += data.badDebtRecovered;
-        } else {
-            // Bad debt is zakatable annually at the configured rate
-            const badDebtRate = debtRules.bad_debt_rate ?? 0.0;
-            if (badDebtRate > 0) {
-                total += data.badDebtRecovered * badDebtRate;
-            }
-        }
-    }
-
-    return total;
+    const { exempt: _exempt, ...categories } = calculateAssetCategories(data, 0, config);
+    return Object.values(categories).reduce((sum, category) => sum + category.zakatableAmount, 0);
 }
 
 export function calculateEnhancedAssetBreakdown(
@@ -386,13 +255,29 @@ export function calculateEnhancedAssetBreakdown(
     netZakatableWealth: number,
     config: ZakatMethodologyConfig = DEFAULT_CONFIG
 ): EnhancedAssetBreakdown {
+    const { exempt, ...categories } = calculateAssetCategories(data, netZakatableWealth, config);
+    // Liabilities, at the amount this methodology deducts
+    const items = calculateLiabilityDeductions(data, config);
+    return {
+        ...categories,
+        liabilities: { label: 'Deductions', color: ASSET_COLORS.liabilities, total: items.reduce((s, i) => s + i.value, 0), items },
+        exempt,
+    };
+}
+
+/** Every asset at the share this methodology counts. Each asset rule is applied here and nowhere else. */
+function calculateAssetCategories(
+    data: ZakatFormData,
+    netZakatableWealth: number,
+    config: ZakatMethodologyConfig
+): Omit<EnhancedAssetBreakdown, 'liabilities'> {
     // Helper to compute percent of net zakatable
     const pctOfNet = (amount: number) =>
         netZakatableWealth > 0 ? amount / netZakatableWealth : 0;
 
     // Liquid Assets
     const liquidItems: AssetItem[] = [];
-    const cashRate = config.assets.cash.rate;
+    const cashRate = config.assets.cash.zakatable ? config.assets.cash.rate : 0;
     if (data.checkingAccounts > 0) liquidItems.push({ name: 'Checking Accounts', value: data.checkingAccounts, zakatablePercent: cashRate, zakatableAmount: data.checkingAccounts * cashRate });
     if (data.savingsAccounts > 0) liquidItems.push({ name: 'Savings Accounts', value: data.savingsAccounts, zakatablePercent: cashRate, zakatableAmount: data.savingsAccounts * cashRate });
     if (data.cashOnHand > 0) liquidItems.push({ name: 'Cash on Hand', value: data.cashOnHand, zakatablePercent: cashRate, zakatableAmount: data.cashOnHand * cashRate });
@@ -464,8 +349,8 @@ export function calculateEnhancedAssetBreakdown(
     if (data.passiveInvestmentsValue > 0) investmentItems.push({
         name: 'Passive Investments',
         value: data.passiveInvestmentsValue,
-        zakatablePercent: inv.passive_investments.rate,
-        zakatableAmount: data.passiveInvestmentsValue * inv.passive_investments.rate
+        zakatablePercent: getPassiveRate(config),
+        zakatableAmount: data.passiveInvestmentsValue * getPassiveRate(config)
     });
 
     investmentItems.push(...investmentFundItems(data, config));
@@ -479,6 +364,7 @@ export function calculateEnhancedAssetBreakdown(
             if (inv.dividends.deduct_purification) {
                 divZakatable -= (data.dividends * data.dividendPurificationPercent / 100);
             }
+            divZakatable *= inv.dividends.rate ?? RULE_DEFAULTS.investments.dividends_rate;
             divPercent = divZakatable / data.dividends;
         }
         investmentItems.push({
@@ -503,11 +389,14 @@ export function calculateEnhancedAssetBreakdown(
     // Retirement
     const retirementItems: AssetItem[] = [];
     // Contributions
-    const rothContributionsRate = config.assets.retirement.roth_contributions_rate ?? 1.0;
+    const retirement = config.assets.retirement;
+    const rothContributionsRate = retirement.roth_contributions_rate ?? DEFAULTS.roth_contributions_rate;
     if (data.rothIRAContributions > 0) retirementItems.push({ name: 'Roth IRA Contributions', value: data.rothIRAContributions, zakatablePercent: rothContributionsRate, zakatableAmount: data.rothIRAContributions * rothContributionsRate });
 
     // Earnings
-    const rothEarningsZakatable = config.assets.retirement.roth_earnings_follow_traditional === false ? data.rothIRAEarnings : calculateRetirementZakatable(data.rothIRAEarnings, data, config, { taxFree: true });
+    const rothEarningsZakatable = retirement.roth_earnings_follow_traditional === false
+        ? data.rothIRAEarnings * (retirement.roth_earnings_rate ?? DEFAULTS.roth_earnings_rate)
+        : calculateRetirementZakatable(data.rothIRAEarnings, data, config, { taxFree: true });
     if (data.rothIRAEarnings > 0) retirementItems.push({
         name: 'Roth IRA Earnings',
         value: data.rothIRAEarnings,
@@ -515,7 +404,7 @@ export function calculateEnhancedAssetBreakdown(
         zakatablePercent: rothEarningsZakatable / data.rothIRAEarnings
     });
 
-    const fourOhOneKZakatable = calculateRetirementZakatable(data.fourOhOneKVestedBalance, data, config);
+    const fourOhOneKZakatable = calculateEmployerPlansZakatable(data, config);
     if (data.fourOhOneKVestedBalance > 0) retirementItems.push({
         name: '401(k) Vested',
         value: data.fourOhOneKVestedBalance,
@@ -533,18 +422,25 @@ export function calculateEnhancedAssetBreakdown(
 
     retirementItems.push(...pensionFundItems(data, config));
 
+    // An employer match that has not vested is listed as exempt, unless the methodology counts it
+    const unvestedRate = retirement.unvested_match_rate ?? DEFAULTS.unvested_match_rate;
+    if (data.fourOhOneKUnvestedMatch > 0 && unvestedRate > 0) retirementItems.push({ name: '401(k) Unvested', value: data.fourOhOneKUnvestedMatch, zakatablePercent: unvestedRate, zakatableAmount: data.fourOhOneKUnvestedMatch * unvestedRate });
+
     // Withdrawals (already net)
-    if (data.iraWithdrawals > 0) retirementItems.push({ name: 'IRA Withdrawals', value: data.iraWithdrawals, zakatablePercent: 1.0, zakatableAmount: data.iraWithdrawals });
-    if (data.esaWithdrawals > 0) retirementItems.push({ name: 'ESA Withdrawals', value: data.esaWithdrawals, zakatablePercent: 1.0, zakatableAmount: data.esaWithdrawals });
-    if (data.fiveTwentyNineWithdrawals > 0) retirementItems.push({ name: '529 Withdrawals', value: data.fiveTwentyNineWithdrawals, zakatablePercent: 1.0, zakatableAmount: data.fiveTwentyNineWithdrawals });
-    if (data.hsaBalance > 0) retirementItems.push({ name: 'HSA Balance', value: data.hsaBalance, zakatablePercent: 1.0, zakatableAmount: data.hsaBalance });
+    const distributionsRate = retirement.distributions_always_zakatable === false ? 0 : retirement.distributions_rate ?? DEFAULTS.distributions_rate;
+    const hsaRate = retirement.hsa_rate ?? distributionsRate;
+    if (data.iraWithdrawals > 0) retirementItems.push({ name: 'IRA Withdrawals', value: data.iraWithdrawals, zakatablePercent: distributionsRate, zakatableAmount: data.iraWithdrawals * distributionsRate });
+    if (data.esaWithdrawals > 0) retirementItems.push({ name: 'ESA Withdrawals', value: data.esaWithdrawals, zakatablePercent: distributionsRate, zakatableAmount: data.esaWithdrawals * distributionsRate });
+    if (data.fiveTwentyNineWithdrawals > 0) retirementItems.push({ name: '529 Withdrawals', value: data.fiveTwentyNineWithdrawals, zakatablePercent: distributionsRate, zakatableAmount: data.fiveTwentyNineWithdrawals * distributionsRate });
+    if (data.hsaBalance > 0) retirementItems.push({ name: 'HSA Balance', value: data.hsaBalance, zakatablePercent: hsaRate, zakatableAmount: data.hsaBalance * hsaRate });
 
     const retirementGross = retirementItems.reduce((s, i) => s + i.value, 0);
     const retirementZakatable = retirementItems.reduce((s, i) => s + (i.zakatableAmount || 0), 0);
 
     // Trusts
     const trustItems: AssetItem[] = [];
-    const trusts = config.assets.trusts || { revocable_rate: 1.0, irrevocable_rate: 1.0 }; // safety default
+    const trusts = { ...RULE_DEFAULTS.trusts, ...config.assets.trusts };
+    const inaccessibleTrust = data.hasTrusts && !data.irrevocableTrustAccessible ? data.irrevocableTrustValue : 0;
 
     if (data.hasTrusts) {
         if (data.revocableTrustValue > 0) trustItems.push({ name: 'Revocable Trust', value: data.revocableTrustValue, zakatablePercent: trusts.revocable_rate, zakatableAmount: data.revocableTrustValue * trusts.revocable_rate });
@@ -552,6 +448,11 @@ export function calculateEnhancedAssetBreakdown(
             trustItems.push({ name: 'Irrevocable Trust (Accessible)', value: data.irrevocableTrustValue, zakatablePercent: trusts.irrevocable_rate, zakatableAmount: data.irrevocableTrustValue * trusts.irrevocable_rate });
         }
     }
+    // These are listed as exempt, unless the methodology counts them
+    if (inaccessibleTrust > 0 && trusts.inaccessible_irrevocable_rate > 0) {
+        trustItems.push({ name: 'Irrevocable Trust', value: inaccessibleTrust, zakatablePercent: trusts.inaccessible_irrevocable_rate, zakatableAmount: inaccessibleTrust * trusts.inaccessible_irrevocable_rate });
+    }
+    if (data.clatValue > 0 && trusts.clat_rate > 0) trustItems.push({ name: 'CLAT', value: data.clatValue, zakatablePercent: trusts.clat_rate, zakatableAmount: data.clatValue * trusts.clat_rate });
     const trustsTotal = trustItems.reduce((s, i) => s + i.value, 0);
     const trustsZakatable = trustItems.reduce((s, i) => s + (i.zakatableAmount || 0), 0);
 
@@ -590,7 +491,7 @@ export function calculateEnhancedAssetBreakdown(
     const debt = config.assets.debts_owed_to_user;
     if (data.hasDebtOwedToYou) {
         if (data.goodDebtOwedToYou > 0) debtOwedItems.push({ name: 'Collectible Loans', value: data.goodDebtOwedToYou, zakatablePercent: debt.good_debt_rate, zakatableAmount: data.goodDebtOwedToYou * debt.good_debt_rate });
-        const recoveredRate = debt.bad_debt_on_recovery ? 1.0 : debt.bad_debt_rate ?? 0.0;
+        const recoveredRate = getRecoveredDebtRate(config);
         if (data.badDebtRecovered > 0) debtOwedItems.push({ name: 'Recovered Bad Debt', value: data.badDebtRecovered, zakatablePercent: recoveredRate, zakatableAmount: data.badDebtRecovered * recoveredRate });
     }
     const debtOwedTotal = debtOwedItems.reduce((s, i) => s + i.value, 0);
@@ -598,7 +499,7 @@ export function calculateEnhancedAssetBreakdown(
 
     // Illiquid Assets
     const illiquidItems: AssetItem[] = [];
-    const illiquidRate = config.assets.illiquid_assets?.rate ?? 1.0;
+    const illiquidRate = config.assets.illiquid_assets?.rate ?? RULE_DEFAULTS.illiquid_assets.rate;
     if (data.hasIlliquidAssets) {
         if (data.illiquidAssetsValue > 0) illiquidItems.push({ name: 'Illiquid Assets', value: data.illiquidAssetsValue, zakatablePercent: illiquidRate, zakatableAmount: data.illiquidAssetsValue * illiquidRate });
         if (data.livestockValue > 0) illiquidItems.push({ name: 'Livestock', value: data.livestockValue, zakatablePercent: illiquidRate, zakatableAmount: data.livestockValue * illiquidRate });
@@ -606,17 +507,11 @@ export function calculateEnhancedAssetBreakdown(
     const illiquidTotal = illiquidItems.reduce((s, i) => s + i.value, 0);
     const illiquidZakatable = illiquidItems.reduce((s, i) => s + (i.zakatableAmount || 0), 0);
 
-    // Liabilities, at the amount this methodology deducts
-    const liabilityItems = calculateLiabilityDeductions(data, config);
-    const liabilitiesTotal = liabilityItems.reduce((s, i) => s + i.value, 0);
-
     // Exempt Assets (Informational)
     const exemptItems: AssetItem[] = [];
-    if (data.fourOhOneKUnvestedMatch > 0) exemptItems.push({ name: '401(k) Unvested', value: data.fourOhOneKUnvestedMatch });
-    if (data.clatValue > 0) exemptItems.push({ name: 'CLAT', value: data.clatValue });
-    if (data.hasTrusts && !data.irrevocableTrustAccessible && data.irrevocableTrustValue > 0) {
-        exemptItems.push({ name: 'Irrevocable Trust', value: data.irrevocableTrustValue });
-    }
+    if (data.fourOhOneKUnvestedMatch > 0 && !unvestedRate) exemptItems.push({ name: '401(k) Unvested', value: data.fourOhOneKUnvestedMatch });
+    if (data.clatValue > 0 && !trusts.clat_rate) exemptItems.push({ name: 'CLAT', value: data.clatValue });
+    if (inaccessibleTrust > 0 && !trusts.inaccessible_irrevocable_rate) exemptItems.push({ name: 'Irrevocable Trust', value: inaccessibleTrust });
     const exemptTotal = exemptItems.reduce((s, i) => s + i.value, 0);
 
     return {
@@ -710,12 +605,6 @@ export function calculateEnhancedAssetBreakdown(
             percentOfNetZakatable: pctOfNet(illiquidZakatable),
             items: illiquidItems,
         },
-        liabilities: {
-            label: 'Deductions',
-            color: ASSET_COLORS.liabilities,
-            total: liabilitiesTotal,
-            items: liabilityItems,
-        },
         exempt: {
             label: 'Exempt Assets',
             color: ASSET_COLORS.exempt,
@@ -775,13 +664,18 @@ export function calculateRateOverrides(
         config.assets.real_estate.rental_property.income_zakatable &&
         data.rentalPropertyIncome > 0
     ) {
+        // Debts come off the wealth at the global rate. What is left of them can come off the rent too.
+        const otherAssets = calculateTotalAssets(data, config) - data.rentalPropertyIncome;
+        const debtsLeft = config.assets.real_estate.rental_property.income_rate_after_debts
+            ? Math.max(0, calculateTotalLiabilities(data, config) - otherAssets) : 0;
+        const amount = Math.max(0, data.rentalPropertyIncome - debtsLeft);
         overrides.push({
             label: 'Rental Income (rate override)',
-            amount: data.rentalPropertyIncome,
+            amount,
             rate: rentalRateOverride,
         });
         debugLog(
-            `[ZMCS Rate Override] Rental income: $${data.rentalPropertyIncome} ` +
+            `[ZMCS Rate Override] Rental income: $${amount} ` +
             `at ${(rentalRateOverride * 100).toFixed(1)}% (instead of global rate)`
         );
     }

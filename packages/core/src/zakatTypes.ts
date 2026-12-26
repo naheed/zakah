@@ -79,6 +79,10 @@ export interface ZakatFormData {
     hasTaxPayments: boolean;
     hasCrypto: boolean;
     hasTrusts: boolean;
+    // These three only decide which pages the website shows. Their amounts always count.
+    hasCash?: boolean;
+    hasInvestments?: boolean;
+    hasRetirement?: boolean;
 
     // Liquid Assets
     checkingAccounts: number;
@@ -127,6 +131,8 @@ export interface ZakatFormData {
     retirementWithdrawalAllowed: boolean; // Does employer allow early withdrawal?
     retirementWithdrawalLimit: number; // Max % allowed to withdraw (0-1)
     isOver59Half: boolean;
+    employerSeparationAge?: number; // Age at which they left the job that the 401(k) or 403(b) is from. Omitted while still employed there
+    separatedPlanBalance?: number; // The part of fourOhOneKVestedBalance that is from that job. Omitted or 0 means all of it
     isFirstRetirementAccessYear?: boolean; // First Zakat year since the accounts became penalty-free
 
     // Trusts
@@ -153,6 +159,7 @@ export interface ZakatFormData {
     // Debt Owed To You
     goodDebtOwedToYou: number; // Collectible - borrower willing/able
     badDebtRecovered: number; // Bad debt recovered this year
+    badDebtYears?: number; // Full years it was owed, this one included. Only matters where past years are due
 
     // Liabilities
     monthlyLivingExpenses: number;
@@ -235,6 +242,7 @@ export interface ZakatCalculationResult {
     dividendsToPurify: number;
     assetBreakdown: AssetBreakdown;
     enhancedBreakdown: EnhancedAssetBreakdown;
+    pastYears?: { years: number; zakat: number }; // Zakat on a recovered bad debt for earlier years, already in zakatDue
     unassessedAssets?: AssetItem[]; // Present when the methodology has no rule for an amount, so the result is a subtotal
 }
 

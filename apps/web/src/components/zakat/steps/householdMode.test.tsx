@@ -18,7 +18,7 @@
 
 import type { ComponentType, ReactNode } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defaultFormData, type ZakatFormData } from '@zakatflow/core';
 import type { AssetStepProps } from '@/hooks/useDocumentExtraction';
 import { familyContent } from '@/content/steps';
@@ -26,7 +26,6 @@ import { ALL_CATEGORIES_ON } from '../../../../../../packages/core/src/__tests__
 import { BusinessStep } from './BusinessStep';
 import { CryptoStep } from './CryptoStep';
 import { DebtOwedToYouStep } from './DebtOwedToYouStep';
-import { FamilyStep } from './FamilyStep';
 import { IlliquidAssetsStep } from './IlliquidAssetsStep';
 import { InvestmentsStep } from './InvestmentsStep';
 import { LiabilitiesStep } from './LiabilitiesStep';
@@ -34,6 +33,7 @@ import { LiquidAssetsStep } from './LiquidAssetsStep';
 import { PreciousMetalsStep } from './PreciousMetalsStep';
 import { RealEstateStep } from './RealEstateStep';
 import { RetirementStep } from './RetirementStep';
+import { SetupStep } from './SetupStep';
 import { TaxStep } from './TaxStep';
 import { TrustsStep } from './TrustsStep';
 
@@ -43,7 +43,6 @@ vi.mock('../AssetStepWrapper', () => ({
     ),
 }));
 vi.mock('@/hooks/useNisab', () => ({ useNisab: () => ({ data: { gold_price: 3110.35, silver_price: 31.1035 } }) }));
-vi.mock('../WhyTooltip', () => ({ WhyTooltip: () => null }));
 vi.mock('@/components/ui/slider', () => ({ Slider: () => null }));
 
 const STEPS: Record<string, ComponentType<AssetStepProps>> = {
@@ -53,11 +52,6 @@ const STEPS: Record<string, ComponentType<AssetStepProps>> = {
 
 const HOUSEHOLD: ZakatFormData = { ...defaultFormData, ...ALL_CATEGORIES_ON, isHousehold: true };
 
-beforeAll(() => {
-    // The list of relationships needs these, and jsdom lacks them.
-    Element.prototype.scrollIntoView ??= () => {};
-    Element.prototype.hasPointerCapture ??= () => false;
-});
 afterEach(cleanup);
 
 describe('Household mode covers you and your spouse, not children', () => {
@@ -68,26 +62,14 @@ describe('Household mode covers you and your spouse, not children', () => {
     });
 
     it('explains the choice without a ruling on children', () => {
-        const { container } = render(<FamilyStep data={HOUSEHOLD} updateData={vi.fn()} />);
-        expect(container.textContent).toContain('Leave out assets that belong to your children.');
+        const updateData = vi.fn();
+        const { container } = render(<SetupStep data={HOUSEHOLD} updateData={updateData} />);
+        fireEvent.click(screen.getByRole('button', { name: 'Change' }));
+        expect(container.textContent).toContain('Enter the total for both of you. Leave out assets that belong to your children.');
+        fireEvent.click(screen.getByRole('button', { name: 'Why? Families and Zakat' }));
         expect(container.textContent).toContain('Children are encouraged to work out their own Zakat separately');
         expect(familyContent.learnMore?.content).toContain("Scholars differ on Zakat on a child's wealth.");
-    });
-
-    it('does not offer a child as a new household member', () => {
-        render(<FamilyStep data={HOUSEHOLD} updateData={vi.fn()} />);
-        fireEvent.click(screen.getByRole('button', { name: /add household member/i }));
-        fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' });
-        expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(['Spouse', 'Other']);
-    });
-
-    it('keeps a child that was saved before', () => {
-        const updateData = vi.fn();
-        const householdMembers: ZakatFormData['householdMembers'] = [
-            ...defaultFormData.householdMembers, { id: 'c1', name: 'Yusuf', relationship: 'child' },
-        ];
-        render(<FamilyStep data={{ ...HOUSEHOLD, householdMembers }} updateData={updateData} />);
-        expect(screen.getByText('Yusuf')).toBeTruthy();
-        expect(updateData).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByRole('radio', { name: 'Just me' }));
+        expect(updateData).toHaveBeenCalledWith({ isHousehold: false });
     });
 });

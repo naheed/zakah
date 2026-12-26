@@ -12,6 +12,29 @@ export default {
 				'2xl': '1400px'
 			}
 		},
+		// Five sizes, two weights, one font and one corner. Use no others.
+		fontSize: {
+			sm: ['0.875rem', '1.25rem'],
+			base: ['1rem', '1.5rem'],
+			lg: ['1.25rem', '1.75rem'],
+			xl: ['1.75rem', '2.25rem'],
+			'2xl': ['3rem', '3.25rem']
+		},
+		fontWeight: { normal: '400', semibold: '600' },
+		fontFamily: {
+			sans: ['Work Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+			// Only for recovery phrases, code and IDs
+			mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
+			arabic: ['Amiri', 'Traditional Arabic', 'Tahoma', 'sans-serif']
+		},
+		borderRadius: {
+			none: '0',
+			// Checkboxes and other small parts
+			sm: '4px',
+			DEFAULT: '4px',
+			lg: 'var(--radius)',
+			full: '9999px'
+		},
 		extend: {
 			colors: {
 				border: 'hsl(var(--border))',
@@ -80,14 +103,6 @@ export default {
 					ring: 'hsl(var(--sidebar-ring))'
 				}
 			},
-			borderRadius: {
-				'4xl': 'var(--radius-xl)',
-				'3xl': 'var(--radius-lg)',
-				'2xl': 'var(--radius)',
-				lg: 'var(--radius)',
-				md: 'calc(var(--radius) - 2px)',
-				sm: 'calc(var(--radius) - 4px)'
-			},
 			keyframes: {
 				'accordion-down': {
 					from: {
@@ -109,47 +124,6 @@ export default {
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
 				'accordion-up': 'accordion-up 0.2s ease-out'
-			},
-			fontFamily: {
-				sans: [
-					'Work Sans',
-					'ui-sans-serif',
-					'system-ui',
-					'-apple-system',
-					'BlinkMacSystemFont',
-					'Segoe UI',
-					'Roboto',
-					'Helvetica Neue',
-					'Arial',
-					'Noto Sans',
-					'sans-serif'
-				],
-				serif: [
-					'Lora',
-					'ui-serif',
-					'Georgia',
-					'Cambria',
-					'Times New Roman',
-					'Times',
-					'serif'
-				],
-				mono: [
-					'Inconsolata',
-					'ui-monospace',
-					'SFMono-Regular',
-					'Menlo',
-					'Monaco',
-					'Consolas',
-					'Liberation Mono',
-					'Courier New',
-					'monospace'
-				],
-				arabic: [
-					'Amiri',
-					'Traditional Arabic',
-					'Tahoma',
-					'sans-serif'
-				]
 			},
 			boxShadow: {
 				'2xs': 'var(--shadow-2xs)',

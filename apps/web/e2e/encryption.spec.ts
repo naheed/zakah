@@ -3,6 +3,7 @@
 import type { Browser, BrowserContextOptions, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { signIn, USER_ID } from './helpers/sign-in';
+import { checkA11y } from './utils/a11y-helper';
 
 type Row = Record<string, unknown>;
 type Tables = Record<string, Row[]>;
@@ -62,13 +63,14 @@ async function newDevice(browser: Browser, options: BrowserContextOptions, table
 
 async function addAccount(page: Page) {
     await page.goto('/assets/add');
-    await page.getByRole('button', { name: /Access from any device/ }).click();
+    await page.getByRole('radio', { name: 'In my account' }).click();
     await page.getByRole('dialog').getByRole('button', { name: /continue/i }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await page.getByText('Manual Entry').click();
-    await page.getByLabel('Institution Name').fill('Marigold Bank');
-    await page.getByLabel('Account Name (optional)').fill('Rainy day');
-    await page.getByLabel('Current Balance').fill('8123.45');
+    await checkA11y(page, 'Add an account');
+    await page.getByRole('link', { name: 'Type it in' }).click();
+    await page.getByLabel('Bank or company').fill('Marigold Bank');
+    await page.getByLabel('Name (optional)').fill('Rainy day');
+    await page.getByLabel('Balance').fill('8123.45');
     await page.getByRole('button', { name: /save/i }).click();
     await expect(page).toHaveURL(/\/assets$/);
 }
@@ -109,8 +111,8 @@ test('a recovery phrase takes effect when it is confirmed, and then opens a new 
 
     const generate = async () => {
         await first.page.goto('/settings');
-        await first.page.getByRole('button', { name: 'Upgrade to Sovereign Mode' }).click();
-        await first.page.getByRole('button', { name: /Generate Phrase/ }).click();
+        await first.page.getByRole('button', { name: 'Hold the key myself' }).click();
+        await first.page.getByRole('button', { name: 'Show my recovery phrase' }).click();
         return (await first.page.getByRole('dialog').locator('.select-all').innerText()).trim();
     };
     await generate();
@@ -118,17 +120,17 @@ test('a recovery phrase takes effect when it is confirmed, and then opens a new 
     expect(tables.user_profiles).toEqual([expect.objectContaining({ managed_key: key })]);
 
     const phrase = await generate();
-    await first.page.getByRole('button', { name: "I've Saved the Phrase" }).click();
-    await expect(first.page.getByText('SOVEREIGN', { exact: true })).toBeVisible();
+    await first.page.getByRole('button', { name: 'I saved the phrase' }).click();
+    await expect(first.page.getByText('Only you hold the key', { exact: true })).toBeVisible();
     expect(tables.user_profiles).toEqual([expect.objectContaining({ managed_key: null, persistence_mode: 'sovereign' })]);
     expect(JSON.stringify(tables)).not.toContain(key as string);
     await first.close();
 
     const second = await newDevice(browser, options, tables);
     await second.page.goto('/assets');
-    await second.page.getByPlaceholder(/12 words/).fill(phrase);
+    await second.page.getByRole('textbox', { name: 'Recovery phrase' }).fill(phrase);
     await expect(second.page.getByText('Marigold Bank')).toHaveCount(0);
-    await second.page.getByRole('dialog').getByRole('button', { name: /unlock/i }).click();
+    await second.page.getByRole('dialog').getByRole('button', { name: 'Open my data' }).click();
     await expect(second.page.getByText('Marigold Bank').first()).toBeVisible();
     await second.close();
 });
@@ -145,4 +147,25 @@ test('rows from before encryption are encrypted after sign-in, and still shown',
     await expect(page.getByText('Orchard Relief').first()).toBeVisible();
     await expect(page.getByText('$250').first()).toBeVisible();
     await close();
+});
+
+test('a guest who signs in is asked where to keep their data before anything is sent', async ({ browser, contextOptions, baseURL }) => {
+    const context = await browser.newContext({ ...contextOptions, baseURL });
+    const page = await context.newPage();
+    const tables: Tables = {};
+    await serve(page, tables);
+    await page.goto('/donations');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+
+    await signIn(page);
+    await page.goto('/donations');
+    await expect(page.getByRole('radio', { name: 'In my account' })).toBeVisible();
+    await checkA11y(page, 'Where to keep your data');
+    expect(Object.values(tables).flat()).toEqual([]);
+
+    await addAccount(page);
+    await expect(page.getByText('Marigold Bank').first()).toBeVisible();
+    expect(JSON.stringify(tables)).not.toMatch(SECRET);
+    await context.close();
 });

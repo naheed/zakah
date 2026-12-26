@@ -16,7 +16,7 @@
  */
 
 import { z } from "zod";
-import { defaultFormData, ZAKAT_PRESETS, ZakatFormData } from "@zakatflow/core";
+import { defaultFormData, getPassiveRate, ZAKAT_PRESETS, ZakatFormData } from "@zakatflow/core";
 import { type MetalPrices, perGram } from "../prices.js";
 
 /**
@@ -30,6 +30,9 @@ const methodsWhere = (counted: boolean) =>
     MADHAB_IDS.filter((id) => ZAKAT_PRESETS[id].assets.precious_metals.jewelry.zakatable === counted).join(', ');
 /** Built from the presets, so it always names every method and cannot disagree with the result. */
 const WORN_JEWELRY_RULE = `Counted in full by ${methodsWhere(true)}. Not counted by ${methodsWhere(false)}.`;
+
+const percent = (rate: number) => `${Math.round(rate * 100)}%`;
+const { bradford: { assets: BRADFORD } } = ZAKAT_PRESETS;
 
 /**
  * The amounts a user can report. calculate_zakat and compare_madhabs both build their input
@@ -53,10 +56,10 @@ export const financialFields = {
     crypto_trading: z.number().nonnegative().optional().describe("Value of altcoins, meme coins, NFTs held for active trading. 100% zakatable."),
     staked_assets: z.number().nonnegative().optional().describe("Principal value of staked crypto (e.g., staked ETH). Zakatable at market value."),
     staked_rewards: z.number().nonnegative().optional().describe("Vested staking rewards that can be claimed. Zakatable when vested."),
-    liquidity_pool: z.number().nonnegative().optional().describe("Current redeemable value of liquidity pool positions (e.g., Uniswap LP tokens; 100% in most methodologies, 0% principal while held under Bradford where only yield/sale proceeds are zakatable)."),
+    liquidity_pool: z.number().nonnegative().optional().describe(`Current redeemable value of liquidity pool positions (e.g., Uniswap LP tokens; 100% in most methodologies, ${percent(BRADFORD.crypto.liquidity_pool_rate ?? 1)} principal while held under Bradford where only yield/sale proceeds are zakatable).`),
 
     // ─── Investments ─────────────────────────────────────────
-    stocks: z.number().nonnegative().optional().describe("Value of stocks, index funds, ETFs, mutual funds, or other equity investments HELD LONG TERM. Bonds and bond funds belong in bonds, and funds that hold gold in gold_value. Unspecified stocks or investments may belong here, in active_trading or partly in each. Only the user knows which. This is the most common investment type. Subject to methodology-specific rates (e.g., Bradford 30%, Hanafi 100%)."),
+    stocks: z.number().nonnegative().optional().describe(`Value of stocks, index funds, ETFs, mutual funds, or other equity investments HELD LONG TERM. Bonds and bond funds belong in bonds, and funds that hold gold in gold_value. Unspecified stocks or investments may belong here, in active_trading or partly in each. Only the user knows which. This is the most common investment type. Subject to methodology-specific rates (e.g., Bradford ${percent(getPassiveRate(ZAKAT_PRESETS.bradford))}, Hanafi ${percent(getPassiveRate(ZAKAT_PRESETS.hanafi))}).`),
     bonds: z.number().nonnegative().optional().describe("Principal of bonds, Treasuries and bond funds, without the interest. 100% zakatable, unlike stocks. An amount counted here is not also in stocks."),
     active_trading: z.number().nonnegative().optional().describe("Value of day-trading portfolios or short-term speculative investments. 100% zakatable. An amount counted here is not also in stocks."),
     reits: z.number().nonnegative().optional().describe("Value of equity REIT investments (avoid mortgage REITs). Treated like passive stock investments."),
@@ -70,7 +73,7 @@ export const financialFields = {
     four_oh_one_k: z.number().nonnegative().optional().describe("401(k) vested balance (employer-matched portion that has vested)."),
     hsa_balance: z.number().nonnegative().optional().describe("Health Savings Account balance. Zakatable if accessible."),
     over_59_half: z.boolean().optional().describe("Whether the user is 59½ or older. Needed when there is a 401(k) or IRA balance, because penalty-free access changes the rules. Ask only \"Are you under 59½, or not?\". Never ask for an exact age or date of birth. Omit it if the user prefers not to say. Under 59½ is then assumed."),
-    first_retirement_access_year: z.boolean().optional().describe("True only if this is the user's first Zakat year since their 401(k)/IRA became penalty-free (usually the year they turn 59½). Bradford assesses the full after-tax balance once that year, then 30% yearly. Ask before setting it. Tax is estimated at 25%."),
+    first_retirement_access_year: z.boolean().optional().describe(`True only if this is the user's first Zakat year since their 401(k)/IRA became penalty-free (usually the year they turn 59½). Bradford assesses the full after-tax balance once that year, then ${percent(BRADFORD.retirement.post_threshold_rate ?? 1)} yearly. Ask before setting it. Tax is estimated at ${percent(defaultFormData.estimatedTaxRate)}.`),
 
     // ─── Trusts ──────────────────────────────────────────────
     revocable_trust: z.number().nonnegative().optional().describe("Value of revocable (living) trusts. Grantor retains control — zakatable."),
@@ -92,6 +95,7 @@ export const financialFields = {
     // ─── Debt Owed TO You ────────────────────────────────────
     good_debt_owed: z.number().nonnegative().optional().describe("Money owed TO the user that is collectible (borrower is willing and able to repay). Most methodologies count it every year. Maliki counts a loan once, when it is repaid."),
     bad_debt_recovered: z.number().nonnegative().optional().describe("Bad debt that was recovered this year. Zakatable in the year of recovery."),
+    bad_debt_years: z.number().int().min(1).max(100).optional().describe("How many full years bad_debt_recovered was owed, counting this one. Some methods, such as Shafi'i, count each of them. Others count one year. Omit it if unknown. One year is then counted, and the result says so."),
 
     // ─── Liabilities (Deductions) ────────────────────────────
     loans: z.number().nonnegative().optional().describe("Optional: not needed when the user mentioned no debts. ONLY include immediate debts due NOW (credit cards, bills past due). DO NOT include long-term mortgage/student loan balances. A loan balance alone does not show how much is due now. Only the user knows."),
@@ -229,6 +233,7 @@ export function toFormData(
         // Debt Owed To You
         goodDebtOwedToYou: input.good_debt_owed || 0,
         badDebtRecovered: input.bad_debt_recovered || 0,
+        ...(input.bad_debt_years && { badDebtYears: input.bad_debt_years }),
         hasDebtOwedToYou: !!(input.good_debt_owed || input.bad_debt_recovered),
 
         // Liabilities

@@ -26,7 +26,7 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
-import { addYears, parseDay, toDay } from '@zakatflow/core';
+import { parseDay, toDay } from '@zakatflow/core';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import { LockedError, getAccountKey, useAccountKeyVersion } from '@/lib/accountKey';
@@ -35,6 +35,7 @@ import { openRow, sealRow } from '../../supabase/functions/_shared/savedData';
 import { usePrivacyVault } from '@/hooks/usePrivacyVault';
 import { encryptData, decryptData, isVaultEncrypted } from '@/lib/unifiedEncryption';
 import { isSessionEncrypted } from '@/lib/sessionEncryption';
+import { addZakatYears } from '@/lib/zakatYear';
 import { Donation, ZakatYear, HawlSettings, DonationSummary, CalendarType } from '@/types/donations';
 import { supabase } from '@/integrations/supabase/runtimeClient';
 // UUID removed in favor of crypto.randomUUID()
@@ -62,7 +63,8 @@ interface UseDonationPersistenceReturn {
     updateDonation: (id: string, updates: Partial<Donation>) => Promise<void>;
     deleteDonation: (id: string) => Promise<void>;
     setHawlSettings: (date: string, calendarType: CalendarType) => Promise<void>;
-    setCalculatedAmount: (amount: number, calculationId?: string) => Promise<void>;
+    /** The calendar is used only when this creates the first year. */
+    setCalculatedAmount: (amount: number, calendarType?: CalendarType) => Promise<void>;
     startNewYear: () => Promise<void>;
     refreshData: () => Promise<void>;
 }
@@ -172,7 +174,8 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
             // --- MIGRATION LOGIC (Guest -> Cloud) ---
             // If local data exists, migrate it to Supabase
             const localRaw = localStorage.getItem(DONATIONS_STORAGE_KEY);
-            if (localRaw) {
+            // Not before the person has chosen where to keep their data
+            if (localRaw && vaultStatus === 'unlocked') {
                 try {
                     const localData = await decryptData<LocalDonationData>(localRaw);
                     const localYear = localData?.zakatYears?.find(y => y.is_current);
@@ -220,7 +223,7 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
             toast.error('Your saved donations could not be loaded. Check your connection, then reload the page.');
         }
         void keyVersion;
-    }, [user, keyVersion]);
+    }, [user, keyVersion, vaultStatus]);
 
     /**
      * Load from encrypted localStorage
@@ -414,7 +417,7 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
             id: currentZakatYear?.id || (user ? crypto.randomUUID() : generateLocalId()),
             user_id: userId,
             hawl_start: date,
-            hawl_end: addYears(date, 1),
+            hawl_end: addZakatYears(date, 1, calendarType),
             calculated_amount: currentZakatYear?.calculated_amount || 0,
             calculation_id: currentZakatYear?.calculation_id,
             is_current: true,
@@ -437,53 +440,40 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
     /**
      * Set calculated Zakat amount for current year
      */
-    const setCalculatedAmount = useCallback(async (amount: number, calculationId?: string) => {
-        if (!currentZakatYear) {
-            // Create a default Zakat Year if none exists
-            const now = new Date();
-            const hawlStart = toDay(now);
-            await setHawlSettings(hawlStart, 'gregorian');
-            // after await, currentZakatYear should be set?
-            // actually logic continues below, so we need to fetch the *new* year or assume it's created.
-            // Recursive call might be safer but risk of loop. 
-            // Better to just inline logic or rely on state update (which is async).
-            // For now, let's just proceed with creating objects.
-        }
+    const setCalculatedAmount = useCallback(async (amount: number, calendarType: CalendarType = 'gregorian') => {
+        const now = new Date().toISOString();
+        const today = toDay();
 
-        // Grab potentially updated state? No, closure stale.
-        // We construct the updated year object manually.
-
-        const targetYearId = currentZakatYear?.id || (user ? crypto.randomUUID() : generateLocalId());
-
-        const updatedYear: ZakatYear = currentZakatYear ? {
-            ...currentZakatYear,
-            calculated_amount: amount,
-            calculation_id: calculationId,
-            updated_at: new Date().toISOString(),
-        } : {
-            // Fallback if year didn't exist (edge case)
-            // DEFAULT: Retrospective (Tax Model). 
-            // If creating now, we assume it's for the year ending NOW.
-            id: targetYearId,
-            user_id: user?.id || 'guest',
-            hawl_start: addYears(toDay(), -1),
-            hawl_end: toDay(),
-            calculated_amount: amount,
-            calculation_id: calculationId,
-            is_current: true,
-            is_superseded: false,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString()
+        // The person has worked out their Zakat, so the first year ends today and the Zakat is due now.
+        const firstYear = (): { hawl: HawlSettings; year: ZakatYear } => {
+            const shared = { user_id: user?.id || 'guest', created_at: now, updated_at: now };
+            const hawl_start = addZakatYears(today, -1, calendarType);
+            return {
+                hawl: { ...shared, id: user ? crypto.randomUUID() : generateLocalId(), hawl_start_date: hawl_start, calendar_type: calendarType },
+                year: {
+                    ...shared, id: user ? crypto.randomUUID() : generateLocalId(),
+                    hawl_start, hawl_end: today, calculated_amount: amount, is_current: true, is_superseded: false,
+                },
+            };
         };
+        const first = currentZakatYear ? null : firstYear();
+        // Someone can have saved a date without a year. That date stays.
+        const newHawlSettings = hawlSettings ?? first?.hawl ?? null;
+        const updatedYear = first?.year ?? { ...currentZakatYear!, calculated_amount: amount, updated_at: now };
 
+        setHawlSettingsState(newHawlSettings);
         setCurrentZakatYear(updatedYear);
 
         if (user) {
-            await save(user.id, key => saveYear(key, updatedYear));
+            const isNew = newHawlSettings && !hawlSettings;
+            const saved = !isNew || await save(user.id, key => saveHawl(key, {
+                user_id: user.id, hawl_start_date: newHawlSettings.hawl_start_date, calendar_type: newHawlSettings.calendar_type,
+            }));
+            if (saved) await save(user.id, key => saveYear(key, updatedYear));
         } else {
-            await saveToLocalStorage(donations, hawlSettings, updatedYear);
+            await saveToLocalStorage(donations, newHawlSettings, updatedYear);
         }
-    }, [donations, hawlSettings, currentZakatYear, user, setHawlSettings]);
+    }, [donations, hawlSettings, currentZakatYear, user]);
 
     /**
      * Archive current year and start new one
@@ -501,14 +491,7 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
             updated_at: now
         };
 
-        // 2. Create new year
-        // Start = Old End. End = Old End + 1 Year (Gregorian approximation or simple +1)
-        // Since we are retrospective, the "New Year" is the one starting NOW (or rather, just started accumulating).
-        // Wait, if we use Retrospective logic, the "Active" year is the one "Just Ended".
-        // If we "Start New Year", we are effectively waiting for the NEXT one to end.
-        // So we are in "Accumulation Mode".
-        // Let's set Start = Old End. End = Old End + 1 Year.
-        // And reset Amount to 0.    
+        // 2. Create the year that starts where the last one ended. Nothing is due yet.
 
         const newYearId = user ? crypto.randomUUID() : generateLocalId();
 
@@ -516,7 +499,7 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
             id: newYearId,
             user_id: user?.id || 'guest',
             hawl_start: oldEnd,
-            hawl_end: addYears(oldEnd, 1),
+            hawl_end: addZakatYears(oldEnd, 1, hawlSettings?.calendar_type ?? 'gregorian'),
             calculated_amount: 0, // Reset
             is_current: true,
             is_superseded: false,
@@ -572,14 +555,7 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
      * Calculate summary
      */
     const summary: DonationSummary | null = currentZakatYear ? (() => {
-        // Filter donations relevant to this Hawl year
-        // strictly those on or after the start date + associated with this year ID
         const hawlStart = new Date(currentZakatYear.hawl_start);
-        const hawlEnd = new Date(currentZakatYear.hawl_end);
-
-        // Extend the window slightly? No, keep strictly to logic. 
-        // If user changed Hawl to Start now, they imply previous donations are history.
-
         const relevantDonations = donations.filter(d =>
             d.zakat_year_id === currentZakatYear.id &&
             new Date(d.donation_date) >= hawlStart
@@ -597,23 +573,7 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
             totalDonated,
             remaining,
             percentComplete,
-            donations: relevantDonations, // Only show relevant ones in the summary list? 
-            // Wait, "Donation History" UI (in Donations.tsx) uses summary.donations.
-            // If we filter here, they disappear from the list!
-            // Maybe we WANT them to disappear from the "Current Year" list?
-            // Yes. They are part of history but not *this* year's tracking.
-            // But if they disappear, the user might panic "Where did my donations go?".
-            // The Donation History should probably show ALL donations but indicate which ones counted?
-            // Or just show strictly what's in the year.
-            // Given the user wants to "take into account the new target" (progress bar), filtering is correct for progress.
-            // For the list, maybe we should show all?
-            // "summary.donations" is presumably used for the list in Donations.tsx.
-            // Let's verify Donation.tsx usage.
-            // It maps `summary.donations`. 
-            // So if I filter here, they vanish from the page.
-            // This is arguably correct behavior for "Hawl Summary Page".
-            // If I want to see *all* history, I might need a "View All History" button later.
-            // For now, removing them from the calculation AND the list ensures consistency.
+            donations: relevantDonations,
             daysRemaining: calculateDaysRemaining(currentZakatYear.hawl_end),
         };
     })() : null;

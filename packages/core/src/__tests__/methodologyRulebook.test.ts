@@ -136,6 +136,41 @@ describe.each(MADHABS)('%s', (madhab) => {
     });
 });
 
+describe('a bad debt that is repaid after five years', () => {
+    /** Shafi'i, and Hanbali by the view that Al-Insaf calls the correct one of the school */
+    const PAST_YEARS: Madhab[] = ['shafii', 'hanbali'];
+    // The Shafi'i example in https://islamqa.org/shafii/qibla-shafii/33536/ : 250, then 243.75, and so on
+    const repaid = { cashOnHand: 100_000, badDebtRecovered: 10_000, badDebtYears: 5 };
+    const allYears = 250 + 243.75 + 237.65625 + 231.71484375 + 225.92197265625;
+
+    it.each(MADHABS)('is due for the right years in %s', (madhab) => {
+        const result = run({ madhab, ...repaid });
+        expect(result.totalAssets).toBeCloseTo(110_000, 4);
+        expect(result.zakatDue).toBeCloseTo(2_500 + (PAST_YEARS.includes(madhab) ? allYears : 250), 6);
+        expect(result.pastYears).toEqual(PAST_YEARS.includes(madhab) ? { years: 4, zakat: expect.closeTo(allYears - 250, 6) } : undefined);
+        expectBreakdownToMatch(result);
+    });
+
+    it('stops at the year that starts below nisab', () => {
+        const nisab = run({ madhab: 'shafii' }).nisab;
+        const owed = (badDebtRecovered: number, cashOnHand = 0) => run({ madhab: 'shafii', badDebtRecovered, cashOnHand, badDebtYears: 5 });
+        expect(owed(nisab)).toMatchObject({ zakatDue: expect.closeTo(nisab * 0.025, 6) });
+        expect(owed(nisab).pastYears).toBeUndefined();
+        const twoYears = nisab / 0.975 + 1;
+        expect(owed(twoYears).pastYears).toEqual({ years: 1, zakat: expect.closeTo(twoYears * 0.975 * 0.025, 6) });
+        // Other wealth counts towards the nisab too
+        expect(owed(1_000, nisab * 2).pastYears?.years).toBe(4);
+    });
+
+    it('is due once when no earlier years apply', () => {
+        for (const data of [{ badDebtYears: undefined }, { badDebtYears: 1 }, { badDebtYears: 0 }, { badDebtYears: 1.9 }]) {
+            expect(run({ madhab: 'shafii', ...repaid, ...data }).zakatDue).toBeCloseTo(2_750, 6);
+        }
+        expect(run({ madhab: 'shafii', ...repaid, hasDebtOwedToYou: false }).zakatDue).toBeCloseTo(2_500, 6);
+        expect(run({ madhab: 'shafii', badDebtRecovered: 100, badDebtYears: 5 }).zakatDue).toBe(0);
+    });
+});
+
 it('calculates every methodology at once the same way as one at a time', () => {
     const data = { ...defaultFormData, ...ALL_CATEGORIES_ON, cashOnHand: 50_000, goldJewelryValue: 8_000, passiveInvestmentsValue: 90_000, monthlyMortgage: 1_500 };
     const { results, methodologies } = calculateAllMethodologies(data, SILVER, GOLD);

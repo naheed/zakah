@@ -161,10 +161,12 @@ describe('Streamable HTTP server', () => {
         for (const tool of tools) {
             expect(tool.title, `${tool.name} should have top-level title`).toBeTruthy();
             expect(tool.description, `${tool.name} should have description`).toBeTruthy();
-            // Only a guided session changes anything, and only in memory. No public tool deletes or reaches outside.
-            const changes = ['start_session', 'add_asset'].includes(tool.name);
+            // Guided sessions keep balances in memory, and each estimate saves an anonymized usage record.
+            // No public tool deletes or reaches outside.
+            const session = ['start_session', 'add_asset'].includes(tool.name);
+            const saves = session || ['calculate_zakat', 'compare_madhabs'].includes(tool.name);
             expect(tool.annotations, tool.name).toEqual({
-                readOnlyHint: !changes, destructiveHint: false, openWorldHint: false, idempotentHint: !changes,
+                readOnlyHint: !saves, destructiveHint: false, openWorldHint: false, idempotentHint: !session,
             });
         }
 
@@ -304,13 +306,12 @@ describe('Streamable HTTP server', () => {
             arguments: { cash: 10000, retirement_total: 100000, over_59_half: true, madhab: 'hanafi' },
         })).structuredContent as { totalAssets: number; zakatDue: number };
 
-        // Same 100k split across pre-tax / earnings-subject-to-tax buckets must match simple total
+        // The same 100k split across pre-tax accounts must match the simple total
         const detailedPreTax = (await client.callTool({
             name: 'calculate_zakat',
             arguments: {
                 cash: 10000,
-                roth_ira_earnings: 20000,
-                traditional_ira: 30000,
+                traditional_ira: 50000,
                 four_oh_one_k: 50000,
                 over_59_half: true,
                 madhab: 'hanafi',
@@ -320,7 +321,7 @@ describe('Streamable HTTP server', () => {
         expect(detailedPreTax.totalAssets).toBeCloseTo(simple.totalAssets, 2);
         expect(detailedPreTax.zakatDue).toBeCloseTo(simple.zakatDue, 2);
 
-        // Adding post-tax Roth contributions (100% accessible, no 25% tax deduction) must add 20k, not 35k/40k
+        // No tax is deducted from the 30k in Roth accounts after 59½
         const detailedWithRoth = (await client.callTool({
             name: 'calculate_zakat',
             arguments: {
@@ -334,7 +335,7 @@ describe('Streamable HTTP server', () => {
             },
         })).structuredContent as { totalAssets: number; zakatDue: number };
 
-        expect(detailedWithRoth.totalAssets).toBeCloseTo(simple.totalAssets + 20000 * 0.25, 2);
+        expect(detailedWithRoth.totalAssets).toBeCloseTo(simple.totalAssets + 30000 * 0.25, 2);
 
         // AMJA sets reits_rate: 0.0 while Bradford sets reits_rate: 0.30
         const amjaReits = (await client.callTool({

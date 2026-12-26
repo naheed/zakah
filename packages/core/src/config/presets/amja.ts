@@ -48,11 +48,12 @@ export const AMJA_CONFIG: ZakatMethodologyConfig = {
     meta: {
         id: 'amja-standard',
         name: 'AMJA (Assembly of Muslim Jurists of America)',
-        version: '1.1.0',
-        zmcs_version: '1.2.0',
+        version: '1.2.0',
+        zmcs_version: '1.3.0',
         author: 'ZakatFlow Official (based on AMJA fatwas)',
         description: 'AMJA collective ijtihād: net-withdrawable retirement, stocks as exploited assets (dividends only), jewelry exempt, currently-due debt deduction only.',
         ui_label: 'AMJA Standard',
+        ui_summary: 'Assembly of Muslim Jurists of America. Long-term shares and jewelry are left out.',
         tooltip: 'AMJA collective ijtihād: net-withdrawable retirement, stocks as exploited assets, jewelry exempt, currently-due debt deduction only.',
         scholar_url: 'https://www.amjaonline.org/fatwa/en/',
         tier: 'official',
@@ -67,6 +68,7 @@ export const AMJA_CONFIG: ZakatMethodologyConfig = {
             default_standard: 'silver',
             gold_grams: 85.0,
             silver_grams: 595.0,
+            year_rule: 'continuous', // ZAKAT_JURISPRUDENCE.md, section 2.3
             description: 'Silver standard (lower threshold) is the safer option, ensuring more people fulfill their obligation.',
             tooltip: 'Silver standard (lower threshold) is the safer option, ensuring more people fulfill their obligation.',
         },
@@ -145,13 +147,26 @@ export const AMJA_CONFIG: ZakatMethodologyConfig = {
             zakatability: 'net_accessible',
             pension_vested_rate: 1.0,
             penalty_rate: 0.10,
+            penalty_free_age: 59.5,
+            separation_age: 55,
             tax_rate_source: 'user_input',
             roth_contributions_rate: 1.0,
             roth_earnings_follow_traditional: true,
+            roth_earnings_tax_free_age: 59.5,
             distributions_always_zakatable: true,
             description: 'Zakat on the NET WITHDRAWABLE amount: balance minus prescribed penalties minus taxes. You do not need to actually withdraw — it only needs to be legally withdrawable. Roth contributions always fully zakatable (accessible tax-free).',
             scholarly_basis: 'AMJA Fatwa #82216: "Zakah is mandated on the withdrawable amount after deducting all taxes, interest, administrative fees, penalty."',
             tooltip: 'Zakat on the NET WITHDRAWABLE amount: balance minus prescribed penalties minus taxes.',
+        },
+
+        education_savings: {
+            zakatability: 'net_accessible',
+            description: 'Count what you could withdraw from a 529 plan today, after penalties, taxes and fees.',
+            scholarly_basis: 'AMJA fatwa 82415 rules on college savings plans.',
+            reference: {
+                authority: 'AMJA fatwa 82415',
+                url: 'https://www.amjaonline.org/fatwa/en/82415/college-savings-plan-and-zakat',
+            },
         },
 
         // ── Real Estate ──
@@ -174,6 +189,13 @@ export const AMJA_CONFIG: ZakatMethodologyConfig = {
                 zakatable: true,
                 rate: 1.0,
                 description: 'Land held for appreciation: zakatable annually (trade goods by intent).',
+            },
+            undecided: {
+                zakatable: true,
+                reference: {
+                    authority: 'AMJA fatwa 76477',
+                    url: 'https://www.amjaonline.org/fatwa/en/76477/paying-zakat-on-land-when-i-am-unsure-what-i-intend-to-do-with-it',
+                },
             },
             description: 'AMJA: Rental property value NOT zakatable; rental income IS. Property for sale or land banking is trade goods.',
             tooltip: 'Rental property value NOT zakatable; rental income IS. Property for sale is trade goods.',

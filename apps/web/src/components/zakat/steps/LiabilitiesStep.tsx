@@ -15,174 +15,81 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZakatFormData } from "@zakatflow/core";
-import { liabilitiesContent } from "@/content/steps";
-import { AssetStepWrapper } from "../AssetStepWrapper";
-import { isUK } from "@/lib/region";
-import { CurrencyInput } from "../CurrencyInput";
-import { UploadedDocument } from "@zakatflow/core";
-import { AssetStepProps, getDocumentContributionsForField } from "@/hooks/useDocumentExtraction";
-import { WhyTooltip } from "../WhyTooltip";
-import { getFiqhExplanations } from "@/content/fiqhExplanations";
-
 import { ZAKAT_PRESETS } from "@zakatflow/core";
+import { liabilitiesContent } from "@/content/steps";
+import { getFiqhExplanations } from "@/content/fiqhExplanations";
+import { isUK } from "@/lib/region";
+import type { AssetStepProps } from "@/hooks/useDocumentExtraction";
+import { AmountFields } from "../AmountFields";
+import { AssetStepWrapper } from "../AssetStepWrapper";
 
-export function LiabilitiesStep({ data, updateData, uploadedDocuments, onDocumentAdded, onRemoveDocument, questionNumber }: AssetStepProps) {
-  const isHousehold = data.isHousehold;
+export function LiabilitiesStep(props: AssetStepProps) {
+  const uk = isUK(props.data);
+  const config = ZAKAT_PRESETS[props.data.madhab] ?? ZAKAT_PRESETS.bradford;
+  const rules = (config.liabilities.personal_debt?.types ?? {}) as Record<string, string>;
+  const why = getFiqhExplanations(config);
 
-  // Determine expense period from methodology
-  const methodId = data.madhab || 'bradford';
-  const config = ZAKAT_PRESETS[methodId] || ZAKAT_PRESETS['bradford'];
-  const liabMethod = config.liabilities.method;
-  const personalTypes = (config.liabilities.personal_debt?.types || {}) as Record<string, string>;
-  const fiqhExplanations = getFiqhExplanations(config);
-
-  // Per-field annualization checks (driven by type rules, not global method)
-  const housingAnnualized = personalTypes.housing === '12_months' || personalTypes.housing === 'full';
-  const livingAnnualized = personalTypes.living_expenses === '12_months' || personalTypes.living_expenses === 'full';
-  const studentLoansAnnualized = personalTypes.student_loans === '12_months' || personalTypes.student_loans === 'full';
-  const isNoDeduction = liabMethod === 'no_deduction';
-  const livingExcluded = personalTypes.living_expenses === 'none';
-
-  const livingExpensesDesc = isNoDeduction
-    ? "Rent, utilities, groceries, transport — not deductible under this methodology"
-    : livingExcluded
-      ? "Upcoming costs are not deductible. Enter bills that are already due under Unpaid Bills."
-      : livingAnnualized
-        ? "Rent, utilities, groceries, transport — annualized (×12)"
-        : "Rent, utilities, groceries, transport — current month only";
-
-  const mortgageDesc = isNoDeduction
-    ? "Not deductible under this methodology"
-    : housingAnnualized
-      ? "12 months deductible under this methodology"
-      : "Current month's payment deductible only";
+  /** Some methods take off a year of a monthly payment. We ask for one month in every method. */
+  const isYearly = (kind: string) => rules[kind] === "12_months" || rules[kind] === "full";
+  const oneMonth = (kind: string) => isYearly(kind) ? "Enter one month. We take off 12." : "Enter this month's payment. Later ones aren't due yet.";
+  const describeCounted = (counted: string) => `${counted} is taken off, for 12 months`;
+  const getWarning = (kind: string, limit: number) => (value: number) =>
+    value > limit
+      ? `This looks like the full balance. Enter only ${isYearly(kind) ? "one month's" : "this month's"} payment.`
+      : undefined;
 
   return (
     <AssetStepWrapper
+      {...props}
       content={liabilitiesContent}
       stepId="liabilities"
-      questionNumber={questionNumber}
-      data={data}
-      updateData={updateData}
-      uploadedDocuments={uploadedDocuments}
-      onDocumentAdded={onDocumentAdded}
-      onRemoveDocument={onRemoveDocument}
-      showUpload={true}
-      uploadLabel="Upload Financial Statement"
-      uploadDescription="Credit card, mortgage, or loan statements"
+      uploadLabel="Choose a card, mortgage or loan statement"
       householdReminder="Include expenses and debts that you and your spouse are responsible for, such as household bills. Leave out debts in a child's name."
     >
-      <CurrencyInput
-        label={
-          <span className="flex items-center gap-2">
-            Monthly Living Expenses
-            <WhyTooltip {...fiqhExplanations.monthlyLiving} />
-          </span>
-        }
-        description={livingExpensesDesc}
-        householdDescription="Combined living expenses for you and your spouse"
-        isHousehold={isHousehold}
-        value={data.monthlyLivingExpenses}
-        onChange={(value) => updateData({ monthlyLivingExpenses: value })}
-        documentContributions={getDocumentContributionsForField(uploadedDocuments, 'monthlyLivingExpenses')}
-        testId="monthly-living-expenses-input"
-      />
-
-      <CurrencyInput
-        label={
-          <span className="flex items-center gap-2">
-            Monthly Mortgage Payment
-            <WhyTooltip {...fiqhExplanations.mortgageDeduction} />
-          </span>
-        }
-        description={mortgageDesc}
-        householdDescription="Combined mortgage for your household"
-        isHousehold={isHousehold}
-        value={data.monthlyMortgage}
-        onChange={(value) => updateData({ monthlyMortgage: value })}
-        documentContributions={getDocumentContributionsForField(uploadedDocuments, 'monthlyMortgage')}
-        testId="monthly-mortgage-input"
-      />
-      {housingAnnualized && data.monthlyMortgage > 20000 && (
-        <div className="p-3 mb-4 rounded-md bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 text-amber-800 dark:text-amber-200 text-sm flex gap-2 items-start animate-fade-in">
-          <span className="text-xl">⚠️</span>
-          <div>
-            <strong>High Amount Detected:</strong> Are you entering your <em>total</em> mortgage balance?
-            <br />
-            Please only enter <strong>ONE month's payment</strong>. The calculator automatically annualizes this for the calculation.
-          </div>
-        </div>
+      {config.liabilities.personal_debt.surplus_assets_first && (
+        <p className="text-muted-foreground">
+          Do you own things beyond your needs, such as a second home or car? Set their value against your debts first, and enter only what is left.
+        </p>
       )}
-      {!housingAnnualized && data.monthlyMortgage > 20000 && (
-        <div className="p-3 mb-4 rounded-md bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 text-amber-800 dark:text-amber-200 text-sm flex gap-2 items-start animate-fade-in">
-          <span className="text-xl">⚠️</span>
-          <div>
-            <strong>High Amount Detected:</strong> Are you entering your <em>total</em> mortgage balance?
-            <br />
-            Please only enter <strong>this month's payment</strong>. Only the current month is deducted.
-          </div>
-        </div>
-      )}
-
-      <CurrencyInput
-        label="Insurance Expenses"
-        description="Home, auto, medical insurance due"
-        householdDescription="Combined insurance for you and your spouse"
-        isHousehold={isHousehold}
-        value={data.insuranceExpenses}
-        onChange={(value) => updateData({ insuranceExpenses: value })}
-        documentContributions={getDocumentContributionsForField(uploadedDocuments, 'insuranceExpenses')}
-        testId="insurance-expenses-input"
+      <AmountFields
+        {...props}
+        fields={[
+          { field: "creditCardBalance", label: "Credit cards", help: "The full balance.", testId: "credit-card-debt-input" },
+          {
+            field: "unpaidBills",
+            label: "Unpaid bills",
+            help: rules.living_expenses === "none" ? "Utilities, medical and other bills that are already due. Costs still to come don't count." : "Utilities, medical and other bills that are due.",
+            testId: "unpaid-bills-input",
+          },
+          {
+            field: "monthlyLivingExpenses",
+            label: "Monthly living costs",
+            help: `Rent, food, utilities, transport. ${isYearly("living_expenses") ? "Enter one month. We take off 12." : "This month only."}`,
+            why: why.monthlyLiving,
+            describeCounted,
+            testId: "monthly-living-expenses-input",
+          },
+          {
+            field: "monthlyMortgage",
+            label: "Monthly mortgage payment",
+            help: oneMonth("housing"),
+            why: why.mortgageDeduction,
+            describeCounted,
+            getWarning: getWarning("housing", 20_000),
+            testId: "monthly-mortgage-input",
+          },
+          {
+            field: "studentLoansDue",
+            label: "Monthly student loan payment",
+            help: `${uk ? "Only if you are repaying it now. " : ""}${oneMonth("student_loans")}`,
+            why: why.studentLoans,
+            describeCounted,
+            getWarning: getWarning("student_loans", 5_000),
+            testId: "student-loans-due-input",
+          },
+          { field: "insuranceExpenses", label: "Insurance due now", help: "Home, car, medical", testId: "insurance-expenses-input" },
+        ]}
       />
-
-      <CurrencyInput
-        label="Credit Card Balance"
-        description="Total balance due immediately"
-        householdDescription="Combined credit card balances for you and your spouse"
-        isHousehold={isHousehold}
-        value={data.creditCardBalance}
-        onChange={(value) => updateData({ creditCardBalance: value })}
-        documentContributions={getDocumentContributionsForField(uploadedDocuments, 'creditCardBalance')}
-        testId="credit-card-debt-input"
-      />
-
-      <CurrencyInput
-        label="Unpaid Bills"
-        description="Utility, medical, or other bills due"
-        householdDescription="Combined unpaid bills for you and your spouse"
-        isHousehold={isHousehold}
-        value={data.unpaidBills}
-        onChange={(value) => updateData({ unpaidBills: value })}
-        documentContributions={getDocumentContributionsForField(uploadedDocuments, 'unpaidBills')}
-        testId="unpaid-bills-input"
-      />
-
-      <CurrencyInput
-        label={
-          <span className="flex items-center gap-2">
-            {isUK(data) ? "Monthly Student Loan Repayment" : "Student Loan Payments Due"}
-            <WhyTooltip {...fiqhExplanations.studentLoans} />
-          </span>
-        }
-        description={isUK(data) ? "Only if you are repaying it now. Enter one month, not the total balance." : "Only current installment, not total balance"}
-        householdDescription={isUK(data) ? "Combined monthly repayments, only for loans being repaid now" : "Combined student loan payments for you and your spouse"}
-        isHousehold={isHousehold}
-        value={data.studentLoansDue}
-        onChange={(value) => updateData({ studentLoansDue: value })}
-        documentContributions={getDocumentContributionsForField(uploadedDocuments, 'studentLoansDue')}
-        testId="student-loans-due-input"
-      />
-      {data.studentLoansDue > 5000 && (
-        <div className="p-3 mb-4 rounded-md bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 text-amber-800 dark:text-amber-200 text-sm flex gap-2 items-start animate-fade-in">
-          <span className="text-xl">⚠️</span>
-          <div>
-            <strong>High Amount Detected:</strong> Are you entering your <em>total</em> student loan balance?
-            <br />
-            Please only enter <strong>ONE month's payment</strong>.{studentLoansAnnualized ? ' The calculator automatically annualizes this for the calculation.' : ' Only the current month is deducted under your methodology.'}
-          </div>
-        </div>
-      )}
     </AssetStepWrapper>
   );
 }

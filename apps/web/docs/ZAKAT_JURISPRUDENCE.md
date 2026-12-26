@@ -87,11 +87,17 @@ This is **unique to the Maliki school** and addresses the concept of "velocity o
 - Taxing only upon realization prevents forced distress sales
 - Mirrors modern distinction between income tax and capital gains tax
 
+**In ZakatFlow**: The Maliki preset does not wait for a sale. It counts long-term shares, crypto, land and goods held for sale at full market value every year.
+
 ### 3.2 Debt Deduction
 
 > **Maliki Position**: Debt deductible from **monetary assets** (gold, silver, trade goods) but NOT from agricultural produce or livestock.
 
 **Crucial Condition**: Debt can only be deducted if the debtor has **no other fixed assets** (house, furniture) to cover it. This prevents the wealthy from using debt as a tax shield.
+
+**Sources**: Imam Malik in the [Muwatta, book 17](https://barakah.life/hadith/muwatta/17): someone whose goods cover the debt pays Zakat on their cash. [Islamweb fatwa 493495](https://www.islamweb.net/en/fatwa/493495/how-to-calculate-zakat-on-trade-goods-taking-into-account-debts-and-high-profit-items) gives the same rule for exempt property beyond one's needs.
+
+**In ZakatFlow**: The calculator asks people to set such property against their debts first, and to enter only what is left.
 
 ### 3.3 Jewelry
 
@@ -163,6 +169,7 @@ Heavy emphasis on **Niyyah (Intention)**. An asset is only zakatable as trade go
 | **Hawl Continuity** | Start & End only | Continuous | Continuous | Continuous |
 | **Jewelry** | **Zakatable** | Exempt | Exempt | Exempt |
 | **Zakat on Loans (Creditor)** | Pay when received for all years | [One year only upon receipt](https://islamqa.info/ar/125854) | Pay annually | Pay annually |
+| **Bad debt, once repaid** | Zakat from the day it is received | One year only | [Every past year](https://seekersguidance.org/answers/shafii-fiqh/is-zakat-obligatory-on-debts-that-are-not-expected-to-be-repaid/), each on [what is left after the Zakat of the year before](https://islamqa.org/shafii/qibla-shafii/33536/on-repaid-debt-am-i-obliged-to-pay-zakat-on-it-how-do-i-calculate-the-amount/) | Every past year, which Al-Mardawi's *Al-Insaf* calls the correct view of the school ([Al-Zawa'id, p. 209](https://shamela.ws/book/808/213)). Ibn Taymiyyah chose the other view, that nothing is due. Some modern scholars, such as Ibn 'Uthaymin, count [one year](https://islamqa.info/en/answers/125854) |
 
 ### 6.3 The "Debt Shield" Problem
 
@@ -219,7 +226,9 @@ Retirement accounts present a novel challenge: they represent wealth that is tec
 
 > **Position**: Traditional 401(k)/IRA assets are **exempt** from Zakat for account holders under age 59½. In the first year of penalty-free access, Zakat is due **once on the full balance after income tax**. In later years, a **30% proxy rate** applies on market value.
 
-**ZMCS Config**: `zakatability: 'conditional_age'`, `exemption_age: 59.5`, `post_threshold_method: 'proxy_rate'`, `post_threshold_rate: 0.30`, `first_access_method: 'net_of_tax'`
+**ZMCS Config**: `zakatability: 'conditional_age'`, `exemption_age: 59.5`, `post_threshold_method: 'proxy_rate'`, `post_threshold_rate: 0.30`, `first_access_method: 'net_of_tax'`, `separation_age: 55`
+
+**Leaving an employer at 55 or later**: that employer's 401(k) or 403(b) is then penalty-free, so it counts from that point. Sheikh Joe Bradford names "separation from service after 55" as a qualifying event ([Zakat on your 401(k)](https://joebradford.substack.com/p/zakat-on-your-401k), February 17, 2026). US law gives this exception to employer plans, [not to IRAs](https://www.irs.gov/taxtopics/tc558). Methods that deduct the penalty stop deducting it for the same plan.
 
 **Scholarly Basis (Sheikh Joe Bradford, "Simple Zakat Guide")**:
 
@@ -300,13 +309,18 @@ Al-Qaradawi explicitly rejects Bradford's total exemption for accessible defined
 | **Imam Tahir Anwar** | `full` | 100% of vested balance | 100% of vested balance | 100% |
 | **Classical Madhabs** | `net_accessible` | Net accessible | Net accessible | 100% (accessible) |
 
+### 529 College Savings Plans
+
+**AMJA**: Zakat is due every year on the amount that could be withdrawn, after penalties, taxes and fees ([fatwa 82415](https://www.amjaonline.org/fatwa/en/82415/college-savings-plan-and-zakat)). ZakatFlow gives this guidance for every methodology that uses the net accessible value. We have no source yet for Sheikh Joe Bradford or Imam Tahir Anwar.
+
 ### Account Type Nuances
 
 | Account | Notes |
 | :--- | :--- |
 | **Roth IRA/401k Contributions** | Always accessible without penalty. Bradford: 30% proxy. Others: 100% |
-| **Roth Earnings** | Subject to penalty if under 59½. Follows the methodology's retirement rules |
+| **Roth Earnings** | Subject to tax and penalty if under 59½. Follows the methodology's retirement rules. From 59½ no tax is deducted, because a withdrawal is tax-free once the first Roth IRA is 5 years old ([26 U.S.C. § 408A(d)](https://www.govinfo.gov/content/pkg/USCODE-2021-title26/html/USCODE-2021-title26-subtitleA-chap1-subchapD-partI-subpartA-sec408A.htm)). The calculator assumes that it is |
 | **HSA** | Accessible for medical expenses at any age → Cash balances 100% zakatable; invested portions follow the methodology's investment rule (e.g., 30% proxy under Bradford). FSAs and HRAs are employer-controlled and exempt. |
+| **529 plans** (`education_savings`) | AMJA: count what you could withdraw today, after penalties, taxes and fees ([fatwa 82415](https://www.amjaonline.org/fatwa/en/82415/college-savings-plan-and-zakat)). Sheikh Joe Bradford: nothing until you withdraw, then the amount withdrawn ([March 7, 2026](https://joebradford.substack.com/p/zakat-on-retirement-accounts-a-complete)). His article of [February 28, 2026](https://joebradford.substack.com/p/zakat-on-retirement-health-and-education) instead counts about 30% of an invested plan every year, and nothing for prepaid tuition. We follow the newer one. We found no ruling by Imam Tahir Anwar. The calculator does not ask for a 529 balance |
 | **457(b) Governmental** | No 10% penalty → May be more accessible |
 | **Defined Benefit Pension** | Apply vested amount; inaccessible until retirement triggers exemption |
 
@@ -350,6 +364,10 @@ Al-Qaradawi explicitly rejects Bradford's total exemption for accessible defined
 **Caution**: Many DeFi protocols involve riba (interest-bearing lending). Scholars differ on the permissibility of participation. If impermissible, the interest portion must be purified through charitable donation.
 
 **Impermanent Loss**: Under redeemable-value methodologies, calculate Zakat on what you can actually withdraw today, not original deposit value.
+
+### Tokens Held for Use
+
+**Ruling**: Exempt when bought to use a service and not to sell again. Any token bought to resell is zakatable in full ([Islamic Finance Guru](https://www.islamicfinanceguru.com/articles/calculate-zakat-on-crypto-bitcoin-cryptocurrency)).
 
 ### NFTs (Non-Fungible Tokens)
 
@@ -488,17 +506,22 @@ Dr. Yusuf Al-Qaradawi agrees that the rental building itself is an exempt produc
 
 **Majority / NZF UK Position**: If land was purchased with the clear intention of selling for profit or capital appreciation, Zakat is due annually at 2.5% of its approximate sale price.
 
-**Sheikh Joe Bradford (*Simple Zakat Guide*, p. 64) & Maliki Muhtakir View**: Inactive or undeveloped land held passively as a long-term investment (not actively marketed/flipped) is **exempt annually while held** (`land_banking: { zakatable: false, rate: 0.0 }` in Bradford's ZMCS config); Zakat is paid once on the net proceeds when sold. Active flipping/properties listed for sale (`for_sale`) remain zakatable annually at 100% of market value.
+**Sheikh Joe Bradford (*Simple Zakat Guide*, p. 64)**: Inactive or undeveloped land held passively as a long-term investment (not actively marketed/flipped) is **exempt annually while held** (`land_banking: { zakatable: false, rate: 0.0 }` in Bradford's ZMCS config); Zakat is paid once on the net proceeds when sold. Active flipping/properties listed for sale (`for_sale`) remain zakatable annually at 100% of market value.
 
 **Alternative Timing**: Some scholars permit deferring payment until the land is sold, then paying for all prior years based on each year's value.
 
+### Undecided Intent
+
+- **Shaykh Ibn 'Uthaymin** (Hanbali): no Zakat until there is a firm intention to sell ([IslamQA 117711](https://islamqa.info/en/answers/117711), *Majmu' al-Fatawa* 18/232).
+- **AMJA**: Zakat is due every year on land that was not bought to live on, also while the owner is unsure ([fatwa 76477](https://www.amjaonline.org/fatwa/en/76477/paying-zakat-on-land-when-i-am-unsure-what-i-intend-to-do-with-it)).
+
 ### REITs (Real Estate Investment Trusts)
 
-REIT shares are treated like stock shares, not direct property:
+REIT shares are treated like stock shares, not direct property. The methodology's rule for shares decides how much counts:
 
 | REIT Type | Ruling |
 |-----------|--------|
-| **Equity REITs** | Zakatable at 2.5% market value (ensure Shariah-compliance) |
+| **Equity REITs** | Zakatable by the rule for shares (ensure Shariah-compliance) |
 | **Mortgage REITs** | Impermissible—avoid entirely (interest-based) |
 | **Dividends** | Add to cash holdings for Zakat calculation |
 
@@ -538,8 +561,6 @@ This is the Net Current Assets method codified in AAOIFI Financial Accounting St
 ### Service Businesses (Consultants, Freelancers, SaaS)
 
 **Dr. Yusuf Al-Qaradawi's Position**: Service businesses lack inventory. Zakat is primarily due on net profits and accumulated cash—not on capital equipment.
-
-> "Service income is like agricultural produce—taxed on the yield, not the land."
 
 **Application**:
 - Cash & Savings: Fully Zakatable
@@ -651,6 +672,7 @@ The Quran (9:60) specifies eight categories of eligible Zakat recipients:
 - **Local vs. Global**: Most scholars permit sending Zakat to distant locations if greater need exists. Some Hanafi opinions prefer local distribution unless local needs are met
 - **Verification**: Verify the eligibility of recipients when possible. Use reputable Zakat organizations with scholarly oversight (e.g., Islamic Relief, Zakat Foundation)
 - **Timing**: Zakat can be paid early if need is urgent. Calculate annually on your Zakat anniversary (Hawl)
+- **When it is due**: Zakat is due as soon as the year ends, and should not be delayed without need. NZF: "Zakat is due immediately upon your Zakat anniversary" ([When to pay Zakat](https://nzf.org.uk/knowledge/when-to-pay-zakat/)). The majority prohibit a delay ([Zakat Foundation](https://www.zakat.org/en/can-zakat-payment-be-delayed-or-advanced/)). Paying in parts is possible, without undue delay ([SeekersGuidance, Hanafi](https://seekersguidance.org/answers/hanafi-fiqh/can-zakat-be-paid-in-installments-or-must-it-be-immediate/)). The Donations page therefore treats a first calculation as due on that day, and does not count down to a later date
 - **Documentation**: Keep records of Zakat payments. Some scholars recommend obtaining receipts for accountability
 
 ---

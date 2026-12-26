@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { listAmounts } from '@/lib/formAmounts';
+import { getAmount, listAmounts } from '@/lib/formAmounts';
 import { ReactNode, useCallback, useState, useEffect } from "react";
 import { ZakatFormData } from "@zakatflow/core";
 import { StepContent } from "@/content/steps";
@@ -28,14 +28,13 @@ import { useDocumentExtraction } from "@/hooks/useDocumentExtraction";
 import { useAssetPersistence, inferAccountTypeFromStep } from "@/hooks/useAssetPersistence";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
-import { ProTip } from "./ProTip";
+import { Button } from "@/components/ui/button";
+import { getTopic, getTopicFields, getTopicText, TOPICS } from "@/lib/topics";
 import { QuestionContext, filterRelevantAccounts, mergeAccountIntoFormData, savedAccountNotice } from "@/lib/accountImportMapper";
 
 interface AssetStepWrapperProps {
   content: StepContent;
   stepId: string;
-  /** Dynamic question number from wizard */
-  questionNumber?: number;
   data: ZakatFormData;
   updateData: (updates: Partial<ZakatFormData>) => void;
   uploadedDocuments: UploadedDocument[];
@@ -43,7 +42,6 @@ interface AssetStepWrapperProps {
   onRemoveDocument: (id: string) => void;
   showUpload?: boolean;
   uploadLabel?: string;
-  uploadDescription?: string;
   householdReminder?: string;
   children: ReactNode;
 }
@@ -51,23 +49,22 @@ interface AssetStepWrapperProps {
 export function AssetStepWrapper({
   content,
   stepId,
-  questionNumber,
   data,
   updateData,
   uploadedDocuments,
   onDocumentAdded,
   onRemoveDocument,
   showUpload = true,
-  uploadLabel = "Upload Statement",
-  uploadDescription = "Auto-fill from your financial statement",
+  uploadLabel = "Choose a statement",
   householdReminder,
   children,
 }: AssetStepWrapperProps) {
-  const { handleDataExtracted } = useDocumentExtraction(stepId, data, updateData);
+  const { handleDataExtracted, amountsElsewhere } = useDocumentExtraction(stepId, data, updateData);
+  const [isUploadOpen, setIsUploadOpen] = useState(false);
+  const topic = getTopic(stepId === 'debt-owed' ? 'debt-owed-to-you' : stepId);
   const { persistExtraction, fetchAccountsWithItems } = useAssetPersistence();
   const { user } = useAuth();
   const { toast } = useToast();
-  const isHousehold = data.isHousehold;
   // Saved accounts are in dollars, so they are neither offered nor added to for the UK
   const usesSavedAccounts = !!user && !isUK(data);
 
@@ -205,33 +202,28 @@ export function AssetStepWrapper({
     }
   }, [onDocumentAdded, usesSavedAccounts, persistExtraction, stepId, toast]);
 
+  const otherPages = TOPICS
+    .filter(other => other !== topic && getTopicFields(other).some(field => getAmount(amountsElsewhere, field) > 0))
+    .map(other => getTopicText(other, data).label);
+
   return (
-    <QuestionLayout content={content} questionNumber={questionNumber} madhab={data.madhab}>
-      {/* Pro tip for math in inputs */}
-      <ProTip tipKey="math-inputs">
-        <strong>Pro tip:</strong> You can do math in any field below, e.g. type "1000 + 500" and it will calculate automatically.
-      </ProTip>
-
-      {/* Household mode reminder */}
-      {isHousehold && householdReminder && (
-        <div className="p-3 bg-primary/5 border border-primary/20 rounded-lg">
-          <p className="text-sm text-foreground">
-            <span className="font-medium">Household Mode:</span> {householdReminder}
-          </p>
-        </div>
-      )}
-
-      {/* Show previously uploaded documents with relevant data */}
-      <StepDocumentsDisplay
-        documents={uploadedDocuments}
-        stepId={stepId}
-        onRemoveDocument={onRemoveDocument}
-      />
+    <QuestionLayout title={topic ? getTopicText(topic, data).label : "What you owe"} stepId={topic?.id ?? stepId} content={content} data={data} updateData={updateData}>
+      {data.isHousehold && householdReminder && <p>{householdReminder}</p>}
 
       {children}
 
-      {/* Document upload with existing accounts selection */}
-      {showUpload && (
+      <StepDocumentsDisplay documents={uploadedDocuments} stepId={stepId} onRemoveDocument={onRemoveDocument} />
+
+      {otherPages.length > 0 && (
+        <p role="status">Your statement also had amounts for {otherPages.join(" and ")}. We added them there.</p>
+      )}
+
+      {showUpload && !isUploadOpen && (
+        <Button variant="link" className="h-auto p-0 font-normal underline" onClick={() => setIsUploadOpen(true)}>
+          {allAccounts.length > 0 ? "Read these from a statement or a saved account" : "Read these from a statement"}
+        </Button>
+      )}
+      {showUpload && isUploadOpen && (
         <DocumentUpload
           onDataExtracted={handleDataExtracted}
           onDocumentAdded={handleDocumentAddedWithPersistence}
@@ -239,7 +231,6 @@ export function AssetStepWrapper({
           allAccounts={allAccounts}
           onAccountSelected={handleAccountSelected}
           label={uploadLabel}
-          description={uploadDescription}
         />
       )}
     </QuestionLayout>

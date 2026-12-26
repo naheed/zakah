@@ -22,15 +22,15 @@ import { ArrowRight } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { content as c } from "@/content";
 import { landing } from "@/content/marketing";
+import { SiteHeaderAction } from "@/components/layout/SiteHeader";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useUsageMetrics } from "@/hooks/useUsageMetrics";
 import { AHMED_ASSETS, calculateAhmed } from "@/lib/caseStudyData";
 import { Footer } from "../Footer";
-import { Logo } from "../Logo";
 import { ZakatSankeyChart } from "../ZakatSankeyChart";
 
 const linkClass = "inline-block py-1 text-primary underline underline-offset-4 hover:no-underline";
-const headingClass = "text-2xl md:text-3xl font-bold text-foreground";
+const headingClass = "text-xl md:text-xl font-semibold text-foreground";
 
 const example = calculateAhmed(ZAKAT_PRESETS.bradford);
 const exampleAssets = AHMED_ASSETS[AHMED_ASSETS.length - 1].amount;
@@ -61,19 +61,18 @@ export function LandingPage({ onNext }: { onNext: () => void }) {
     }, []);
 
     return (
-        <div className="min-h-screen bg-background">
-            <header className="sticky top-0 z-10 border-b border-border bg-background">
-                <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4">
-                    <Logo size="sm" />
-                    {/* Only while the main button is out of view, so there is one at a time */}
-                    {!isStartVisible && <Button onClick={onNext} size="sm">{c.common.buttons.startCalculating}</Button>}
-                </div>
-            </header>
+        <div className="min-h-[calc(100dvh-4rem)] bg-background">
+            {/* Only while the main button is out of view, so there is one at a time */}
+            {!isStartVisible && (
+                <SiteHeaderAction>
+                    <Button onClick={onNext} size="sm">{c.common.buttons.startCalculating}</Button>
+                </SiteHeaderAction>
+            )}
 
             <div className="mx-auto max-w-4xl space-y-20 px-4 py-12 md:space-y-28 md:py-20">
                 <section>
-                    <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-foreground">{landing.headline}</h1>
-                    <p className="mt-4 max-w-2xl text-lg md:text-xl text-muted-foreground">{landing.subhead}</p>
+                    <h1 className="text-xl md:text-2xl font-semibold text-foreground">{landing.headline}</h1>
+                    <p className="mt-4 max-w-2xl text-lg md:text-lg text-muted-foreground">{landing.subhead}</p>
                     <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
                         <Button ref={startRef} size="lg" onClick={onNext} data-testid="start-calculating-button" className="gap-2 text-lg h-14 px-8 w-full sm:w-auto">
                             {c.common.buttons.startCalculating}

@@ -1,4 +1,4 @@
-# Zakat Methodology Configuration Standard (ZMCS) v1.2.0
+# Zakat Methodology Configuration Standard (ZMCS) v1.3.0
 
 ## Overview
 
@@ -73,11 +73,13 @@ Describes the configuration file itself. Required for versioning, attribution, a
 | `id` | string | Yes | Unique slug identifier (e.g., `hanafi-standard`). Must be URL-safe. |
 | `name` | string | Yes | Human-readable methodology name. |
 | `version` | string | Yes | Semantic version of this config file. |
-| `zmcs_version` | string | Yes | ZMCS schema version targeted (e.g., `1.2.0`; earlier `1.x` configs remain fully compatible). |
+| `zmcs_version` | string | Yes | ZMCS schema version targeted (e.g., `1.3.0`; earlier `1.x` configs remain fully compatible). |
 | `author` | string | Yes | Scholar, organization, or author name. |
 | `description` | string | Yes | Brief summary of the methodology's approach. |
 | `ui_label` | string | No | Short label for UI dropdowns. |
+| `ui_summary` | string | No | One line for the list of methodologies: what sets this one apart. Falls back to `description`. |
 | `scholar_url` | string (URL) | No | Link to the scholar's website. |
+| `country` | string | No | **v1.3.0**: ISO 3166-1 alpha-2 code of the country the methodology is written for (e.g., `GB`). The calculator suggests it to people there. |
 | `reference.authority` | string | No | Name of the scholar, body, or text being referenced. |
 | `reference.date` | string | No | Date of the ruling or publication (ISO 8601). |
 | `reference.url` | string (URL) | No | Link to the official fatwa, paper, or source document. |
@@ -92,6 +94,7 @@ Defines the baseline numbers for Zakat liability.
 | `nisab.default_standard` | `"gold"` \| `"silver"` | Yes | Default metal standard. Silver has the lower threshold (about $800 at December 2026 prices), so more people give. Gold (about $10,000) exempts more people. |
 | `nisab.gold_grams` | number | Yes | Nisab in grams of gold. Classical: 85g (20 Mithqal). Hanafi: 87.48g. |
 | `nisab.silver_grams` | number | Yes | Nisab in grams of silver. Classical: 595g (200 Dirhams). Hanafi: 612.36g. |
+| `nisab.year_rule` | `"start_and_end"` \| `"continuous"` | No | What a drop below the Nisab during the year does: nothing, or it ends the year. The calculator explains this rule, because it can't see earlier balances. Omit it if the methodology has no published position. |
 | `nisab.description` | string | No | Methodology-specific notes. |
 | `zakat_rate.lunar` | number (0-1) | Yes | Rate for Hijri year. Standard: 0.025 (2.5%). |
 | `zakat_rate.solar` | number (0-1) | Yes | Rate for Gregorian year. Standard: 0.02577 (2.577%). |
@@ -147,6 +150,7 @@ Defines zakatability for every supported asset class.
 | `fund_rates` | object | No | **v1.2.0**: Zakatable share of long-term holdings by [fund type](#fund-types-v120). A type left out follows `passive_investments`. |
 | `reits_rate` | number (0-1) | Yes | Rate on Equity REITs. |
 | `dividends.zakatable` | boolean | Yes | Whether dividends are zakatable. |
+| `dividends.rate` | number (0-1) | No | **v1.3.0**: Share of dividends that counts, after purification. Defaults to `1.0`. |
 | `dividends.deduct_purification` | boolean | Yes | Whether to deduct haram purification %. |
 
 **Passive Investment Treatment:**
@@ -169,12 +173,22 @@ This is the most divergent area across methodologies.
 | `first_access_method` | `"net_of_tax"` | No | **v1.1.0**: One-time method for the first year of penalty-free access. Replaces `post_threshold_method` that year. Omit for no one-time assessment. |
 | `pension_vested_rate` | number (0-1) | No | Rate on vested balance. |
 | `penalty_rate` | number (0-1) | No | Early withdrawal penalty (US: `0.10`). |
+| `penalty_free_age` | number | No | **v1.3.0**: Age from which `penalty_rate` no longer applies. Defaults to `59.5`. |
+| `separation_age` | number | No | **v1.3.0**: Age from which leaving an employer makes its plan (401(k), 403(b)) penalty-free, so it counts as past `penalty_free_age` and `exemption_age`. IRAs are not affected. US law: `55`. Omit for no exception. |
 | `tax_rate_source` | `"user_input"` \| `"flat_rate"` | No | Tax rate determination. |
+| `flat_tax_rate` | number (0-1) | No | **v1.3.0**: Tax rate for `tax_rate_source: "flat_rate"`. Defaults to `0.30`. |
 | `roth_contributions_rate` | number (0-1) | Yes | **Key divergence**: `0.30` (Bradford proxy) vs `1.0` (most others). |
 | `roth_earnings_follow_traditional` | boolean | Yes | Whether Roth earnings use same rules as Traditional. |
+| `roth_earnings_rate` | number (0-1) | No | **v1.3.0**: Share of Roth earnings that counts when `roth_earnings_follow_traditional` is `false`. Defaults to `1.0`. |
+| `roth_earnings_tax_free_age` | number | No | **v1.3.0**: Age from which no income tax is deducted from Roth earnings. Defaults to `59.5`. |
 | `distributions_always_zakatable` | boolean | Yes | Whether already-withdrawn funds are zakatable. |
+| `distributions_rate` | number (0-1) | No | **v1.3.0**: Share of withdrawn funds that counts, when they are zakatable. Defaults to `1.0`. |
+| `hsa_rate` | number (0-1) | No | **v1.3.0**: Share of a Health Savings Account that counts. Defaults to the rule for withdrawn funds. |
+| `unvested_match_rate` | number (0-1) | No | **v1.3.0**: Share of an unvested employer match that counts. Defaults to `0.0`. |
 | `description` | string | No | Ruling explanation. |
 | `scholarly_basis` | string | No | Evidence and citations. |
+
+The website and the chat apps only ask whether someone is over 59½. A methodology with a later age than that needs the person's exact age, which only a report link can carry today.
 
 **Zakatability Methods:**
 | Value | Description | Used By |
@@ -192,6 +206,16 @@ This is the most divergent area across methodologies.
 
 The calculator reads amounts by fund type from `pensionFunds` and `investmentFunds`. A pension entered by fund type is counted only under `underlying_assets`. Every other method leaves it out and returns it in `unassessedAssets`, so the result must be shown as a subtotal. Applying a rule about US accounts to a pension from another country would be a new ruling.
 
+#### Education savings (`assets.education_savings`, v1.3.0)
+
+Optional. It covers plans such as a US 529 plan. The calculator doesn't ask for their balance, so this rule is only explained. Leave the section out if the methodology has no published ruling.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `zakatability` | enum | Yes | `net_accessible`: count what could be withdrawn today, after taxes, fees and penalties. `deferred_upon_access`: nothing is due until money is withdrawn. |
+| `reference` | object | Yes | `authority` and `url` of the ruling. |
+| `description`, `scholarly_basis` | string | No | The ruling in words, its evidence, and any published view that differs. |
+
 #### 3.6 Real Estate (`assets.real_estate`)
 
 | Field | Type | Required | Description |
@@ -200,10 +224,13 @@ The calculator reads amounts by fund type from `pensionFunds` and `investmentFun
 | `rental_property.zakatable` | boolean | Yes | Property value zakatable? Usually `false`. |
 | `rental_property.income_zakatable` | boolean | Yes | Rental income zakatable? Usually `true`. |
 | `rental_property.income_rate` | number (0-1) | No | **v1.0.1**: Override Zakat rate for rental income. If set, rental income is taxed at this rate instead of the global 2.5%. Al-Qaradawi: `0.10` (10%, agricultural analogy). Omit for standard rate. |
+| `rental_property.income_rate_after_debts` | boolean | No | **v1.3.0**: Whether debts larger than the person's other wealth also reduce the rent taxed at `income_rate`. Defaults to `false`. |
 | `for_sale.zakatable` | boolean | Yes | Property for sale. Usually `true` (trade goods). |
 | `for_sale.rate` | number (0-1) | Yes | Rate on for-sale property. |
 | `land_banking.zakatable` | boolean | Yes | Inactive/undeveloped land held for appreciation. Usually `true` (Bradford: `false` — exempt annually, paid once upon sale). |
 | `land_banking.rate` | number (0-1) | Yes | Rate on land banking (`1.0` in majority views; `0.0` in Bradford). |
+| `undecided.zakatable` | boolean | No | Whether property counts while the owner has not decided about it. The calculator explains this rule, because it has no box for it. Omit `undecided` to leave it out until there is a firm intention to sell. |
+| `undecided.reference` | object | With `undecided` | `authority` and `url` of the ruling. |
 
 #### 3.7 Business (`assets.business`)
 
@@ -221,6 +248,8 @@ The calculator reads amounts by fund type from `pensionFunds` and `investmentFun
 | `good_debt_rate` | number (0-1) | Yes | Rate on collectible debts. Usually `1.0`. Use `0.0` if a loan counts only once it is repaid (Maliki). |
 | `bad_debt_rate` | number (0-1) | Yes | Rate on doubtful debts. Usually `0.0`. |
 | `bad_debt_on_recovery` | boolean | Yes | Whether bad debt is only zakatable upon recovery. |
+| `bad_debt_recovery_rate` | number (0-1) | No | **v1.3.0**: Share of a recovered bad debt that counts, when `bad_debt_on_recovery` is `true`. Defaults to `1.0`. |
+| `bad_debt_past_years` | boolean | No | Whether a recovered bad debt is due for every year it was owed (Shafi'i, Hanbali). Each year counts what is left after the Zakat of the year before. Defaults to `false`. |
 
 #### 3.9 Optional Sections
 
@@ -234,6 +263,8 @@ The calculator reads amounts by fund type from `pensionFunds` and `investmentFun
 |-------|------|-------------|
 | `revocable_rate` | number (0-1) | Rate on revocable trusts. Default `1.0`. |
 | `irrevocable_rate` | number (0-1) | Rate on irrevocable trusts. Default `1.0`. |
+| `inaccessible_irrevocable_rate` | number (0-1) | **v1.3.0**: Rate on irrevocable trusts the person can't take money from. Default `0.0`. |
+| `clat_rate` | number (0-1) | **v1.3.0**: Rate on a charitable lead annuity trust (CLAT) while the charity is paid. Default `0.0`. |
 
 ### 4. Liabilities (`liabilities`)
 
@@ -244,7 +275,8 @@ Defines how debts are deducted from wealth.
 | `method` | enum | Yes | Global deduction philosophy. See below. |
 | `commercial_debt` | enum | Yes | `"fully_deductible"` / `"deductible_from_business_assets"` / `"none"`. |
 | `personal_debt.deductible` | boolean | Yes | Master switch for personal debt deduction. |
-| `personal_debt.cap` | `"none"` \| `"total_assets"` \| `"total_cash"` | No | Cap on total deduction. |
+| `personal_debt.cap` | `"none"` \| `"total_assets"` \| `"total_cash"` | No | Cap on total deduction. Every debt shrinks by the same share. |
+| `personal_debt.surplus_assets_first` | boolean | No | Whether debts are first set against belongings beyond the owner's needs (Maliki). The calculator asks for this before the amounts. Defaults to `false`. |
 | `personal_debt.types.housing` | `"full"` \| `"12_months"` \| `"current_due"` \| `"none"` | No | Mortgage deduction rule. |
 | `personal_debt.types.student_loans` | `"full"` \| `"12_months"` \| `"current_due"` \| `"none"` | No | Student loan deduction. |
 | `personal_debt.types.credit_cards` | `"full"` \| `"none"` | No | Credit card deduction. |
@@ -504,10 +536,11 @@ The ZMCS config is **exhaustive by design**. Every decision point the calculator
 
 ## Version History & Backward Compatibility
 
-ZMCS follows Semantic Versioning (`MAJOR.MINOR.PATCH`). All `1.x` configs (`1.0.0`, `1.0.1`, `1.1.0`, `1.2.0`) are fully backward-compatible — configs targeting `1.0.0` require **no edits** to run on a `1.2.0` engine.
+ZMCS follows Semantic Versioning (`MAJOR.MINOR.PATCH`). All `1.x` configs (`1.0.0`, `1.0.1`, `1.1.0`, `1.2.0`, `1.3.0`) are fully backward-compatible — configs targeting `1.0.0` require **no edits** to run on a `1.3.0` engine.
 
 | Version | Date | Changes | Impact on Existing Configs |
 |---------|------|---------|----------------------------|
+| **v1.3.0** | December 26, 2026 | Added optional fields for every rule the calculators used to hold themselves: ages, the flat tax rate, and rates for withdrawals, HSAs, dividends, recovered debts, unvested matches and trusts. Added `retirement.separation_age`, `education_savings` and `meta.country` and `income_rate_after_debts`. `personal_debt.cap` is now enforced. | **None** for built-in presets. A config that sets `cap`, or leaves out `personal_debt.types`, now follows its own rule: the cap applies, and student loans follow `method`. |
 | **v1.2.0** | December 25, 2026 | Added the `underlying_assets` retirement method with `fund_rates` and `unspecified_fund_rate`, and optional `assets.investments.fund_rates` and `assets.business.service_receivables_rate`. | **None** — every new field is optional, and existing presets calculate the same amounts. |
 | **v1.1.0** | December 24, 2026 | Added optional `assets.retirement.first_access_method` (`"net_of_tax"`) and optional `assets.crypto.liquidity_pool_rate` (defaults to `trading_rate`). Aligned `bradford` preset (`v1.1.0`) with *Simple Zakat Guide* (3rd Ed.). | **None** — both fields are optional with safe defaults; all `1.0.0` presets remain untouched and valid. |
 | **v1.0.1** | February 17, 2026 | Added optional `assets.real_estate.rental_property.income_rate` for multi-rate Zakat calculation (Al-Qaradawi 10% agricultural analogy). | **None** — omitted field uses global rate. |
@@ -515,5 +548,5 @@ ZMCS follows Semantic Versioning (`MAJOR.MINOR.PATCH`). All `1.x` configs (`1.0.
 
 ---
 
-*ZMCS v1.2.0 — December 25, 2026*
+*ZMCS v1.3.0 — December 26, 2026*
 *ZakatFlow — zakatflow.org*

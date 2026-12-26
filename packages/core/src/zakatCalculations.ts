@@ -52,6 +52,7 @@ import {
   calculateEnhancedAssetBreakdown,
   calculateRateOverrides,
   calculateUnassessedAssets,
+  getRecoveredDebtRate,
   type RateOverridePool,
 } from './calculators/assets';
 import { calculateTotalLiabilities } from './calculators/liabilities';
@@ -138,8 +139,8 @@ export function calculateZakat(
       //
       // Important: Override amounts were included in totalAssets, so we
       // subtract them from netZakatableWealth to get the standard pool.
-      // Liabilities are deducted from the standard pool only (not from
-      // rate-override assets, which represent gross income already received).
+      // Liabilities are deducted from the standard pool first. The methodology's
+      // income_rate_after_debts decides whether the rest reduces the override pool.
       const standardPool = Math.max(0, netZakatableWealth - totalOverrideAmount);
       const standardZakat = standardPool * zakatRate;
 
@@ -163,6 +164,27 @@ export function calculateZakat(
       // No overrides configured; classic netWealth × globalRate
       zakatDue = netZakatableWealth * zakatRate;
     }
+  }
+
+  // A bad debt that was repaid can also be due for the earlier years it was owed. This year's Zakat on
+  // it is already counted above. Each year's Zakat reduces what the next year counts, and a year is due
+  // only if the wealth left is still above nisab. Past wealth is unknown, so today's stands in for it.
+  const badDebtYears = Math.floor(data.badDebtYears ?? 1);
+  let pastYears: ZakatCalculationResult['pastYears'];
+  if (isAboveNisab && effectiveConfig.assets.debts_owed_to_user.bad_debt_past_years
+    && data.hasDebtOwedToYou && data.badDebtRecovered > 0 && badDebtYears > 1) {
+    const counted = data.badDebtRecovered * getRecoveredDebtRate(effectiveConfig);
+    let paid = counted * zakatRate;
+    let years = 0;
+    let zakat = 0;
+    while (years < badDebtYears - 1 && netZakatableWealth - paid >= nisab) {
+      const yearly = (counted - paid) * zakatRate;
+      zakat += yearly;
+      paid += yearly;
+      years++;
+    }
+    if (years > 0) pastYears = { years, zakat };
+    zakatDue += zakat;
   }
 
   // ═══════════════════════════════════════════════════════════════════════
@@ -190,6 +212,7 @@ export function calculateZakat(
     dividendsToPurify,
     assetBreakdown,
     enhancedBreakdown,
+    ...(pastYears && { pastYears }),
     ...(unassessedAssets.length > 0 && { unassessedAssets }),
   };
 }

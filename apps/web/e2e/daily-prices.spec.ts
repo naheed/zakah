@@ -19,23 +19,22 @@ async function withoutPrices(page: Page) {
 
 /** The gold and silver lines of the downloaded CSV report. */
 async function csvPrices(page: Page): Promise<string[]> {
-    await page.getByRole('button', { name: 'Download Report' }).click();
     const downloading = page.waitForEvent('download');
-    await page.getByRole('menuitem', { name: 'CSV Spreadsheet' }).click();
+    await page.getByRole('button', { name: 'Download as a spreadsheet' }).click();
     const text = readFileSync(await (await downloading).path(), 'utf8');
     return text.split('\n').filter(line => line.startsWith('Gold,') || line.startsWith('Silver,'));
 }
 
 // At the test prices the Hanafi nisab, 612.36 g of silver, is $590.64. Qaradawi's, 85 g of gold, is $8,198.43.
-for (const [madhab, nisabStandard, cash, zakatDue, nisab] of [
-    ['hanafi', 'silver', 585, '$0', 'Below Nisab'],
-    ['hanafi', 'silver', 600, '$15', 'Nisab Met'],
-    ['qaradawi', 'gold', 8160, '$0', 'Below Nisab'],
-    ['qaradawi', 'gold', 8240, '$206', 'Nisab Met'],
+for (const [madhab, nisabStandard, cash, zakatDue, reason] of [
+    ['hanafi', 'silver', 585, '$0', 'below the nisab, $591'],
+    ['hanafi', 'silver', 600, '$15', '2.5% of $600'],
+    ['qaradawi', 'gold', 8160, '$0', 'below the nisab, $8,198'],
+    ['qaradawi', 'gold', 8240, '$206', '2.5% of $8,240'],
 ] as const) {
-    test(`${madhab}: ${cash} dollars in cash is "${nisab}" at the day's prices`, async ({ page }) => {
+    test(`${madhab}: ${cash} dollars in cash is "${reason}" at the day's prices`, async ({ page }) => {
         await page.goto(reportLink({ checkingAccounts: cash, madhab, nisabStandard }));
-        await expect(page.getByText(nisab, { exact: true })).toBeVisible({ timeout: 20000 });
+        await expect(page.getByTestId('zakat-formula')).toContainText(reason, { timeout: 20000 });
         await expectZakatDue(page, zakatDue);
         await expect(page.getByText(NOTICE)).toHaveCount(0);
     });
@@ -43,9 +42,8 @@ for (const [madhab, nisabStandard, cash, zakatDue, nisab] of [
 
 test("gold entered by weight is valued at the day's price", async ({ page }) => {
     await page.goto('/?step=precious-metals');
-    await expect(page.getByText('@ $96.45/g').first()).toBeVisible({ timeout: 15000 });
-    await page.getByPlaceholder('Enter weight').first().fill('100');
-    await expect(page.getByText(/9,645/).first()).toBeVisible();
+    await page.getByLabel('Gold coins and bars').first().fill('100');
+    await expect(page.getByText(/9,645.*at \$96\.45 a gram/)).toBeVisible({ timeout: 15000 });
 });
 
 test('the CSV report lists the prices that the calculation used', async ({ page }) => {

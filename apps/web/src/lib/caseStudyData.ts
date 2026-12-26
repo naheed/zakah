@@ -18,11 +18,11 @@ export const AHMED_PROFILE: ZakatFormData = {
     age: 42,
 
     // Assets
-    checkingAccounts: 45000,          // "Cash & Savings"
+    checkingAccounts: 45000,          // "Cash and savings"
     rentalPropertyIncome: 12000,      // "Rental Income"
 
     // Retirement
-    fourOhOneKVestedBalance: 320000,  // "320k 401k (Vested)"
+    fourOhOneKVestedBalance: 320000,  // "320k 401(k), vested"
     isOver59Half: false,              // Under 59.5 (Age 42)
     rothIRAContributions: 60000,      // "Roth Contrib"
 
@@ -59,21 +59,21 @@ const withTotal = (rows: CaseStudyRow[], label: string): CaseStudyRow[] => [
 ];
 
 export const AHMED_ASSETS: CaseStudyRow[] = withTotal([
-    { label: 'Cash & Savings', amount: AHMED_PROFILE.checkingAccounts },
-    { label: 'Rental Income', amount: AHMED_PROFILE.rentalPropertyIncome },
-    { label: '401k (Vested)', amount: AHMED_PROFILE.fourOhOneKVestedBalance },
-    { label: 'Roth Contributions', amount: AHMED_PROFILE.rothIRAContributions },
-    { label: 'Passive ETFs', amount: AHMED_PROFILE.passiveInvestmentsValue },
+    { label: 'Cash and savings', amount: AHMED_PROFILE.checkingAccounts },
+    { label: 'Rent they still have', amount: AHMED_PROFILE.rentalPropertyIncome },
+    { label: '401(k), vested', amount: AHMED_PROFILE.fourOhOneKVestedBalance },
+    { label: 'Roth IRA contributions', amount: AHMED_PROFILE.rothIRAContributions },
+    { label: 'Long-term ETFs', amount: AHMED_PROFILE.passiveInvestmentsValue },
     { label: 'REITs', amount: AHMED_PROFILE.reitsValue },
-    { label: 'Land Banking', amount: AHMED_PROFILE.landBankingValue },
-    { label: 'Gold Jewelry', amount: AHMED_PROFILE.goldJewelryValue },
-], 'Total Gross');
+    { label: 'Land kept for its price to rise', amount: AHMED_PROFILE.landBankingValue },
+    { label: 'Gold jewelry', amount: AHMED_PROFILE.goldJewelryValue },
+], 'Total they own');
 
 export const AHMED_LIABILITIES: CaseStudyRow[] = withTotal([
-    { label: 'Mortgage (Next 12 Months)', amount: AHMED_PROFILE.monthlyMortgage * 12 },
-    { label: 'Mortgage (Remaining)', amount: REMAINING_MORTGAGE, note: 'Not yet due, so not deducted' },
-    { label: 'Credit Card', amount: AHMED_PROFILE.creditCardBalance },
-], 'Total Liabilities');
+    { label: 'Mortgage, next 12 months', amount: AHMED_PROFILE.monthlyMortgage * 12 },
+    { label: 'Mortgage, after that', amount: REMAINING_MORTGAGE, note: 'Not yet due, so not deducted' },
+    { label: 'Credit card', amount: AHMED_PROFILE.creditCardBalance },
+], 'Total they owe');
 
 const summarize = (rows: CaseStudyRow[]) =>
     rows.slice(0, -1).map(row => `${formatCurrency(row.amount)} ${row.label}`).join(', ');

@@ -1,8 +1,8 @@
 # ZakatFlow
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
-[![Live App](https://img.shields.io/badge/Web-zakatflow.org-0F766E.svg)](https://zakatflow.org)
-[![MCP Server](https://img.shields.io/badge/MCP-mcp.zakatflow.org-0F766E.svg)](https://mcp.zakatflow.org)
+[![Live App](https://img.shields.io/badge/Web-zakatflow.org-047652.svg)](https://zakatflow.org)
+[![MCP Server](https://img.shields.io/badge/MCP-mcp.zakatflow.org-047652.svg)](https://mcp.zakatflow.org)
 [![ZMCS Standard](https://img.shields.io/badge/ZMCS-v1.2.0-blue.svg)](apps/web/docs/ZMCS_SPECIFICATION.md)
 [![Accessibility: WCAG 2.1 AA](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AA-success.svg)](https://www.w3.org/WAI/WCAG2AA-Conformance)
 
@@ -132,8 +132,8 @@ All tools run against `@zakatflow/core` and live daily gold/silver prices from S
 - **AI Statement & Receipt Extraction:** Upload bank statements, brokerage PDFs, or donation receipts. Edge Functions powered by **Google Gemini Helium** extract line items in memory and discard the raw file immediately; every extracted figure is reviewed by you before entering the calculation.
 - **Plaid Bank Sync:** Connect bank and brokerage accounts for read-only balances and holdings — never login credentials. Plaid access tokens are encrypted with a server key, and account names, balances and holdings with your account's key (AES-256-GCM).
 - **Two-Tier Encryption Architecture:** Saved calculations, assets, bank details and donations are **encrypted in your browser before storage** (AES-256-GCM).
-  - **Managed Mode (Default):** Your encryption key is stored in our database under Row Level Security, so you can open your data on every device.
-  - **Sovereign Mode (Opt-in):** Your encryption key is wrapped with a 12-word BIP-39 recovery phrase (`@scure/bip39`) that only you hold, so we cannot read your data.
+  - **We keep the key for you (default, "Managed Mode" in the code):** Your encryption key is stored in our database under Row Level Security, so you can open your data on every device.
+  - **Only you hold the key (opt-in, "Sovereign Mode" in the code):** Your encryption key is wrapped with a 12-word BIP-39 recovery phrase (`@scure/bip39`) that only you hold, so we cannot read your data.
 - **Visualizations, Exports & Hawl Tracking:** Interactive Nivo Sankey flow conservation diagram, printer-ready PDF reports, formula-backed CSV exports, donation logging with receipt scanning, active Hawl progress tracking, and automated **WCAG 2.1 AA** accessibility testing (`axe-core`).
 
 ---

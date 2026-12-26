@@ -51,7 +51,8 @@ export const ASSET_SHARES = {
     reitsValue: [LONG_TERM_STOCK, LONG_TERM_STOCK],
     dividends: [everyone(1), everyone(1)],
     rothIRAContributions: [row(0.3, 1, 1, 1, 1, 1, 1, 1, 0.27), row(0.3, 1, 1, 1, 1, 1, 1, 1, 0.27)],
-    rothIRAEarnings: [RETIREMENT_UNDER, RETIREMENT_OVER],
+    // No income tax is due on them from 59½: 26 U.S.C. § 408A(d)
+    rothIRAEarnings: [RETIREMENT_UNDER, row(0.3, 1, 1, 1, 1, 1, 1, 1, 0.27)],
     traditionalIRABalance: [RETIREMENT_UNDER, RETIREMENT_OVER],
     fourOhOneKVestedBalance: [RETIREMENT_UNDER, RETIREMENT_OVER],
     iraWithdrawals: [everyone(1), everyone(1)],
@@ -87,7 +88,7 @@ export const LIABILITY_MULTIPLIERS = {
     //                     bradford hanafi shafii maliki hanbali amja tahir qaradawi uk_nzf
     monthlyLivingExpenses: row(1, 1, 0, 1, 1, 1, 1, 12, 0),
     monthlyMortgage: row(1, 12, 0, 12, 12, 1, 1, 12, 12),
-    studentLoansDue: row(1, 12, 0, 1, 12, 1, 1, 1, 12),
+    studentLoansDue: row(1, 12, 0, 12, 12, 1, 1, 12, 12),
     insuranceExpenses: DEDUCTED_ONCE,
     creditCardBalance: DEDUCTED_ONCE,
     unpaidBills: DEDUCTED_ONCE,
