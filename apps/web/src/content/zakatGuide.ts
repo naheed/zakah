@@ -595,6 +595,18 @@ export const cryptoContent: StepContent = {
       summary: "UK, based on NZF's published guidance: crypto is Zakatable at its full market value on your Zakat date.",
       deepLink: "/methodology#crypto",
     },
+    amja: {
+      summary: "AMJA has not ruled on crypto itself, so this method follows the general view: crypto is Zakatable at its full market value on your Zakat date, including what you hold in a liquidity pool. Staking rewards count once you can access them.",
+      deepLink: "/methodology#crypto",
+    },
+    qaradawi: {
+      summary: "By this method, crypto is Zakatable at its full market value on your Zakat date, including what you hold in a liquidity pool. Staking rewards count once you can access them.",
+      deepLink: "/methodology#crypto",
+    },
+    tahir_anwar: {
+      summary: "By this method, crypto is Zakatable at its full market value on your Zakat date, including what you hold in a liquidity pool. Staking rewards count once you can access them.",
+      deepLink: "/methodology#crypto",
+    },
   },
   learnMore: {
     title: "Cryptocurrency & Digital Assets",
@@ -674,19 +686,35 @@ export const realEstateContent: StepContent = {
       deepLink: "/methodology#realestate",
     },
     hanafi: {
-      summary: "Hanafi view: Rental property itself is exempt (productive asset). Only the accumulated rental income is Zakatable.",
+      summary: "Hanafi view: Rental property itself is exempt (productive asset). The accumulated rental income is Zakatable. Property for sale, and land held for its price to rise, count at full market value.",
       deepLink: "/methodology#realestate",
     },
     shafii: {
-      summary: "Shafi'i/Majority view: No Zakat on the value of rental property. Zakat is only due on the rental income designated for savings.",
+      summary: "Shafi'i/Majority view: No Zakat on the value of rental property. Zakat is due on the rental income designated for savings. Property for sale, and land held for its price to rise, count at full market value.",
       deepLink: "/methodology#realestate",
     },
     qaradawi: {
-      summary: "Dr. Al-Qaradawi's view: Pay 10% of net rental income, by analogy with farmland, and nothing on the property's value. Property held for sale is Zakatable at full market value.",
+      summary: "Dr. Al-Qaradawi's view: Pay 10% of net rental income, by analogy with farmland, and nothing on the property's value. Property held for sale, and land held for its price to rise, count at full market value.",
       deepLink: "/methodology#realestate",
     },
     uk_nzf: {
       summary: "UK, based on NZF's published guidance: property and land bought to resell, or for its price to rise, count at full market value. For a rental property, only the rent you still hold counts.",
+      deepLink: "/methodology#realestate",
+    },
+    maliki: {
+      summary: "Maliki view: No Zakat on the value of a rental property. Zakat is due on the rental income you still hold. Property for sale, and land held for its price to rise, count at full market value.",
+      deepLink: "/methodology#realestate",
+    },
+    hanbali: {
+      summary: "Hanbali view: No Zakat on the value of a rental property. Zakat is due on the rental income you still hold. Property for sale, and land held for its price to rise, count at full market value.",
+      deepLink: "/methodology#realestate",
+    },
+    amja: {
+      summary: "AMJA view: No Zakat on the value of a rental property. Zakat is due on the rental income you still hold. Property for sale, and land held for its price to rise, count at full market value.",
+      deepLink: "/methodology#realestate",
+    },
+    tahir_anwar: {
+      summary: "Imam Tahir Anwar's view: No Zakat on the value of a rental property. Zakat is due on the rental income you still hold. Property for sale, and land held for its price to rise, count at full market value.",
       deepLink: "/methodology#realestate",
     },
   },
