@@ -135,6 +135,7 @@ export default function Methodology() {
             <p>{basis}</p>
           </Part>
         ))}
+        <Part title={retirement.education.title}><Bullets items={retirement.education.points.map(({ label, text }) => `${label}: ${text}`)} /></Part>
       </Section>
 
       <Section id={crypto.id} title={crypto.title} intro={crypto.intro}>

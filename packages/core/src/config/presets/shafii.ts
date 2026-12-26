@@ -39,7 +39,7 @@ export const SHAFII_CONFIG: ZakatMethodologyConfig = {
     meta: {
         id: 'shafii-standard',
         name: "Shafi'i",
-        version: '1.0.0',
+        version: '1.1.0',
         zmcs_version: '1.3.0',
         author: 'ZakatFlow Official',
         description: "Classical Shafi'i: jewelry exempt, NO debt deduction, net accessible retirement, 100% investments.",
@@ -129,6 +129,7 @@ export const SHAFII_CONFIG: ZakatMethodologyConfig = {
             pension_vested_rate: 1.0,
             penalty_rate: 0.10,
             penalty_free_age: 59.5,
+            separation_age: 55,
             tax_rate_source: 'user_input',
             roth_contributions_rate: 1.0,
             roth_earnings_follow_traditional: true,

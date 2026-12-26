@@ -24,7 +24,7 @@
 //
 
 import type { Madhab, ZakatFormData } from './zakatTypes';
-import { getPassiveRate, getRecoveredDebtRate, getRetirementAge, isFirstAccessAssessment } from './calculators/assets';
+import { calculateRetirementZakatable, getPassiveRate, getRecoveredDebtRate, getRetirementAge, isFirstAccessAssessment } from './calculators/assets';
 import type { ZakatMethodologyConfig } from './config/types';
 import { RULE_DEFAULTS } from './config/defaults';
 import { ZAKAT_PRESETS } from './config/presets';
@@ -115,6 +115,10 @@ function getRetirementExplanation(config: ZakatMethodologyConfig, data?: ZakatFo
         case 'exempt': return { ruling: 'Exempt', sub: 'Exempt' };
         case 'conditional_age': {
             const age = rules.exemption_age ?? RULE_DEFAULTS.retirement.exemption_age;
+            // An employer's plan can be open while the other accounts are not
+            if (data && getRetirementAge(data) < age && calculateRetirementZakatable(1, data, config, { employerPlan: true }) > 0) {
+                return { ruling: 'Mixed', sub: `Plan of the Employer You Left Counts, Others Exempt if under ${age}` };
+            }
             if (!data || getRetirementAge(data) < age) return { ruling: 'Exempt', sub: `Exempt if under ${age} (Inaccessible)` };
             if (isFirstAccessAssessment(data, config)) return { ruling: 'Accessible', sub: 'First Year of Access (After Tax)' };
             const method = rules.post_threshold_method ?? RULE_DEFAULTS.retirement.post_threshold_method;

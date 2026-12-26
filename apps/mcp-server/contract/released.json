@@ -1089,7 +1089,7 @@
    "name": "calculate_zakat",
    "resourceUri": "ui://zakatflow/calculator-widget.html",
    "annotations": {
-    "readOnlyHint": true,
+    "readOnlyHint": false,
     "destructiveHint": false,
     "idempotentHint": true,
     "openWorldHint": false
@@ -1640,7 +1640,7 @@
    "name": "compare_madhabs",
    "resourceUri": "ui://zakatflow/calculator-widget.html",
    "annotations": {
-    "readOnlyHint": true,
+    "readOnlyHint": false,
     "destructiveHint": false,
     "idempotentHint": true,
     "openWorldHint": false

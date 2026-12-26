@@ -399,6 +399,13 @@ export const AssetsSchema = z.object({
         penalty_free_age: z.number().min(0).optional()
             .describe("Age from which penalty_rate no longer applies (v1.3.0). Defaults to 59.5, the US rule."),
 
+        /**
+         * An employer plan is penalty-free at any age for someone who left that employer at this age or later.
+         * It then counts as past penalty_free_age and exemption_age. It does not apply to IRAs. US law: 55.
+         */
+        separation_age: z.number().min(0).optional()
+            .describe("Age from which leaving the employer makes that employer's plan (401(k), 403(b)) penalty-free, so it counts as past penalty_free_age and exemption_age (v1.3.0). IRAs are not affected. US law: 55. Omit for no such exception."),
+
         /** How to determine the tax deduction for net-accessible calculations. */
         tax_rate_source: z.enum(['user_input', 'flat_rate']).optional()
             .describe("Source for tax rate in net-accessible calculations. 'user_input' = user provides their rate. 'flat_rate' = use flat_tax_rate."),
@@ -464,6 +471,24 @@ export const AssetsSchema = z.object({
         path: ['unspecified_fund_rate'],
         message: "The 'underlying_assets' method needs a rate for balances whose fund type is unknown",
     }),
+
+    // ── Education Savings (529 plans, Coverdell ESAs) ─────────────────────
+    /** The calculator has no box for these balances, so it explains this rule. Withdrawals follow retirement.distributions_rate. */
+    education_savings: z.object({
+        /**
+         * - 'net_accessible': Count what could be withdrawn today, after taxes, fees and penalties.
+         * - 'deferred_upon_access': Nothing is due until money is withdrawn.
+         */
+        zakatability: z.enum(['net_accessible', 'deferred_upon_access'])
+            .describe("'net_accessible' = count what could be withdrawn today, after taxes, fees and penalties. 'deferred_upon_access' = nothing is due until money is withdrawn."),
+        description: z.string().optional().describe("Notes on education savings, with any published view that differs."),
+        scholarly_basis: z.string().optional().describe("Scholarly evidence for the rule."),
+        reference: z.object({
+            authority: z.string().describe("Name of the ruling."),
+            url: z.string().url().describe("URL of the ruling."),
+        }).describe("Source of the ruling."),
+    }).optional()
+        .describe("Optional rule for education savings plans, such as a US 529 plan (v1.3.0). Omit if the methodology has no published ruling."),
 
     // ── Real Estate ────────────────────────────────────────────────────────
     real_estate: z.object({

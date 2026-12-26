@@ -34,7 +34,7 @@ export function getPageRule(stepId: string, data: ZakatFormData): string {
             return `Shares you trade count in full. Shares you keep long term count at ${percent(rate)}.`;
         }
         case 'retirement': {
-            const { zakatability, unspecified_fund_rate, roth_contributions_rate, first_access_method, post_threshold_rate } = assets.retirement;
+            const { zakatability, unspecified_fund_rate, roth_contributions_rate, first_access_method, post_threshold_rate, separation_age } = assets.retirement;
             if (isUK(data)) {
                 return zakatability === 'underlying_assets'
                     ? 'A pension counts at any age. How much depends on the type of fund.'
@@ -42,7 +42,7 @@ export function getPageRule(stepId: string, data: ZakatFormData): string {
             }
             if (zakatability === 'conditional_age') {
                 return getRetirementAge(data) < 59.5
-                    ? `Until you are 59½, a 401(k) and a traditional IRA don't count. ${percent(roth_contributions_rate ?? 1)} of what you put into a Roth IRA does.`
+                    ? `Until you are 59½, a 401(k) and a traditional IRA don't count. ${percent(roth_contributions_rate ?? 1)} of what you put into a Roth IRA does.${separation_age && (data.employerSeparationAge ?? 0) >= separation_age ? ' So does the 401(k) of the employer you left.' : ''}`
                     : `Once you are 59½, your accounts count${first_access_method ? ': in full after tax the first year, and' : ''} at ${percent(post_threshold_rate ?? 1)}${first_access_method ? ' in later years' : ''}.`;
             }
             if (zakatability === 'full') return 'Your full vested balance counts, at any age.';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ZAKAT_PRESETS, calculateZakat, defaultFormData } from '../index';
+import { ZAKAT_PRESETS, calculateZakat, defaultFormData, getAssetRuleExplanations } from '../index';
 import type { ZakatFormData } from '../index';
 
 // Source: https://joebradford.net/zakat-on-retirement-health-and-education-accounts/
@@ -42,5 +42,41 @@ describe('first year of penalty-free retirement access', () => {
     it.each(Object.keys(ZAKAT_PRESETS).filter(id => id !== 'bradford'))('does not change %s', (madhab) => {
         const base = { madhab: madhab as ZakatFormData['madhab'], fourOhOneKVestedBalance: 100000, rothIRAEarnings: 10000 };
         expect(calc({ ...base, isFirstRetirementAccessYear: true }).totalAssets).toBe(calc(base).totalAssets);
+    });
+});
+
+// Sources: https://joebradford.substack.com/p/zakat-on-your-401k ("also separation from service after 55")
+// and https://www.irs.gov/taxtopics/tc558, which gives the exception to plans other than IRAs
+describe('leaving an employer at 55 or later', () => {
+    const left = { isOver59Half: false, age: 56, employerSeparationAge: 55, estimatedTaxRate: 0.2 };
+    const accounts = { fourOhOneKVestedBalance: 100_000, traditionalIRABalance: 40_000, rothIRAEarnings: 10_000 };
+
+    it('makes only that employer\'s plan count for Bradford', () => {
+        expect(calc({ ...left, ...accounts }).totalAssets).toBeCloseTo(30_000);
+        expect(calc({ ...left, ...accounts, isFirstRetirementAccessYear: true }).totalAssets).toBeCloseTo(80_000);
+        expect(calc({ ...left, ...accounts, employerSeparationAge: 54 }).totalAssets).toBe(0);
+        expect(calc({ ...left, ...accounts, employerSeparationAge: undefined }).totalAssets).toBe(0);
+    });
+
+    it('covers only the part from that employer, such as one spouse\'s plan', () => {
+        const household = { ...left, fourOhOneKVestedBalance: 200_000, separatedPlanBalance: 100_000 };
+        expect(calc(household).totalAssets).toBeCloseTo(30_000);
+        expect(calc({ ...household, madhab: 'hanafi' }).totalAssets).toBeCloseTo(80_000 + 70_000);
+        expect(calc({ ...household, separatedPlanBalance: 500_000 }).totalAssets).toBeCloseTo(60_000);
+        expect(calc({ ...household, employerSeparationAge: undefined }).totalAssets).toBe(0);
+    });
+
+    it.each(['hanafi', 'shafii', 'maliki', 'hanbali', 'amja', 'qaradawi'] as const)('ends the penalty on that plan, not the tax, in %s', (madhab) => {
+        expect(calc({ ...left, madhab, fourOhOneKVestedBalance: 100_000 }).totalAssets).toBeCloseTo(80_000);
+        expect(calc({ ...left, madhab, traditionalIRABalance: 100_000 }).totalAssets).toBeCloseTo(70_000);
+    });
+
+    it.each(['tahir_anwar', 'uk_nzf'] as const)('changes nothing in %s, which has no penalty', (madhab) => {
+        expect(calc({ ...left, ...accounts, madhab }).totalAssets).toBe(calc({ ...left, ...accounts, madhab, employerSeparationAge: undefined }).totalAssets);
+    });
+
+    it('says in the report that only the plan counts', () => {
+        expect(getAssetRuleExplanations('bradford', { ...defaultFormData, ...left }).retirement.ruling).toBe('Mixed');
+        expect(getAssetRuleExplanations('bradford', { ...defaultFormData, isOver59Half: false }).retirement.ruling).toBe('Exempt');
     });
 });

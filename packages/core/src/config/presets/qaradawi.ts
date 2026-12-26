@@ -70,7 +70,7 @@ export const QARADAWI_CONFIG: ZakatMethodologyConfig = {
     meta: {
         id: 'qaradawi-fiqh-alzakah-v1',
         name: 'Dr. Yusuf Al-Qaradawi (Fiqh al-Zakah)',
-        version: '1.1.0',
+        version: '1.2.0',
         zmcs_version: '1.3.0',
         author: 'ZakatFlow Official (based on Fiqh al-Zakah by Dr. Yusuf Al-Qaradawi)',
         description: 'The most comprehensive modern Zakat treatise. Combines classical scholarship with progressive ijtihād: jewelry exempt (paying recommended), 30% proxy for passive investments, 10% on rental income (agricultural analogy), net-accessible retirement, 12-month debt rule, gold Nisab standard.',
@@ -170,6 +170,7 @@ export const QARADAWI_CONFIG: ZakatMethodologyConfig = {
             pension_vested_rate: 1.0,
             penalty_rate: 0.10,
             penalty_free_age: 59.5,
+            separation_age: 55,
             tax_rate_source: 'user_input',
             roth_contributions_rate: 1.0,
             roth_earnings_follow_traditional: true,

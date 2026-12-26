@@ -48,7 +48,7 @@ export const AMJA_CONFIG: ZakatMethodologyConfig = {
     meta: {
         id: 'amja-standard',
         name: 'AMJA (Assembly of Muslim Jurists of America)',
-        version: '1.1.0',
+        version: '1.2.0',
         zmcs_version: '1.3.0',
         author: 'ZakatFlow Official (based on AMJA fatwas)',
         description: 'AMJA collective ijtihād: net-withdrawable retirement, stocks as exploited assets (dividends only), jewelry exempt, currently-due debt deduction only.',
@@ -148,6 +148,7 @@ export const AMJA_CONFIG: ZakatMethodologyConfig = {
             pension_vested_rate: 1.0,
             penalty_rate: 0.10,
             penalty_free_age: 59.5,
+            separation_age: 55,
             tax_rate_source: 'user_input',
             roth_contributions_rate: 1.0,
             roth_earnings_follow_traditional: true,
@@ -156,6 +157,16 @@ export const AMJA_CONFIG: ZakatMethodologyConfig = {
             description: 'Zakat on the NET WITHDRAWABLE amount: balance minus prescribed penalties minus taxes. You do not need to actually withdraw — it only needs to be legally withdrawable. Roth contributions always fully zakatable (accessible tax-free).',
             scholarly_basis: 'AMJA Fatwa #82216: "Zakah is mandated on the withdrawable amount after deducting all taxes, interest, administrative fees, penalty."',
             tooltip: 'Zakat on the NET WITHDRAWABLE amount: balance minus prescribed penalties minus taxes.',
+        },
+
+        education_savings: {
+            zakatability: 'net_accessible',
+            description: 'Count what you could withdraw from a 529 plan today, after penalties, taxes and fees.',
+            scholarly_basis: 'AMJA fatwa 82415 rules on college savings plans.',
+            reference: {
+                authority: 'AMJA fatwa 82415',
+                url: 'https://www.amjaonline.org/fatwa/en/82415/college-savings-plan-and-zakat',
+            },
         },
 
         // ── Real Estate ──
