@@ -538,6 +538,9 @@ export const AssetsSchema = z.object({
         /** Share of a recovered bad debt that counts in the year of recovery. */
         bad_debt_recovery_rate: z.number().min(0).max(1).optional()
             .describe("Share of a recovered bad debt that counts when bad_debt_on_recovery is true (v1.3.0). Defaults to 1.0."),
+        /** Whether a recovered bad debt is also due for the earlier years it was owed. */
+        bad_debt_past_years: z.boolean().optional()
+            .describe("If true, a recovered bad debt is due for every year it was owed, not only the year of recovery. Each earlier year's Zakat reduces the amount the next year counts. Defaults to false."),
         /** Description. */
         description: z.string().optional()
             .describe("Notes on treatment of debts owed to the user."),

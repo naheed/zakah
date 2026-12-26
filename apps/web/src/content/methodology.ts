@@ -635,7 +635,7 @@ export const debts = {
         title: "Owed TO You",
         intro: "",
         good: { title: "Good Debt", text: "Zakatable every year. In the Maliki school, a personal loan is Zakatable once, for one year, when it is repaid." },
-        bad: { title: "Bad Debt", text: "Zakatable only when received." }
+        bad: { title: "Bad Debt", text: "Zakatable only when received. The Shafi'i school then counts every year it was owed." }
     },
     liabilities: {
         title: "Owed BY You",

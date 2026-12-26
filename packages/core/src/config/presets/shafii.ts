@@ -159,9 +159,10 @@ export const SHAFII_CONFIG: ZakatMethodologyConfig = {
             good_debt_rate: 1.0,
             bad_debt_rate: 0.0,
             bad_debt_on_recovery: true,
-            description: 'Good debts (dayn on a solvent, acknowledging debtor) are fully zakatable. Bad debts (doubtful recovery) are not zakatable until actually recovered.',
-            scholarly_basis: "Al-Nawawi in Al-Majmu': debts owed to you are classified by recoverability. A debt owed by a solvent, acknowledging debtor (mūsir muqirr) is treated as if the creditor holds the money — Zakat is due annually. A debt owed by an insolvent or denying debtor is like māl ḍimār (inaccessible wealth) — Zakat is deferred until recovery.",
-            tooltip: 'Good debts zakatable. Bad debts upon recovery.',
+            bad_debt_past_years: true,
+            description: 'Good debts (dayn on a solvent, acknowledging debtor) are fully zakatable. Bad debts (doubtful recovery) are not zakatable until actually recovered. Zakat is then due for every year the debt was owed.',
+            scholarly_basis: "Al-Nawawi in Al-Majmu': debts owed to you are classified by recoverability. A debt owed by a solvent, acknowledging debtor (mūsir muqirr) is treated as if the creditor holds the money — Zakat is due annually. A debt owed by an insolvent or denying debtor is like māl ḍimār (inaccessible wealth) — Zakat is deferred until recovery, and is then due for the years that passed, in the stronger view of the school. Each year counts what is left after the Zakat of the year before.",
+            tooltip: 'Good debts zakatable. Bad debts upon recovery, for every year they were owed.',
         },
 
         trusts: {

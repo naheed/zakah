@@ -24,7 +24,7 @@
 //
 
 import type { Madhab, ZakatFormData } from './zakatTypes';
-import { getPassiveRate, getRetirementAge, isFirstAccessAssessment } from './calculators/assets';
+import { getPassiveRate, getRecoveredDebtRate, getRetirementAge, isFirstAccessAssessment } from './calculators/assets';
 import type { ZakatMethodologyConfig } from './config/types';
 import { RULE_DEFAULTS } from './config/defaults';
 import { ZAKAT_PRESETS } from './config/presets';
@@ -74,7 +74,6 @@ export function getAssetRuleExplanations(madhab: Madhab, data?: ZakatFormData) {
     const trusts = { ...RULE_DEFAULTS.trusts, ...config.assets.trusts };
     const passiveRate = getPassiveRate(config);
     const jewelryRate = metals.jewelry.zakatable ? metals.jewelry.rate : 0;
-    const recoveredRate = debts.bad_debt_on_recovery ? debts.bad_debt_recovery_rate ?? RULE_DEFAULTS.debts_owed_to_user.bad_debt_recovery_rate : debts.bad_debt_rate;
 
     return {
         liquidAssets: summarize('Fully accessible liquidity', [['Cash', cash.zakatable ? cash.rate : 0]]),
@@ -98,7 +97,7 @@ export function getAssetRuleExplanations(madhab: Madhab, data?: ZakatFormData) {
             ['Service Receivables', business.service_receivables_rate ?? business.cash_receivables_rate], ['Inventory', business.inventory_rate],
         ]),
         debtOwedToYou: summarize('Strong/Collectible Debts', debts.good_debt_rate === 1
-            ? [['Loans', debts.good_debt_rate]] : [['Loans Not Yet Repaid', debts.good_debt_rate], ['Repaid Debts', recoveredRate]]),
+            ? [['Loans', debts.good_debt_rate]] : [['Loans Not Yet Repaid', debts.good_debt_rate], ['Repaid Debts', getRecoveredDebtRate(config)]]),
         trusts: summarize('Trusts You Can Access', [['Revocable', trusts.revocable_rate], ['Irrevocable', trusts.irrevocable_rate]]),
         illiquidAssets: summarize('Collectibles & Livestock', [['Collectibles', illiquid_assets?.rate ?? RULE_DEFAULTS.illiquid_assets.rate]]),
     };

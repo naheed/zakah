@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { AssetItem, ZakatFormData, formatCurrency, formatPercent, Madhab, EnhancedAssetBreakdown, createZakatReport, toDay } from "@zakatflow/core";
+import { AssetItem, ZakatFormData, formatCurrency, formatPercent, Madhab, EnhancedAssetBreakdown, createZakatReport, toDay, type ZakatCalculationResult } from "@zakatflow/core";
 import { StepHeader } from "../StepHeader";
 import { InfoCard } from "../InfoCard";
 import { Button } from "@/components/ui/button";
@@ -99,6 +99,7 @@ interface ResultsStepProps {
       exemptAssets: number;
     };
     enhancedBreakdown: EnhancedAssetBreakdown;
+    pastYears?: ZakatCalculationResult['pastYears'];
     unassessedAssets?: AssetItem[];
   };
   calculationName?: string;
@@ -355,6 +356,7 @@ export function ResultsStep({
           isAboveNisab={isAboveNisab}
           madhab={data.madhab || 'bradford'}
           zakatRate={zakatRate}
+          pastYears={calculations.pastYears}
         />
 
         {metalPrices.lastUpdated && (

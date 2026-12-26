@@ -234,6 +234,7 @@ The calculator reads amounts by fund type from `pensionFunds` and `investmentFun
 | `bad_debt_rate` | number (0-1) | Yes | Rate on doubtful debts. Usually `0.0`. |
 | `bad_debt_on_recovery` | boolean | Yes | Whether bad debt is only zakatable upon recovery. |
 | `bad_debt_recovery_rate` | number (0-1) | No | **v1.3.0**: Share of a recovered bad debt that counts, when `bad_debt_on_recovery` is `true`. Defaults to `1.0`. |
+| `bad_debt_past_years` | boolean | No | Whether a recovered bad debt is due for every year it was owed (Shafi'i). Each year counts what is left after the Zakat of the year before. Defaults to `false`. |
 
 #### 3.9 Optional Sections
 

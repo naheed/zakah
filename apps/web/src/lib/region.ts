@@ -70,7 +70,7 @@ const getFundTotal = (data: ZakatFormData) =>
 
 /** Whether any amount is filled in, to warn that a new currency does not convert it. */
 export function hasAmounts(data: ZakatFormData) {
-    const settings = new Set(['age', 'estimatedTaxRate', 'retirementWithdrawalLimit', 'dividendPurificationPercent']);
+    const settings = new Set(['age', 'estimatedTaxRate', 'retirementWithdrawalLimit', 'dividendPurificationPercent', 'badDebtYears']);
     return getUKPensionTotal(data) + getFundTotal(data) > 0
         || Object.entries(data).some(([key, value]) => typeof value === 'number' && value > 0 && !settings.has(key));
 }

@@ -241,7 +241,7 @@ export const QARADAWI_CONFIG: ZakatMethodologyConfig = {
             deductible: true,
             types: {
                 housing: '12_months',
-                student_loans: 'current_due',
+                student_loans: '12_months',
                 credit_cards: 'full',
                 living_expenses: '12_months',
                 insurance: 'current_due',

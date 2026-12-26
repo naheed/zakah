@@ -26,20 +26,30 @@ const strayText = (page: Page) => page.evaluate((sizes) => {
     return [...stray];
 }, TEXT_SIZES);
 
-for (const path of PAGES) {
-    test(`${path} has the shared menu and only the design's text styles`, async ({ page }) => {
-        await page.goto(path);
-        await expect(page.getByRole('heading').first()).toBeVisible();
-        expect(await strayText(page)).toEqual([]);
-        // Nothing may be wider than the screen
-        expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+const CHUNK_COUNT = 4;
+const PAGE_CHUNKS = Array.from({ length: CHUNK_COUNT }, (_, i) =>
+    PAGES.filter((_, idx) => idx % CHUNK_COUNT === i)
+);
 
-        const header = page.locator('header').first();
-        if (page.viewportSize()!.width < 768) {
-            await header.getByRole('button', { name: 'Menu' }).click();
-            await expect(page.getByRole('menuitem')).toHaveText(MENU);
-        } else {
-            await expect(header.getByRole('link').filter({ hasText: /./ })).toHaveText(MENU);
+for (const [chunkIndex, paths] of PAGE_CHUNKS.entries()) {
+    test(`shared menu and design text styles (batch ${chunkIndex + 1})`, async ({ page }) => {
+        test.setTimeout(60_000);
+        for (const path of paths) {
+            await test.step(path, async () => {
+                await page.goto(path);
+                await expect(page.getByRole('heading').first()).toBeVisible();
+                expect(await strayText(page), `${path} stray text`).toEqual([]);
+                // Nothing may be wider than the screen
+                expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `${path} overflow`).toBeLessThanOrEqual(0);
+
+                const header = page.locator('header').first();
+                if (page.viewportSize()!.width < 768) {
+                    await header.getByRole('button', { name: 'Menu' }).click();
+                    await expect(page.getByRole('menuitem')).toHaveText(MENU);
+                } else {
+                    await expect(header.getByRole('link').filter({ hasText: /./ })).toHaveText(MENU);
+                }
+            });
         }
     });
 }

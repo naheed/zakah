@@ -144,6 +144,12 @@ describe('rules the engine used to hold (v1.3.0)', () => {
         expect(exempt.items).toEqual([]);
     });
 
+    it('counts the same share of a repaid debt for earlier years', () => {
+        const data = form({ cashOnHand: 100_000, hasDebtOwedToYou: true, badDebtRecovered: 10_000, badDebtYears: 2 });
+        const halved = withRule(ZAKAT_PRESETS.shafii, 'assets.debts_owed_to_user.bad_debt_recovery_rate', 0.5);
+        expect(calculateZakat(data, 40, 3600, halved).pastYears).toEqual({ years: 1, zakat: expect.closeTo((5_000 - 125) * 0.025, 6) });
+    });
+
     it('leaves out what a config excludes, in the total and in the report', () => {
         expect(total({ cashOnHand: 1_000 }, 'assets.cash.zakatable', false)).toBe(0);
         expect(total({ iraWithdrawals: 1_000, hsaBalance: 1_000 }, 'assets.retirement.distributions_always_zakatable', false)).toBe(0);

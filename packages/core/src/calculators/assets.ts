@@ -206,6 +206,11 @@ export function getPassiveRate({ assets: { investments: { passive_investments: p
     return passive.treatment === 'income_only' ? 0 : passive.rate;
 }
 
+/** Share of a bad debt that counts in the year it is repaid. */
+export function getRecoveredDebtRate({ assets: { debts_owed_to_user: debts } }: ZakatMethodologyConfig): number {
+    return debts.bad_debt_on_recovery ? debts.bad_debt_recovery_rate ?? RULE_DEFAULTS.debts_owed_to_user.bad_debt_recovery_rate : debts.bad_debt_rate;
+}
+
 /** Pensions by fund type. Only the 'underlying_assets' method has a rule for them. */
 function pensionFundItems(data: ZakatFormData, config: ZakatMethodologyConfig): AssetItem[] {
     const { zakatability, fund_rates, unspecified_fund_rate } = config.assets.retirement;
@@ -466,7 +471,7 @@ function calculateAssetCategories(
     const debt = config.assets.debts_owed_to_user;
     if (data.hasDebtOwedToYou) {
         if (data.goodDebtOwedToYou > 0) debtOwedItems.push({ name: 'Collectible Loans', value: data.goodDebtOwedToYou, zakatablePercent: debt.good_debt_rate, zakatableAmount: data.goodDebtOwedToYou * debt.good_debt_rate });
-        const recoveredRate = debt.bad_debt_on_recovery ? debt.bad_debt_recovery_rate ?? RULE_DEFAULTS.debts_owed_to_user.bad_debt_recovery_rate : debt.bad_debt_rate;
+        const recoveredRate = getRecoveredDebtRate(config);
         if (data.badDebtRecovered > 0) debtOwedItems.push({ name: 'Recovered Bad Debt', value: data.badDebtRecovered, zakatablePercent: recoveredRate, zakatableAmount: data.badDebtRecovered * recoveredRate });
     }
     const debtOwedTotal = debtOwedItems.reduce((s, i) => s + i.value, 0);
