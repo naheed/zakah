@@ -137,6 +137,8 @@ describe.each(MADHABS)('%s', (madhab) => {
 });
 
 describe('a bad debt that is repaid after five years', () => {
+    /** Shafi'i, and Hanbali by the view that Al-Insaf calls the correct one of the school */
+    const PAST_YEARS: Madhab[] = ['shafii', 'hanbali'];
     // The Shafi'i example in https://islamqa.org/shafii/qibla-shafii/33536/ : 250, then 243.75, and so on
     const repaid = { cashOnHand: 100_000, badDebtRecovered: 10_000, badDebtYears: 5 };
     const allYears = 250 + 243.75 + 237.65625 + 231.71484375 + 225.92197265625;
@@ -144,8 +146,8 @@ describe('a bad debt that is repaid after five years', () => {
     it.each(MADHABS)('is due for the right years in %s', (madhab) => {
         const result = run({ madhab, ...repaid });
         expect(result.totalAssets).toBeCloseTo(110_000, 4);
-        expect(result.zakatDue).toBeCloseTo(2_500 + (madhab === 'shafii' ? allYears : 250), 6);
-        expect(result.pastYears).toEqual(madhab === 'shafii' ? { years: 4, zakat: expect.closeTo(allYears - 250, 6) } : undefined);
+        expect(result.zakatDue).toBeCloseTo(2_500 + (PAST_YEARS.includes(madhab) ? allYears : 250), 6);
+        expect(result.pastYears).toEqual(PAST_YEARS.includes(madhab) ? { years: 4, zakat: expect.closeTo(allYears - 250, 6) } : undefined);
         expectBreakdownToMatch(result);
     });
 
