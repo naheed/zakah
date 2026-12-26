@@ -51,7 +51,8 @@ export const ASSET_SHARES = {
     reitsValue: [LONG_TERM_STOCK, LONG_TERM_STOCK],
     dividends: [everyone(1), everyone(1)],
     rothIRAContributions: [row(0.3, 1, 1, 1, 1, 1, 1, 1), row(0.3, 1, 1, 1, 1, 1, 1, 1)],
-    rothIRAEarnings: [RETIREMENT_UNDER, RETIREMENT_OVER],
+    // No income tax is due on them from 59½: 26 U.S.C. § 408A(d)
+    rothIRAEarnings: [RETIREMENT_UNDER, row(0.3, 1, 1, 1, 1, 1, 1, 1)],
     traditionalIRABalance: [RETIREMENT_UNDER, RETIREMENT_OVER],
     fourOhOneKVestedBalance: [RETIREMENT_UNDER, RETIREMENT_OVER],
     iraWithdrawals: [everyone(1), everyone(1)],

@@ -42,6 +42,18 @@ async function compare(args: Record<string, unknown>) {
 }
 
 describe('calculation explanations', () => {
+    it.each([
+        ['amja', { over_59_half: true }, 10000, true],
+        ['amja', { over_59_half: false }, 6500, false],
+        ['bradford', { over_59_half: true }, 3000, false],
+        ['bradford', { first_retirement_access_year: true }, 10000, true],
+        ['tahir_anwar', { over_59_half: true }, 10000, false],
+    ])('counts Roth earnings under %s with %o, and says when it assumes the 5-year rule is met', async (madhab, access, counted, assumed) => {
+        const { breakdown } = await call('calculate_zakat', { cash: 50000, roth_ira_earnings: 10000, madhab, ...access }) as Row;
+        expect(breakdown.items.find(item => item.id === 'roth_ira_earnings')?.counted).toBeCloseTo(counted);
+        expect(breakdown.assumptions.some(line => /first Roth IRA is at least 5 years old/.test(line))).toBe(assumed);
+    });
+
     it('reports assessed amounts and exemptions, with pair changes matching direct calculations', async () => {
         const args = { cash: 15000, stocks: 50000, gold_jewelry: 5000 };
         const { rows, differences } = await compare({ ...args, methodologies: ['hanafi', 'shafii', 'bradford'] });
