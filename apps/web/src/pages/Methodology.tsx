@@ -44,8 +44,7 @@ import {
   Coins,
   CurrencyCircleDollar,
   Scales,
-  WarningCircle,
-  Warning
+  WarningCircle
 } from "@phosphor-icons/react";
 import { HistoricalNisabLookup } from "@/components/tools/HistoricalNisabLookup";
 
