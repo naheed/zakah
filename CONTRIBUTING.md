@@ -124,8 +124,9 @@ Before opening a pull request, you **MUST** mathematically guarantee that the Lo
    ```
    *Never push your branch if the root `npm run build` fails.*
    The `Tests` workflow repeats these checks on every pull request.
-4. Push and open a pull request on GitHub using Conventional Commits (`feat:`, `fix:`, `docs:`, `fiqh:`).
-5. Ensure a Senior Tech Lead stringently reviews the AES-256-GCM architecture implications and test coverage.
+4. **Describe the change** in a new file in [`changelog/`](changelog/README.md). Don't edit `CHANGELOG.md`.
+5. Push and open a pull request on GitHub using Conventional Commits (`feat:`, `fix:`, `docs:`, `fiqh:`).
+6. Ensure a Senior Tech Lead stringently reviews the AES-256-GCM architecture implications and test coverage.
 
 ---
 
