@@ -130,3 +130,23 @@ test('a statement in pounds is not added to a calculation in dollars as it is', 
     await page.getByRole('button', { name: 'Save these amounts' }).click();
     await expect(box(page, 'Shares and funds you keep long term')).toHaveValue('50,000');
 });
+
+test('a UK pension statement fills in its types of fund', async ({ page }) => {
+    await answerWith(page, 200, {
+        ...STATEMENT, institutionName: 'Marigold Pensions', accountType: 'PENSION', currency: 'GBP',
+        lineItems: [
+            { description: 'Lifestyle fund', amount: 30000, inferredCategory: 'PENSION_MIXED', confidence: 0.95 },
+            { description: 'Global shares', amount: 10000, inferredCategory: 'PENSION_EQUITY', confidence: 0.95 },
+        ],
+    });
+    await page.goto(reportLink({ hasRetirement: true, madhab: 'uk_nzf', currency: 'GBP' }));
+    await page.waitForFunction(() => localStorage.getItem('zakat-guest-history'));
+    await page.goto('/?step=retirement');
+    await page.getByRole('button', { name: 'Fill in from a statement', exact: true }).click();
+    await page.locator('input[type=file]').setInputFiles([file]);
+    await expect(page.getByText('Pension: mix of shares and bonds')).toBeVisible();
+    await page.getByRole('button', { name: 'Save these amounts' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Added' })).toHaveText('Added £40,000 to Pensions.');
+    await expect(page.getByTestId('pension-mixed')).toHaveValue('30,000');
+    await expect(page.getByTestId('pension-equity')).toHaveValue('10,000');
+});

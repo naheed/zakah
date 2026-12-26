@@ -22,6 +22,7 @@ export type AccountType =
     | 'RETIREMENT_401K'
     | 'RETIREMENT_IRA'
     | 'ROTH_IRA'
+    | 'PENSION' // Counted by the type of fund it holds
     | 'CRYPTO_WALLET'
     | 'REAL_ESTATE'
     | 'TRUST'

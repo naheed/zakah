@@ -57,3 +57,13 @@ it('asks for each amount in the currency of the calculation when the statement h
     expect(screen.getAllByLabelText(/^Amount of/)).toHaveLength(2);
     expect(screen.queryByLabelText('Currency')).toBeNull();
 });
+
+it('shows what a pension holds by the type of fund, and passes that on', () => {
+    const onConfirm = vi.fn();
+    const held = [{ description: 'Global shares', amount: 9000, inferredCategory: 'INVESTMENT_STOCK' }, { description: 'Cash', amount: 100, inferredCategory: 'CASH_SAVINGS' }];
+    render(<ExtractionReview addTo="GBP" initialData={{ institutionName: 'Marigold Pensions', accountType: 'PENSION', documentDate: '2020-01-31', lineItems: held }} onConfirm={onConfirm} onCancel={vi.fn()} />);
+    screen.getByText('Pension: shares');
+    screen.getByText('Pension: bonds or cash');
+    fireEvent.click(screen.getByRole('button', { name: 'Save these amounts' }));
+    expect(onConfirm.mock.calls[0][0].lineItems.map((item: { inferredCategory: string }) => item.inferredCategory)).toEqual(['PENSION_EQUITY', 'PENSION_FIXED_INCOME']);
+});

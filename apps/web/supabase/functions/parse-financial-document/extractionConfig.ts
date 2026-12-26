@@ -48,6 +48,11 @@ export const CATEGORY_TO_FORM_FIELD: Record<string, string | null> = {
   RETIREMENT_IRA: "traditionalIRABalance",
   RETIREMENT_ROTH: "rothIRAContributions",
   RETIREMENT_HSA: "hsaBalance",
+  PENSION_EQUITY: "pensionFunds.equity",
+  PENSION_SHARIAH: "pensionFunds.shariah",
+  PENSION_MIXED: "pensionFunds.mixed",
+  PENSION_PROPERTY: "pensionFunds.property",
+  PENSION_FIXED_INCOME: "pensionFunds.fixed_income",
   CRYPTO: "cryptoCurrency",
   CRYPTO_STAKED: "stakedAssets",
   COMMODITY_GOLD: "goldInvestmentValue",
@@ -131,6 +136,11 @@ OUTPUT CATEGORIES (use EXACTLY these IDs for inferredCategory):
 - RETIREMENT_IRA: Traditional IRA, SEP IRA
 - RETIREMENT_ROTH: Roth IRA balances
 - RETIREMENT_HSA: Health Savings Account balances
+- PENSION_EQUITY: UK pension money in share (equity) funds
+- PENSION_SHARIAH: UK pension money in a Shariah or Islamic fund
+- PENSION_MIXED: UK pension money in a fund that mixes shares and bonds, such as multi-asset, balanced, lifestyle, target date or default funds
+- PENSION_PROPERTY: UK pension money in property funds
+- PENSION_FIXED_INCOME: UK pension money in bond, gilt or cash funds
 - CRYPTO: Bitcoin, Ethereum, cryptocurrency holdings
 - CRYPTO_STAKED: Staked cryptocurrency or DeFi positions
 - COMMODITY_GOLD: Gold holdings (physical or ETFs like GLD)
@@ -147,6 +157,13 @@ DISTINGUISHING RULES:
 - "Cash & Cash Equivalents" or "Sweep" in a brokerage account → CASH_SAVINGS
 - Day trading or options → INVESTMENT_ACTIVE
 - If a brokerage holds BOTH stocks and a cash sweep, create SEPARATE line items for each
+
+UK PENSIONS (workplace pension, personal pension, stakeholder pension, SIPP):
+- Every holding in the pension gets a PENSION_ category, also shares, bonds and cash. The accountType is "PENSION".
+- Extract what the pension is worth today: the fund value, plan value or pot. If the funds are listed, extract each fund and not the total.
+- Never extract a forecast of what it could be worth or pay later, a yearly or monthly income, contributions, tax relief, charges, or last year's value.
+- If the type of fund is not shown, use PENSION_EQUITY with a confidence of 0.5.
+- Final salary, career average and other defined benefit pensions, and the State Pension, have no pot. Extract nothing for them, not even a transfer value.
 
 CRITICAL EXTRACTION RULES:
 1. Extract exact amounts as numbers (no currency symbols).
@@ -179,6 +196,7 @@ Determine the accountType — the type of CONTAINER this statement is from:
 - "401(k)", "401K", "403(b)", "457", "TSP" -> accountType = "RETIREMENT_401K"
 - "Roth IRA" -> accountType = "ROTH_IRA"
 - "Traditional IRA", "SEP IRA", "SIMPLE IRA", "IRA" -> accountType = "RETIREMENT_IRA"
+- UK workplace or personal pension, "SIPP" -> accountType = "PENSION"
 - "HSA", "Health Savings" -> accountType = "HSA"
 - "Brokerage", "Individual", "Joint", "Taxable", "Stocks and Shares ISA" -> accountType = "BROKERAGE"
 - "Checking", "Current account" -> accountType = "CHECKING"
@@ -253,6 +271,7 @@ export const TOOLS_STATEMENT = [
                 "RETIREMENT_401K",
                 "RETIREMENT_IRA",
                 "ROTH_IRA",
+                "PENSION",
                 "HSA",
                 "CRYPTO_WALLET",
                 "OTHER",

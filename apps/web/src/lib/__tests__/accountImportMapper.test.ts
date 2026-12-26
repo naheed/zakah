@@ -56,10 +56,16 @@ describe('statement uploads', () => {
 
     it('knows every kind of account the extractor can report', () => {
         const { accountType } = TOOLS_STATEMENT[0].functionDeclarations[0].parameters.properties as unknown as { accountType: { enum: string[] } };
-        for (const type of accountType.enum) {
+        for (const type of accountType.enum.filter(type => type !== 'PENSION')) {
             expect(mapExtractionToFormData([extracted('INVESTMENT_STOCK')], type))
                 .toEqual({ [ACCOUNT_TYPE_OVERRIDE[type] ?? 'passiveInvestmentsValue']: 1000 });
         }
+    });
+
+    it('counts what a pension holds by the type of fund, whatever the reader calls it', () => {
+        const items = [extracted('PENSION_MIXED', 1), extracted('INVESTMENT_STOCK', 20), extracted('INVESTMENT_BOND', 300), extracted('CASH_SAVINGS', 4000), extracted('INVESTMENT_REIT', 50000), extracted('OTHER', 600000)];
+        expect(mapExtractionToFormData(items, 'PENSION')).toEqual({ pensionFunds: { mixed: 1, equity: 600020, fixed_income: 4300, property: 50000 } });
+        expect(extractionNotice(items, 'GBP', 'PENSION')).toBeUndefined();
     });
 
     it('adds up holdings in the same field', () => {

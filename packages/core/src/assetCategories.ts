@@ -156,6 +156,41 @@ export const ASSET_CATEGORIES: AssetCategory[] = [
         icon: 'FirstAidKit',
         group: 'retirement',
     },
+    {
+        id: 'PENSION_EQUITY',
+        label: 'Pension: shares',
+        description: 'UK pension in share funds',
+        icon: 'Vault',
+        group: 'retirement',
+    },
+    {
+        id: 'PENSION_SHARIAH',
+        label: 'Pension: Shariah fund',
+        description: 'UK pension in a Shariah fund',
+        icon: 'Vault',
+        group: 'retirement',
+    },
+    {
+        id: 'PENSION_MIXED',
+        label: 'Pension: mix of shares and bonds',
+        description: 'UK pension in a fund that mixes shares and bonds',
+        icon: 'Vault',
+        group: 'retirement',
+    },
+    {
+        id: 'PENSION_PROPERTY',
+        label: 'Pension: property',
+        description: 'UK pension in property funds',
+        icon: 'Vault',
+        group: 'retirement',
+    },
+    {
+        id: 'PENSION_FIXED_INCOME',
+        label: 'Pension: bonds or cash',
+        description: 'UK pension in bond funds or cash',
+        icon: 'Vault',
+        group: 'retirement',
+    },
 
     // ═══════════════════════════════════════════
     // Crypto
