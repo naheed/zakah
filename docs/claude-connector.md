@@ -103,7 +103,8 @@ Bradford (the default), Hanafi, Shafi'i, Maliki, Hanbali, AMJA, Al-Qaradawi and 
 - When Claude makes an estimate or comparison, ZakatFlow saves an anonymized record for its usage statistics. The record holds your total assets rounded to the nearest $1,000, your Zakat due rounded to the nearest $100, the date and time, the fact that it came from Claude, and a one-way code that prevents double counting. It doesn't hold your exact amounts, your name or your conversation.
 - The same estimate is counted once a day. If you change your amounts and calculate again, that can be counted as a new estimate.
 - A saved record can't be traced back to you, so ZakatFlow can't look it up or remove it.
-- A report link contains your figures in the link itself. Anyone who has the link can see them, so share it with care.
+- A report link contains your figures, and anyone who has the link can see them, so share it with care. ZakatFlow doesn't store the report from the chat.
+- Links that start with `zakatflow.org/?data=1` are encrypted and open for 90 days. To stop one earlier, open it and choose **Turn off the link**. Other links are not encrypted and do not expire.
 - If you open a report on zakatflow.org while signed in, or sign in afterwards, it is saved to your ZakatFlow account, encrypted. If you are not signed in, it stays in your browser.
 - Don't enter account numbers, passwords or government IDs. ZakatFlow never needs them.
 
@@ -116,6 +117,8 @@ See the full [privacy policy](https://zakatflow.org/privacy) and [terms](https:/
 | Prices are marked out of date | The daily price update hasn't run. Check current gold and silver prices before relying on the nisab. |
 | "Session not found" | The session expired. Claude can reuse the balances you already confirmed in the chat, or you can start a new one. |
 | "Provisional subtotal" | Some categories are not answered or were skipped, or an amount may already be part of another balance. Answer the open question or ask Claude for the full estimate. |
+| "This report link has expired" | Links open for 90 days. Ask Claude for a new one. |
+| "This report link doesn't work" | Part of the link is missing. Copy the whole link from the chat, or open it from the card. |
 | "Too many requests" | Wait a minute and try again. |
 | An amount is rejected | Amounts must be zero or more, in US dollars. Enter debts as positive numbers. |
 | Claude asks a question before it calculates | Some amounts are treated differently depending on the details. Say whether stocks are long-term or actively traded, whether gold is jewelry you wear or coins and bars, and which debts are due now. |

@@ -79,7 +79,7 @@ Every tool validates inputs strictly with Zod (`src/tools/financial_input.ts` re
 | `list_methodologies`, `get_nisab_info` | `tools/discovery.ts`, `nisab_details.ts` | Lists presets with their main rules and sources, and returns methodology-specific gold/silver Nisab thresholds (`NisabCard`). |
 | `get_agent_protocol` | `tools/agent_protocol.ts` | Returns a methodology's published rules and scholarly basis from its `@zakatflow/core` preset, and names the sections with no recorded basis. It leaves out behavioral instructions, which app directories do not allow in tool results. |
 | `get_market_prices` | `tools/market.ts` | Fetches daily gold/silver spot prices from Supabase `nisab_values` (cached 1 hour), falling back transparently to built-in reference prices if unreachable. |
-| `create_report_link` | `tools/reporting.ts`, `report_link.ts` | Encodes basic totals (cash, gold, silver, stocks, retirement, debts due now) into a shareable `zakatflow.org` deep link carrying the figures in the URL. |
+| `create_report_link` | `tools/reporting.ts`, `report_link.ts` | Makes a shareable `zakatflow.org` link from basic totals (cash, gold, silver, stocks, retirement, debts due now). The link carries the figures, encrypted. See [Report links](#report-links). |
 | `view_legal` | `tools/legal.ts` | Returns concise Privacy Policy and Terms of Service summaries with links to `zakatflow.org`. |
 | `delete_my_data` | `tools/delete_data.ts` | Registered **only** when persistent gateway storage (`MCP_GATEWAY_SECRET`) is configured. |
 
@@ -89,9 +89,33 @@ Every tool validates inputs strictly with Zod (`src/tools/financial_input.ts` re
 
 - **No saved user data:** Without `MCP_GATEWAY_SECRET`, the server saves no accounts, sessions or exact amounts. Single calculations run in memory and are discarded after the response. Guided sessions stay in memory and expire 30 minutes after the last change. Expired amounts are cleared the next time the session store is used, or on restart.
 - **Usage totals (`src/analytics.ts`):** `calculate_zakat` and `compare_madhabs` add a record to the website's usage statistics, through the `track-zakat-calculation` Edge Function. The record holds total assets to the nearest $1,000, Zakat due to the nearest $100, the date and time, the source (`chatgpt`, `claude` or `mcp`) and a one-way code. A comparison records the totals of its first method. The code allows one record per day for each `openai/session` ID. If the client sends no ID, it allows one per day for each set of amounts, and corrections sent with `corrects` are not counted again. Only the production service (`zakah-git`) counts, so test copies and local servers never change the public totals. Report links from `calculate_zakat` carry `utm_source` and `utm_medium=widget`, so the website does not count the same estimate again.
+- **Report links (`src/link_keys.ts`):** Encrypted, and closed after 90 days. See [Report links](#report-links).
 - **Single-instance Cloud Run:** Production runs with `max-instances=1` while sessions remain in-memory so follow-up `add_asset` calls hit the same session map.
 - **Envelope encryption (`src/crypto.ts`):** When optional gateway persistence is enabled, session payloads are encrypted with AES-256-GCM using scrypt-derived keys (`N=16384, r=8, p=1`) with unique random salt and IV per write.
 - **Widget CSP:** See [ChatGPT & Claude MCP Apps SDK Architecture](CHATGPT_APPS_SDK.md).
+
+### Report links
+
+A link from `calculate_zakat` or `create_report_link` holds the whole report, so ZakatFlow doesn't store it:
+
+```text
+https://zakatflow.org/?data=1&utm_source=claude&utm_medium=widget#data=<day>.<point>.<encrypted report>
+```
+
+1. The `report-link` Edge Function makes one X25519 key pair a day. The MCP server fetches the public key and keeps it for the day. It needs no secret.
+2. For each link, the server makes a second key pair, derives an AES-256-GCM key from the two (HKDF-SHA256), encrypts the report and throws the private half away. The public half goes in the link as `<point>`.
+3. When the link opens, the browser sends the day and the point to `report-link`, gets the key of that link, and decrypts the report. Browsers don't send the part after the `#`, so neither the website host nor the function receives the report.
+
+| Event | What happens |
+| :--- | :--- |
+| 90 days pass | The function refuses the link and deletes the key pair of that day (`report_link_keys`) the next time it is called. Copies in database backups last until those expire, but can't open anything without a link. |
+| Someone turns a link off | Its point is added to `report_links_off`, until the key pair is deleted. Everyone who has the link can do this. |
+| The function can't be reached | The server uses its last key. If it has none, it gives no link. It never falls back to a link that isn't encrypted. `calculate_zakat` then returns the website's address as `reportLink`, for which the card shows no button. |
+| The server has no Supabase project | The report is only encoded, after the `#`. |
+
+The website also opens the links made before this (`/?data=<encoded report>`), which don't expire. The reader is `apps/web/src/lib/reportLink.ts`.
+
+To close every encrypted link at once, for example after a leak, delete all rows of `report_link_keys`. The MCP server keeps the key it has until the end of the day (UTC), so also restart it.
 
 ---
 
@@ -102,7 +126,7 @@ Every tool validates inputs strictly with Zod (`src/tools/financial_input.ts` re
 | `NODE_ENV` | `development` | Runtime mode (`development` or `production`). |
 | `PORT` | `8080` (Docker) / `3001` (local) | HTTP listen port. |
 | `MCP_RATE_LIMIT_PER_MIN` | `120` | Requests per minute allowed from one IP address. |
-| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | *(none)* | Read-only access to the daily `nisab_values` metal price table. |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | *(none)* | Read access to the daily `nisab_values` metal price table, and calls to the `track-zakat-calculation` and `report-link` Edge Functions. Without them, report links are not encrypted. |
 | `CLIENT_URL` | `https://zakatflow.org` (prod) / `http://localhost:8080` (dev) | Base URL for generated report deep links. |
 | `MCP_GATEWAY_SECRET` | *(none)* | Optional shared secret for the authenticated `mcp-gateway` Edge Function. Leave unset on unauthenticated public deployments. |
 | `ENCRYPTION_MASTER_KEY` | *(none)* | Optional 64-char hex key for AES-256-GCM session envelope encryption when persistence is enabled. |

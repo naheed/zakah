@@ -85,7 +85,7 @@ Unlike Product Principles, these are **invariants and trust boundaries** — the
 - **Cross-surface calculation parity:** `zakatflow.org`, PDF/CSV exports, and every AI assistant (ChatGPT, Claude, Gemini) must produce the exact same dollar figure for the exact same inputs and methodology.
 - **Calculations, never fatwas:** ZakatFlow applies published scholarly methodologies mathematically and cites its sources. It never claims religious authority and always reminds users to consult a qualified scholar for personal rulings.
 - **Primary-source fidelity:** Rules are verified against primary scholarly texts and official rulings (for example, *Simple Zakat Guide* 3rd Ed., *Fiqh al-Zakah*, AMJA Fatwa #77832, AAOIFI Standard No. 35 & FAS 39) — never copied blindly from third-party calculator bugs.
-- **Privacy & encryption honesty:** Copy must accurately distinguish Managed vs. Sovereign encryption, state Plaid's read-only balance boundary, and warn users before opening URL-encoded report links.
+- **Privacy & encryption honesty:** Copy must accurately distinguish Managed vs. Sovereign encryption, state Plaid's read-only balance boundary, and warn users before opening report links.
 - **Accessibility & voice bar:** WCAG 2.1 AA compliance across web pages and chat widgets; plain, ESL-friendly, "Dignified Guide" English throughout.
 - **Open-source & permanently free:** AGPL-3.0 licensed with zero ads, zero paywalls, and zero data monetization.
 

@@ -24,6 +24,7 @@ import { applyFormUpdates } from '@/lib/formUpdates';
 import { addStatements as addStatementsTo, type NewStatement } from '@/lib/statements';
 import { getActiveSteps, getNearestStepIndex, getResultsStepIndex } from '@/lib/wizardSteps';
 import type { PriceSource } from '@/lib/reportPrices';
+import { openReportLink, type LinkRef } from '@/lib/reportLink';
 import { ZakatPersistenceContext } from './zakatPersistenceStore';
 
 const STORAGE_KEY = 'zakat-calculator-data';
@@ -40,6 +41,7 @@ interface PersistedData {
     reportReady?: boolean;
     savedCalculationId?: string;
     priceSource?: PriceSource;
+    reportLink?: LinkRef;
 }
 
 export function ZakatPersistenceProvider({ children }: { children: ReactNode }) {
@@ -53,6 +55,7 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
     const [sessionDismissed, setSessionDismissed] = useState(false);
     const [savedCalculationId, setSavedCalculationId] = useState<string | undefined>();
     const [priceSource, setPriceSource] = useState<PriceSource | undefined>();
+    const [reportLink, setReportLink] = useState<LinkRef | undefined>();
 
     // Load from localStorage on mount (async due to encryption)
     useEffect(() => {
@@ -61,29 +64,17 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
 
                 // 0. Intercept Deep Link (Report Mode) - Priority 1
                 // This ensures we bypass "Welcome Back" logic if a report is being loaded
-                const searchParams = new URLSearchParams(window.location.search);
-                const deepLinkData = searchParams.get('data');
-
-                if (deepLinkData) {
-                    try {
-                        console.debug('[Persistence] Deep Link detected. Attempting hydration.');
-                        const jsonString = atob(deepLinkData);
-                        const loadedData = JSON.parse(jsonString);
-
-                        // Validate/Safety check? (Basic check)
-                        if (loadedData && typeof loadedData === 'object') {
-                            const reportData = { ...defaultFormData, ...loadedData };
-                            setFormData(reportData);
-                            setStepIndex(getResultsStepIndex(reportData));
-                            setReportReady(true);
-                            setIsLoaded(true);
-                            setHasExistingSession(false); // Disable welcome back
-                            setSavedCalculationId(undefined); // Treat as new/unsaved unless we want to link it
-                            return; // SKIP Local Storage loading
-                        }
-                    } catch (e) {
-                        console.error('[Persistence] Deep link hydration failed, falling back to storage:', e);
-                    }
+                const linked = await openReportLink();
+                if (linked && 'report' in linked) {
+                    const reportData = { ...defaultFormData, ...linked.report };
+                    setFormData(reportData);
+                    setStepIndex(getResultsStepIndex(reportData));
+                    setReportReady(true);
+                    setReportLink(linked.ref);
+                    setIsLoaded(true);
+                    setHasExistingSession(false); // Disable welcome back
+                    setSavedCalculationId(undefined); // Treat as new/unsaved unless we want to link it
+                    return; // SKIP Local Storage loading
                 }
 
                 const stored = localStorage.getItem(STORAGE_KEY);
@@ -124,6 +115,7 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
                     setReportReady(parsed.reportReady || false);
                     setSavedCalculationId(parsed.savedCalculationId);
                     setPriceSource(parsed.priceSource);
+                    setReportLink(parsed.reportLink);
                 } else {
                     // Data couldn't be decrypted (likely session key was cleared)
                     // Start fresh - this is a privacy feature
@@ -156,7 +148,8 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
                 uploadedDocuments: sanitizedDocuments,
                 reportReady,
                 savedCalculationId,
-                priceSource
+                priceSource,
+                reportLink
             };
 
             try {
@@ -169,7 +162,7 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
         }
 
         saveData();
-    }, [formData, stepIndex, uploadedDocuments, isLoaded, reportReady, savedCalculationId, priceSource]);
+    }, [formData, stepIndex, uploadedDocuments, isLoaded, reportReady, savedCalculationId, priceSource, reportLink]);
 
     const updateFormData = useCallback((updates: Partial<ZakatFormData>) => {
         setFormData(prev => applyFormUpdates(prev, updates));
@@ -197,6 +190,7 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
     const openFormData = useCallback((data: ZakatFormData) => {
         setFormData(data);
         setUploadedDocuments([]);
+        setReportLink(undefined);
     }, []);
 
     const continueSession = useCallback(() => {
@@ -214,6 +208,7 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
         setReportReady(false);
         setSavedCalculationId(undefined); // Clear ID to start new report
         setPriceSource(undefined);
+        setReportLink(undefined);
         localStorage.removeItem(STORAGE_KEY);
     }, []);
 
@@ -224,6 +219,7 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
         setReportReady(false);
         setSavedCalculationId(undefined);
         setPriceSource(undefined);
+        setReportLink(undefined);
         localStorage.removeItem(STORAGE_KEY);
     }, []);
 
@@ -330,6 +326,7 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
         setSavedCalculationId,
         priceSource,
         setPriceSource,
+        reportLink,
         loadCalculation,
         saveToLocalHistory
     };
