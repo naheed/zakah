@@ -22,9 +22,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { ThemeProvider } from "next-themes";
-import { Suspense, lazy, useEffect } from "react";
+import { type ReactNode, Suspense, lazy, useEffect } from "react";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { useAccountKeyVersion } from "@/lib/accountKey";
+import { getReturnPath } from "@/lib/reportShares";
 import { encryptEarlierData } from "@/lib/savedRows";
 import { VaultProvider } from "@/context/VaultContext";
 import { ZakatPersistenceProvider } from "@/context/ZakatPersistenceContext";
@@ -43,6 +44,7 @@ const MethodologyZMCS = lazy(() => import("./pages/MethodologyZMCS").then((m) =>
 const MethodologyContributing = lazy(() => import("./pages/MethodologyContributing").then((m) => ({ default: m.MethodologyContributing })));
 const Settings = lazy(() => import("./pages/Settings"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
+const SharedReport = lazy(() => import("./pages/SharedReport"));
 const Share = lazy(() => import("./pages/Share"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Invite = lazy(() => import("./pages/Invite"));
@@ -65,6 +67,14 @@ initAnalytics();
 
 const queryClient = new QueryClient();
 
+/** Signing in ends on the home page. This goes on to the page the person signed in for, before the calculator starts. */
+function AfterSignIn({ children }: { children: ReactNode }) {
+  const { user, loading } = useAuth();
+  const path = getReturnPath();
+  if (!path || (!user && !loading)) return <>{children}</>;
+  return user ? <Navigate to={path} replace /> : <div className="min-h-screen" aria-busy="true" />;
+}
+
 function AppContent() {
   usePageTracking();
   const { user } = useAuth();
@@ -82,9 +92,11 @@ function AppContent() {
         <Routes>
           {/* Calculator - Vault optional (frictionless first experience) */}
           <Route path="/" element={
-            <VaultGuard optional>
-              <Index />
-            </VaultGuard>
+            <AfterSignIn>
+              <VaultGuard optional>
+                <Index />
+              </VaultGuard>
+            </AfterSignIn>
           } />
 
           <Route path="/auth" element={<Auth />} />
@@ -107,6 +119,7 @@ function AppContent() {
               <SavedCalculations />
             </VaultGuard>
           } />
+          <Route path="/shared/:id" element={<SharedReport />} />
           <Route path="/assets" element={
             <VaultGuard>
               <Assets />

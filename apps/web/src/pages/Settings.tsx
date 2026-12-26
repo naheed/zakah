@@ -29,6 +29,7 @@ import { useZakatPersistence } from "@/hooks/useZakatPersistence";
 import { supabase } from "@/integrations/supabase/runtimeClient";
 import { getPrimaryUrl } from "@/lib/domainConfig";
 import { getMetalPrices } from "@/lib/region";
+import { forgetSharedKeys } from "@/lib/reportShares";
 import { formatDay, getDueText } from "@/lib/zakatYear";
 import { ZakatYearDialog } from "@/components/donations/ZakatYearDialog";
 import { PageTitle } from "@/components/layout/PageTitle";
@@ -86,6 +87,7 @@ export default function Settings() {
     localStorage.removeItem('zakat_private_key');
     localStorage.removeItem('zakat-guest-history');
     localStorage.removeItem('zakat-donations');
+    forgetSharedKeys();
   };
 
   const handleClearLocalData = async () => {

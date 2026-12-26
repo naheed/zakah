@@ -26,6 +26,7 @@ import { useNisab } from './useNisab';
 import { useCurrency } from './useCurrency';
 import { useMetalPrices } from './useMetalPrices';
 import type { ReportPrices } from '@/lib/reportPrices';
+import { updateShares } from '@/lib/reportShares';
 import { useToast } from './use-toast';
 import { encryptData as encryptHistory, decryptData as decryptHistory } from '@/lib/unifiedEncryption';
 // UUID removed in favor of crypto.randomUUID()
@@ -460,6 +461,17 @@ export function useSavedCalculations() {
       title: 'Saved securely',
       description: `Your calculation has been encrypted and saved.`,
     });
+
+    try {
+      await updateShares(user.id, data.id, { name, formData, zakatDue: result.zakatDue, isAboveNisab: result.isAboveNisab, prices, savedAt: data.updated_at }, { encrypt, decrypt });
+    } catch (cause) {
+      console.error('Could not update the shared copies:', cause);
+      toast({
+        title: 'Your report is saved, but not where you shared it',
+        description: 'People you shared it with still see the earlier version. Share it with them again to update it.',
+        variant: 'destructive',
+      });
+    }
 
     await fetchCalculations();
     return data;

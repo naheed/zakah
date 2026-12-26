@@ -25,6 +25,8 @@ interface NextStepsProps {
   result: ZakatCalculationResult;
   format: (amount: number) => string;
   isSignedIn: boolean;
+  /** Opens sharing, for a report that can be shared */
+  share?: ReactNode;
 }
 
 /** One year after a Zakat date, in the calendar the person counts by. */
@@ -35,7 +37,7 @@ export function getNextZakatDate(calendar: ZakatFormData["calendarType"], from: 
 }
 
 /** What the amount asks of the person. */
-export function NextSteps({ data, result, format, isSignedIn }: NextStepsProps) {
+export function NextSteps({ data, result, format, isSignedIn, share }: NextStepsProps) {
   const { zakatDue } = result;
   const next = getNextZakatDate(data.calendarType);
   const giveAway = getGiveAway(result, format);
@@ -54,9 +56,10 @@ export function NextSteps({ data, result, format, isSignedIn }: NextStepsProps) 
           If today is your Zakat date, the next one is {next.toLocaleDateString("en-US", { dateStyle: "long" })}
           {data.calendarType === "lunar" && `, ${formatHijri(next)}`}.
         </Step>
+        {share && <Step title="Share it with your spouse">Your spouse, or someone else you choose, can read this report. {share}</Step>}
         {!isSignedIn && (
           <Step title="Keep this report">
-            It is saved on this device only. <StepLink to="/auth">Sign in to keep it in your account</StepLink>
+            It is saved on this device only. <StepLink to="/auth">Sign in to keep it in your account and share it with your spouse</StepLink>
           </Step>
         )}
       </ul>

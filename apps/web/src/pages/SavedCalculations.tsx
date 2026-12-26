@@ -17,15 +17,19 @@
 import { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useNavigate } from "react-router-dom";
+import { formatCurrency } from "@zakatflow/core";
+import { useQuery } from "@tanstack/react-query";
 import { Spinner, Trash } from "@phosphor-icons/react";
 import { useAuth } from "@/hooks/useAuth";
-import { useSharedCalculations } from "@/hooks/useCalculationShares";
 import { useSavedCalculations, type SavedCalculation } from "@/hooks/useSavedCalculations";
+import { useToast } from "@/hooks/use-toast";
 import { useZakatPersistence } from "@/hooks/useZakatPersistence";
+import { listReceived, removeShare } from "@/lib/reportShares";
 import { getPrimaryUrl } from "@/lib/domainConfig";
 import { DeviceOnlyNote } from "@/components/DeviceOnlyNote";
 import { PageTitle } from "@/components/layout/PageTitle";
 import { Button } from "@/components/ui/button";
+import { ListRow } from "@/components/ui/list-row";
 import { Confirm } from "@/components/ui/confirm";
 import { Footer } from "@/components/zakat/Footer";
 import { ReportRow } from "@/components/zakat/home/ReportRow";
@@ -35,7 +39,13 @@ export default function SavedCalculations() {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const { calculations, loading, deleteCalculation } = useSavedCalculations();
-  const { calculations: shared, loading: sharedLoading } = useSharedCalculations();
+  const { toast } = useToast();
+  const { data: shared = [], isError: sharedFailed, refetch: refetchShared } = useQuery({
+    queryKey: ["received-reports", user?.id],
+    queryFn: () => listReceived(user!.id),
+    enabled: !!user,
+    retry: 1,
+  });
   const { startFresh } = useZakatPersistence();
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
@@ -43,6 +53,15 @@ export default function SavedCalculations() {
     setDeletingId(id);
     await deleteCalculation(id);
     setDeletingId(null);
+  };
+  const removeShared = async (id: string) => {
+    try {
+      await removeShare(id);
+    } catch (error) {
+      console.error("Could not remove a shared report:", error);
+      toast({ title: "The report could not be removed", description: "Please try again.", variant: "destructive" });
+    }
+    await refetchShared();
   };
   /** The calculator reads the report when it opens */
   const open = (report: SavedCalculation) => {
@@ -62,7 +81,7 @@ export default function SavedCalculations() {
           <Button onClick={() => { startFresh(); navigate("/?step=setup"); }}>New calculation</Button>
         </PageTitle>
 
-        {authLoading || loading || sharedLoading ? (
+        {authLoading || loading ? (
           <Spinner className="mx-auto h-8 w-8 animate-spin text-primary" />
         ) : (
           <div className="space-y-12">
@@ -93,9 +112,33 @@ export default function SavedCalculations() {
             {shared.length > 0 && (
               <section>
                 <h2 className="text-lg font-semibold text-foreground">Shared with you</h2>
-                <ul>{shared.map(report => <li key={report.id}><ReportRow report={report} onOpen={open} /></li>)}</ul>
+                <ul>
+                  {shared.map(({ id, from, report }) => {
+                    const name = report?.name ?? "Zakat report";
+                    return (
+                      <li key={id} className="flex items-center gap-2 border-b border-border">
+                        <ListRow
+                          to={`/shared/${id}`}
+                          title={name}
+                          detail={`From ${from ?? "someone else"}. ${report ? `Saved ${new Date(report.savedAt).toLocaleDateString("en-US", { dateStyle: "long" })}` : "Open it with the link they sent you."}`}
+                          value={report && (report.isAboveNisab ? formatCurrency(report.zakatDue, report.formData.currency) : "No Zakat due")}
+                          className="border-b-0"
+                        />
+                        <Confirm
+                          title="Remove this report?"
+                          action="Remove report"
+                          onConfirm={() => removeShared(id)}
+                          trigger={<Button variant="ghost" size="icon" aria-label={`Remove ${name}`} className="shrink-0 text-muted-foreground"><Trash /></Button>}
+                        >
+                          You can no longer open it, unless {from ?? "the person who shared it"} shares it with you again. Their own report stays.
+                        </Confirm>
+                      </li>
+                    );
+                  })}
+                </ul>
               </section>
             )}
+            {sharedFailed && <p role="alert" className="text-muted-foreground">We couldn't load the reports shared with you. Reload the page to try again.</p>}
 
             {!user && calculations.length > 0 && <DeviceOnlyNote />}
           </div>

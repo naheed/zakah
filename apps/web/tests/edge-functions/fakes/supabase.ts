@@ -13,7 +13,7 @@ const PUBLIC_TABLES = ["zakat_usage_aggregates", "nisab_values"];
 
 export class FakeDatabase {
   tables: Record<string, Row[]> = {};
-  users: Record<string, { id: string }> = {};
+  users: Record<string, { id: string; email?: string }> = {};
   deletedUsers: string[] = [];
   /** Calls that must fail, such as "delete donations" or "rpc increment_usage_aggregate". */
   failing = new Set<string>();
