@@ -5,7 +5,8 @@ export default defineConfig({
     testDir: './e2e',
     testMatch: '*.spec.ts',
     forbidOnly: true,
-    workers: 1,
+    fullyParallel: true,
+    workers: process.env.CI ? '100%' : undefined,
     projects: [
         { name: 'narrow', width: 320, height: 768 },
         { name: 'mobile', width: 375, height: 812 },
