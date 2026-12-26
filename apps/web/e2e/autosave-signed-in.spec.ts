@@ -7,8 +7,9 @@
 import type { Page } from '@playwright/test';
 import { test, expect, PRICES } from './fixtures';
 import { signIn, USER_ID } from './helpers/sign-in';
+import { reportLink } from './helpers/wizard-helpers';
 
-const REPORT = `/?data=${Buffer.from(JSON.stringify({ checkingAccounts: 50000, madhab: 'bradford' })).toString('base64')}`;
+const REPORT = reportLink({ checkingAccounts: 50000, madhab: 'bradford' }, '');
 
 interface SavedRow { id: string; user_id: string; [column: string]: unknown }
 
@@ -23,6 +24,7 @@ async function mockSupabase(page: Page) {
         if (request.method() === 'OPTIONS') return route.fulfill({ status: 200, headers: cors });
 
         const url = new URL(request.url());
+        if (url.pathname.endsWith('/report-link')) return route.fallback();
         if (!url.pathname.endsWith('/rest/v1/zakat_calculations')) return reply([]);
 
         const now = new Date().toISOString();

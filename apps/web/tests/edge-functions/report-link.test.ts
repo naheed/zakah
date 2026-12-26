@@ -16,6 +16,7 @@ let fn: EdgeFunction;
 beforeEach(async () => {
   vi.useFakeTimers({ now: new Date(MADE_ON), toFake: ["Date"] });
   fn = await loadFunction("report-link");
+  invoke.mockReset();
   invoke.mockImplementation(async (_name: string, { body }: { body: unknown }) => {
     const response = await fn.send(body);
     return response.ok ? { data: await response.json(), error: null } : { data: null, error: { context: response } };
@@ -118,15 +119,10 @@ describe("an encrypted link", () => {
   });
 });
 
-describe("older links", () => {
-  it("open without the server", async () => {
-    const { result } = await openPage(btoa(JSON.stringify({ checkingAccounts: 5 })));
-    expect(result).toEqual({ report: { checkingAccounts: 5 } });
-    expect(invoke).not.toHaveBeenCalled();
-  });
-
-  it.each(["1", "not-a-report", btoa("[1]"), btoa("null"), ""])("are damaged when they hold %s", async link => {
+describe("anything else", () => {
+  it.each(["", "1", "not-a-report", btoa(JSON.stringify({ checkingAccounts: 5 }))])("is not a report link: %s", async link => {
     expect((await openPage(link)).result).toEqual({ problem: "damaged" });
+    expect(invoke).not.toHaveBeenCalled();
   });
 });
 

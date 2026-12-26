@@ -137,7 +137,7 @@ A link holds the report itself, encrypted with its own AES-256-GCM key. We store
 - **Expiry:** 90 days. The function refuses older links and deletes their private key, so they can't be decrypted afterwards
 - **Turning off:** Everyone who has a link can turn it off
 - **Access:** `report_link_keys` and `report_links_off` have Row Level Security without policies, so only the function's service role can use them
-- **Limits:** Having the link is enough to open it until then. Links from before encryption are only encoded, and never expire
+- **Limits:** Having the link is enough to open it until then.
 - **Code:** `src/lib/reportLink.ts`, `supabase/functions/_shared/reportLinks.ts` and `apps/mcp-server/src/link_keys.ts`. See [MCP server architecture](../../../docs/architecture/MCP_SERVER.md#report-links)
 
 ---

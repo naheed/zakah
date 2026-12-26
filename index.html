@@ -20,12 +20,12 @@
     })();
   </script>
 
-  <!-- Does the same for the amounts of a report link, after the # or in the query. See reportLink.ts -->
+  <!-- Does the same for a report link, and also for a link of the old kind, which held the amounts in the query. See reportLink.ts -->
   <script>
     (function () {
       var query = new URLSearchParams(location.search);
       if (location.pathname !== '/' || !query.has('data')) return;
-      window.zakatReportLink = new URLSearchParams(location.hash.slice(1)).get('data') || query.get('data');
+      window.zakatReportLink = new URLSearchParams(location.hash.slice(1)).get('data') || '';
       query.delete('data');
       history.replaceState(null, '', '/' + (query.toString() && '?' + query));
     })();

@@ -12,7 +12,7 @@ import { toast } from '@/hooks/use-toast';
 const LINK_PROBLEMS: Record<LinkProblem, { title: string; description: string }> = {
     damaged: {
         title: "This report link doesn't work",
-        description: 'Part of it is missing or changed. Copy the whole link from your chat and open it again, or ask your assistant for a new one.',
+        description: 'It is an older link, or part of it is missing. Ask your assistant for a new one.',
     },
     expired: {
         title: 'This report link has expired',

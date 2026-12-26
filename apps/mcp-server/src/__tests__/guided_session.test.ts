@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createMcpServer } from '../app.js';
+import { readReportLink } from './helpers/client.js';
 import { DETAIL_FIELDS } from '../session/coverage.js';
 import { SESSION_TTL_MS, SessionStore } from '../session/store.js';
 import { financialFields, MADHAB_IDS } from '../tools/financial_input.js';
@@ -15,7 +16,9 @@ const call = (name: string, args: Args) => client.callTool({ name, arguments: ar
 async function ok(name: string, args: Args) {
     const response = await call(name, args);
     expect(response.isError).toBeFalsy();
-    return response.structuredContent as Record<string, unknown>;
+    const { reportLink, ...result } = response.structuredContent;
+    // Every link is encrypted with its own key, so only what is in two links can be the same
+    return (reportLink ? { ...result, report: readReportLink(reportLink) } : result) as Record<string, unknown>;
 }
 
 beforeAll(async () => {
