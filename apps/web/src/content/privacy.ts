@@ -108,7 +108,7 @@ export const privacySections: SectionContent[] = [
             },
             {
                 title: "2.5 Usage Data",
-                content: "We may collect anonymized usage analytics to improve the Service, including pages visited and feature usage patterns."
+                content: "We may collect anonymized usage analytics to improve the Service, including pages visited and feature usage patterns. Our website host, Lovable, measures this for us, along with loading times and errors. The amounts you enter and the names of your accounts are not part of it."
             },
             {
                 content: "While you use the calculator, your current session data (form values and extracted document values) is stored in your browser's localStorage. This data is:",
@@ -283,7 +283,8 @@ export const privacySections: SectionContent[] = [
                     "Google Cloud / Gemini AI: Document processing and data extraction",
                     "Supabase: Database and authentication infrastructure",
                     "Google OAuth: Authentication provider",
-                    "Plaid: Banking connectivity (if enabled by you)"
+                    "Plaid: Banking connectivity (if enabled by you)",
+                    "Lovable: Website hosting, and basic usage and performance measurements"
                 ]
             },
             {

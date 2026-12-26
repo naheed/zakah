@@ -138,9 +138,9 @@ describe('tracking donations while signed in', () => {
     it('changes one value of a donation and keeps the others', async () => {
         await track(await open());
         const view = await open();
-        await act(() => view.result.current.updateDonation(view.result.current.donations[0].id, { amount: 450.25 }));
-        expect((await open()).result.current.donations).toEqual([expect.objectContaining({ ...donation, amount: 450.25 })]);
-        expect(JSON.stringify(db.tables)).not.toMatch(/Relief|450\.25/); // The dot keeps a random id from matching
+        await act(() => view.result.current.updateDonation(view.result.current.donations[0].id, { amount: 450 }));
+        expect((await open()).result.current.donations).toEqual([expect.objectContaining({ ...donation, amount: 450 })]);
+        expect(JSON.stringify(db.tables)).not.toMatch(/Relief|:450\b/);
         expect(toastError).not.toHaveBeenCalled();
     });
 

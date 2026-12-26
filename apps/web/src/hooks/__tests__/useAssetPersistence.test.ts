@@ -97,7 +97,8 @@ it('stores nothing that can be read', async () => {
     const saved = await add(open());
     expect(saved.success).toBe(true);
     expect(db.rows('asset_line_items')).toHaveLength(2);
-    expect(JSON.stringify(db.tables)).not.toMatch(/First Bank|Everyday|4417|2026-02-28|1500|41500|Index fund|CHECKING|ETF|STOCK/);
+    // Short values only as a whole value, because random ids and encrypted text can contain them
+    expect(JSON.stringify(db.tables)).not.toMatch(/First Bank|Everyday|2026-02-28|Index fund|CHECKING|STOCK|[:"](4417|1500|41500|ETF)\b/);
 });
 
 it('saves nothing when the key cannot be reached', async () => {

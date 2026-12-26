@@ -72,7 +72,7 @@ async function addAccount(page: Page) {
     await page.getByRole('button', { name: /save/i }).click();
     await expect(page).toHaveURL(/\/assets$/);
 }
-const SECRET = /Marigold|Rainy|8123|CHECKING/;
+const SECRET = /Marigold|Rainy|:8123\b|CHECKING/;
 
 test('an account is stored unreadable, and opens on a second device', async ({ browser, contextOptions, baseURL }) => {
     const tables: Tables = {};
@@ -140,7 +140,7 @@ test('rows from before encryption are encrypted after sign-in, and still shown',
     };
     const { page, close } = await newDevice(browser, { ...contextOptions, baseURL }, tables);
     await page.goto('/about');
-    await expect.poll(() => JSON.stringify(tables)).not.toMatch(/Orchard|250|2026-01-01","hawl_end|"calculated_amount":1000/);
+    await expect.poll(() => JSON.stringify(tables)).not.toMatch(/Orchard|:250\b|2026-01-01","hawl_end|"calculated_amount":1000/);
     await page.goto('/donations');
     await expect(page.getByText('Orchard Relief').first()).toBeVisible();
     await expect(page.getByText('$250').first()).toBeVisible();
