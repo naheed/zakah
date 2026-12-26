@@ -5,10 +5,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 const { invoke } = vi.hoisted(() => ({ invoke: vi.fn(() => Promise.resolve({ error: null })) }));
 vi.mock('@/integrations/supabase/runtimeClient', () => ({ supabase: { functions: { invoke } } }));
 
+import { receiveInvite, saveMyInvite } from '@/lib/invites';
 import { useTrackCalculation } from '../useTrackCalculation';
 
 afterEach(() => {
     invoke.mockClear();
+    localStorage.clear();
+    vi.useRealTimers();
     window.history.replaceState(null, '', '/');
 });
 
@@ -27,5 +30,44 @@ describe('website calculations in the usage totals', () => {
         const { result } = renderHook(() => useTrackCalculation());
         await result.current.trackCalculation({ totalAssets: 12_345, zakatDue: 308 });
         expect(invoke).not.toHaveBeenCalled();
+    });
+});
+
+describe('an invite link that the person came through', () => {
+    const calculate = async () => {
+        const { result } = renderHook(() => useTrackCalculation());
+        await result.current.trackCalculation({ totalAssets: 12_345, zakatDue: 308 });
+        await waitFor(() => expect(invoke).toHaveBeenCalled());
+        await Promise.resolve();
+        const [, { body }] = invoke.mock.lastCall as unknown as [string, { body: { referredBy?: string } }];
+        return body.referredBy;
+    };
+
+    it('is counted once, also in a new tab', async () => {
+        receiveInvite('friend01');
+        sessionStorage.clear();
+        expect(await calculate()).toBe('friend01');
+        await waitFor(() => expect(localStorage.getItem('zakat_received_invite')).toBeNull());
+        expect(await calculate()).toBeUndefined();
+    });
+
+    it('is kept for another try when counting fails', async () => {
+        receiveInvite('friend01');
+        invoke.mockResolvedValueOnce({ error: new Error('offline') } as never);
+        expect(await calculate()).toBe('friend01');
+        expect(await calculate()).toBe('friend01');
+    });
+
+    it('is forgotten after 30 days', async () => {
+        vi.useFakeTimers({ now: Date.now() - 31 * 24 * 60 * 60 * 1000, toFake: ['Date'] });
+        receiveInvite('friend01');
+        vi.useRealTimers();
+        expect(await calculate()).toBeUndefined();
+    });
+
+    it("is ignored when it is the person's own", async () => {
+        saveMyInvite({ key: 'k', code: 'mine0001', userId: null });
+        receiveInvite('mine0001');
+        expect(await calculate()).toBeUndefined();
     });
 });

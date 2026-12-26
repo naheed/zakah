@@ -90,7 +90,7 @@ serve(async (req) => {
 
     // Check if this was a new insert (not a duplicate)
     const isNewEvent = insertData && insertData.length > 0;
-    console.log("Event insert result:", { isNewEvent, insertData });
+    console.log("Event insert result:", { isNewEvent });
 
     if (isNewEvent) {
       // Update all aggregate periods atomically
@@ -147,8 +147,6 @@ serve(async (req) => {
 
       // Handle referral tracking if referredBy code is provided
       if (referredBy && typeof referredBy === "string" && referredBy.length > 0 && referredBy.length <= 20) {
-        console.log("Processing referral from code:", referredBy);
-        
         // Get the referral aggregate to find the referrer
         const { data: referralAggregate } = await supabase
           .from("referral_aggregates")
@@ -189,7 +187,7 @@ serve(async (req) => {
             }
           }
         } else {
-          console.log("Referral code not found:", referredBy);
+          console.log("Referral code not found");
         }
       }
     }

@@ -35,74 +35,108 @@ describe("get-usage-metrics", () => {
   });
 });
 
-describe("get-referral-stats", () => {
-  const stats = (total_referrals: number) => () => [{ total_referrals, total_zakat_calculated: 7_700, total_assets_calculated: 308_000 }];
-  beforeEach(async () => { fn = await loadFunction("get-referral-stats"); });
+const signedIn = (token: string) => ({ headers: { authorization: `Bearer ${token}` } });
 
-  it.each([1, 4])("hides the amounts at %i referrals, from the answer and from the logs", async (count) => {
-    fn.db.rpcs.get_recursive_referral_stats = stats(count);
-    const response = await fn.send({ referralCode: "friend01" });
-    expect(await response.json()).toEqual({
-      referralCode: "friend01", totalReferrals: count, totalZakatCalculated: null, totalAssetsCalculated: null, thresholdMet: false,
+describe("get-referral-stats", () => {
+  let askedFor: unknown[];
+  const totalsOf = (people: number) => {
+    fn.db.rpcs.get_invite_totals = ({ p_codes }) => {
+      askedFor.push(p_codes);
+      return [{ people, people_in_totals: Math.floor(people / 5) * 5, total_zakat: 7_700, total_assets: 308_000 }];
+    };
+  };
+  beforeEach(async () => {
+    fn = await loadFunction("get-referral-stats");
+    fn.db.users["my-token"] = { id: "user-1" };
+    fn.db.tables.referral_aggregates = [
+      { referral_code: "visitor1", referrer_session_hash: HASH, referrer_user_id: null, created_at: "2026-01-01" },
+      { referral_code: "account2", referrer_session_hash: "account-2", referrer_user_id: "user-1", created_at: "2026-01-03" },
+      { referral_code: "account1", referrer_session_hash: HASH, referrer_user_id: "user-1", created_at: "2026-01-02" },
+    ];
+    askedFor = [];
+    totalsOf(0);
+  });
+
+  it.each([1, 4])("hides the amounts at %i people, from the answer and from the logs", async (people) => {
+    totalsOf(people);
+    expect(await (await fn.send({ sessionHash: HASH })).json()).toEqual({
+      referralCode: "visitor1", totalReferrals: people, peopleInTotals: 0, totalZakatCalculated: null, totalAssetsCalculated: null, thresholdMet: false,
     });
     expect(fn.logs()).not.toMatch(/7700|308000/);
   });
 
-  it("shows the totals from 5 referrals", async () => {
-    fn.db.rpcs.get_recursive_referral_stats = stats(5);
-    expect(await (await fn.send({ referralCode: "friend01" })).json()).toEqual({
-      referralCode: "friend01", totalReferrals: 5, totalZakatCalculated: 7_700, totalAssetsCalculated: 308_000, thresholdMet: true,
+  it("shows the totals from 5 people, and how many people they cover", async () => {
+    totalsOf(7);
+    expect(await (await fn.send({ sessionHash: HASH })).json()).toEqual({
+      referralCode: "visitor1", totalReferrals: 7, peopleInTotals: 5, totalZakatCalculated: 7_700, totalAssetsCalculated: 308_000, thresholdMet: true,
     });
   });
 
-  it("finds the person's own code from their session", async () => {
-    fn.db.rpcs.get_recursive_referral_stats = stats(1);
-    fn.db.tables.referral_aggregates = [{ referral_code: "mine0001", referrer_session_hash: HASH }];
-    expect(await (await fn.send({ sessionHash: HASH })).json()).toMatchObject({ referralCode: "mine0001" });
+  it("counts every invite of the account, on any device", async () => {
+    await fn.send({ sessionHash: "b".repeat(64) }, signedIn("my-token"));
+    expect(askedFor).toEqual([["account1", "account2"]]);
   });
 
-  it("answers with zeros for a person who has no code yet", async () => {
-    // Like the live database, which has no version of this function without p_referral_code
-    fn.db.rpcs.get_recursive_referral_stats = (args) => {
-      if (!("p_referral_code" in JSON.parse(JSON.stringify(args)))) throw new Error("function not found");
-      return [{ total_referrals: 0, total_zakat_calculated: 0, total_assets_calculated: 0 }];
-    };
-    const response = await fn.send({ sessionHash: HASH });
-    expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({ totalReferrals: 0, thresholdMet: false });
+  it("does not count an account's invite for a visitor in the same browser", async () => {
+    await fn.send({ sessionHash: HASH });
+    expect(askedFor).toEqual([["visitor1"]]);
   });
 
-  it.each([[{}], [{ referralCode: "x".repeat(21) }], [{ sessionHash: "short" }]])("refuses %j", async (body) => {
+  it("gives nothing to someone who only knows the code", async () => {
+    await fn.send({ sessionHash: "b".repeat(64), referralCode: "visitor1" });
+    expect(askedFor).toEqual([[]]);
+  });
+
+  it.each([[{}], [{ referralCode: "visitor1" }], [{ sessionHash: "short" }]])("refuses %j", async (body) => {
     expect((await fn.send(body)).status).toBe(400);
   });
 
-  it("answers 500 when the database fails", async () => {
-    expect((await fn.send({ referralCode: "friend01" })).status).toBe(500);
+  it.each(["rpc get_invite_totals", "select referral_aggregates"])("answers 500 when %s fails", async (call) => {
+    fn.db.failing.add(call);
+    expect((await fn.send({ sessionHash: HASH })).status).toBe(500);
   });
 });
 
 describe("generate-referral-code", () => {
-  beforeEach(async () => { fn = await loadFunction("generate-referral-code"); });
-  const codeFor = async (body: unknown) => (await (await fn.send(body)).json()).code;
+  beforeEach(async () => {
+    fn = await loadFunction("generate-referral-code");
+    fn.db.users = { "token-1": { id: "user-1" }, "token-2": { id: "user-2" } };
+  });
+  const codeFor = async (sessionHash: string, token = "anon-key") => (await (await fn.send({ sessionHash }, signedIn(token))).json()).code;
 
   it("makes a short code and returns the same one next time", async () => {
-    const code = await codeFor({ sessionHash: HASH });
+    const code = await codeFor(HASH);
     expect(code).toMatch(/^[a-z0-9]{8}$/);
-    expect(await codeFor({ sessionHash: HASH })).toBe(code);
+    expect(await codeFor(HASH)).toBe(code);
     expect(fn.db.rows("referral_aggregates")).toHaveLength(1);
-    expect(await codeFor({ sessionHash: "b".repeat(64) })).not.toBe(code);
+    expect(await codeFor("b".repeat(64))).not.toBe(code);
   });
 
   it("keeps the code when the person signs in, on every device", async () => {
-    const code = await codeFor({ sessionHash: HASH });
-    expect(await codeFor({ sessionHash: HASH, userId: "user-1" })).toBe(code);
-    expect(await codeFor({ sessionHash: "b".repeat(64), userId: "user-1" })).toBe(code);
+    const code = await codeFor(HASH);
+    expect(await codeFor(HASH, "token-1")).toBe(code);
+    expect(await codeFor("b".repeat(64), "token-1")).toBe(code);
   });
 
   it("does not hand one person's code to another who uses the same browser", async () => {
-    await codeFor({ sessionHash: HASH, userId: "user-1" });
-    await codeFor({ sessionHash: HASH, userId: "user-2" });
-    expect(fn.db.rows("referral_aggregates")[0].referrer_user_id).toBe("user-1");
+    const code = await codeFor(HASH, "token-1");
+    expect(await codeFor(HASH, "token-2")).not.toBe(code);
+    expect(await codeFor(HASH)).not.toBe(code);
+  });
+
+  it("ignores an account named in the request itself", async () => {
+    const code = await codeFor(HASH, "token-1");
+    const response = await fn.send({ sessionHash: "b".repeat(64), userId: "user-1" });
+    expect((await response.json()).code).not.toBe(code);
+  });
+
+  it("never stores the browser's code next to an account", async () => {
+    const code = await codeFor(HASH);
+    fn.db.tables.referrals = [{ referral_code: code, referrer_session_hash: HASH }];
+    await codeFor(HASH, "token-1");
+    await codeFor("b".repeat(64), "token-2");
+    expect(JSON.stringify(fn.db.tables)).not.toMatch(/a{64}|b{64}/);
+    expect(fn.db.rows("referrals")[0].referrer_session_hash).toBe(fn.db.rows("referral_aggregates")[0].referrer_session_hash);
   });
 
   it.each([undefined, "short", 5])("refuses the session code %s", async (sessionHash) => {
@@ -110,8 +144,8 @@ describe("generate-referral-code", () => {
     expect(fn.db.rows("referral_aggregates")).toEqual([]);
   });
 
-  it("answers 500 when the code cannot be saved", async () => {
-    fn.db.failing.add("insert referral_aggregates");
+  it.each(["select", "insert"])("answers 500 when the %s fails", async (action) => {
+    fn.db.failing.add(`${action} referral_aggregates`);
     expect((await fn.send({ sessionHash: HASH })).status).toBe(500);
   });
 });

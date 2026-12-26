@@ -17,6 +17,7 @@
 
 import { useRef, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/runtimeClient';
+import { forgetReceivedInvite, getReceivedInvite } from '@/lib/invites';
 
 // Generate a stable session ID stored in sessionStorage
 function getOrCreateSessionId(): string {
@@ -42,8 +43,6 @@ async function hashSessionId(sessionId: string): Promise<string> {
   const hashArray = Array.from(new Uint8Array(hashBuffer));
   return hashArray.map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
-
-const REFERRAL_CODE_KEY = 'zakat_referred_by';
 
 /** Report links from calculate_zakat carry these, and the connector has already counted that estimate. */
 export function wasCountedInChat(search: string): boolean {
@@ -77,9 +76,6 @@ export function useTrackCalculation() {
       const sessionId = getOrCreateSessionId();
       const sessionHash = await hashSessionId(sessionId);
 
-      // Check if user came from a referral link
-      const referredBy = sessionStorage.getItem(REFERRAL_CODE_KEY);
-
       // Round values client-side before sending to ensure exact numbers never leave the device
       // This strictly aligns with our privacy policy claim regarding data collection
       const roundedAssets = Math.round(totalAssets / 1000) * 1000;
@@ -91,12 +87,14 @@ export function useTrackCalculation() {
           sessionHash,
           totalAssets: roundedAssets,
           zakatDue: roundedZakat,
-          referredBy: referredBy || undefined,
+          referredBy: getReceivedInvite(),
         },
       }).then(({ error }) => {
         if (error) {
           console.warn('Failed to track calculation (likely CORS in dev):', error);
+          return;
         }
+        forgetReceivedInvite();
       }).catch(err => {
         // Swallow network errors (CORS) to prevent console noise
         console.debug('Tracking swallowed error:', err);
