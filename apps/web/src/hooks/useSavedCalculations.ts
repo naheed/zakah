@@ -28,6 +28,7 @@ import { useMetalPrices } from './useMetalPrices';
 import type { ReportPrices } from '@/lib/reportPrices';
 import { useToast } from './use-toast';
 import { encryptData as encryptHistory, decryptData as decryptHistory } from '@/lib/unifiedEncryption';
+import { getPersistenceMode, vault } from '@/lib/CryptoService';
 // UUID removed in favor of crypto.randomUUID()
 
 const HISTORY_STORAGE_KEY = 'zakat-guest-history';
@@ -73,6 +74,9 @@ interface LocalHistoryItem {
   updatedAt: string;
 }
 
+/** Whether a signed-in person chose "On this device only". Asked each time, because the choice can change on another page. */
+const keepsOnDevice = async () => await getPersistenceMode() === 'local';
+
 const ENCRYPTION_VERSION = 3; // Bumped to indicate full metadata encryption including year
 
 export function useSavedCalculations() {
@@ -97,69 +101,70 @@ export function useSavedCalculations() {
   const isFetchingRef = useRef(false);
   const hasFetchedRef = useRef(false);
 
+  /** Reports kept in this browser */
+  const readDeviceReports = useCallback(async (): Promise<SavedCalculation[]> => {
+    const historyRaw = localStorage.getItem(HISTORY_STORAGE_KEY);
+    if (!historyRaw) {
+      return [];
+    }
+
+    const encryptedItems: string[] = JSON.parse(historyRaw);
+
+    const decryptedItems = await Promise.all(
+      encryptedItems.map(async (item) => {
+        try {
+          // Local history stores { id, name, formData, createdAt, updatedAt }
+          // We need to map it to SavedCalculation
+          const decrypted = await decryptHistory<LocalHistoryItem>(item);
+          // Saved in another tab, whose session key we don't have
+          if (!decrypted?.formData) return null;
+
+          // Reconstruct calculation struct
+          // We might not have zakat_due stored explicitly in local history payload in previous contexts?
+          // In my plan, I said we'd store it.
+          // Let's assume the payload matches what saveCalculation stores.
+
+          // Determine zakat_due if missing (recalc)
+          let zakatDue = decrypted?.zakatDue;
+          let isAboveNisab = decrypted?.isAboveNisab;
+
+          if (zakatDue === undefined && decrypted?.formData) {
+            const res = calculate(decrypted.formData);
+            zakatDue = res.zakatDue;
+            isAboveNisab = res.isAboveNisab;
+          }
+
+          return {
+            id: decrypted?.id,
+            name: decrypted?.name,
+            year_type: decrypted?.yearType || 'gregorian',
+            year_value: decrypted?.yearValue || new Date().getFullYear(),
+            form_data: decrypted?.formData,
+            zakat_due: zakatDue,
+            is_above_nisab: isAboveNisab,
+            created_at: decrypted?.createdAt,
+            updated_at: decrypted?.updatedAt,
+            version: 1,
+            encryption_version: 3,
+            prices: decrypted?.prices
+          } as SavedCalculation;
+        } catch (e) {
+          console.error("Failed to decrypt local item", e);
+          return null;
+        }
+      })
+    );
+
+    return decryptedItems.filter((c): c is SavedCalculation => c !== null);
+  }, [calculate]);
+
   const fetchCalculations = useCallback(async () => {
     // 1. Guest Mode: Fetch from Local Storage
     if (!user) {
       setLoading(true);
       try {
-        const historyRaw = localStorage.getItem(HISTORY_STORAGE_KEY);
-        if (!historyRaw) {
-          setCalculations([]);
-          setLoadedFor('guest');
-          setLoading(false);
-          return;
-        }
-
-        const encryptedItems: string[] = JSON.parse(historyRaw);
-
-        const decryptedItems = await Promise.all(
-          encryptedItems.map(async (item) => {
-            try {
-              // Local history stores { id, name, formData, createdAt, updatedAt }
-              // We need to map it to SavedCalculation
-              const decrypted = await decryptHistory<LocalHistoryItem>(item);
-              // Saved in another tab, whose session key we don't have
-              if (!decrypted?.formData) return null;
-
-              // Reconstruct calculation struct
-              // We might not have zakat_due stored explicitly in local history payload in previous contexts?
-              // In my plan, I said we'd store it.
-              // Let's assume the payload matches what saveCalculation stores.
-
-              // Determine zakat_due if missing (recalc)
-              let zakatDue = decrypted?.zakatDue;
-              let isAboveNisab = decrypted?.isAboveNisab;
-
-              if (zakatDue === undefined && decrypted?.formData) {
-                const res = calculate(decrypted.formData);
-                zakatDue = res.zakatDue;
-                isAboveNisab = res.isAboveNisab;
-              }
-
-              return {
-                id: decrypted?.id,
-                name: decrypted?.name,
-                year_type: decrypted?.yearType || 'gregorian',
-                year_value: decrypted?.yearValue || new Date().getFullYear(),
-                form_data: decrypted?.formData,
-                zakat_due: zakatDue,
-                is_above_nisab: isAboveNisab,
-                created_at: decrypted?.createdAt,
-                updated_at: decrypted?.updatedAt,
-                version: 1,
-                encryption_version: 3,
-                prices: decrypted?.prices
-              } as SavedCalculation;
-            } catch (e) {
-              console.error("Failed to decrypt local item", e);
-              return null;
-            }
-          })
-        );
-
-        setCalculations(decryptedItems.filter((c): c is SavedCalculation => c !== null));
+        setCalculations(await readDeviceReports());
         setLoadedFor('guest');
-
       } catch (e) {
         console.error("Error loading local history", e);
       } finally {
@@ -283,12 +288,21 @@ export function useSavedCalculations() {
     );
 
     // Filter out null values (failed decryptions)
-    setCalculations(decryptedData.filter((c): c is SavedCalculation => c !== null));
+    const inAccount = decryptedData.filter((c): c is SavedCalculation => c !== null);
+    let onDevice: SavedCalculation[] = [];
+    if (await keepsOnDevice()) {
+      onDevice = await readDeviceReports().catch(e => {
+        console.error("Error loading local history", e);
+        return [];
+      });
+    }
+    // A report that was in the account before the person chose this device stays listed, unless a newer copy is here
+    setCalculations([...onDevice, ...inAccount.filter(({ id }) => !onDevice.some(report => report.id === id))]);
     setLoadedFor(user.id);
     setLoading(false);
     isFetchingRef.current = false;
     hasFetchedRef.current = true;
-  }, [user, toast, isReady, decrypt, calculate]);
+  }, [user, toast, isReady, decrypt, readDeviceReports]);
 
   // Trigger initial fetch when user state is resolved or guest mode
   // This ensures the calculations list is populated on mount
@@ -313,9 +327,12 @@ export function useSavedCalculations() {
   ) => {
     const result = calculateZakat(formData, prices.silver, prices.gold);
 
-    // 1. Guest Mode: Save to Local History
-    if (!user) {
+    // 1. Guest, or a person who chose "On this device only": save in this browser
+    const onDevice = !!user && await keepsOnDevice();
+    if (!user || onDevice) {
       try {
+        // Without the lasting key, the report could not be opened after the browser closes
+        if (onDevice && !vault.isUnlocked && !await vault.restoreFromCache()) await vault.openForDevice();
         // Generate ID if missing
         const id = existingId || crypto.randomUUID();
         const now = new Date().toISOString();
@@ -483,13 +500,13 @@ export function useSavedCalculations() {
   };
 
   const deleteCalculation = async (id: string) => {
-    // 1. Guest Mode
-    if (!user) {
+    // 1. In this browser
+    if (!user || await keepsOnDevice()) {
       try {
         const historyRaw = localStorage.getItem(HISTORY_STORAGE_KEY);
-        if (!historyRaw) return false;
+        if (!historyRaw && !user) return false;
 
-        const history = JSON.parse(historyRaw);
+        const history = JSON.parse(historyRaw ?? '[]');
         // Decrypt to check ID? 
         // Or can we store ID in plaintext alongside encrypted blob?
         // "Encrypted session" usually returns a string.
@@ -505,8 +522,11 @@ export function useSavedCalculations() {
         const reEncrypted = await Promise.all(filtered.map(i => encryptHistory(i)));
 
         localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(reEncrypted));
-        await fetchCalculations();
-        return true;
+        // An older copy can still be in the account
+        if (!user) {
+          await fetchCalculations();
+          return true;
+        }
       } catch (e) {
         return false;
       }
