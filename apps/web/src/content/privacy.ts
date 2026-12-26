@@ -104,6 +104,7 @@ export const privacySections: SectionContent[] = [
         listItems: [
             "Calculate your Zakat obligation based on the data you provide",
             "Enable you to save and retrieve your encrypted calculations",
+            "Let you share a saved report with a person you choose, such as your spouse (see 6.1)",
             "Extract financial values from uploaded documents",
             "Collect anonymous aggregate statistics for social proof (see 3.1)",
             "Improve and maintain the Service"
@@ -255,8 +256,16 @@ export const privacySections: SectionContent[] = [
         title: "Data Sharing",
         subsections: [
             {
-                title: "6.1 Shared Calculations",
-                content: "You can't share a saved report with another person's account at the moment. If you shared one before, we keep the email address you entered until you delete your data or your account."
+                title: "6.1 Shared Reports",
+                content: "You can share a report that is saved in your account with another person, such as your spouse:",
+                listItems: [
+                    "You enter their email address and get a link to send them. We do not send them an email",
+                    "Your browser encrypts a copy of the report for them. The key is in the link, in a part that browsers do not send to us, so we cannot read the copy",
+                    "To open it, they need the link and must sign in with the email address you entered. Their browser then keeps the key until they sign out or clear it",
+                    "They see the name of the report, its amounts and your email address. They can read and download it, but not change it",
+                    "When you change the report, your browser updates their copy",
+                    "We store the encrypted copy, their email address and yours until one of you ends the sharing, or until you delete the report, your data or your account. A PDF they downloaded stays with them"
+                ]
             },
             {
                 title: "6.2 Service Providers",

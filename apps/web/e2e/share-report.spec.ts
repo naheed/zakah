@@ -2,6 +2,7 @@
 
 import type { Browser, Page } from '@playwright/test';
 import { expect, isolate, test } from './fixtures';
+import { checkA11y } from './utils/a11y-helper';
 import { signIn, USER_ID } from './helpers/sign-in';
 
 const REPORT = `/?data=${Buffer.from(JSON.stringify({ checkingAccounts: 50000, madhab: 'bradford' })).toString('base64')}`;
@@ -82,6 +83,7 @@ test('a spouse opens the report from the link, and sees changes to it', async ({
     await openReport(page, server);
     await share(page, 'Spouse@example.com');
     const link = await copyLink(page);
+    await checkA11y(page, 'Share this report');
     const key = link.split('#')[1];
     expect(key.length).toBeGreaterThan(40);
 
@@ -97,6 +99,7 @@ test('a spouse opens the report from the link, and sees changes to it', async ({
     await expect(spouse.getByText('Shared by test@example.com')).toBeVisible();
     await expect(spouse.getByTestId('zakat-due-amount')).toHaveText('$1,250');
     await expect(spouse.getByTestId('worked-out')).toContainText('$50,000');
+    await checkA11y(spouse, 'A shared report');
 
     // Reading it saves nothing and leaves their own calculation alone
     expect(server.tables.zakat_calculations).toHaveLength(1);
@@ -106,7 +109,7 @@ test('a spouse opens the report from the link, and sees changes to it', async ({
     await expect(spouse.getByText('From test@example.com')).toBeVisible();
 
     // The owner changes the amounts
-    await page.getByRole('button', { name: 'Close' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
     await page.getByRole('button', { name: 'Edit amounts' }).click();
     await page.getByRole('textbox', { name: /checking/i }).fill('60000');
     await page.goto('/?step=results');
@@ -120,7 +123,7 @@ test('a spouse opens the report from the link, and sees changes to it', async ({
     expect(server.sent.filter(text => text.includes(key) || text.includes(key.replace(/-/g, '+').replace(/_/g, '/')))).toEqual([]);
     expect(JSON.stringify(server.tables)).not.toMatch(/50000|60000|bradford/);
 
-    await spouse.getByRole('button', { name: 'Close' }).click(); // A new account is asked where to keep its data
+    await spouse.getByRole('dialog').getByRole('button', { name: 'Close' }).click(); // A new account is asked where to keep its data
     await spouse.getByRole('button', { name: /^Remove/ }).click();
     await spouse.getByRole('button', { name: 'Remove report' }).click();
     await expect(spouse.getByText('Shared with you')).toHaveCount(0);

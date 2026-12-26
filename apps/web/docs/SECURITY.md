@@ -121,6 +121,14 @@ Plaid `access_tokens` allow withdrawal of data and are treated as critical secre
 
 The browser encrypts these rows with the account's key before it saves them. In Managed Mode, the key is in `user_profiles.managed_key` under Row Level Security, so someone with full access to the database could read the data. In Sovereign Mode, they could not. See [Encryption of Saved Assets, Bank Data and Donations](PLAID_USER_KEY_ENCRYPTION.md).
 
+### 6.6 Shared Reports (Client-Side)
+
+A share in `zakat_calculation_shares` holds a copy of one report, encrypted with its own AES-256-GCM key.
+
+- **Key:** Only in the link that the owner sends, after the `#`, which browsers don't send to a server. A script at the top of `index.html` moves it to `localStorage` before other scripts load. The owner's copy of the key is in `encrypted_symmetric_key`, locked with the key that encrypts their reports
+- **Access:** Row Level Security returns the row only to the owner and to the recipient's confirmed email address. Recipients can read and remove a share, not change it. Owners can change only the encrypted copy and its locked key
+- **Code:** `src/lib/reportShares.ts`
+
 ---
 
 ## 7. Identity and Access Management
