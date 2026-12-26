@@ -108,12 +108,12 @@ test.describe('Auto-save for signed-in users', () => {
         await update.click({ timeout: 20000 });
         await expect(page.getByText('Could not save calculation.', { exact: true })).toBeVisible();
         await expect(update).toBeVisible();
-        await expect(page.getByText(/Silver: \$30\.00/)).toBeVisible();
+        await expect(page.getByTestId('prices')).toContainText('silver $30.00');
         expect(rows).toEqual(before);
 
         isOffline = false;
         await update.click();
-        await expect(page.getByText(/Silver: \$40\.00/)).toBeVisible();
+        await expect(page.getByTestId('prices')).toContainText('silver $40.00');
         await expect(update).toHaveCount(0);
         expect(rows).not.toEqual(before);
     });
@@ -139,6 +139,6 @@ test('an account with a saved report opens it from home, without a second start 
     // The report was saved to the account. A new visit has nothing open in the browser.
     await page.addInitScript(() => localStorage.removeItem('zakat-calculator-data'));
     await page.goto('/');
-    await expect(page.getByRole('button', { name: 'Start New Calculation' })).toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole('button', { name: 'New calculation' })).toBeVisible({ timeout: 20000 });
     await expect(page.getByRole('button', { name: 'Start Calculating' })).toHaveCount(0);
 });

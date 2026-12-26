@@ -49,7 +49,7 @@ test('a phrase made in Settings opens the data when the browser has lost the key
     const phrase = await page.locator('.select-all').innerText();
     expect(phrase.trim().split(/\s+/)).toHaveLength(12);
     expect(await keys(page)).not.toContain('zakat-vault-wrapped-dek');
-    await page.getByRole('button', { name: "I've Saved the Phrase" }).click();
+    await page.getByRole('button', { name: 'I saved the phrase' }).click();
     await expect(page.getByRole('button', { name: 'Make a new recovery phrase' })).toBeVisible();
 
     await page.evaluate(() => new Promise<void>(resolve => {

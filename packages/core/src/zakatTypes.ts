@@ -79,6 +79,10 @@ export interface ZakatFormData {
     hasTaxPayments: boolean;
     hasCrypto: boolean;
     hasTrusts: boolean;
+    // These three only decide which pages the website shows. Their amounts always count.
+    hasCash?: boolean;
+    hasInvestments?: boolean;
+    hasRetirement?: boolean;
 
     // Liquid Assets
     checkingAccounts: number;

@@ -18,7 +18,7 @@
 
 import { useState } from "react";
 import { FundAmounts, FundType, ZakatFormData, ZakatMethodologyConfig, formatCurrency } from "@zakatflow/core";
-import { Info, Plus, Trash } from "@phosphor-icons/react";
+import { Trash } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { StepContent } from "@/content/steps";
@@ -68,20 +68,11 @@ export function UKPensions({ data, updateData, config }: UKPensionsProps) {
 
   return (
     <div className="space-y-6">
-      {!rates && (
-        <div className="flex items-start gap-3 p-4 rounded-lg bg-tertiary/10 border border-tertiary/30">
-          <Info className="w-5 h-5 shrink-0 mt-0.5 text-tertiary" />
-          <p className="text-sm text-foreground">
-            Your pensions will be left out, and your result will be shown as a subtotal.
-          </p>
-        </div>
-      )}
-      <div>
-        <h3 className="font-semibold text-foreground">Workplace and personal pensions</h3>
-        <p className="text-sm text-muted-foreground">
-          Include SIPPs. Your pension statement or app shows the fund type. Not sure? Choose Shares.
-        </p>
-      </div>
+      {!rates && <p role="status">Your pensions will be left out, and your result will be shown as a subtotal.</p>}
+      <p className="text-muted-foreground">
+        Your statement or app shows the type of fund. Not sure? Choose Shares. Leave out final salary (defined benefit) pensions and
+        the State Pension. They count only once they are paid to you.
+      </p>
       {rows.map((type) => {
         const value = funds[type] ?? 0;
         const rate = rates?.[type];
@@ -108,27 +99,21 @@ export function UKPensions({ data, updateData, config }: UKPensionsProps) {
                 }}><Trash className="w-5 h-5" /></Button>
               )}
             </div>
-            <CurrencyInput label="Pension value" value={value} onChange={(v) => change({ ...funds, [type]: v })} testId={`pension-${type}`} />
-            {value > 0 && rate !== undefined && (
-              <div className="p-3 bg-accent rounded-lg text-sm">
-                <span className="text-muted-foreground">Zakatable amount: </span>
-                <span className="font-semibold text-primary">{formatCurrency(value * rate, data.currency)} ({Math.round(rate * 100)}% of the value)</span>
-              </div>
-            )}
+            <CurrencyInput
+              label="Pension value"
+              value={value}
+              onChange={(v) => change({ ...funds, [type]: v })}
+              note={value > 0 && rate !== undefined && `${formatCurrency(value * rate, data.currency)} counts (${Math.round(rate * 100)}% of the value)`}
+              testId={`pension-${type}`}
+            />
           </div>
         );
       })}
       {free.length > 0 && (
         <Button variant="outline" className="min-h-12 gap-2" onClick={() => setRows([...rows, free[0].type])}>
-          <Plus className="w-4 h-4" /> Add another type of fund
+          Add another type of fund
         </Button>
       )}
-      <div className="p-4 bg-muted/50 rounded-lg space-y-1">
-        <p className="text-sm font-semibold text-foreground">Leave these out</p>
-        <p className="text-sm text-muted-foreground">
-          Final salary (defined benefit) pensions and the State Pension count only once they are paid to you.
-        </p>
-      </div>
     </div>
   );
 }

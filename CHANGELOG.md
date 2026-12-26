@@ -8,10 +8,67 @@ All notable changes to this project will be documented in this file.
 - **Repaid bad debt, Hanbali**: Zakat is due for every year it was owed, the view that *Al-Insaf* calls the correct one of the school. The calculator counted one year. It now asks how many years the debt was owed, as it does for Shafi'i.
 
 ### Added
-- **Leaving an employer at 55 or later**: Its 401(k) or 403(b) no longer has the 10% penalty, so the website asks about it. Sheikh Joe Bradford's method counts that plan from then. Methods that deduct the penalty stop deducting it. IRAs are not affected.
-- **529 plans**: The Methodology page gives the rulings of AMJA and Sheikh Joe Bradford, and says that we found none for the other methods.
+- **Leaving an employer at 55 or later**: Its 401(k) or 403(b) no longer has the 10% penalty, so the website asks about it. Sheikh Joe Bradford's method counts that plan from then. Methods that deduct the penalty stop deducting it. IRAs are not affected. If only part of the balance is from that employer, only that part changes.
+- **529 plans**: The Methodology page gives the rulings of AMJA and Sheikh Joe Bradford, and says where we found none.
 - **ZMCS v1.3.0**: Optional fields `retirement.separation_age` and `education_savings`.
 - **Platform principles**: `docs/architecture/PLATFORM_PRINCIPLES.md` says how ZakatFlow adds methods, countries and languages.
+
+## [Website: home, reports, donations, accounts and settings] - 2026-12-26
+
+### Added
+- **Change or delete a donation**: Click it in the list. The Edit button did nothing before.
+- **Total of your accounts** at the top of Accounts.
+
+### Changed
+- **Home**: It starts with what is left to give, then your reports, donations and accounts. A new calculation is always one click away.
+- **Donations**: One button adds a donation. The page says when the Zakat is due. A newer calculation is offered as a line on the page instead of a pop-up.
+- **Reports**: What others shared with you is on the same page as your own reports, instead of behind a tab.
+- **Add an account**: Linking a bank comes first. Each way has its own address, so Back returns to the choice.
+- **Checking a statement**: Each amount has its own block that fits a phone, and is marked if AI was not sure.
+- **Settings**: Four groups in plain words. Your method, your nisab and your spouse are set on the page itself.
+
+### Fixed
+- **First visit to Donations**: It could start the Zakat year on two different dates. It is now one year that ends today, because the Zakat is due once you have worked it out.
+- **Zakat year in Settings**: The date you chose was not saved.
+- **Hijri dates**: A Zakat year that you count in the Hijri calendar now ends after a Hijri year, not a Gregorian one.
+- **Starting the next year**: It no longer brings back the amount you just finished giving.
+- **Receipts**: If AI can't read a receipt, the page says so. It no longer guesses which group a donation is for from the name of the organization.
+
+## [Website: a shorter result and report] - 2026-12-26
+
+### Added
+- **Compare methods on the result**: One tap shows what each method would give for the same amounts. Choosing another method changes the report.
+- **What to do next**: The result says how much to give, when to count again and where the report is kept.
+- **Share page**: Sharing ZakatFlow has its own page instead of a panel on the result.
+
+### Changed
+- **One list from amounts to Zakat**: Every amount and debt has one row with how much of it counted and why. It replaces the tables, the summary and the separate notes.
+- **PDF**: The same list on white paper, usually one page, and less than a tenth of the earlier file size.
+- **Give feedback** is in the footer of every page instead of a survey on the result.
+
+### Fixed
+- **Reports on a phone**: Debts no longer overlap in the table, and every amount has a label.
+- **Rounding**: The amount could be $1 lower on the page than in the PDF.
+
+## [Website: a shorter calculator that explains itself] - 2026-12-26
+
+### Changed
+- **Start**: The first page asks what you have, and only those pages follow. Someone with only cash gets to the result in 4 taps. Country, method, and whether you count for yourself or with your spouse are on the same page, under Change.
+- **Guidance**: Each page says in one sentence what your method does. "Why?" next to a sentence or a box opens the ruling of your method and what is true for every method. The other methods are one link away.
+- **Running total**: The bar at the bottom shows what counts so far. An amount that counts in part shows how much of it counts.
+- **Amounts your method ignores**: The calculator no longer asks for them. You can still enter them to compare methods.
+- **Before the result**: The last page lists what you did not tick, so that nothing is forgotten.
+- **Statements**: Each page can read a statement and puts the amounts on the pages they belong to. Statements are read one at a time. The separate page that took several at once is gone.
+- **Moving around**: "2 of 5" opens the list of pages. Swiping no longer changes the page, because it was easy to do by accident.
+
+### Fixed
+- **Sources of rulings**: The calculator said one thing and its longer text another about an old debt that is repaid. It now shows what your method says, and that the calculator counts one year. A quotation that we could not find in Dr. Al-Qaradawi's work and a wrong book reference are gone. The 30% share of long-term investments names its real source.
+- **Nisab during the year**: The guidance now says what your method rules when your wealth drops below the nisab for a while.
+- **Rent with the Al-Qaradawi method**: The page told people to leave out rent they had entered as cash, which takes 2.5% instead of the 10% of this method. It now says to enter the rent there and take it out of the cash.
+- **Rulings that follow the documents**: Where the calculator, the Methodology page and our documents differed, the text now follows the documents. This covers Maliki debts, the debts of a business, 529 plans, tokens you only use, and property you haven't decided about. The Methodology page now also covers a dip below the nisab, repaid bad debts, and the retirement rules of Imam Tahir Anwar and NZF.
+- **Rulings come from the ZMCS config**: The guidance in the calculator no longer checks which method you chose. It reads the method's config, which can now also say what a drop below the nisab does, whether undecided property counts, whether debts are first set against surplus belongings, and what the list of methods says.
+- **iPhone**: After choosing a page from the list of pages, the calculator scrolls again.
+- **Landing page menu**: It no longer runs off the side of narrow phones and tablets.
 
 ## [Every rule in the methodology config] - 2026-12-26
 

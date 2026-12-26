@@ -31,3 +31,13 @@ test('the landing page example matches the methodology page, and its chart label
     await expect(page).toHaveURL(/\/methodology#case-study$/);
     await expect(page.locator('#case-study')).toContainText(amount);
 });
+
+test('the menu stays inside the window when the button joins it', async ({ page }) => {
+    for (const width of [320, 375, 768, 1024]) {
+        await page.setViewportSize({ width, height: 700 });
+        await page.goto('/');
+        await page.getByRole('heading', { name: 'Where your amounts are kept' }).scrollIntoViewIfNeeded();
+        await expect(page.getByRole('banner').getByText('Start Calculating')).toBeAttached();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+});

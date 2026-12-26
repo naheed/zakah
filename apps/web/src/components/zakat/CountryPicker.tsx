@@ -59,7 +59,7 @@ export function CountryPicker({ data, updateData, className }: CountryPickerProp
         </Select>
       </div>
       {changedWithAmounts && (
-        <p role="status" className="mt-3 p-4 rounded-lg bg-tertiary/10 border border-tertiary/30 text-sm text-foreground">
+        <p role="status" className="mt-3 text-tertiary font-semibold">
           The amounts you already entered are not converted. They now count as {currencySymbol(data.currency)}, so please check them.
         </p>
       )}

@@ -24,22 +24,22 @@ it.each([
     ['a guest', null, 'local'], ['a guest who has not chosen', null, null], ['an account that keeps data on this device', ME, 'local'],
 ])('offers no account phrase to %s, because it would replace or bypass their own key', (_who, user, mode) => {
     show(user, mode);
-    screen.getByText('THIS DEVICE');
-    expect(screen.queryByRole('button', { name: /upgrade/i })).toBeNull();
+    screen.getByText('On this device only');
+    expect(screen.queryByRole('button', { name: /hold the key/i })).toBeNull();
 });
 
 it.each([['sovereign', 'unlocked'], ['managed', 'unavailable']])('offers no phrase when the account is %s and %s', (mode, status) => {
     show(ME, mode, status);
-    expect(screen.queryByRole('button', { name: /upgrade/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /hold the key/i })).toBeNull();
 });
 
 it('shows the phrase, and switches only after the person says it is saved', async () => {
     show(ME, 'managed');
-    fireEvent.click(screen.getByRole('button', { name: /upgrade/i }));
-    fireEvent.click(screen.getByRole('button', { name: /generate phrase/i }));
+    fireEvent.click(screen.getByRole('button', { name: /hold the key/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show my recovery phrase' }));
     await screen.findByText('twelve words');
     expect(finish).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: /saved the phrase/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'I saved the phrase' }));
     await waitFor(() => expect(finish).toHaveBeenCalledOnce());
 });
 
@@ -52,7 +52,7 @@ it.each([
     await screen.findByText('device words');
     expect(initializeVault).not.toHaveBeenCalled();
     expect(finish).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: /saved the phrase/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'I saved the phrase' }));
     await waitFor(() => expect(finish).toHaveBeenCalledOnce());
 });
 

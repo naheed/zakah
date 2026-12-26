@@ -17,8 +17,11 @@
 
 import { fieldToStepMapping, type ZakatFormData } from '@zakatflow/core';
 
-/** The switch that has to be on before the engine counts the amounts entered in a step. */
+/** The switch that shows a step. The engine also needs it before it counts the amounts, except for the first three. */
 const STEP_FLAGS: Partial<Record<string, keyof ZakatFormData>> = {
+    'liquid-assets': 'hasCash',
+    'investments': 'hasInvestments',
+    'retirement': 'hasRetirement',
     'precious-metals': 'hasPreciousMetals',
     'crypto': 'hasCrypto',
     'trusts': 'hasTrusts',
@@ -30,8 +33,8 @@ const STEP_FLAGS: Partial<Record<string, keyof ZakatFormData>> = {
 };
 
 /**
- * The category switches to turn on for amounts that were imported rather than typed into their
- * own step. Without them the engine ignores the amounts.
+ * The switches to turn on for amounts that were imported rather than typed into their
+ * own step. Without them the amounts have no page, and most are ignored.
  */
 export function getCategoryFlags(amounts: Partial<ZakatFormData>): Partial<ZakatFormData> {
     const flags: Partial<Record<keyof ZakatFormData, boolean>> = {};

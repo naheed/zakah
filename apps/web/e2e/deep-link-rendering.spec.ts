@@ -63,15 +63,16 @@ test.describe('Links to a methodology or step', () => {
 
     test('?methodology= selects it', async ({ page }) => {
         await page.goto('/?methodology=tahir_anwar&step=setup');
-        await expectStep(page, 'Personalize Your Calculation');
-        await expect(page.locator('#tahir_anwar')).toBeChecked();
+        await expectStep(page, 'What do you have?');
+        await expect(page.getByText('Method: Imam Tahir Anwar')).toBeVisible();
     });
 
     test('each step explains the rule of the chosen methodology', async ({ page }) => {
         for (const step of ['investments', 'liabilities']) {
             await page.goto(`/?methodology=uk_nzf&step=${step}`);
+            await page.getByRole('button', { name: /^Why\? (Investments|What you owe)$/ }).click();
             await expect(page.getByText("UK, based on NZF's published guidance")).toBeVisible();
-            await expect(page.getByText('Sheikh Joe Bradford')).toHaveCount(0);
+            await expect(page.getByText(/^(Long-term investments use the 30% rule|Under Sheikh Joe Bradford)/)).toHaveCount(0);
         }
     });
 

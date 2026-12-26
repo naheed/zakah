@@ -16,6 +16,7 @@
  */
 
 import { Link } from "react-router-dom";
+import { AnalyticsEvents, trackEvent } from "@/lib/analytics";
 
 interface FooterProps {
   className?: string;
@@ -50,6 +51,15 @@ export function Footer({ className = "" }: FooterProps) {
           >
             About
           </Link>
+          <a
+            href="https://forms.gle/PrsqKbRZpkJS4tyh7"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackEvent("Feedback", AnalyticsEvents.FEEDBACK.SURVEY_CLICK)}
+            className="text-primary hover:underline"
+          >
+            Give feedback
+          </a>
         </div>
 
         {/* Beta Disclaimer */}

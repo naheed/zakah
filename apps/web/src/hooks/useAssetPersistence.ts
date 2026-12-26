@@ -337,7 +337,7 @@ export function useAssetPersistence() {
         return accounts.map(account => {
             const latest = snapshots.find(snapshot => snapshot.account_id === account.id);
             return {
-                account: { ...account, type: account.type as AccountType, mask: account.mask || '', balance: latest?.total_value || 0 } as AssetAccount,
+                account: { ...account, type: account.type as AccountType, mask: account.mask || '', balance: latest?.total_value || 0, statement_date: latest?.statement_date } as AssetAccount,
                 snapshotId: latest?.id,
             };
         });

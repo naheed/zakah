@@ -53,6 +53,7 @@ export const AMJA_CONFIG: ZakatMethodologyConfig = {
         author: 'ZakatFlow Official (based on AMJA fatwas)',
         description: 'AMJA collective ijtihād: net-withdrawable retirement, stocks as exploited assets (dividends only), jewelry exempt, currently-due debt deduction only.',
         ui_label: 'AMJA Standard',
+        ui_summary: 'Assembly of Muslim Jurists of America. Long-term shares and jewelry are left out.',
         tooltip: 'AMJA collective ijtihād: net-withdrawable retirement, stocks as exploited assets, jewelry exempt, currently-due debt deduction only.',
         scholar_url: 'https://www.amjaonline.org/fatwa/en/',
         tier: 'official',
@@ -67,6 +68,7 @@ export const AMJA_CONFIG: ZakatMethodologyConfig = {
             default_standard: 'silver',
             gold_grams: 85.0,
             silver_grams: 595.0,
+            year_rule: 'continuous', // ZAKAT_JURISPRUDENCE.md, section 2.3
             description: 'Silver standard (lower threshold) is the safer option, ensuring more people fulfill their obligation.',
             tooltip: 'Silver standard (lower threshold) is the safer option, ensuring more people fulfill their obligation.',
         },
@@ -187,6 +189,13 @@ export const AMJA_CONFIG: ZakatMethodologyConfig = {
                 zakatable: true,
                 rate: 1.0,
                 description: 'Land held for appreciation: zakatable annually (trade goods by intent).',
+            },
+            undecided: {
+                zakatable: true,
+                reference: {
+                    authority: 'AMJA fatwa 76477',
+                    url: 'https://www.amjaonline.org/fatwa/en/76477/paying-zakat-on-land-when-i-am-unsure-what-i-intend-to-do-with-it',
+                },
             },
             description: 'AMJA: Rental property value NOT zakatable; rental income IS. Property for sale or land banking is trade goods.',
             tooltip: 'Rental property value NOT zakatable; rental income IS. Property for sale is trade goods.',

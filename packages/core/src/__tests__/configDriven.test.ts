@@ -20,6 +20,9 @@ const NOT_CALCULATED: Record<string, string> = {
     'assets.real_estate.rental_property.zakatable': 'the value of a rental property is never asked for',
     'assets.business.fixed_assets_rate': 'equipment is never asked for',
     'assets.education_savings.zakatability': 'the balance of a 529 plan is never asked for',
+    'thresholds.nisab.year_rule': 'the calculator explains it, and the person decides if their hawl started again',
+    'assets.real_estate.undecided.zakatable': 'the calculator explains which box a property belongs in',
+    'liabilities.personal_debt.surplus_assets_first': 'the calculator asks for it before the debts are entered',
     'liabilities.commercial_debt': 'business debts are not asked for separately',
 };
 

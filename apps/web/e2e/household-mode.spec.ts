@@ -6,6 +6,7 @@ test('household mode leaves out assets that belong to children', async ({ page }
     await page.goto('/settings');
     await expect(page.getByText('Leave out assets that belong to your children.')).toBeVisible();
     await expect(page.getByText('Children are encouraged to work out their own Zakat separately')).toBeVisible();
-    await page.getByRole('button', { name: 'Toggle' }).click();
-    await expect(page.getByText('On', { exact: true })).toBeVisible();
+    const household = page.getByRole('switch', { name: 'Include my spouse' });
+    await household.click();
+    await expect(household).toBeChecked();
 });

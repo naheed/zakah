@@ -16,9 +16,10 @@ test.describe('Methodology page', () => {
         for (const id of linkedSections) await expect(page.locator(`#${id}`), `#${id}`).toHaveCount(1);
     });
 
-    test('a "learn more" link scrolls to its section', async ({ page }) => {
+    test('"Compare what each method says" scrolls to its section', async ({ page }) => {
         await page.goto('/?step=investments');
-        await page.getByRole('link', { name: /Learn more about this ruling/ }).first().click();
+        await page.getByRole('button', { name: 'Why? Investments' }).click();
+        await page.getByRole('link', { name: 'Compare what each method says' }).click();
         await expect(page).toHaveURL(/\/methodology\?methodology=\w+#stocks$/);
         await expect(page.locator('#stocks')).toBeInViewport({ timeout: 10000 });
     });

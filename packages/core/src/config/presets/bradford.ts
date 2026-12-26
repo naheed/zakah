@@ -26,6 +26,7 @@ export const bradford: ZakatMethodologyConfig = {
         author: 'ZakatFlow Official',
         description: 'Contemporary rulings optimized for modern assets (401k, Crypto) where classical texts are silent. This is the default setting for ZakatFlow.',
         ui_label: 'Sheikh Joe Bradford',
+        ui_summary: '30% of long-term shares. Retirement accounts from age 59½. Jewelry counts.',
         tier: 'official',
         tooltip: "Contemporary rulings optimized for modern assets (401k, Crypto) where classical texts are silent.",
         scholar_url: 'https://simplezakatguide.com',

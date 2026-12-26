@@ -30,27 +30,28 @@ export const simpleModeInputs = {
   cash: [
     {
       id: 'cash',
-      label: 'Total Cash & Savings',
+      label: 'All your cash and savings',
+      description: 'Bank accounts, cash at home, payment apps',
       fields: ['checkingAccounts', 'savingsAccounts', 'cashOnHand', 'digitalWallets', 'foreignCurrency'],
     },
   ],
   investments: [
     {
       id: 'passive-investments',
-      label: 'Long-Term Stocks & Funds',
-      description: 'Stocks, index funds and ETFs you buy and hold',
+      label: 'Shares and funds you keep long term',
+      description: 'Stocks, index funds and ETFs',
       fields: ['passiveInvestmentsValue', 'investmentFunds.equity', 'investmentFunds.shariah', 'investmentFunds.property', 'investmentFunds.mixed', 'reitsValue'],
     },
     {
       id: 'bonds',
-      label: 'Bonds & Bond Funds',
+      label: 'Bonds and bond funds',
       description: 'At what you would get back, without the interest',
       fields: ['investmentFunds.fixed_income'],
     },
     {
       id: 'active-investments',
-      label: 'Active Trading',
-      description: 'Stocks you hold short-term to sell for a gain',
+      label: 'Shares you trade',
+      description: 'Held for a short time to sell for a gain',
       fields: ['activeInvestments'],
     },
     {
@@ -60,7 +61,7 @@ export const simpleModeInputs = {
     },
     {
       id: 'retirement',
-      label: 'Retirement Accounts',
+      label: 'Retirement accounts',
       description: 'Vested 401(k) and IRA balances',
       fields: ['fourOhOneKVestedBalance', 'traditionalIRABalance', 'rothIRAContributions', 'rothIRAEarnings'],
     },
@@ -68,21 +69,22 @@ export const simpleModeInputs = {
   metals: [
     {
       id: 'investment-metals',
-      label: 'Gold & Silver Investments',
-      description: 'Bars, coins and funds that hold the metal',
+      label: 'Gold and silver coins and bars',
+      description: 'Also funds that hold the metal',
       fields: ['goldInvestmentValue', 'silverInvestmentValue', 'investmentFunds.gold'],
     },
     {
       id: 'jewelry',
-      label: 'Gold & Silver Jewelry',
-      description: 'Jewelry you wear, at melt value. Some methodologies exempt it.',
+      label: 'Gold and silver jewelry',
+      description: 'The value of the metal only. Some methods leave out jewelry you wear.',
       fields: ['goldJewelryValue', 'silverJewelryValue'],
     },
   ],
   debts: [
     {
       id: 'debts',
-      label: 'Total Debts Due Now',
+      label: 'All debts due now',
+      description: 'Credit cards, bills, this month\'s loan payments',
       fields: ['creditCardBalance', 'unpaidBills', 'monthlyLivingExpenses'],
     },
   ],

@@ -15,47 +15,26 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZakatFormData } from "@zakatflow/core";
 import { illiquidAssetsContent } from "@/content/steps";
+import type { AssetStepProps } from "@/hooks/useDocumentExtraction";
+import { AmountFields } from "../AmountFields";
 import { AssetStepWrapper } from "../AssetStepWrapper";
-import { CurrencyInput } from "../CurrencyInput";
-import { UploadedDocument } from "@zakatflow/core";
-import { AssetStepProps, getDocumentContributionsForField } from "@/hooks/useDocumentExtraction";
 
-export function IlliquidAssetsStep({ data, updateData, uploadedDocuments, onDocumentAdded, onRemoveDocument, questionNumber }: AssetStepProps) {
-  const isHousehold = data.isHousehold;
-
+export function IlliquidAssetsStep(props: AssetStepProps) {
   return (
     <AssetStepWrapper
+      {...props}
       content={illiquidAssetsContent}
       stepId="illiquid-assets"
-      questionNumber={questionNumber}
-      data={data}
-      updateData={updateData}
-      uploadedDocuments={uploadedDocuments}
-      onDocumentAdded={onDocumentAdded}
-      onRemoveDocument={onRemoveDocument}
       showUpload={false}
       householdReminder="Include illiquid assets owned by you and your spouse. Leave out children's assets."
     >
-      <CurrencyInput
-        label="Illiquid Assets Value"
-        description="Art, antiques, collectibles held for sale"
-        householdDescription="Combined illiquid assets for you and your spouse"
-        isHousehold={isHousehold}
-        value={data.illiquidAssetsValue}
-        onChange={(value) => updateData({ illiquidAssetsValue: value })}
-        documentContributions={getDocumentContributionsForField(uploadedDocuments, 'illiquidAssetsValue')}
-      />
-      
-      <CurrencyInput
-        label="Livestock Value"
-        description="Animals raised for sale"
-        householdDescription="Combined livestock value for you and your spouse"
-        isHousehold={isHousehold}
-        value={data.livestockValue}
-        onChange={(value) => updateData({ livestockValue: value })}
-        documentContributions={getDocumentContributionsForField(uploadedDocuments, 'livestockValue')}
+      <AmountFields
+        {...props}
+        fields={[
+          { field: "illiquidAssetsValue", label: "Art, antiques and collectibles for sale", help: "Leave out your car, and things you plan to keep." },
+          { field: "livestockValue", label: "Livestock for sale", help: "Animals you raise to sell." },
+        ]}
       />
     </AssetStepWrapper>
   );
