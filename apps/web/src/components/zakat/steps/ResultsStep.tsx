@@ -190,8 +190,8 @@ export function ResultsStep({
 
   const handleUseTodaysPrices = async (prices: ReportPrices) => {
     if (!activeSavedId) return;
-    setPriceSource(prices);
-    await updateCalculation(activeSavedId, data, calculationName, prices);
+    // If it can't be saved, the report keeps its own prices and the person can try again
+    if (await updateCalculation(activeSavedId, data, calculationName, prices)) setPriceSource(prices);
   };
 
   // Mark report as ready and Auto-Save when viewing results
@@ -221,8 +221,8 @@ export function ResultsStep({
         if (activeSavedId) {
           // Update existing
           console.debug('[AutoSave] Updating existing calculation:', activeSavedId);
-          await updateCalculation(activeSavedId, data, calculationName);
-          if (shownPrices.asOf) setPriceSource(shownPrices);
+          const result = await updateCalculation(activeSavedId, data, calculationName);
+          if (result && shownPrices.asOf) setPriceSource(shownPrices);
         } else {
           // Create new
           console.debug('[AutoSave] Creating new calculation');
