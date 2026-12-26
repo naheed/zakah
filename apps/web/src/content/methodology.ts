@@ -18,6 +18,7 @@
 
 import { Gavel, Scales, Calendar, Wallet, TrendUp, ShieldCheck, CurrencyBtc, Coins, Buildings, Storefront, HandCoins, Users, ListNumbers, BookOpen, Warning } from "@phosphor-icons/react";
 import { ZAKAT_PRESETS, type ZakatMethodologyConfig } from "@zakatflow/core";
+import { METHODS } from "@/lib/methods";
 
 export const header = {
     title: "Methodology & References",
@@ -310,7 +311,22 @@ export const stocks = {
         text: "If a company derives <5% revenue from impermissible sources (interest, alcohol, gambling), that portion of dividends must be donated to charity—separate from Zakat."
     }
 };
-const education = ({ assets }: ZakatMethodologyConfig) => assets.education_savings?.description ?? "";
+const names = (configs: ZakatMethodologyConfig[]) => configs.map(({ meta }) => meta.ui_label ?? meta.name).join(", ");
+
+/** The ruling on 529 plans in each config, once per source, and the methods that have none */
+function getEducationRulings() {
+    const configs = METHODS.map((method) => ZAKAT_PRESETS[method]);
+    const sources = new Set(configs.flatMap(({ assets }) => assets.education_savings?.reference.url ?? []));
+    const missing = configs.filter(({ assets }) => !assets.education_savings);
+    return [
+        ...[...sources].map((url) => {
+            const followers = configs.filter(({ assets }) => assets.education_savings?.reference.url === url);
+            const { description, reference } = followers[0].assets.education_savings!;
+            return { label: `529 Plans, ${names(followers)}`, text: `${description} Source: ${reference.authority}.${followers.length > 1 ? " For the methods here with no ruling of their own, following it is our reading." : ""}` };
+        }),
+        ...(missing.length ? [{ label: `529 Plans, ${names(missing)}`, text: "We found no ruling, so ask a scholar." }] : []),
+    ];
+}
 
 export const retirement = {
     id: "retirement",
@@ -395,9 +411,7 @@ export const retirement = {
         title: "Education Accounts (529 / ESA / UTMA)",
         intro: "Education savings have unique considerations:",
         points: [
-            { label: "529 Plans, AMJA", text: education(ZAKAT_PRESETS.amja) },
-            { label: "529 Plans, Sheikh Joe Bradford", text: education(ZAKAT_PRESETS.bradford) },
-            { label: "529 Plans, other methods", text: "Methods that count what you could take out of a retirement account today follow AMJA here. So do Hanafi and Shafi'i, because we found no ruling of these schools. We found no ruling by Imam Tahir Anwar, so ask a Hanafi scholar." },
+            ...getEducationRulings(),
             { label: "Shariah Compliance", text: "Verify the underlying investments are halal. Many 529 plans invest in bonds or mixed funds." },
             { label: "Coverdell ESA", text: "A similar account to a 529 plan. Ask a scholar whether the same rule applies." },
             { label: "UTMA/UGMA", text: "Belongs to the child. Leave it out of your household calculation. Children are encouraged to work out their own Zakat separately." }

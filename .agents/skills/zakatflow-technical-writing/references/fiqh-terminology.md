@@ -48,7 +48,7 @@ Introduce the plain-English concept first, then cite the term below. Use consist
 
 ## 3. Canonical 8-Methodology Truth Matrix (ZMCS v1.1.0)
 
-Always cross-check against `packages/core/src/config/presets/*.ts` if a preset changes.
+Always cross-check against `packages/core/src/config/methods/*.json` if a preset changes.
 
 | Preset ID | Name | ZMCS | Default Nisab | Personal Jewelry | Passive Stocks | Retirement (Traditional) | Rental Income | Land Banking | DeFi LP Principal | Debt Deduction | Hawl Continuity |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |

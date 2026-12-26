@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZAKAT_PRESETS, type ZakatFormData, getRetirementAge } from '@zakatflow/core';
+import { ZAKAT_PRESETS, type ZakatFormData, getRetirementAge, DEFAULT_CONFIG } from '@zakatflow/core';
 import { isUK } from '@/lib/region';
 import { isFieldUsed } from '@/lib/countedAmounts';
 
@@ -23,7 +23,7 @@ const percent = (rate: number) => `${Math.round(rate * 100)}%`;
 
 /** What the chosen method does on each page, in a sentence or two. It follows the method's own settings, as the calculator does. */
 export function getPageRule(stepId: string, data: ZakatFormData): string {
-    const { assets, liabilities } = ZAKAT_PRESETS[data.madhab] ?? ZAKAT_PRESETS.bradford;
+    const { assets, liabilities } = ZAKAT_PRESETS[data.madhab] ?? DEFAULT_CONFIG;
     switch (stepId) {
         case 'liquid-assets':
             return 'All of it counts, except interest.';

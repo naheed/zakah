@@ -18,6 +18,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { type ZakatCalculationResult, type ZakatFormData, addYears, formatHijri, fromHijri, parseDay, toDay, toHijri } from "@zakatflow/core";
+import { getDonationsLink } from "@/lib/donationCurrency";
 import { getGiveAway } from "@/lib/reportRows";
 
 interface NextStepsProps {
@@ -48,7 +49,7 @@ export function NextSteps({ data, result, format, isSignedIn, share }: NextSteps
       <ul className="mt-2">
         {zakatDue > 0 && (
           <Step title={`Give ${format(zakatDue)} in Zakat`}>
-            You can give it in parts. <StepLink to={`/donations?zakatDue=${zakatDue}`}>Record what you give</StepLink>
+            You can give it in parts. <StepLink to={getDonationsLink(zakatDue, data.currency)}>Record what you give</StepLink>
           </Step>
         )}
         {giveAway && <Step title={giveAway.title}>{giveAway.text}</Step>}

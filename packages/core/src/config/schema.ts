@@ -115,6 +115,10 @@ export const MetaSchema = z.object({
     tier: z.enum(['official', 'community']).default('community')
         .describe("Trust tier: 'official' = built-in ZakatFlow preset. 'community' = user/community contributed."),
 
+    /** For the people who maintain this config. No product shows them. */
+    notes: z.array(z.string()).optional()
+        .describe("Notes for the people who maintain this config (v1.3.0): further sources, limits and open questions. Start a note about one field with its path. No product shows them."),
+
     /** Tooltip for the methodology metadata section. */
     tooltip: z.string().optional()
         .describe("User-facing tooltip explaining this section."),

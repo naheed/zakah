@@ -6,6 +6,7 @@ import {
     defaultFormData,
     formatCurrency,
 } from '@zakatflow/core';
+import { METHODS } from '@/lib/methods';
 
 export const AHMED_PROFILE: ZakatFormData = {
     ...defaultFormData,
@@ -89,7 +90,7 @@ export const calculateAhmed = (config: ZakatMethodologyConfig) =>
 
 /** Ahmed's Zakat under every official methodology, lowest first. */
 export const getAhmedResults = () =>
-    Object.values(ZAKAT_PRESETS)
+    METHODS.map(method => ZAKAT_PRESETS[method])
         .filter(config => config.meta.tier === 'official')
         .map(config => ({
             label: config.meta.ui_label ?? config.meta.name,

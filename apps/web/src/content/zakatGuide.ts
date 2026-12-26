@@ -24,7 +24,7 @@
  * This file centralizes all UI text content for consistency and easy updates.
  */
 
-import { ZAKAT_PRESETS, type ZakatMethodologyConfig } from '@zakatflow/core';
+import { type ZakatMethodologyConfig } from '@zakatflow/core';
 
 /** The general guidance of a page, for someone who follows this method */
 export const getLearnMore = ({ learnMore }: StepContent, method: ZakatMethodologyConfig) =>
@@ -209,9 +209,8 @@ If a company earns a small part of its income from interest, alcohol or gambling
 };
 
 // [RESTORED_MIDDLE_ASSETS]
-/** A method's own ruling on 529 plans. Without one, a method that counts what you could take out today follows AMJA's. */
-function getEducationRule(own: ZakatMethodologyConfig['assets']['education_savings'], { zakatability }: ZakatMethodologyConfig['assets']['retirement']): string {
-  const rule = own ?? (zakatability === 'net_accessible' ? ZAKAT_PRESETS.amja.assets.education_savings : undefined);
+/** A method's rule for 529 plans, if its config has one */
+function getEducationRule(rule: ZakatMethodologyConfig['assets']['education_savings']): string {
   if (!rule) return '';
   return `\n\n**529 college savings plan:**\n${rule.description} [Source](${rule.reference.url}).${rule.zakatability === 'net_accessible' ? ' Enter it with your cash.' : ''}`;
 }
@@ -239,7 +238,7 @@ Its 401(k) or 403(b) has no penalty anymore, so it counts from then. An IRA stil
 • **The growth** follows the rule for your other retirement accounts.
 
 **HSA:**
-You own it and can use it for medical costs, so cash in it counts in full.${rate < 1 ? ` Money in it that you invested long term counts at ${percent(rate)}.` : ' So does money in it that you invested.'} FSAs and HRAs belong to your employer and don't count.${getEducationRule(education_savings, retirement)}`,
+You own it and can use it for medical costs, so cash in it counts in full.${rate < 1 ? ` Money in it that you invested long term counts at ${percent(rate)}.` : ' So does money in it that you invested.'} FSAs and HRAs belong to your employer and don't count.${getEducationRule(education_savings)}`,
   },
   tips: [
     {

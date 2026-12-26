@@ -31,6 +31,13 @@ export const HIDDEN_COLUMNS = {
   hawl_settings: { hawl_start_date: NO_DATE },
 } as const satisfies Record<string, Record<string, string | number | null>>;
 
+/** Values that have no column. They are only in `encrypted_payload`, so an earlier row doesn't have them. */
+const PAYLOAD_ONLY = {
+  donations: ["currency"],
+  zakat_years: ["currency"],
+} as const;
+type PayloadOnly<Table> = Table extends keyof typeof PAYLOAD_ONLY ? (typeof PAYLOAD_ONLY)[Table][number] : never;
+
 export type SavedTable = keyof typeof HIDDEN_COLUMNS;
 export const SAVED_TABLES = Object.keys(HIDDEN_COLUMNS) as SavedTable[];
 
@@ -51,19 +58,24 @@ const toBase64 = (bytes: Uint8Array) => {
 const fromBase64 = (text: string) => Uint8Array.from(atob(text), character => character.charCodeAt(0));
 
 /** Moves the values of the hidden columns into `encrypted_payload`. Only the columns in `row` are kept. */
-export async function sealRow<T extends object>(table: SavedTable, row: T, key: CryptoKey): Promise<T & { encrypted_payload: string }> {
+export async function sealRow<Table extends SavedTable, T extends object>(
+  table: Table, row: T, key: CryptoKey,
+): Promise<Omit<T, PayloadOnly<Table>> & { encrypted_payload: string }> {
   const values: Row = {};
-  for (const column of Object.keys(HIDDEN_COLUMNS[table])) {
+  const payloadOnly: readonly string[] = (PAYLOAD_ONLY as Partial<Record<SavedTable, readonly string[]>>)[table] ?? [];
+  for (const column of [...Object.keys(HIDDEN_COLUMNS[table]), ...payloadOnly]) {
     const value = (row as Row)[column];
     if (value !== undefined) values[column] = value;
   }
+  const columns = { ...row };
+  for (const name of payloadOnly) delete (columns as Row)[name];
   const iv = crypto.getRandomValues(new Uint8Array(IV_LENGTH));
   const text = new TextEncoder().encode(JSON.stringify(values));
   const encrypted = new Uint8Array(await crypto.subtle.encrypt(context(table, iv), key, text));
   const packed = new Uint8Array(IV_LENGTH + encrypted.length);
   packed.set(iv);
   packed.set(encrypted, IV_LENGTH);
-  return { ...row, ...HIDDEN_COLUMNS[table], encrypted_payload: PREFIX + toBase64(packed) };
+  return { ...columns, ...HIDDEN_COLUMNS[table], encrypted_payload: PREFIX + toBase64(packed) };
 }
 
 export const isSealed = (row: object): boolean => String((row as Row).encrypted_payload ?? "").startsWith(PREFIX);
@@ -78,7 +90,7 @@ export async function openRow<T extends object>(table: SavedTable, row: T, key: 
 
 /** Encrypts a stored row, and opens the result again before anything readable is replaced. */
 export async function sealStoredRow(table: SavedTable, row: Row, key: CryptoKey): Promise<Row> {
-  const sealed = await sealRow(table, row, key);
+  const sealed: Row = await sealRow(table, row, key);
   const opened = await openRow(table, sealed, key);
   for (const column of Object.keys(HIDDEN_COLUMNS[table])) {
     if (JSON.stringify(opened[column]) !== JSON.stringify(row[column])) throw new Error(`${table}.${column} did not survive encryption`);

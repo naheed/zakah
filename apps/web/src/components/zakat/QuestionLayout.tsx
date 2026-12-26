@@ -17,7 +17,7 @@
 
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ZAKAT_PRESETS, type ZakatFormData } from "@zakatflow/core";
+import { ZAKAT_PRESETS, type ZakatFormData, DEFAULT_CONFIG } from "@zakatflow/core";
 import { type StepContent, getLearnMore } from "@/content/steps";
 import { getMethodGuidance } from "@/content/methodGuidance";
 import { getPageRule } from "@/content/pageRules";
@@ -38,7 +38,7 @@ interface QuestionLayoutProps {
 
 /** A page of the calculator: a title, what the chosen method does, and the boxes. "Why?" opens the full rulings in place. */
 export function QuestionLayout({ title, stepId, content, data, updateData, children }: QuestionLayoutProps) {
-  const method = ZAKAT_PRESETS[data.madhab] ?? ZAKAT_PRESETS.bradford;
+  const method = ZAKAT_PRESETS[data.madhab] ?? DEFAULT_CONFIG;
   const guidance = getMethodGuidance(stepId, data);
   const [path, section] = (content.deepLink ?? "/methodology").split("#");
 

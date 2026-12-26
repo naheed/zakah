@@ -16,15 +16,15 @@
  */
 
 import { z } from "zod";
-import { defaultFormData, getPassiveRate, ZAKAT_PRESETS, ZakatFormData } from "@zakatflow/core";
+import { defaultFormData, getPassiveRate, ZAKAT_PRESETS, ZakatFormData, RELEASES } from "@zakatflow/core";
 import { type MetalPrices, perGram } from "../prices.js";
 
 /**
- * The methods this server offers. uk_nzf is on the website only: the server takes US dollars and
- * US accounts, and its app review covers these eight. Every tool must list methods from here,
- * not from ZAKAT_PRESETS.
+ * The methods this server offers, from config/releases.json in the core package. uk_nzf is on the
+ * website only: the server takes US dollars and US accounts, and its app review covers these eight.
+ * Every tool must list methods from here, not from ZAKAT_PRESETS.
  */
-export const MADHAB_IDS = ['bradford', 'hanafi', 'shafii', 'maliki', 'hanbali', 'amja', 'qaradawi', 'tahir_anwar'] as const;
+export const MADHAB_IDS = RELEASES.chat_apps;
 
 const methodsWhere = (counted: boolean) =>
     MADHAB_IDS.filter((id) => ZAKAT_PRESETS[id].assets.precious_metals.jewelry.zakatable === counted).join(', ');
@@ -160,7 +160,7 @@ export const UNDER_59_HALF_ASSUMED =
 
 /** Whether a method treats retirement accounts differently from 59½. A method that counts the full balance doesn't. */
 const dependsOnAge = (madhab: string) =>
-    ['net_accessible', 'conditional_age'].includes((ZAKAT_PRESETS[madhab] ?? ZAKAT_PRESETS.bradford).assets.retirement.zakatability);
+    ['net_accessible', 'conditional_age'].includes(ZAKAT_PRESETS[madhab].assets.retirement.zakatability);
 
 /**
  * Tells the model that a retirement balance was assessed without knowing which side of 59½ the user is on.

@@ -26,8 +26,8 @@
 import type { Madhab, ZakatFormData } from './zakatTypes';
 import { calculateRetirementZakatable, getPassiveRate, getRecoveredDebtRate, getRetirementAge, isFirstAccessAssessment } from './calculators/assets';
 import type { ZakatMethodologyConfig } from './config/types';
-import { RULE_DEFAULTS } from './config/defaults';
-import { ZAKAT_PRESETS } from './config/presets';
+import { DEFAULT_CONFIG, RULE_DEFAULTS } from './config/defaults';
+import { DEFAULT_METHOD, ZAKAT_PRESETS } from './config/presets';
 
 export interface MadhhabRules {
     name: string;
@@ -47,7 +47,7 @@ export const MADHAB_RULES = Object.fromEntries(Object.entries(ZAKAT_PRESETS).map
 export const MODE_RULES = MADHAB_RULES;
 
 export function getMethodologyDisplayName(madhab: Madhab): string {
-    return (MADHAB_RULES[madhab] ?? MADHAB_RULES.bradford).displayName;
+    return (MADHAB_RULES[madhab] ?? MADHAB_RULES[DEFAULT_METHOD]).displayName;
 }
 
 export function getMethodologyDescription(madhab: Madhab): string {
@@ -69,7 +69,7 @@ function summarize(sub: string, parts: [name: string, rate: number][]) {
  * Pass the form data so the retirement line matches the person's age.
  */
 export function getAssetRuleExplanations(madhab: Madhab, data?: ZakatFormData) {
-    const config = ZAKAT_PRESETS[madhab] ?? ZAKAT_PRESETS.bradford;
+    const config = ZAKAT_PRESETS[madhab] ?? DEFAULT_CONFIG;
     const { cash, precious_metals: metals, crypto, real_estate, business, debts_owed_to_user: debts, illiquid_assets } = config.assets;
     const trusts = { ...RULE_DEFAULTS.trusts, ...config.assets.trusts };
     const passiveRate = getPassiveRate(config);

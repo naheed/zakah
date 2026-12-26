@@ -105,6 +105,7 @@ Describes the configuration file itself. Required for versioning, attribution, a
 | `description` | string | Yes | Brief summary of the methodology's approach. |
 | `ui_label` | string | No | Short label for UI dropdowns. |
 | `ui_summary` | string | No | **v1.3.0**: One line for the list of methodologies: what sets this one apart. Falls back to `description`. |
+| `notes` | string[] | No | **v1.3.0**: For the people who maintain the config: further sources, limits and open questions. No product shows them. |
 | `scholar_url` | string (URL) | No | Link to the scholar's website. |
 | `country` | string | No | **v1.3.0**: ISO 3166-1 alpha-2 code of the country the methodology is written for (e.g., `GB`). The calculator suggests it to people there. |
 | `reference.authority` | string | No | Name of the scholar, body, or text being referenced. |
@@ -509,7 +510,7 @@ The ZakatFlow engine is fully config-driven. No methodology-specific `if/else` b
 
 ### Configuration Resolution
 ```
-User selects "Hanafi" → engine loads HANAFI_CONFIG from preset registry
+User selects "Hanafi" → engine loads methods/hanafi.json from the preset registry
 Priority: explicit config > madhab preset > DEFAULT_CONFIG (Bradford)
 ```
 
@@ -532,12 +533,12 @@ The engine produces an identical output structure regardless of which config was
 
 ## Adding a New Methodology
 
-1. Copy an existing preset file from `packages/core/src/config/presets/`.
+1. Copy an existing method file from `packages/core/src/config/methods/`.
 2. Modify the values to match the scholar's rulings.
 3. Add scholarly citations in `description` and `scholarly_basis` fields, and the reasons in plain words in `guidance`.
-4. Register the preset in `packages/core/src/config/presets/index.ts`.
+4. Add it to the products that offer it in `packages/core/src/config/releases.json`, and build the core package.
 5. The calculator immediately supports the new methodology — **no engine code changes needed**.
-6. Run compliance tests (`zmcs_compliance.test.ts`) to validate.
+6. Add the expected amounts to the answer key (`methodologyRulebook.ts`), and run the tests.
 7. Submit for scholar audit (see CONTRIBUTING.md, Track 3).
 
 ---
@@ -547,14 +548,14 @@ The engine produces an identical output structure regardless of which config was
 The ZMCS config is **exhaustive by design**. Every decision point the calculator can encounter has a corresponding config field. This means:
 - No special-case code for individual methodologies (multi-rate overrides are config-driven too).
 - New optional fields can be added in minor (`1.x`) releases without modifying existing configs.
-- The schema is validated by Zod, so invalid configs are caught at load time.
+- The schema is validated by Zod, so invalid configs are caught when they are loaded. Built-in methods are checked by the tests, which also find misspelled fields.
 - Community configs go through the same validation pipeline as official presets.
 
 ---
 
 ## Creating a Custom Configuration
 
-1. Start from a base preset (`packages/core/src/config/presets/*.ts`).
+1. Start from an existing method (`packages/core/src/config/methods/*.json`).
 2. Modify the parameters to match your local fatwa or institutional ruling.
 3. Update `meta.id`, `meta.name`, `meta.author`, and `meta.description`.
 4. Add `description` and `scholarly_basis` strings to document your choices.

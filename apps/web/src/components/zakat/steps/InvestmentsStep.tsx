@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZAKAT_PRESETS, formatCurrency } from "@zakatflow/core";
+import { ZAKAT_PRESETS, formatCurrency, DEFAULT_CONFIG } from "@zakatflow/core";
 import { investmentsContent } from "@/content/steps";
 import { getFiqhExplanations } from "@/content/fiqhExplanations";
 import { isUK } from "@/lib/region";
@@ -27,7 +27,7 @@ import { AssetStepWrapper } from "../AssetStepWrapper";
 export function InvestmentsStep(props: AssetStepProps) {
   const { data, updateData } = props;
   const uk = isUK(data);
-  const config = ZAKAT_PRESETS[data.madhab] ?? ZAKAT_PRESETS.bradford;
+  const config = ZAKAT_PRESETS[data.madhab] ?? DEFAULT_CONFIG;
   const why = getFiqhExplanations(config);
   const { rate } = config.assets.investments.passive_investments;
   // The first explanation is about 30%. Methods that count all or none explain it under the title.

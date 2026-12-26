@@ -20,7 +20,7 @@ import { Helmet } from "react-helmet-async";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
-import { calculateNisab, formatCurrency, type NisabStandard, ZAKAT_PRESETS } from "@zakatflow/core";
+import { calculateNisab, formatCurrency, type NisabStandard, ZAKAT_PRESETS, DEFAULT_CONFIG } from "@zakatflow/core";
 import { useAuth } from "@/hooks/useAuth";
 import { useDonationPersistence } from "@/hooks/useDonationPersistence";
 import { useNisab } from "@/hooks/useNisab";
@@ -148,7 +148,7 @@ export default function Settings() {
   };
 
   const { silver, gold } = getMetalPrices(nisabData, formData.currency);
-  const rules = (ZAKAT_PRESETS[formData.madhab] ?? ZAKAT_PRESETS.bradford).thresholds.nisab;
+  const rules = (ZAKAT_PRESETS[formData.madhab] ?? DEFAULT_CONFIG).thresholds.nisab;
   const getNisab = (standard: NisabStandard) =>
     formatCurrency(calculateNisab(silver, gold, standard, rules.gold_grams, rules.silver_grams), formData.currency);
   const calendar = hawlSettings?.calendar_type ?? (formData.calendarType === "solar" ? "gregorian" : "hijri");

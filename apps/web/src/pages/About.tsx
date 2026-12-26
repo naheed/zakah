@@ -18,8 +18,9 @@
 import { ArticleLayout } from "@/components/layout/ArticleLayout";
 import { Bullets, Section, TextLink } from "@/components/layout/ArticleParts";
 import { ZAKAT_PRESETS } from "@zakatflow/core";
+import { METHODS } from "@/lib/methods";
 
-const methods = Object.values(ZAKAT_PRESETS).map(({ meta }) => meta.ui_label ?? meta.name);
+const methods = METHODS.map((method) => ZAKAT_PRESETS[method].meta.ui_label ?? ZAKAT_PRESETS[method].meta.name);
 
 export default function About() {
   return (

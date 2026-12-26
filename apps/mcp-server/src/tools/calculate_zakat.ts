@@ -18,7 +18,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { z } from "zod";
-import { calculateZakat, ZAKAT_PRESETS } from "@zakatflow/core";
+import { calculateZakat, ZAKAT_PRESETS, DEFAULT_METHOD } from "@zakatflow/core";
 import { nisabDetails, nisabDetailsSchema } from './nisab_details.js';
 import { describePrices, getMetalPrices } from "../prices.js";
 import { breakdownSchema, explainResult, pastYearsNote } from './explanation.js';
@@ -89,7 +89,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
             }
 
             const prices = await getMetalPrices();
-            const selectedMadhab = madhab || 'bradford';
+            const selectedMadhab = madhab || DEFAULT_METHOD;
             const formData = toFormData(input, prices, selectedMadhab, nisab_standard);
 
             const result = calculateZakat(formData, prices.silver, prices.gold);

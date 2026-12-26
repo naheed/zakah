@@ -16,7 +16,7 @@
  */
 
 import { getSubtotalNote } from "@/lib/region";
-import { formatCurrency, ZakatReport } from "@zakatflow/core";
+import { formatCurrency, ZakatReport, DEFAULT_METHOD } from "@zakatflow/core";
 import type { CalculatedAssetCategory, AssetItem } from "@zakatflow/core";
 import { format } from "date-fns";
 import { saveAs } from "file-saver";
@@ -48,8 +48,8 @@ export function generateCSV(
     } = calculations;
 
     // Get Rules for Methodology Column
-    const ruleExplanations = getAssetRuleExplanations(madhab || 'bradford', formData);
-    const methodologyName = getMethodologyDisplayName(madhab || 'bradford');
+    const ruleExplanations = getAssetRuleExplanations(madhab || DEFAULT_METHOD, formData);
+    const methodologyName = getMethodologyDisplayName(madhab || DEFAULT_METHOD);
 
 
     // Helper to escape commas for CSV

@@ -17,7 +17,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { formatCompactCurrency, formatCurrency, MADHAB_RULES, ZAKAT_PRESETS } from "@zakatflow/core";
+import { formatCompactCurrency, formatCurrency, MADHAB_RULES, DEFAULT_CONFIG, DEFAULT_METHOD } from "@zakatflow/core";
 import { ArrowRight } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { content as c } from "@/content";
@@ -32,7 +32,7 @@ import { ZakatSankeyChart } from "../ZakatSankeyChart";
 const linkClass = "inline-block py-1 text-primary underline underline-offset-4 hover:no-underline";
 const headingClass = "text-xl md:text-xl font-semibold text-foreground";
 
-const example = calculateAhmed(ZAKAT_PRESETS.bradford);
+const example = calculateAhmed(DEFAULT_CONFIG);
 const exampleAssets = AHMED_ASSETS[AHMED_ASSETS.length - 1].amount;
 
 function Items({ items }: { items: readonly { title: string; description: string }[] }) {
@@ -96,7 +96,7 @@ export function LandingPage({ onNext }: { onNext: () => void }) {
                     <div className="mt-6">
                         <ZakatSankeyChart
                             data={{ ...example.assetBreakdown, ...example }}
-                            enhancedData={{ ...example, calculationMode: "bradford" }}
+                            enhancedData={{ ...example, calculationMode: DEFAULT_METHOD }}
                             currency="USD"
                             width={isMobile ? 360 : undefined}
                             height={isMobile ? 340 : 420}

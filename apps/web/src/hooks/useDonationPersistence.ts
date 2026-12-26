@@ -35,6 +35,8 @@ import { openRow, sealRow } from '../../supabase/functions/_shared/savedData';
 import { usePrivacyVault } from '@/hooks/usePrivacyVault';
 import { encryptData, decryptData, isVaultEncrypted } from '@/lib/unifiedEncryption';
 import { isSessionEncrypted } from '@/lib/sessionEncryption';
+import { useCurrency } from '@/hooks/useCurrency';
+import { getCertainCurrency, getTotal } from '@/lib/donationCurrency';
 import { addZakatYears } from '@/lib/zakatYear';
 import { Donation, ZakatYear, HawlSettings, DonationSummary, CalendarType } from '@/types/donations';
 import { supabase } from '@/integrations/supabase/runtimeClient';
@@ -63,8 +65,8 @@ interface UseDonationPersistenceReturn {
     updateDonation: (id: string, updates: Partial<Donation>) => Promise<void>;
     deleteDonation: (id: string) => Promise<void>;
     setHawlSettings: (date: string, calendarType: CalendarType) => Promise<void>;
-    /** The calendar is used only when this creates the first year. */
-    setCalculatedAmount: (amount: number, calendarType?: CalendarType) => Promise<void>;
+    /** The calendar is used only when this creates the first year. Without a currency, the amount is in the one the person uses now. */
+    setCalculatedAmount: (amount: number, calendarType?: CalendarType, currency?: string) => Promise<void>;
     startNewYear: () => Promise<void>;
     refreshData: () => Promise<void>;
 }
@@ -109,13 +111,14 @@ const saveHawl = async (key: CryptoKey, row: { user_id: string; hawl_start_date:
     supabase.from('hawl_settings').upsert(
         await sealRow('hawl_settings', { ...row, updated_at: new Date().toISOString() }, key), { onConflict: 'user_id' });
 
-const saveYear = async (key: CryptoKey, year: Pick<ZakatYear, 'id' | 'user_id' | 'hawl_start' | 'hawl_end' | 'calculated_amount' | 'calculation_id' | 'is_current'>) =>
+const saveYear = async (key: CryptoKey, year: Pick<ZakatYear, 'id' | 'user_id' | 'hawl_start' | 'hawl_end' | 'calculated_amount' | 'currency' | 'calculation_id' | 'is_current'>) =>
     supabase.from('zakat_years').upsert(await sealRow('zakat_years', {
         id: year.id, // Updates the year if it exists
         user_id: year.user_id,
         hawl_start: year.hawl_start,
         hawl_end: year.hawl_end,
         calculated_amount: year.calculated_amount,
+        currency: year.currency,
         calculation_id: year.calculation_id,
         is_current: year.is_current,
         updated_at: new Date().toISOString(),
@@ -125,6 +128,7 @@ const donationRow = (userId: string, yearId: string | undefined, donation: Omit<
     user_id: userId,
     zakat_year_id: yearId, // Important: link to real DB ID
     amount: donation.amount,
+    currency: donation.currency,
     recipient_name: donation.recipient_name,
     recipient_category: donation.recipient_category as string,
     donation_date: donation.donation_date,
@@ -139,6 +143,7 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
     // A person who chose "This Device Only" is treated as a guest here, even while signed in
     const user = persistenceMode === 'local' ? null : account;
     const keyVersion = useAccountKeyVersion();
+    const chosenCurrency = useCurrency();
     const [donations, setDonations] = useState<Donation[]>([]);
     const [hawlSettings, setHawlSettingsState] = useState<HawlSettings | null>(null);
     const [currentZakatYear, setCurrentZakatYear] = useState<ZakatYear | null>(null);
@@ -196,14 +201,16 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
                         if (!yearId && localYear) {
                             yearId = crypto.randomUUID(); // Local IDs are not UUIDs
                             // Calculations saved on this device are not in the account, so there is no link to keep
-                            const { error } = await saveYear(key, { ...localYear, id: yearId, user_id: userId, calculation_id: undefined });
+                            const { error } = await saveYear(key, {
+                                ...localYear, currency: getCertainCurrency(localYear), id: yearId, user_id: userId, calculation_id: undefined,
+                            });
                             if (error) throw error;
                         }
 
                         // 3. Migrate Donations
                         if (localData.donations.length > 0) {
                             const { error } = await supabase.from('donations').insert(await Promise.all(
-                                localData.donations.map(d => sealRow('donations', donationRow(userId, yearId, d), key))));
+                                localData.donations.map(d => sealRow('donations', donationRow(userId, yearId, { ...d, currency: getCertainCurrency(d) }), key))));
                             if (error) throw error;
                         }
 
@@ -419,6 +426,7 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
             hawl_start: date,
             hawl_end: addZakatYears(date, 1, calendarType),
             calculated_amount: currentZakatYear?.calculated_amount || 0,
+            currency: currentZakatYear?.currency,
             calculation_id: currentZakatYear?.calculation_id,
             is_current: true,
             is_superseded: false,
@@ -440,7 +448,7 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
     /**
      * Set calculated Zakat amount for current year
      */
-    const setCalculatedAmount = useCallback(async (amount: number, calendarType: CalendarType = 'gregorian') => {
+    const setCalculatedAmount = useCallback(async (amount: number, calendarType: CalendarType = 'gregorian', currency: string = chosenCurrency) => {
         const now = new Date().toISOString();
         const today = toDay();
 
@@ -452,14 +460,14 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
                 hawl: { ...shared, id: user ? crypto.randomUUID() : generateLocalId(), hawl_start_date: hawl_start, calendar_type: calendarType },
                 year: {
                     ...shared, id: user ? crypto.randomUUID() : generateLocalId(),
-                    hawl_start, hawl_end: today, calculated_amount: amount, is_current: true, is_superseded: false,
+                    hawl_start, hawl_end: today, calculated_amount: amount, currency, is_current: true, is_superseded: false,
                 },
             };
         };
         const first = currentZakatYear ? null : firstYear();
         // Someone can have saved a date without a year. That date stays.
         const newHawlSettings = hawlSettings ?? first?.hawl ?? null;
-        const updatedYear = first?.year ?? { ...currentZakatYear!, calculated_amount: amount, updated_at: now };
+        const updatedYear = first?.year ?? { ...currentZakatYear!, calculated_amount: amount, currency, updated_at: now };
 
         setHawlSettingsState(newHawlSettings);
         setCurrentZakatYear(updatedYear);
@@ -473,7 +481,7 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
         } else {
             await saveToLocalStorage(donations, newHawlSettings, updatedYear);
         }
-    }, [donations, hawlSettings, currentZakatYear, user]);
+    }, [donations, hawlSettings, currentZakatYear, user, chosenCurrency]);
 
     /**
      * Archive current year and start new one
@@ -559,9 +567,11 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
         const relevantDonations = donations.filter(d =>
             d.zakat_year_id === currentZakatYear.id &&
             new Date(d.donation_date) >= hawlStart
-        );
+        ).map(d => ({ ...d, currency: getCertainCurrency(d) ?? chosenCurrency }));
 
-        const totalDonated = relevantDonations.reduce((sum, d) => sum + d.amount, 0);
+        // A year without an amount yet has no currency of its own
+        const currency = (currentZakatYear.calculated_amount > 0 && getCertainCurrency(currentZakatYear)) || chosenCurrency;
+        const totalDonated = getTotal(relevantDonations, currency);
 
         const remaining = Math.max(0, currentZakatYear.calculated_amount - totalDonated);
         const percentComplete = currentZakatYear.calculated_amount > 0
@@ -570,6 +580,7 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
 
         return {
             zakatYear: currentZakatYear,
+            currency,
             totalDonated,
             remaining,
             percentComplete,
