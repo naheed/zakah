@@ -207,6 +207,8 @@ export function WelcomeStep({ onNext, onLoadCalculation, onStartOver, onViewResu
   // UNIFIED DASHBOARD - shown to logged-in users OR anonymous users with session OR if report is ready OR if they have history
   // Only block on savedLoading for logged-in users (to prevent flash while fetching their data)
   const showLoadingForUser = user && savedLoading;
+  // A new account has no report to open or continue, so it needs its own way to start
+  const hasNothingYet = !!user && !savedLoading && !hasLocalSession && !reportReady && !latestCalculation;
   if (user || hasLocalSession || reportReady || latestCalculation || showLoadingForUser) {
     return (
       <div className="min-h-[85vh] flex flex-col">
@@ -238,13 +240,19 @@ export function WelcomeStep({ onNext, onLoadCalculation, onStartOver, onViewResu
                 transition={{ duration: 0.5 }}
               >
                 <h1 className="text-5xl md:text-7xl font-black tracking-tighter text-foreground mb-4">
-                  {c.wizard.welcome.headlineReturning(firstName)}
+                  {hasNothingYet ? c.wizard.welcome.headlineNew : c.wizard.welcome.headlineReturning(firstName)}
                 </h1>
               </motion.div>
             </div>
 
             {/* 2. Primary Action Area (Calculations) */}
             <div className="space-y-6">
+
+              {hasNothingYet && (
+                <div className="flex justify-center">
+                  <Button size="lg" onClick={onNext}>{c.common.buttons.startCalculating}</Button>
+                </div>
+              )}
 
               {/* DASHBOARD LOGIC */}
 
@@ -380,39 +388,6 @@ export function WelcomeStep({ onNext, onLoadCalculation, onStartOver, onViewResu
               </motion.div>
             )}
 
-            {/* 4. Impact Stats (Full Width) */}
-            {(metrics || metricsLoading || userStats) && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.5 }}
-                className="w-full pt-4"
-              >
-                <ImpactStats
-                  variant="compact"
-                  isLoading={metricsLoading && !userStats}
-                  totalReferrals={impactData.referrals}
-                  totalAssetsCalculated={impactData.assets}
-                  totalZakatCalculated={impactData.zakat}
-                  title={impactData.title}
-                  className="w-full origin-top"
-                />
-              </motion.div>
-            )}
-
-            {/* 5. Referral Widget (Full Width) */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.6 }}
-              className="w-full"
-            >
-              <ReferralWidget
-                variant="full"
-                title={showUserImpact ? undefined : "Join the movement"}
-              />
-            </motion.div>
-
             {/* 6. Auth Prompt (Anonymous Only) */}
             {!user && (
               <div className="max-w-md mx-auto pt-8">
@@ -512,6 +487,39 @@ export function WelcomeStep({ onNext, onLoadCalculation, onStartOver, onViewResu
                 )}
               </div>
             )}
+
+            {/* 4. Impact Stats (Full Width) */}
+            {(metrics || metricsLoading || userStats) && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.5 }}
+                className="w-full pt-4"
+              >
+                <ImpactStats
+                  variant="compact"
+                  isLoading={metricsLoading && !userStats}
+                  totalReferrals={impactData.referrals}
+                  totalAssetsCalculated={impactData.assets}
+                  totalZakatCalculated={impactData.zakat}
+                  title={impactData.title}
+                  className="w-full origin-top"
+                />
+              </motion.div>
+            )}
+
+            {/* 5. Referral Widget (Full Width) */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.6 }}
+              className="w-full"
+            >
+              <ReferralWidget
+                variant="full"
+                title={showUserImpact ? undefined : "Join the movement"}
+              />
+            </motion.div>
 
           </div>
         </div>
