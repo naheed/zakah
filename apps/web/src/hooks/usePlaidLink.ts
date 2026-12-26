@@ -34,7 +34,7 @@ import { getAccountKey } from '@/lib/accountKey';
 import { getPersistenceMode } from '@/lib/CryptoService';
 import { supabase } from '@/integrations/supabase/runtimeClient';
 import { persistPlaidData } from '@/lib/plaidEncryptedPersistence';
-import { DEVICE_ONLY } from '@/hooks/useAssetPersistence';
+import { DEVICE_ONLY, getOrCreatePortfolio } from '@/hooks/useAssetPersistence';
 import { trackEvent } from '@/lib/analytics';
 
 export type PlaidLinkStatus = 'idle' | 'loading_token' | 'ready' | 'open' | 'exchanging' | 'success' | 'error';
@@ -78,29 +78,6 @@ export function usePlaidLink() {
     const [status, setStatus] = useState<PlaidLinkStatus>('idle');
     const [linkToken, setLinkToken] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
-
-    /** Get or create the user's portfolio ID for asset pipeline bridging */
-    const getPortfolioId = useCallback(async (): Promise<string | null> => {
-        try {
-            const { data: existing } = await supabase
-                .from('portfolios')
-                .select('id')
-                .single();
-            if (existing) return existing.id;
-
-            const { data: { user } } = await supabase.auth.getUser();
-            if (!user) return null;
-
-            const { data: created } = await supabase
-                .from('portfolios')
-                .insert({ user_id: user.id, currency: 'USD' })
-                .select('id')
-                .single();
-            return created?.id || null;
-        } catch {
-            return null;
-        }
-    }, []);
 
     const getAccessToken = useCallback(async () => {
         // First try getSession, then fallback to getUser for fresh token
@@ -177,12 +154,14 @@ export function usePlaidLink() {
      * This uses the Plaid Link JS SDK which must be loaded in the page
      */
     const openPlaidLink = useCallback(async (): Promise<PlaidLinkResult> => {
-        // The key comes first. Without it, the bank would be connected and nothing could be saved.
+        // These come first. Without them, the bank would be connected and nothing could be saved.
         let key: CryptoKey;
+        let portfolioId: string;
         try {
             if (!user) throw new Error('Please sign in to connect your bank.');
             if (await getPersistenceMode() === 'local') throw new Error(DEVICE_ONLY);
             key = await getAccountKey(user.id);
+            portfolioId = await getOrCreatePortfolio(user.id);
         } catch (err) {
             const errorMsg = err instanceof Error ? err.message : 'Your encryption key could not be reached.';
             setStatus('error');
@@ -236,9 +215,6 @@ export function usePlaidLink() {
                         const accounts = data.accounts ?? [];
                         const holdings = data.holdings ?? [];
 
-                        // Get portfolio for asset pipeline bridging
-                        const portfolioId = await getPortfolioId();
-
                         const persistResult = await persistPlaidData(
                             plaidItemId, accounts, holdings, key, portfolioId, metadata.institution);
                         if (!persistResult.success) {
@@ -285,7 +261,7 @@ export function usePlaidLink() {
 
             linkHandler.open();
         });
-    }, [getAccessToken, linkToken, initializePlaid, toast, user, getPortfolioId]);
+    }, [getAccessToken, linkToken, initializePlaid, toast, user]);
 
     /**
      * Reset state

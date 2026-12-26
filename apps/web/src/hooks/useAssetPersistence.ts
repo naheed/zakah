@@ -21,7 +21,7 @@ import { supabase } from '@/integrations/supabase/runtimeClient';
 import { useAuth } from '@/hooks/useAuth';
 import { LockedError, getAccountKey, useAccountKeyVersion } from '@/lib/accountKey';
 import { getPersistenceMode } from '@/lib/CryptoService';
-import { openRows, readRows } from '@/lib/savedRows';
+import { readRows } from '@/lib/savedRows';
 import { LINKED_DEBT_CATEGORY } from '@/lib/accountImportMapper';
 import { sealRow } from '../../supabase/functions/_shared/savedData';
 import {
@@ -146,6 +146,29 @@ const newestFirst = <T extends { statement_date: string }>(snapshots: T[]) =>
 
 export type AccountWithItems = AssetAccount & { lineItems: AssetLineItem[] };
 
+/** The person's portfolios, oldest first. Many people have more than one, because the site used to add them by mistake. */
+async function portfolioIds(userId: string): Promise<string[]> {
+    const { data, error } = await supabase.from('portfolios').select('id').eq('user_id', userId).order('created_at');
+    // Not the same as having none: that would add another portfolio
+    if (error) throw new Error(error.message);
+    return data.map(portfolio => portfolio.id);
+}
+
+/** The portfolio that new accounts go into. */
+export async function getOrCreatePortfolio(userId: string): Promise<string> {
+    const [oldest] = await portfolioIds(userId);
+    if (oldest) return oldest;
+    const { data, error } = await supabase.from('portfolios').insert({ user_id: userId, currency: 'USD' }).select('id').single();
+    if (error) throw new Error(error.message);
+    return data.id;
+}
+
+/** The accounts in all of the person's portfolios, last changed first. */
+async function readAccounts(userId: string) {
+    const accounts = await readRows('asset_accounts', 'portfolio_id', await portfolioIds(userId), userId);
+    return accounts.sort((a, b) => (b.updated_at ?? '').localeCompare(a.updated_at ?? ''));
+}
+
 export function useAssetPersistence() {
     const { user } = useAuth();
     // Gives the functions below a new identity once the data can be opened, so that pages load it again
@@ -153,46 +176,17 @@ export function useAssetPersistence() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    // Get or create the user's portfolio
-    const getOrCreatePortfolio = useCallback(async (): Promise<string | null> => {
-        if (!user) return null;
-
-        const { data: existing, error: fetchError } = await supabase
-            .from('portfolios')
-            .select('id')
-            .eq('user_id', user.id)
-            .single();
-
-        if (existing) return existing.id;
-
-        const { data: created, error: createError } = await supabase
-            .from('portfolios')
-            .insert({ user_id: user.id, currency: 'USD' })
-            .select('id')
-            .single();
-
-        if (createError) {
-            console.error('Error creating portfolio:', createError);
-            return null;
-        }
-
-        return created?.id || null;
-    }, [user]);
-
     // Find account by institution AND account name/mask
     const findAccount = useCallback(async (
         userId: string,
-        portfolioId: string,
         institutionName: string,
         accountName?: string,
         mask?: string
     ): Promise<string | null> => {
         const normalize = (text?: string | null) => (text || '').toLowerCase().trim();
-        const { data, error } = await supabase.from('asset_accounts').select('*').eq('portfolio_id', portfolioId);
-        if (error) throw new Error(error.message);
 
         const institution = normalize(institutionName);
-        const candidates = (await openRows('asset_accounts', data, userId)).filter(account => {
+        const candidates = (await readAccounts(userId)).filter(account => {
             const existing = normalize(account.institution_name);
             return existing.includes(institution) || institution.includes(existing);
         });
@@ -290,12 +284,9 @@ export function useAssetPersistence() {
             if (await getPersistenceMode() === 'local') throw new Error(DEVICE_ONLY);
             // Before anything is stored, so that nothing is saved in readable form when the key can't be reached
             const key = await getAccountKey(user.id);
-            const portfolioId = await getOrCreatePortfolio();
-            if (!portfolioId) {
-                throw new Error('Failed to get/create portfolio');
-            }
+            const portfolioId = await getOrCreatePortfolio(user.id);
 
-            let dbAccountId = await findAccount(user.id, portfolioId, institutionName, accountName, accountId);
+            let dbAccountId = await findAccount(user.id, institutionName, accountName, accountId);
             if (!dbAccountId) {
                 const accountType = (confirmedAccountType as AccountType) || (stepId ? inferAccountTypeFromStep(stepId) : 'OTHER');
                 const displayName = accountName || `${institutionName} Account`;
@@ -337,20 +328,11 @@ export function useAssetPersistence() {
             setLoading(false);
             return { success: false, error: errorMessage };
         }
-    }, [user, getOrCreatePortfolio, findAccount, createAccount, loadSnapshots, createSnapshot]);
+    }, [user, findAccount, createAccount, loadSnapshots, createSnapshot]);
 
     /** The person's accounts, each with its newest snapshot. */
     const loadAccounts = useCallback(async (userId: string) => {
-        const portfolioId = await getOrCreatePortfolio();
-        if (!portfolioId) return [];
-        const { data, error } = await supabase
-            .from('asset_accounts')
-            .select('*')
-            .eq('portfolio_id', portfolioId)
-            .order('updated_at', { ascending: false });
-        if (error) throw new Error(error.message);
-
-        const accounts = await openRows('asset_accounts', data, userId);
+        const accounts = await readAccounts(userId);
         const snapshots = await loadSnapshots(userId, accounts.map(account => account.id));
         return accounts.map(account => {
             const latest = snapshots.find(snapshot => snapshot.account_id === account.id);
@@ -359,7 +341,7 @@ export function useAssetPersistence() {
                 snapshotId: latest?.id,
             };
         });
-    }, [getOrCreatePortfolio, loadSnapshots]);
+    }, [loadSnapshots]);
 
     const loadLineItems = useCallback(async (userId: string, snapshotIds: string[]) => {
         return (await readRows('asset_line_items', 'snapshot_id', snapshotIds, userId))

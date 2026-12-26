@@ -4,7 +4,8 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { signIn, USER_ID } from './helpers/sign-in';
 
-/** Records each write to the server. Reads find one saved portfolio with one account and statement. */
+/** Records each write to the server. Reads find one saved portfolio with one account and statement, until they are deleted.
+ * The server keeps the rows in `saved` even then. */
 async function recordWrites(page: Page, failing = '', saved: Record<string, unknown[]> = {}) {
     const writes: string[] = [];
     const bodies: Record<string, unknown> = {};
@@ -21,7 +22,8 @@ async function recordWrites(page: Page, failing = '', saved: Record<string, unkn
         if (fn || (table && request.method() !== 'GET')) writes.push(write);
         if (failing && write.startsWith(failing)) return route.fulfill({ status: 500, headers, json: { message: 'failed' } });
         const found = ({ portfolios: [{ id: 'portfolio-1' }], asset_accounts: [{ id: 'account-1', encrypted_payload }], asset_snapshots: [{ id: 'snapshot-1', encrypted_payload }], ...saved } as Record<string, unknown>)[table ?? ''];
-        return route.fulfill({ status: 200, headers, json: found ?? [] });
+        const deleted = writes.some(earlier => earlier.startsWith(`DELETE ${table}?`));
+        return route.fulfill({ status: 200, headers, json: deleted ? saved[table ?? ''] ?? [] : found ?? [] });
     });
     return { bodies, writes, deletes: () => writes.filter(write => write.startsWith('DELETE')) };
 }
@@ -58,11 +60,8 @@ test.describe('a signed-in person', () => {
         await confirm(page, ...DELETE_ALL);
         await expect(page.getByText('Local and cloud data deleted')).toBeVisible();
         expect(server.deletes().map(write => write.replace(/^DELETE /, ''))).toEqual([
-            'asset_line_items?snapshot_id=in.(snapshot-1)',
-            'asset_snapshots?id=in.(snapshot-1)',
-            'asset_accounts?id=in.(account-1)',
-            'portfolios?id=in.(portfolio-1)',
             `donations?user_id=eq.${USER_ID}`,
+            `portfolios?user_id=eq.${USER_ID}`, // Also deletes the accounts in it
             `zakat_years?user_id=eq.${USER_ID}`,
             `hawl_settings?user_id=eq.${USER_ID}`,
             `zakat_calculation_shares?owner_id=eq.${USER_ID}`,
@@ -94,8 +93,8 @@ test.describe('a signed-in person', () => {
         await expect(page.getByText('Could not delete all of your data')).toBeVisible();
     });
 
-    test('is told when the server kept their zakat year without an error', async ({ page }) => {
-        await recordWrites(page, '', { zakat_years: [{ id: 'year-1', encrypted_payload: 'v1:x' }] });
+    for (const table of ['zakat_years', 'portfolios']) test(`is told when the server kept rows of ${table} without an error`, async ({ page }) => {
+        await recordWrites(page, '', { [table]: [{ id: 'kept', encrypted_payload: 'v1:x' }] });
         await confirm(page, ...DELETE_ALL);
         await expect(page.getByText('Could not delete all of your data')).toBeVisible();
     });
