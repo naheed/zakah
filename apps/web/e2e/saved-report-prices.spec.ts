@@ -31,6 +31,8 @@ async function saveThenRaisePrices(page: Page) {
     await setPrices(page, dearSilver());
     await openList(page);
     await expect(page.getByText('$15', { exact: true })).toBeVisible();
+    // The prices of the report, not today's
+    await expect(page.getByText(/^Method: Hanafi\. Gold \$[\d,.]+ and silver \$30\.00 per ounce on /)).toBeVisible();
 }
 
 async function openList(page: Page) {

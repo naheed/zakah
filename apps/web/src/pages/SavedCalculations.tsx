@@ -24,6 +24,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useSavedCalculations, type SavedCalculation } from "@/hooks/useSavedCalculations";
 import { useToast } from "@/hooks/use-toast";
 import { useZakatPersistence } from "@/hooks/useZakatPersistence";
+import { describeReportBasis } from "@/lib/reportBasis";
 import { listReceived, removeShare } from "@/lib/reportShares";
 import { getPrimaryUrl } from "@/lib/domainConfig";
 import { DeviceOnlyNote } from "@/components/DeviceOnlyNote";
@@ -89,7 +90,7 @@ export default function SavedCalculations() {
               <ul>
                 {calculations.map(report => (
                   <li key={report.id} className="flex items-center gap-2 border-b border-border">
-                    <ReportRow report={report} onOpen={open} className="border-b-0" />
+                    <ReportRow report={report} onOpen={open} showBasis className="border-b-0" />
                     <Confirm
                       title="Delete this report?"
                       action="Delete report"
@@ -120,7 +121,12 @@ export default function SavedCalculations() {
                         <ListRow
                           to={`/shared/${id}`}
                           title={name}
-                          detail={`From ${from ?? "someone else"}. ${report ? `Saved ${new Date(report.savedAt).toLocaleDateString("en-US", { dateStyle: "long" })}` : "Open it with the link they sent you."}`}
+                          detail={(
+                            <>
+                              {`From ${from ?? "someone else"}. ${report ? `Saved ${new Date(report.savedAt).toLocaleDateString("en-US", { dateStyle: "long" })}` : "Open it with the link they sent you."}`}
+                              {report && <span className="block">{describeReportBasis(report.formData, report.prices)}</span>}
+                            </>
+                          )}
                           value={report && (report.isAboveNisab ? formatCurrency(report.zakatDue, report.formData.currency) : "No Zakat due")}
                           className="border-b-0"
                         />
