@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [A clearer logo] - 2026-12-26
+
+### Changed
+- **Logo**: The ZF is redrawn in the site's green with solid colors, next to the name in Work Sans. It replaces the green-to-blue version on the website, tab and phone icons, PDF report, demo video, and the ChatGPT and Claude listing images. On a dark page it has its own colors.
+- **Header**: The name is large enough to read. Where a page's button needs the room, the header shows only the ZF.
+
+### Fixed
+- **Link previews**: Links to zakatflow.org show a picture again. The address in the page led to a missing file.
+
 ## [Website: home, reports, donations, accounts and settings] - 2026-12-26
 
 ### Added
