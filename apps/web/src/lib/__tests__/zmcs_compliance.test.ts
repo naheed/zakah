@@ -20,7 +20,8 @@ import { ZAKAT_PRESETS } from "@zakatflow/core";
 import { calculateZakat, defaultFormData, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE } from '@zakatflow/core';
 import { ZakatMethodologyConfig } from '@zakatflow/core';
 import { ZakatMethodologySchema } from "@zakatflow/core";
-import { loadMethodologyConfig, validateConfig } from "@zakatflow/core";
+import { loadMethodologyConfig, validateConfig, type Madhab } from "@zakatflow/core";
+import { NISAB_GRAMS } from '../../../../../packages/core/src/__tests__/methodologyRulebook';
 
 // =============================================================================
 // ZMCS v1.0 COMPLIANCE SUITE
@@ -107,9 +108,8 @@ describe('ZMCS Metadata Completeness', () => {
 
             it('has standard thresholds', () => {
                 expect(config.thresholds.zakat_rate.lunar).toBe(0.025);
-                const usesHeavierWeights = ['hanafi', 'tahir_anwar', 'uk_nzf'].includes(id);
-                expect(config.thresholds.nisab.gold_grams).toBe(usesHeavierWeights ? 87.48 : 85.0);
-                expect(config.thresholds.nisab.silver_grams).toBe(usesHeavierWeights ? 612.36 : 595.0);
+                const { gold_grams, silver_grams } = config.thresholds.nisab;
+                expect([gold_grams, silver_grams]).toEqual(NISAB_GRAMS[id as Madhab]);
             });
         });
     });

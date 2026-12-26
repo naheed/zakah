@@ -32,14 +32,16 @@ A scholar can instantly verify that the `exemption_age` is `59.5`.
 ### No rules in code
 A ruling changes in a preset, never in a calculator:
 
-1. **Change the preset** in `packages/core/src/config/presets/` if a field already expresses the ruling.
+1. **Change the method's file** in `packages/core/src/config/methods/` if a field already expresses the ruling.
 2. **Add an optional field** to `schema.ts` if none does. Put its meaning when left out in `RULE_DEFAULTS` (`config/defaults.ts`), so earlier configs calculate the same amounts.
 3. **Never** write a rate, an age or a check such as `madhab === 'bradford'` in a calculator, a page or a tool. Read the config.
 
 `configDriven.test.ts` enforces this. It fails if a calculator names a methodology or holds a rate, and if a schema field changes no result without being listed there as documentation only.
 
 ## File Structure
-- `packages/core/src/config/presets/` - Home of the human-readable schemas (e.g., `bradford.ts`, `tahir_anwar.ts`).
+- `packages/core/src/config/methods/` - One JSON file for each method, such as `bradford.json`. The file name is the identifier.
+- `packages/core/src/config/releases.json` - Which methods each product offers, in order, and the default method.
+- `packages/core/src/config/methods.generated.ts` - Written from those two by `scripts/register-methods.mjs` when the core package is built. Don't edit it.
 - `packages/core/src/calculators/` - The execution engine that parses the config.
 - `packages/core/src/zakatTypes.ts` - Central definitions.
 

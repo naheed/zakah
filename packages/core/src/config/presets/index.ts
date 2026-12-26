@@ -15,44 +15,20 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZakatMethodologyConfig } from '../types';
-import { bradford } from './bradford';
-import { HANAFI_CONFIG } from './hanafi';
-import { SHAFII_CONFIG } from './shafii';
-import { MALIKI_CONFIG } from './maliki';
-import { HANBALI_CONFIG } from './hanbali';
-import { AMJA_CONFIG } from './amja';
-import { TAHIR_ANWAR_CONFIG } from './tahir_anwar';
-import { QARADAWI_CONFIG } from './qaradawi';
-import { UK_NZF_CONFIG } from './uk_nzf';
+import type { ZakatMethodologyConfig } from '../types';
+import { DEFAULT_METHOD, METHOD_FILES, METHOD_IDS, RELEASES } from '../methods.generated';
 
-export { bradford, HANAFI_CONFIG, SHAFII_CONFIG, MALIKI_CONFIG, HANBALI_CONFIG, AMJA_CONFIG, TAHIR_ANWAR_CONFIG, QARADAWI_CONFIG, UK_NZF_CONFIG };
+export { DEFAULT_METHOD, RELEASES };
 
-// =============================================================================
-// ZMCS Preset Registry
-// =============================================================================
-// All registered methodology configurations, keyed by Madhab identifier.
-// The key MUST match the Madhab type in zakatTypes.ts.
+/** Identifier of a released method: the name of its file in config/methods */
+export type PresetId = (typeof METHOD_IDS)[number];
 
-export const ZAKAT_PRESETS: Record<string, ZakatMethodologyConfig> = {
-    // Modern scholarly methodologies
-    'bradford': bradford,
-    'amja': AMJA_CONFIG,
-    'tahir_anwar': TAHIR_ANWAR_CONFIG,
-    'qaradawi': QARADAWI_CONFIG,
-
-    // Classical madhabs
-    'hanafi': HANAFI_CONFIG,
-    'shafii': SHAFII_CONFIG,
-    'maliki': MALIKI_CONFIG,
-    'hanbali': HANBALI_CONFIG,
-
-    // Regional guidance
-    'uk_nzf': UK_NZF_CONFIG,
-};
+/**
+ * Every method that a product offers, by its identifier. Each one is a JSON file in config/methods,
+ * and config/releases.json says which product offers it. methodFiles.test.ts checks every file
+ * against the schema, so they are not checked again each time the calculator starts.
+ */
+export const ZAKAT_PRESETS = METHOD_FILES as Record<string, ZakatMethodologyConfig>;
 
 /** All available preset configurations as an array. */
 export const AVAILABLE_PRESETS = Object.values(ZAKAT_PRESETS);
-
-/** Valid preset identifiers. */
-export type PresetId = keyof typeof ZAKAT_PRESETS;

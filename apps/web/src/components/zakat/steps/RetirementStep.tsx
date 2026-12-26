@@ -16,7 +16,7 @@
  */
 
 import { useState } from "react";
-import { ZAKAT_PRESETS, defaultFormData, formatCurrency, getRetirementAge, isFirstAccessAssessment } from "@zakatflow/core";
+import { ZAKAT_PRESETS, defaultFormData, formatCurrency, getRetirementAge, isFirstAccessAssessment, DEFAULT_CONFIG } from "@zakatflow/core";
 import { retirementContent } from "@/content/steps";
 import { getFiqhExplanations } from "@/content/fiqhExplanations";
 import { doesAnswerMatter } from "@/lib/countedAmounts";
@@ -54,7 +54,7 @@ function PercentRow({ label, help, value, max, step, onChange }: PercentRowProps
 
 export function RetirementStep(props: AssetStepProps) {
   const { data, updateData } = props;
-  const config = ZAKAT_PRESETS[data.madhab] ?? ZAKAT_PRESETS.bradford;
+  const config = ZAKAT_PRESETS[data.madhab] ?? DEFAULT_CONFIG;
   const rules = config.assets.retirement;
   const why = getFiqhExplanations(config);
   const isOver59Half = getRetirementAge(data) >= 59.5;

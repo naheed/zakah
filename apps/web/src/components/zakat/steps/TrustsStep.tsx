@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZAKAT_PRESETS } from "@zakatflow/core";
+import { ZAKAT_PRESETS, DEFAULT_CONFIG } from "@zakatflow/core";
 import { trustsContent } from "@/content/steps";
 import { getFiqhExplanations } from "@/content/fiqhExplanations";
 import type { AssetStepProps } from "@/hooks/useDocumentExtraction";
@@ -26,7 +26,7 @@ import { YesNoRow } from "../YesNoRow";
 
 export function TrustsStep(props: AssetStepProps) {
   const { data, updateData } = props;
-  const why = getFiqhExplanations(ZAKAT_PRESETS[data.madhab] ?? ZAKAT_PRESETS.bradford);
+  const why = getFiqhExplanations(ZAKAT_PRESETS[data.madhab] ?? DEFAULT_CONFIG);
 
   return (
     <AssetStepWrapper

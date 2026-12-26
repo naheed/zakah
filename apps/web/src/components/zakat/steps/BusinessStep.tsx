@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZAKAT_PRESETS } from "@zakatflow/core";
+import { ZAKAT_PRESETS, DEFAULT_CONFIG } from "@zakatflow/core";
 import { businessContent } from "@/content/steps";
 import type { AssetStepProps } from "@/hooks/useDocumentExtraction";
 import { AmountFields } from "../AmountFields";
@@ -25,7 +25,7 @@ import { YesNoRow } from "../YesNoRow";
 export function BusinessStep(props: AssetStepProps) {
   const { data, updateData } = props;
   const { isServiceBusiness } = data;
-  const { service_receivables_rate, cash_receivables_rate } = (ZAKAT_PRESETS[data.madhab] ?? ZAKAT_PRESETS.bradford).assets.business;
+  const { service_receivables_rate, cash_receivables_rate } = (ZAKAT_PRESETS[data.madhab] ?? DEFAULT_CONFIG).assets.business;
   const leavesOutServiceInvoices = (service_receivables_rate ?? cash_receivables_rate) === 0;
 
   return (

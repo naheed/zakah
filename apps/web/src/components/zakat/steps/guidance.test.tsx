@@ -94,8 +94,8 @@ const page = (Step: ComponentType<AssetStepProps>, data: Partial<ZakatFormData>)
 
 afterEach(cleanup);
 
-/** Words that only belong to one method */
-const NAMES: Record<Madhab, RegExp> = {
+/** Words that only belong to one method, if they are not its name */
+const NAMES: Partial<Record<Madhab, RegExp>> = {
     bradford: /Bradford/, hanafi: /Hanafi/, shafii: /Shafi'i/, maliki: /Maliki/, hanbali: /Hanbali|Imam Ahmad/,
     amja: /AMJA/, qaradawi: /Qaradawi/, tahir_anwar: /Tahir Anwar/, uk_nzf: /NZF/,
 };
@@ -113,7 +113,7 @@ describe.each(METHODS)('every ruling of the %s method can be read in the calcula
         const rulings = getFiqhExplanations(ZAKAT_PRESETS[madhab]);
         for (const key of keys) expect(text).toContain(rulings[key].explanation);
         const others = text.split(getMethodName(madhab)!).join('');
-        for (const other of METHODS) if (other !== madhab) expect(others).not.toMatch(NAMES[other]);
+        for (const other of METHODS) if (other !== madhab) expect(others).not.toMatch(NAMES[other] ?? getMethodName(other)!);
     });
 });
 

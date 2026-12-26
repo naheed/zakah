@@ -16,7 +16,7 @@
  */
 
 import { useId, useState } from "react";
-import { ZAKAT_PRESETS, type ZakatFormData } from "@zakatflow/core";
+import { ZAKAT_PRESETS, type ZakatFormData, DEFAULT_CONFIG } from "@zakatflow/core";
 import { familyContent, getLearnMore } from "@/content/steps";
 import { TOPICS, type Topic, getTopicText, getTopicUpdate, isTopicOn } from "@/lib/topics";
 import { isUK } from "@/lib/region";
@@ -136,7 +136,7 @@ function WhoFor({ data, onChange }: { data: ZakatFormData; onChange: (isHousehol
         className="text-muted-foreground"
       >
         <p>Children are encouraged to work out their own Zakat separately, so that they build the habit.</p>
-        <RichText content={getLearnMore(familyContent, ZAKAT_PRESETS[data.madhab] ?? ZAKAT_PRESETS.bradford)} />
+        <RichText content={getLearnMore(familyContent, ZAKAT_PRESETS[data.madhab] ?? DEFAULT_CONFIG)} />
       </Why>
     </div>
   );

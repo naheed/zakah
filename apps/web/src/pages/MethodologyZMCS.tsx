@@ -18,7 +18,8 @@
 import { useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { saveAs } from "file-saver";
-import { type Madhab, ZAKAT_PRESETS } from "@zakatflow/core";
+import { ZAKAT_PRESETS, DEFAULT_METHOD } from "@zakatflow/core";
+import { METHODS, isMethod } from "@/lib/methods";
 import { ArticleLayout } from "@/components/layout/ArticleLayout";
 import { Bullets, Code, Facts, Part, Section, TextLink } from "@/components/layout/ArticleParts";
 import { Button } from "@/components/ui/button";
@@ -39,7 +40,7 @@ const SECTIONS = [
 
 const [whatIsZmcs, howItWorks, registry, reference, presets] = SECTIONS;
 
-const PRESETS = Object.values(ZAKAT_PRESETS);
+const PRESETS = METHODS.map((method) => ZAKAT_PRESETS[method]);
 const VERSION = PRESETS.map(({ meta }) => meta.zmcs_version).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).pop();
 
 function FieldRow({ field }: { field: ZMCSField }) {
@@ -85,7 +86,7 @@ export function MethodologyZMCS() {
     const [copied, setCopied] = useState(false);
 
     const preset = params.get("preset");
-    const method = (preset && Object.keys(ZAKAT_PRESETS).includes(preset) ? preset : "bradford") as Madhab;
+    const method = isMethod(preset) ? preset : DEFAULT_METHOD;
     const config = ZAKAT_PRESETS[method];
 
     // A link to a field opens the tab that it is on

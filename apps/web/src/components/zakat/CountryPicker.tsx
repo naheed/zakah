@@ -17,12 +17,13 @@
 
 
 import { useState } from "react";
-import { Madhab, ZAKAT_PRESETS, ZakatFormData } from "@zakatflow/core";
+import { ZAKAT_PRESETS, ZakatFormData } from "@zakatflow/core";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { trackEvent, AnalyticsEvents } from "@/lib/analytics";
 import { COUNTRIES, currencySymbol, hasAmounts, isUK } from "@/lib/region";
+import { METHODS } from "@/lib/methods";
 
 interface CountryPickerProps {
   data: ZakatFormData;
@@ -34,7 +35,7 @@ interface CountryPickerProps {
 export function CountryPicker({ data, updateData, className }: CountryPickerProps) {
   const [changedWithAmounts, setChangedWithAmounts] = useState(false);
   const country = COUNTRIES.find((c) => c.currency === data.currency) ?? COUNTRIES[0];
-  const localMethod = (Object.keys(ZAKAT_PRESETS) as Madhab[]).find((id) => ZAKAT_PRESETS[id].meta.country === country.code);
+  const localMethod = METHODS.find((id) => ZAKAT_PRESETS[id].meta.country === country.code);
 
   const handleChange = (code: string) => {
     const next = COUNTRIES.find((c) => c.code === code);

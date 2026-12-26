@@ -15,27 +15,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import type { PresetId } from './config/presets';
 import type { FUND_TYPES } from './config/schema';
 
 export type CalendarType = 'lunar' | 'solar';
 export type NisabStandard = 'silver' | 'gold';
-/**
- * Supported Zakat calculation methodologies.
- *
- * Classical madhabs:
- *   - 'hanafi'    — Classical Hanafi (Abu Hanifa, Al-Kasani, Al-Marghinani)
- *   - 'shafii'    — Classical Shafi'i (Al-Nawawi, Al-Shirazi)
- *   - 'maliki'    — Classical Maliki (Khalil, Al-Dardir)
- *   - 'hanbali'   — Classical Hanbali (Ibn Qudama, Al-Mardawi)
- *
- * Modern scholarly methodologies:
- * Modern scholarly methodologies:
- *   - 'bradford'      — Sheikh Joe Bradford's modern synthesis (30% proxy, age-conditional retirement)
- *   - 'amja'          — AMJA (Assembly of Muslim Jurists of America) rulings
- *   - 'tahir_anwar'   — Imam Tahir Anwar's Hanafi-leaning approach (strong ownership)
- *   - 'qaradawi'      — Dr. Yusuf Al-Qaradawi's Fiqh al-Zakah (progressive ijtihād, most influential modern text)
- */
-export type Madhab = 'bradford' | 'hanafi' | 'shafii' | 'maliki' | 'hanbali' | 'amja' | 'tahir_anwar' | 'qaradawi' | 'uk_nzf';
+/** Identifier of a methodology. The methodologies are the files in config/methods that a product offers. */
+export type Madhab = PresetId;
 
 // Legacy alias for backward compatibility during migration
 // No alias needed, Madhab is the single source of truth

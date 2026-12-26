@@ -19,10 +19,7 @@ import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { WIDGET_URI } from "../widget/template.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import {
-    ZAKAT_PRESETS,
-    calculateNisab
-} from "@zakatflow/core";
+import { ZAKAT_PRESETS, calculateNisab, DEFAULT_METHOD } from "@zakatflow/core";
 import { nisabDetails, nisabDetailsSchema } from './nisab_details.js';
 import { describePrices, getMetalPrices } from "../prices.js";
 import { MADHAB_IDS } from "./financial_input.js";
@@ -134,7 +131,7 @@ export function registerDiscoveryTools(server: McpServer) {
             },
         },
         async ({ methodology_id }) => {
-            const requestedId = methodology_id ? methodology_id.trim().toLowerCase() : 'bradford';
+            const requestedId = methodology_id ? methodology_id.trim().toLowerCase() : DEFAULT_METHOD;
             const methodologyId = MADHAB_IDS.find((id) => id === requestedId);
             const preset = methodologyId && ZAKAT_PRESETS[methodologyId];
             if (!preset) {

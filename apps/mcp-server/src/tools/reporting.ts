@@ -17,7 +17,7 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { defaultFormData, ZAKAT_PRESETS, ZakatFormData } from "@zakatflow/core";
+import { defaultFormData, ZAKAT_PRESETS, ZakatFormData, DEFAULT_METHOD } from "@zakatflow/core";
 
 import { financialFields, MADHAB_IDS, retirementAccess } from "./financial_input.js";
 import { buildCompactReportLink, REPORT_LINK_PRIVACY_NOTE } from "./report_link.js";
@@ -57,7 +57,7 @@ export function registerReportingTools(server: McpServer) {
             },
         },
         async ({ cash, gold_value, silver_value, stocks, bonds, retirement, over_59_half, first_retirement_access_year, loans, madhab }) => {
-            const selectedMadhab = madhab || 'bradford';
+            const selectedMadhab = madhab || DEFAULT_METHOD;
             const nisabStandard = ZAKAT_PRESETS[selectedMadhab].thresholds.nisab.default_standard;
 
             const formData: ZakatFormData = {

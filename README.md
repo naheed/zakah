@@ -140,7 +140,7 @@ All tools run against `@zakatflow/core` and live daily gold/silver prices from S
 
 ## Nine Scholarly Methodologies (`ZMCS v1.2.0`)
 
-Every methodology is a validated JSON-compatible configuration in [`packages/core/src/config/presets/`](packages/core/src/config/presets/) — zero hardcoded `if/else` methodology branches exist in the engine. All `1.0.x` configs remain fully backward-compatible with `ZMCS v1.2.0`.
+Every methodology is a validated JSON file in [`packages/core/src/config/methods/`](packages/core/src/config/methods/) — zero hardcoded `if/else` methodology branches exist in the engine. All `1.0.x` configs remain fully backward-compatible with `ZMCS v1.2.0`.
 
 | Methodology | Preset ID | Default Nisab | Personal Jewelry | Passive Stocks | Traditional Retirement | Debt Approach |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |

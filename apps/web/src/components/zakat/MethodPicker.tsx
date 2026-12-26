@@ -16,17 +16,17 @@
  */
 
 import { useId } from "react";
-import { type Madhab, ZAKAT_PRESETS } from "@zakatflow/core";
+import { type Madhab, ZAKAT_PRESETS, DEFAULT_CONFIG } from "@zakatflow/core";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { METHODS } from "@/lib/methods";
 
 interface MethodPickerProps {
   value: Madhab;
   onChange: (method: Madhab) => void;
 }
 
-const METHODS = Object.keys(ZAKAT_PRESETS) as Madhab[];
-export const getMethodName = (method: Madhab) => (ZAKAT_PRESETS[method] ?? ZAKAT_PRESETS.bradford).meta.ui_label;
+export const getMethodName = (method: Madhab) => (ZAKAT_PRESETS[method] ?? DEFAULT_CONFIG).meta.ui_label;
 export const getMethodSummary = (method: Madhab) => {
   const { ui_summary, description } = ZAKAT_PRESETS[method].meta;
   return ui_summary ?? description;

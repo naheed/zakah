@@ -16,7 +16,8 @@
  */
 
 import { useSearchParams } from "react-router-dom";
-import { type Madhab, ZAKAT_PRESETS } from "@zakatflow/core";
+import { type Madhab, ZAKAT_PRESETS, DEFAULT_METHOD } from "@zakatflow/core";
+import { METHODS, isMethod } from "@/lib/methods";
 import { ArticleLayout } from "@/components/layout/ArticleLayout";
 import { Bullets, Facts, Part, Section, TextLink } from "@/components/layout/ArticleParts";
 import { HistoricalNisabLookup } from "@/components/tools/HistoricalNisabLookup";
@@ -37,9 +38,7 @@ const SECTIONS = [
 
 /** Every nisab weight the methods use, such as "85 or 87.48" */
 const nisabWeights = (metal: "gold_grams" | "silver_grams") =>
-  [...new Set(Object.values(ZAKAT_PRESETS).map(({ thresholds }) => thresholds.nisab[metal]))].sort((a, b) => a - b).join(" or ");
-
-const isMethod = (name: string | null): name is Madhab => !!name && Object.keys(ZAKAT_PRESETS).includes(name);
+  [...new Set(METHODS.map((method) => ZAKAT_PRESETS[method].thresholds.nisab[metal]))].sort((a, b) => a - b).join(" or ");
 
 /** Terms that have a section of their own above the glossary */
 const EXPLAINED_ABOVE = ["nisab", "hawl", "mal_dimar"];
@@ -48,7 +47,7 @@ export default function Methodology() {
   const [params, setParams] = useSearchParams();
   const chosen = params.get("methodology");
   const compared = params.get("compare");
-  const method = isMethod(chosen) ? chosen : "bradford";
+  const method = isMethod(chosen) ? chosen : DEFAULT_METHOD;
   const other = isMethod(compared) ? compared : undefined;
 
   const change = (next: Madhab, nextOther?: Madhab) => setParams((current) => {

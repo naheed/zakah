@@ -16,7 +16,7 @@
  */
 
 import { useState } from "react";
-import { ZAKAT_PRESETS } from "@zakatflow/core";
+import { ZAKAT_PRESETS, DEFAULT_CONFIG } from "@zakatflow/core";
 import { excessiveJewelry, preciousMetalsContent } from "@/content/steps";
 import { getFiqhExplanations } from "@/content/fiqhExplanations";
 import { useMetalPrices } from "@/hooks/useMetalPrices";
@@ -30,7 +30,7 @@ import { WeightConverter } from "../WeightConverter";
 export function PreciousMetalsStep(props: AssetStepProps) {
   const { goldPrice, silverPrice } = useMetalPrices();
   const [isByWeight, setIsByWeight] = useState(true);
-  const config = ZAKAT_PRESETS[props.data.madhab] ?? ZAKAT_PRESETS.bradford;
+  const config = ZAKAT_PRESETS[props.data.madhab] ?? DEFAULT_CONFIG;
   const why = getFiqhExplanations(config);
   const jewelryCounts = config.assets.precious_metals.jewelry.zakatable;
 

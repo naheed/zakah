@@ -129,7 +129,7 @@ When auditing or documenting a scholar's position, verify against **primary publ
 
 ### 4.7 Code-First Truth Check (Zero-Drift Rule)
 Never write fiqh summaries from memory. Before stating how ZakatFlow calculates any rule, verify it directly against:
-1. The live presets in `packages/core/src/config/presets/*.ts`
+1. The live presets in `packages/core/src/config/methods/*.json`
 2. The Zod schema in `packages/core/src/config/schema.ts`
 3. The registered MCP tools in `apps/mcp-server/src/app.ts`
 4. The quick-reference matrix in [references/fiqh-terminology.md](./references/fiqh-terminology.md)
