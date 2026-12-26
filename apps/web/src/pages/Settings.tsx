@@ -101,22 +101,14 @@ export default function Settings() {
       if (error) throw error;
       return data ?? [];
     };
-    const ids = (found: { id: string }[]) => found.map(row => row.id);
-
-    const portfolios = ids(await rows(supabase.from('portfolios').select('id').eq('user_id', userId)));
-    const accounts = ids(await rows(supabase.from('asset_accounts').select('id').in('portfolio_id', portfolios)));
-    const snapshots = ids(await rows(supabase.from('asset_snapshots').select('id').in('account_id', accounts)));
-    await rows(supabase.from('asset_line_items').delete().in('snapshot_id', snapshots));
-    await rows(supabase.from('asset_snapshots').delete().in('id', snapshots));
-    await rows(supabase.from('asset_accounts').delete().in('id', accounts));
-    await rows(supabase.from('portfolios').delete().in('id', portfolios));
     // The server must end each connection at the bank service before its token is deleted
     if ((await rows(supabase.from('plaid_items').select('id').eq('user_id', userId))).length > 0) {
       const { error } = await supabase.functions.invoke('disconnect-banks');
       if (error) throw error;
     }
     await rows(supabase.from('donations').delete().eq('user_id', userId));
-    for (const table of ['zakat_years', 'hawl_settings'] as const) {
+    // Deleting a portfolio also deletes its accounts, statements and amounts
+    for (const table of ['portfolios', 'zakat_years', 'hawl_settings'] as const) {
       await rows(supabase.from(table).delete().eq('user_id', userId));
       // Without permission to delete, the database keeps the rows and reports no error
       const left = await rows(supabase.from(table).select('id').eq('user_id', userId));

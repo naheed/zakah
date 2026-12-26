@@ -18,8 +18,17 @@ export async function openRows<T extends object>(table: SavedTable, rows: T[] | 
 /** The server returns at most this many rows at a time, without saying that there are more. */
 const PAGE = 1000;
 
+/** The values are part of the address, which has a maximum length. */
+const VALUES = 100;
+
 /** Every row whose column has one of these values, opened. */
 export async function readRows<T extends SavedTable>(table: T, column: string, values: string[], userId: string) {
+    const groups = Array.from({ length: Math.ceil(values.length / VALUES) }, (_, i) => values.slice(i * VALUES, (i + 1) * VALUES));
+    const rows = await Promise.all(groups.map(group => readGroup(table, column, group)));
+    return openRows(table, rows.flat(), userId);
+}
+
+async function readGroup<T extends SavedTable>(table: T, column: string, values: string[]) {
     type Row = Database['public']['Tables'][T]['Row'] & { id: string };
     const page = async (after?: string) => {
         let query = (supabase as unknown as SavedDatabase).from(table).select('*').in(column, values);
@@ -28,13 +37,12 @@ export async function readRows<T extends SavedTable>(table: T, column: string, v
         if (error) throw new Error(error.message);
         return (data ?? []) as unknown as Row[];
     };
-    if (values.length === 0) return [];
     let rows = await page();
     if (rows.length >= PAGE) {
         rows = [];
         for (let next = await page(FIRST_ID); next.length; next = await page(next[next.length - 1].id)) rows.push(...next);
     }
-    return openRows(table, rows, userId);
+    return rows;
 }
 const FIRST_ID = '00000000-0000-0000-0000-000000000000';
 

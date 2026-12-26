@@ -143,3 +143,34 @@ it('does not show another person\'s accounts', async () => {
     state.user = { id: 'user-other' };
     expect(await open().current.fetchAccounts()).toEqual([]);
 });
+
+it('adds a portfolio with the first statement, and not on a visit', async () => {
+    const hook = open();
+    await hook.current.fetchAccounts();
+    expect(db.rows('portfolios')).toEqual([]);
+    await add(hook);
+    await add(hook, { bank: 'Second Credit Union' });
+    expect(db.rows('portfolios')).toHaveLength(1);
+});
+
+it('shows the accounts in every portfolio, and adds to the oldest, when a person has several', async () => {
+    db.tables.portfolios = Array.from({ length: 150 }, (_, i) =>
+        ({ id: `portfolio-${i}`, user_id: 'user-me', created_at: new Date(2026, 0, 150 - i).toISOString() }));
+    db.tables.asset_accounts = ['portfolio-3', 'portfolio-140'].map((portfolio_id, i) =>
+        ({ id: `old-${i}`, portfolio_id, institution_name: `Old Bank ${i}`, name: 'Savings', mask: `000${i}`, type: 'SAVINGS', updated_at: `2026-02-0${i + 1}` }));
+    const hook = open();
+    expect((await hook.current.fetchAccounts()).map(account => account.institution_name)).toEqual(['Old Bank 1', 'Old Bank 0']);
+
+    await add(hook, { bank: 'Old Bank 0', name: 'Savings', mask: '0000' });
+    expect(db.rows('asset_accounts')).toHaveLength(2);
+    await add(hook);
+    expect(db.rows('asset_accounts')[2].portfolio_id).toBe('portfolio-149');
+    expect(db.rows('portfolios')).toHaveLength(150);
+});
+
+it('adds no portfolio when the existing ones cannot be read', async () => {
+    db.failing.add('select portfolios');
+    expect((await add(open())).success).toBe(false);
+    expect(await open().current.fetchAccounts()).toEqual([]);
+    expect(db.rows('portfolios')).toEqual([]);
+});
