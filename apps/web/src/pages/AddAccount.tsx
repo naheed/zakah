@@ -23,9 +23,11 @@ import { content } from "@/content";
 import { useAssetPersistence } from "@/hooks/useAssetPersistence";
 import { useAuth } from "@/hooks/useAuth";
 import type { NewStatement } from "@/lib/statements";
+import { useCurrency } from "@/hooks/useCurrency";
 import { useExtractionFlow } from "@/hooks/useExtractionFlow";
 import { useToast } from "@/hooks/use-toast";
 import { getPrimaryUrl } from "@/lib/domainConfig";
+import { currencySymbol, hasLinkedBanks } from "@/lib/region";
 import type { AccountType } from "@/types/assets";
 import { PlaidMethod } from "@/components/assets/add/PlaidMethod";
 import { PageTitle } from "@/components/layout/PageTitle";
@@ -51,6 +53,8 @@ export default function AddAccount() {
   const { user, loading: authLoading } = useAuth();
   const by = params.get("by");
   const way = by && by in WAYS ? by as Way : null;
+  // Plaid is set up for banks in the US only
+  const canLink = hasLinkedBanks({ currency: useCurrency() });
   const finish = () => navigate("/assets");
 
   useEffect(() => {
@@ -81,7 +85,7 @@ export default function AddAccount() {
             : way === "typing" ? <TypedAccount onSaved={finish} />
               : (
                 <ul>
-                  {Object.entries(WAYS).map(([key, { title, detail }]) => (
+                  {Object.entries(WAYS).filter(([key]) => key !== "bank" || canLink).map(([key, { title, detail }]) => (
                     <li key={key}><ListRow to={`/assets/add?by=${key}`} title={title} detail={detail} /></li>
                   ))}
                 </ul>
@@ -120,10 +124,10 @@ function StatementUpload({ onSaved }: { onSaved: () => void }) {
   };
 
   if (flow.reviewData && (flow.isReviewing || flow.isSaving)) {
-    const { institutionName, accountName, accountType, documentDate, lineItems } = flow.reviewData;
+    const { institutionName, accountName, accountType, documentDate, currency, lineItems } = flow.reviewData;
     return (
       <ExtractionReview
-        initialData={{ institutionName, accountName, accountType, documentDate, lineItems }}
+        initialData={{ institutionName, accountName, accountType, documentDate, currency, lineItems }}
         onConfirm={flow.confirmReview}
         onCancel={flow.reset}
         isSaving={flow.isSaving}
@@ -147,6 +151,7 @@ function StatementUpload({ onSaved }: { onSaved: () => void }) {
 function TypedAccount({ onSaved }: { onSaved: () => void }) {
   const { toast } = useToast();
   const { persistExtraction } = useAssetPersistence();
+  const currency = useCurrency();
   const [institution, setInstitution] = useState("");
   const [name, setName] = useState("");
   const [type, setType] = useState<AccountType>("CHECKING");
@@ -157,7 +162,7 @@ function TypedAccount({ onSaved }: { onSaved: () => void }) {
     event.preventDefault();
     setIsSaving(true);
     const items = [{ description: name || "Total balance", amount: parseFloat(balance), inferredCategory: type, confidence: 1 }];
-    const result = await persistExtraction(institution.trim(), toDay(), items, undefined, name, undefined, type);
+    const result = await persistExtraction(institution.trim(), toDay(), items, currency, undefined, name, undefined, type);
     setIsSaving(false);
     if (result.success) return onSaved();
     toast({ title: "The account was not saved", description: result.error, variant: "destructive" });
@@ -184,7 +189,7 @@ function TypedAccount({ onSaved }: { onSaved: () => void }) {
         <p className="text-sm text-muted-foreground">Helps if you have more than one there</p>
       </div>
       <div className="space-y-2">
-        <Label htmlFor="balance">Balance</Label>
+        <Label htmlFor="balance">Balance ({currencySymbol(currency)})</Label>
         <Input id="balance" type="number" inputMode="decimal" step="0.01" required value={balance} onChange={(e) => setBalance(e.target.value)} className="h-12" />
       </div>
       <Button type="submit" disabled={isSaving}>

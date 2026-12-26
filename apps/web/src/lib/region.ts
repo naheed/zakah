@@ -56,7 +56,7 @@ export const hasAccountsIn = (country: Country, data: ZakatFormData) =>
 export const hasOnlyFundPensions = (country: Country) =>
     country.retirement.accounts.length === getAccounts(country, 'fund_pension').length;
 
-/** Saved accounts and linked banks are in dollars, so they are offered in no other currency. */
+/** Plaid is set up for banks in the US only. */
 export const hasLinkedBanks = ({ currency }: Pick<ZakatFormData, 'currency'>) => currency === 'USD';
 
 /** Such as "59½" */

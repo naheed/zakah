@@ -133,7 +133,6 @@ async function insertLineItems(
         snapshot_id: snapshotId,
         description: item.description || 'Unknown Asset',
         amount: item.amount || 0,
-        currency: 'USD', // Defaulting to USD for snapshot insertion, handled by core engine
         raw_category: item.inferredCategory || 'OTHER',
         inferred_category: item.inferredCategory || 'OTHER',
         zakat_category: mapToAssetCategory(item.inferredCategory),
@@ -144,6 +143,9 @@ async function insertLineItems(
 /** Dates are encrypted, so the browser sorts. Of two for the same date, the one saved last holds the corrections. */
 const newestFirst = <T extends { statement_date: string; created_at: string | null }>(snapshots: T[]) =>
     [...snapshots].sort((a, b) => b.statement_date.localeCompare(a.statement_date) || (b.created_at ?? '').localeCompare(a.created_at ?? ''));
+
+/** Statements saved before pounds were added have no currency. They were shown in dollars. */
+const withCurrency = <T extends object>(snapshot: T): T & { currency: string } => ({ currency: 'USD', ...snapshot });
 
 const listItems = (items: { description: string; amount: number; category: string | null }[]) =>
     JSON.stringify(items.map(({ description, amount, category }) => [description, amount, category]).sort());
@@ -233,7 +235,7 @@ export function useAssetPersistence() {
 
     /** The snapshots of these accounts, newest first. */
     const loadSnapshots = useCallback(async (userId: string, accountIds: string[]) => {
-        return newestFirst(await readRows('asset_snapshots', 'account_id', accountIds, userId));
+        return newestFirst(await readRows('asset_snapshots', 'account_id', accountIds, userId)).map(withCurrency);
     }, []);
 
     // Create snapshot with line items
@@ -242,6 +244,7 @@ export function useAssetPersistence() {
         statementDate: string,
         lineItems: ExtractionLineItem[],
         key: CryptoKey,
+        currency: string,
         method: 'MANUAL' | 'PDF_PARSE' | 'PLAID_API' = 'PDF_PARSE'
     ): Promise<string | null> => {
         const { data: snapshot, error: snapshotError } = await supabase
@@ -250,6 +253,7 @@ export function useAssetPersistence() {
                 account_id: accountId,
                 statement_date: statementDate,
                 total_value: lineItems.reduce((sum, item) => sum + item.amount, 0),
+                currency,
                 method: method,
                 status: 'CONFIRMED',
             }, key))
@@ -272,6 +276,7 @@ export function useAssetPersistence() {
         institutionName: string,
         statementDate: string | undefined,
         lineItems: ExtractionLineItem[],
+        currency: string,
         stepId?: string,
         accountName?: string,
         accountId?: string,
@@ -316,7 +321,7 @@ export function useAssetPersistence() {
             const date = statementDate || toDay();
             // A correction is saved as a newer version of the same statement
             const saved = (await loadSnapshots(user.id, [dbAccountId])).find(snapshot => snapshot.statement_date === date);
-            const isDuplicate = !!saved && listItems((await readRows('asset_line_items', 'snapshot_id', [saved.id], user.id))
+            const isDuplicate = !!saved && saved.currency === currency && listItems((await readRows('asset_line_items', 'snapshot_id', [saved.id], user.id))
                 .map(item => ({ ...item, category: item.inferred_category }))) === listItems(lineItems
                 .map(item => ({ description: item.description || 'Unknown Asset', amount: item.amount || 0, category: item.inferredCategory || 'OTHER' })));
 
@@ -329,7 +334,7 @@ export function useAssetPersistence() {
                 };
             }
 
-            const snapshotId = await createSnapshot(dbAccountId, date, lineItems, key, method);
+            const snapshotId = await createSnapshot(dbAccountId, date, lineItems, key, currency, method);
             if (!snapshotId) {
                 throw new Error('Failed to create snapshot');
             }
@@ -351,7 +356,7 @@ export function useAssetPersistence() {
     }, [user, findAccount, createAccount, loadSnapshots, createSnapshot]);
 
     const saveStatement = useCallback((doc: NewStatement, method?: 'PDF_PARSE' | 'PLAID_API') => persistExtraction(
-        doc.institutionName, doc.documentDate, doc.lineItems ?? [], undefined, doc.accountName, doc.accountId, doc.accountType, method,
+        doc.institutionName, doc.documentDate, doc.lineItems ?? [], doc.currency, undefined, doc.accountName, doc.accountId, doc.accountType, method,
     ), [persistExtraction]);
 
     /** The person's accounts, each with its newest snapshot. */
@@ -361,7 +366,7 @@ export function useAssetPersistence() {
         return accounts.map(account => {
             const latest = snapshots.find(snapshot => snapshot.account_id === account.id);
             return {
-                account: { ...account, type: account.type as AccountType, mask: account.mask || '', balance: latest?.total_value || 0, statement_date: latest?.statement_date } as AssetAccount,
+                account: { ...account, type: account.type as AccountType, mask: account.mask || '', balance: latest?.total_value || 0, currency: latest?.currency, statement_date: latest?.statement_date } as AssetAccount,
                 snapshotId: latest?.id,
             };
         });

@@ -346,22 +346,22 @@ export function mapExtractionToFormData(lineItems: ExtractionLineItem[], account
 const LOAN_BALANCE_NOTICE = "Loan balances aren't added for you. Enter your monthly payment in the debts step.";
 
 /** What the person still has to enter themselves, or undefined if nothing was left out unexpectedly. */
-function importNotice(items: ImportedItem[], accountType?: string): string | undefined {
+function importNotice(items: ImportedItem[], currency: string, accountType?: string): string | undefined {
     const unknown = items.filter(({ category, amount }) => amount && fieldFor(category, accountType) === undefined);
     const notices = [
         ...(unknown.length
-            ? [`Not added: ${unknown.map(({ description, category, amount }) => `${description || category} (${formatCurrency(amount)})`).join(', ')}. Enter it in the step it belongs to.`]
+            ? [`Not added: ${unknown.map(({ description, category, amount }) => `${description || category} (${formatCurrency(amount, currency)})`).join(', ')}. Enter it in the step it belongs to.`]
             : []),
         ...(items.some(({ category }) => ['LIABILITY_LOAN', 'LOAN'].includes(category.toUpperCase())) ? [LOAN_BALANCE_NOTICE] : []),
     ];
     return notices.join(' ') || undefined;
 }
 
-export const extractionNotice = (lineItems: ExtractionLineItem[], accountType?: string) =>
-    importNotice(lineItems.map(extractedItem), accountType);
+export const extractionNotice = (lineItems: ExtractionLineItem[], currency: string, accountType?: string) =>
+    importNotice(lineItems.map(extractedItem), currency, accountType);
 
-export const savedAccountNotice = (lineItems: AssetLineItem[], accountType?: string) =>
-    importNotice(lineItems.map(savedItem), accountType);
+export const savedAccountNotice = (lineItems: AssetLineItem[], currency: string, accountType?: string) =>
+    importNotice(lineItems.map(savedItem), currency, accountType);
 
 /**
  * Get all form fields that would be updated by an account's line items

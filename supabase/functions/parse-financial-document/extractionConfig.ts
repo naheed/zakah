@@ -97,6 +97,10 @@ export function aggregateLegacyData(
   return legacyData;
 }
 
+/** An ISO currency code, or undefined when the model gave none or something else. */
+export const readCurrencyCode = (value: unknown): string | undefined =>
+  typeof value === "string" && /^[A-Z]{3}$/.test(value.trim().toUpperCase()) ? value.trim().toUpperCase() : undefined;
+
 /** What the logs may keep about a document: no exact amounts, names, account details or text. */
 export function anonymizedLogEntry(lineItems: ExtractionLineItem[], accountType: string) {
   const total = lineItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
@@ -113,8 +117,8 @@ Extract every financial line item (holdings, balances, positions) from the docum
 IMPORTANT: Only extract ASSET HOLDINGS and BALANCES. Do NOT extract expenses, transactions, or payment activity. Focus on what the person OWNS, not what they spent.
 
 OUTPUT CATEGORIES (use EXACTLY these IDs for inferredCategory):
-- CASH_CHECKING: Checking account balances
-- CASH_SAVINGS: Savings accounts, Money Market accounts, CDs
+- CASH_CHECKING: Checking and current account balances
+- CASH_SAVINGS: Savings accounts, Money Market accounts, CDs, cash ISAs
 - CASH_ON_HAND: Physical cash
 - CASH_DIGITAL_WALLET: PayPal, Venmo, Apple Cash balances
 - INVESTMENT_STOCK: Individual stocks, stock ETFs, sukuk (e.g. AAPL, VTI, SPY)
@@ -157,6 +161,11 @@ DATE EXTRACTION (CRITICAL):
 - Financial statements are historical - dates should be in the PAST.
 - If you cannot find a clear date, leave empty.
 
+CURRENCY:
+- Extract the 'currency' of the amounts as its ISO code: "USD" for US dollars, "GBP" for pounds.
+- Judge by the symbol or code beside the amounts, and by the bank's country when a symbol such as "$" fits several.
+- If the document does not show it, leave empty. Never convert an amount.
+
 ACCOUNT IDENTIFICATION (CRITICAL):
 - Extract the 'institutionName' (e.g., "Charles Schwab", "Chase").
 - Extract the 'accountName' (e.g., "Brokerage", "Checking", "Roth IRA").
@@ -171,9 +180,9 @@ Determine the accountType — the type of CONTAINER this statement is from:
 - "Roth IRA" -> accountType = "ROTH_IRA"
 - "Traditional IRA", "SEP IRA", "SIMPLE IRA", "IRA" -> accountType = "RETIREMENT_IRA"
 - "HSA", "Health Savings" -> accountType = "HSA"
-- "Brokerage", "Individual", "Joint", "Taxable" -> accountType = "BROKERAGE"
-- "Checking" -> accountType = "CHECKING"
-- "Savings", "Money Market" -> accountType = "SAVINGS"
+- "Brokerage", "Individual", "Joint", "Taxable", "Stocks and Shares ISA" -> accountType = "BROKERAGE"
+- "Checking", "Current account" -> accountType = "CHECKING"
+- "Savings", "Money Market", "Cash ISA" -> accountType = "SAVINGS"
 - "Crypto", "Digital Assets" -> accountType = "CRYPTO_WALLET"
 - Otherwise -> accountType = "OTHER"
 
@@ -231,6 +240,7 @@ export const TOOLS_STATEMENT = [
             },
             summary: { type: "string", description: "Brief summary of the document" },
             documentDate: { type: "string", description: "Statement date in YYYY-MM-DD format." },
+            currency: { type: "string", description: "ISO code of the amounts, such as USD or GBP" },
             institutionName: { type: "string", description: "Financial institution name" },
             accountName: { type: "string", description: "Account type/nickname" },
             accountId: { type: "string", description: "Last 4 digits of account number" },

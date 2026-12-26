@@ -41,6 +41,7 @@ export interface DocumentExtractionResult {
     accountName?: string;  // Account type/name
     accountId?: string;    // Last 4 digits
     accountType?: string;  // Detected account container type (RETIREMENT_401K, BROKERAGE, etc.)
+    currency?: string;     // ISO code of the amounts, when the statement shows it
     notes?: string;
     error?: string;
 }

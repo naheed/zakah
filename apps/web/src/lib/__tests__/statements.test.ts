@@ -5,7 +5,7 @@ import { subtractAmounts } from '../formAmounts';
 import { addStatements, describeAmounts, dropClearedAmounts, type NewStatement } from '../statements';
 
 const brokerage: NewStatement = {
-    fileName: 'november.pdf', institutionName: 'Marigold', accountName: 'Brokerage', accountId: '4417', summary: '', mimeType: '',
+    fileName: 'november.pdf', institutionName: 'Marigold', accountName: 'Brokerage', accountId: '4417', summary: '', mimeType: '', currency: 'USD',
     extractedData: { savingsAccounts: 3150, passiveInvestmentsValue: 37200.1, investmentFunds: { fixed_income: 15000 }, goldInvestmentValue: 6000 },
 };
 

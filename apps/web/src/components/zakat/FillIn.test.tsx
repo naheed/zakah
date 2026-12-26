@@ -15,11 +15,11 @@ import { FillIn } from './FillIn';
 import { addStatements } from '@/lib/statements';
 
 const saved = {
-    id: 'a', name: 'Everyday', institution_name: 'First Bank', mask: '4417', type: 'CHECKING', balance: 900, updated_at: new Date().toISOString(),
+    id: 'a', name: 'Everyday', institution_name: 'First Bank', mask: '4417', type: 'CHECKING', balance: 900, currency: 'USD', updated_at: new Date().toISOString(),
     lineItems: [{ description: 'Balance', amount: 900, inferred_category: 'CASH_CHECKING' }],
 };
 const linked = (accountId: string, amount: number) => ({
-    fileName: '', institutionName: 'First Bank', accountName: 'Checking', accountId, accountType: 'CHECKING', summary: '', mimeType: '',
+    fileName: '', institutionName: 'First Bank', accountName: 'Checking', accountId, accountType: 'CHECKING', summary: '', mimeType: '', currency: 'USD',
     lineItems: [{ description: 'Balance', amount, inferredCategory: 'CASH_CHECKING' }], extractedData: { checkingAccounts: amount },
 });
 
@@ -40,8 +40,8 @@ function Calculator({ stepId, start }: { stepId?: string; start?: Partial<ZakatF
         </MemoryRouter>
     );
 }
-function open(props: Parameters<typeof Calculator>[0] = {}) {
-    mocks.fetchAccountsWithItems.mockResolvedValue([saved]);
+function open({ accounts = [saved], ...props }: Parameters<typeof Calculator>[0] & { accounts?: object[] } = {}) {
+    mocks.fetchAccountsWithItems.mockResolvedValue(accounts);
     render(<Calculator {...props} />);
     fireEvent.click(screen.getByRole('button', { name: 'Fill in' }));
 }
@@ -86,8 +86,14 @@ it('asks to sign in before linking a bank, and reads statements without it', () 
     expect(mocks.fetchAccountsWithItems).not.toHaveBeenCalled();
 });
 
-it('offers no banks or saved accounts in the UK, because those are in dollars', () => {
-    open({ start: { madhab: 'uk_nzf', currency: 'GBP' } as Partial<ZakatFormData> });
+const UK = { madhab: 'uk_nzf', currency: 'GBP' } as Partial<ZakatFormData>;
+
+it('offers no bank link in the UK, and adds only accounts in pounds', async () => {
+    const accounts = [saved, { ...saved, id: 'b', name: 'Current', institution_name: 'High Street Bank', mask: '2020', currency: 'GBP' }];
+    open({ start: UK, accounts });
     expect(screen.queryByRole('button', { name: /^Link a/ })).toBeNull();
-    expect(mocks.fetchAccountsWithItems).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole('button', { name: 'Use Current' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Added £900 to Cash and bank accounts.');
+    expect(screen.queryByRole('button', { name: 'Use Everyday' })).toBeNull();
+    expect(screen.getByText("Your saved accounts in dollars are not listed, because we don't convert amounts.")).toBeInTheDocument();
 });

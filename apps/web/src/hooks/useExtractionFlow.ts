@@ -45,6 +45,7 @@ export interface ReviewableData {
     accountName: string;
     accountType: string;
     documentDate?: string;
+    currency?: string;
     lineItems: ExtractionLineItem[];
     rawResult: DocumentExtractionResult;
 }
@@ -54,6 +55,7 @@ export interface ConfirmedData {
     accountName: string;
     accountType: string;
     documentDate?: string;
+    currency: string;
     lineItems: ExtractionLineItem[];
 }
 
@@ -96,6 +98,7 @@ export function useExtractionFlow(options: UseExtractionFlowOptions = {}) {
                 accountName: result.accountName || file.name.replace(/\.[^/.]+$/, ''),
                 accountType: result.accountType || 'OTHER',
                 documentDate: result.documentDate,
+                currency: result.currency,
                 lineItems: result.lineItems || [],
                 rawResult: result,
             };
@@ -136,6 +139,7 @@ export function useExtractionFlow(options: UseExtractionFlowOptions = {}) {
                 confirmed.institutionName,
                 confirmed.documentDate,
                 confirmed.lineItems,
+                confirmed.currency,
                 stepId,
                 confirmed.accountName,
                 reviewData?.rawResult.accountId,

@@ -69,7 +69,7 @@ it.each([
     expect(accounts).toHaveLength(1);
     const [account] = accounts;
     expect(mapLineItemsToFormData(account.lineItems, account.type)).toEqual(expected);
-    if (type === 'loan') expect(savedAccountNotice(account.lineItems, account.type)).toMatch(/monthly payment/);
+    if (type === 'loan') expect(savedAccountNotice(account.lineItems, 'USD', account.type)).toMatch(/monthly payment/);
 });
 
 it.each([['credit', { creditCardBalance: 5000 }], ['loan', {}]])('does not count a %s account that was saved as cash before', async (type, expected) => {

@@ -7,6 +7,7 @@ import {
   aggregateLegacyData,
   anonymizedLogEntry,
   buildGeminiExtractionRequest,
+  readCurrencyCode,
 } from "./extractionConfig.ts";
 
 // --- Rate Limiting ---
@@ -233,6 +234,7 @@ serve(async (req: Request) => {
         accountName: (args as any).accountName,
         accountId: (args as any).accountId,
         accountType,
+        currency: readCurrencyCode((args as any).currency),
         notes: (args as any).notes,
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }

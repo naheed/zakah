@@ -16,9 +16,11 @@
  */
 import { useId, useState } from 'react';
 import { Trash, SpinnerGap } from '@phosphor-icons/react';
-import { formatCurrency, getCategoriesGrouped, getCategoryLabel, toDay } from '@zakatflow/core';
+import { COUNTRIES, formatCurrency, getCategoriesGrouped, getCategoryLabel, toDay } from '@zakatflow/core';
 import { content } from '@/content';
 import { useCurrency } from '@/hooks/useCurrency';
+import { getCurrencyName, readCurrency } from '@/lib/donationCurrency';
+import { currencySymbol } from '@/lib/region';
 import type { ExtractionLineItem } from '@/hooks/useDocumentParsingV2';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -30,11 +32,14 @@ export interface ReviewedStatement {
     accountName: string;
     accountType: string;
     documentDate?: string;
+    currency: string;
     lineItems: ExtractionLineItem[];
 }
 
 interface ExtractionReviewProps {
     initialData: Partial<ReviewedStatement> & Pick<ReviewedStatement, 'lineItems'>;
+    /** The currency of the calculation that the amounts are added to. Left out where the statement keeps its own. */
+    addTo?: string;
     onConfirm: (data: ReviewedStatement) => void;
     onCancel: () => void;
     isSaving?: boolean;
@@ -43,6 +48,8 @@ interface ExtractionReviewProps {
 const CATEGORIES = Object.entries(getCategoriesGrouped());
 /** All of the money in these accounts counts as that one kind, whatever it is invested in. */
 const RETIREMENT = ['RETIREMENT_401K', 'RETIREMENT_IRA', 'ROTH_IRA', 'HSA'];
+/** Such as "Pounds (£)" */
+const currencyLabel = (currency: string) => `${getCurrencyName(currency).replace(/^./, first => first.toUpperCase())} (${currencySymbol(currency)})`;
 const OLD_AFTER_MONTHS = 3;
 const monthsAgo = (months: number) => {
     const now = new Date();
@@ -56,14 +63,16 @@ const NEW_ITEM: ExtractionLineItem = { description: '', amount: 0, inferredCateg
  * What AI read from a statement, to be checked before it is used. It reads as a short list. A line
  * opens to be corrected, and starts open when something is missing or uncertain.
  */
-export function ExtractionReview({ initialData, onConfirm, onCancel, isSaving = false }: ExtractionReviewProps) {
+export function ExtractionReview({ initialData, addTo, onConfirm, onCancel, isSaving = false }: ExtractionReviewProps) {
     const id = useId();
-    const currency = useCurrency();
+    const chosen = useCurrency();
+    const [currency, setCurrency] = useState(addTo ?? readCurrency(initialData.currency) ?? chosen);
+    const isOtherCurrency = !!initialData.currency && initialData.currency !== currency;
     const [institutionName, setInstitutionName] = useState(initialData.institutionName || '');
     const [accountName, setAccountName] = useState(initialData.accountName || '');
     const [accountType, setAccountType] = useState(initialData.accountType || 'OTHER');
     const [documentDate, setDocumentDate] = useState(initialData.documentDate || '');
-    const [lineItems, setLineItems] = useState(() => (initialData.lineItems || []).map(item => ({ ...item, isOpen: isUnsure(item) })));
+    const [lineItems, setLineItems] = useState(() => (initialData.lineItems || []).map(item => ({ ...item, isOpen: isUnsure(item) || isOtherCurrency })));
     const [showAccount, setShowAccount] = useState(!institutionName || !documentDate);
 
     const total = lineItems.reduce((sum, item) => sum + (item.amount || 0), 0);
@@ -71,7 +80,7 @@ export function ExtractionReview({ initialData, onConfirm, onCancel, isSaving = 
         setLineItems(items => items.map((item, i) => i === index ? { ...item, ...changes } : item));
     const typeLabels = content.assets.accountTypeLabels as Record<string, string>;
     const confirm = () => onConfirm({
-        institutionName, accountName, accountType, documentDate: documentDate || undefined,
+        institutionName, accountName, accountType, documentDate: documentDate || undefined, currency,
         lineItems: lineItems.map(({ isOpen: _isOpen, ...item }) => item),
     });
 
@@ -114,7 +123,23 @@ export function ExtractionReview({ initialData, onConfirm, onCancel, isSaving = 
                         <Input id={`${id}-date`} type="date" max={toDay()} value={documentDate} onChange={(e) => setDocumentDate(e.target.value)} className="h-12" />
                         {!documentDate && <p className="text-sm text-tertiary">We found no date. Enter it, or we use today's.</p>}
                     </div>
+                    {!addTo && (
+                        <div className="space-y-2">
+                            <Label htmlFor={`${id}-currency`}>Currency</Label>
+                            <Select value={currency} onValueChange={setCurrency}>
+                                <SelectTrigger id={`${id}-currency`} className="h-12"><SelectValue /></SelectTrigger>
+                                <SelectContent>
+                                    {[...new Set(COUNTRIES.map(country => country.currency.code))].map(code => <SelectItem key={code} value={code}>{currencyLabel(code)}</SelectItem>)}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    )}
                 </div>
+            )}
+            {isOtherCurrency && (
+                <p role="alert" className="text-destructive">
+                    This statement is in {getCurrencyName(initialData.currency!)}. We don't convert amounts, so enter each one below in {getCurrencyName(currency)}.
+                </p>
             )}
             {RETIREMENT.includes(accountType) && (
                 <p className="text-sm text-muted-foreground">Every amount below counts towards this account, whatever it is invested in.</p>

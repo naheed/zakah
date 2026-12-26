@@ -18,6 +18,7 @@
 import { FUND_TYPES, ZakatFormData, defaultFormData } from "@zakatflow/core";
 import { UploadedDocument, fieldToStepMapping } from "@zakatflow/core";
 import { AmountField, getAmount } from "@/lib/formAmounts";
+import type { NewStatement } from "@/lib/statements";
 
 const NOT_AMOUNTS: (keyof ZakatFormData)[] = ['age', 'estimatedTaxRate', 'dividendPurificationPercent'];
 
@@ -56,6 +57,6 @@ export interface AssetStepProps {
   updateData: (updates: Partial<ZakatFormData>) => void;
   uploadedDocuments: UploadedDocument[];
   /** Fills in their amounts. Returns how many earlier statements they took the place of. */
-  onStatementsAdded: (docs: Omit<UploadedDocument, 'id' | 'uploadedAt'>[]) => number;
+  onStatementsAdded: (docs: NewStatement[]) => number;
   onRemoveDocument: (id: string) => void;
 }
