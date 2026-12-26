@@ -31,5 +31,5 @@ export function AccountRow({ account }: { account: AssetAccount }) {
     getAccountName(account),
     account.statement_date && parseDay(account.statement_date).toLocaleDateString("en-US", { dateStyle: "long" }),
   ].filter(Boolean).join(", ");
-  return <ListRow to={`/assets/${account.id}`} title={institution} detail={about} value={formatCurrency(account.balance ?? 0, "USD")} />;
+  return <ListRow to={`/assets/${account.id}`} title={institution} detail={about} value={formatCurrency(account.balance ?? 0, account.currency)} />;
 }

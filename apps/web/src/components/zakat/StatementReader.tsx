@@ -19,7 +19,7 @@ interface ReadFile {
 const withoutExtension = (name: string) => name.replace(/\.[^/.]+$/, "");
 
 /** Reads files one after the other. The person checks each one, and it is added when they confirm. */
-export function StatementReader({ label, onAdd }: { label: string; onAdd: (statement: NewStatement) => void }) {
+export function StatementReader({ label, currency, onAdd }: { label: string; /** Of the calculation */ currency: string; onAdd: (statement: NewStatement) => void }) {
   const [files, setFiles] = useState<ReadFile[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -80,8 +80,10 @@ export function StatementReader({ label, onAdd }: { label: string; onAdd: (state
               accountName: toCheck.result.accountName || "",
               accountType: toCheck.result.accountType,
               documentDate: toCheck.result.documentDate,
+              currency: toCheck.result.currency,
               lineItems: toCheck.result.lineItems,
             }}
+            addTo={currency}
             onConfirm={reviewed => confirm(toCheck, reviewed)}
             onCancel={() => drop(toCheck.id)}
           />

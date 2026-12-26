@@ -31,6 +31,7 @@ export interface GoldenStatementCase {
     documentDate?: string;
     accountType?: string;
     accountId?: string;
+    currency?: string;
     minLineItems?: number;
     exactLineItems?: boolean;
     lineItems: GoldenLineItemExpectation[];
@@ -83,6 +84,7 @@ Recent Activity (Do not include in holdings):
       documentDate: "2026-10-31",
       accountType: "BROKERAGE",
       accountId: "5678",
+      currency: "USD",
       exactLineItems: true,
       lineItems: [
         { category: "CASH_SAVINGS", amount: 4250, descriptionIncludes: "Sweep" },
@@ -163,6 +165,38 @@ Balances:
         silverInvestmentValue: 1800,
         creditCardBalance: 3150,
       },
+    },
+  },
+  {
+    id: "uk-bank-account",
+    label: "UK current account and cash ISA (pounds, with payments to leave out)",
+    extractionType: "financial_statement",
+    documentType: "bank statement",
+    mimeType: "text/plain",
+    textContent: `Marigold Bank plc
+Statement date: 30 November 2026
+Sort code 00-00-00
+
+Current Account ****2020
+Closing balance: £2,480.15
+
+Cash ISA ****3131
+Balance: £11,300.00
+
+Payments this month (Do not include in balances):
+- 04 Nov Direct Debit, council tax: £164.00
+- 12 Nov Card payment: £38.20
+`,
+    expected: {
+      documentDate: "2026-11-30",
+      currency: "GBP",
+      exactLineItems: true,
+      lineItems: [
+        { category: "CASH_CHECKING", amount: 2480.15 },
+        { category: "CASH_SAVINGS", amount: 11300 },
+      ],
+      forbiddenAmounts: [164, 38.2],
+      legacyTotals: { checkingAccounts: 2480.15, savingsAccounts: 11300 },
     },
   },
   {

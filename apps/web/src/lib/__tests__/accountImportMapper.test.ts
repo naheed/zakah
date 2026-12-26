@@ -30,7 +30,7 @@ const extracted = (inferredCategory: string, amount = 1000) => ({ description: '
 const saved = (inferred_category: string, amount = 100000) => ({ inferred_category, amount }) as AssetLineItem;
 /** The form after a person picks a saved account. */
 const withAccount = (data: ZakatFormData, lineItems: AssetLineItem[], type?: string): ZakatFormData =>
-    ({ ...data, ...addStatements(data, [], [{ fileName: '', institutionName: 'Bank', summary: '', mimeType: '', extractedData: mapLineItemsToFormData(lineItems, type) }]).updates });
+    ({ ...data, ...addStatements(data, [], [{ fileName: '', institutionName: 'Bank', summary: '', mimeType: '', currency: 'USD', extractedData: mapLineItemsToFormData(lineItems, type) }]).updates });
 const LOANS = ['LIABILITY_LOAN'];
 
 /** Shown in the review screen, but describing money that is not held. */
@@ -71,27 +71,27 @@ describe('statement uploads', () => {
 
     it('leaves loan balances for the person to enter, because the form wants one monthly payment', () => {
         expect(mapExtractionToFormData([extracted('LIABILITY_LOAN', 40000)])).toEqual({});
-        expect(extractionNotice([extracted('LIABILITY_LOAN', 40000)])).toContain('Loan balances');
-        expect(extractionNotice([extracted('LIABILITY_CREDIT_CARD')])).toBeUndefined();
+        expect(extractionNotice([extracted('LIABILITY_LOAN', 40000)], 'USD')).toContain('Loan balances');
+        expect(extractionNotice([extracted('LIABILITY_CREDIT_CARD')], 'USD')).toBeUndefined();
     });
 
     it('names an amount whose category it does not know instead of dropping it silently', () => {
         const items = [extracted('CASH_SAVINGS', 7), { ...extracted('HIGH_YIELD_SAVINGS', 12000), description: 'Ally' }];
         expect(mapExtractionToFormData(items)).toEqual({ savingsAccounts: 7 });
-        expect(extractionNotice(items)).toBe('Not added: Ally ($12,000). Enter it in the step it belongs to.');
+        expect(extractionNotice(items, 'USD')).toBe('Not added: Ally ($12,000). Enter it in the step it belongs to.');
     });
 
     it('leaves out exempt amounts and categories that are never counted without a notice', () => {
         for (const category of ['EXEMPT', 'DEDUCTIBLE', 'INCOME_INTEREST', 'EXPENSE_UTILITY']) {
             expect(mapExtractionToFormData([extracted(category)])).toEqual({});
-            expect(extractionNotice([extracted(category)])).toBeUndefined();
+            expect(extractionNotice([extracted(category)], 'USD')).toBeUndefined();
         }
         expect(mapExtractionToFormData([extracted('EXEMPT')], 'RETIREMENT_401K')).toEqual({});
     });
 
     it('needs no notice inside a retirement account, where every holding counts towards the account', () => {
         expect(mapExtractionToFormData([extracted('TARGET_DATE_FUND')], 'RETIREMENT_401K')).toEqual({ fourOhOneKVestedBalance: 1000 });
-        expect(extractionNotice([extracted('TARGET_DATE_FUND')], 'RETIREMENT_401K')).toBeUndefined();
+        expect(extractionNotice([extracted('TARGET_DATE_FUND')], 'USD', 'RETIREMENT_401K')).toBeUndefined();
     });
 });
 
@@ -111,7 +111,7 @@ describe('saved account imports', () => {
 
     it.each(Object.keys(accountTypeLabels))('either adds an account entered by hand as %s or says that it did not', (type) => {
         const added = zakat(withAccount(defaultFormData, [stored(type)])) > 0;
-        expect(savedAccountNotice([stored(type)])).toEqual(added ? undefined : 'Not added: My account ($100,000). Enter it in the step it belongs to.');
+        expect(savedAccountNotice([stored(type)], 'USD')).toEqual(added ? undefined : 'Not added: My account ($100,000). Enter it in the step it belongs to.');
     });
 
     it('counts a brokerage account entered by hand as investments and a crypto account as crypto', () => {
@@ -123,14 +123,15 @@ describe('saved account imports', () => {
 
     it('does not count the value of a property as rental income', () => {
         expect(zakat(withAccount(defaultFormData, [stored('REAL_ESTATE', 500000)]))).toBe(0);
-        expect(savedAccountNotice([stored('REAL_ESTATE', 500000)])).toContain('$500,000');
+        expect(savedAccountNotice([stored('REAL_ESTATE', 500000)], 'USD')).toContain('$500,000');
+        expect(savedAccountNotice([stored('REAL_ESTATE', 500000)], 'GBP')).toContain('£500,000');
     });
 
     it('never counts an exempt item, also when an earlier version saved it as OTHER', () => {
         const earlier = { inferred_category: 'EXEMPT', zakat_category: 'OTHER', amount: 100000 } as AssetLineItem;
         for (const item of [stored('EXEMPT'), earlier]) {
             expect(withAccount(defaultFormData, [item])).toEqual(defaultFormData);
-            expect(savedAccountNotice([item])).toBeUndefined();
+            expect(savedAccountNotice([item], 'USD')).toBeUndefined();
         }
     });
 

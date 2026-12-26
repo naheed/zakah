@@ -126,7 +126,7 @@ export default function AccountDetail() {
                   <SelectContent>{statements.map(({ id, statement_date }) => <SelectItem key={id} value={id}>{formatDate(statement_date)}</SelectItem>)}</SelectContent>
                 </Select>
               ) : <h2 className="text-lg font-semibold text-foreground">{formatDate(statement.statement_date)}</h2>}
-              <p className="break-words text-2xl font-semibold tabular-nums text-foreground">{formatCurrency(statement.total_value, "USD")}</p>
+              <p className="break-words text-2xl font-semibold tabular-nums text-foreground">{formatCurrency(statement.total_value, statement.currency)}</p>
               {!items ? <Spinner className="mx-auto mt-6 h-6 w-6 animate-spin text-primary" /> : (
                 <ul className="mt-6">
                   {items.map(item => (
@@ -135,7 +135,7 @@ export default function AccountDetail() {
                         <span className="block break-words text-foreground">{item.description}</span>
                         <span className="block text-sm text-muted-foreground">{getKind(item.zakat_category)}</span>
                       </span>
-                      <span className="tabular-nums text-foreground">{formatCurrency(item.amount, item.currency || "USD")}</span>
+                      <span className="tabular-nums text-foreground">{formatCurrency(item.amount, statement.currency)}</span>
                     </li>
                   ))}
                 </ul>

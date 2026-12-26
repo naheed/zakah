@@ -98,7 +98,7 @@ export function toStatements(accounts: PlaidAccountPayload[], holdings: PlaidHol
                 : [];
         return {
             fileName: accountName, institutionName, accountName, accountId: account.mask || undefined, accountType,
-            documentDate: toDay(), summary: '', mimeType: '', lineItems, extractedData: mapExtractionToFormData(lineItems, accountType),
+            currency: account.balance_iso_currency_code || 'USD', documentDate: toDay(), summary: '', mimeType: '', lineItems, extractedData: mapExtractionToFormData(lineItems, accountType),
         };
     });
 }

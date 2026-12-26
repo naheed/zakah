@@ -120,3 +120,13 @@ test('several statements on the first page fill in the topics they have amounts 
     await expect(box(page, 'Checking accounts')).toHaveValue('2,000');
     await expect(box(page, 'Savings accounts')).toHaveValue('3,150');
 });
+
+test('a statement in pounds is not added to a calculation in dollars as it is', async ({ page }) => {
+    await answerWith(page, 200, { ...STATEMENT, currency: 'GBP', lineItems: [STATEMENT.lineItems[1]] });
+    await openInvestments(page);
+    await choose(page);
+    await expect(page.getByRole('alert')).toHaveText("This statement is in pounds. We don't convert amounts, so enter each one below in dollars.");
+    await page.getByLabel('Amount of VTI').fill('50000');
+    await page.getByRole('button', { name: 'Save these amounts' }).click();
+    await expect(box(page, 'Shares and funds you keep long term')).toHaveValue('50,000');
+});

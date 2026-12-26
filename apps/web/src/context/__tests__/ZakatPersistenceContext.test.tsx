@@ -51,7 +51,7 @@ describe('calculator context identity', () => {
     it('adds a late answer from a bank to what the person changed meanwhile, and stays on their page', async () => {
         const { result } = renderHook(() => useZakatPersistence(), { wrapper: ZakatPersistenceProvider });
         await waitFor(() => expect(result.current.isLoaded).toBe(true));
-        const statement = (institutionName: string, extractedData: object) => ({ institutionName, accountName: 'A', accountId: '1', fileName: '', summary: '', mimeType: '', extractedData });
+        const statement = (institutionName: string, extractedData: object) => ({ institutionName, accountName: 'A', accountId: '1', fileName: '', summary: '', mimeType: '', currency: 'USD', extractedData });
         act(() => { result.current.addStatements([statement('Old', { checkingAccounts: 100 })]); });
         const { addStatements } = result.current; // What a page holds when it asks the bank
 

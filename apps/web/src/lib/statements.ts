@@ -6,7 +6,7 @@ import { getCategoryFlags } from '@/lib/categoryFlags';
 import { addAmounts, getAmount, listAmounts, setAmount, subtractAmounts, type AmountField } from '@/lib/formAmounts';
 import { TOPICS, getTopicFields, getTopicText } from '@/lib/topics';
 
-export type NewStatement = Omit<UploadedDocument, 'id' | 'uploadedAt'>;
+export type NewStatement = Omit<UploadedDocument, 'id' | 'uploadedAt'> & { currency: string };
 type Account = Pick<UploadedDocument, 'institutionName' | 'accountName' | 'accountId'>;
 
 const ALL_FIELDS = [...new Set(Object.values(fieldToStepMapping))].flatMap(getFieldsForStep);
