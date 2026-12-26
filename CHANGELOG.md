@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Website: start from a new account] - 2026-12-26
+
+### Fixed
+- **New accounts could not start a calculation**: Someone who signed in before calculating saw a home page with no way to calculate. It now has a "Start Calculating" button. Sharing and community totals come after the person's own reports and accounts.
+
 ## [Website: simpler landing page] - 2026-12-26
 
 ### Changed
