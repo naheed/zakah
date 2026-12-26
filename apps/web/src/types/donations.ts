@@ -41,42 +41,42 @@ export const ZAKAT_RECIPIENT_CATEGORIES: Record<ZakatRecipientCategory, {
 }> = {
     AL_FUQARAA: {
         arabic: "الفقراء",
-        english: "The Poor",
+        english: "The poor",
         description: "Those with very little or no means to support themselves"
     },
     AL_MASAKEEN: {
         arabic: "المساكين",
-        english: "The Needy",
+        english: "The needy",
         description: "Those in significant difficulty, with insufficient means"
     },
     AL_AMILINA: {
         arabic: "العاملين عليها",
-        english: "Zakat Administrators",
+        english: "People who collect Zakat",
         description: "Those appointed to collect and distribute Zakat"
     },
     AL_MUALLAFAH: {
         arabic: "المؤلفة قلوبهم",
-        english: "Reconciling Hearts",
+        english: "New Muslims and others whose hearts are to be won",
         description: "New converts or those whose hearts need strengthening"
     },
     AR_RIQAB: {
         arabic: "الرقاب",
-        english: "Those in Bondage",
+        english: "People in bondage",
         description: "Slaves, captives, or prisoners needing funds for freedom"
     },
     AL_GHARIMIN: {
         arabic: "الغارمين",
-        english: "The Debt-Ridden",
+        english: "People in debt",
         description: "Individuals burdened by legitimate debt they cannot repay"
     },
     FI_SABILILLAH: {
         arabic: "في سبيل الله",
-        english: "In God's Cause",
+        english: "In the cause of God",
         description: "Those engaged in activities that benefit the community"
     },
     IBN_AL_SABIL: {
         arabic: "ابن السبيل",
-        english: "The Wayfarer",
+        english: "Stranded travelers",
         description: "A traveler stranded far from home and resources"
     },
 };

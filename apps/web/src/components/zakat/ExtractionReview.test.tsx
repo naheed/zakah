@@ -1,0 +1,31 @@
+/* Copyright (C) 2026 ZakatFlow · AGPL-3.0-or-later */
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { ExtractionReview } from './ExtractionReview';
+
+afterEach(cleanup);
+
+const lineItems = [
+    { description: 'Checking', amount: 1000, inferredCategory: 'CASH_CHECKING', confidence: 0.95 },
+    { description: 'Blurry line', amount: 50, inferredCategory: 'OTHER', confidence: 0.4 },
+];
+
+it('marks only what AI was not sure about, and passes on the corrected amounts', () => {
+    const onConfirm = vi.fn();
+    render(<ExtractionReview initialData={{ institutionName: 'Marigold Bank', accountType: 'CHECKING', lineItems }} onConfirm={onConfirm} onCancel={vi.fn()} />);
+    screen.getByText('Total $1,050');
+    expect(screen.getAllByText(/not sure about this one/)).toHaveLength(1);
+
+    fireEvent.change(screen.getByLabelText('Amount of Checking'), { target: { value: '1200' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Blurry line' }));
+    screen.getByText('Total $1,200');
+    fireEvent.click(screen.getByRole('button', { name: 'Save these amounts' }));
+    expect(onConfirm).toHaveBeenCalledWith({
+        institutionName: 'Marigold Bank', accountName: '', accountType: 'CHECKING', lineItems: [{ ...lineItems[0], amount: 1200 }],
+    });
+});
+
+it('needs the name of the bank', () => {
+    render(<ExtractionReview initialData={{ lineItems }} onConfirm={vi.fn()} onCancel={vi.fn()} />);
+    expect((screen.getByRole('button', { name: 'Save these amounts' }) as HTMLButtonElement).disabled).toBe(true);
+});

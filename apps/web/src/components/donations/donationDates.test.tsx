@@ -30,15 +30,19 @@ describe.each(['America/Los_Angeles', 'UTC', 'Pacific/Auckland'])('the hawl date
     });
     afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllEnvs(); });
 
-    it('ends on the same day a year later, and counts down to it', () => {
+    it('is due on the same day a year later', () => {
         render(<Picker start="2026-03-01" />);
-        screen.getByText(/Hawl ends March 1, 2027/);
-        screen.getByText('351');
+        screen.getByText('Zakat for this year is due on March 1, 2027.');
     });
 
     it('starts from today when nothing was chosen, also in the evening', () => {
         render(<HawlDatePicker onChange={() => undefined} />);
-        screen.getByText(/Hawl ends March 15, 2027/);
+        screen.getByText(/due on March 15, 2027/);
+    });
+
+    it('is due a Hijri year later with the Hijri calendar, which is shorter', () => {
+        render(<Picker start="2026-03-01" calendar="hijri" />);
+        screen.getByText(/due on February 19, 2027 \(Ramadan \d+, 1448 AH\)/);
     });
 
     it('keeps each Hijri choice while the others are made', () => {
