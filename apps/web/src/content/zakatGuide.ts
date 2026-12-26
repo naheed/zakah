@@ -379,7 +379,7 @@ export const investmentsContent: StepContent = {
       deepLink: "/methodology#stocks",
     },
     maliki: {
-      summary: "Maliki view: Active trading (Mudir) = annual 100% valuation. Long-term (Muhtakir) = Zakat on underlying assets or upon sale.",
+      summary: "Maliki view: All shares are Zakatable every year at 100% of market value, whether held long term or traded. You don't wait for a sale.",
       deepLink: "/methodology#stocks",
     },
     hanbali: {
@@ -445,7 +445,7 @@ export const retirementContent: StepContent = {
       deepLink: "/methodology#retirement",
     },
     maliki: {
-      summary: "Maliki view: Retirement assets are Zakatable on the net accessible amount. The Muhtakir principle may apply to deferred accounts.",
+      summary: "Maliki view: Retirement assets are Zakatable on the net accessible amount.",
       deepLink: "/methodology#retirement",
     },
     hanbali: {
@@ -584,7 +584,7 @@ export const cryptoContent: StepContent = {
       deepLink: "/methodology#crypto",
     },
     maliki: {
-      summary: "Maliki view: Crypto for trading is Mudir treatment (annual valuation). Long-term holds may follow Muhtakir rules (Zakat upon sale).",
+      summary: "Maliki view: Crypto is Zakatable every year at its full market value, whether you hold or trade it. You don't wait for a sale.",
       deepLink: "/methodology#crypto",
     },
     hanbali: {
@@ -593,6 +593,18 @@ export const cryptoContent: StepContent = {
     },
     uk_nzf: {
       summary: "UK, based on NZF's published guidance: crypto is Zakatable at its full market value on your Zakat date.",
+      deepLink: "/methodology#crypto",
+    },
+    amja: {
+      summary: "AMJA has not ruled on crypto itself, so this method follows the general view: crypto is Zakatable at its full market value on your Zakat date, including what you hold in a liquidity pool. Staking rewards count once you can access them.",
+      deepLink: "/methodology#crypto",
+    },
+    qaradawi: {
+      summary: "By this method, crypto is Zakatable at its full market value on your Zakat date, including what you hold in a liquidity pool. Staking rewards count once you can access them.",
+      deepLink: "/methodology#crypto",
+    },
+    tahir_anwar: {
+      summary: "By this method, crypto is Zakatable at its full market value on your Zakat date, including what you hold in a liquidity pool. Staking rewards count once you can access them.",
       deepLink: "/methodology#crypto",
     },
   },
@@ -674,19 +686,35 @@ export const realEstateContent: StepContent = {
       deepLink: "/methodology#realestate",
     },
     hanafi: {
-      summary: "Hanafi view: Rental property itself is exempt (productive asset). Only the accumulated rental income is Zakatable.",
+      summary: "Hanafi view: Rental property itself is exempt (productive asset). The accumulated rental income is Zakatable. Property for sale, and land held for its price to rise, count at full market value.",
       deepLink: "/methodology#realestate",
     },
     shafii: {
-      summary: "Shafi'i/Majority view: No Zakat on the value of rental property. Zakat is only due on the rental income designated for savings.",
+      summary: "Shafi'i/Majority view: No Zakat on the value of rental property. Zakat is due on the rental income designated for savings. Property for sale, and land held for its price to rise, count at full market value.",
       deepLink: "/methodology#realestate",
     },
     qaradawi: {
-      summary: "Dr. Al-Qaradawi's view: Pay 10% of net rental income, by analogy with farmland, and nothing on the property's value. Property held for sale is Zakatable at full market value.",
+      summary: "Dr. Al-Qaradawi's view: Pay 10% of net rental income, by analogy with farmland, and nothing on the property's value. Property held for sale, and land held for its price to rise, count at full market value.",
       deepLink: "/methodology#realestate",
     },
     uk_nzf: {
       summary: "UK, based on NZF's published guidance: property and land bought to resell, or for its price to rise, count at full market value. For a rental property, only the rent you still hold counts.",
+      deepLink: "/methodology#realestate",
+    },
+    maliki: {
+      summary: "Maliki view: No Zakat on the value of a rental property. Zakat is due on the rental income you still hold. Property for sale, and land held for its price to rise, count at full market value.",
+      deepLink: "/methodology#realestate",
+    },
+    hanbali: {
+      summary: "Hanbali view: No Zakat on the value of a rental property. Zakat is due on the rental income you still hold. Property for sale, and land held for its price to rise, count at full market value.",
+      deepLink: "/methodology#realestate",
+    },
+    amja: {
+      summary: "AMJA view: No Zakat on the value of a rental property. Zakat is due on the rental income you still hold. Property for sale, and land held for its price to rise, count at full market value.",
+      deepLink: "/methodology#realestate",
+    },
+    tahir_anwar: {
+      summary: "Imam Tahir Anwar's view: No Zakat on the value of a rental property. Zakat is due on the rental income you still hold. Property for sale, and land held for its price to rise, count at full market value.",
       deepLink: "/methodology#realestate",
     },
   },
@@ -772,7 +800,7 @@ export const illiquidAssetsContent: StepContent = {
       deepLink: "/methodology#business",
     },
     maliki: {
-      summary: "Maliki view: If you actively trade (Mudir), pay annually. If you hold for appreciation (Muhtakir), Zakat is due only upon sale.",
+      summary: "Maliki view: Items you hold to sell are Zakatable every year at market value. You don't wait for a sale. Items kept for personal use are exempt.",
       deepLink: "/methodology#business",
     },
     hanbali: {
