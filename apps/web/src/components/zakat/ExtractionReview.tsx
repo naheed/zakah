@@ -48,9 +48,14 @@ const monthsAgo = (months: number) => {
     const now = new Date();
     return toDay(new Date(now.getFullYear(), now.getMonth() - months, now.getDate()));
 };
+const isUnsure = (item: ExtractionLineItem) => (item.confidence ?? 1) < 0.7;
+const formatDay = (day: string) => new Date(`${day}T00:00:00`).toLocaleDateString('en-US', { dateStyle: 'long' });
 const NEW_ITEM: ExtractionLineItem = { description: '', amount: 0, inferredCategory: 'OTHER', confidence: 1 };
 
-/** What AI read from a statement, to be checked before it is used. One block per amount. */
+/**
+ * What AI read from a statement, to be checked before it is used. It reads as a short list. A line
+ * opens to be corrected, and starts open when something is missing or uncertain.
+ */
 export function ExtractionReview({ initialData, onConfirm, onCancel, isSaving = false }: ExtractionReviewProps) {
     const id = useId();
     const currency = useCurrency();
@@ -58,59 +63,87 @@ export function ExtractionReview({ initialData, onConfirm, onCancel, isSaving = 
     const [accountName, setAccountName] = useState(initialData.accountName || '');
     const [accountType, setAccountType] = useState(initialData.accountType || 'OTHER');
     const [documentDate, setDocumentDate] = useState(initialData.documentDate || '');
-    const [lineItems, setLineItems] = useState(initialData.lineItems || []);
+    const [lineItems, setLineItems] = useState(() => (initialData.lineItems || []).map(item => ({ ...item, isOpen: isUnsure(item) })));
+    const [showAccount, setShowAccount] = useState(!institutionName || !documentDate);
 
     const total = lineItems.reduce((sum, item) => sum + (item.amount || 0), 0);
-    const update = (index: number, changes: Partial<ExtractionLineItem>) =>
+    const update = (index: number, changes: Partial<ExtractionLineItem & { isOpen: boolean }>) =>
         setLineItems(items => items.map((item, i) => i === index ? { ...item, ...changes } : item));
+    const typeLabels = content.assets.accountTypeLabels as Record<string, string>;
+    const confirm = () => onConfirm({
+        institutionName, accountName, accountType, documentDate: documentDate || undefined,
+        lineItems: lineItems.map(({ isOpen: _isOpen, ...item }) => item),
+    });
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-6">
             <div>
                 <h2 className="text-lg font-semibold text-foreground">Check what we read</h2>
                 <p className="text-muted-foreground">Compare it with your statement, and correct what is wrong.</p>
             </div>
 
-            <div className="grid gap-6 sm:grid-cols-2">
-                <div className="space-y-2">
-                    <Label htmlFor={`${id}-institution`}>Bank or company</Label>
-                    <Input id={`${id}-institution`} value={institutionName} onChange={(e) => setInstitutionName(e.target.value)} className="h-12" />
+            {!showAccount ? (
+                <div className="flex items-center justify-between gap-4">
+                    <p>
+                        <span className="block font-semibold text-foreground">{institutionName}</span>
+                        <span className="block text-sm text-muted-foreground">{[accountName, typeLabels[accountType], formatDay(documentDate)].filter(Boolean).join(' · ')}</span>
+                    </p>
+                    <Button variant="link" className="px-0 font-normal underline" aria-label="Change the account" onClick={() => setShowAccount(true)}>Change</Button>
                 </div>
-                <div className="space-y-2">
-                    <Label htmlFor={`${id}-name`}>Name (optional)</Label>
-                    <Input id={`${id}-name`} value={accountName} onChange={(e) => setAccountName(e.target.value)} className="h-12" />
+            ) : (
+                <div className="grid gap-6 sm:grid-cols-2">
+                    <div className="space-y-2">
+                        <Label htmlFor={`${id}-institution`}>Bank or company</Label>
+                        <Input id={`${id}-institution`} value={institutionName} onChange={(e) => setInstitutionName(e.target.value)} className="h-12" />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor={`${id}-name`}>Name (optional)</Label>
+                        <Input id={`${id}-name`} value={accountName} onChange={(e) => setAccountName(e.target.value)} className="h-12" />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor={`${id}-type`}>Kind of account</Label>
+                        <Select value={accountType} onValueChange={setAccountType}>
+                            <SelectTrigger id={`${id}-type`} className="h-12"><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                                {Object.entries(typeLabels).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor={`${id}-date`}>Statement date</Label>
+                        <Input id={`${id}-date`} type="date" max={toDay()} value={documentDate} onChange={(e) => setDocumentDate(e.target.value)} className="h-12" />
+                        {!documentDate && <p className="text-sm text-tertiary">We found no date. Enter it, or we use today's.</p>}
+                    </div>
                 </div>
-                <div className="space-y-2">
-                    <Label htmlFor={`${id}-type`}>Kind of account</Label>
-                    <Select value={accountType} onValueChange={setAccountType}>
-                        <SelectTrigger id={`${id}-type`} className="h-12"><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                            {Object.entries(content.assets.accountTypeLabels).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
-                        </SelectContent>
-                    </Select>
-                    {RETIREMENT.includes(accountType) && (
-                        <p className="text-sm text-muted-foreground">Every amount below counts towards this account, whatever it is invested in.</p>
-                    )}
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor={`${id}-date`}>Statement date</Label>
-                    <Input id={`${id}-date`} type="date" max={toDay()} value={documentDate} onChange={(e) => setDocumentDate(e.target.value)} className="h-12" />
-                    {!documentDate && <p className="text-sm text-tertiary">We found no date. Enter it, or we use today's.</p>}
-                    {documentDate && documentDate < monthsAgo(OLD_AFTER_MONTHS) && (
-                        <p className="text-sm text-tertiary">This statement is more than {OLD_AFTER_MONTHS} months old. Use one from close to your Zakat date.</p>
-                    )}
-                </div>
-            </div>
+            )}
+            {RETIREMENT.includes(accountType) && (
+                <p className="text-sm text-muted-foreground">Every amount below counts towards this account, whatever it is invested in.</p>
+            )}
+            {documentDate && documentDate < monthsAgo(OLD_AFTER_MONTHS) && (
+                <p className="text-sm text-tertiary">This statement is more than {OLD_AFTER_MONTHS} months old. Use one from close to your Zakat date.</p>
+            )}
 
             <div>
                 <div className="flex items-baseline justify-between gap-4 border-b border-border pb-3">
                     <h3 className="font-semibold text-foreground">Amounts</h3>
-                    <p className="tabular-nums text-foreground">Total {formatCurrency(total, currency)}</p>
+                    <p className="font-semibold tabular-nums text-foreground">Total {formatCurrency(total, currency)}</p>
                 </div>
                 {lineItems.length === 0 && <p className="py-4 text-muted-foreground">We found no amounts. Add them yourself, or try another file.</p>}
                 <ul>
                     {lineItems.map((item, index) => {
                         const name = item.description || `Amount ${index + 1}`;
+                        if (!item.isOpen) return (
+                            <li key={index} className="flex min-h-14 items-center justify-between gap-4 border-b border-border py-3">
+                                <span className="min-w-0">
+                                    <span className="block break-words text-foreground">{name}</span>
+                                    <span className="block text-sm text-muted-foreground">{getCategoryLabel(item.inferredCategory)}</span>
+                                </span>
+                                <span className="flex items-center gap-4">
+                                    <span className="tabular-nums text-foreground">{formatCurrency(item.amount, currency)}</span>
+                                    <Button variant="link" className="px-0 font-normal underline" aria-label={`Change ${name}`} onClick={() => update(index, { isOpen: true })}>Change</Button>
+                                </span>
+                            </li>
+                        );
                         return (
                             <li key={index} className="space-y-2 border-b border-border py-4">
                                 <div className="grid grid-cols-[1fr_auto] gap-2 sm:grid-cols-[1fr_9rem_auto]">
@@ -144,16 +177,16 @@ export function ExtractionReview({ initialData, onConfirm, onCancel, isSaving = 
                                         ))}
                                     </SelectContent>
                                 </Select>
-                                {(item.confidence || 1) < 0.7 && <p className="text-sm text-tertiary">We are not sure about this one. Please check it.</p>}
+                                {isUnsure(item) && <p className="text-sm text-tertiary">We are not sure about this one. Please check it.</p>}
                             </li>
                         );
                     })}
                 </ul>
-                <Button variant="link" className="h-14 p-0 font-normal underline" onClick={() => setLineItems(items => [...items, NEW_ITEM])}>Add an amount</Button>
+                <Button variant="link" className="h-14 p-0 font-normal underline" onClick={() => setLineItems(items => [...items, { ...NEW_ITEM, isOpen: true }])}>Add an amount</Button>
             </div>
 
             <div className="flex flex-wrap gap-4">
-                <Button onClick={() => onConfirm({ institutionName, accountName, accountType, documentDate: documentDate || undefined, lineItems })} disabled={isSaving || !institutionName.trim()}>
+                <Button onClick={confirm} disabled={isSaving || !institutionName.trim()}>
                     {isSaving && <SpinnerGap className="animate-spin" />}
                     Save these amounts
                 </Button>

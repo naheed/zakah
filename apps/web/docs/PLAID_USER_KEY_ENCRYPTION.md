@@ -39,6 +39,6 @@ Losing or replacing the key loses the data, so:
 
 ## Bank connection
 
-1. The browser gets the account's key. Without it, the connection does not start.
-2. `plaid-exchange-token` stores the encrypted token, and returns accounts and holdings. It stores and logs none of them, nor the bank's name.
-3. The browser encrypts and saves them.
+1. On the Accounts page, the browser gets the account's key first. Without it, the connection does not start. In the calculator, the amounts are filled in even if they can't be saved.
+2. `plaid-exchange-token` stores the encrypted token, and reads the accounts and holdings. With `read_once`, it then ends the connection and deletes the row. If Plaid does not confirm that it ended, the row stays, so that it can be ended later. It stores and logs none of the balances, nor the bank's name.
+3. The browser encrypts and saves the accounts in `asset_accounts`, the same way as those from a statement.

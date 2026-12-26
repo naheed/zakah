@@ -18,8 +18,10 @@
 import { getUKPensionTotal, hasUSRetirement, isUK } from "@/lib/region";
 import { SubtotalNotice } from "../SubtotalNotice";
 import { useEffect, useState } from "react";
-import { ZakatFormData, calculateZakat, getRetirementAge } from "@zakatflow/core";
+import { calculateZakat, getRetirementAge } from "@zakatflow/core";
+import type { AssetStepProps } from "@/hooks/useDocumentExtraction";
 import { CurrencyInput } from "../CurrencyInput";
+import { FillIn } from "../FillIn";
 import {
   SimpleModeInput,
   getMissingCategoryFlags,
@@ -27,11 +29,6 @@ import {
   getSimpleModeValue,
   simpleModeInputs,
 } from "@/lib/simpleMode";
-
-interface SimpleModeStepProps {
-  data: ZakatFormData;
-  updateData: (updates: Partial<ZakatFormData>) => void;
-}
 
 const simpleSections: {
   id: string;
@@ -60,7 +57,8 @@ const simpleSections: {
   },
 ];
 
-export function SimpleModeStep({ data, updateData }: SimpleModeStepProps) {
+export function SimpleModeStep(props: AssetStepProps) {
+  const { data, updateData } = props;
   // Data saved before the flags were set here, or carried over from detailed mode, can hold
   // amounts whose category is off. They show in the boxes, so they need to count.
   const missingFlags = getMissingCategoryFlags(data);
@@ -89,6 +87,11 @@ export function SimpleModeStep({ data, updateData }: SimpleModeStepProps) {
       <p className="mb-8 mt-2 text-muted-foreground">
         Enter rough totals. Leave a box empty if you have none. For an exact amount, go back and tick what you have.
       </p>
+      {!isUK(data) && (
+        <div className="mb-8">
+          <FillIn {...props} openLabel="Fill in from a statement or bank" />
+        </div>
+      )}
       <div className="space-y-12">
         {simpleSections.map((section) => (
           <section key={section.id} className="space-y-6">

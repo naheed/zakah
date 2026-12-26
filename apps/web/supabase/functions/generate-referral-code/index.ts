@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/domainConfig.ts";
+import { findInviteCodes, getUserId } from "../_shared/invites.ts";
 
 // Generate a short, URL-safe referral code
 function generateCode(): string {
@@ -24,7 +25,7 @@ serve(async (req) => {
   }
 
   try {
-    const { sessionHash, userId } = await req.json();
+    const { sessionHash } = await req.json();
 
     // Validate session hash
     if (!sessionHash || typeof sessionHash !== "string" || sessionHash.length !== 64) {
@@ -40,42 +41,27 @@ serve(async (req) => {
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // PRIORITY 1: Check if this USER already has a referral code (logged-in users)
-    if (userId) {
-      const { data: userAggregate } = await supabase
-        .from("referral_aggregates")
-        .select("referral_code")
-        .eq("referrer_user_id", userId)
-        .maybeSingle();
+    const userId = await getUserId(supabase, req);
+    // A usage record can hold the browser's code, so an account's invite gets a code of its own
+    const accountSession = `account-${crypto.randomUUID()}`;
 
-      if (userAggregate) {
-        console.log("Found existing referral code for user:", userAggregate.referral_code);
-        return new Response(
-          JSON.stringify({ code: userAggregate.referral_code }),
-          { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
+    // An invite made in this browser before signing in now belongs to the account
+    if (userId) {
+      for (const code of await findInviteCodes(supabase, null, sessionHash)) {
+        const { error: referralsError } = await supabase
+          .from("referrals").update({ referrer_session_hash: accountSession }).eq("referral_code", code);
+        const { error: claimError } = referralsError ? { error: referralsError } : await supabase
+          .from("referral_aggregates")
+          .update({ referrer_user_id: userId, referrer_session_hash: accountSession })
+          .eq("referral_code", code);
+        if (claimError) throw new Error(`Could not add the invite to the account: ${claimError.message}`);
       }
     }
 
-    // PRIORITY 2: Check if this SESSION already has a referral code (anonymous users)
-    const { data: existingAggregate } = await supabase
-      .from("referral_aggregates")
-      .select("referral_code, referrer_user_id")
-      .eq("referrer_session_hash", sessionHash)
-      .maybeSingle();
-
-    if (existingAggregate) {
-      // If user just logged in, associate their userId with existing session code
-      if (userId && !existingAggregate.referrer_user_id) {
-        await supabase
-          .from("referral_aggregates")
-          .update({ referrer_user_id: userId })
-          .eq("referral_code", existingAggregate.referral_code);
-        console.log("Associated userId with existing session code");
-      }
-      console.log("Found existing referral code:", existingAggregate.referral_code);
+    const [existing] = await findInviteCodes(supabase, userId, sessionHash);
+    if (existing) {
       return new Response(
-        JSON.stringify({ code: existingAggregate.referral_code }),
+        JSON.stringify({ code: existing }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -114,8 +100,8 @@ serve(async (req) => {
       .from("referral_aggregates")
       .insert({
         referral_code: code,
-        referrer_session_hash: sessionHash,
-        referrer_user_id: userId || null,
+        referrer_session_hash: userId ? accountSession : sessionHash,
+        referrer_user_id: userId,
         total_referrals: 0,
         total_zakat_calculated: 0,
         total_assets_calculated: 0,
@@ -129,7 +115,7 @@ serve(async (req) => {
       );
     }
 
-    console.log("Generated new referral code:", code);
+    console.log("Generated a new referral code");
     return new Response(
       JSON.stringify({ code }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }

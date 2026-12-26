@@ -30,8 +30,8 @@
 - **LogoutSuccess**: Post-logout reassurance
 - **PersistenceChoiceModal**: Cloud vs local choice security note
 - **ShareReport** and **SharedReport**: Sharing a report with a spouse. The key is only in the link, so "we can't read what you share" is true in both modes. Say that we don't send an email
-- **Invite page** (`pages/Invite.tsx`): Meta description (privacy-focused, encrypted); trust badge ("Save & resume with encrypted storage")
-- **Referral / social share** (`ReferralWidget.tsx`, `ShareToolSection.tsx`): When mentioning saving, use "with encrypted storage" or "only you can decrypt it"; keep Twitter short ("your data stays encrypted")
+- **Invite page** (`pages/Invite.tsx`): Meta description (privacy-focused, encrypted); what the person who invited them sees
+- **Referral / social share** (`ReferralWidget.tsx`): When mentioning saving, use "with encrypted storage" or "only you can decrypt it"; keep Twitter short ("your data stays encrypted")
 - **SecuritySettings**: Managed vs Sovereign explanation (already accurate)
 - **Privacy Policy** (`content/privacy.ts`): Full policy; keep Managed/Sovereign distinction
 

@@ -20,10 +20,10 @@ async function answerWith(page: Page, status: number, json: unknown) {
         status, json, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
     }));
 }
-async function choose(page: Page) {
-    const open = page.getByRole('button', { name: 'Read these from a statement' });
+async function choose(page: Page, files = [file]) {
+    const open = page.getByRole('button', { name: 'Fill in from a statement or bank' });
     if (await open.isVisible()) await open.click();
-    await page.locator('input[type=file]').setInputFiles(file);
+    await page.locator('input[type=file]').setInputFiles(files);
 }
 const box = (page: Page, name: string) => page.getByRole('textbox', { name, exact: true });
 
@@ -40,16 +40,18 @@ test('a statement counts once when it is read again, and not at all when it is r
     await openInvestments(page);
     await box(page, 'Shares and funds you keep long term').fill('800');
 
-    for (const title of ['Amounts added', 'Amounts updated']) {
+    const added = 'Added $52,200 to Investments and $3,150 to Cash and bank accounts.';
+    for (const message of [added, `${added} This replaces what we had from the same account.`]) {
         await choose(page);
         await page.getByRole('button', { name: 'Save these amounts' }).click();
-        await expect(page.getByText(title, { exact: true })).toBeVisible();
+        await expect(page.getByRole('status').filter({ hasText: 'Added' })).toHaveText(message);
         await expect(box(page, 'Shares and funds you keep long term')).toHaveValue('38,000');
         await expect(box(page, 'Bonds and bond funds')).toHaveValue('15,000');
     }
 
     // A correction takes the place of what was read before
     await choose(page);
+    await page.getByRole('button', { name: 'Change VTI' }).click();
     await page.getByLabel('Amount of VTI').fill('30000');
     await page.getByRole('button', { name: 'Save these amounts' }).click();
     await expect(box(page, 'Shares and funds you keep long term')).toHaveValue('30,800');
@@ -67,7 +69,7 @@ test('says why a statement could not be read', async ({ page }) => {
     await answerWith(page, 422, { error: 'Please try a clearer image or PDF.' });
     await openInvestments(page);
     await choose(page);
-    await expect(page.getByRole('alert')).toHaveText('Please try a clearer image or PDF.');
+    await expect(page.getByRole('alert')).toHaveText('statement.pdf: Please try a clearer image or PDF.');
 });
 
 test('a saved report does not take over the statements of the calculation before it', async ({ page }) => {
@@ -93,4 +95,28 @@ test('a saved report does not take over the statements of the calculation before
     await page.goto('/?step=investments');
     await expect(box(page, 'Shares and funds you keep long term')).toHaveValue('40,000');
     await expect(remove).toHaveCount(0);
+});
+
+test('several statements on the first page fill in the topics they have amounts for', async ({ page }) => {
+    const checking = {
+        ...STATEMENT, institutionName: 'First Bank', accountName: 'Checking', accountId: '9001', accountType: 'CHECKING',
+        lineItems: [{ description: 'Balance', amount: 2000, inferredCategory: 'CASH_CHECKING', confidence: 0.99 }],
+    };
+    const answers = [STATEMENT, checking];
+    await page.route('**/functions/v1/parse-financial-document', route => route.fulfill({
+        json: answers.shift(), headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
+    }));
+    await startWizard(page);
+    await page.getByRole('button', { name: 'Have statements? We can fill this in for you' }).click();
+    await choose(page, [file, { ...file, name: 'bank.pdf' }]);
+    await expect(page.getByText('1 more to check after this one.')).toBeVisible();
+    await page.getByRole('button', { name: 'Save these amounts' }).click();
+    await expect(page.getByRole('checkbox', { name: 'Investments', exact: true })).toBeChecked();
+    await page.getByRole('button', { name: 'Save these amounts' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Added' })).toHaveText('Added $2,000 to Cash and bank accounts.');
+    await expect(page.getByRole('button', { name: /and its amounts$/ })).toHaveCount(2);
+
+    await clickNext(page);
+    await expect(box(page, 'Checking accounts')).toHaveValue('2,000');
+    await expect(box(page, 'Savings accounts')).toHaveValue('3,150');
 });

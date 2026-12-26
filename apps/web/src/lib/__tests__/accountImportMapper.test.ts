@@ -21,7 +21,7 @@ import { ACCOUNT_TYPE_OVERRIDE, CATEGORY_TO_FORM_FIELD, TOOLS_STATEMENT } from '
 import { getFieldsForStep } from '@/hooks/useDocumentExtraction';
 import { listAmounts, setAmount, type AmountField } from '../formAmounts';
 import type { AssetLineItem } from '@/types/assets';
-import { addStatement } from '@/lib/statements';
+import { addStatements } from '@/lib/statements';
 import { mapToAssetCategory } from '@/hooks/useAssetPersistence';
 import { accountTypeLabels } from '@/content/assets';
 import { extractionNotice, filterRelevantAccounts, mapExtractionToFormData, mapLineItemsToFormData, savedAccountNotice } from '../accountImportMapper';
@@ -30,7 +30,7 @@ const extracted = (inferredCategory: string, amount = 1000) => ({ description: '
 const saved = (inferred_category: string, amount = 100000) => ({ inferred_category, amount }) as AssetLineItem;
 /** The form after a person picks a saved account. */
 const withAccount = (data: ZakatFormData, lineItems: AssetLineItem[], type?: string): ZakatFormData =>
-    ({ ...data, ...addStatement(data, [], { fileName: '', institutionName: 'Bank', summary: '', mimeType: '', extractedData: mapLineItemsToFormData(lineItems, type) }).updates });
+    ({ ...data, ...addStatements(data, [], [{ fileName: '', institutionName: 'Bank', summary: '', mimeType: '', extractedData: mapLineItemsToFormData(lineItems, type) }]).updates });
 const LOANS = ['LIABILITY_LOAN'];
 
 /** Shown in the review screen, but describing money that is not held. */
