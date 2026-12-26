@@ -15,7 +15,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZakatFormData } from "@zakatflow/core";
+import { DEFAULT_CONFIG, ZAKAT_PRESETS } from "@zakatflow/core";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { debtOwedContent } from "@/content/steps";
 import { AssetStepWrapper } from "../AssetStepWrapper";
 import { CurrencyInput } from "../CurrencyInput";
@@ -24,6 +26,7 @@ import { AssetStepProps, getDocumentContributionsForField } from "@/hooks/useDoc
 
 export function DebtOwedToYouStep({ data, updateData, uploadedDocuments, onDocumentAdded, onRemoveDocument, questionNumber }: AssetStepProps) {
   const isHousehold = data.isHousehold;
+  const asksForYears = (ZAKAT_PRESETS[data.madhab] ?? DEFAULT_CONFIG).assets.debts_owed_to_user.bad_debt_past_years;
 
   return (
     <AssetStepWrapper
@@ -57,6 +60,25 @@ export function DebtOwedToYouStep({ data, updateData, uploadedDocuments, onDocum
         onChange={(value) => updateData({ badDebtRecovered: value })}
         documentContributions={getDocumentContributionsForField(uploadedDocuments, 'badDebtRecovered')}
       />
+
+      {asksForYears && data.badDebtRecovered > 0 && (
+        <div className="space-y-2">
+          <Label htmlFor="bad-debt-years" className="text-sm text-foreground">How many years was it owed to you?</Label>
+          <Input
+            id="bad-debt-years"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={100}
+            step={1}
+            value={data.badDebtYears ?? ''}
+            placeholder="1"
+            onChange={(e) => updateData({ badDebtYears: Math.min(100, Math.max(0, Math.floor(Number(e.target.value)))) || undefined })}
+            className="max-w-24"
+          />
+          <p className="text-sm text-muted-foreground">Count full years, with this one. Your method counts Zakat on this money for each of them.</p>
+        </div>
+      )}
     </AssetStepWrapper>
   );
 }

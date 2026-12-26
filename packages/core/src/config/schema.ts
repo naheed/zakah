@@ -493,6 +493,9 @@ export const AssetsSchema = z.object({
         /** Whether bad debt is only zakatable upon actual recovery. */
         bad_debt_on_recovery: z.boolean()
             .describe("If true, bad debt only becomes zakatable when actually recovered (pay Zakat on recovery year)."),
+        /** Whether a recovered bad debt is also due for the earlier years it was owed. */
+        bad_debt_past_years: z.boolean().optional()
+            .describe("If true, a recovered bad debt is due for every year it was owed, not only the year of recovery. Each earlier year's Zakat reduces the amount the next year counts. Defaults to false."),
         /** Description. */
         description: z.string().optional()
             .describe("Notes on treatment of debts owed to the user."),

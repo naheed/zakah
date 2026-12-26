@@ -838,11 +838,11 @@ export const debtOwedContent: StepContent = {
       deepLink: "/methodology#debts",
     },
     hanafi: {
-      summary: "Hanafi view: Good debt is Zakatable annually. Bad debt is Zakatable when recovered, but you must pay for all past years it was owed.",
+      summary: "Hanafi view: Good debt is Zakatable annually. Bad debt is Zakatable from the day you receive it, and nothing is due for the past years.",
       deepLink: "/methodology#debts",
     },
     shafii: {
-      summary: "Shafi'i view: Good debt is Zakatable annually. Bad debt is Zakatable when recovered, for one year only (not retroactive).",
+      summary: "Shafi'i view: Good debt is Zakatable annually. Bad debt is Zakatable when recovered, for every year it was owed.",
       deepLink: "/methodology#debts",
     },
     maliki: {
@@ -866,7 +866,7 @@ If the borrower is willing and able to pay, and you can collect at will, this de
 **Bad Debt (Dayn Da'if):**
 If the borrower is delinquent, bankrupt, or denying the debt, Zakat is NOT due until the money is actually received.
 
-Once recovered, Zakat is paid for **one year only**, even if the debt was outstanding for ten years.
+Once recovered, most methods count it for **one year**. The Shafi'i school counts every year it was owed, in its stronger view, and each year counts what is left after the Zakat of the year before.
 
 **Forgiven Debt:**
 If you forgive a debt as charity, it's no longer an asset and not Zakatable.`,
@@ -892,7 +892,7 @@ export const liabilitiesContent: StepContent = {
       deepLink: "/methodology#debts",
     },
     maliki: {
-      summary: "Maliki view: Only debts due soon are deductible. We deduct the next 12 months of mortgage payments, one month of living costs, and cards and bills in full.",
+      summary: "Maliki view: Only debts due soon are deductible. We deduct the next 12 months of mortgage and student loan payments, one month of living costs, and cards and bills in full.",
       deepLink: "/methodology#debts",
     },
     hanbali: {
@@ -908,7 +908,7 @@ export const liabilitiesContent: StepContent = {
       deepLink: "/methodology#debts",
     },
     qaradawi: {
-      summary: "Dr. Al-Qaradawi's view: Debts due within the coming year are deductible. Enter one month's mortgage and living costs, and we deduct the next 12 months of each.",
+      summary: "Dr. Al-Qaradawi's view: Debts due within the coming year are deductible. Enter one month's mortgage, student loan payment and living costs, and we deduct the next 12 months of each.",
       deepLink: "/methodology#debts",
     },
     uk_nzf: {
@@ -932,7 +932,7 @@ export const liabilitiesContent: StepContent = {
 • Credit card balances (due in full)
 • Unpaid bills (utility, medical) due immediately
 • Current mortgage/rent payment (or next 12 months under 12-month methodologies)
-• Current student loan installment due
+• Current student loan installment due (or next 12 months under 12-month methodologies)
 
 **NOT Deductible (Non-Full-Deduction Modes):**
 • Remaining multi-year mortgage principal not yet due

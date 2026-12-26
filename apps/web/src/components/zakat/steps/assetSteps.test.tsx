@@ -134,3 +134,17 @@ it.each([['5', 5], ['150', 100], ['-20', 0], ['', 0]])('takes a purification sha
     fireEvent.change(screen.getByLabelText(/Purification %/), { target: { value: typed } });
     expect(latest.dividendPurificationPercent).toBe(share);
 });
+
+it('asks how many years a repaid debt was owed only where earlier years count', () => {
+    const show = (data: Partial<ZakatFormData>) => {
+        const updateData = vi.fn();
+        cleanup();
+        render(<DebtOwedToYouStep data={{ ...defaultFormData, hasDebtOwedToYou: true, badDebtRecovered: 1000, ...data }} updateData={updateData} uploadedDocuments={[]} onDocumentAdded={vi.fn()} onRemoveDocument={vi.fn()} />);
+        return { updateData, years: screen.queryByLabelText('How many years was it owed to you?') };
+    };
+    expect(show({ madhab: 'hanafi' }).years).toBeNull();
+    expect(show({ madhab: 'shafii', badDebtRecovered: 0 }).years).toBeNull();
+    const { years, updateData } = show({ madhab: 'shafii' });
+    fireEvent.change(years!, { target: { value: '5' } });
+    expect(updateData).toHaveBeenLastCalledWith({ badDebtYears: 5 });
+});

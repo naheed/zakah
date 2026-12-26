@@ -20,7 +20,7 @@ import { formatCurrency, ZakatReport } from "@zakatflow/core";
 import type { CalculatedAssetCategory, AssetItem } from "@zakatflow/core";
 import { format } from "date-fns";
 import { saveAs } from "file-saver";
-import { getLiabilityRows, getReportAssets, getReportSum, type ReportAssetKey } from "@/lib/reportRows";
+import { getLiabilityRows, getPastYearsNote, getReportAssets, getReportSum, type ReportAssetKey } from "@/lib/reportRows";
 import { getAssetRuleExplanations, getMethodologyDisplayName } from "@zakatflow/core";
 
 export interface MetalPricesForExport {
@@ -74,6 +74,8 @@ export function generateCSV(
     rows.push(["Total Liabilities", money(totalLiabilities), "Deductible debts/expenses"]);
     rows.push(["Net Zakatable Wealth", money(netZakatableWealth), "Wealth subject to Zakat"]);
     rows.push(["Zakat Due", money(zakatDue), `${Number((calculations.zakatRate * 100).toFixed(3))}% of Net Zakatable Wealth`]);
+    const pastYearsNote = getPastYearsNote(calculations, amount => formatCurrency(amount, currency));
+    if (pastYearsNote) rows.push(["Past Years", money(calculations.pastYears?.zakat), safe(pastYearsNote)]);
     const subtotalNote = getSubtotalNote(calculations, amount => formatCurrency(amount, currency));
     if (subtotalNote) rows.push(["Note", "", safe(subtotalNote)]);
     rows.push([]);

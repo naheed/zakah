@@ -15,7 +15,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { formatCurrency, getMethodologyDisplayName, Madhab } from "@zakatflow/core";
+import { formatCurrency, getMethodologyDisplayName, Madhab, type ZakatCalculationResult } from "@zakatflow/core";
+import { getPastYearsNote } from "@/lib/reportRows";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 
 interface ReportHeroProps {
@@ -29,6 +30,7 @@ interface ReportHeroProps {
     isAboveNisab: boolean;
     madhab: string;
     zakatRate?: number;
+    pastYears?: ZakatCalculationResult['pastYears'];
 }
 
 /** The answer, then the one sum that leads to it. */
@@ -42,11 +44,14 @@ export function ReportHero({
     isAboveNisab,
     madhab,
     zakatRate = 0.025,
+    pastYears,
 }: ReportHeroProps) {
     // Ids such as uk_nzf are not readable, so those use the display name
     const madhabName = madhab.includes("_") ? getMethodologyDisplayName(madhab as Madhab) : madhab.charAt(0).toUpperCase() + madhab.slice(1);
     const rateLabel = `${Number((zakatRate * 100).toFixed(3))}%`;
     const money = (amount: number) => formatCurrency(amount, currency, 0);
+
+    const pastYearsNote = getPastYearsNote({ pastYears }, money);
 
     const sum = [
         { label: "Assets entered", value: money(assetsEntered) },
@@ -63,7 +68,7 @@ export function ReportHero({
                 </div>
                 <p className="mt-3 text-sm text-muted-foreground">
                     {isAboveNisab
-                        ? `${rateLabel} of your zakatable wealth.`
+                        ? `${rateLabel} of your zakatable wealth.${pastYearsNote ? ` ${pastYearsNote}` : ""}`
                         : "Your zakatable wealth is below the nisab, the minimum for Zakat to be due."}
                 </p>
                 <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">

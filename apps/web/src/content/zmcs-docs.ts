@@ -758,6 +758,14 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 group: "Debts Owed",
             },
             {
+                path: "assets.debts_owed_to_user.bad_debt_past_years",
+                type: "boolean",
+                description: "If true, a recovered bad debt is due for every year it was owed, not only the year of recovery. Each earlier year's Zakat reduces the amount the next year counts.",
+                default: "false",
+                required: false,
+                group: "Debts Owed",
+            },
+            {
                 path: "assets.debts_owed_to_user.tooltip",
                 type: "string",
                 description: "User-facing guidance text displayed in the calculator UI for the Debts Owed section. Config authors should write clear, concise summaries that help end-users understand the ruling.",

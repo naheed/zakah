@@ -136,6 +136,28 @@ describe.each(MADHABS)('%s', (madhab) => {
     });
 });
 
+describe('a bad debt that is repaid after five years', () => {
+    // The Shafi'i example in https://islamqa.org/shafii/qibla-shafii/33536/ : 250, then 243.75, and so on
+    const repaid = { cashOnHand: 100_000, badDebtRecovered: 10_000, badDebtYears: 5 };
+    const allYears = 250 + 243.75 + 237.65625 + 231.71484375 + 225.92197265625;
+
+    it.each(MADHABS)('is due for the right years in %s', (madhab) => {
+        const result = run({ madhab, ...repaid });
+        expect(result.totalAssets).toBeCloseTo(110_000, 4);
+        expect(result.zakatDue).toBeCloseTo(2_500 + (madhab === 'shafii' ? allYears : 250), 6);
+        expect(result.pastYears).toEqual(madhab === 'shafii' ? { years: 4, zakat: expect.closeTo(allYears - 250, 6) } : undefined);
+        expectBreakdownToMatch(result);
+    });
+
+    it('is due once when no earlier years apply', () => {
+        for (const data of [{ badDebtYears: undefined }, { badDebtYears: 1 }, { badDebtYears: 0 }, { badDebtYears: 1.9 }]) {
+            expect(run({ madhab: 'shafii', ...repaid, ...data }).zakatDue).toBeCloseTo(2_750, 6);
+        }
+        expect(run({ madhab: 'shafii', ...repaid, hasDebtOwedToYou: false }).zakatDue).toBeCloseTo(2_500, 6);
+        expect(run({ madhab: 'shafii', badDebtRecovered: 100, badDebtYears: 5 }).zakatDue).toBe(0);
+    });
+});
+
 it('calculates every methodology at once the same way as one at a time', () => {
     const data = { ...defaultFormData, ...ALL_CATEGORIES_ON, cashOnHand: 50_000, goldJewelryValue: 8_000, passiveInvestmentsValue: 90_000, monthlyMortgage: 1_500 };
     const { results, methodologies } = calculateAllMethodologies(data, SILVER, GOLD);

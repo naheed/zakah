@@ -153,6 +153,7 @@ export interface ZakatFormData {
     // Debt Owed To You
     goodDebtOwedToYou: number; // Collectible - borrower willing/able
     badDebtRecovered: number; // Bad debt recovered this year
+    badDebtYears?: number; // Full years it was owed, this one included. Only matters where past years are due
 
     // Liabilities
     monthlyLivingExpenses: number;
@@ -235,6 +236,7 @@ export interface ZakatCalculationResult {
     dividendsToPurify: number;
     assetBreakdown: AssetBreakdown;
     enhancedBreakdown: EnhancedAssetBreakdown;
+    pastYears?: { years: number; zakat: number }; // Zakat on a recovered bad debt for earlier years, already in zakatDue
     unassessedAssets?: AssetItem[]; // Present when the methodology has no rule for an amount, so the result is a subtotal
 }
 

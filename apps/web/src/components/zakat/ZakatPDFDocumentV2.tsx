@@ -41,7 +41,7 @@ import {
     Path,
 } from "@react-pdf/renderer";
 import { DOMAIN_CONFIG } from "@/lib/domainConfig";
-import { getLiabilityRows, getReportAssets, getReportSum } from "@/lib/reportRows";
+import { getLiabilityRows, getPastYearsNote, getReportAssets, getReportSum } from "@/lib/reportRows";
 import { EnhancedAssetBreakdown, AssetCategory, ZakatFormData, ZakatReport, Madhab, toDay } from "@zakatflow/core";
 // QR code removed for cleaner reports
 import { getAssetRuleExplanations, getMethodologyDisplayName } from "@zakatflow/core";
@@ -407,6 +407,7 @@ export interface ZakatPDFDataV2 {
     madhab?: string;
     madhabLabel?: string;
     zakatRate: number;
+    pastYearsNote?: string | null;
     assetsEntered: number;
     assetsNotCounted: number;
     totalZakatableAssets: number;
@@ -552,7 +553,7 @@ export function ZakatPDFDocumentV2({
                             </Text>
                         </View>
                         <Text style={styles.actionText}>
-                            This amount represents {Number((data.zakatRate * 100).toFixed(3))}% of your zakatable wealth, purified and ready for distribution to those in need.
+                            This amount represents {Number((data.zakatRate * 100).toFixed(3))}% of your zakatable wealth, purified and ready for distribution to those in need.{data.pastYearsNote ? ` ${data.pastYearsNote}` : ""}
                         </Text>
                     </View>
 
@@ -741,6 +742,7 @@ export async function generateZakatPDFV2(
                 calculationModeLabel: getMethodologyDisplayName(data.madhab || 'bradford'),
                 madhabLabel: getMethodologyDisplayName(data.madhab || 'bradford'),
                 zakatRate: calculations.zakatRate,
+                pastYearsNote: getPastYearsNote(calculations, amount => formatCurrency(amount, data.currency)),
                 assetsEntered: reportSum.entered,
                 assetsNotCounted: reportSum.notCounted,
                 totalZakatableAssets: calculations.netZakatableWealth + calculations.totalLiabilities, // Approx

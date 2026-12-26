@@ -180,7 +180,7 @@ export const MALIKI_CONFIG: ZakatMethodologyConfig = {
             deductible: true,
             types: {
                 housing: '12_months',
-                student_loans: 'current_due',
+                student_loans: '12_months',
                 credit_cards: 'full',
                 living_expenses: 'current_due',
                 insurance: 'current_due',
