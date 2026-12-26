@@ -6,8 +6,27 @@ import { trackEvent, AnalyticsEvents } from '@/lib/analytics';
 import { Madhab } from '@zakatflow/core';
 import { getResultsStepIndex, getNearestStepIndex, getStepLink } from '@/lib/wizardSteps';
 import { isMethod } from '@/lib/methods';
-import { forgetReportLink, hasReportLink, readReportLink } from '@/lib/reportLink';
+import { takeOpenedLink, type LinkProblem } from '@/lib/reportLink';
 import { toast } from '@/hooks/use-toast';
+
+const LINK_PROBLEMS: Record<LinkProblem, { title: string; description: string }> = {
+    damaged: {
+        title: "This report link doesn't work",
+        description: 'Part of it is missing or changed. Copy the whole link from your chat and open it again, or ask your assistant for a new one.',
+    },
+    expired: {
+        title: 'This report link has expired',
+        description: 'Links open for 90 days. Ask your assistant for a new one.',
+    },
+    off: {
+        title: 'This report link was turned off',
+        description: 'Ask the person who sent it, or your assistant, for a new one.',
+    },
+    unreachable: {
+        title: "The report can't be opened right now",
+        description: 'Check your connection, then open the link again.',
+    },
+};
 
 /**
  * Validates if the provided string is a known ZMCS preset ID
@@ -102,25 +121,19 @@ export function useCalculatorDeepLink() {
         }
 
         // 3. Handle Full Data Hydration (Report View)
-        if (hasReportLink()) {
-            const loadedData = readReportLink();
-            forgetReportLink();
-            if (loadedData) {
-                // Report links leave out the nisab standard when it is the form default
-                updateFormData({ nisabStandard: defaultFormData.nisabStandard, ...loadedData });
-                setDocuments([]); // They filled in the amounts that were there before
+        const link = takeOpenedLink();
+        if (link && 'report' in link) {
+            // Report links leave out the nisab standard when it is the form default
+            updateFormData({ nisabStandard: defaultFormData.nisabStandard, ...link.report });
+            setDocuments([]); // They filled in the amounts that were there before
 
-                // If data provided, assume they want to see results
-                setStepIndex(getResultsStepIndex({ ...defaultFormData, ...loadedData }));
+            // If data provided, assume they want to see results
+            setStepIndex(getResultsStepIndex({ ...defaultFormData, ...link.report }));
 
-                trackEvent('DeepLink', AnalyticsEvents.WIZARD.HYDRATE, 'success');
-            } else {
-                toast({
-                    title: "This report link doesn't work",
-                    description: 'Part of it is missing or changed. Copy the whole link from your chat and open it again, or ask your assistant for a new one.',
-                    variant: 'destructive',
-                });
-            }
+            trackEvent('DeepLink', AnalyticsEvents.WIZARD.HYDRATE, 'success');
+        } else if (link) {
+            setStepIndex(0); // The person's own last report must not look like the one in the link
+            toast({ ...LINK_PROBLEMS[link.problem], variant: 'destructive' });
         }
 
         if (paramsChanged) {

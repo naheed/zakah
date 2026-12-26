@@ -118,7 +118,7 @@ All tools run against `@zakatflow/core` and live daily gold/silver prices from S
 | **Live Market Data** | `get_nisab_info`, `get_market_prices` | Returns live daily gold and silver spot prices (with date) and methodology-specific Nisab thresholds in USD (`NisabCard`). |
 | **Web Handoff & Legal** | `create_report_link`, `view_legal` | Generates a pre-filled `zakatflow.org` report link from basic totals (cash, gold, silver, stocks, retirement, and debts due now) and summarizes the Privacy Policy or Terms of Service. |
 
-> **MCP Privacy Model:** Single calculations are processed in memory and discarded after the response. Step-by-step sessions stay in server memory and expire 30 minutes after the last change. The production server also saves an anonymized usage record for each estimate or comparison, normally once per conversation and day: total assets to the nearest $1,000, Zakat due to the nearest $100, the date and time, which assistant was used, and a one-way code that prevents double counting. A report link contains the amounts in the URL itself, so anyone with the link can view them — share links with care. A report opened on the website while signed in, or before signing in, is saved to the ZakatFlow account, encrypted. When optional persistent gateway storage is configured (`MCP_GATEWAY_SECRET`), an additional `delete_my_data` tool is exposed for user data deletion.
+> **MCP Privacy Model:** Single calculations are processed in memory and discarded after the response. Step-by-step sessions stay in server memory and expire 30 minutes after the last change. The production server also saves an anonymized usage record for each estimate or comparison, normally once per conversation and day: total assets to the nearest $1,000, Zakat due to the nearest $100, the date and time, which assistant was used, and a one-way code that prevents double counting. A report link contains the amounts, encrypted. Anyone with the link can open it for 90 days, or until someone turns it off, so share links with care. Older links, which don't start with `zakatflow.org/?data=1`, are not encrypted and do not expire. A report opened on the website while signed in, or before signing in, is saved to the ZakatFlow account, encrypted. When optional persistent gateway storage is configured (`MCP_GATEWAY_SECRET`), an additional `delete_my_data` tool is exposed for user data deletion.
 
 ---
 
@@ -260,7 +260,7 @@ ZakatFlow separates **first-principles Product Strategy** (who we solve for, pro
 ## Deployment
 
 - **Web Application:** Run `npm run build` from the repository root and deploy `dist/`.
-- **Supabase Edge Functions:** From `apps/web`, run `supabase functions deploy parse-financial-document`. The Plaid and account functions are in the same folder. From the repository root, deploy `mcp-gateway` and `fetch-daily-nisab`.
+- **Supabase Edge Functions:** From `apps/web`, run `supabase functions deploy parse-financial-document`. The Plaid, account and `report-link` functions are in the same folder. From the repository root, deploy `mcp-gateway` and `fetch-daily-nisab`.
 - **MCP Server (Docker / Cloud Run):**
   ```bash
   docker build -t zakatflow-mcp -f apps/mcp-server/Dockerfile .

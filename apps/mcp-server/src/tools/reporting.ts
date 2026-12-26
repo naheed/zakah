@@ -20,7 +20,7 @@ import { z } from "zod";
 import { defaultFormData, ZAKAT_PRESETS, ZakatFormData, DEFAULT_METHOD } from "@zakatflow/core";
 
 import { financialFields, MADHAB_IDS, retirementAccess } from "./financial_input.js";
-import { buildCompactReportLink, REPORT_LINK_PRIVACY_NOTE } from "./report_link.js";
+import { buildReportLink, NO_REPORT_LINK_NOTE, REPORT_LINK_PRIVACY_NOTE } from "./report_link.js";
 
 export function registerReportingTools(server: McpServer) {
     server.registerTool(
@@ -75,7 +75,8 @@ export function registerReportingTools(server: McpServer) {
                 nisabStandard,
             };
 
-            const link = buildCompactReportLink(formData);
+            const link = await buildReportLink(formData);
+            if (!link) return { isError: true, content: [{ type: "text" as const, text: NO_REPORT_LINK_NOTE }] };
 
             return {
                 content: [{

@@ -50,7 +50,7 @@ cp apps/mcp-server/.env.example apps/mcp-server/.env.local
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `SUPABASE_URL` | Optional | Supabase project URL |
+| `SUPABASE_URL` | Optional | Supabase project URL. Without it, prices are the built-in ones and report links are not encrypted |
 | `SUPABASE_ANON_KEY` | Optional | Publishable anon key (respects RLS) |
 | `MCP_GATEWAY_SECRET` | Optional | Shared secret for mcp-gateway edge function |
 | `ENCRYPTION_MASTER_KEY` | Optional | 64-char hex string for AES-256-GCM encryption |
@@ -144,7 +144,7 @@ A corrected estimate says what it replaces, because an earlier card can stay vis
 - **`get_agent_protocol`**: Gives a methodology's published rules for each asset and debt, with their scholarly basis.
 
 ### Reports and legal
-- **`create_report_link`**: Creates a zakatflow.org report link from basic totals. Anyone with the link can see the amounts in it.
+- **`create_report_link`**: Creates a zakatflow.org report link from basic totals. The amounts are in the link, encrypted, and anyone with the link can see them for 90 days. See [Report links](../../docs/architecture/MCP_SERVER.md#report-links).
 - **`view_legal`**: Summarizes the privacy policy or terms.
 - **`delete_my_data`**: Deletes saved data. Registered only when `MCP_GATEWAY_SECRET` is set. It does not check who is asking, so never set that secret on a public server.
 

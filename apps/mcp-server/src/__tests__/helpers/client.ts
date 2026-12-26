@@ -30,8 +30,10 @@ export async function connectClient() {
     };
 }
 
-/** The form the website fills in from a report link. */
-export function openReportLink(link: string): ZakatFormData {
-    const data = new URL(link).searchParams.get('data')!;
-    return { ...defaultFormData, ...JSON.parse(atob(data)) };
+/** What a report link carries. The tests have no Supabase, so it is encoded but not encrypted. */
+export function readReportLink(link: string) {
+    return JSON.parse(atob(new URLSearchParams(new URL(link).hash.slice(1)).get('data')!));
 }
+
+/** The form the website fills in from a report link. */
+export const openReportLink = (link: string): ZakatFormData => ({ ...defaultFormData, ...readReportLink(link) });

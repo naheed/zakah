@@ -2,6 +2,7 @@ import { createContext, type Dispatch, type SetStateAction } from 'react';
 import type { ZakatFormData, UploadedDocument } from '@zakatflow/core';
 import type { NewStatement } from '@/lib/statements';
 import type { PriceSource } from '@/lib/reportPrices';
+import type { LinkRef } from '@/lib/reportLink';
 
 export interface ZakatPersistenceContextType {
     formData: ZakatFormData;
@@ -28,6 +29,8 @@ export interface ZakatPersistenceContextType {
     /** Where the open saved report gets its metal prices. Undefined means today's prices. */
     priceSource?: PriceSource;
     setPriceSource: Dispatch<SetStateAction<PriceSource | undefined>>;
+    /** The encrypted link that opened this report */
+    reportLink?: LinkRef;
     loadCalculation: (data: ZakatFormData, id: string) => void;
     saveToLocalHistory: (currentFormData: ZakatFormData, currentId?: string) => Promise<string>;
 }

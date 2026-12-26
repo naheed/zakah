@@ -7,6 +7,10 @@ verify_jwt = false
 [functions.track-zakat-calculation]
 verify_jwt = false
 
+# Keys for report links from AI assistants. Works without an account.
+[functions.report-link]
+verify_jwt = false
+
 [functions.get-usage-metrics]
 verify_jwt = false
 

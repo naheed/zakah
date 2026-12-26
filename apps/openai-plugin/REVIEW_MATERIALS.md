@@ -20,7 +20,7 @@ None of these should start with a welcome message or a menu. Every one gives eno
 - **Scenario:** User wants a Bradford Method Zakat calculation across cash, stocks, and immediate credit card debt.
 - **Prompt:** `Calculate my Zakat on $25,000 cash, $40,000 in passive stocks, and $3,000 in credit card debt due now using the Bradford methodology.`
 - **Expected Tool(s):** `calculate_zakat`
-- **Expected Result:** Returns structured calculation with Bradford's 30% passive equity proxy applied (`$40,000 × 30% = $12,000` zakatable stocks), deducts `$3,000` immediate debt (`$34,000` net zakatable wealth), computes `2.5%` Zakat due (`$850.00`), renders the inline `ZakatResultCard` widget with a `https://zakatflow.org?data=...` deep link, and notes that ZakatFlow provides calculations, not fatwas.
+- **Expected Result:** Returns structured calculation with Bradford's 30% passive equity proxy applied (`$40,000 × 30% = $12,000` zakatable stocks), deducts `$3,000` immediate debt (`$34,000` net zakatable wealth), computes `2.5%` Zakat due (`$850.00`), renders the inline `ZakatResultCard` widget with a `https://zakatflow.org/?data=...` deep link, and notes that ZakatFlow provides calculations, not fatwas.
 
 ### 2. Side-by-Side Methodology Comparison (`compare_madhabs`)
 - **Scenario:** User wants to compare how three methodologies treat the same assets.
@@ -44,7 +44,7 @@ None of these should start with a welcome message or a menu. Every one gives eno
 - **Scenario:** User enters assets incrementally across turns and asks for a shareable report link.
 - **Prompt:** `Start a step-by-step Zakat session, add $20,000 cash and $10,000 in investment gold, then generate a shareable Hanafi report link.`
 - **Expected Tool(s):** `start_session`, `add_asset`, `create_report_link` (optionally `parse_blob_input` when given free-form notes)
-- **Expected Result:** Creates an ephemeral 30-minute in-memory session, adds both entries returning `session_progress` `structuredContent` with a running estimate of $750, and generates a compact `https://zakatflow.org?data=...` report URL with `madhab: "hanafi"`, and says that anyone who has the link can see the amounts.
+- **Expected Result:** Creates an ephemeral 30-minute in-memory session, adds both entries returning `session_progress` `structuredContent` with a running estimate of $750, and generates a compact `https://zakatflow.org/?data=...` report URL with `madhab: "hanafi"`, and says that anyone who has the link can see the amounts.
 
 ---
 
@@ -77,7 +77,7 @@ None of these should start with a welcome message or a menu. Every one gives eno
 | `get_nisab_info` | `true` | `false` | `false` | Reads cached Nisab threshold data from ZakatFlow's bounded catalog; no state changes. |
 | `get_market_prices` | `true` | `false` | `false` | Reads cached gold/silver spot prices from ZakatFlow's bounded Nisab table; no state changes or open-web browsing. |
 | `get_agent_protocol` | `true` | `false` | `false` | Returns static scholarly calculation rules for a named methodology ID; no state changes or external calls. |
-| `create_report_link` | `true` | `false` | `false` | Encodes caller-supplied numbers locally into a base64 query link pointing to `zakatflow.org`; stores nothing on servers. |
+| `create_report_link` | `true` | `false` | `false` | Encrypts caller-supplied numbers into a link to `zakatflow.org`; stores nothing about the user or the link. |
 | `view_legal` | `true` | `false` | `false` | Returns static summaries of ZakatFlow's Privacy Policy or Terms of Service; no side effects. |
 | `parse_blob_input` | `true` | `false` | `false` | Pure regex/text extraction of dollar figures from user-supplied text in memory; no state changes or external calls. |
 | `start_session` | `false` | `false` | `false` | Allocates a new ephemeral in-memory session entry (30-min TTL, capped at 1,000 sessions); additive only and not destructive. |
@@ -93,7 +93,7 @@ Initial public directory release of the **ZakatFlow** ChatGPT Plugin:
 - Supports 8 Islamic jurisprudence methodologies (`bradford`, `hanafi`, `shafii`, `maliki`, `hanbali`, `amja`, `qaradawi`, `tahir_anwar`).
 - Exposes 11 well-typed, annotated MCP tools with strict `outputSchema` validation and concise server `instructions`.
 - Bundles the self-contained React `apps/chatgpt-widget` MCP Apps UI (`ZakatResultCard`, `MethodologyComparisonCard`, `SessionProgressCard`, `NisabCard`) with host-aware light/dark theming and least-privilege CSP (`connectDomains: []`, `resourceDomains: []`, `redirect_domains: ["https://zakatflow.org"]`).
-- Guided sessions use bounded server memory and expire 30 minutes after the last edit. Report links encode balances and should be treated as private.
+- Guided sessions use bounded server memory and expire 30 minutes after the last edit. Report links hold the balances, encrypted. Anyone with a link can open it for 90 days, so treat links as private.
 - Includes `GET /.well-known/openai-apps-challenge` domain verification endpoint, `X-Powered-By` disabled, and bounded per-IP rate limiting on `POST /mcp`.
 
 ---

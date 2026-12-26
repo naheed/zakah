@@ -1,0 +1,154 @@
+// @vitest-environment node
+/* Copyright (C) 2026 ZakatFlow · AGPL-3.0-or-later */
+/** Report links from the MCP server's encryption, through the function, to the website that opens them. */
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { encryptForLink, LINK_DAYS as SERVER_LINK_DAYS } from "../../../mcp-server/src/link_keys";
+import { LINK_DAYS } from "../../supabase/functions/_shared/reportLinks";
+import { loadFunction, type EdgeFunction } from "./harness";
+
+const invoke = vi.hoisted(() => vi.fn());
+vi.mock("@/integrations/supabase/runtimeClient", () => ({ supabase: { functions: { invoke } } }));
+
+const REPORT = { checkingAccounts: 43210, madhab: "hanafi", note: "é ₤" };
+const MADE_ON = "2026-12-26T12:00:00Z";
+
+let fn: EdgeFunction;
+beforeEach(async () => {
+  vi.useFakeTimers({ now: new Date(MADE_ON), toFake: ["Date"] });
+  fn = await loadFunction("report-link");
+  invoke.mockImplementation(async (_name: string, { body }: { body: unknown }) => {
+    const response = await fn.send(body);
+    return response.ok ? { data: await response.json(), error: null } : { data: null, error: { context: response } };
+  });
+  vi.stubGlobal("window", {});
+});
+afterEach(() => vi.useRealTimers());
+
+const ask = async (body: unknown) => (await fn.send(body)).json();
+const makeLink = async (report: unknown = REPORT) => encryptForLink(JSON.stringify(report), await ask({ action: "today" }));
+
+/** Opens a link in a page that has just loaded. */
+async function openPage(link: string) {
+  vi.resetModules();
+  window.zakatReportLink = link;
+  const page = await import("@/lib/reportLink");
+  return { ...page, result: await page.openReportLink() };
+}
+
+describe("an encrypted link", () => {
+  it("opens the report on the website, and says until when", async () => {
+    const link = await makeLink();
+    const { result, takeOpenedLink } = await openPage(link);
+    expect(result).toEqual({ report: REPORT, ref: { day: "2026-12-26", point: link.split(".")[1], lastDay: "2027-03-26" } });
+    expect(takeOpenedLink()).toEqual(result);
+    expect(takeOpenedLink()).toBeNull();
+    expect(window.zakatReportLink).toBeUndefined();
+  });
+
+  it("never gives the function the report, and stores nothing about the link", async () => {
+    const link = await makeLink();
+    await openPage(link);
+    const sent = JSON.stringify(invoke.mock.calls);
+    expect(sent).not.toContain(link.split(".")[2]);
+    expect(Object.keys(fn.db.tables).filter(table => fn.db.rows(table).length > 0)).toEqual(["report_link_keys"]);
+    expect(fn.db.rows("report_link_keys")).toHaveLength(1);
+    expect(fn.logs()).toBe("");
+  });
+
+  it("opens for 90 days, and then never again, because its key is deleted", async () => {
+    expect(SERVER_LINK_DAYS).toBe(LINK_DAYS);
+    const link = await makeLink();
+    vi.setSystemTime(new Date("2027-03-26T23:59:59Z"));
+    expect((await openPage(link)).result).toHaveProperty("report");
+    vi.setSystemTime(new Date("2027-03-27T00:00:01Z"));
+    expect((await openPage(link)).result).toEqual({ problem: "expired" });
+    expect(fn.db.rows("report_link_keys")).toEqual([]);
+  });
+
+  it("expires even when the old key could not be deleted", async () => {
+    const link = await makeLink();
+    fn.db.failing.add("delete report_link_keys");
+    vi.setSystemTime(new Date("2027-04-01T00:00:00Z"));
+    expect((await openPage(link)).result).toEqual({ problem: "expired" });
+  });
+
+  it("can be turned off, without closing the other links of that day", async () => {
+    const [link, other] = [await makeLink(), await makeLink()];
+    const { result, turnOffLink } = await openPage(link);
+    if (!result || !("report" in result)) throw new Error("The link did not open");
+    expect(await turnOffLink(result.ref!)).toBe(true);
+    expect(await turnOffLink(result.ref!)).toBe(true);
+    expect((await openPage(link)).result).toEqual({ problem: "off" });
+    expect((await openPage(other)).result).toHaveProperty("report");
+  });
+
+  it("says when it could not be turned off", async () => {
+    const { turnOffLink } = await openPage(await makeLink());
+    fn.db.failing.add("upsert report_links_off");
+    expect(await turnOffLink({ day: "2026-12-26", point: "A".repeat(43), lastDay: "" })).toBe(false);
+  });
+
+  it("is damaged when a character is changed or missing, or its key does not exist", async () => {
+    const link = await makeLink();
+    const [day, point, encrypted] = link.split(".");
+    const swap = (text: string) => (text[5] === "A" ? "B" : "A");
+    for (const broken of [
+      link.slice(0, -4),
+      `${day}.${point}`,
+      `${day}.${point.slice(0, 5)}${swap(point)}${point.slice(6)}.${encrypted}`,
+      `${day}.${point}.${encrypted.slice(0, 5)}${swap(encrypted)}${encrypted.slice(6)}`,
+      `${day}.${"A".repeat(43)}.${encrypted}`,
+      `20261225.${point}.${encrypted}`,
+      `20261399.${point}.${encrypted}`,
+    ]) {
+      expect((await openPage(broken)).result, broken).toEqual({ problem: "damaged" });
+    }
+  });
+
+  it("can be tried again when the server can't be reached or its database fails", async () => {
+    const link = await makeLink();
+    for (const call of ["select report_link_keys", "select report_links_off"]) {
+      fn.db.failing.add(call);
+      expect((await openPage(link)).result).toEqual({ problem: "unreachable" });
+      fn.db.failing.clear();
+    }
+    invoke.mockResolvedValueOnce({ data: null, error: new Error("offline") });
+    expect((await openPage(link)).result).toEqual({ problem: "unreachable" });
+    expect((await openPage(link)).result).toHaveProperty("report");
+  });
+});
+
+describe("older links", () => {
+  it("open without the server", async () => {
+    const { result } = await openPage(btoa(JSON.stringify({ checkingAccounts: 5 })));
+    expect(result).toEqual({ report: { checkingAccounts: 5 } });
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
+  it.each(["1", "not-a-report", btoa("[1]"), btoa("null"), ""])("are damaged when they hold %s", async link => {
+    expect((await openPage(link)).result).toEqual({ problem: "damaged" });
+  });
+});
+
+describe("the function", () => {
+  it("gives every request of one day the same key, and never the private one", async () => {
+    const answers = await Promise.all([ask({ action: "today" }), ask({ action: "today" })]);
+    expect(answers[0]).toEqual({ day: "2026-12-26", publicKey: expect.stringMatching(/^[\w-]{43}$/) });
+    expect(answers[1]).toEqual(answers[0]);
+    expect(fn.db.rows("report_link_keys")).toHaveLength(1);
+  });
+
+  it.each([
+    ["not json"], [null], [{}], [{ action: "read", day: "2026-12-26", point: "A".repeat(43) }],
+    [{ action: "open", day: "today", point: "A".repeat(43) }], [{ action: "open", day: "2026-12-26", point: "A" }],
+    [{ action: "turn-off", day: "2026-12-26" }],
+  ])("refuses %j", async body => {
+    expect((await fn.send(body)).status).toBe(400);
+    expect(fn.db.rows("report_links_off")).toEqual([]);
+  });
+
+  it("does not list links for days that have no key", async () => {
+    await ask({ action: "turn-off", day: "2030-01-01", point: "A".repeat(43) });
+    expect(fn.db.rows("report_links_off")).toEqual([]);
+  });
+});

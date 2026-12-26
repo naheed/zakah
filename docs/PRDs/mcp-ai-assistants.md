@@ -41,7 +41,7 @@ Every Ramadan, millions of Muslims ask ChatGPT, Claude, or Gemini to help calcul
 - **R2 — Side-by-Side Methodology Comparison (`MethodologyComparisonCard`):** Compare 2 to 4 methodologies on identical inputs, with a selectable reference method and an expandable **Asset Matrix** showing *why* numbers differ.
 - **R3 — Guided Step-by-Step Sessions (`SessionProgressCard`):** Provide a temporary 30-minute session supporting add, correct (replacing rather than summing), remove, and skip — transparently flagging provisional subtotals when a category is unanswered or skipped, or an amount may already be part of another balance. A corrected estimate or session names the total it replaces, the difference and everything that changed.
 - **R4 — Live Nisab & Scholarly Rule Lookups (`NisabCard`):** Surface daily gold/silver spot prices, methodology-specific Nisab thresholds, and cited fiqh rules without asking for personal balances.
-- **R5 — Optional Chat-to-Web Report Handoff:** Generate a pre-filled `zakatflow.org` report link only when helpful or requested, showing a clear privacy warning that anyone with the link can see the embedded figures before opening.
+- **R5 — Optional Chat-to-Web Report Handoff:** Generate a pre-filled `zakatflow.org` report link only when helpful or requested, showing a clear privacy warning that anyone with the link can see the figures before opening. The report is encrypted inside the link, which opens for 90 days or until someone turns it off.
 - **R6 — Cross-Host Packaging:** Support Claude through its directory or a custom connector (`docs/claude-connector.md`), ChatGPT via the OpenAI Portable Agent Plugin (`apps/openai-plugin`), and Gemini / any MCP client over Streamable HTTP or local Stdio.
 
 ---
@@ -63,7 +63,7 @@ Every deliberate conversational trade-off echoes the **"Even Over" Product Princ
 
 - **Cross-surface calculation parity:** Identical inputs and methodology must yield the exact same dollar result as `zakatflow.org`, PDF, and CSV exports.
 - **Calculations, never fatwas:** Every response treats outputs as mathematical calculations based on published methodologies and declines requests for personal fatwas.
-- **Hard privacy & security boundaries:** Zero outbound network calls from chat widget iframes; 100% refusal (without calling calculation/session/report tools) on credentials, SSNs, or payment requests; explicit privacy warning before opening URL-encoded report links.
+- **Hard privacy & security boundaries:** Zero outbound network calls from chat widget iframes; 100% refusal (without calling calculation/session/report tools) on credentials, SSNs, or payment requests; explicit privacy warning before opening report links.
 - **Cross-host accessibility & verification:** Zero WCAG 2.1 AA violations in widgets; every release affecting tools or cards must pass deterministic conversation evals, Playwright rendering checks, live bundle hash verification, and [`HOST_CHECKS.md`](../../apps/chatgpt-widget/HOST_CHECKS.md).
 
 ---
