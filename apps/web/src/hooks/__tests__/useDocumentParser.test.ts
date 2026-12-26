@@ -63,6 +63,13 @@ describe('useDocumentParser', () => {
         });
     });
 
+    it('keeps bonds apart from stocks and adds them up across statements', async () => {
+        invoke
+            .mockResolvedValueOnce(statement('BROKERAGE', [['INVESTMENT_STOCK', 100], ['INVESTMENT_BOND', 30]]))
+            .mockResolvedValueOnce(statement('BROKERAGE', [['INVESTMENT_BOND', 12]]));
+        expect(await parse(pdf('a.pdf'), pdf('b.pdf'))).toEqual({ passiveInvestmentsValue: 100, investmentFunds: { fixed_income: 42 } });
+    });
+
     it('does not report success when no statement could be read', async () => {
         invoke.mockResolvedValue({ data: null, error: new Error('400') });
         expect(await parse(pdf('a.pdf'))).toBeNull();
