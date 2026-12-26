@@ -11,9 +11,10 @@ import { SecuritySettings } from './SecuritySettings';
 const ME = { id: 'me' };
 const finish = vi.fn(async () => undefined);
 const initializeVault = vi.fn(async () => ({ phrase: 'twelve words', finish }));
-const show = (user: typeof ME | null, persistenceMode: string | null, status = 'unlocked') => {
+const startDevicePhrase = vi.fn(async () => ({ phrase: 'device words', finish }));
+const show = (user: typeof ME | null, persistenceMode: string | null, status = 'unlocked', hasDevicePhrase = false) => {
     state.user = user;
-    state.vault = { persistenceMode, status, initializeVault };
+    state.vault = { persistenceMode, status, initializeVault, startDevicePhrase, hasDevicePhrase };
     render(<SecuritySettings />);
 };
 beforeEach(() => vi.clearAllMocks());
@@ -40,4 +41,28 @@ it('shows the phrase, and switches only after the person says it is saved', asyn
     expect(finish).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: /saved the phrase/i }));
     await waitFor(() => expect(finish).toHaveBeenCalledOnce());
+});
+
+it.each([
+    ['a guest', null, null, 'unlocked'], ['a guest who has saved nothing yet', null, null, 'needs_setup'], ['an account that keeps data on this device', ME, 'local', 'unlocked'],
+])('offers %s a phrase for this device, kept only after they say it is saved', async (_who, user, mode, status) => {
+    show(user, mode, status);
+    fireEvent.click(screen.getByRole('button', { name: 'Make a recovery phrase' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show my recovery phrase' }));
+    await screen.findByText('device words');
+    expect(initializeVault).not.toHaveBeenCalled();
+    expect(finish).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /saved the phrase/i }));
+    await waitFor(() => expect(finish).toHaveBeenCalledOnce());
+});
+
+it('says that a new phrase replaces the one they have', () => {
+    show(null, null, 'unlocked', true);
+    screen.getByText(/A new one replaces it/);
+    screen.getByRole('button', { name: 'Make a new recovery phrase' });
+});
+
+it.each([['a guest', null], ['an account on this device', ME]])('makes no phrase for %s while the data is locked', (_who, user) => {
+    show(user, 'local', 'needs_phrase');
+    expect(screen.queryByRole('button', { name: /recovery phrase/i })).toBeNull();
 });

@@ -214,6 +214,20 @@ describe('tracking donations while signed in', () => {
     });
 });
 
+describe('a guest who signs in and has not chosen yet', () => {
+    it('keeps their donations here until they choose their account', async () => {
+        await track(await open());
+        state.user = ME;
+        await open();
+        expect(cloudRows()).toBe(0);
+        expect(localStorage.getItem('zakat-donations')).not.toBeNull();
+
+        state.vault = { status: 'unlocked', persistenceMode: 'managed' };
+        expect((await open()).result.current.summary).toMatchObject({ totalDonated: 300, remaining: 700 });
+        expect(db.rows('donations')).toHaveLength(1);
+    });
+});
+
 describe('when moving to the account fails', () => {
     it('keeps the local copy and tries again next time', async () => {
         await track(await open());

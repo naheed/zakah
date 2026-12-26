@@ -18,8 +18,8 @@
 /**
  * PersistenceChoiceModal
  * 
- * First-time user flow: Choose between Local (device-only) or Cloud (sync) storage.
- * Both options require setting up a recovery phrase.
+ * For a signed-in person: choose between Local (device-only) or Cloud (sync) storage.
+ * Neither needs a recovery phrase. Settings offers one for both.
  */
 
 import { useState } from 'react';
