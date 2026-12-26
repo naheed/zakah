@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Website: home, reports, donations, accounts and settings] - 2026-12-26
+
+### Added
+- **Change or delete a donation**: Click it in the list. The Edit button did nothing before.
+- **Total of your accounts** at the top of Accounts.
+
+### Changed
+- **Home**: It starts with what is left to give, then your reports, donations and accounts. A new calculation is always one click away.
+- **Donations**: One button adds a donation. The page says when the Zakat is due. A newer calculation is offered as a line on the page instead of a pop-up.
+- **Reports**: What others shared with you is on the same page as your own reports, instead of behind a tab.
+- **Add an account**: Linking a bank comes first. Each way has its own address, so Back returns to the choice.
+- **Checking a statement**: Each amount has its own block that fits a phone, and is marked if AI was not sure.
+- **Settings**: Four groups in plain words. Your method, your nisab and your spouse are set on the page itself.
+
+### Fixed
+- **First visit to Donations**: It could start the Zakat year on two different dates. It is now one year that ends today, because the Zakat is due once you have worked it out.
+- **Zakat year in Settings**: The date you chose was not saved.
+- **Hijri dates**: A Zakat year that you count in the Hijri calendar now ends after a Hijri year, not a Gregorian one.
+- **Starting the next year**: It no longer brings back the amount you just finished giving.
+- **Receipts**: If AI can't read a receipt, the page says so. It no longer guesses which group a donation is for from the name of the organization.
+
 ## [Website: a shorter result and report] - 2026-12-26
 
 ### Added

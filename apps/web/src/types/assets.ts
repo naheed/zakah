@@ -52,6 +52,7 @@ export interface AssetAccount {
     type: AccountType;
     metadata?: Record<string, unknown>;
     balance?: number; // Computed from latest snapshot
+    statement_date?: string; // Of the latest snapshot
     created_at: string;
     updated_at: string;
 }

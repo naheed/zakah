@@ -14,275 +14,94 @@
  * You should have received a copy of the GNU Affero General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+import { useState } from "react";
+import { Helmet } from "react-helmet-async";
+import { useNavigate } from "react-router-dom";
+import { Spinner, Trash } from "@phosphor-icons/react";
+import { useAuth } from "@/hooks/useAuth";
+import { useSharedCalculations } from "@/hooks/useCalculationShares";
+import { useSavedCalculations, type SavedCalculation } from "@/hooks/useSavedCalculations";
+import { useZakatPersistence } from "@/hooks/useZakatPersistence";
+import { getPrimaryUrl } from "@/lib/domainConfig";
+import { DeviceOnlyNote } from "@/components/DeviceOnlyNote";
+import { PageTitle } from "@/components/layout/PageTitle";
+import { Button } from "@/components/ui/button";
+import { Confirm } from "@/components/ui/confirm";
+import { Footer } from "@/components/zakat/Footer";
+import { ReportRow } from "@/components/zakat/home/ReportRow";
 
-import { PageTitle } from '@/components/layout/PageTitle';
-import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
-import { useAuth } from '@/hooks/useAuth';
-import { useSavedCalculations, generateYearName, SavedCalculation } from '@/hooks/useSavedCalculations';
-import { useSharedCalculations } from '@/hooks/useCalculationShares';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { formatCurrency } from '@zakatflow/core';
-import { Plus, Trash, Calendar, CheckCircle, XCircle, Spinner, Users, Calculator } from '@phosphor-icons/react';
-import { Footer } from '@/components/zakat/Footer';
-import { useZakatPersistence } from '@/hooks/useZakatPersistence';
-import { getPrimaryUrl } from '@/lib/domainConfig';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-
+/** The person's own reports, then the ones shared with them. */
 export default function SavedCalculations() {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const { calculations, loading, deleteCalculation } = useSavedCalculations();
-  const { calculations: sharedCalculations, loading: sharedLoading } = useSharedCalculations();
+  const { calculations: shared, loading: sharedLoading } = useSharedCalculations();
   const { startFresh } = useZakatPersistence();
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  const handleDelete = async (id: string) => {
+  const remove = async (id: string) => {
     setDeletingId(id);
     await deleteCalculation(id);
     setDeletingId(null);
   };
-
-  const handleLoadCalculation = (calc: SavedCalculation) => {
-    // Store the calculation to load in localStorage and navigate home
-    localStorage.setItem('zakat-load-calculation', JSON.stringify(calc));
-    navigate('/');
+  /** The calculator reads the report when it opens */
+  const open = (report: SavedCalculation) => {
+    localStorage.setItem("zakat-load-calculation", JSON.stringify(report));
+    navigate("/");
   };
 
-  if (authLoading) {
-    return (
-      <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center bg-background">
-        <Spinner className="w-8 h-8 animate-spin text-primary" />
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-[calc(100dvh-4rem)] bg-background">
+    <div className="min-h-[calc(100dvh-4rem)]">
       <Helmet>
         <title>Reports | ZakatFlow</title>
-        <link rel="canonical" href={getPrimaryUrl('/saved')} />
-        <meta property="og:url" content={getPrimaryUrl('/saved')} />
+        <link rel="canonical" href={getPrimaryUrl("/calculations")} />
+        <meta property="og:url" content={getPrimaryUrl("/calculations")} />
       </Helmet>
+      <main className="mx-auto max-w-2xl px-6 py-12">
+        <PageTitle title="Reports">
+          <Button onClick={() => { startFresh(); navigate("/?step=setup"); }}>New calculation</Button>
+        </PageTitle>
 
-      {/* Content */}
-      <main className="max-w-4xl mx-auto px-4 py-8">
-        <PageTitle title="Reports" />
-        <Tabs defaultValue="my-calculations" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-6">
-            <TabsTrigger value="my-calculations">My Calculations</TabsTrigger>
-            <TabsTrigger value="shared-with-me" className="gap-2">
-              <Users className="w-4 h-4" />
-              Shared with Me
-              {sharedCalculations.length > 0 && (
-                <span className="ml-1 text-sm bg-primary text-primary-foreground rounded-full px-2">
-                  {sharedCalculations.length}
-                </span>
-              )}
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="my-calculations">
-            {loading ? (
-              <div className="flex items-center justify-center py-20">
-                <Spinner className="w-8 h-8 animate-spin text-primary" />
-              </div>
-            ) : calculations.length === 0 ? (
-              <Card className="text-center py-12">
-                <CardContent>
-                  <Calendar className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-                  <h2 className="text-lg font-semibold mb-2">No reports yet</h2>
-                  <p className="text-muted-foreground mb-6">
-                    {user
-                      ? "Start a new Zakat calculation and save it to view it here."
-                      : "Completed guest calculations will appear here. Sign in to save them to the cloud."}
-                  </p>
-                  <div className="flex flex-col gap-3 items-center">
-                    <Button
-                      variant="outline"
-                      onClick={() => { startFresh(); navigate('/?step=1'); }}
-                      className="gap-2"
+        {authLoading || loading || sharedLoading ? (
+          <Spinner className="mx-auto h-8 w-8 animate-spin text-primary" />
+        ) : (
+          <div className="space-y-12">
+            {calculations.length > 0 ? (
+              <ul>
+                {calculations.map(report => (
+                  <li key={report.id} className="flex items-center gap-2 border-b border-border">
+                    <ReportRow report={report} onOpen={open} className="border-b-0" />
+                    <Confirm
+                      title="Delete this report?"
+                      action="Delete report"
+                      onConfirm={() => remove(report.id)}
+                      trigger={(
+                        <Button variant="ghost" size="icon" aria-label={`Delete ${report.name}`} disabled={deletingId === report.id} className="shrink-0 text-muted-foreground">
+                          {deletingId === report.id ? <Spinner className="animate-spin" /> : <Trash />}
+                        </Button>
+                      )}
                     >
-                      <Calculator className="w-4 h-4" weight="duotone" />
-                      Start New Calculation
-                    </Button>
-                    {!user && (
-                      <Button variant="link" onClick={() => navigate('/auth')}>
-                        Sign In to Sync
-                      </Button>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            ) : (
-              <div className="grid gap-4">
-                {calculations.map((calc) => (
-                  <CalculationCard
-                    key={calc.id}
-                    calc={calc}
-                    onLoad={handleLoadCalculation}
-                    onDelete={handleDelete}
-                    deletingId={deletingId}
-                    isOwner={true}
-                  />
+                      This deletes {report.name} for good.
+                    </Confirm>
+                  </li>
                 ))}
-              </div>
+              </ul>
+            ) : (
+              <p className="text-muted-foreground">No reports yet. Every calculation you finish is saved here.</p>
             )}
-          </TabsContent>
 
-          <TabsContent value="shared-with-me">
-            {!user ? (
-              <Card className="text-center py-12">
-                <CardContent>
-                  <Users className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-                  <h2 className="text-lg font-semibold mb-2">Sign In Required</h2>
-                  <p className="text-muted-foreground mb-6">
-                    Please sign in to view calculations shared with you.
-                  </p>
-                  <Button onClick={() => navigate('/auth')}>
-                    Sign In
-                  </Button>
-                </CardContent>
-              </Card>
-            ) : sharedLoading ? (
-              <div className="flex items-center justify-center py-20">
-                <Spinner className="w-8 h-8 animate-spin text-primary" />
-              </div>
-            ) : sharedCalculations.length === 0 ? (
-              <Card className="text-center py-12">
-                <CardContent>
-                  <Users className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-                  <h2 className="text-lg font-semibold mb-2">No Shared Calculations</h2>
-                  <p className="text-muted-foreground">
-                    When someone shares a Zakat calculation with you, it will appear here.
-                  </p>
-                </CardContent>
-              </Card>
-            ) : (
-              <div className="grid gap-4">
-                {sharedCalculations.map((calc) => (
-                  <CalculationCard
-                    key={calc.id}
-                    calc={calc}
-                    onLoad={handleLoadCalculation}
-                    onDelete={() => { }}
-                    deletingId={null}
-                    isOwner={false}
-                    isShared={true}
-                  />
-                ))}
-              </div>
+            {shared.length > 0 && (
+              <section>
+                <h2 className="text-lg font-semibold text-foreground">Shared with you</h2>
+                <ul>{shared.map(report => <li key={report.id}><ReportRow report={report} onOpen={open} /></li>)}</ul>
+              </section>
             )}
-          </TabsContent>
-        </Tabs>
+
+            {!user && calculations.length > 0 && <DeviceOnlyNote />}
+          </div>
+        )}
       </main>
       <Footer />
-    </div >
-  );
-}
-
-interface CalculationCardProps {
-  calc: SavedCalculation;
-  onLoad: (calc: SavedCalculation) => void;
-  onDelete: (id: string) => void;
-  deletingId: string | null;
-  isOwner: boolean;
-  isShared?: boolean;
-}
-
-function CalculationCard({ calc, onLoad, onDelete, deletingId, isOwner, isShared }: CalculationCardProps) {
-  return (
-    <Card
-      className="transition-shadow cursor-pointer"
-      onClick={() => onLoad(calc)}
-    >
-      <CardHeader className="pb-3">
-        <div className="flex items-start justify-between">
-          <div>
-            <CardTitle className="text-lg flex items-center gap-2">
-              {calc.name}
-              {isShared && (
-                <span className="text-sm bg-primary/10 text-primary px-2 py-0.5 rounded-full">
-                  Shared
-                </span>
-              )}
-              {calc.is_above_nisab ? (
-                <CheckCircle className="w-4 h-4 text-chart-1" />
-              ) : (
-                <XCircle className="w-4 h-4 text-muted-foreground" />
-              )}
-            </CardTitle>
-            <CardDescription className="flex items-center gap-2 mt-1">
-              <Calendar className="w-3 h-3" />
-              {generateYearName(calc.year_type, calc.year_value)}
-              <span className="text-sm">•</span>
-              <span className="text-sm">
-                Updated {new Date(calc.updated_at).toLocaleDateString()}
-              </span>
-            </CardDescription>
-          </div>
-          {isOwner && (
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="text-muted-foreground hover:text-destructive"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  {deletingId === calc.id ? (
-                    <Spinner className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <Trash className="w-4 h-4" />
-                  )}
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent onClick={(e) => e.stopPropagation()}>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Delete Calculation?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    This will permanently delete "{calc.name}". This action cannot be undone.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={() => onDelete(calc.id)}
-                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                  >
-                    Delete
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          )}
-        </div>
-      </CardHeader>
-      <CardContent>
-        <div className="flex items-center justify-between">
-          <div className="text-sm text-muted-foreground">
-            {calc.is_above_nisab ? 'Zakat Due' : 'Below Nisab'}
-          </div>
-          <div className={`text-lg font-semibold ${calc.is_above_nisab ? 'text-primary' : 'text-muted-foreground'}`}>
-            {calc.is_above_nisab
-              ? formatCurrency(calc.zakat_due, calc.form_data.currency)
-              : 'No Zakat Due'}
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+    </div>
   );
 }

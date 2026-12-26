@@ -14,72 +14,31 @@
  * You should have received a copy of the GNU Affero General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-
-import { useNavigate } from 'react-router-dom';
-import { Link, Spinner } from '@phosphor-icons/react';
+import { Spinner } from '@phosphor-icons/react';
 import { usePlaidLink } from '@/hooks/usePlaidLink';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 interface PlaidMethodProps {
     onSuccess: () => void;
-    onCancel: () => void;
 }
 
-export function PlaidMethod({ onSuccess, onCancel }: PlaidMethodProps) {
-    const navigate = useNavigate();
-    const plaidLink = usePlaidLink();
+export function PlaidMethod({ onSuccess }: PlaidMethodProps) {
+    const { openPlaidLink, status, isLoading, error } = usePlaidLink();
 
     const handleConnect = async () => {
-        const result = await plaidLink.openPlaidLink();
-        if (result.success) {
-            onSuccess();
-        }
+        if ((await openPlaidLink()).success) onSuccess();
     };
 
     return (
-        <Card>
-            <CardHeader>
-                <CardTitle>Connect Bank</CardTitle>
-                <CardDescription>
-                    Securely link your bank or brokerage to automatically import account data
-                </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                <div className="text-center py-8">
-                    <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary mx-auto mb-4">
-                        <Link className="w-8 h-8" />
-                    </div>
-                    <p className="text-muted-foreground mb-6 max-w-sm mx-auto">
-                        ZakatFlow uses Plaid to securely connect to your financial institution.
-                        Your login credentials are never stored on our servers.
-                    </p>
-                    <Button
-                        size="lg"
-                        onClick={handleConnect}
-                        disabled={plaidLink.isLoading}
-                    >
-                        {plaidLink.isLoading ? (
-                            <Spinner className="w-4 h-4 mr-2 animate-spin" />
-                        ) : null}
-                        {plaidLink.status === 'loading_token' && 'Preparing...'}
-                        {plaidLink.status === 'exchanging' && 'Connecting...'}
-                        {(plaidLink.status === 'idle' || plaidLink.status === 'ready') && 'Connect Your Bank'}
-                    </Button>
-                </div>
-
-                {plaidLink.error && (
-                    <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-lg">
-                        <p className="text-sm text-destructive">
-                            {plaidLink.error}
-                        </p>
-                    </div>
-                )}
-
-                <Button variant="ghost" onClick={onCancel} className="w-full">
-                    ← Back to options
-                </Button>
-            </CardContent>
-        </Card>
+        <div className="space-y-6">
+            <p className="text-muted-foreground">
+                You sign in to your bank in a window from Plaid, the service that makes the link. We never see your bank password.
+            </p>
+            {error && <p role="alert" className="text-destructive">{error}</p>}
+            <Button onClick={handleConnect} disabled={isLoading}>
+                {isLoading && <Spinner className="animate-spin" />}
+                {status === 'exchanging' ? 'Reading your accounts...' : status === 'loading_token' ? 'Opening Plaid...' : 'Choose your bank'}
+            </Button>
+        </div>
     );
 }

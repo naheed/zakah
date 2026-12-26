@@ -669,6 +669,7 @@ The Quran (9:60) specifies eight categories of eligible Zakat recipients:
 - **Local vs. Global**: Most scholars permit sending Zakat to distant locations if greater need exists. Some Hanafi opinions prefer local distribution unless local needs are met
 - **Verification**: Verify the eligibility of recipients when possible. Use reputable Zakat organizations with scholarly oversight (e.g., Islamic Relief, Zakat Foundation)
 - **Timing**: Zakat can be paid early if need is urgent. Calculate annually on your Zakat anniversary (Hawl)
+- **When it is due**: Zakat is due as soon as the year ends, and should not be delayed without need. NZF: "Zakat is due immediately upon your Zakat anniversary" ([When to pay Zakat](https://nzf.org.uk/knowledge/when-to-pay-zakat/)). The majority prohibit a delay ([Zakat Foundation](https://www.zakat.org/en/can-zakat-payment-be-delayed-or-advanced/)). Paying in parts is possible, without undue delay ([SeekersGuidance, Hanafi](https://seekersguidance.org/answers/hanafi-fiqh/can-zakat-be-paid-in-installments-or-must-it-be-immediate/)). The Donations page therefore treats a first calculation as due on that day, and does not count down to a later date
 - **Documentation**: Keep records of Zakat payments. Some scholars recommend obtaining receipts for accountability
 
 ---

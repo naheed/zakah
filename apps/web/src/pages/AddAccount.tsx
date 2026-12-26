@@ -14,349 +14,165 @@
  * You should have received a copy of the GNU Affero General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from "react";
+import { Helmet } from "react-helmet-async";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { Spinner } from "@phosphor-icons/react";
+import { toDay } from "@zakatflow/core";
+import { content } from "@/content";
+import { useAssetPersistence } from "@/hooks/useAssetPersistence";
+import { useAuth } from "@/hooks/useAuth";
+import { useExtractionFlow } from "@/hooks/useExtractionFlow";
+import { useToast } from "@/hooks/use-toast";
+import { getPrimaryUrl } from "@/lib/domainConfig";
+import type { AccountType } from "@/types/assets";
+import { PlaidMethod } from "@/components/assets/add/PlaidMethod";
+import { PageTitle } from "@/components/layout/PageTitle";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { ListRow } from "@/components/ui/list-row";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ExtractionReview } from "@/components/zakat/ExtractionReview";
+import { Footer } from "@/components/zakat/Footer";
 
-import { PageTitle } from '@/components/layout/PageTitle';
-import { useState, useEffect } from 'react';
-import { toDay } from '@zakatflow/core';
-import { useNavigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
-import {
-    UploadSimple,
-    PencilSimple,
-    Link,
-    CaretRight,
-    FileText,
-    Spinner
-} from '@phosphor-icons/react';
-import { useAuth } from '@/hooks/useAuth';
-import { useExtractionFlow } from '@/hooks/useExtractionFlow';
-import { useAssetPersistence } from '@/hooks/useAssetPersistence';
-
-import { useToast } from '@/hooks/use-toast';
-import { PlaidMethod } from '@/components/assets/add/PlaidMethod';
-
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Footer } from '@/components/zakat/Footer';
-import { ExtractionReview } from '@/components/zakat/ExtractionReview';
-import { getPrimaryUrl } from '@/lib/domainConfig';
-import { AccountType } from '@/types/assets';
-import { accountTypeLabels } from '@/components/assets/AccountCard';
-
-type AddMethod = 'select' | 'upload' | 'manual' | 'plaid';
+/** The way of adding is in the address, so that Back returns to the choice. */
+const WAYS = {
+  bank: { title: "Link your bank", detail: "We read the balances for you" },
+  statement: { title: "Upload a statement", detail: "AI reads the amounts, and you check them" },
+  typing: { title: "Type it in", detail: "The name and the balance are enough" },
+} as const;
+type Way = keyof typeof WAYS;
 
 export default function AddAccount() {
-    const navigate = useNavigate();
-    const { user, loading: authLoading } = useAuth();
-    const { toast } = useToast();
-    const { persistExtraction } = useAssetPersistence();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const { user, loading: authLoading } = useAuth();
+  const by = params.get("by");
+  const way = by && by in WAYS ? by as Way : null;
+  const finish = () => navigate("/assets");
 
-    // Use the centralized extraction flow hook for uploads
-    const extractionFlow = useExtractionFlow({
-        onSuccess: () => navigate('/assets'),
-    });
+  useEffect(() => {
+    if (!authLoading && !user) navigate("/auth", { state: { returnTo: "/assets/add" } });
+  }, [authLoading, user, navigate]);
 
-
-
-    const [method, setMethod] = useState<AddMethod>('select');
-
-    const [saving, setSaving] = useState(false);
-
-    // Manual entry state
-    const [institutionName, setInstitutionName] = useState('');
-    const [accountName, setAccountName] = useState('');
-    const [accountType, setAccountType] = useState<AccountType>('CHECKING');
-    const [balance, setBalance] = useState('');
-
-    const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        await extractionFlow.startUpload(file);
-    };
-
-    const handleSaveManual = async () => {
-        if (!institutionName || !balance || !user) return;
-
-        setSaving(true);
-        try {
-            const lineItems = [{
-                description: accountName || 'Total Balance',
-                amount: parseFloat(balance),
-                inferredCategory: accountType,
-                confidence: 1.0,
-            }];
-
-            const result = await persistExtraction(
-                institutionName,
-                toDay(),
-                lineItems,
-                undefined,
-                accountName
-            );
-
-            if (result.success) {
-                toast({
-                    title: 'Account added',
-                    description: `${institutionName} saved successfully`,
-                });
-                navigate('/assets');
-            } else {
-                throw new Error(result.error);
-            }
-        } catch (err) {
-            toast({
-                title: 'Error saving',
-                description: err instanceof Error ? err.message : 'Failed to save account',
-                variant: 'destructive',
-            });
-        } finally {
-            setSaving(false);
-        }
-    };
-
-    useEffect(() => {
-        if (!authLoading && !user) {
-            navigate('/auth', { state: { returnTo: '/assets/add' } });
-        }
-    }, [authLoading, user, navigate]);
-
-    if (authLoading) {
-        return (
-            <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center bg-background">
-                <Spinner className="w-8 h-8 animate-spin text-primary" />
-            </div>
-        );
-    }
-
-    if (!user) {
-        return (
-            <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center bg-background">
-                <Spinner className="w-8 h-8 animate-spin text-primary" />
-            </div>
-        );
-    }
-
+  if (!user) {
     return (
-        <div className="min-h-[calc(100dvh-4rem)] bg-background">
-            <Helmet>
-                <title>Add Account - ZakatFlow</title>
-                <link rel="canonical" href={getPrimaryUrl('/assets/add')} />
-            </Helmet>
-
-            {/* Content */}
-            <main className="max-w-2xl mx-auto px-4 py-8">
-                <PageTitle title="Add an account" parent={{ to: "/assets", label: "Accounts" }} />
-                {method === 'select' && (
-                    <div className="space-y-4">
-                        <MethodCard
-                            icon={<UploadSimple className="w-6 h-6" />}
-                            title="Upload Statement"
-                            description="Import data from a PDF or image of your financial statement"
-                            onClick={() => setMethod('upload')}
-                        />
-                        <MethodCard
-                            icon={<PencilSimple className="w-6 h-6" />}
-                            title="Manual Entry"
-                            description="Add an account by entering the details yourself"
-                            onClick={() => setMethod('manual')}
-                        />
-                        <MethodCard
-                            icon={<Link className="w-6 h-6" />}
-                            title="Connect Bank"
-                            description="Securely link your bank or brokerage (Recommended)"
-                            onClick={() => setMethod('plaid')}
-                        />
-                    </div>
-                )}
-
-                {method === 'upload' && (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Upload Statement</CardTitle>
-                            <CardDescription>
-                                Upload a bank or brokerage statement to automatically extract account data
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                            {/* Show different UI based on extraction flow status */}
-                            {extractionFlow.isIdle && (
-                                <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">
-                                    <input
-                                        type="file"
-                                        accept=".pdf,.png,.jpg,.jpeg,.webp"
-                                        onChange={handleFileSelect}
-                                        className="hidden"
-                                        id="file-upload"
-                                    />
-                                    <label htmlFor="file-upload" className="cursor-pointer">
-                                        <div className="space-y-2">
-                                            <FileText className="w-8 h-8 mx-auto text-muted-foreground" />
-                                            <p className="font-semibold">Click to upload</p>
-                                            <p className="text-sm text-muted-foreground">PDF, PNG, JPG, WebP up to 10MB</p>
-                                        </div>
-                                    </label>
-                                </div>
-                            )}
-
-                            {extractionFlow.isLoading && (
-                                <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">
-                                    <Spinner className="w-8 h-8 mx-auto animate-spin text-primary" />
-                                    <p className="text-sm text-muted-foreground mt-2">Analyzing document...</p>
-                                </div>
-                            )}
-
-                            {extractionFlow.isReviewing && extractionFlow.reviewData && (
-                                <ExtractionReview
-                                    initialData={{
-                                        institutionName: extractionFlow.reviewData.institutionName,
-                                        accountName: extractionFlow.reviewData.accountName,
-                                        accountType: extractionFlow.reviewData.accountType,
-                                        lineItems: extractionFlow.reviewData.lineItems
-                                    }}
-                                    onConfirm={extractionFlow.confirmReview}
-                                    onCancel={extractionFlow.reset}
-                                    isSaving={extractionFlow.isSaving}
-                                />
-                            )}
-
-                            {extractionFlow.isSuccess && (
-                                <div className="p-4 bg-primary/10 border border-primary/30 rounded-lg text-center">
-                                    <p className="font-semibold text-primary">
-                                        ✓ Account saved successfully!
-                                    </p>
-                                </div>
-                            )}
-
-                            {extractionFlow.isError && (
-                                <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-lg">
-                                    <p className="font-semibold text-destructive">
-                                        Error: {extractionFlow.error}
-                                    </p>
-                                    <Button variant="outline" size="sm" className="mt-2" onClick={extractionFlow.reset}>
-                                        Try Again
-                                    </Button>
-                                </div>
-                            )}
-
-                            <Button variant="ghost" onClick={() => { setMethod('select'); extractionFlow.reset(); }} className="w-full">
-                                ← Back to options
-                            </Button>
-                        </CardContent>
-                    </Card>
-                )}
-
-                {method === 'manual' && (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Manual Entry</CardTitle>
-                            <CardDescription>
-                                Enter your account details manually
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="institution">Institution Name</Label>
-                                <Input
-                                    id="institution"
-                                    placeholder="e.g., Bank of America"
-                                    value={institutionName}
-                                    onChange={(e) => setInstitutionName(e.target.value)}
-                                />
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label htmlFor="accountName">Account Name (optional)</Label>
-                                <Input
-                                    id="accountName"
-                                    placeholder="e.g., Primary Checking"
-                                    value={accountName}
-                                    onChange={(e) => setAccountName(e.target.value)}
-                                />
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label htmlFor="type">Account Type</Label>
-                                <Select value={accountType} onValueChange={(v) => setAccountType(v as AccountType)}>
-                                    <SelectTrigger>
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {Object.entries(accountTypeLabels).map(([value, label]) => (
-                                            <SelectItem key={value} value={value}>{label}</SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label htmlFor="balance">Current Balance</Label>
-                                <Input
-                                    id="balance"
-                                    type="number"
-                                    placeholder="0.00"
-                                    value={balance}
-                                    onChange={(e) => setBalance(e.target.value)}
-                                />
-                            </div>
-
-                            <div className="flex gap-3 pt-4">
-                                <Button variant="outline" onClick={() => setMethod('select')} className="flex-1">
-                                    Cancel
-                                </Button>
-                                <Button
-                                    onClick={handleSaveManual}
-                                    disabled={saving || !institutionName || !balance}
-                                    className="flex-1"
-                                >
-                                    {saving ? <Spinner className="w-4 h-4 mr-2 animate-spin" /> : null}
-                                    Save Account
-                                </Button>
-                            </div>
-                        </CardContent>
-                    </Card>
-                )}
-
-                {method === 'plaid' && (
-                    <PlaidMethod
-                        onSuccess={() => navigate('/assets')}
-                        onCancel={() => setMethod('select')}
-                    />
-                )}
-
-            </main>
-
-            <Footer />
-        </div>
+      <div className="flex min-h-[calc(100dvh-4rem)] items-center justify-center">
+        <Spinner className="h-8 w-8 animate-spin text-primary" />
+      </div>
     );
+  }
+
+  return (
+    <div className="min-h-[calc(100dvh-4rem)]">
+      <Helmet>
+        <title>Add an account | ZakatFlow</title>
+        <link rel="canonical" href={getPrimaryUrl("/assets/add")} />
+      </Helmet>
+      <main className="mx-auto max-w-2xl px-6 py-12">
+        <PageTitle
+          title={way ? WAYS[way].title : "Add an account"}
+          parent={way ? { to: "/assets/add", label: "Add an account" } : { to: "/assets", label: "Accounts" }}
+        />
+        {way === "bank" ? <PlaidMethod onSuccess={finish} />
+          : way === "statement" ? <StatementUpload onSaved={finish} />
+            : way === "typing" ? <TypedAccount onSaved={finish} />
+              : (
+                <ul>
+                  {Object.entries(WAYS).map(([key, { title, detail }]) => (
+                    <li key={key}><ListRow to={`/assets/add?by=${key}`} title={title} detail={detail} /></li>
+                  ))}
+                </ul>
+              )}
+      </main>
+      <Footer />
+    </div>
+  );
 }
 
-interface MethodCardProps {
-    icon: React.ReactNode;
-    title: string;
-    description: string;
-    onClick: () => void;
-    disabled?: boolean;
+function StatementUpload({ onSaved }: { onSaved: () => void }) {
+  const flow = useExtractionFlow({ onSuccess: onSaved });
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  const read = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = ""; // So that the same file can be tried again
+    if (file) void flow.startUpload(file);
+  };
+
+  if (flow.reviewData && (flow.isReviewing || flow.isSaving)) {
+    const { institutionName, accountName, accountType, lineItems } = flow.reviewData;
+    return (
+      <ExtractionReview
+        initialData={{ institutionName, accountName, accountType, lineItems }}
+        onConfirm={flow.confirmReview}
+        onCancel={flow.reset}
+        isSaving={flow.isSaving}
+      />
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <p className="text-muted-foreground">PDF, PNG, JPG or WebP, up to 10 MB. AI reads the amounts, and you check them before we save them.</p>
+      {flow.isError && <p role="alert" className="text-destructive">{flow.error}</p>}
+      <input ref={fileInput} type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" onChange={read} className="hidden" aria-label="Statement" />
+      <Button onClick={() => fileInput.current?.click()} disabled={flow.isLoading}>
+        {flow.isLoading && <Spinner className="animate-spin" />}
+        {flow.isLoading ? "Reading your statement..." : flow.isError ? "Choose another file" : "Choose a file"}
+      </Button>
+    </div>
+  );
 }
 
-function MethodCard({ icon, title, description, onClick, disabled }: MethodCardProps) {
-    return (
-        <Card
-            className={`cursor-pointer transition-all ${disabled ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-md hover:border-primary'}`}
-            onClick={disabled ? undefined : onClick}
-        >
-            <CardContent className="p-4 flex items-center gap-4">
-                <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-                    {icon}
-                </div>
-                <div className="flex-1">
-                    <h3 className="font-semibold text-foreground">{title}</h3>
-                    <p className="text-sm text-muted-foreground">{description}</p>
-                </div>
-                <CaretRight className="w-5 h-5 text-muted-foreground" />
-            </CardContent>
-        </Card>
-    );
+function TypedAccount({ onSaved }: { onSaved: () => void }) {
+  const { toast } = useToast();
+  const { persistExtraction } = useAssetPersistence();
+  const [institution, setInstitution] = useState("");
+  const [name, setName] = useState("");
+  const [type, setType] = useState<AccountType>("CHECKING");
+  const [balance, setBalance] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+
+  const save = async (event: FormEvent) => {
+    event.preventDefault();
+    setIsSaving(true);
+    const items = [{ description: name || "Total balance", amount: parseFloat(balance), inferredCategory: type, confidence: 1 }];
+    const result = await persistExtraction(institution.trim(), toDay(), items, undefined, name, undefined, type);
+    setIsSaving(false);
+    if (result.success) return onSaved();
+    toast({ title: "The account was not saved", description: result.error, variant: "destructive" });
+  };
+
+  return (
+    <form onSubmit={save} className="max-w-md space-y-6">
+      <div className="space-y-2">
+        <Label htmlFor="institution">Bank or company</Label>
+        <Input id="institution" required pattern=".*\S.*" value={institution} onChange={(e) => setInstitution(e.target.value)} className="h-12" />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="type">Kind of account</Label>
+        <Select value={type} onValueChange={(value) => setType(value as AccountType)}>
+          <SelectTrigger id="type" className="h-12"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {Object.entries(content.assets.accountTypeLabels).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="accountName">Name (optional)</Label>
+        <Input id="accountName" value={name} onChange={(e) => setName(e.target.value)} className="h-12" />
+        <p className="text-sm text-muted-foreground">Helps if you have more than one there</p>
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="balance">Balance</Label>
+        <Input id="balance" type="number" inputMode="decimal" step="0.01" required value={balance} onChange={(e) => setBalance(e.target.value)} className="h-12" />
+      </div>
+      <Button type="submit" disabled={isSaving}>
+        {isSaving && <Spinner className="animate-spin" />}
+        Save account
+      </Button>
+    </form>
+  );
 }
