@@ -32,9 +32,9 @@ beforeEach(() => {
 
 const open = () => renderHook(() => useAssetPersistence()).result;
 /** Adds a statement as the upload does. */
-async function add(hook: ReturnType<typeof open>, { bank = 'First Bank', date = '2026-02-28', name = 'Everyday', mask = '4417', amounts = items } = {}) {
+async function add(hook: ReturnType<typeof open>, { bank = 'First Bank', date = '2026-02-28', name = 'Everyday', mask = '4417', amounts = items, type = undefined as string | undefined } = {}) {
     let result!: Awaited<ReturnType<typeof hook.current.persistExtraction>>;
-    await act(async () => { result = await hook.current.persistExtraction(bank, date, amounts, 'liquid-assets', name, mask); });
+    await act(async () => { result = await hook.current.persistExtraction(bank, date, amounts, 'liquid-assets', name, mask, type); });
     return result;
 }
 
@@ -54,6 +54,29 @@ it('does not count the same statement twice', async () => {
     await add(hook);
     expect(await add(hook)).toMatchObject({ success: true, skipped: true });
     expect(db.rows('asset_snapshots')).toHaveLength(1);
+});
+
+it('saves a correction of the same statement, and uses it from then on', async () => {
+    const hook = open();
+    await add(hook);
+    expect(await add(hook, { amounts: [items[0]] })).toMatchObject({ success: true, skipped: false });
+    db.rows('asset_snapshots').forEach((row, i) => { row.created_at = `2026-03-0${i + 1}T00:00:00Z`; }); // As the database does
+    expect(await hook.current.fetchAccounts()).toEqual([expect.objectContaining({ balance: 1500.25 })]);
+});
+
+it('saves the kind of account that the person confirmed, whatever page it was read on', async () => {
+    const hook = open();
+    await add(hook, { type: 'RETIREMENT_IRA' });
+    expect(await hook.current.fetchAccounts()).toEqual([expect.objectContaining({ type: 'RETIREMENT_IRA' })]);
+});
+
+it('corrects the kind of an account that was saved wrongly, and adds its missing number', async () => {
+    const hook = open();
+    await add(hook, { type: 'RETIREMENT_401K', mask: '' });
+    await add(hook, { type: 'RETIREMENT_IRA', date: '2026-03-31' });
+    expect(await hook.current.fetchAccounts()).toEqual([expect.objectContaining({ type: 'RETIREMENT_IRA', mask: '4417', name: 'Everyday', institution_name: 'First Bank' })]);
+    await add(hook, { type: 'OTHER', date: '2026-04-30' });
+    expect(await hook.current.fetchAccounts()).toEqual([expect.objectContaining({ type: 'RETIREMENT_IRA' })]);
 });
 
 it('adds a newer statement to the same account, and uses the newest balance whatever the order', async () => {

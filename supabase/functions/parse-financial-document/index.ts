@@ -14,6 +14,9 @@ const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
 const RATE_LIMIT_MAX = 10;
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 
+/** 10 MB, which is a third longer once the file is written as text. */
+const MAX_BASE64_LENGTH = Math.ceil((10 * 1024 * 1024) / 3) * 4;
+
 function checkRateLimit(identifier: string): { allowed: boolean; remaining: number; resetIn: number } {
   const now = Date.now();
   const record = rateLimitMap.get(identifier);
@@ -84,7 +87,7 @@ serve(async (req: Request) => {
       );
     }
 
-    if (documentBase64.length > 10 * 1024 * 1024) {
+    if (documentBase64.length > MAX_BASE64_LENGTH) {
       return new Response(
         JSON.stringify({ error: "Document too large. Maximum size is 10MB." }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -215,18 +218,9 @@ serve(async (req: Request) => {
 
     console.log("Document read:", anonymizedLogEntry(lineItems, accountType));
 
-    // Validate and sanitize documentDate
-    let documentDate = (args as any).documentDate;
-    if (documentDate) {
-      const parsedDate = new Date(documentDate);
-      const today = new Date();
-      if (isNaN(parsedDate.getTime()) || parsedDate > today) {
-        console.log("Invalid or future document date, using today's date");
-        documentDate = today.toISOString().split('T')[0];
-      }
-    } else {
-      documentDate = new Date().toISOString().split('T')[0];
-    }
+    // Without a usable date, the person is asked for it
+    const parsedDate = new Date((args as any).documentDate || NaN);
+    const documentDate = isNaN(parsedDate.getTime()) || parsedDate > new Date() ? undefined : parsedDate.toISOString().split('T')[0];
 
     return new Response(
       JSON.stringify({

@@ -102,10 +102,10 @@ function StatementUpload({ onSaved }: { onSaved: () => void }) {
   };
 
   if (flow.reviewData && (flow.isReviewing || flow.isSaving)) {
-    const { institutionName, accountName, accountType, lineItems } = flow.reviewData;
+    const { institutionName, accountName, accountType, documentDate, lineItems } = flow.reviewData;
     return (
       <ExtractionReview
-        initialData={{ institutionName, accountName, accountType, lineItems }}
+        initialData={{ institutionName, accountName, accountType, documentDate, lineItems }}
         onConfirm={flow.confirmReview}
         onCancel={flow.reset}
         isSaving={flow.isSaving}

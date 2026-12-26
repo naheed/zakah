@@ -60,7 +60,7 @@ let latest: ZakatFormData;
 function Harness({ Step }: { Step: ComponentType<AssetStepProps> }) {
     const [data, setData] = useState(BASE);
     latest = data;
-    return <Step data={data} updateData={updates => setData(prev => ({ ...prev, ...updates }))} uploadedDocuments={[]} onDocumentAdded={() => undefined} onRemoveDocument={() => undefined} />;
+    return <Step data={data} updateData={updates => setData(prev => ({ ...prev, ...updates }))} uploadedDocuments={[]} onDocumentAdded={() => false} onRemoveDocument={() => undefined} />;
 }
 
 /** Types into every box of a step and returns the field each one changed. */

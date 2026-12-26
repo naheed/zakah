@@ -33,6 +33,7 @@ export interface UploadedDocument {
   institutionName: string;
   accountName?: string;
   accountId?: string; // Last 4 digits (e.g. "1234")
+  accountType?: string; // The kind of account the person confirmed
   documentDate?: string;
   summary: string;
   notes?: string;

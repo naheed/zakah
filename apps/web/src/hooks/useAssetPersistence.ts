@@ -140,9 +140,12 @@ export async function insertLineItems(
     return supabase.from('asset_line_items').insert(rows);
 }
 
-/** Dates are encrypted, so the browser sorts. */
-const newestFirst = <T extends { statement_date: string }>(snapshots: T[]) =>
-    [...snapshots].sort((a, b) => b.statement_date.localeCompare(a.statement_date));
+/** Dates are encrypted, so the browser sorts. Of two for the same date, the one saved last holds the corrections. */
+const newestFirst = <T extends { statement_date: string; created_at: string | null }>(snapshots: T[]) =>
+    [...snapshots].sort((a, b) => b.statement_date.localeCompare(a.statement_date) || (b.created_at ?? '').localeCompare(a.created_at ?? ''));
+
+const listItems = (items: { description: string; amount: number; category: string | null }[]) =>
+    JSON.stringify(items.map(({ description, amount, category }) => [description, amount, category]).sort());
 
 export type AccountWithItems = AssetAccount & { lineItems: AssetLineItem[] };
 
@@ -182,7 +185,7 @@ export function useAssetPersistence() {
         institutionName: string,
         accountName?: string,
         mask?: string
-    ): Promise<string | null> => {
+    ) => {
         const normalize = (text?: string | null) => (text || '').toLowerCase().trim();
 
         const institution = normalize(institutionName);
@@ -196,7 +199,7 @@ export function useAssetPersistence() {
         const match = (mask && candidates.find(account => account.mask === mask))
             || (accountName && candidates.find(account =>
                 normalize(account.name) === normalize(accountName) && !(mask && account.mask)));
-        return match ? match.id : null;
+        return match || null;
     }, []);
 
     // Create a new account
@@ -286,8 +289,19 @@ export function useAssetPersistence() {
             const key = await getAccountKey(user.id);
             const portfolioId = await getOrCreatePortfolio(user.id);
 
-            let dbAccountId = await findAccount(user.id, institutionName, accountName, accountId);
-            if (!dbAccountId) {
+            const existing = await findAccount(user.id, institutionName, accountName, accountId);
+            let dbAccountId = existing?.id ?? '';
+            if (existing) {
+                // The person just confirmed the kind of account, so it corrects one that was saved wrongly
+                const type = confirmedAccountType && confirmedAccountType !== 'OTHER' ? confirmedAccountType : existing.type;
+                const mask = existing.mask || accountId || null;
+                if (type !== existing.type || mask !== (existing.mask || null)) {
+                    const { institution_name, name } = existing;
+                    const { error } = await supabase.from('asset_accounts')
+                        .update(await sealRow('asset_accounts', { institution_name, name, mask, type }, key)).eq('id', existing.id);
+                    if (error) throw new Error(error.message);
+                }
+            } else {
                 const accountType = (confirmedAccountType as AccountType) || (stepId ? inferAccountTypeFromStep(stepId) : 'OTHER');
                 const displayName = accountName || `${institutionName} Account`;
                 const newAccountId = await createAccount(portfolioId, institutionName, accountType, key, displayName, accountId);
@@ -298,7 +312,11 @@ export function useAssetPersistence() {
             }
 
             const date = statementDate || toDay();
-            const isDuplicate = (await loadSnapshots(user.id, [dbAccountId])).some(snapshot => snapshot.statement_date === date);
+            // A correction is saved as a newer version of the same statement
+            const saved = (await loadSnapshots(user.id, [dbAccountId])).find(snapshot => snapshot.statement_date === date);
+            const isDuplicate = !!saved && listItems((await readRows('asset_line_items', 'snapshot_id', [saved.id], user.id))
+                .map(item => ({ ...item, category: item.inferred_category }))) === listItems(lineItems
+                .map(item => ({ description: item.description || 'Unknown Asset', amount: item.amount || 0, category: item.inferredCategory || 'OTHER' })));
 
             if (isDuplicate) {
                 setLoading(false);

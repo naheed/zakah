@@ -65,7 +65,7 @@ export function UploadedDocumentCard({
             <CheckCircle className="w-4 h-4 text-chart-1 mt-0.5 shrink-0" weight="fill" />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-foreground truncate">
-                {document.institutionName || document.fileName}
+                {document.institutionName || document.fileName || "Statement"}
               </p>
               {(document.accountName || document.accountId) && (
                 <p className="text-sm text-muted-foreground font-semibold mt-0.5">
@@ -107,6 +107,7 @@ export function UploadedDocumentCard({
               <Button
                 variant="ghost"
                 size="sm"
+                aria-label={`Remove ${document.institutionName || document.fileName || "statement"} and its amounts`}
                 className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive"
                 onClick={(e) => {
                   e.stopPropagation();

@@ -174,13 +174,13 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
         setFormData(prev => applyFormUpdates(prev, updates));
     }, []);
 
-    const addDocument = useCallback((doc: Omit<UploadedDocument, 'id' | 'uploadedAt'>) => {
+    const addDocument = useCallback((doc: Omit<UploadedDocument, 'id' | 'uploadedAt'>, replacedIds: string[] = []) => {
         const newDoc: UploadedDocument = {
             ...doc,
             id: generateDocumentId(),
             uploadedAt: new Date().toISOString(),
         };
-        setUploadedDocuments(prev => [...prev, newDoc]);
+        setUploadedDocuments(prev => [...prev.filter(d => !replacedIds.includes(d.id)), newDoc]);
         return newDoc;
     }, []);
 
@@ -306,6 +306,7 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
         setStepIndex,
         uploadedDocuments,
         addDocument,
+        setDocuments: setUploadedDocuments,
         removeDocument,
         hasExistingSession: showSessionDialog,
         lastUpdated,

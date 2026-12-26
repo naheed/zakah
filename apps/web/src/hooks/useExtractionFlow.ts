@@ -21,14 +21,14 @@
  * Centralizes the entire document extraction flow:
  * Upload → AI Parse → Review → Persist
  * 
- * This hook is used by both AddAccount.tsx and DocumentUpload.tsx
- * to eliminate code duplication.
+ * Used by AddAccount.tsx.
  */
 
 import { useState, useCallback } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
-import { useDocumentParsingV2, ExtractionLineItem, DocumentExtractionResult } from '@/hooks/useDocumentParsingV2';
+import type { ExtractionLineItem, DocumentExtractionResult } from '@/hooks/useDocumentParsingV2';
+import { readStatement } from '@/lib/readStatement';
 import { useAssetPersistence } from '@/hooks/useAssetPersistence';
 
 export type ExtractionFlowStatus =
@@ -53,6 +53,7 @@ export interface ConfirmedData {
     institutionName: string;
     accountName: string;
     accountType: string;
+    documentDate?: string;
     lineItems: ExtractionLineItem[];
 }
 
@@ -70,7 +71,6 @@ export function useExtractionFlow(options: UseExtractionFlowOptions = {}) {
 
     const { user } = useAuth();
     const { toast } = useToast();
-    const { parseDocument, status: parseStatus, result: parseResult, error: parseError, reset: resetParse } = useDocumentParsingV2();
     const { persistExtraction } = useAssetPersistence();
 
     const [status, setStatus] = useState<ExtractionFlowStatus>('idle');
@@ -88,11 +88,7 @@ export function useExtractionFlow(options: UseExtractionFlowOptions = {}) {
 
         try {
             setStatus('processing');
-            const result = await parseDocument(file);
-
-            if (!result || !result.success) {
-                throw new Error(parseError || 'Failed to extract data from document');
-            }
+            const result = await readStatement(file);
 
             // Prepare reviewable data with fallbacks
             const reviewable: ReviewableData = {
@@ -118,7 +114,7 @@ export function useExtractionFlow(options: UseExtractionFlowOptions = {}) {
                 variant: 'destructive',
             });
         }
-    }, [parseDocument, parseError, onError, toast]);
+    }, [onError, toast]);
 
     /**
      * Confirm the reviewed data and persist to database
@@ -138,11 +134,11 @@ export function useExtractionFlow(options: UseExtractionFlowOptions = {}) {
         try {
             const result = await persistExtraction(
                 confirmed.institutionName,
-                reviewData?.documentDate,
+                confirmed.documentDate,
                 confirmed.lineItems,
                 stepId,
                 confirmed.accountName,
-                undefined,
+                reviewData?.rawResult.accountId,
                 confirmed.accountType
             );
 
@@ -152,8 +148,10 @@ export function useExtractionFlow(options: UseExtractionFlowOptions = {}) {
 
             setStatus('success');
             toast({
-                title: 'Account saved',
-                description: `${confirmed.institutionName} added successfully`,
+                title: result.skipped ? 'Already saved' : 'Account saved',
+                description: result.skipped
+                    ? `Your ${confirmed.institutionName} account already has this statement`
+                    : `${confirmed.institutionName} added successfully`,
             });
 
             onSuccess?.(result.accountId || '');
@@ -184,8 +182,7 @@ export function useExtractionFlow(options: UseExtractionFlowOptions = {}) {
         setReviewData(null);
         setSelectedFile(null);
         setError(null);
-        resetParse();
-    }, [resetParse]);
+    }, []);
 
     /**
      * Go back to reviewing state (e.g., after error)

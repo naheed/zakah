@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { getAmount, listAmounts } from '@/lib/formAmounts';
+import { type AmountField, getAmount, listAmounts } from '@/lib/formAmounts';
 import { ReactNode, useCallback, useState, useEffect } from "react";
 import { ZakatFormData } from "@zakatflow/core";
 import { StepContent } from "@/content/steps";
@@ -24,13 +24,14 @@ import { DocumentUpload, AccountWithLineItems } from "./DocumentUpload";
 import { StepDocumentsDisplay } from "./DocumentsManager";
 import { isUK } from "@/lib/region";
 import { UploadedDocument } from "@zakatflow/core";
-import { useDocumentExtraction } from "@/hooks/useDocumentExtraction";
+import { getFieldsForStep } from "@/hooks/useDocumentExtraction";
+import { type NewStatement, isSameAccount } from "@/lib/statements";
 import { useAssetPersistence, inferAccountTypeFromStep } from "@/hooks/useAssetPersistence";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { getTopic, getTopicFields, getTopicText, TOPICS } from "@/lib/topics";
-import { QuestionContext, filterRelevantAccounts, mergeAccountIntoFormData, savedAccountNotice } from "@/lib/accountImportMapper";
+import { QuestionContext, filterRelevantAccounts, mapLineItemsToFormData, savedAccountNotice } from "@/lib/accountImportMapper";
 
 interface AssetStepWrapperProps {
   content: StepContent;
@@ -38,7 +39,7 @@ interface AssetStepWrapperProps {
   data: ZakatFormData;
   updateData: (updates: Partial<ZakatFormData>) => void;
   uploadedDocuments: UploadedDocument[];
-  onDocumentAdded: (doc: Omit<UploadedDocument, 'id' | 'uploadedAt'>) => void;
+  onDocumentAdded: (doc: NewStatement) => boolean;
   onRemoveDocument: (id: string) => void;
   showUpload?: boolean;
   uploadLabel?: string;
@@ -59,7 +60,7 @@ export function AssetStepWrapper({
   householdReminder,
   children,
 }: AssetStepWrapperProps) {
-  const { handleDataExtracted, amountsElsewhere } = useDocumentExtraction(stepId, data, updateData);
+  const [amountsElsewhere, setAmountsElsewhere] = useState<Partial<ZakatFormData>>({});
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const topic = getTopic(stepId === 'debt-owed' ? 'debt-owed-to-you' : stepId);
   const { persistExtraction, fetchAccountsWithItems } = useAssetPersistence();
@@ -123,7 +124,12 @@ export function AssetStepWrapper({
     loadAccounts();
   }, [usesSavedAccounts, stepId, fetchAccountsWithItems]);
 
-  // Handle account selection - merge line items into form data
+  const addStatement = useCallback((doc: NewStatement) => {
+    const ownFields = getFieldsForStep(stepId);
+    setAmountsElsewhere(Object.fromEntries(Object.entries(doc.extractedData).filter(([field]) => !ownFields.includes(field as AmountField))));
+    return onDocumentAdded(doc);
+  }, [onDocumentAdded, stepId]);
+
   const handleAccountSelected = useCallback((account: AccountWithLineItems) => {
     if (!account.lineItems || account.lineItems.length === 0) {
       toast({
@@ -134,24 +140,26 @@ export function AssetStepWrapper({
       return;
     }
 
-    // Merge line items into form data (cross-question mapping)
-    const updatedData = mergeAccountIntoFormData(data, account.lineItems, account.type);
-    updateData(updatedData);
+    const replaced = addStatement({
+      ...toStatementAccount(account),
+      fileName: account.name,
+      documentDate: account.statement_date,
+      summary: '',
+      extractedData: mapLineItemsToFormData(account.lineItems, account.type),
+      mimeType: '',
+    });
 
     toast({
-      title: 'Account imported',
-      description: savedAccountNotice(account.lineItems, account.type)
-        ?? `Values from ${account.name} added across all relevant fields`,
+      title: replaced ? 'Amounts updated' : 'Amounts added',
+      description: [
+        replaced ? `They replace what we had from ${account.name}.` : `From ${account.name}.`,
+        savedAccountNotice(account.lineItems, account.type),
+      ].filter(Boolean).join(' '),
     });
-  }, [data, updateData, toast]);
+  }, [addStatement, toast]);
 
-  // Wrap onDocumentAdded to also persist to V2 tables
-  const handleDocumentAddedWithPersistence = useCallback(async (
-    doc: Omit<UploadedDocument, 'id' | 'uploadedAt'>
-  ) => {
-    // First, call the original callback to update local state
-    onDocumentAdded(doc);
-
+  // A signed-in person's statements are also saved to their accounts
+  const saveToAccounts = useCallback(async (doc: NewStatement) => {
     // If user is logged in, persist to V2 tables
     if (usesSavedAccounts && doc.institutionName) {
       try {
@@ -184,7 +192,8 @@ export function AssetStepWrapper({
             lineItems,
             stepId,
             doc.accountName,
-            doc.accountId
+            doc.accountId,
+            doc.accountType
           );
 
           if (result.success && !result.skipped) {
@@ -200,7 +209,12 @@ export function AssetStepWrapper({
         // Don't show error to user - V2 persistence is silent enhancement
       }
     }
-  }, [onDocumentAdded, usesSavedAccounts, persistExtraction, stepId, toast]);
+  }, [usesSavedAccounts, persistExtraction, stepId, toast]);
+
+  const handleDocumentAdded = (doc: NewStatement) => {
+    void saveToAccounts(doc);
+    return addStatement(doc);
+  };
 
   const otherPages = TOPICS
     .filter(other => other !== topic && getTopicFields(other).some(field => getAmount(amountsElsewhere, field) > 0))
@@ -215,7 +229,7 @@ export function AssetStepWrapper({
       <StepDocumentsDisplay documents={uploadedDocuments} stepId={stepId} onRemoveDocument={onRemoveDocument} />
 
       {otherPages.length > 0 && (
-        <p role="status">Your statement also had amounts for {otherPages.join(" and ")}. We added them there.</p>
+        <p role="status">There were also amounts for {otherPages.join(" and ")}. We added them there.</p>
       )}
 
       {showUpload && !isUploadOpen && (
@@ -225,17 +239,20 @@ export function AssetStepWrapper({
       )}
       {showUpload && isUploadOpen && (
         <DocumentUpload
-          onDataExtracted={handleDataExtracted}
-          onDocumentAdded={handleDocumentAddedWithPersistence}
+          onDocumentAdded={handleDocumentAdded}
           existingAccounts={existingAccounts}
           allAccounts={allAccounts}
           onAccountSelected={handleAccountSelected}
+          isAccountUsed={account => uploadedDocuments.some(doc => isSameAccount(doc, toStatementAccount(account)))}
           label={uploadLabel}
         />
       )}
     </QuestionLayout>
   );
 }
+
+const toStatementAccount = ({ institution_name, name, mask, type }: AccountWithLineItems) =>
+  ({ institutionName: institution_name, accountName: name, accountId: mask || undefined, accountType: type });
 
 // Map legacy form field names to V2 category format
 function mapLegacyFieldToCategory(field: string): string {
