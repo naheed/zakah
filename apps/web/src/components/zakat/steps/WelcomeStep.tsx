@@ -47,7 +47,6 @@ import { ReferralWidget } from "../ReferralWidget";
 import { RecentCalculations } from "../RecentCalculations";
 import { UserMenu } from "../UserMenu";
 import { SavedCalculation } from "@/hooks/useSavedCalculations";
-import { ProductDemo } from "../landing/ProductDemo";
 import { LandingPage } from "../landing/LandingPage";
 
 

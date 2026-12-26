@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Website: simpler landing page] - 2026-12-26
+
+### Changed
+- **Landing page**: It says in plain words what the calculator does, how to add amounts, which methods and assets it covers, and where amounts are kept. Decoration, repeated buttons and repeated totals are gone.
+- **Example**: The chart shows the Ahmed family from the methodology page, calculated by the same engine as every report, instead of made-up numbers.
+
+### Fixed
+- **Claims that were not true for everyone**: The page promised "Zero-Knowledge Encryption", which only applies with a recovery phrase, and listed eight methods instead of nine.
+- **Chart on phones**: The flow chart was squeezed to a bar on the landing page, and its labels were cut off in the report.
+
 ## [Website: simpler results and navigation] - 2026-12-26
 
 ### Added
