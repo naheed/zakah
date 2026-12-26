@@ -39,7 +39,7 @@ export const SHAFII_CONFIG: ZakatMethodologyConfig = {
     meta: {
         id: 'shafii-standard',
         name: "Shafi'i",
-        version: '1.1.0',
+        version: '1.1.1',
         zmcs_version: '1.3.0',
         author: 'ZakatFlow Official',
         description: "Classical Shafi'i: jewelry exempt, NO debt deduction, net accessible retirement, 100% investments.",
@@ -60,6 +60,10 @@ export const SHAFII_CONFIG: ZakatMethodologyConfig = {
             year_rule: 'continuous', // ZAKAT_JURISPRUDENCE.md, section 2.3
             description: "Shafi'i scholars often prefer the gold standard (higher threshold), though silver is also accepted.",
             tooltip: "Shafi'i scholars often prefer the gold standard (higher threshold), though silver is also accepted.",
+            guidance: {
+                why: 'Scholars of the school often prefer the gold standard for cash and mixed wealth. Silver is accepted too, and you can switch to it in Settings.',
+                basis: 'our_reading',
+            },
         },
         zakat_rate: {
             lunar: 0.025,
@@ -76,6 +80,13 @@ export const SHAFII_CONFIG: ZakatMethodologyConfig = {
             description: 'All cash holdings fully zakatable.',
             scholarly_basis: 'Quran 9:34-35 establishes the obligation on gold and silver. Cash is the modern equivalent of gold and silver coinage (thaman). Consensus (ijma\') of all four schools that currency holdings are zakatable.',
             tooltip: 'All cash holdings fully zakatable.',
+            guidance: {
+                why: 'Money does today what gold and silver coins did, and scholars agree that Zakat is due on those.',
+                sources: [
+                    { title: 'Quran 9:34-35' },
+                ],
+                basis: 'published',
+            },
         },
 
         precious_metals: {
@@ -90,6 +101,13 @@ export const SHAFII_CONFIG: ZakatMethodologyConfig = {
             },
             description: 'Investment metals zakatable. Personal jewelry exempt (permissible use).',
             tooltip: 'Personal-use jewelry is EXEMPT from Zakat. Investment metals zakatable.',
+            guidance: {
+                why: 'Jewelry that you wear is a personal belonging, like clothes. Companions of the Prophet did not pay Zakat on it. More than is customary, or jewelry kept as savings, does count.',
+                sources: [
+                    { title: "Al-Nawawi, Al-Majmu' Sharh al-Muhadhdhab" },
+                ],
+                basis: 'published',
+            },
         },
 
         crypto: {
@@ -103,6 +121,10 @@ export const SHAFII_CONFIG: ZakatMethodologyConfig = {
             description: 'Crypto fully zakatable as a store of value analogous to currency or trade goods.',
             scholarly_basis: 'Contemporary Shafi\'i scholars apply qiyās (analogical reasoning) to classify cryptocurrency: if used as a medium of exchange, it takes the ruling of currency (nuqūd); if held for profit, it takes the ruling of trade goods (\'urūḍ al-tijāra). In either case, Zakat is due at market value. The key Shafi\'i principle is that any wealth (māl) with thamaniyya (monetary value recognized by people) is zakatable.',
             tooltip: 'Crypto fully zakatable as currency equivalent or trade goods.',
+            guidance: {
+                why: "People accept it in payment and trade it, so it counts like money or like goods for sale. Either way it counts at today's value.",
+                basis: 'our_reading',
+            },
         },
 
         investments: {
@@ -122,6 +144,13 @@ export const SHAFII_CONFIG: ZakatMethodologyConfig = {
             description: 'All investments at full market value.',
             scholarly_basis: "Shafi'i fiqh: stocks are trade goods (\'urūḍ al-tijāra) valued at current market price. Al-Nawawi in Al-Majmu': the owner values trade goods at market price on the assessment date, not at cost.",
             tooltip: '100% of market value is zakatable. Stocks are viewed as trade goods.',
+            guidance: {
+                why: 'Shares are trade goods, so they count at their market price on your Zakat date, not at what you paid.',
+                sources: [
+                    { title: "Al-Nawawi, Al-Majmu' Sharh al-Muhadhdhab" },
+                ],
+                basis: 'published',
+            },
         },
 
         retirement: {
@@ -138,6 +167,13 @@ export const SHAFII_CONFIG: ZakatMethodologyConfig = {
             description: 'Net accessible amount: balance minus taxes and penalties.',
             scholarly_basis: "Contemporary Shafi'i application of the principle of milk tām (complete ownership) and qudrah 'ala al-taṣarruf (ability to dispose). Al-Nawawi in Al-Majmu' establishes that Zakat is due on wealth over which the owner has actual authority. Retirement funds with withdrawal restrictions are zakatable on the net amount one could actually access, deducting penalties and taxes that would be incurred upon withdrawal.",
             tooltip: 'Net accessible amount: balance minus taxes and penalties.',
+            guidance: {
+                why: 'Zakat is due on wealth that you can really use. For a retirement account, that is what is left after tax and penalties.',
+                sources: [
+                    { title: "Al-Nawawi, Al-Majmu' Sharh al-Muhadhdhab" },
+                ],
+                basis: 'published',
+            },
         },
 
         real_estate: {
@@ -147,6 +183,10 @@ export const SHAFII_CONFIG: ZakatMethodologyConfig = {
             land_banking: { zakatable: true, rate: 1.0, description: 'Trade goods by intent (niyyat al-tijāra).' },
             description: 'Personal property exempt. Rental income zakatable at 2.5%. Trade property at full value.',
             tooltip: 'Personal property exempt. Rental income zakatable. Trade property at full value.',
+            guidance: {
+                why: "A rental property is there to earn, not to be sold, so its rent counts and its value doesn't. Property bought to sell is trade goods.",
+                basis: 'our_reading',
+            },
         },
 
         business: {
@@ -156,6 +196,13 @@ export const SHAFII_CONFIG: ZakatMethodologyConfig = {
             description: 'Cash, receivables, inventory zakatable. Fixed assets exempt.',
             scholarly_basis: "Al-Nawawi in Al-Majmu': trade goods (\'urūḍ al-tijāra) including inventory and receivables are valued at market price and are zakatable. Fixed assets used in production (ālāt al-ṣinā'a) are exempt as they are not items of trade. This follows the principle that only nāmī (growth-generating) wealth is zakatable.",
             tooltip: 'Cash, receivables, inventory zakatable. Fixed assets exempt.',
+            guidance: {
+                why: 'Zakat is due on wealth that grows, such as goods for sale. Equipment is not for sale, so it is left out.',
+                sources: [
+                    { title: "Al-Nawawi, Al-Majmu' Sharh al-Muhadhdhab" },
+                ],
+                basis: 'published',
+            },
         },
 
         debts_owed_to_user: {
@@ -166,6 +213,13 @@ export const SHAFII_CONFIG: ZakatMethodologyConfig = {
             description: 'Good debts (dayn on a solvent, acknowledging debtor) are fully zakatable. Bad debts (doubtful recovery) are not zakatable until actually recovered. Zakat is then due for every year the debt was owed.',
             scholarly_basis: "Al-Nawawi in Al-Majmu': debts owed to you are classified by recoverability. A debt owed by a solvent, acknowledging debtor (mūsir muqirr) is treated as if the creditor holds the money — Zakat is due annually. A debt owed by an insolvent or denying debtor is like māl ḍimār (inaccessible wealth) — Zakat is deferred until recovery, and is then due for the years that passed, in the stronger view of the school. Each year counts what is left after the Zakat of the year before.",
             tooltip: 'Good debts zakatable. Bad debts upon recovery, for every year they were owed.',
+            guidance: {
+                why: 'A loan that will be repaid is as good as money you hold. A doubtful one waits until it is repaid. The stronger view in the school is that Zakat is then due for every year it was owed, each year on what is left after the Zakat of the year before.',
+                sources: [
+                    { title: "Al-Nawawi, Al-Majmu' Sharh al-Muhadhdhab" },
+                ],
+                basis: 'published',
+            },
         },
 
         trusts: {
@@ -173,6 +227,10 @@ export const SHAFII_CONFIG: ZakatMethodologyConfig = {
             irrevocable_rate: 1.0,
             description: 'Revocable trusts: grantor retains ownership (milk tām), fully zakatable. Irrevocable trusts: zakatable if the beneficiary has actual access and the ability to dispose (qudrah \'ala al-taṣarruf).',
             tooltip: 'Trusts are look-through entities. Zakat on underlying assets if ownership/access exists.',
+            guidance: {
+                why: 'Zakat follows ownership. Money in a trust is yours to count if you can still take it out, and not if you have given up control of it.',
+                basis: 'our_reading',
+            },
         },
     },
 
@@ -195,5 +253,12 @@ export const SHAFII_CONFIG: ZakatMethodologyConfig = {
         },
         description: "Shafi'i: No debt deduction. Zakat obligation exists independently of the owner's debt situation.",
         tooltip: "NO debt deduction. Zakat obligation exists independently of the owner's debt situation.",
+        guidance: {
+            why: "Zakat is a right of the poor in the wealth itself. What you owe to someone else doesn't change that right.",
+            sources: [
+                { title: "Al-Nawawi, Al-Majmu' Sharh al-Muhadhdhab" },
+            ],
+            basis: 'published',
+        },
     },
 };

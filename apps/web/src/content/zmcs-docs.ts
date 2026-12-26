@@ -56,6 +56,8 @@ export interface ZMCSSection {
     fields: ZMCSField[];
 }
 
+const GUIDANCE_DESCRIPTION = "Why the rule is what it is (v1.3.0): `why` in plain words, `sources` as a list of `{ title, url }`, and `basis`. The basis 'published' needs a source. The basis 'our_reading' tells readers that the author explains the rule. The calculator shows it under 'Why?'.";
+
 export const ZMCS_DOCS: ZMCSSection[] = [
     // ─────────────────────────────────────────────────────────────────────
     // 1. METADATA
@@ -199,6 +201,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 category: "content",
             },
             {
+                path: "thresholds.nisab.guidance",
+                type: "object",
+                description: GUIDANCE_DESCRIPTION,
+                required: false,
+                category: "content",
+            },
+            {
                 path: "thresholds.nisab.gold_grams",
                 type: "number",
                 description: "Nisab threshold in grams of gold. Classical consensus: 85g (20 Mithqal/Dinars). Some scholars use 87.48g.",
@@ -294,6 +303,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 group: "Cash",
                 category: "content",
             },
+            {
+                path: "assets.cash.guidance",
+                type: "object",
+                description: GUIDANCE_DESCRIPTION,
+                required: false,
+                category: "content",
+            },
 
 
             // ── Precious Metals / Jewelry ──
@@ -358,6 +374,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 description: "User-facing guidance text displayed in the calculator UI for the Precious Metals section. Config authors should write clear, concise summaries that help end-users understand the ruling.",
                 required: false,
                 group: "Precious Metals",
+                category: "content",
+            },
+            {
+                path: "assets.precious_metals.guidance",
+                type: "object",
+                description: GUIDANCE_DESCRIPTION,
+                required: false,
                 category: "content",
             },
 
@@ -437,6 +460,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 group: "Cryptocurrency",
                 category: "content",
             },
+            {
+                path: "assets.crypto.guidance",
+                type: "object",
+                description: GUIDANCE_DESCRIPTION,
+                required: false,
+                category: "content",
+            },
 
 
             // ── Investments ──
@@ -514,6 +544,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 description: "User-facing guidance text displayed in the calculator UI for the Investments section. Config authors should write clear, concise summaries that help end-users understand the ruling.",
                 required: false,
                 group: "Investments",
+                category: "content",
+            },
+            {
+                path: "assets.investments.guidance",
+                type: "object",
+                description: GUIDANCE_DESCRIPTION,
+                required: false,
                 category: "content",
             },
 
@@ -708,6 +745,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 group: "Retirement",
                 category: "content",
             },
+            {
+                path: "assets.retirement.guidance",
+                type: "object",
+                description: GUIDANCE_DESCRIPTION,
+                required: false,
+                category: "content",
+            },
 
             // ── Education Savings ──
             {
@@ -807,6 +851,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 group: "Real Estate",
                 category: "content",
             },
+            {
+                path: "assets.real_estate.guidance",
+                type: "object",
+                description: GUIDANCE_DESCRIPTION,
+                required: false,
+                category: "content",
+            },
 
             // ── Business ──
             {
@@ -848,6 +899,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 description: "User-facing guidance text displayed in the calculator UI for the Business section. Config authors should write clear, concise summaries that help end-users understand the ruling.",
                 required: false,
                 group: "Business",
+                category: "content",
+            },
+            {
+                path: "assets.business.guidance",
+                type: "object",
+                description: GUIDANCE_DESCRIPTION,
+                required: false,
                 category: "content",
             },
 
@@ -899,6 +957,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 description: "User-facing guidance text displayed in the calculator UI for the Debts Owed section. Config authors should write clear, concise summaries that help end-users understand the ruling.",
                 required: false,
                 group: "Debts Owed",
+                category: "content",
+            },
+            {
+                path: "assets.debts_owed_to_user.guidance",
+                type: "object",
+                description: GUIDANCE_DESCRIPTION,
+                required: false,
                 category: "content",
             },
 
@@ -957,6 +1022,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 group: "Trusts",
                 category: "content",
             },
+            {
+                path: "assets.trusts.guidance",
+                type: "object",
+                description: GUIDANCE_DESCRIPTION,
+                required: false,
+                category: "content",
+            },
         ],
     },
 
@@ -1010,6 +1082,22 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 path: "liabilities.personal_debt.surplus_assets_first",
                 type: "boolean",
                 description: "If true, debts are first set against belongings beyond the owner's needs, such as a second home, and only the rest is deducted.",
+                default: "false",
+                required: false,
+                group: "Personal Debt",
+            },
+            {
+                path: "liabilities.personal_debt.loans_only_in_hardship",
+                type: "boolean",
+                description: "If true, loan payments are deducted only if paying Zakat would make them hard to afford. Results that deduct them say so.",
+                default: "false",
+                required: false,
+                group: "Personal Debt",
+            },
+            {
+                path: "liabilities.personal_debt.exclude_loan_interest",
+                type: "boolean",
+                description: "If true, the interest in a loan payment can't be deducted, and the calculator asks for the payment without it.",
                 default: "false",
                 required: false,
                 group: "Personal Debt",
@@ -1120,6 +1208,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 description: "User-facing guidance text displayed in the calculator UI for the Liabilities section. Config authors should write clear, concise summaries that help end-users understand the ruling.",
                 required: false,
                 group: "Liabilities",
+                category: "content",
+            },
+            {
+                path: "liabilities.guidance",
+                type: "object",
+                description: GUIDANCE_DESCRIPTION,
+                required: false,
                 category: "content",
             },
         ],

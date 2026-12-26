@@ -101,8 +101,8 @@ describe('ZMCS Metadata Completeness', () => {
 
             it('has compatible ZMCS 1.x version', () => {
                 expect(config.meta.zmcs_version).toMatch(/^1\.\d+\.\d+$/);
-                // Imam Tahir Anwar's preset uses no later optional field and remains 1.0.0-compatible
-                expect(config.meta.zmcs_version).toEqual(id === 'tahir_anwar' ? '1.0.0' : '1.3.0');
+                // Every preset uses `guidance`, which is new in 1.3.0
+                expect(config.meta.zmcs_version).toEqual('1.3.0');
             });
 
             it('has standard thresholds', () => {

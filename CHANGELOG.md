@@ -8,6 +8,36 @@ All notable changes to this project will be documented in this file.
 - **Text sizes on the published site**: The site was published with older style settings, so titles and amounts were smaller than designed. The published site and the tests now use the same settings.
 - **Gold and silver by weight**: If you typed a weight before the day's prices had loaded, its value kept the approximate price. It now changes to the day's price.
 
+## [Why the result is $0] - 2026-12-26
+
+### Added
+- **Conditions on debts**: The comparison, the result, the PDF and the spreadsheet now say what must be true for the debts that a method takes off. With Maliki, only what your belongings beyond your needs can't cover is taken off. With the UK method, paying Zakat would make loan payments hard to afford. The interest in a loan payment doesn't count with the UK and Al-Qaradawi methods.
+- **ZMCS v1.3.0**: Optional `loans_only_in_hardship` and `exclude_loan_interest` for personal debts. These two change no amount.
+
+### Changed
+- **Living costs, Al-Qaradawi**: The method takes off one month of living costs instead of 12, so some totals are higher. We found no source for 12 months of future costs. *Fiqh al-Zakah* exempts basic living costs from a year's salary, not from savings.
+
+### Fixed
+- **$0 results**: When debts and costs use up the wealth that counts, the result and the PDF say so.
+- **Hanbali source**: The config now names the source for deducting only the coming year of a long-term loan, and says that this limit is contemporary.
+
+## [Reasons come from the method configs] - 2026-12-26
+
+### Changed
+- **"Why?" in the calculator**: The reason for your method's rule now comes from its ZMCS config, with links to the sources. Where we have no published source, it says that this is our reading.
+- **Methodology page**: The reason in plain words comes first, then the details and the evidence.
+
+### Added
+- **ZMCS v1.3.0**: Optional `guidance` for each section, with `why`, `sources` and `basis`. A config that calls a reason published must name a source. A new method now needs no text in the website's code. No Zakat amount changes.
+
+### Fixed
+- **AMJA's source**: The link opened a fatwa about medical care. It now opens the fatwa on 401(k) plans and shares.
+
+## [Terms: indemnification] - 2026-12-26
+
+### Fixed
+- **Terms of Service, section 11**: "Indemnification" had a heading but no text. It now says when you cover claims that others make because of how you used the Service, and when you don't.
+
 ## [Website: reading, sign-in and sharing pages] - 2026-12-26
 
 ### Added

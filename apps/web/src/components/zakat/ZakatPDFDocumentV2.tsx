@@ -24,7 +24,7 @@ import workSansSemiBold from "@/assets/pdf-fonts/WorkSans-SemiBold.ttf?url";
 import logo from "@/assets/zakatflow-logo.png";
 import type { MetalPricesForExport } from "@/lib/csvExport";
 import { getSubtotalNote } from "@/lib/region";
-import { getDebtRows, getGiveAway, getPricesText, getReportRows, getZakatFormula } from "@/lib/reportRows";
+import { getDebtConditions, getDebtRows, getGiveAway, getNothingDueText, getPricesText, getReportRows, getZakatFormula } from "@/lib/reportRows";
 
 Font.register({
     family: "Work Sans",
@@ -83,6 +83,7 @@ export function ZakatPDFDocumentV2({ report, metalPrices, userName, date = new D
     const format = (amount: number) => formatCurrency(amount, data.currency, 0);
     const subtotalNote = getSubtotalNote(result, format);
     const giveAway = getGiveAway(result, format);
+    const conditions = getDebtConditions(data);
 
     return (
         <Document title="Zakat report" author="ZakatFlow">
@@ -106,7 +107,7 @@ export function ZakatPDFDocumentV2({ report, metalPrices, userName, date = new D
                 <Text style={styles.muted}>
                     {result.isAboveNisab
                         ? `${getZakatFormula(data, result, format)}. `
-                        : `The zakatable wealth is ${format(result.netZakatableWealth)}. That is below the nisab, ${format(result.nisab)}, so no Zakat is due. `}
+                        : `${getNothingDueText(result, format)} `}
                     Method: {getMethodologyDisplayName(data.madhab)}.
                 </Text>
                 {subtotalNote && <Text style={{ marginTop: 8, fontWeight: 600 }}>{subtotalNote}</Text>}
@@ -123,6 +124,13 @@ export function ZakatPDFDocumentV2({ report, metalPrices, userName, date = new D
                     <Text>{format(result.netZakatableWealth)}</Text>
                 </View>
                 <Text style={[styles.reason, { marginTop: 8 }]}>{getPricesText(data, result.nisab, metalPrices)}</Text>
+
+                {conditions.length > 0 && (
+                    <View wrap={false}>
+                        <Text style={styles.heading}>What your method says about debts</Text>
+                        {conditions.map(text => <Text key={text} style={styles.muted}>{text}</Text>)}
+                    </View>
+                )}
 
                 {giveAway && (
                     <View wrap={false}>

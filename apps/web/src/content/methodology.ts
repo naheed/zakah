@@ -16,7 +16,7 @@
  */
 
 
-import { Gavel, Scales, Calendar, Wallet, TrendUp, ShieldCheck, CurrencyBtc, Coins, Buildings, Storefront, HandCoins, Users, ListNumbers, Table, BookOpen, Warning } from "@phosphor-icons/react";
+import { Gavel, Scales, Calendar, Wallet, TrendUp, ShieldCheck, CurrencyBtc, Coins, Buildings, Storefront, HandCoins, Users, ListNumbers, BookOpen, Warning } from "@phosphor-icons/react";
 import { ZAKAT_PRESETS, type ZakatMethodologyConfig } from "@zakatflow/core";
 
 export const header = {
@@ -142,7 +142,7 @@ export const madhahSchools = {
                 evidence: "Settling debts takes precedence."
             }
         ],
-        zakatFlowApproach: "Sheikh Joe Bradford and AMJA deduct only currently due obligations (this month's mortgage/living/student-loan payments plus immediately due bills and credit cards). Maliki, Al-Qaradawi, Hanafi, Hanbali and NZF deduct 12 months of mortgage and student loan payments. Maliki, Hanafi and Hanbali also deduct one month of living expenses, and Al-Qaradawi 12; Imam Tahir Anwar deducts what is due this month; and Shafi'i applies no debt deduction."
+        zakatFlowApproach: "Sheikh Joe Bradford and AMJA deduct only currently due obligations (this month's mortgage/living/student-loan payments plus immediately due bills and credit cards). Maliki, Al-Qaradawi, Hanafi, Hanbali and NZF deduct 12 months of mortgage and student loan payments. Maliki, Hanafi, Hanbali and Al-Qaradawi also deduct one month of living expenses; Imam Tahir Anwar deducts what is due this month; and Shafi'i applies no debt deduction."
     },
     practicalGuidance: {
         title: "Choosing Your Mode",
@@ -660,7 +660,7 @@ export const debts = {
         title: "Owed BY You",
         intro: "Deduct immediate debts according to your methodology.",
         views: [] as string[],
-        zakatFlowView: "Sheikh Joe Bradford and AMJA deduct only currently due obligations (this month's mortgage, rent/living expenses, and student loan installment, plus credit cards and unpaid bills due now). Maliki, Al-Qaradawi, Hanafi, Hanbali and NZF deduct 12 months of mortgage and student loan payments. Maliki, Hanafi and Hanbali also deduct one month of living expenses, and Al-Qaradawi 12; Imam Tahir Anwar deducts what is due this month; Shafi'i applies no deduction. In the Maliki school, set other property beyond your needs against your debts first, and deduct only what is left."
+        zakatFlowView: "Sheikh Joe Bradford and AMJA deduct only currently due obligations (this month's mortgage, rent/living expenses, and student loan installment, plus credit cards and unpaid bills due now). Maliki, Al-Qaradawi, Hanafi, Hanbali and NZF deduct 12 months of mortgage and student loan payments. Maliki, Hanafi, Hanbali and Al-Qaradawi also deduct one month of living expenses; Imam Tahir Anwar deducts what is due this month; Shafi'i applies no deduction. In the Maliki school, set other property beyond your needs against your debts first, and deduct only what is left."
     },
     deductible: {
         title: "Deductible",
@@ -763,23 +763,6 @@ export const example = {
     // The figures come from lib/caseStudyData.ts, which runs the calculation engine.
     intro: "See how the calculation changes based on the methodology."
 };
-export const modes = {
-    id: "modes",
-    number: 14,
-    title: "Comparison Table",
-    icon: Table,
-    intro: "Quick reference for asset treatment.",
-    comparisonTable: [
-        { asset: "Passive Investments", bradford: "30% Rule", hanafi: "100% Market", maliki: "100% Market", hanbali: "100% Market" },
-        { asset: "401k/IRA (Under 59½)", bradford: "Exempt", hanafi: "Net Accessible", maliki: "Net Accessible", hanbali: "Net Accessible" },
-        { asset: "Personal Jewelry", bradford: "Zakatable", hanafi: "Zakatable", maliki: "Exempt", hanbali: "Exempt" },
-        { asset: "Debts (Deductible)", bradford: "Current Due Only", hanafi: "12 Months of a Loan", maliki: "12-Month", hanbali: "12 Months of a Loan" }
-    ],
-    notes: {
-        title: "",
-        text: ""
-    }
-};
 export const faq = {
     id: "faq",
     number: 14.5,
@@ -862,82 +845,3 @@ export const references = {
         text: "This methodology guide is provided for educational and informational purposes only. It does not constitute religious advice. For specific rulings on your personal situation, please consult a qualified Islamic scholar or your local imam."
     }
 };
-export const explorer = {
-    modes: [
-        {
-            id: 'bradford',
-            label: 'Sheikh Joe Bradford',
-            rules: {
-                jewelry: 'Zakatable (Ahwat)',
-                retirement: 'Exempt (< 59½)',
-                passive: '30% Rule'
-            }
-        },
-        {
-            id: 'hanafi',
-            label: 'Hanafi',
-            rules: {
-                retirement: 'Purification Deductible',
-                pension: 'Accessible Only',
-                gold: 'Zakatable',
-                jewelry: 'Zakatable (Silver/Gold)',
-                passive: '100% Market'
-            }
-        },
-        {
-            id: 'shafii',
-            label: "Shafi'i",
-            rules: {
-                retirement: 'Purification Deductible',
-                pension: 'Accessible Only',
-                gold: 'Zakatable',
-                jewelry: 'Exempt (Permissible)',
-                passive: '100% Market'
-            }
-        },
-        {
-            id: 'maliki',
-            label: 'Maliki',
-            rules: {
-                retirement: 'Purification Deductible',
-                pension: 'Accessible Only',
-                gold: 'Zakatable',
-                jewelry: 'Exempt (Permissible)',
-                passive: '100% Market'
-            }
-        },
-        {
-            id: 'hanbali',
-            label: 'Hanbali',
-            rules: {
-                retirement: 'Purification Deductible',
-                pension: 'Accessible Only',
-                gold: 'Zakatable',
-                jewelry: 'Exempt (Permissible)',
-                passive: '100% Market'
-            }
-        }
-    ] as const,
-    impactLabels: {
-        lowest: "Lowest",
-        moderate: "Moderate",
-        highest: "Highest"
-    },
-    ruleHighlights: {
-        jewelry: {
-            hanafi: "Zakatable (Hanafi View)",
-            bradford: "Zakatable (Bradford View)",
-            majority: "Exempt (Majority View)"
-        },
-        stocks: {
-            passive: {
-                title: "30% Rule (Passive)"
-            },
-            default: {
-                title: "100% Market Value (Default)",
-                description: "Holdings are valued at 100% of market value for passive investments, unless specific company financials allow for Net Current Asset calculation."
-            }
-        }
-    }
-};
-

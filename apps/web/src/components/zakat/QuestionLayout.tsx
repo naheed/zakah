@@ -19,8 +19,10 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ZAKAT_PRESETS, type ZakatFormData } from "@zakatflow/core";
 import { type StepContent, getLearnMore } from "@/content/steps";
+import { getMethodGuidance } from "@/content/methodGuidance";
 import { getPageRule } from "@/content/pageRules";
 import { MethodSelect } from "./MethodPicker";
+import { MethodReason } from "./MethodReason";
 import { RichText } from "./RichText";
 import { Why } from "./Why";
 
@@ -37,9 +39,8 @@ interface QuestionLayoutProps {
 /** A page of the calculator: a title, what the chosen method does, and the boxes. "Why?" opens the full rulings in place. */
 export function QuestionLayout({ title, stepId, content, data, updateData, children }: QuestionLayoutProps) {
   const method = ZAKAT_PRESETS[data.madhab] ?? ZAKAT_PRESETS.bradford;
-  const intros = content.introByMethodology as Record<string, { summary: string; deepLink?: string } | undefined> | undefined;
-  const intro = intros?.[data.madhab] ?? intros?.balanced;
-  const [path, section] = (intro?.deepLink ?? "/methodology").split("#");
+  const guidance = getMethodGuidance(stepId, data);
+  const [path, section] = (content.deepLink ?? "/methodology").split("#");
 
   return (
     <div className="max-w-xl">
@@ -48,7 +49,7 @@ export function QuestionLayout({ title, stepId, content, data, updateData, child
         <div className="space-y-2">
           <p className="font-semibold">Your method</p>
           <MethodSelect value={data.madhab} onChange={(madhab) => updateData({ madhab })} />
-          {intro && <p>{intro.summary}</p>}
+          {guidance && <MethodReason guidance={guidance} />}
         </div>
         {content.tips?.map(tip => (
           <div key={tip.summary} className="space-y-1">

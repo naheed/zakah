@@ -20,7 +20,7 @@
  *
  * Hanafi deducts one month of living expenses, because later months are not yet
  * owed, and 12 months of mortgage payments, because that debt already exists.
- * Only Al-Qaradawi's preset deducts 12 months of living expenses.
+ * No preset deducts more than one month of living expenses.
  */
 
 import { describe, it, expect } from 'vitest';

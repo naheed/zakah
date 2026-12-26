@@ -19,7 +19,8 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { ZAKAT_PRESETS } from '@zakatflow/core';
-import { getRuleSource, MethodRules } from './MethodRules';
+import { getRuleText } from '@/content/methodGuidance';
+import { MethodRules } from './MethodRules';
 
 const show = (props: Partial<Parameters<typeof MethodRules>[0]> = {}) => {
   const onChange = vi.fn();
@@ -31,7 +32,9 @@ describe('MethodRules', () => {
   it('gives the reason and the source from the config of the method', () => {
     show();
     fireEvent.click(screen.getByRole('button', { name: /What you owe, Hanafi/ }));
-    expect(screen.getByText(ZAKAT_PRESETS.hanafi.liabilities.personal_debt.description!)).toBeTruthy();
+    const { guidance, personal_debt } = ZAKAT_PRESETS.hanafi.liabilities;
+    for (const text of [guidance!.why, personal_debt.description!, personal_debt.scholarly_basis!])
+      expect(screen.getByText((_, node) => node?.tagName === 'P' && node.textContent!.endsWith(text))).toBeTruthy();
   });
 
   it('shows a rule for each of two methods, under their names', () => {
@@ -43,6 +46,6 @@ describe('MethodRules', () => {
 
   it.each(Object.entries(ZAKAT_PRESETS))('%s explains what counts and what is deducted', (_, config) => {
     for (const id of ['liquid-assets', 'investments', 'retirement', 'crypto', 'real-estate', 'business', 'debt-owed-to-you', 'liabilities'])
-      expect(getRuleSource(config, id).description, id).toBeTruthy();
+      expect(getRuleText(config, id).description, id).toBeTruthy();
   });
 });
