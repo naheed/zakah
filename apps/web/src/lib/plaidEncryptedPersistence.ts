@@ -51,10 +51,29 @@ export interface PlaidHoldingPayload {
 }
 
 /**
+ * Plaid reports bond funds and gold funds only as funds, and they count differently from shares.
+ * A name that does not settle it stays a share fund, which the person can change.
+ */
+function fundCategoryFromName(name: string, isETF: boolean): string | undefined {
+    const isMixed = /\b(stocks?|equity|equities|balanced|allocation|sukuk)\b/i.test(name);
+    if (!isMixed && /\b(bonds?|treasur(y|ies)|t-bills?|fixed income|gilts?)\b/i.test(name)) return 'INVESTMENT_BOND';
+    // Many gold mutual funds hold mining shares, so only an ETF that names the metal itself counts
+    if (isETF && /\b(trust|physical|(mini)?shares)\b/i.test(name) && !/\b(miners?|mining|producers|equity|leveraged|short|covered|[23]x)\b/i.test(name)) {
+        if (/\bgold\b/i.test(name)) return 'COMMODITY_GOLD';
+        if (/\bsilver\b/i.test(name)) return 'COMMODITY_SILVER';
+    }
+    return undefined;
+}
+
+/**
  * Map a Plaid security_type to an inferred category for zakat_category mapping.
  */
-function plaidSecurityTypeToCategory(securityType: string | null): string {
+export function plaidSecurityToCategory(securityType: string | null, name?: string | null): string {
     const t = (securityType || '').toLowerCase();
+    if (['etf', 'mutual fund'].includes(t)) {
+        const category = fundCategoryFromName(name ?? '', t === 'etf');
+        if (category) return category;
+    }
     if (['equity', 'stock'].includes(t)) return 'INVESTMENT_STOCK';
     if (['mutual fund'].includes(t)) return 'INVESTMENT_MUTUAL_FUND';
     if (['etf'].includes(t)) return 'INVESTMENT_STOCK';
@@ -163,7 +182,7 @@ export async function persistPlaidData(
                         ? accountHoldings.map(h => {
                             const inferredCategory = isRetirementOverride
                                 ? `RETIREMENT_${accountType === 'ROTH_IRA' ? 'ROTH' : accountType === 'RETIREMENT_IRA' ? 'IRA' : accountType === 'HSA' ? 'HSA' : '401K'}`
-                                : plaidSecurityTypeToCategory(h.security_type);
+                                : plaidSecurityToCategory(h.security_type, h.name);
                             return {
                                 description: h.name || h.ticker_symbol || 'Unknown Holding',
                                 amount: h.institution_value,

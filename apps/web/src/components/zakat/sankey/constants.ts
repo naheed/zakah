@@ -54,7 +54,7 @@ export const ASSET_DESCRIPTIONS: Record<string, string> = {
     "Cash & Savings": "Bank accounts, cash on hand, digital wallets",
     "Precious Metals": "Gold, silver, and other precious metals",
     "Crypto & Digital": "Bitcoin, Ethereum, staked assets, NFTs",
-    "Investments": "Stocks, bonds, mutual funds (30% rule may apply)",
+    "Investments": "Stocks, bonds, mutual funds (30% rule may apply to stocks)",
     "Retirement": "401(k), IRA, pension (adjusted for accessibility)",
     "Trusts": "Revocable and accessible irrevocable trusts",
     "Real Estate": "Investment properties for sale or income",

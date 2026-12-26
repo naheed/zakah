@@ -59,7 +59,7 @@ export const TAHIR_ANWAR_CONFIG: ZakatMethodologyConfig = {
     meta: {
         id: 'tahir-anwar-hanafi',
         name: 'Imam Tahir Anwar (Hanafi)',
-        version: '1.0.0',
+        version: '1.1.0',
         zmcs_version: '1.0.0',
         author: 'ZakatFlow Official (based on Imam Tahir Anwar teachings)',
         description: 'Hanafi "strong ownership" approach: full retirement balance zakatable, jewelry zakatable, 100% investment market value, full debt deduction for short-term debts.',
@@ -76,10 +76,11 @@ export const TAHIR_ANWAR_CONFIG: ZakatMethodologyConfig = {
     thresholds: {
         nisab: {
             default_standard: 'silver',
-            gold_grams: 85.0,
-            silver_grams: 595.0,
-            description: 'Standard Hanafi Nisab: 85g gold (20 Mithqal) or 595g silver (200 Dirhams). Silver standard preferred (lower threshold, more inclusive).',
-            tooltip: 'Standard Hanafi Nisab: 85g gold (20 Mithqal) or 595g silver (200 Dirhams). Silver standard preferred.',
+            // Our reading: we found no weight published by Imam Tahir Anwar, so this uses the Hanafi preset's sourced ones
+            gold_grams: 87.48,
+            silver_grams: 612.36,
+            description: 'Standard Hanafi Nisab: 87.48g gold (20 Mithqal) or 612.36g silver (200 Dirhams). Silver standard preferred (lower threshold, more inclusive).',
+            tooltip: 'Standard Hanafi Nisab: 87.48g gold (20 Mithqal) or 612.36g silver (200 Dirhams). Silver standard preferred.',
         },
         zakat_rate: {
             lunar: 0.025,

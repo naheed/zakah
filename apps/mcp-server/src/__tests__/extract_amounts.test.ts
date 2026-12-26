@@ -59,6 +59,8 @@ const CORPUS: Record<string, [blob: string, expected: Record<string, unknown>][]
     ],
     'metals': [
         ['2 oz gold coins and $300 silver ring I wear', { status: 'complete', mapped: ['62.21 grams gold_grams', '300 silver_jewelry'] }],
+        ['$20k in bonds and $5,000 in a gold ETF', { status: 'complete', mapped: ['20000 bonds', '5000 gold_value'] }],
+        ['savings bonds $3,000, treasury bills $2,000 and $400 in savings', { status: 'complete', mapped: ['3000 bonds', '2000 bonds', '400 cash'] }],
         ['50 grams of 22k gold', { status: 'partial', ambiguous: ['50 grams bullion_or_jewelry'] }],
         ['gold jewelry 50 grams worth $4,000', { status: 'partial', ambiguous: ['4000 jewelry_use'] }],
         ['50 grams of gold and $5,000 in gold coins', { status: 'partial', mapped: ['5000 gold_value'], ambiguous: ['50 grams weight_and_value'] }],

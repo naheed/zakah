@@ -9,7 +9,7 @@ vi.mock('@/integrations/supabase/runtimeClient', () => ({
     supabase: { from: (table: string) => createClient('', SERVICE_KEY).from(table) },
 }));
 
-import { persistPlaidData } from '../plaidEncryptedPersistence';
+import { persistPlaidData, plaidSecurityToCategory } from '../plaidEncryptedPersistence';
 import { generateDEK } from '../CryptoService';
 import { openRow, type SavedTable } from '../../../supabase/functions/_shared/savedData';
 
@@ -56,4 +56,21 @@ it('saves a connected bank so that nothing can be read, and everything comes bac
 it.each(['update plaid_items', 'insert plaid_accounts'])('reports a failure to %s', async (step) => {
     db.failing.add(step);
     expect((await connect()).success).toBe(false);
+});
+
+it.each([
+    ['fixed income', 'US Treasury 4.25% 2034', 'INVESTMENT_BOND'],
+    ['etf', 'Vanguard Total Bond Market ETF', 'INVESTMENT_BOND'],
+    ['mutual fund', 'Fidelity US Bond Index Fund', 'INVESTMENT_BOND'],
+    ['etf', 'iShares 20+ Year Treasury Bond ETF', 'INVESTMENT_BOND'],
+    ['etf', 'SPDR Gold Shares', 'COMMODITY_GOLD'],
+    ['etf', 'iShares Silver Trust', 'COMMODITY_SILVER'],
+    ['etf', 'VanEck Gold Miners ETF', 'INVESTMENT_STOCK'],
+    ['etf', 'Goldman Sachs Physical Assets Trust', 'INVESTMENT_STOCK'],
+    ['etf', 'SP Funds Dow Jones Global Sukuk ETF', 'INVESTMENT_STOCK'],
+    ['mutual fund', 'Franklin Gold and Precious Metals Fund', 'INVESTMENT_MUTUAL_FUND'],
+    ['mutual fund', 'Vanguard Balanced Stock and Bond Fund', 'INVESTMENT_MUTUAL_FUND'],
+    ['etf', null, 'INVESTMENT_STOCK'],
+])('puts a linked %s named %s in %s', (type, name, category) => {
+    expect(plaidSecurityToCategory(type, name)).toBe(category);
 });

@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZakatFormData, formatCurrency } from "@zakatflow/core";
+import { FundType, formatCurrency } from "@zakatflow/core";
 import { MADHAB_RULES } from "@zakatflow/core";
 import { investmentsContent } from "@/content/steps";
 import { AssetStepWrapper } from "../AssetStepWrapper";
@@ -26,8 +26,22 @@ import { getFiqhExplanations } from "@/content/fiqhExplanations";
 import { ZAKAT_PRESETS } from "@zakatflow/core";
 import { UploadedDocument } from "@zakatflow/core";
 import { AssetStepProps, getDocumentContributionsForField } from "@/hooks/useDocumentExtraction";
+import { setAmount } from "@/lib/formAmounts";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+
+const FUNDS = [
+  {
+    type: "fixed_income",
+    label: "Bonds and bond funds",
+    description: "Enter the principal. Give any interest away instead of counting it.",
+  },
+  {
+    type: "gold",
+    label: "Funds that hold gold",
+    description: "Funds backed by physical gold. Shares in mining companies are ordinary shares.",
+  },
+] as const satisfies readonly { type: FundType; label: string; description: string }[];
 
 export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumentAdded, onRemoveDocument, questionNumber }: AssetStepProps) {
   // Use MADHAB_RULES for passive investment rate
@@ -39,6 +53,7 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
   const purificationAmount = data.dividends * (data.dividendPurificationPercent / 100);
   const isHousehold = data.isHousehold;
   const config = ZAKAT_PRESETS[data.madhab] || ZAKAT_PRESETS['bradford'];
+  const { fund_rates } = config.assets.investments;
   const fiqhExplanations = getFiqhExplanations(config);
 
   return (
@@ -89,7 +104,7 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
         </div>
         <CurrencyInput
           label={isUK(data) ? "Shares and funds held long term" : "Stocks held long-term"}
-          description={isUK(data) ? "Include stocks and shares ISAs. Cash ISAs go under Cash." : "Buy-and-hold investments (>365 days)"}
+          description={isUK(data) ? "Include stocks and shares ISAs. Cash ISAs go under Cash. Bonds and gold funds have their own boxes below." : "Buy-and-hold investments (>365 days). Bonds and gold funds have their own boxes below."}
           householdDescription={isUK(data) ? "Combined long-term investments, with stocks and shares ISAs" : "Combined long-term investments for you and your spouse"}
           isHousehold={isHousehold}
           value={data.passiveInvestmentsValue}
@@ -108,6 +123,31 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
             </p>
           </div>
         )}
+
+        {FUNDS.map(({ type, label, description }) => {
+          const value = data.investmentFunds?.[type] ?? 0;
+          const rate = fund_rates?.[type] ?? passiveRate;
+          return (
+            <div key={type} className="space-y-3">
+              <CurrencyInput
+                label={label}
+                description={description}
+                householdDescription={`${description} Include your spouse's.`}
+                isHousehold={isHousehold}
+                value={value}
+                onChange={(amount) => updateData(setAmount(data, `investmentFunds.${type}`, amount))}
+                documentContributions={getDocumentContributionsForField(uploadedDocuments, `investmentFunds.${type}`)}
+                testId={`fund-${type}-input`}
+              />
+              {value > 0 && (
+                <div className="p-3 bg-accent rounded-lg text-sm">
+                  <span className="text-muted-foreground">Zakatable amount: </span>
+                  <span className="font-medium text-primary">{formatCurrency(value * rate, data.currency)} ({Math.round(rate * 100)}% of the value)</span>
+                </div>
+              )}
+            </div>
+          );
+        })}
 
         {/* REITs Section */}
         <CurrencyInput

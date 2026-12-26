@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [MCP server 1.4.0] - 2026-12-26
+
+Some Zakat amounts change. The example amounts assume enough other wealth to be above nisab.
+
+### Added
+- **Bonds**: `bonds` takes the principal of bonds, Treasuries and bond funds in `calculate_zakat`, `compare_madhabs`, `create_report_link` and step-by-step sessions. The website asks for bonds and for funds that hold gold in their own boxes.
+
+### Fixed
+- **Bonds and gold funds**: The Bradford, AMJA and Al-Qaradawi methods count them in full. As stocks, they counted at 30%, 0% and 30%. Zakat on a $10,000 bond is $250 instead of $75, $0 and $75.
+- **Imported bonds**: Bonds from a statement or a linked account count as bonds instead of stocks. Bond, gold and silver funds in a linked account are recognized by name.
+- **Maliki loans owed to you**: A personal loan counts for one year when it is repaid, instead of every year. Zakat on a $10,000 loan that you still expect to get back is $0 instead of $250. Money that customers owe a business still counts every year.
+- **Imam Tahir Anwar nisab**: This method uses the Hanafi weights of 87.48 g of gold or 612.36 g of silver instead of 85 g and 595 g.
+
 ## [Website: UK method] - 2026-12-25
 
 ### Added

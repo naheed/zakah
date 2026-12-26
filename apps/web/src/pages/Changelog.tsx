@@ -52,6 +52,8 @@ const RELEASES: Release[] = [
             "Quick Estimate: Gold, long-term stocks, crypto, retirement, and jewelry each follow the rule of your methodology",
             "Retirement: The over 59½ switch now changes the total, and the breakdown shows Roth contributions at the rate the total uses",
             "Uploads & Exports: Uploaded statements no longer drop stocks, credit cards, metals, or property tax. PDF and CSV reports include trusts and illiquid assets",
+            "Bonds and Gold Funds: The Bradford, AMJA and Al-Qaradawi methods count them in full instead of by their rule for stocks, also when they come from a statement or a linked account",
+            "Maliki and Imam Tahir Anwar: Under the Maliki method, a personal loan you are owed counts once, when it is repaid. Imam Tahir Anwar's method uses the Hanafi Nisab weights",
             "Saved Reports: Reports save automatically when you are signed in"
         ]
     },

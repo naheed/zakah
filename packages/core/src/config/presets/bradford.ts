@@ -21,8 +21,8 @@ export const bradford: ZakatMethodologyConfig = {
     meta: {
         id: 'bradford',
         name: 'Sheikh Joe Bradford',
-        version: '1.1.0',
-        zmcs_version: '1.1.0',
+        version: '1.2.0',
+        zmcs_version: '1.2.0',
         author: 'ZakatFlow Official',
         description: 'Contemporary rulings optimized for modern assets (401k, Crypto) where classical texts are silent. This is the default setting for ZakatFlow.',
         ui_label: 'Sheikh Joe Bradford',
@@ -100,6 +100,9 @@ export const bradford: ZakatMethodologyConfig = {
                 description: '30% proxy rule: Only ~30% of a diversified fund\'s market value represents underlying zakatable assets (cash, receivables, inventory). The remainder is non-zakatable (equipment, IP, goodwill).',
                 scholarly_basis: 'Approximation of AAOIFI Shariah Standard No. 35. Estimates that ~30% of a diversified equity portfolio represents zakatable liquid assets (cash, receivables, inventory).',
             },
+            // Bonds: https://joebradford.net/how-to-calculate-your-zakat-a-complete-step-by-step-guide/
+            // Gold funds: our reading of the full rate on investment gold
+            fund_rates: { fixed_income: 1.0, gold: 1.0 },
             reits_rate: 0.30,
             dividends: {
                 zakatable: true,
@@ -107,9 +110,9 @@ export const bradford: ZakatMethodologyConfig = {
                 description: 'Dividend income is zakatable. Haram purification percentage is deducted before Zakat calculation.',
                 tooltip: 'Dividend income is zakatable. Haram purification percentage is deducted before Zakat calculation.',
             },
-            description: 'Active trading: full market value (trade goods). Passive/long-term: 30% proxy. REITs treated same as passive.',
-            scholarly_basis: 'Bradford distinguishes between day-trader (full value) and long-term buy-and-hold (30% proxy for underlying assets).',
-            tooltip: 'Active trading: full market value. Passive/long-term: 30% proxy rule applies to portfolio value.',
+            description: 'Active trading: full market value (trade goods). Passive/long-term: 30% proxy. Bonds, bond funds and funds that hold gold: full value. REITs treated same as passive.',
+            scholarly_basis: 'Bradford distinguishes between day-trader (full value) and long-term buy-and-hold (30% proxy for underlying assets). He treats the principal of a bond as a receivable, which is zakatable in full, and says to give the interest away.',
+            tooltip: 'Active trading: full market value. Passive/long-term: 30% proxy rule applies to stocks. Bonds and gold funds: full value.',
         },
 
         // ── Retirement ──
