@@ -8,7 +8,7 @@ Instead of hardcoding fiqh (jurisprudence) rules as function logic, rules are ex
 ## The Three Layers
 
 1. **User Input (`ZakatFormData`)**: A monolithic superset of all possible questions. It collects the raw financial data regardless of the active methodology.
-2. **The Schema (`ZakatMethodologyConfig`)**: The human-readable preset. Contains semantic levers (e.g., `exemption_age: 59.5`) and string documentation (`scholarly_basis`).
+2. **The Schema (`ZakatMethodologyConfig`)**: The human-readable preset. Contains semantic levers (e.g., `post_threshold_rate: 0.30`) and string documentation (`scholarly_basis`).
 3. **The Execution Engine (`calculators/` & `zakatCalculations.ts`)**: The interpreter. It evaluates the raw data against the selected schema's levers.
 
 ## Why Configuration-Driven?
@@ -19,12 +19,11 @@ By keeping the config "dumb" and readable:
 ```typescript
 retirement: {
     zakatability: 'conditional_age',
-    exemption_age: 59.5,
     post_threshold_rate: 0.30,
-    description: '401k/IRA exempt under 59.5...'
+    description: 'Exempt until the owner can take it out without a penalty...'
 }
 ```
-A scholar can instantly verify that the `exemption_age` is `59.5`.
+A scholar can instantly verify that `post_threshold_rate` is `0.30`. The age itself is US law, so it is in the [country file](PLATFORM_PRINCIPLES.md#add-a-country).
 
 ### Engine Responsibility
 **Rule of Thumb:** The engine must absorb all technical complexity. If a new methodology requires logic that doesn't fit existing levers (e.g., "Current month debt deduction" vs "Annualized 12-month debt deduction"), engineers must update the Engine to support a new semantic lever (`housing: 'current_due'`) rather than forcing scholars to write code.

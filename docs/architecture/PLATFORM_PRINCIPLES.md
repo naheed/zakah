@@ -23,7 +23,7 @@ ZakatFlow should grow by adding files, not by editing code. Code changes only wh
 | File | Holds | Changes when |
 | --- | --- | --- |
 | Method (ZMCS) | Rules, reasons, sources and the method's name | A scholar or body changes a ruling |
-| Country | Currency, account types, legal ages, default tax and penalty rates, local wording, the suggested method | A law or product changes |
+| Country | Currency, account types, legal ages, default tax and penalty rates, tax help, local wording, the suggested method | A law or product changes |
 | Language | Translations of the other files and of the site | A translation is added or corrected |
 | Release list | Which methods, countries and languages each product offers | A review is finished |
 
@@ -40,15 +40,39 @@ A country file says what each account is, such as "pension, locked until an age"
 
 Text in a config is plain. It has no page names, layout or HTML, so the website, the PDF and the chat apps can all use it.
 
+## Add a country
+
+1. Write `packages/core/src/config/countries/<code>.json`, with the country's two-letter code in lowercase. `us.json` and `gb.json` are examples, and `countries.ts` says what each field means. Give a source for the law.
+2. Add the code to `countries.website` in `packages/core/src/config/releases.json`.
+3. Run `npm run build -w packages/core` and commit the files it generates.
+
+Each account has a kind, and the engine and the pages go by that kind:
+
+| Kind | What it is | Example |
+| --- | --- | --- |
+| `locked` | Taking it out before an age costs a penalty or isn't possible | 401(k) |
+| `contributions` | Paid in after tax, and open at any age | Roth IRA contributions |
+| `growth` | Growth on those contributions, locked until an age | Roth IRA growth |
+| `open` | You can use it now | Health Savings Account |
+| `fund_pension` | Counted by what its funds hold | UK workplace pension |
+
+A country can give the law (`retirement.law`) once for all its accounts. A penalty rate of 1 means the money can't be taken out before that age. A method that names its own age or penalty keeps it in every country.
+
+`countryFiles.test.ts` and `newCountry.test.tsx` add a made-up country with only a file, and check its amounts, its pages and its report.
+
 ## Not there yet
 
-Methods are JSON files in `packages/core/src/config/methods/`, and `releases.json` next to that folder says which product offers them. Country and language files don't exist yet. Until they do:
+Methods and countries are JSON files. Language files don't exist yet. These parts still assume the US or the UK:
 
-- Legal ages and penalty rates stay in the method configs (`penalty_free_age`, `separation_age`, `penalty_rate`).
+- Statement reading, linked banks and saved accounts know US account types.
+- The chat apps' tools name US accounts, and the Methodology page describes them.
+- Some methods explain a rule with the name of a US account.
+- The question about 401(k) loans and the boxes for withdrawals are the same everywhere.
+- Only one country can have accounts counted by fund type.
 - Saved reports don't record a config version.
 - The interview scripts in `packages/core/src/config/agent/` repeat some rules by hand.
 - A product's tool descriptions in `apps/mcp-server` name some methods, because the app stores review that text.
 
-Next come country files, a trial with one new method and one new country, then languages. Country files change no Zakat amount.
+Next come a trial with one new method and one real new country, then languages.
 
 See [ZMCS architecture](ZMCS.md) for how the engine reads a method.

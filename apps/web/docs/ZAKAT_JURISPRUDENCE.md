@@ -235,7 +235,7 @@ Retirement accounts present a novel challenge: they represent wealth that is tec
 
 > **Position**: Traditional 401(k)/IRA assets are **exempt** from Zakat for account holders under age 59½. In the first year of penalty-free access, Zakat is due **once on the full balance after income tax**. In later years, a **30% proxy rate** applies on market value.
 
-**ZMCS Config**: `zakatability: 'conditional_age'`, `exemption_age: 59.5`, `post_threshold_method: 'proxy_rate'`, `post_threshold_rate: 0.30`, `first_access_method: 'net_of_tax'`, `separation_age: 55`
+**ZMCS Config**: `zakatability: 'conditional_age'`, `post_threshold_method: 'proxy_rate'`, `post_threshold_rate: 0.30`, `first_access_method: 'net_of_tax'`. The ages (59½, and 55 after leaving an employer) are US law, from `countries/us.json`
 
 **Leaving an employer at 55 or later**: that employer's 401(k) or 403(b) is then penalty-free, so it counts from that point. Sheikh Joe Bradford names "separation from service after 55" as a qualifying event ([Zakat on your 401(k)](https://joebradford.substack.com/p/zakat-on-your-401k), February 17, 2026). US law gives this exception to employer plans, [not to IRAs](https://www.irs.gov/taxtopics/tc558). Methods that deduct the penalty stop deducting it for the same plan.
 
@@ -257,7 +257,7 @@ The argument rests on two classical principles:
 
 > **Position**: Zakat is due annually on the **net accessible value** (vested balance minus taxes and penalties).
 
-**ZMCS Config**: `zakatability: 'net_accessible'`, `penalty_rate: 0.10`
+**ZMCS Config**: `zakatability: 'net_accessible'`. The 10% penalty is US law, from `countries/us.json`
 
 **Scholarly Basis (AMJA Fatwa #77832)**:
 

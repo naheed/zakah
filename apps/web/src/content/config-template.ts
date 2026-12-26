@@ -86,12 +86,10 @@ export const ZMCS_TEMPLATE: ZakatMethodologyConfig = {
         },
         "retirement": {
             "zakatability": "conditional_age",
-            "exemption_age": 59.5,
             "post_threshold_method": "proxy_rate",
             "post_threshold_rate": 0.3,
             "first_access_method": "net_of_tax",
             "pension_vested_rate": 1,
-            "penalty_rate": 0.1,
             "tax_rate_source": "user_input",
             "roth_contributions_rate": 0.3,
             "roth_earnings_follow_traditional": true,
