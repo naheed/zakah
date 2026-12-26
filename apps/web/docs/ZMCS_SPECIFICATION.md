@@ -77,6 +77,7 @@ Describes the configuration file itself. Required for versioning, attribution, a
 | `author` | string | Yes | Scholar, organization, or author name. |
 | `description` | string | Yes | Brief summary of the methodology's approach. |
 | `ui_label` | string | No | Short label for UI dropdowns. |
+| `ui_summary` | string | No | One line for the list of methodologies: what sets this one apart. Falls back to `description`. |
 | `scholar_url` | string (URL) | No | Link to the scholar's website. |
 | `reference.authority` | string | No | Name of the scholar, body, or text being referenced. |
 | `reference.date` | string | No | Date of the ruling or publication (ISO 8601). |
@@ -92,6 +93,7 @@ Defines the baseline numbers for Zakat liability.
 | `nisab.default_standard` | `"gold"` \| `"silver"` | Yes | Default metal standard. Silver has the lower threshold (about $800 at December 2026 prices), so more people give. Gold (about $10,000) exempts more people. |
 | `nisab.gold_grams` | number | Yes | Nisab in grams of gold. Classical: 85g (20 Mithqal). Hanafi: 87.48g. |
 | `nisab.silver_grams` | number | Yes | Nisab in grams of silver. Classical: 595g (200 Dirhams). Hanafi: 612.36g. |
+| `nisab.year_rule` | `"start_and_end"` \| `"continuous"` | No | What a drop below the Nisab during the year does: nothing, or it ends the year. The calculator explains this rule, because it can't see earlier balances. Omit it if the methodology has no published position. |
 | `nisab.description` | string | No | Methodology-specific notes. |
 | `zakat_rate.lunar` | number (0-1) | Yes | Rate for Hijri year. Standard: 0.025 (2.5%). |
 | `zakat_rate.solar` | number (0-1) | Yes | Rate for Gregorian year. Standard: 0.02577 (2.577%). |
@@ -204,6 +206,8 @@ The calculator reads amounts by fund type from `pensionFunds` and `investmentFun
 | `for_sale.rate` | number (0-1) | Yes | Rate on for-sale property. |
 | `land_banking.zakatable` | boolean | Yes | Inactive/undeveloped land held for appreciation. Usually `true` (Bradford: `false` — exempt annually, paid once upon sale). |
 | `land_banking.rate` | number (0-1) | Yes | Rate on land banking (`1.0` in majority views; `0.0` in Bradford). |
+| `undecided.zakatable` | boolean | No | Whether property counts while the owner has not decided about it. The calculator explains this rule, because it has no box for it. Omit `undecided` to leave it out until there is a firm intention to sell. |
+| `undecided.reference` | object | With `undecided` | `authority` and `url` of the ruling. |
 
 #### 3.7 Business (`assets.business`)
 
@@ -246,6 +250,7 @@ Defines how debts are deducted from wealth.
 | `commercial_debt` | enum | Yes | `"fully_deductible"` / `"deductible_from_business_assets"` / `"none"`. |
 | `personal_debt.deductible` | boolean | Yes | Master switch for personal debt deduction. |
 | `personal_debt.cap` | `"none"` \| `"total_assets"` \| `"total_cash"` | No | Cap on total deduction. |
+| `personal_debt.surplus_assets_first` | boolean | No | Whether debts are first set against belongings beyond the owner's needs (Maliki). The calculator asks for this before the amounts. Defaults to `false`. |
 | `personal_debt.types.housing` | `"full"` \| `"12_months"` \| `"current_due"` \| `"none"` | No | Mortgage deduction rule. |
 | `personal_debt.types.student_loans` | `"full"` \| `"12_months"` \| `"current_due"` \| `"none"` | No | Student loan deduction. |
 | `personal_debt.types.credit_cards` | `"full"` \| `"none"` | No | Credit card deduction. |

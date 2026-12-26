@@ -12,20 +12,32 @@ export default defineConfig({
         trace: 'on-first-retry',
         screenshot: 'only-on-failure',
     },
-    projects: [
-        {
-            name: 'chromium',
-            use: { ...devices['Desktop Chrome'] },
-        },
-        {
-            name: 'Mobile Chrome',
-            use: { ...devices['Pixel 5'] },
-        },
-        {
-            name: 'Mobile Safari',
-            use: { ...devices['iPhone 12'] },
-        },
-    ],
+    projects: process.env.PLAYWRIGHT_PR === '1'
+        ? [
+            {
+                name: 'chromium',
+                use: { ...devices['Desktop Chrome'] },
+            },
+            {
+                name: 'Mobile Chrome',
+                testMatch: ['accessibility.spec.ts', 'design-system.spec.ts', 'landing.spec.ts'],
+                use: { ...devices['Pixel 5'] },
+            },
+        ]
+        : [
+            {
+                name: 'chromium',
+                use: { ...devices['Desktop Chrome'] },
+            },
+            {
+                name: 'Mobile Chrome',
+                use: { ...devices['Pixel 5'] },
+            },
+            {
+                name: 'Mobile Safari',
+                use: { ...devices['iPhone 12'] },
+            },
+        ],
     webServer: {
         // The built site: what people get, and it loads many times faster than the dev server
         command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',

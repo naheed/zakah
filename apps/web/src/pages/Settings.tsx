@@ -21,7 +21,6 @@ import { useNavigate } from "react-router-dom";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import { calculateNisab, formatCurrency, type NisabStandard, ZAKAT_PRESETS } from "@zakatflow/core";
-import { METHOD_SUMMARIES } from "@/content/methodSummaries";
 import { useAuth } from "@/hooks/useAuth";
 import { useDonationPersistence } from "@/hooks/useDonationPersistence";
 import { useNisab } from "@/hooks/useNisab";
@@ -42,7 +41,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { CountryPicker } from "@/components/zakat/CountryPicker";
 import { Footer } from "@/components/zakat/Footer";
-import { MethodSelect } from "@/components/zakat/MethodPicker";
+import { MethodSelect, getMethodSummary } from "@/components/zakat/MethodPicker";
 
 const THEMES = [["light", "Light"], ["dark", "Dark"], ["system", "Same as this device"]];
 
@@ -165,7 +164,7 @@ export default function Settings() {
         <div className="space-y-12">
           <Section title="Calculation">
             <CountryPicker data={formData} updateData={updateFormData} className="border-b border-border py-4 [&_label]:font-normal" />
-            <Choice label="Method" detail={METHOD_SUMMARIES[formData.madhab]}>
+            <Choice label="Method" detail={getMethodSummary(formData.madhab)}>
               <MethodSelect value={formData.madhab} onChange={(madhab) => updateFormData({ madhab })} />
             </Choice>
             <Choice label="Nisab" detail={`Below this amount no Zakat is due. Your method uses ${rules.default_standard}.`}>

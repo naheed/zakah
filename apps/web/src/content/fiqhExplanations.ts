@@ -163,7 +163,7 @@ const staticExplanations = {
         explanation: "HSA funds carry permanent ownership and penalty-free medical access (milk tām): cash balances are 100% zakatable, while invested portions follow this methodology's rule for investments. FSAs, HRAs, and commuter accounts are employer-controlled and exempt.",
     },
     bradfordExclusion: {
-        title: "Bradford Exclusion Rule",
+        title: "Why nothing counts before 59½",
         explanation: "Traditional 401(k)/IRA under 59½ lack milk tām and qudrah 'ala al-tasarruf. The 10% penalty plus taxes create a barrier similar to māl ḍimār.",
     },
 
@@ -329,7 +329,7 @@ export function getFiqhExplanations(config: ZakatMethodologyConfig): FiqhExplana
         rothEarnings: {
             title: "Roth Earnings (Growth)",
             explanation: config.assets.retirement.roth_earnings_follow_traditional
-                ? "Investment gains are subject to 10% penalty plus taxes if withdrawn before 59½. Under this methodology, earnings follow the same treatment as traditional retirement accounts."
+                ? "Investment gains are subject to 10% penalty plus taxes if withdrawn before 59½. From 59½, neither applies if your first Roth IRA is at least 5 years old. Under this methodology, earnings follow the same treatment as traditional retirement accounts."
                 : "Investment gains in a Roth IRA are always fully zakatable under this methodology, regardless of age.",
         },
         traditional401k: {
