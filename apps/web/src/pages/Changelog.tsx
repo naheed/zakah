@@ -35,18 +35,18 @@ const RELEASES: Release[] = [
         date: "2026-12-26",
         title: "Corrected amounts, a simpler website and a UK method",
         corrected: {
-            check: "We found amounts that ZakatFlow worked out incorrectly, and corrected them. If something below applies to you, please check your calculation again. A saved report tells you when its total would now be different, and does not change the saved amount. For bonds, funds that hold gold and repaid debts, first enter them again in their own boxes. The examples assume that your other wealth is above the nisab.",
+            check: "We found amounts that ZakatFlow worked out incorrectly, and corrected them. If something below applies to you, please check your calculation again. A saved report tells you when its total would now be different, and does not change the saved amount. For bonds, funds that hold gold and repaid debts, first enter them again in their own boxes. The examples assume that your other wealth is above the nisab, and use a 25% tax rate.",
             byMethod: [
-                "Hanafi: One month of living costs is taken off, not 12. The nisab uses 87.48 g of gold or 612.36 g of silver, not 85 g or 595 g",
-                "Shafi'i: An old debt that is finally repaid to you counts for every year it was owed, not for one. If you get back $10,000 after 5 years, the Zakat on it is $1,189, not $250",
+                "Hanafi: One month of living costs is taken off, not 12. The nisab uses 87.48 g of gold or 612.36 g of silver, not 85 g or 595 g. A 401(k) or IRA counts in full at any age, without taking off tax or the early withdrawal penalty. Under 59½, the Zakat on a $100,000 401(k) is $2,500, not $1,625",
+                "Shafi'i: An old debt that is finally repaid to you counts for every year it was owed, not for one. If you get back $10,000 after 5 years, the Zakat on it is $1,189, not $250. A 401(k) or IRA counts in full at any age, as in the Hanafi example",
                 "Maliki: A personal loan that you are owed counts once, when it is repaid, not every year. For a student loan, the next 12 monthly payments are taken off, not one",
                 "Hanbali: One month of living costs is taken off, not 12. An old debt that is finally repaid to you counts for every year it was owed, as in the Shafi'i example",
                 "Sheikh Joe Bradford: Bonds and funds that hold gold count in full, not at 30%. The Zakat on a $10,000 bond is $250, not $75",
                 "AMJA: Bonds and funds that hold gold count in full. They did not count before. The Zakat on a $10,000 bond is $250, not $0",
                 "Imam Tahir Anwar: The nisab uses the same weights as the Hanafi method, 87.48 g of gold or 612.36 g of silver",
                 "Al-Qaradawi: Bonds and funds that hold gold count in full, not at 30%. One month of living costs is taken off, not 12. For a student loan, the next 12 monthly payments are taken off, not one",
-                "Roth IRA earnings after 59½: The Hanafi, Shafi'i, Maliki, Hanbali, AMJA and Al-Qaradawi methods count them in full. Income tax was taken off before, but these withdrawals are tax-free if your first Roth IRA is at least 5 years old",
-                "Leaving an employer at 55 or later: The website now asks about this, because that employer's 401(k) or 403(b) no longer has a 10% penalty. The six methods above stop taking the penalty off. Sheikh Joe Bradford's method counts the plan from then"
+                "Roth IRA earnings after 59½: The Maliki, Hanbali, AMJA and Al-Qaradawi methods count them in full. Income tax was taken off before, but these withdrawals are tax-free if your first Roth IRA is at least 5 years old",
+                "Leaving an employer at 55 or later: The website now asks about this, because that employer's 401(k) or 403(b) no longer has a 10% penalty. The four methods above stop taking the penalty off. Sheikh Joe Bradford's method counts the plan from then"
             ],
             anyMethod: [
                 "Uploaded statements: If you uploaded the same statement twice, its amounts counted twice. If you removed a statement, its amounts stayed in the total. A statement now counts once, and removing it takes its amounts off",
