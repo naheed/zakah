@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Terms: indemnification] - 2026-12-26
+
+### Fixed
+- **Terms of Service, section 11**: "Indemnification" had a heading but no text. It now says when you cover claims that others make because of how you used the Service, and when you don't.
+
 ## [Website: reading, sign-in and sharing pages] - 2026-12-26
 
 ### Added
