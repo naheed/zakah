@@ -49,6 +49,7 @@ const RELEASES: Release[] = [
                 "Leaving an employer at 55 or later: The website now asks about this, because that employer's 401(k) or 403(b) no longer has a 10% penalty. The six methods above stop taking the penalty off. Sheikh Joe Bradford's method counts the plan from then"
             ],
             anyMethod: [
+                "Uploaded statements: If you uploaded the same statement twice, its amounts counted twice. If you removed a statement, its amounts stayed in the total. A statement now counts once, and removing it takes its amounts off",
                 "Linked bank accounts: Some credit cards and loans counted as cash. Cards are now debts, and the website asks for the monthly payment of a loan. Some brokerage and crypto accounts also counted as cash. Link those again to correct them",
                 "Accounts you added by hand: Brokerage and crypto accounts were left out, and the value of real estate counted as rent. Both are corrected, and you now enter real estate yourself. Items marked exempt counted as cash, and are now left out",
                 "Accounts with more than 50 holdings: Only the first 50 were counted",
@@ -63,6 +64,7 @@ const RELEASES: Release[] = [
             "Compare methods on your result: One tap shows what each method gives for the same amounts",
             "Reasons and sources: \"Why?\" in the calculator explains the rule of your method and links to its source. If we have no published source, it says so",
             "Conditions on debts: The result says what must be true for the debts that your method takes off",
+            "Statement dates: We ask for the date if we can't find it, and warn you if a statement is more than 3 months old",
             "Donations: You can change or delete a donation",
             "In ChatGPT and Claude: You can give the purity of gold, such as 22 karat, and enter bonds separately"
         ],
