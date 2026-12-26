@@ -65,11 +65,11 @@ describe('HomePage', () => {
         screen.getByText(/saved on this device only/);
         expect(filled()).toEqual(['Add a donation']);
         fireEvent.click(screen.getByRole('button', { name: 'Add a donation' }));
-        expect(screen.getByTestId('address').textContent).toBe('/donations?add=1&zakatDue=1250');
+        expect(screen.getByTestId('address').textContent).toBe('/donations?add=1&zakatDue=1250&currency=USD');
     });
 
     it('offers a new calculation once everything was given', () => {
-        state.summary = { zakatYear: { hawl_end: '2026-03-15', calculated_amount: 1250 }, totalDonated: 1250, daysRemaining: 0, donations: [{}] };
+        state.summary = { zakatYear: { hawl_end: '2026-03-15', calculated_amount: 1250 }, currency: 'USD', totalDonated: 1250, daysRemaining: 0, donations: [{ amount: 1250, currency: 'USD' }] };
         show([report('a', 1250)]);
         screen.getByText('You gave all of your $1,250 Zakat.');
         screen.getByText(/You recorded 1 donation, \$1,250 in all/);
@@ -77,12 +77,24 @@ describe('HomePage', () => {
     });
 
     it('counts donations towards the tracked amount until the person takes the one of a newer report', () => {
-        state.summary = { zakatYear: { hawl_end: '2026-03-15', calculated_amount: 1000 }, totalDonated: 1000, daysRemaining: 0, donations: [{}] };
+        state.summary = { zakatYear: { hawl_end: '2026-03-15', calculated_amount: 1000 }, currency: 'USD', totalDonated: 1000, daysRemaining: 0, donations: [{ amount: 1000, currency: 'USD' }] };
         show([report('a', 2000)]);
         screen.getByText('You gave all of your $1,000 Zakat.');
         expect(filled()).toEqual(['New calculation']);
         fireEvent.click(screen.getByRole('link', { name: 'Change the amount to give' }));
-        expect(screen.getByTestId('address').textContent).toBe('/donations?zakatDue=2000');
+        expect(screen.getByTestId('address').textContent).toBe('/donations?zakatDue=2000&currency=USD');
+    });
+
+    it('keeps the currency of the tracked amount, and never adds up two currencies', () => {
+        state.summary = {
+            zakatYear: { hawl_end: '2026-03-15', calculated_amount: 1000 }, currency: 'GBP', totalDonated: 200, daysRemaining: 0,
+            donations: [{ amount: 200, currency: 'GBP' }, { amount: 300, currency: 'USD' }],
+        };
+        show([report('a', 1000)]);
+        screen.getByText('You gave £200 of £1,000.');
+        screen.getByText(/You recorded 2 donations, £200 and \$300 in all/);
+        // The same number in another currency is another amount
+        screen.getByText(/Your latest report says \$1,000/);
     });
 
     it('does not ask again for the Zakat of a year that was closed', () => {

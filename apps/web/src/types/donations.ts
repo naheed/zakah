@@ -107,6 +107,7 @@ export interface ZakatYear {
     hawl_start: string;            // Start of this Hawl year
     hawl_end: string;              // End of this Hawl year
     calculated_amount: number;     // Total Zakat due
+    currency?: string;             // Of the amount. Missing in years saved before it was recorded
     calculation_id?: string;       // FK to calculation record
     is_current: boolean;           // Is this the active Hawl year?
     is_superseded: boolean;        // Was this calculation replaced?
@@ -122,6 +123,7 @@ export interface Donation {
     user_id: string;
     zakat_year_id: string;         // FK to ZakatYear
     amount: number;
+    currency?: string;             // Of the amount. Missing in donations saved before it was recorded
     recipient_name: string;        // "Islamic Relief USA"
     recipient_category: ZakatRecipientCategory;
     donation_date: string;         // When the donation was made
@@ -132,15 +134,21 @@ export interface Donation {
     updated_at: string;
 }
 
+/** A donation whose currency is known, or worked out for an earlier one */
+export type RecordedDonation = Donation & { currency: string };
+
 /**
  * Donation summary for a Zakat Year
  */
 export interface DonationSummary {
     zakatYear: ZakatYear;
+    /** The currency of the amounts below */
+    currency: string;
+    /** Only donations in this currency, because amounts are never converted */
     totalDonated: number;
     remaining: number;
     percentComplete: number;
-    donations: Donation[];
+    donations: RecordedDonation[];
     daysRemaining: number;
 }
 

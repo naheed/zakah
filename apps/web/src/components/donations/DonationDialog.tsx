@@ -17,10 +17,10 @@
 import { type ChangeEvent, type FormEvent, useRef, useState } from "react";
 import { toDay } from "@zakatflow/core";
 import { SpinnerGap } from "@phosphor-icons/react";
-import { useCurrency } from "@/hooks/useCurrency";
+import { getCurrencyName } from "@/lib/donationCurrency";
 import { currencySymbol } from "@/lib/region";
 import { supabase } from "@/integrations/supabase/runtimeClient";
-import { type Donation, type ZakatRecipientCategory, ZAKAT_RECIPIENT_CATEGORIES } from "@/types/donations";
+import { type Donation, type RecordedDonation, type ZakatRecipientCategory, ZAKAT_RECIPIENT_CATEGORIES } from "@/types/donations";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -28,11 +28,13 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
-export type DonationValues = Omit<Donation, "id" | "user_id" | "zakat_year_id" | "created_at" | "updated_at">;
+export type DonationValues = Omit<Donation, "id" | "user_id" | "zakat_year_id" | "created_at" | "updated_at"> & { currency: string };
 
 interface DonationDialogProps {
   /** The donation to change. Without it, a new one is added. */
-  donation?: Donation;
+  donation?: RecordedDonation;
+  /** The currency of this year's Zakat */
+  currency: string;
   onSave: (values: DonationValues) => void;
   onDelete?: () => void;
   onClose: () => void;
@@ -54,10 +56,10 @@ const readBase64 = (file: File) => new Promise<string>((resolve, reject) => {
   reader.readAsDataURL(file);
 });
 
-export function DonationDialog({ donation, onSave, onDelete, onClose }: DonationDialogProps) {
-  const symbol = currencySymbol(useCurrency());
+export function DonationDialog({ donation, currency, onSave, onDelete, onClose }: DonationDialogProps) {
   const [values, setValues] = useState({
     amount: donation ? String(donation.amount) : "",
+    currency: donation?.currency ?? currency,
     recipient: donation?.recipient_name ?? "",
     category: donation?.recipient_category ?? "AL_FUQARAA" as ZakatRecipientCategory,
     date: donation?.donation_date ?? toDay(),
@@ -109,6 +111,7 @@ export function DonationDialog({ donation, onSave, onDelete, onClose }: Donation
     event.preventDefault();
     onSave({
       amount: parseFloat(values.amount),
+      currency: values.currency,
       recipient_name: values.recipient.trim(),
       recipient_category: values.category,
       donation_date: values.date,
@@ -144,9 +147,17 @@ export function DonationDialog({ donation, onSave, onDelete, onClose }: Donation
           <div className="space-y-2">
             <Label htmlFor="amount">Amount</Label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">{symbol}</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">{currencySymbol(values.currency)}</span>
               <Input id="amount" type="number" inputMode="decimal" min="0.01" step="0.01" required value={values.amount} onChange={(e) => update({ amount: e.target.value })} className="h-12 pl-8" />
             </div>
+            {values.currency !== currency && (
+              <p className="text-sm text-muted-foreground">
+                Your Zakat for this year is in {getCurrencyName(currency)}, so this doesn't count towards it.{" "}
+                <Button type="button" variant="link" className="h-auto p-0 text-sm font-normal underline" onClick={() => update({ currency, amount: "" })}>
+                  Enter it in {getCurrencyName(currency)}
+                </Button>
+              </p>
+            )}
           </div>
           <div className="space-y-2">
             <Label htmlFor="recipient">Who received it</Label>

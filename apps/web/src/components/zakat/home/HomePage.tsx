@@ -23,6 +23,7 @@ import { useDonationPersistence } from "@/hooks/useDonationPersistence";
 import { useNisab } from "@/hooks/useNisab";
 import type { SavedCalculation } from "@/hooks/useSavedCalculations";
 import { useZakatPersistence } from "@/hooks/useZakatPersistence";
+import { formatTotals, getDonationsLink, getTotal } from "@/lib/donationCurrency";
 import { getMetalPrices } from "@/lib/region";
 import { getDueText } from "@/lib/zakatYear";
 import type { AssetAccount } from "@/types/assets";
@@ -74,8 +75,9 @@ export function HomePage({ reports, isLoading, onNext, onOpenReport, onOpenCurre
   const isNextYear = !!summary && summary.zakatYear.calculated_amount === 0 && summary.daysRemaining > 0;
   /** Donations count towards the amount of the tracked year. A newer report changes it only when the person says so. */
   const due = year?.calculated_amount || zakatDue;
-  const isOtherAmount = !isNextYear && zakatDue > 0 && Math.abs(due - zakatDue) > 1;
-  const given = summary?.totalDonated ?? 0;
+  const dueCurrency = (year?.calculated_amount && summary?.currency) || currency;
+  const isOtherAmount = !isNextYear && zakatDue > 0 && (Math.abs(due - zakatDue) > 1 || dueCurrency !== currency);
+  const given = getTotal(summary?.donations ?? [], dueCurrency);
   const firstName = user?.user_metadata?.full_name?.split(" ")[0];
   const restart = () => { onStartOver(); onNext(); };
 
@@ -125,19 +127,19 @@ export function HomePage({ reports, isLoading, onNext, onOpenReport, onOpenCurre
           {isNextYear ? (
             <h2 className="text-lg font-semibold text-foreground">Your next Zakat is {getDueText(year!, calendar).replace("Due", "due")}</h2>
           ) : due > 0 ? (
-            <LeftToGive due={due} given={given} currency={currency} />
+            <LeftToGive due={due} given={given} currency={dueCurrency} />
           ) : (
             <h2 className="text-lg font-semibold text-foreground">No Zakat due</h2>
           )}
           {isOtherAmount && (
             <p className="text-muted-foreground">
               Your latest report says {formatCurrency(zakatDue, currency)}.{" "}
-              <Link to={`/donations?zakatDue=${zakatDue}`} className="text-primary underline underline-offset-4 hover:no-underline">Change the amount to give</Link>
+              <Link to={getDonationsLink(zakatDue, currency)} className="text-primary underline underline-offset-4 hover:no-underline">Change the amount to give</Link>
             </p>
           )}
           <div className="flex flex-wrap gap-4">
             {due > 0 && !isNextYear && given < due
-              ? <Button onClick={() => navigate(`/donations?add=1${year ? "" : `&zakatDue=${zakatDue}`}`)}>Add a donation</Button>
+              ? <Button onClick={() => navigate(year ? "/donations?add=1" : getDonationsLink(zakatDue, currency, "add=1&"))}>Add a donation</Button>
               : <Button onClick={restart}>New calculation</Button>}
             {due > 0 && !isNextYear && given < due && <Button variant="outline" onClick={restart}>New calculation</Button>}
           </div>
@@ -160,7 +162,7 @@ export function HomePage({ reports, isLoading, onNext, onOpenReport, onOpenCurre
         <section>
           <SectionTitle to="/donations">Donations</SectionTitle>
           <p className="text-muted-foreground">
-            You recorded {summary.donations.length === 1 ? "1 donation" : `${summary.donations.length} donations`}, {formatCurrency(given, currency)} in all.
+            You recorded {summary.donations.length === 1 ? "1 donation" : `${summary.donations.length} donations`}, {formatTotals(summary.donations)} in all.
           </p>
         </section>
       )}

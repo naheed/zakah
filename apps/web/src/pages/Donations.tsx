@@ -24,9 +24,10 @@ import { useDonationPersistence } from "@/hooks/useDonationPersistence";
 import { useNisab } from "@/hooks/useNisab";
 import { useZakatPersistence } from "@/hooks/useZakatPersistence";
 import { getPrimaryUrl } from "@/lib/domainConfig";
-import { getMetalPrices, isUK } from "@/lib/region";
+import { formatTotals, getCurrencyName, readCurrency } from "@/lib/donationCurrency";
+import { getMetalPrices } from "@/lib/region";
 import { getDueText } from "@/lib/zakatYear";
-import { type Donation, ZAKAT_RECIPIENT_CATEGORIES } from "@/types/donations";
+import { type RecordedDonation, ZAKAT_RECIPIENT_CATEGORIES } from "@/types/donations";
 import { DeviceOnlyNote } from "@/components/DeviceOnlyNote";
 import { DonationDialog, type DonationValues } from "@/components/donations/DonationDialog";
 import { LeftToGive } from "@/components/donations/LeftToGive";
@@ -49,16 +50,16 @@ export default function Donations() {
   const {
     summary, hawlSettings, loading, addDonation, updateDonation, deleteDonation, setHawlSettings, setCalculatedAmount, startNewYear,
   } = useDonationPersistence();
-  const [editing, setEditing] = useState<Donation | null>(null);
+  const [editing, setEditing] = useState<RecordedDonation | null>(null);
   const [isChangingYear, setIsChangingYear] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const isAdding = params.has("add");
 
   const calendar = hawlSettings?.calendar_type ?? (formData.calendarType === "solar" ? "gregorian" : "hijri");
-  const format = (amount: number) => formatCurrency(amount, formData.currency);
 
   // The amount comes with a link from a report, or else from the calculation in this browser
   const linkedAmount = Number(params.get("zakatDue")) || 0;
+  const calculatedCurrency = (linkedAmount > 0 && readCurrency(params.get("currency"))) || formData.currency;
   const calculated = useMemo(() => {
     if (linkedAmount > 0) return linkedAmount;
     if (pricesLoading) return 0;
@@ -72,8 +73,8 @@ export default function Donations() {
     setParams(next, { replace });
   };
   const track = async () => {
-    await setCalculatedAmount(calculated, calendar);
-    if (linkedAmount) changeParams(next => next.delete("zakatDue"), true);
+    await setCalculatedAmount(calculated, calendar, calculatedCurrency);
+    if (linkedAmount) changeParams(next => { next.delete("zakatDue"); next.delete("currency"); }, true);
   };
 
   // The first amount needs no question. Any later one replaces an amount, so the person decides.
@@ -95,8 +96,10 @@ export default function Donations() {
   }
 
   const due = summary?.zakatYear.calculated_amount ?? 0;
-  const hasNewAmount = !!summary && calculated > 0 && Math.abs(calculated - due) > 1;
+  const hasNewAmount = !!summary && calculated > 0 && (Math.abs(calculated - due) > 1 || calculatedCurrency !== summary.currency);
+  const latest = formatCurrency(calculated, calculatedCurrency);
   const donations = [...(summary?.donations ?? [])].sort((a, b) => b.donation_date.localeCompare(a.donation_date));
+  const notCounted = donations.filter(({ currency }) => currency !== summary?.currency);
   const isComplete = due > 0 && summary!.remaining === 0;
 
   return (
@@ -119,12 +122,12 @@ export default function Donations() {
           <div className="space-y-12">
             <section className="space-y-4">
               {due > 0
-                ? <LeftToGive due={due} given={summary.totalDonated} currency={formData.currency} />
+                ? <LeftToGive due={due} given={summary.totalDonated} currency={summary.currency} />
                 : <h2 className="text-lg font-semibold text-foreground">No amount for this year yet</h2>}
               {hasNewAmount && (
                 <p role="status">
-                  Your latest calculation is {format(calculated)}.{" "}
-                  <Button variant="link" className="h-auto p-0 font-normal underline" onClick={track}>Use {format(calculated)}</Button>
+                  Your latest calculation is {latest}.{" "}
+                  <Button variant="link" className="h-auto p-0 font-normal underline" onClick={track}>Use {latest}</Button>
                 </p>
               )}
               <p className="text-muted-foreground">
@@ -136,8 +139,10 @@ export default function Donations() {
 
             <section>
               <h2 className="mb-2 text-lg font-semibold text-foreground">What you gave</h2>
-              {isUK(formData) && donations.length > 0 && (
-                <p className="text-sm text-muted-foreground">Amounts are shown in pounds. Anything you recorded in dollars has not been converted.</p>
+              {due > 0 && notCounted.length > 0 && (
+                <p className="text-sm text-muted-foreground">
+                  Your Zakat for this year is in {getCurrencyName(summary.currency)}, so {formatTotals(notCounted)} is not counted above. To count a donation, open it and enter its amount in {getCurrencyName(summary.currency)}.
+                </p>
               )}
               {donations.length === 0 && <p className="text-muted-foreground">Nothing recorded yet. You can give your Zakat in parts.</p>}
               <ul>
@@ -146,7 +151,7 @@ export default function Donations() {
                     <ListRow
                       title={donation.recipient_name}
                       detail={`${parseDay(donation.donation_date).toLocaleDateString("en-US", { dateStyle: "long" })}. ${ZAKAT_RECIPIENT_CATEGORIES[donation.recipient_category]?.english ?? ""}`}
-                      value={format(donation.amount)}
+                      value={formatCurrency(donation.amount, donation.currency)}
                       onClick={() => setEditing(donation)}
                     />
                   </li>
@@ -164,11 +169,12 @@ export default function Donations() {
       <Footer />
 
       {isAdding && summary && (
-        <DonationDialog onSave={(values: DonationValues) => { void addDonation(values); }} onClose={() => changeParams(next => next.delete("add"), true)} />
+        <DonationDialog currency={summary.currency} onSave={(values: DonationValues) => { void addDonation(values); }} onClose={() => changeParams(next => next.delete("add"), true)} />
       )}
       {editing && (
         <DonationDialog
           donation={editing}
+          currency={summary!.currency}
           onSave={(values) => { void updateDonation(editing.id, values); }}
           onDelete={() => { void deleteDonation(editing.id); setEditing(null); }}
           onClose={() => setEditing(null)}
