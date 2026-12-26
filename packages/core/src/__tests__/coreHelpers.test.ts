@@ -20,7 +20,7 @@ describe('settings no built-in methodology uses', () => {
 
     it('never counts a negative amount when tax and penalty pass 100%', () => {
         const data = form({ traditionalIRABalance: 1000, estimatedTaxRate: 0.95 });
-        expect(calculateTotalAssets(data, ZAKAT_PRESETS.hanafi)).toBe(0);
+        expect(calculateTotalAssets(data, ZAKAT_PRESETS.maliki)).toBe(0);
     });
 
     it('counts staking rewards at the rewards rate', () => {

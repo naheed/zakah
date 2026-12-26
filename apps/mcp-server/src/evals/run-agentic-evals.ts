@@ -80,7 +80,7 @@ const MASTER_MATRIX = [
         madhab: 'hanafi',
         inputs: COMMON_AHMED_INPUTS,
         expected: {
-            zakatDue: 8950,
+            zakatDue: 10700,
         }
     },
     {
@@ -89,7 +89,7 @@ const MASTER_MATRIX = [
         madhab: 'shafii',
         inputs: COMMON_AHMED_INPUTS,
         expected: {
-            zakatDue: 9500,
+            zakatDue: 11250,
         }
     },
     {

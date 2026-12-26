@@ -95,15 +95,15 @@ describe('Zakat Calculation Engine', () => {
         it('Calculates correctly for hanafi', () => {
             const data: ZakatFormData = { ...superAhmed, madhab: 'hanafi' };
             const result = calculateZakat(data);
-            // 100k + 65k + 100k = 265k
-            expect(result.netZakatableWealth).toBe(265000);
+            // 100k + 100k + 100k = 300k
+            expect(result.netZakatableWealth).toBe(300000);
         });
 
         it('Calculates correctly for shafii', () => {
             const data: ZakatFormData = { ...superAhmed, madhab: 'shafii' };
             const result = calculateZakat(data);
-            // Shafii: 100k + 65k (Net 401k typically) + 100k = 265k
-            expect(result.netZakatableWealth).toBe(265000);
+            // Shafii: 100k + 100k (full vested 401k) + 100k = 300k
+            expect(result.netZakatableWealth).toBe(300000);
         });
 
         it('Calculates correctly for maliki', () => {
@@ -133,11 +133,11 @@ describe('Zakat Calculation Engine', () => {
             expect(assets).toBe(0); // Fully exempt due to lack of accessibility
         });
 
-        it('Hanafi Mode: Should apply net accessible value (after tax/penalty)', () => {
+        it('Hanafi Mode: Should count the full vested balance', () => {
             const data: ZakatFormData = { ...retirementData, madhab: 'hanafi' };
             const assets = calculateZakat(data).totalAssets;
-            // Net accessible = 100000 * (1 - 0.25 tax - 0.10 penalty) = 65000
-            expect(assets).toBe(65000);
+            // No tax or penalty is deducted
+            expect(assets).toBe(100000);
         });
     });
 

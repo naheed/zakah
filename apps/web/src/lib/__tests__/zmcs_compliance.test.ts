@@ -236,11 +236,11 @@ describe('ZMCS Retirement Rules', () => {
         expect(result.zakatDue).toBe(1875);
     });
 
-    it('"hanafi" taxes net accessible 401k', () => {
+    it('"hanafi" counts the full vested 401k', () => {
         const config = ZAKAT_PRESETS['hanafi'];
         const result = calculateZakat(RETIREMENT_CASE, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE, config);
-        // Same as AMJA: 10000 + 65000 = 75000 * 0.025 = 1875
-        expect(result.zakatDue).toBe(1875);
+        // 10000 + 100000 = 110000 * 0.025 = 2750
+        expect(result.zakatDue).toBe(2750);
     });
 
     it('"qaradawi" taxes net accessible 401k (same as AMJA/classical)', () => {

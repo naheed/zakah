@@ -299,7 +299,7 @@ describe('Streamable HTTP server', () => {
 
         const simple = (await client.callTool({
             name: 'calculate_zakat',
-            arguments: { cash: 10000, retirement_total: 100000, over_59_half: true, madhab: 'hanafi' },
+            arguments: { cash: 10000, retirement_total: 100000, over_59_half: true, madhab: 'maliki' },
         })).structuredContent as { totalAssets: number; zakatDue: number };
 
         // The same 100k split across pre-tax accounts must match the simple total
@@ -310,7 +310,7 @@ describe('Streamable HTTP server', () => {
                 traditional_ira: 50000,
                 four_oh_one_k: 50000,
                 over_59_half: true,
-                madhab: 'hanafi',
+                madhab: 'maliki',
             },
         })).structuredContent as { totalAssets: number; zakatDue: number };
 
@@ -327,7 +327,7 @@ describe('Streamable HTTP server', () => {
                 traditional_ira: 30000,
                 four_oh_one_k: 40000,
                 over_59_half: true,
-                madhab: 'hanafi',
+                madhab: 'maliki',
             },
         })).structuredContent as { totalAssets: number; zakatDue: number };
 
