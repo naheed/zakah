@@ -43,8 +43,8 @@
           "Compare my Zakat across Hanafi, Shafi'i, and Bradford for $15,000 cash and $50,000 in index funds.",
           "What is today's gold and silver Nisab threshold for the Hanafi and Shafi'i methodologies?"
         ],
-        "brandColor": "#0F766E",
-        "brandColorDark": "#2DD4BF",
+        "brandColor": "#047652",
+        "brandColorDark": "#70C2A4",
         "logo": "./assets/logo.png",
         "composerIcon": "./assets/composer-icon.png"
       },

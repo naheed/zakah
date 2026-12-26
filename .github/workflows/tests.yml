@@ -67,11 +67,15 @@ jobs:
       - run: npm run build
 
   browser:
-    name: Browser and accessibility tests
+    name: Browser and accessibility tests (${{ matrix.shard }}/2)
     needs: changes
     if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     env:
       PLAYWRIGHT_PR: ${{ github.event_name == 'pull_request' && '1' || '0' }}
     steps:
@@ -80,7 +84,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --no-fund --no-audit
       - run: npm run build --workspace=packages/core
       - id: pw-version
         run: echo "version=$(node -p "require('./node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
@@ -98,11 +102,11 @@ jobs:
           else
             npx playwright install --with-deps $BROWSERS
           fi
-      - run: npx playwright test
+      - run: npx playwright test --shard=${{ matrix.shard }}/2
         working-directory: apps/web
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: browser-test-report
+          name: browser-test-report-${{ matrix.shard }}
           path: apps/web/playwright-report
           retention-days: 7
