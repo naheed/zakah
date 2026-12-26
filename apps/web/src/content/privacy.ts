@@ -211,7 +211,7 @@ export const privacySections: SectionContent[] = [
                 content: "When you open a report link, the calculation moves from the chat to our website, and the rest of this policy applies to it:",
                 listItems: [
                     "Not signed in: The report, with its amounts, is saved in your browser only, encrypted (see Section 5.1)",
-                    "Signed in: The report is saved to your ZakatFlow account automatically, encrypted (see Section 5.2). You don't have to press a button",
+                    "Signed in: The report is saved to your ZakatFlow account automatically, encrypted (see Section 5.2). You don't have to press a button. If you chose to keep your data on this device only, it is saved in your browser instead",
                     "Signing in afterwards: The report that is open in your browser is saved to your account when you see it again after signing in. From then on it is part of your account, like a report you made on our website",
                     "Someone else's link: If you open a link from another person while you are signed in, that report is saved to your account too. You can delete it from Reports",
                     "What we don't connect: Your account doesn't say that a report came from an assistant, and we don't add the usage record from the chat to it"
@@ -242,7 +242,7 @@ export const privacySections: SectionContent[] = [
                     "We keep the key for you (default): Your encryption key is stored in our database, protected by strict Row-Level Security (RLS), and it opens your data when you sign in. You don't need a recovery phrase.",
                     "Only you hold the key: Your encryption key is locked with a 12-word recovery phrase that only you know. Our servers never see the unlocked key, so we cannot read your data.",
                     "Zakat reports: The key is made in your browser and stays there, whichever option you choose. We don't have it, so we cannot read your reports, and they open only in the browser that saved them.",
-                    "On this device only: If you choose to keep your data on this device, your accounts and donations stay in your browser. Zakat reports that you see while signed in are still saved to your account, encrypted with the key in your browser.",
+                    "On this device only: If you choose to keep your data on this device, your accounts, donations and Zakat reports stay in your browser. Reports that were already in your account stay there, encrypted, until you delete them.",
                     "Encryption Standard: All saved data uses AES-256-GCM symmetric encryption, whoever holds the key.",
                     "What's Encrypted: Calculation names, asset values, Zakat amounts, saved accounts and statements, bank connection data, donations, and your Zakat year dates. Record ids, the times when records were saved, the currency, the calendar type, and how an account was added are not encrypted.",
                     "Device-Specific Keys: Keys are generated client-side and handled in memory for maximum security."

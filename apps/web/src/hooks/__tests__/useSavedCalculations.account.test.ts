@@ -16,7 +16,7 @@ vi.mock('@/integrations/supabase/runtimeClient', () => ({
         from: (table: string) => {
             if (!state.isDown) return createClient('', SERVICE_KEY).from(table);
             const down: Record<string, unknown> = { then: (done: (answer: unknown) => void) => done({ data: null, error: { message: 'down' } }) };
-            for (const step of ['select', 'eq', 'order']) down[step] = () => down;
+            for (const step of ['select', 'eq', 'order', 'delete']) down[step] = () => down;
             return down;
         },
     },
@@ -123,6 +123,9 @@ describe('a person who chose "On this device only"', () => {
         expect(offline.current.calculations.map(report => report.name)).toEqual(['Mine']);
         await act(async () => { await offline.current.saveCalculation('Second', 'gregorian', 2026, form); });
         expect(offline.current.calculations.map(report => report.name)).toEqual(['Second', 'Mine']);
+        const second = offline.current.calculations[0].id;
+        await act(async () => { await offline.current.deleteCalculation(second); });
+        expect(offline.current.calculations.map(report => report.name)).toEqual(['Mine']);
     });
 
     it('still lists reports from the account, changes them only here, and deletes both copies', async () => {

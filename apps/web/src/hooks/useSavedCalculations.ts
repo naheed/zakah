@@ -517,7 +517,8 @@ export function useSavedCalculations() {
 
   const deleteCalculation = async (id: string) => {
     // 1. In this browser
-    if (!user || await keepsOnDevice()) {
+    const isOnDevice = !!user && await keepsOnDevice();
+    if (!user || isOnDevice) {
       try {
         const historyRaw = localStorage.getItem(HISTORY_STORAGE_KEY);
         if (!historyRaw && !user) return false;
@@ -557,11 +558,17 @@ export function useSavedCalculations() {
 
     if (error) {
       console.error('Error deleting calculation:', error);
-      toast({
+      toast(isOnDevice ? {
+        title: 'Deleted from this device',
+        description: 'We could not reach your account. If an older copy is there, it shows in Reports again.',
+        variant: 'destructive',
+      } : {
         title: 'Error',
         description: 'Could not delete calculation.',
         variant: 'destructive',
       });
+      // The copy in this browser is gone
+      if (isOnDevice) await fetchCalculations();
       return false;
     }
 
