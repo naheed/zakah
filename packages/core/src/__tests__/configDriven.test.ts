@@ -144,15 +144,15 @@ describe('rules the engine used to hold (v1.3.0)', () => {
 
     it('ends the penalty and the tax on Roth earnings at the ages in the config', () => {
         const at57 = { age: 57, traditionalIRABalance: 1_000 };
-        expect(total(at57, 'assets.retirement.penalty_free_age', 59.5)).toBeCloseTo(650, 6);
-        expect(total(at57, 'assets.retirement.penalty_free_age', 55)).toBeCloseTo(750, 6);
+        expect(total(at57, 'assets.retirement.penalty_free_age', 59.5, ZAKAT_PRESETS.maliki)).toBeCloseTo(650, 6);
+        expect(total(at57, 'assets.retirement.penalty_free_age', 55, ZAKAT_PRESETS.maliki)).toBeCloseTo(750, 6);
         const roth = { age: 65, rothIRAEarnings: 1_000 };
-        expect(total(roth, 'assets.retirement.roth_earnings_tax_free_age', 59.5)).toBeCloseTo(1_000, 6);
-        expect(total(roth, 'assets.retirement.roth_earnings_tax_free_age', 70)).toBeCloseTo(750, 6);
+        expect(total(roth, 'assets.retirement.roth_earnings_tax_free_age', 59.5, ZAKAT_PRESETS.maliki)).toBeCloseTo(1_000, 6);
+        expect(total(roth, 'assets.retirement.roth_earnings_tax_free_age', 70, ZAKAT_PRESETS.maliki)).toBeCloseTo(750, 6);
     });
 
     it('uses the flat tax rate in the config', () => {
-        const flat = withRule(ZAKAT_PRESETS.hanafi, 'assets.retirement.tax_rate_source', 'flat_rate');
+        const flat = withRule(ZAKAT_PRESETS.maliki, 'assets.retirement.tax_rate_source', 'flat_rate');
         expect(total({ age: 65, traditionalIRABalance: 1_000 }, 'assets.retirement.flat_tax_rate', 0.2, flat)).toBeCloseTo(800, 6);
         expect(calculateTotalAssets(form({ age: 65, traditionalIRABalance: 1_000 }), flat)).toBeCloseTo(700, 6);
     });

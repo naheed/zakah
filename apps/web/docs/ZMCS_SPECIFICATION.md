@@ -182,7 +182,7 @@ Defines zakatability for every supported asset class.
 
 **Passive Investment Treatment:**
 - `"market_value"` — Rate applies to full market value (Hanafi, Shafi'i, Maliki, Hanbali).
-- `"underlying_assets"` — Rate is a proxy for zakatable company assets (Bradford 30% / AAOIFI / Al-Qaradawi).
+- `"underlying_assets"` — Rate is a proxy for zakatable company assets (Sheikh Joe Bradford and Al-Qaradawi presets: 30%).
 - `"income_only"` — Only dividends/income zakatable, not principal market value (AMJA).
 
 #### 3.5 Retirement (`assets.retirement`)
@@ -220,8 +220,8 @@ The website and the chat apps only ask whether someone is over 59½. A methodolo
 **Zakatability Methods:**
 | Value | Description | Used By |
 |-------|-------------|---------|
-| `"full"` | 100% of vested balance | Imam Tahir Anwar (strong ownership) |
-| `"net_accessible"` | Balance minus taxes and penalties | AMJA, Hanafi, Shafi'i, Maliki, Hanbali |
+| `"full"` | 100% of vested balance | Imam Tahir Anwar, Hanafi, Shafi'i |
+| `"net_accessible"` | Balance minus taxes and penalties | AMJA, Al-Qaradawi, Maliki, Hanbali |
 | `"conditional_age"` | Exempt below age, then `post_threshold_method` | Sheikh Joe Bradford |
 | `"deferred_upon_access"` | Zakat only when withdrawn | Māl ḍimār strict view |
 | `"underlying_assets"` | **v1.2.0**: Zakatable share of what the fund holds, at any age, with no tax or penalty deducted | No built-in methodology yet |
@@ -343,7 +343,7 @@ Defines how debts are deducted from wealth.
     "version": "1.1.0",
     "zmcs_version": "1.0.0",
     "author": "ZakatFlow Official",
-    "description": "Classical Hanafi: jewelry zakatable, full debt deduction, net accessible retirement, 100% investments."
+    "description": "Classical Hanafi: jewelry zakatable, full debt deduction, full vested retirement balance, 100% investments."
   },
   "thresholds": {
     "nisab": {
@@ -384,14 +384,12 @@ Defines how debts are deducted from wealth.
       "dividends": { "zakatable": true, "deduct_purification": true }
     },
     "retirement": {
-      "zakatability": "net_accessible",
+      "zakatability": "full",
       "pension_vested_rate": 1.0,
-      "penalty_rate": 0.10,
-      "tax_rate_source": "user_input",
       "roth_contributions_rate": 1.0,
       "roth_earnings_follow_traditional": true,
       "distributions_always_zakatable": true,
-      "description": "Net accessible: balance minus taxes and penalties."
+      "description": "The full vested balance. Taxes and penalties are not deducted."
     },
     "real_estate": {
       "primary_residence": { "zakatable": false },
@@ -452,8 +450,8 @@ Defines how debts are deducted from wealth.
 |-------------|------|-----------|-------|
 | **Hanafi/Shafi'i/Maliki/Hanbali** | 100% | Market value | Stocks = trade goods |
 | **Imam Tahir Anwar** | 100% | Market value | Strong ownership |
-| **Sheikh Joe Bradford** | 30% | Underlying assets | AAOIFI proxy |
-| **Al-Qaradawi** | 30% | Underlying assets | Accepts AAOIFI proxy; uniquely advocates 10% on net profits for industrial companies |
+| **Sheikh Joe Bradford** | 30% | Underlying assets | His estimate, from a market survey |
+| **Al-Qaradawi** | 30% | Underlying assets | ZakatFlow's reading. We found no source in which he gives 30%. He prefers 10% of the net profit for factories |
 | **AMJA** | 0% (dividends only) | Income only | Exploited asset analogy |
 
 ### Retirement (401k/IRA, Age 35)

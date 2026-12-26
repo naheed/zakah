@@ -158,8 +158,16 @@ export function retirementAccess(input: RetirementAccessInput) {
 export const UNDER_59_HALF_ASSUMED =
     "The retirement accounts were assessed as if the user is under 59½, because over_59_half was not given. If you have not asked, ask only \"Are you under 59½, or not?\", never their exact age. If they are 59½ or older, run this again with over_59_half, and with first_retirement_access_year if this is their first Zakat year since then.";
 
-/** Tells the model that a retirement balance was assessed without knowing which side of 59½ the user is on. */
-export function retirementAccessNote(input: FinancialInput): string | null {
+/** Whether a method treats retirement accounts differently from 59½. A method that counts the full balance doesn't. */
+const dependsOnAge = (madhab: string) =>
+    ['net_accessible', 'conditional_age'].includes((ZAKAT_PRESETS[madhab] ?? ZAKAT_PRESETS.bradford).assets.retirement.zakatability);
+
+/**
+ * Tells the model that a retirement balance was assessed without knowing which side of 59½ the user is on.
+ * With `madhabs`, only when that changes the amount in one of those methods.
+ */
+export function retirementAccessNote(input: FinancialInput, madhabs?: readonly string[]): string | null {
+    if (madhabs && !madhabs.some(dependsOnAge)) return null;
     const retirement = (input.retirement_total || 0) + (input.roth_ira_earnings || 0) + (input.traditional_ira || 0) + (input.four_oh_one_k || 0);
     const answered = input.over_59_half !== undefined || input.first_retirement_access_year;
     return retirement && !answered ? UNDER_59_HALF_ASSUMED : null;

@@ -78,13 +78,12 @@ export const HANBALI_CONFIG: ZakatMethodologyConfig = {
             zakatable: true,
             rate: 1.0,
             description: 'All cash holdings fully zakatable.',
-            scholarly_basis: 'Quran 9:34-35 establishes the obligation on gold and silver. Cash is the modern equivalent of gold and silver coinage (thaman). Ibn Qudama in Al-Mughni: Zakat is due on all gold and silver currency that reaches Nisab and completes the Hawl. Consensus (ijma\') of all four schools.',
+            scholarly_basis: 'Quran 9:34-35 establishes the obligation on gold and silver. Cash is the modern equivalent of gold and silver coinage (thaman). All four schools agree.',
             tooltip: 'All cash holdings fully zakatable.',
             guidance: {
                 why: 'Money does today what gold and silver coins did, and scholars agree that Zakat is due on those.',
                 sources: [
                     { title: 'Quran 9:34-35' },
-                    { title: 'Ibn Qudama, Al-Mughni' },
                 ],
                 basis: 'published',
             },
@@ -98,14 +97,14 @@ export const HANBALI_CONFIG: ZakatMethodologyConfig = {
                 rate: 1.0,
                 conditions: ['personal_use'],
                 description: 'Personal-use jewelry EXEMPT. Follows the majority scholarly view.',
-                scholarly_basis: "Ibn Qudama in Al-Mughni: \"There is no Zakat on jewelry that is used for permissible adornment (ḥulī mubāḥ).\" This is the position of the majority of the Companions and scholars, including 'A'ishah, Ibn 'Umar, Jābir, Anas, and Asma' bint Abi Bakr. Al-Mardawi in Al-Insaf confirms this as the mu'tamad (relied-upon) position of the Hanbali school. Jewelry kept for hoarding, savings, or trade is zakatable.",
+                scholarly_basis: "No Zakat is due on jewelry that is kept for permitted use: Al-Mughni 3/41-42 and Al-Iqna' 1/273, as cited at dorar.net/feqhia/2134. Al-Mughni 3/41 also reports a view of Imam Ahmad that it is due. Jewelry kept as savings or to sell is zakatable.",
             },
             description: 'Investment metals zakatable. Personal jewelry exempt (majority Hanbali view).',
             tooltip: 'Personal-use jewelry EXEMPT (majority view). Investment metals zakatable.',
             guidance: {
-                why: 'Jewelry for permitted use is a personal belonging, and most of the Companions did not pay Zakat on it. Jewelry kept as savings or to sell does count.',
+                why: 'Jewelry for permitted use is a personal belonging, and some Companions, such as Aisha, did not pay Zakat on it. Jewelry kept as savings or to sell does count.',
                 sources: [
-                    { title: 'Ibn Qudama, Al-Mughni' },
+                    { title: 'Ibn Qudama, Al-Mughni 3/41-42, as cited by Dorar', url: 'https://dorar.net/feqhia/2134' },
                 ],
                 basis: 'published',
             },
@@ -120,7 +119,7 @@ export const HANBALI_CONFIG: ZakatMethodologyConfig = {
                 vested_only: true,
             },
             description: 'Cryptocurrency is fully zakatable at market value, classified as either currency or trade goods.',
-            scholarly_basis: 'Contemporary Hanbali scholars apply qiyās to classify cryptocurrency. Ibn Taymiyyah\'s expansive view on thamaniyya (monetary nature) — that any widely accepted medium of exchange can carry the ruling of currency — supports treating crypto as zakatable. The Saudi-based Permanent Committee (al-Lajna al-Dā\'ima) approach of applying Zakat to all forms of productive wealth further supports this classification.',
+            scholarly_basis: "We found no published ruling of the school on the Zakat of cryptocurrency. Counting it at market value, as currency or as trade goods, is ZakatFlow's reading.",
             tooltip: 'Crypto fully zakatable.',
             guidance: {
                 why: "People accept it in payment and trade it, so it counts like money or like goods for sale. Either way it counts at today's value.",
@@ -134,7 +133,7 @@ export const HANBALI_CONFIG: ZakatMethodologyConfig = {
                 rate: 1.0,
                 treatment: 'market_value',
                 description: '100% of market value is zakatable.',
-                scholarly_basis: "Ibn Qudama in Al-Mughni: trade goods (\'urūḍ al-tijāra) are valued at market price on the assessment date. Stocks represent ownership in company assets and are classified as trade goods. The market price is the authoritative valuation.",
+                scholarly_basis: "Trade goods are zakatable (Al-Mughni 3/58-61, as cited at dorar.net/feqhia/2178 and 2180). Classical books don't mention shares. Some modern scholars, such as Abu Zahra and Khallaf, count them as trade goods (https://ejournal.uin-malang.ac.id/index.php/jurisdictie/article/download/1734/pdf, p. 76). Applying that to the Hanbali school is ZakatFlow's reading.",
             },
             reits_rate: 1.0,
             dividends: {
@@ -143,14 +142,11 @@ export const HANBALI_CONFIG: ZakatMethodologyConfig = {
                 description: 'Dividends zakatable.',
             },
             description: 'All investments at full market value.',
-            scholarly_basis: "Hanbali fiqh: stocks are trade goods (\'urūḍ al-tijāra). Ibn Qudama: \"Trade goods are valued at their market price on the day the Hawl is complete.\" Al-Mardawi confirms this in Al-Insaf.",
+            scholarly_basis: "Trade goods are valued at their market price when Zakat is due, not at what they cost (Al-Mawsu'a al-Fiqhiyya 23/275, as cited at dorar.net/feqhia/2194).",
             tooltip: '100% of market value is zakatable.',
             guidance: {
                 why: 'Shares are trade goods, so they count at their market price on the day your Zakat year ends.',
-                sources: [
-                    { title: 'Ibn Qudama, Al-Mughni' },
-                ],
-                basis: 'published',
+                basis: 'our_reading',
             },
         },
 
@@ -166,14 +162,11 @@ export const HANBALI_CONFIG: ZakatMethodologyConfig = {
             roth_earnings_tax_free_age: 59.5,
             distributions_always_zakatable: true,
             description: 'Net accessible: balance minus taxes and penalties.',
-            scholarly_basis: "Contemporary Hanbali application of milk tām (complete ownership). Ibn Qudama in Al-Mughni establishes that Zakat requires the owner to have actual authority (taṣarruf) over the wealth. Retirement funds subject to withdrawal penalties lack full authority — the net accessible amount after deducting penalties and taxes represents the owner's true claim. This aligns with the Hanbali principle that Zakat is due on wealth over which the owner has tamakkun (established ability to use).",
+            scholarly_basis: "ZakatFlow's reading. We found no published ruling of the school on retirement accounts. The reading rests on the idea that Zakat needs real authority over the wealth, which penalties and taxes limit.",
             tooltip: 'Net accessible: balance minus taxes and penalties.',
             guidance: {
                 why: 'Zakat needs real authority over the wealth. Tax and penalties limit that authority, so they are taken off first.',
-                sources: [
-                    { title: 'Ibn Qudama, Al-Mughni' },
-                ],
-                basis: 'published',
+                basis: 'our_reading',
             },
         },
 
@@ -195,12 +188,12 @@ export const HANBALI_CONFIG: ZakatMethodologyConfig = {
             inventory_rate: 1.0,
             fixed_assets_rate: 0.0,
             description: 'Cash, receivables, inventory zakatable. Fixed assets exempt.',
-            scholarly_basis: "Ibn Qudama in Al-Mughni: trade goods (\'urūḍ al-tijāra) including inventory and receivables are zakatable at market value. Fixed assets used in production are exempt as they are tools of the trade (ālāt al-ḥirfa), not items intended for sale.",
+            scholarly_basis: "Zakat is due on goods for sale, cash and debts that can be collected (dorar.net/feqhia/2200, citing Al-Furu' 4/193 and Al-Mughni 3/58). Equipment that is used and not sold is not trade goods.",
             tooltip: 'Cash, receivables, inventory zakatable. Fixed assets exempt.',
             guidance: {
                 why: 'Goods for sale count at their market price. Equipment is a tool of the trade, not something to sell.',
                 sources: [
-                    { title: 'Ibn Qudama, Al-Mughni' },
+                    { title: "Ibn Muflih, Al-Furu' 4/193, as cited by Dorar", url: 'https://dorar.net/feqhia/2200' },
                 ],
                 basis: 'published',
             },
@@ -212,13 +205,13 @@ export const HANBALI_CONFIG: ZakatMethodologyConfig = {
             bad_debt_on_recovery: true,
             bad_debt_past_years: true,
             description: 'Good debts (on a solvent, acknowledging debtor) are fully zakatable. Bad debts are not zakatable until actually recovered. Zakat is then due for every year the debt was owed.',
-            scholarly_basis: "Ibn Qudama in Al-Mughni: debts owed to you are classified by the debtor's condition. A debt on a solvent, acknowledging debtor (mūsir mu'tarif) is zakatable — the owner pays Zakat annually. A debt on an insolvent or denying debtor: two narrations from Imam Ahmad. Al-Mardawi in Al-Insaf calls Zakat for the past years the correct view of the school (quoted in Al-Zawa'id 'ala Zad al-Mustaqni', p. 209, https://shamela.ws/book/808/213). The other is that nothing is due, which Ibn Taymiyyah chose. Some modern scholars, such as Ibn 'Uthaymin, hold that one year is due (https://islamqa.info/en/answers/125854).",
+            scholarly_basis: "A debt owed by someone who is able and willing to pay is zakatable every year (Al-Mughni 3/70-71 and Al-Furu' 3/450, as cited at dorar.net/feqhia/2111). A debt on an insolvent or denying debtor: two narrations from Imam Ahmad. Al-Mardawi in Al-Insaf calls Zakat for the past years the correct view of the school (quoted in Al-Zawa'id 'ala Zad al-Mustaqni', p. 209, https://shamela.ws/book/808/213). The other is that nothing is due, which Ibn Taymiyyah chose. Some modern scholars, such as Ibn 'Uthaymin, hold that one year is due (https://islamqa.info/en/answers/125854).",
             tooltip: 'Good debts zakatable. Bad debts upon recovery, for every year they were owed.',
             guidance: {
                 why: 'A loan that will be repaid is as good as money you hold. For a doubtful one that is repaid, two views are reported from Imam Ahmad: nothing for the past years, or Zakat for all of them. This calculator follows the second, the correct view of the school in Al-Insaf. Each year counts what is left after the Zakat of the year before.',
                 sources: [
                     { title: "Al-Mardawi, Al-Insaf, as quoted in Al-Zawa'id, p. 209", url: 'https://shamela.ws/book/808/213' },
-                    { title: 'Ibn Qudama, Al-Mughni' },
+                    { title: 'Ibn Qudama, Al-Mughni 3/70-71, as cited by Dorar', url: 'https://dorar.net/feqhia/2111' },
                 ],
                 basis: 'published',
             },
@@ -251,14 +244,14 @@ export const HANBALI_CONFIG: ZakatMethodologyConfig = {
                 taxes: 'full',
             },
             description: 'Full deduction: all debts offset zakatable wealth (similar to Hanafi). Long-term loans deduct the next 12 monthly payments. Living expenses deduct one month, because money kept for later needs is still zakatable.',
-            scholarly_basis: "Hanbali Position (Ibn Qudama, Al-Mughni): Debts prevent Zakat obligation because they negate ownership (milk). \"There is no Zakat on wealth that is practically owned by another (via debt).\" Ibn Taymiyyah in Majmu' al-Fatawa concurs: \"Debt reduces the zakatable estate because the debtor is not truly wealthy (ghanī) in respect of what he owes.\" This applies to all categories of personal debt — the debt is deducted before assessing whether the remaining wealth reaches Nisab. The school itself does not separate deferred debt from debt due now (Al-Samarri, Al-Mustaw'ib 3/197, as cited at alukah.net/sharia/0/70375). Deducting only the coming year of a long-term loan is a contemporary limit: Al-Ghufaili, Nawazil al-Zakat, pp. 72-75, deducts the yearly installment and not the later ones (summary at saaid.org/twitter/205.htm). Future living costs are not a debt: Ibn Baz holds that wealth saved to marry, build a home or for other purposes is subject to Zakat (Majmu' al-Fatawa 14/130, islamqa.info/en/answers/93251).",
+            scholarly_basis: "Debt prevents Zakat in the school (Al-Insaf 3/24, as cited at https://journals.ekb.eg/article_295999_6af7f40aaecdc4009939df77908d183e.pdf). The school itself does not separate deferred debt from debt due now (Al-Samarri, Al-Mustaw'ib 3/197, as cited at alukah.net/sharia/0/70375). Deducting only the coming year of a long-term loan is a contemporary limit: Al-Ghufaili, Nawazil al-Zakat, pp. 72-75, deducts the yearly installment and not the later ones (summary at saaid.org/twitter/205.htm). Future living costs are not a debt: Ibn Baz holds that wealth saved to marry, build a home or for other purposes is subject to Zakat (Majmu' al-Fatawa 14/130, islamqa.info/en/answers/93251).",
         },
         description: 'Hanbali: full debt deduction, similar to Hanafi position. Long-term loans deduct the next 12 monthly payments, and living expenses deduct one month.',
         tooltip: 'Full deduction: all debts offset zakatable wealth (similar to Hanafi).',
         guidance: {
             why: "What you owe belongs to someone else, so it isn't fully your wealth.",
             sources: [
-                { title: 'Ibn Qudama, Al-Mughni' },
+                { title: 'Al-Mardawi, Al-Insaf 3/24, as cited in a journal article', url: 'https://journals.ekb.eg/article_295999_6af7f40aaecdc4009939df77908d183e.pdf' },
             ],
             basis: 'published',
         },

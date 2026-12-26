@@ -264,8 +264,8 @@ export const stocks = {
     },
     rule30: {
         title: "The 30% Rule (Bradford Mode)",
-        standard: "AAOIFI Shariah Standard 35",
-        description: "For passive investments, Zakat is due only on the underlying zakatable assets of the company (cash, receivables, inventory). Research shows this averages ~30% of market cap for Shariah-compliant companies.",
+        standard: "Sheikh Joe Bradford",
+        description: "For passive investments, Zakat is due only on the underlying zakatable assets of the company (cash, receivables, inventory). Sheikh Joe Bradford reports a market survey that puts these at 25% to 30% of a company's market value, and uses 30% as a buffer. AAOIFI Shariah Standard 35 allows an estimate, but we found no source in which it sets a percentage.",
         formula: "Market Value × 30% Proxy × 2.5% Rate = 0.75% effective rate",
         effectiveRate: "Effective rate: 0.75% of the value of your shares",
         alternativeProxy: "NZF UK uses a 25% proxy (0.625% effective rate). Both are scholarly approximations.",
@@ -338,9 +338,9 @@ export const retirement = {
             ]
         },
         {
-            title: "AMJA, Al-Qaradawi and the four schools",
+            title: "AMJA, Al-Qaradawi, Maliki and Hanbali",
             description: "Zakat is due on the 'Net Accessible Value' (balance minus taxes/penalties).",
-            basis: "AMJA Fatwa #77832: Despite penalties, the wealth is legally owned. Dr. Yusuf Al-Qaradawi similarly supports Zakat on the net accessible amount. The penalty is merely a cost of liquidation, not a Shariah-valid barrier.",
+            basis: "AMJA Fatwa #77832: Despite penalties, the wealth is legally owned. For Dr. Yusuf Al-Qaradawi and the Maliki and Hanbali schools this is our reading, because we found no published ruling. The penalty is merely a cost of liquidation, not a Shariah-valid barrier.",
             steps: [
                 "1. Take Vested Balance only (not employer unvested match)",
                 "2. Deduct applicable Taxes and Penalties",
@@ -353,9 +353,9 @@ export const retirement = {
             ]
         },
         {
-            title: "Imam Tahir Anwar",
+            title: "Imam Tahir Anwar, Hanafi and Shafi'i",
             description: "Zakat is due on the full vested balance, at any age.",
-            basis: "The Hanafi principle of strong ownership (milk tām): taxes and penalties that a government sets do not take away your ownership.",
+            basis: "The Hanafi principle of strong ownership (milk tām): taxes and penalties that a government sets do not take away your ownership. SeekersGuidance (Hanafi, and citing Al-Nawawi's Minhaj) and Mufti Ebrahim Desai also count the full balance, and deduct tax and penalties only for money you do take out early.",
             steps: ["1. Take the vested balance", "2. Pay 2.5% on all of it, every year"],
             principles: ["You own the full vested balance", "Penalties do not change ownership"]
         },
@@ -397,7 +397,7 @@ export const retirement = {
         points: [
             { label: "529 Plans, AMJA", text: education(ZAKAT_PRESETS.amja) },
             { label: "529 Plans, Sheikh Joe Bradford", text: education(ZAKAT_PRESETS.bradford) },
-            { label: "529 Plans, other methods", text: "Methods that count what you could take out of a retirement account today follow AMJA here. We found no ruling by Imam Tahir Anwar, so ask a Hanafi scholar." },
+            { label: "529 Plans, other methods", text: "Methods that count what you could take out of a retirement account today follow AMJA here. So do Hanafi and Shafi'i, because we found no ruling of these schools. We found no ruling by Imam Tahir Anwar, so ask a Hanafi scholar." },
             { label: "Shariah Compliance", text: "Verify the underlying investments are halal. Many 529 plans invest in bonds or mixed funds." },
             { label: "Coverdell ESA", text: "A similar account to a 529 plan. Ask a scholar whether the same rule applies." },
             { label: "UTMA/UGMA", text: "Belongs to the child. Leave it out of your household calculation. Children are encouraged to work out their own Zakat separately." }
@@ -810,7 +810,7 @@ export const references = {
         list: [
             { name: "Sheikh Joe Bradford", text: "\"Simple Zakat Guide: Understand and Calculate Your Zakat\" (3rd Ed., March 2022) — A comprehensive book and methodology for American Muslims.", link: { url: "https://simplezakatguide.com/", display: "simplezakatguide.com" } },
             { name: "Assembly of Muslim Jurists of America (AMJA)", text: "Fatwas on Zakat, retirement accounts, mortgage deduction, and contemporary financial instruments. Fatwa #77832 on Retirement Accounts.", link: { url: "https://www.amjaonline.org", display: "amjaonline.org" } },
-            { name: "AAOIFI Shariah Standard 35", text: "\"Zakah\" — Technical standard from the Accounting and Auditing Organization for Islamic Financial Institutions. Source of the 30% rule for passive investments." },
+            { name: "AAOIFI Shariah Standard 35", text: "\"Zakah\" — Technical standard from the Accounting and Auditing Organization for Islamic Financial Institutions. Allows the zakatable share of a company to be estimated." },
             { name: "Islamic Finance Guru", text: "Detailed guides on Zakat for cryptocurrency, investments, and modern assets.", link: { url: "https://www.islamicfinanceguru.com", display: "islamicfinanceguru.com" } },
             { name: "National Zakat Foundation (NZF UK)", text: "Practical Zakat calculation guidance and scholarly resources.", link: { url: "https://nzf.org.uk", display: "nzf.org.uk" } },
             { name: "Zakat.fyi", text: "Modern Zakat calculation resources and educational content." }

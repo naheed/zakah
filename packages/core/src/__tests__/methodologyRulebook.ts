@@ -26,9 +26,9 @@ const LOANS_OWED_TO_YOU = row(1.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0);
 const LAND_BANKING = row(0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0);
 // Bradford: only what the pool pays out, or its sale proceeds
 const LIQUIDITY_POOL = row(0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0);
-// 25% tax, plus the 10% early withdrawal penalty under 59½. UK: 27% at any age, with no tax or penalty
-const RETIREMENT_UNDER = row(0.0, 0.65, 0.65, 0.65, 0.65, 0.65, 1.0, 0.65, 0.27);
-const RETIREMENT_OVER = row(0.3, 0.75, 0.75, 0.75, 0.75, 0.75, 1.0, 0.75, 0.27);
+// Hanafi, Shafi'i and Tahir Anwar: the full balance. Others: 25% tax, plus the 10% early withdrawal penalty under 59½. UK: 27% at any age, with no tax or penalty
+const RETIREMENT_UNDER = row(0.0, 1.0, 1.0, 0.65, 0.65, 0.65, 1.0, 0.65, 0.27);
+const RETIREMENT_OVER = row(0.3, 1.0, 1.0, 0.75, 0.75, 0.75, 1.0, 0.75, 0.27);
 
 /** Share of each asset that counts as zakatable wealth: [under 59½, over 59½]. */
 export const ASSET_SHARES = {

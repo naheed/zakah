@@ -38,6 +38,17 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 - **AMJA's source**: The link opened a fatwa about medical care. It now opens the fatwa on 401(k) plans and shares.
 
+## [Full 401(k) balance for Hanafi and Shafi'i, and corrected sources] - 2026-12-26
+
+### Changed
+- **401(k) and IRA, Hanafi and Shafi'i**: The full vested balance now counts at any age. Taxes and the early withdrawal penalty were deducted before, so totals with a retirement account are higher. For example, $100,000 in a 401(k) under 59½ with a 25% tax rate goes from $1,625 to $2,500. SeekersGuidance and Mufti Ebrahim Desai count the full balance. The other methods don't change. 529 plans still count at what you could withdraw.
+- **Chat apps**: The note about being under 59½ now appears only for methods where age changes the amount.
+
+### Fixed
+- **Sources**: Checked the citations of every method. Quotations and pages that we couldn't find are now paraphrased or say where they are cited, and rules without a published ruling say that they are ZakatFlow's reading. This changes no amount.
+- **30% share of long-term investments**: The figure comes from a market survey that Sheikh Joe Bradford reports. AAOIFI Shariah Standard 35 only allows an estimate.
+- **Al-Qaradawi**: The page that was cited for retirement accounts gives the answers of two other scholars. His rules for these accounts, for the 30% share and for the 12-month limit on loans are now marked as ZakatFlow's reading.
+
 ## [Terms: indemnification] - 2026-12-26
 
 ### Fixed

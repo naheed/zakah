@@ -20,13 +20,13 @@ const EXPECTED = {
     // 45,000 + 87,000 + 180,000 + 268,000 - 41,000
     maliki: 13475,
     hanbali: 13475,
-    // as above, plus 8,000 jewelry
-    hanafi: 13675,
+    // 45,000 + 87,000 + 180,000 + 380,000 full retirement + 8,000 jewelry - 41,000
+    hanafi: 16475,
     // 45,000 + 12,000 rent + 75,000 land + 8,000 jewelry + 25% of 180,000 + 27% of 380,000 retirement - 41,000 (12 mortgage payments + card)
     uk_nzf: 6165,
-    // no debts deducted
-    shafii: 14500,
-    // 700,000 - 8,000
+    // 700,000 - 8,000 jewelry, no debts deducted
+    shafii: 17300,
+    // 700,000 - 8,000 debts
     tahir_anwar: 17300,
 };
 
@@ -54,6 +54,6 @@ describe('Ahmed case study', () => {
     it('quotes the lowest and highest results in the summary', () => {
         const results = getAhmedResults();
         expect(results.map(r => r.zakatDue)).toEqual([...results.map(r => r.zakatDue)].sort((a, b) => a - b));
-        expect(getAhmedSummary()).toContain('from $3,225 (Sheikh Joe Bradford) to $17,300 (Imam Tahir Anwar)');
+        expect(getAhmedSummary()).toContain('from $3,225 (Sheikh Joe Bradford) to $17,300 (Imam Tahir Anwar and Shafi\'i)');
     });
 });

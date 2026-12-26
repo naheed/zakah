@@ -42,7 +42,7 @@ export type MethodologyThresholds = z.infer<typeof ThresholdsSchema>;
 /**
  * Passive investment treatment philosophy.
  * - 'market_value': Classical view — rate applies to full market value.
- * - 'underlying_assets': Proxy view — rate estimates underlying zakatable company assets (AAOIFI 30% rule).
+ * - 'underlying_assets': Proxy view — rate estimates underlying zakatable company assets (for example, Sheikh Joe Bradford's 30%).
  * - 'income_only': Exploited-asset view — only dividends/income are zakatable, not principal (AMJA).
  */
 export type PassiveInvestmentTreatment = 'market_value' | 'underlying_assets' | 'income_only';

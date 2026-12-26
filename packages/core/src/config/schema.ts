@@ -313,11 +313,11 @@ export const AssetsSchema = z.object({
         passive_investments: z.object({
             /** Zakatable portion of market value. 1.0 = full market value, 0.30 = 30% proxy, 0.0 = income only. */
             rate: z.number().min(0).max(1)
-                .describe("Zakatable portion of passive investment market value. 1.0 = full market value (classical). 0.30 = 30% proxy for underlying assets (AAOIFI/Bradford). 0.0 = income/dividends only (exploited asset view)."),
+                .describe("Zakatable portion of passive investment market value. 1.0 = full market value (classical). 0.30 = 30% proxy for underlying assets (Bradford). 0.0 = income/dividends only (exploited asset view)."),
             /**
              * Treatment philosophy for passive investments.
              * - 'market_value': Rate applies to full market value (classical madhabs).
-             * - 'underlying_assets': Rate is a proxy for underlying zakatable company assets (AAOIFI 30% rule).
+             * - 'underlying_assets': Rate is a proxy for underlying zakatable company assets (for example, Sheikh Joe Bradford's 30%).
              * - 'income_only': Only dividends/distributions are zakatable; principal market value exempt (AMJA exploited-asset view).
              */
             treatment: z.enum(['market_value', 'underlying_assets', 'income_only'])
@@ -369,7 +369,7 @@ export const AssetsSchema = z.object({
     retirement: z.object({
         /**
          * Primary zakatability method for tax-deferred retirement accounts (401k, Traditional IRA).
-         * - 'full': 100% of vested balance (strong ownership / Hanafi view).
+         * - 'full': 100% of vested balance (Imam Tahir Anwar, Hanafi, Shafi'i).
          * - 'net_accessible': Balance minus taxes and penalties (AMJA/Fiqh Council standard).
          * - 'conditional_age': Exempt below a threshold age, then apply post_threshold_method (Bradford).
          * - 'deferred_upon_access': Zakat due only when funds are withdrawn (Māl ḍimār view).
