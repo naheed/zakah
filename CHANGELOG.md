@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [What counts and what is taken off] - 2026-12-26
+
+### Changed
+- **How it was worked out**: The result and the PDF now show two groups, what counts and what is taken off, each with a total. Debts were in one list with the amounts that count and had a minus sign, so they looked like negative values. No amount changes.
+
 ## [Why the result is $0] - 2026-12-26
 
 ### Added

@@ -96,7 +96,7 @@ test('the results open on the amount, and show how it was worked out', async ({ 
         const { left, top, height } = el.getBoundingClientRect();
         return el.contains(document.elementFromPoint(left + 10, top + height / 2));
     })).toBe(true);
-    await expect(page.getByTestId('worked-out').locator('dd')).toHaveText(['$62,000', '$6,000', '$0', '$5,000', '−$500', '$72,500']);
+    await expect(page.getByTestId('worked-out').locator('dd')).toHaveText(['$62,000', '$6,000', '$0', '$5,000', '$73,000', '$500', '$500', '$72,500']);
     await page.getByRole('button', { name: 'Edit amounts' }).click();
     await expect(page.getByTestId('checking-accounts-input')).toHaveValue('62,000');
 });

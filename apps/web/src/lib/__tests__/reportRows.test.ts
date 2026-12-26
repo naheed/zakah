@@ -34,7 +34,7 @@ vi.mock('@react-pdf/renderer', () => {
 
 import { ZakatPDFDocumentV2 } from '@/components/zakat/ZakatPDFDocumentV2';
 import { generateCSV, type MetalPricesForExport } from '../csvExport';
-import { getDebtConditions, getDebtRows, getGiveAway, getLiabilityRows, getNothingDueText, getReportAssets, getReportRows, getReportSum, getZakatFormula } from '../reportRows';
+import { getDebtConditions, getDebtRows, getGiveAway, getLiabilityRows, getNothingDueText, getReportAssets, getReportRows, getReportSum, getWealthReason, getZakatFormula } from '../reportRows';
 
 const format = (amount: number) => formatCurrency(amount, 'USD', 0);
 const total = (values: number[]) => values.reduce((sum, value) => sum + value, 0);
@@ -129,6 +129,10 @@ describe.each(MADHABS.flatMap(madhab => [[madhab, false], [madhab, true]] as con
             expect(pdf).toContain(label);
             expect(pdf).toContain(reason);
         }
+        // Debts are shown as amounts taken off, not as negative values
+        expect(pdf).not.toMatch(/[-−] ?\$/);
+        expect(pdf).toMatch(/What counts .*Total that counts.* What is taken off .*Total taken off.*Zakatable wealth/s);
+        for (const amount of [result.totalAssets, result.totalLiabilities]) expect(pdf).toContain(format(amount));
         for (const text of [format(result.zakatDue), getZakatFormula(data, result, format), 'Aisha', '$3,000.00', '$30.50', 'Dec 25, 2026']) expect(pdf).toContain(text);
         expect(pdf).toContain('Give $40 to charity as well');
         expect(pdf).not.toMatch(/undefined|NaN|\[object/);
@@ -225,4 +229,22 @@ it('says why nothing is due', () => {
     expect(text({ checkingAccounts: 12_000, monthlyMortgage: 1_100 })).toBe('Your method takes off $13,200 for debts and costs. That uses up all of the $12,000 that counts, so no Zakat is due.');
     expect(text({ checkingAccounts: 1_000, creditCardBalance: 900 })).toMatch(/^The zakatable wealth is \$100, after \$900 for debts and costs\. That is below the nisab/);
     expect(text({ checkingAccounts: 100 })).toMatch(/^The zakatable wealth is \$100\. That is below the nisab/);
+});
+
+describe.each(MADHABS)('%s, when debts are more than what counts', (madhab) => {
+    const data = { ...defaultFormData, madhab, checkingAccounts: 1_000, creditCardBalance: 5_000, monthlyMortgage: 900 };
+    const result = calculateZakat(data);
+
+    it('no amount is negative', () => {
+        const amounts = [result.totalAssets, result.totalLiabilities, result.netZakatableWealth, result.zakatDue, ...getReportRows(data, result, format).map(row => row.counted), ...getDebtRows(data, format).map(row => row.deduction)];
+        for (const amount of amounts) expect(amount).toBeGreaterThanOrEqual(0);
+        const pdf = textOf(ZakatPDFDocumentV2({ report: createZakatReport(data, result), metalPrices: { goldPrice: 3000, silverPrice: 30, lastUpdated: null } }));
+        expect(pdf).not.toMatch(/[-−] ?\$/);
+    });
+
+    it('says how the wealth that is left follows from the totals', () => {
+        expect(getWealthReason(result, format)).toBe(result.totalLiabilities > 0 ? 'More is taken off than counts, so nothing is left.' : null);
+        const richer = calculateZakat({ ...data, checkingAccounts: 50_000 });
+        expect(getWealthReason(richer, format)).toBe(richer.totalLiabilities > 0 ? `$50,000 less ${format(richer.totalLiabilities)}.` : null);
+    });
 });
