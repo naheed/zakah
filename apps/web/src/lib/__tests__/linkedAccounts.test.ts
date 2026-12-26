@@ -14,9 +14,8 @@ vi.mock('@/integrations/supabase/runtimeClient', () => ({
 }));
 
 import { useAssetPersistence } from '@/hooks/useAssetPersistence';
-import { getAccountKey } from '../accountKey';
 import { mapLineItemsToFormData, savedAccountNotice } from '../accountImportMapper';
-import { persistPlaidData, type PlaidAccountPayload } from '../plaidEncryptedPersistence';
+import { toStatements, type PlaidAccountPayload } from '../linkedStatements';
 
 let db: FakeDatabase;
 beforeEach(() => {
@@ -35,7 +34,9 @@ const link = async (type: string, subtype: string | null) => {
         account_id: 'a', name: 'Linked', official_name: null, type, subtype, mask: '1', balance_current: 5000,
         balance_available: null, balance_iso_currency_code: 'USD', is_active_trader: false,
     };
-    expect(await persistPlaidData('item', [account], [], await getAccountKey(ME.id), 'portfolio')).toEqual({ success: true });
+    const { result } = renderHook(() => useAssetPersistence());
+    const [statement] = toStatements([account], []);
+    expect(await result.current.saveStatement(statement, 'PLAID_API')).toMatchObject({ success: true });
 };
 /** An account saved before encryption. */
 const saveReadable = (type: string, items: { snapshot_id: string; amount: number; zakat_category: string }[]) => {
@@ -63,7 +64,10 @@ it.each([
     ['investment', 'hsa', { hsaBalance: 5000 }],
 ])('imports the balance of a linked %s account (%s) as %o', async (type, subtype, expected) => {
     await link(type, subtype);
-    const [account] = await load();
+    await link(type, subtype); // Linking again does not add the account again
+    const accounts = await load();
+    expect(accounts).toHaveLength(1);
+    const [account] = accounts;
     expect(mapLineItemsToFormData(account.lineItems, account.type)).toEqual(expected);
     if (type === 'loan') expect(savedAccountNotice(account.lineItems, account.type)).toMatch(/monthly payment/);
 });

@@ -37,6 +37,7 @@ import { SetupStep } from './SetupStep';
 import { TaxStep } from './TaxStep';
 import { TrustsStep } from './TrustsStep';
 
+vi.mock('../FillIn', () => ({ FillIn: () => null }));
 vi.mock('../AssetStepWrapper', () => ({
     AssetStepWrapper: ({ children, householdReminder }: { children: ReactNode; householdReminder?: string }) => (
         <div><p data-testid="reminder">{householdReminder}</p>{children}</div>
@@ -56,14 +57,14 @@ afterEach(cleanup);
 
 describe('Household mode covers you and your spouse, not children', () => {
     it.each(Object.entries(STEPS))('%s asks for you and your spouse and leaves children out', (_name, Step) => {
-        const { container } = render(<Step data={HOUSEHOLD} updateData={vi.fn()} uploadedDocuments={[]} onDocumentAdded={vi.fn()} onRemoveDocument={vi.fn()} />);
+        const { container } = render(<Step data={HOUSEHOLD} updateData={vi.fn()} uploadedDocuments={[]} onStatementsAdded={vi.fn()} onRemoveDocument={vi.fn()} />);
         expect(screen.getByTestId('reminder').textContent).toMatch(/you and your spouse.*\. Leave out .*child/);
         expect(container.textContent).not.toMatch(/family members|and children/i);
     });
 
     it('explains the choice without a ruling on children', () => {
         const updateData = vi.fn();
-        const { container } = render(<SetupStep data={HOUSEHOLD} updateData={updateData} />);
+        const { container } = render(<SetupStep uploadedDocuments={[]} onStatementsAdded={() => 0} onRemoveDocument={() => undefined} data={HOUSEHOLD} updateData={updateData} />);
         fireEvent.click(screen.getByRole('button', { name: 'Change' }));
         expect(container.textContent).toContain('Enter the total for both of you. Leave out assets that belong to your children.');
         fireEvent.click(screen.getByRole('button', { name: 'Why? Families and Zakat' }));

@@ -18,10 +18,11 @@
 import { useCallback, useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ZAKAT_PRESETS, ZakatFormData, calculateZakat, defaultFormData } from '@zakatflow/core';
 import { applyFormUpdates } from '@/lib/formUpdates';
 import { SimpleModeStep } from './SimpleModeStep';
+vi.mock('../FillIn', () => ({ FillIn: () => null }));
 
 let latest: ZakatFormData;
 
@@ -32,7 +33,7 @@ function Harness({ initial }: { initial: Partial<ZakatFormData> }) {
     [],
   );
   latest = data;
-  return <SimpleModeStep data={data} updateData={updateData} />;
+  return <SimpleModeStep uploadedDocuments={[]} onStatementsAdded={() => 0} onRemoveDocument={() => undefined} data={data} updateData={updateData} />;
 }
 
 function estimate(madhab: string, amounts: Record<string, number>, initial: Partial<ZakatFormData> = {}) {

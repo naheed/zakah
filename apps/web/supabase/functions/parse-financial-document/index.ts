@@ -11,7 +11,7 @@ import {
 
 // --- Rate Limiting ---
 const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
-const RATE_LIMIT_MAX = 10;
+const RATE_LIMIT_MAX = 30; // A person can choose several statements at once
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 
 /** 10 MB, which is a third longer once the file is written as text. */

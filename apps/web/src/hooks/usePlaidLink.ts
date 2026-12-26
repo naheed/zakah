@@ -16,26 +16,22 @@
  */
 
 /**
- * usePlaidLink Hook
- *
- * Handles Plaid Link integration:
- * - Fetches Link token from Supabase Edge Function
- * - Opens Plaid Link modal
- * - Exchanges public token on success
- * - Persists accounts and holdings encrypted with the account's key
- *
- * @see docs/PLAID_USER_KEY_ENCRYPTION.md
+ * Opens Plaid Link, where a person signs in to their bank, and returns the balances and holdings as
+ * statements. The server reads them once and then ends the connection. Nothing is saved here.
  */
 
 import { useState, useCallback } from 'react';
-import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { getAccountKey } from '@/lib/accountKey';
 import { getPersistenceMode } from '@/lib/CryptoService';
 import { supabase } from '@/integrations/supabase/runtimeClient';
-import { persistPlaidData } from '@/lib/plaidEncryptedPersistence';
-import { DEVICE_ONLY, getOrCreatePortfolio } from '@/hooks/useAssetPersistence';
+import { toStatements } from '@/lib/linkedStatements';
+import type { NewStatement } from '@/lib/statements';
+import { DEVICE_ONLY } from '@/hooks/useAssetPersistence';
 import { trackEvent } from '@/lib/analytics';
+
+/** Plaid shows only the companies that offer what we ask for, so a person says which kind theirs is. */
+export type LinkKind = 'bank' | 'investments';
 
 export type PlaidLinkStatus = 'idle' | 'loading_token' | 'ready' | 'open' | 'exchanging' | 'success' | 'error';
 
@@ -65,18 +61,9 @@ declare global {
     }
 }
 
-interface PlaidLinkResult {
-    success: boolean;
-    itemId?: string;
-    accountsCount?: number;
-    error?: string;
-}
-
 export function usePlaidLink() {
-    const { toast } = useToast();
     const { user } = useAuth();
     const [status, setStatus] = useState<PlaidLinkStatus>('idle');
-    const [linkToken, setLinkToken] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
 
     const getAccessToken = useCallback(async () => {
@@ -109,177 +96,52 @@ export function usePlaidLink() {
         return token;
     }, []);
 
-    /**
-     * Step 1: Get a Link token from our Edge Function
-     */
-    const initializePlaid = useCallback(async () => {
-        setStatus('loading_token');
+    const invoke = useCallback(async (name: string, body: object) => {
+        const { data, error } = await supabase.functions.invoke(name, { headers: { Authorization: `Bearer ${await getAccessToken()}` }, body });
+        if (error || data?.error) throw new Error(data?.error ?? 'Your bank could not be reached. Please try again.');
+        return data;
+    }, [getAccessToken]);
+
+    /** Returns the statements, or null if the person closed the window or something failed. */
+    const openPlaidLink = useCallback(async (kind: LinkKind, { mustSave = false } = {}): Promise<NewStatement[] | null> => {
         setError(null);
-
         try {
-            const accessToken = await getAccessToken();
+            if (!user) throw new Error('Please sign in to link your bank.');
+            if (mustSave) {
+                // Before the bank is linked, because otherwise nothing could be saved afterwards
+                if (await getPersistenceMode() === 'local') throw new Error(DEVICE_ONLY);
+                await getAccountKey(user.id);
+            }
+            setStatus('loading_token');
+            const { link_token: token } = await invoke('plaid-link-token', { kind });
+            const plaid = window.Plaid;
+            if (!plaid) throw new Error('Plaid could not be opened. Check whether something blocks cdn.plaid.com, such as an ad blocker.');
 
-            const { data, error: fnError } = await supabase.functions.invoke('plaid-link-token', {
-                headers: {
-                    Authorization: `Bearer ${accessToken}`,
-                },
+            setStatus('open');
+            const chosen = await new Promise<{ publicToken: string; metadata: PlaidLinkMetadata } | null>((resolve, reject) => {
+                plaid.create({
+                    token,
+                    onSuccess: (publicToken, metadata) => resolve({ publicToken, metadata }),
+                    onExit: err => err ? reject(new Error(err.display_message || 'Your bank could not be linked.')) : resolve(null),
+                }).open();
             });
-
-            if (fnError) {
-                throw new Error(fnError.message);
+            if (!chosen) {
+                setStatus('idle');
+                return null;
             }
 
-            if (data?.error) {
-                throw new Error(data.error);
-            }
-
-            setLinkToken(data.link_token);
-            setStatus('ready');
-            return data.link_token;
+            setStatus('exchanging');
+            const { accounts, holdings } = await invoke('plaid-exchange-token', { public_token: chosen.publicToken, read_once: true });
+            setStatus('success');
+            // Never the bank's name: analytics must not learn where a person banks
+            trackEvent('Plaid', 'plaid_investment_sync_success');
+            return toStatements(accounts ?? [], holdings ?? [], chosen.metadata.institution?.name);
         } catch (err) {
-            const errorMsg = err instanceof Error ? err.message : 'Failed to initialize Plaid';
-            setError(errorMsg);
             setStatus('error');
-            toast({
-                title: 'Connection failed',
-                description: errorMsg,
-                variant: 'destructive',
-            });
+            setError(err instanceof Error ? err.message : 'Your bank could not be linked.');
             return null;
         }
-    }, [getAccessToken, toast]);
+    }, [invoke, user]);
 
-    /**
-     * Step 2: Open Plaid Link (called by component when user clicks)
-     * This uses the Plaid Link JS SDK which must be loaded in the page
-     */
-    const openPlaidLink = useCallback(async (): Promise<PlaidLinkResult> => {
-        // These come first. Without them, the bank would be connected and nothing could be saved.
-        let key: CryptoKey;
-        let portfolioId: string;
-        try {
-            if (!user) throw new Error('Please sign in to connect your bank.');
-            if (await getPersistenceMode() === 'local') throw new Error(DEVICE_ONLY);
-            key = await getAccountKey(user.id);
-            portfolioId = await getOrCreatePortfolio(user.id);
-        } catch (err) {
-            const errorMsg = err instanceof Error ? err.message : 'Your encryption key could not be reached.';
-            setStatus('error');
-            setError(errorMsg);
-            return { success: false, error: errorMsg };
-        }
-
-        // Ensure we have a token
-        let token = linkToken;
-        if (!token) {
-            token = await initializePlaid();
-            if (!token) {
-                return { success: false, error: 'Failed to get Link token' };
-            }
-        }
-
-        setStatus('open');
-
-        return new Promise((resolve) => {
-            // Check if Plaid Link is loaded
-            if (typeof window === 'undefined' || !window.Plaid) {
-                setStatus('error');
-                setError('Plaid Link SDK not loaded');
-                resolve({ success: false, error: 'Plaid Link SDK not loaded' });
-                return;
-            }
-
-            const linkHandler = window.Plaid!.create({
-                token,
-                onSuccess: async (publicToken: string, metadata: PlaidLinkMetadata) => {
-                    setStatus('exchanging');
-
-                    try {
-                        const accessToken = await getAccessToken();
-
-                        // Exchange the public token (edge stores only plaid_items; returns accounts/holdings for client encrypt)
-                        const { data, error: exchangeError } = await supabase.functions.invoke('plaid-exchange-token', {
-                            headers: {
-                                Authorization: `Bearer ${accessToken}`,
-                            },
-                            body: {
-                                public_token: publicToken,
-                            },
-                        });
-
-                        if (exchangeError || data?.error) {
-                            throw new Error(exchangeError?.message || data?.error);
-                        }
-
-                        const plaidItemId = data.plaid_item_id ?? data.item_id;
-                        const accounts = data.accounts ?? [];
-                        const holdings = data.holdings ?? [];
-
-                        const persistResult = await persistPlaidData(
-                            plaidItemId, accounts, holdings, key, portfolioId, metadata.institution);
-                        if (!persistResult.success) {
-                            console.error('[Plaid] Saving failed:', persistResult.error);
-                            throw new Error('Your bank was connected, but its accounts could not be saved. Please try again.');
-                        }
-
-                        setStatus('success');
-                        toast({
-                            title: 'Bank connected!',
-                            description: `${metadata.institution?.name || 'Account'} linked successfully`,
-                        });
-
-                        // Never the bank's name: analytics must not learn where a person banks
-                        trackEvent('Plaid', 'plaid_investment_sync_success');
-
-                        resolve({
-                            success: true,
-                            itemId: plaidItemId,
-                            accountsCount: data.accounts_count ?? accounts.length,
-                        });
-                    } catch (err) {
-                        const errorMsg = err instanceof Error ? err.message : 'Failed to link account';
-                        setStatus('error');
-                        setError(errorMsg);
-                        toast({
-                            title: 'Connection failed',
-                            description: errorMsg,
-                            variant: 'destructive',
-                        });
-                        resolve({ success: false, error: errorMsg });
-                    }
-                },
-                onExit: (err: PlaidLinkExitError | null) => {
-                    if (err) {
-                        setStatus('error');
-                        setError(err.display_message || 'User exited Plaid Link');
-                    } else {
-                        setStatus('idle');
-                    }
-                    resolve({ success: false, error: err?.display_message });
-                },
-            });
-
-            linkHandler.open();
-        });
-    }, [getAccessToken, linkToken, initializePlaid, toast, user]);
-
-    /**
-     * Reset state
-     */
-    const reset = useCallback(() => {
-        setStatus('idle');
-        setLinkToken(null);
-        setError(null);
-    }, []);
-
-    return {
-        status,
-        error,
-        linkToken,
-        initializePlaid,
-        openPlaidLink,
-        reset,
-        isLoading: status === 'loading_token' || status === 'exchanging',
-        isReady: status === 'ready',
-    };
+    return { status, error, openPlaidLink, isLoading: status === 'loading_token' || status === 'exchanging' };
 }

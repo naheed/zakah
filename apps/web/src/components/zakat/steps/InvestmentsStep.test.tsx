@@ -31,7 +31,7 @@ let latest: ZakatFormData;
 function Harness({ madhab }: { madhab: Madhab }) {
   const [data, setData] = useState<ZakatFormData>({ ...defaultFormData, madhab });
   latest = data;
-  return <InvestmentsStep data={data} uploadedDocuments={[]} onDocumentAdded={() => false} onRemoveDocument={() => undefined} updateData={updates => setData(prev => ({ ...prev, ...updates }))} />;
+  return <InvestmentsStep data={data} uploadedDocuments={[]} onStatementsAdded={() => 0} onRemoveDocument={() => undefined} updateData={updates => setData(prev => ({ ...prev, ...updates }))} />;
 }
 
 const enter = (testId: string, value: string) => fireEvent.change(screen.getByTestId(testId), { target: { value } });

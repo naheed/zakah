@@ -22,6 +22,7 @@ import { toDay } from "@zakatflow/core";
 import { content } from "@/content";
 import { useAssetPersistence } from "@/hooks/useAssetPersistence";
 import { useAuth } from "@/hooks/useAuth";
+import type { NewStatement } from "@/lib/statements";
 import { useExtractionFlow } from "@/hooks/useExtractionFlow";
 import { useToast } from "@/hooks/use-toast";
 import { getPrimaryUrl } from "@/lib/domainConfig";
@@ -75,7 +76,7 @@ export default function AddAccount() {
           title={way ? WAYS[way].title : "Add an account"}
           parent={way ? { to: "/assets/add", label: "Add an account" } : { to: "/assets", label: "Accounts" }}
         />
-        {way === "bank" ? <PlaidMethod onSuccess={finish} />
+        {way === "bank" ? <LinkedBank onSaved={finish} />
           : way === "statement" ? <StatementUpload onSaved={finish} />
             : way === "typing" ? <TypedAccount onSaved={finish} />
               : (
@@ -89,6 +90,23 @@ export default function AddAccount() {
       <Footer />
     </div>
   );
+}
+
+function LinkedBank({ onSaved }: { onSaved: () => void }) {
+  const { toast } = useToast();
+  const { saveStatement } = useAssetPersistence();
+
+  const save = async (statements: NewStatement[]) => {
+    const failed: string[] = [];
+    // One at a time, because the first one can create the portfolio
+    for (const statement of statements) {
+      if (!(await saveStatement(statement, "PLAID_API")).success) failed.push(statement.accountName ?? statement.institutionName);
+    }
+    if (failed.length === 0) return onSaved();
+    toast({ title: "Not every account was saved", description: `Please try again. Missing: ${failed.join(", ")}`, variant: "destructive" });
+  };
+
+  return <PlaidMethod mustSave onLinked={save} />;
 }
 
 function StatementUpload({ onSaved }: { onSaved: () => void }) {
@@ -115,7 +133,7 @@ function StatementUpload({ onSaved }: { onSaved: () => void }) {
 
   return (
     <div className="space-y-6">
-      <p className="text-muted-foreground">PDF, PNG, JPG or WebP, up to 10 MB. AI reads the amounts, and you check them before we save them.</p>
+      <p className="text-muted-foreground">PDF, PNG, JPG or WebP, up to 10 MB. Google's AI reads the file, and you check the amounts before we save them.</p>
       {flow.isError && <p role="alert" className="text-destructive">{flow.error}</p>}
       <input ref={fileInput} type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" onChange={read} className="hidden" aria-label="Statement" />
       <Button onClick={() => fileInput.current?.click()} disabled={flow.isLoading}>
