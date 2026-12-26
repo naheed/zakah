@@ -302,6 +302,8 @@ export const UK_NZF_CONFIG: ZakatMethodologyConfig = {
         commercial_debt: 'fully_deductible',
         personal_debt: {
             deductible: true,
+            loans_only_in_hardship: true, // nzf.org.uk/knowledge/payment-of-zakat-deductible-liabilities
+            exclude_loan_interest: true, // The same page
             types: {
                 housing: '12_months',
                 student_loans: '12_months',
@@ -317,7 +319,7 @@ export const UK_NZF_CONFIG: ZakatMethodologyConfig = {
         description: 'Up to 12 months of repayments, without interest. NZF advises deducting them only if paying Zakat would make the repayments hard to afford. Upcoming living costs are not deducted.',
         tooltip: 'Up to 12 months of repayments, without interest. Upcoming living costs are not deducted.',
         guidance: {
-            why: "A lender of a long loan can't demand all of it now, so only the coming year of payments can lower your Zakat, without interest. Leave out a debt that you can comfortably repay after paying Zakat. Living costs that aren't due yet are not debts.",
+            why: "A lender of a long loan can't demand all of it now, so only the coming year of payments can lower your Zakat. Living costs that aren't due yet are not debts.",
             sources: [
                 { title: 'NZF, Deductible Liabilities', url: 'https://nzf.org.uk/knowledge/payment-of-zakat-deductible-liabilities/' },
             ],

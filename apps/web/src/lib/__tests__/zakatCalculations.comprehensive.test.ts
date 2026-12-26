@@ -755,7 +755,7 @@ describe('11. Liabilities - Madhab Differences ⭐', () => {
         expect(shafiiResult.zakatDue).toBe(750); // $30K * 2.5%
     });
 
-    it('Living expenses: current month for Bradford and Hanafi, 12 months for Al-Qaradawi', () => {
+    it('Living expenses: current month for Bradford, Hanafi and Al-Qaradawi', () => {
         const bradfordResult = calculateZakat({
             ...defaultFormData,
             madhab: 'bradford',
@@ -783,8 +783,8 @@ describe('11. Liabilities - Madhab Differences ⭐', () => {
             monthlyLivingExpenses: 1000,
         }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
 
-        // Al-Qaradawi: ($50K - $12K) * 2.5% = $950
-        expect(qaradawiResult.zakatDue).toBe(950);
+        // Al-Qaradawi: ($50K - $1K) * 2.5% = $1,225
+        expect(qaradawiResult.zakatDue).toBe(1225);
     });
 
     it('Unpaid bills: Immediate debt', () => {

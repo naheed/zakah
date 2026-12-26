@@ -86,7 +86,7 @@ export const FUND_SHARES: Record<FundType, PerMadhab> = {
 const DEDUCTED_ONCE = row(1, 1, 0, 1, 1, 1, 1, 1, 1);
 export const LIABILITY_MULTIPLIERS = {
     //                     bradford hanafi shafii maliki hanbali amja tahir qaradawi uk_nzf
-    monthlyLivingExpenses: row(1, 1, 0, 1, 1, 1, 1, 12, 0),
+    monthlyLivingExpenses: row(1, 1, 0, 1, 1, 1, 1, 1, 0),
     monthlyMortgage: row(1, 12, 0, 12, 12, 1, 1, 12, 12),
     studentLoansDue: row(1, 12, 0, 12, 12, 1, 1, 12, 12),
     insuranceExpenses: DEDUCTED_ONCE,

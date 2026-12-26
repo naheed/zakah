@@ -20,7 +20,7 @@ import { formatCurrency, ZakatReport } from "@zakatflow/core";
 import type { CalculatedAssetCategory, AssetItem } from "@zakatflow/core";
 import { format } from "date-fns";
 import { saveAs } from "file-saver";
-import { getLiabilityRows, getPastYearsNote, getReportAssets, getReportSum, type ReportAssetKey } from "@/lib/reportRows";
+import { getDebtConditions, getLiabilityRows, getPastYearsNote, getReportAssets, getReportSum, type ReportAssetKey } from "@/lib/reportRows";
 import { getAssetRuleExplanations, getMethodologyDisplayName } from "@zakatflow/core";
 
 export interface MetalPricesForExport {
@@ -140,6 +140,12 @@ export function generateCSV(
         liabilityRows.forEach(({ label, amount, deduction, rule }) => {
             rows.push(["Liability", safe(label), money(amount), money(deduction), safe(rule)]);
         });
+        rows.push([]);
+    }
+    const conditions = getDebtConditions(formData);
+    if (conditions.length > 0) {
+        rows.push(["CONDITIONS ON DEBTS"]);
+        conditions.forEach(text => rows.push([safe(text)]));
         rows.push([]);
     }
 

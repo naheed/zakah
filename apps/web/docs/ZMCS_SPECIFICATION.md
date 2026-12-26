@@ -304,6 +304,8 @@ Defines how debts are deducted from wealth.
 | `personal_debt.deductible` | boolean | Yes | Master switch for personal debt deduction. |
 | `personal_debt.cap` | `"none"` \| `"total_assets"` \| `"total_cash"` | No | Cap on total deduction. Every debt shrinks by the same share. |
 | `personal_debt.surplus_assets_first` | boolean | No | Whether debts are first set against belongings beyond the owner's needs (Maliki). The calculator asks for this before the amounts. Defaults to `false`. |
+| `personal_debt.loans_only_in_hardship` | boolean | No | Whether loan payments are deducted only if paying Zakat would make them hard to afford (UK, NZF guidance). Results that deduct them say so. Defaults to `false`. |
+| `personal_debt.exclude_loan_interest` | boolean | No | Whether the interest in a loan payment must be left out. The calculator asks for the payment without it. Defaults to `false`, which means that the method states no rule. |
 | `personal_debt.types.housing` | `"full"` \| `"12_months"` \| `"current_due"` \| `"none"` | No | Mortgage deduction rule. |
 | `personal_debt.types.student_loans` | `"full"` \| `"12_months"` \| `"current_due"` \| `"none"` | No | Student loan deduction. |
 | `personal_debt.types.credit_cards` | `"full"` \| `"none"` | No | Credit card deduction. |
@@ -475,7 +477,7 @@ Defines how debts are deducted from wealth.
 | **Hanafi/Hanbali** | Full deduction | 12 months | Full balance | One month |
 | **Imam Tahir Anwar** | Full deduction | This month only | Full balance | One month |
 | **Bradford** | Current due only | This month only | Full balance | One month |
-| **Al-Qaradawi** | 12-month rule | 12 months | Full balance | 12 months |
+| **Al-Qaradawi** | 12-month rule | 12 months | Full balance | One month |
 | **Maliki** | 12-month rule | 12 months | Full balance | One month |
 | **AMJA** | Current due only | This month only | Full balance | One month |
 | **Shafi'i** | No deduction | None | None | None |

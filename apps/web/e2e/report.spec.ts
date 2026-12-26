@@ -29,6 +29,21 @@ test('choosing another method shows the amount that the comparison promised', as
     await expectZakatDue(page, promised);
 });
 
+test('a $0 caused by debts shows its conditions before and after switching method', async ({ page }) => {
+    await page.goto(reportLink({ madhab: 'bradford', checkingAccounts: 12000, monthlyMortgage: 1000 }));
+    await expectZakatDue(page, '$275');
+    await expect(page.getByTestId('debt-conditions')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Compare methods' }).click();
+    for (const [name, condition] of [[/^Maliki/, 'beyond your needs'], [/^UK/, 'hard to afford']] as const) {
+        const method = page.getByRole('radio', { name });
+        await expect(page.locator('label', { has: method })).toContainText(condition);
+        await method.click();
+        await expectZakatDue(page, '$0');
+        await expect(page.getByTestId('debt-conditions')).toContainText(condition);
+        await expect(page.getByTestId('zakat-formula')).toContainText('uses up all of the $12,000 that counts');
+    }
+});
+
 test('the PDF can be downloaded', async ({ page }) => {
     await page.goto(reportLink(amounts));
     await expectZakatDue(page, '$1,813');

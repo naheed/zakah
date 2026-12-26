@@ -23,6 +23,8 @@ const NOT_CALCULATED: Record<string, string> = {
     'thresholds.nisab.year_rule': 'the calculator explains it, and the person decides if their hawl started again',
     'assets.real_estate.undecided.zakatable': 'the calculator explains which box a property belongs in',
     'liabilities.personal_debt.surplus_assets_first': 'the calculator asks for it before the debts are entered',
+    'liabilities.personal_debt.loans_only_in_hardship': 'the person decides if it applies, and the result says so',
+    'liabilities.personal_debt.exclude_loan_interest': 'the calculator asks for payments without the interest',
     'liabilities.commercial_debt': 'business debts are not asked for separately',
 };
 

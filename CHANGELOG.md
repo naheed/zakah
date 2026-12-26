@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Why the result is $0] - 2026-12-26
+
+### Added
+- **Conditions on debts**: The comparison, the result, the PDF and the spreadsheet now say what must be true for the debts that a method takes off. With Maliki, only what your belongings beyond your needs can't cover is taken off. With the UK method, paying Zakat would make loan payments hard to afford. The interest in a loan payment doesn't count with the UK and Al-Qaradawi methods.
+- **ZMCS v1.3.0**: Optional `loans_only_in_hardship` and `exclude_loan_interest` for personal debts. These two change no amount.
+
+### Changed
+- **Living costs, Al-Qaradawi**: The method takes off one month of living costs instead of 12, so some totals are higher. We found no source for 12 months of future costs. *Fiqh al-Zakah* exempts basic living costs from a year's salary, not from savings.
+
+### Fixed
+- **$0 results**: When debts and costs use up the wealth that counts, the result and the PDF say so.
+- **Hanbali source**: The config now names the source for deducting only the coming year of a long-term loan, and says that this limit is contemporary.
+
 ## [Reasons come from the method configs] - 2026-12-26
 
 ### Changed
