@@ -66,7 +66,7 @@ test('a calculation made after Start Over does not replace the saved report', as
     await page.getByRole('button', { name: 'Start over' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Start over' }).click();
 
-    await page.getByRole('button', { name: 'Start New Calculation' }).click();
+    await page.getByRole('button', { name: 'New calculation' }).click();
     await expectStep(page, 'What do you have?');
     const cash = page.getByTestId('checking-accounts-input');
     for (let i = 0; i < 5 && !(await cash.isVisible()); i++) {

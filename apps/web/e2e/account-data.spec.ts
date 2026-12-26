@@ -36,7 +36,7 @@ async function confirm(page: Page, row: string, warning: string, button: string)
     await page.getByRole('alertdialog').getByRole('button', { name: button }).click();
 }
 
-const DELETE_ALL = ['Delete All Data', 'Your account stays active', 'Delete All Data'] as const;
+const DELETE_ALL = ['Delete all data', 'Your account stays active', 'Delete all data'] as const;
 
 test.describe('a signed-in person', () => {
     test.beforeEach(async ({ page }) => {
@@ -47,8 +47,8 @@ test.describe('a signed-in person', () => {
 
     test('clears this device without touching their account', async ({ page }) => {
         const server = await recordWrites(page);
-        await confirm(page, 'Clear Local Data', 'Your saved cloud data will remain', 'Clear Data');
-        await expect(page.getByText('Local data cleared', { exact: true })).toBeVisible();
+        await confirm(page, 'Clear this device', 'What is saved in your account stays', 'Clear this device');
+        await expect(page.getByText('This device is cleared', { exact: true })).toBeVisible();
         expect(await page.evaluate(() => localStorage.getItem('zakat-guest-history'))).toBeNull();
         expect(server.deletes()).toEqual([]);
         // Without this key, the data in the account could no longer be read
@@ -58,7 +58,7 @@ test.describe('a signed-in person', () => {
     test('deletes all data, and only their own', async ({ page }) => {
         const server = await recordWrites(page);
         await confirm(page, ...DELETE_ALL);
-        await expect(page.getByText('Local and cloud data deleted')).toBeVisible();
+        await expect(page.getByText('All your data is deleted')).toBeVisible();
         expect(server.deletes().map(write => write.replace(/^DELETE /, ''))).toEqual([
             `donations?user_id=eq.${USER_ID}`,
             `portfolios?user_id=eq.${USER_ID}`, // Also deletes the accounts in it
@@ -76,13 +76,13 @@ test.describe('a signed-in person', () => {
         await recordWrites(page, 'DELETE zakat_calculations?');
         await confirm(page, ...DELETE_ALL);
         await expect(page.getByText('Could not delete all of your data')).toBeVisible();
-        await expect(page.getByText('Local and cloud data deleted')).toHaveCount(0);
+        await expect(page.getByText('All your data is deleted')).toHaveCount(0);
     });
 
     test('has their bank connections ended by the server, which can read the tokens', async ({ page }) => {
         const server = await recordWrites(page, '', { plaid_items: [{ id: 'item-1' }] });
         await confirm(page, ...DELETE_ALL);
-        await expect(page.getByText('Local and cloud data deleted')).toBeVisible();
+        await expect(page.getByText('All your data is deleted')).toBeVisible();
         expect(server.writes).toContain('disconnect-banks');
         expect(server.deletes().filter(write => write.includes('plaid'))).toEqual([]);
     });
@@ -101,7 +101,7 @@ test.describe('a signed-in person', () => {
 
     test('deletes their account and is signed out', async ({ page }) => {
         const server = await recordWrites(page);
-        await confirm(page, 'Delete Account', 'Anonymized usage totals are kept', 'Delete Account');
+        await confirm(page, 'Delete account', 'We keep anonymous totals', 'Delete account');
         await expect(page).toHaveURL(/\/account-deleted$/);
         expect(server.writes).toContain('delete-account');
         expect(await page.evaluate(() => Object.keys(localStorage).filter(key => key.includes('auth-token')))).toEqual([]);
@@ -109,16 +109,16 @@ test.describe('a signed-in person', () => {
 
     test('stays signed in when the account could not be deleted', async ({ page }) => {
         await recordWrites(page, 'delete-account');
-        await confirm(page, 'Delete Account', 'Anonymized usage totals are kept', 'Delete Account');
-        await expect(page.getByText('Failed to delete account')).toBeVisible();
+        await confirm(page, 'Delete account', 'We keep anonymous totals', 'Delete account');
+        await expect(page.getByText('Your account could not be deleted')).toBeVisible();
         await expect(page).toHaveURL(/\/settings$/);
     });
 });
 
 test('a guest is offered only what applies to them', async ({ page }) => {
     await page.goto('/settings');
-    await expect(page.getByRole('button', { name: 'Clear Local Data' })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Delete All Data|Delete Account/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Clear this device' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Delete all data|Delete account/ })).toHaveCount(0);
 });
 
 test.describe('counting an estimate', () => {

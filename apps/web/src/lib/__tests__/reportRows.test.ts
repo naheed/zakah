@@ -16,7 +16,7 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { calculateZakat, createZakatReport, defaultFormData, formatCurrency, type ZakatFormData } from '@zakatflow/core';
+import { ZAKAT_PRESETS, calculateZakat, createZakatReport, defaultFormData, formatCurrency, type ZakatFormData } from '@zakatflow/core';
 import { ALL_CATEGORIES_ON, ASSET_FIELDS, LIABILITY_FIELDS, MADHABS } from '../../../../../packages/core/src/__tests__/methodologyRulebook';
 
 const { saveAs } = vi.hoisted(() => ({ saveAs: vi.fn() }));
@@ -162,4 +162,12 @@ it('names the Zakat for the earlier years of a repaid debt', () => {
     };
     expect(formula()).toBe('2.5% of $100,000');
     expect(formula(5)).toBe('2.5% of $100,000, plus $939 for 4 earlier years that a repaid debt was owed to you');
+});
+
+it('shares a cap on debts between them, so that the rows add up to the total', () => {
+    const data = { ...defaultFormData, madhab: 'hanafi' as const, checkingAccounts: 6_000, creditCardBalance: 8_000, unpaidBills: 4_000 };
+    const { liabilities } = ZAKAT_PRESETS.hanafi;
+    const config = { ...ZAKAT_PRESETS.hanafi, liabilities: { ...liabilities, personal_debt: { ...liabilities.personal_debt, cap: 'total_assets' as const } } };
+    expect(getLiabilityRows(data, config).map(({ deduction }) => deduction)).toEqual([4_000, 2_000]);
+    expect(getDebtRows(data, String, config)[0].reason).toMatch(/limits what debts take off/);
 });

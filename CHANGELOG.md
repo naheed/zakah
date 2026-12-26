@@ -11,6 +11,27 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 - **Link previews**: Links to zakatflow.org show a picture again. The address in the page led to a missing file.
 
+## [Website: home, reports, donations, accounts and settings] - 2026-12-26
+
+### Added
+- **Change or delete a donation**: Click it in the list. The Edit button did nothing before.
+- **Total of your accounts** at the top of Accounts.
+
+### Changed
+- **Home**: It starts with what is left to give, then your reports, donations and accounts. A new calculation is always one click away.
+- **Donations**: One button adds a donation. The page says when the Zakat is due. A newer calculation is offered as a line on the page instead of a pop-up.
+- **Reports**: What others shared with you is on the same page as your own reports, instead of behind a tab.
+- **Add an account**: Linking a bank comes first. Each way has its own address, so Back returns to the choice.
+- **Checking a statement**: Each amount has its own block that fits a phone, and is marked if AI was not sure.
+- **Settings**: Four groups in plain words. Your method, your nisab and your spouse are set on the page itself.
+
+### Fixed
+- **First visit to Donations**: It could start the Zakat year on two different dates. It is now one year that ends today, because the Zakat is due once you have worked it out.
+- **Zakat year in Settings**: The date you chose was not saved.
+- **Hijri dates**: A Zakat year that you count in the Hijri calendar now ends after a Hijri year, not a Gregorian one.
+- **Starting the next year**: It no longer brings back the amount you just finished giving.
+- **Receipts**: If AI can't read a receipt, the page says so. It no longer guesses which group a donation is for from the name of the organization.
+
 ## [Website: a shorter result and report] - 2026-12-26
 
 ### Added
@@ -46,6 +67,17 @@ All notable changes to this project will be documented in this file.
 - **Rulings come from the ZMCS config**: The guidance in the calculator no longer checks which method you chose. It reads the method's config, which can now also say what a drop below the nisab does, whether undecided property counts, whether debts are first set against surplus belongings, and what the list of methods says.
 - **iPhone**: After choosing a page from the list of pages, the calculator scrolls again.
 - **Landing page menu**: It no longer runs off the side of narrow phones and tablets.
+
+## [Every rule in the methodology config] - 2026-12-26
+
+### Changed
+- **ZMCS v1.3.0**: Rules that the calculation code held itself are now optional fields of a methodology, such as the age when the early withdrawal penalty ends. No built-in method calculates a different amount.
+- **One Bradford config**: The fallback methodology is now the Sheikh Joe Bradford preset itself, not a second copy of it.
+
+### Fixed
+- **Report**: Some categories said "100%" where the method leaves part of them out: liquidity pools and undeveloped land for Sheikh Joe Bradford, loans not yet repaid for Maliki, and unpaid invoices for services for the UK method. The amounts were right.
+- **Methodology page**: The nisab weights include the heavier ones that the Hanafi, Imam Tahir Anwar and UK methods use.
+- **Custom configs**: A cap on debts is now applied. Student loans follow the general debt rule when a config has no rule for each debt.
 
 ## [Roth earnings after 59½] - 2026-12-26
 

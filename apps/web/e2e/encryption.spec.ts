@@ -65,10 +65,10 @@ async function addAccount(page: Page) {
     await page.getByRole('button', { name: /Access from any device/ }).click();
     await page.getByRole('dialog').getByRole('button', { name: /continue/i }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await page.getByText('Manual Entry').click();
-    await page.getByLabel('Institution Name').fill('Marigold Bank');
-    await page.getByLabel('Account Name (optional)').fill('Rainy day');
-    await page.getByLabel('Current Balance').fill('8123.45');
+    await page.getByRole('link', { name: 'Type it in' }).click();
+    await page.getByLabel('Bank or company').fill('Marigold Bank');
+    await page.getByLabel('Name (optional)').fill('Rainy day');
+    await page.getByLabel('Balance').fill('8123.45');
     await page.getByRole('button', { name: /save/i }).click();
     await expect(page).toHaveURL(/\/assets$/);
 }
@@ -109,8 +109,8 @@ test('a recovery phrase takes effect when it is confirmed, and then opens a new 
 
     const generate = async () => {
         await first.page.goto('/settings');
-        await first.page.getByRole('button', { name: 'Upgrade to Sovereign Mode' }).click();
-        await first.page.getByRole('button', { name: /Generate Phrase/ }).click();
+        await first.page.getByRole('button', { name: 'Hold the key myself' }).click();
+        await first.page.getByRole('button', { name: 'Show my recovery phrase' }).click();
         return (await first.page.getByRole('dialog').locator('.select-all').innerText()).trim();
     };
     await generate();
@@ -118,8 +118,8 @@ test('a recovery phrase takes effect when it is confirmed, and then opens a new 
     expect(tables.user_profiles).toEqual([expect.objectContaining({ managed_key: key })]);
 
     const phrase = await generate();
-    await first.page.getByRole('button', { name: "I've Saved the Phrase" }).click();
-    await expect(first.page.getByText('SOVEREIGN', { exact: true })).toBeVisible();
+    await first.page.getByRole('button', { name: 'I saved the phrase' }).click();
+    await expect(first.page.getByText('Only you hold the key', { exact: true })).toBeVisible();
     expect(tables.user_profiles).toEqual([expect.objectContaining({ managed_key: null, persistence_mode: 'sovereign' })]);
     expect(JSON.stringify(tables)).not.toContain(key as string);
     await first.close();

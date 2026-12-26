@@ -14,22 +14,14 @@
  * You should have received a copy of the GNU Affero General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+import { Link } from "react-router-dom";
 
-/**
- * Dashboard-related content.
- * Zakat dashboard, progress labels, donation tracking.
- */
-
-export const zakatProgress = {
-    sectionTitle: 'Your Obligation',
-    remainingOf: (total: string) => `remaining of ${total}`,
-    fullyDistributed: 'Fully distributed!',
-    percentDistributed: (percent: number) => `${percent}% distributed`,
-    daysLeft: (days: number) => `${days} days left`,
-} as const;
-
-export const donations = {
-    trackDonations: 'Track Donations',
-    addDonation: 'Add Donation',
-    donationsCount: (count: number) => `${count} Donations`,
-} as const;
+/** For guests, on every page that keeps something */
+export function DeviceOnlyNote() {
+  return (
+    <p className="text-muted-foreground">
+      This is saved on this device only.{" "}
+      <Link to="/auth" className="text-primary underline underline-offset-4 hover:no-underline">Sign in to keep it in your account</Link>
+    </p>
+  );
+}
