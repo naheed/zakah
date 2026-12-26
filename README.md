@@ -1,8 +1,8 @@
 # ZakatFlow
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
-[![Live App](https://img.shields.io/badge/Web-zakatflow.org-0F766E.svg)](https://zakatflow.org)
-[![MCP Server](https://img.shields.io/badge/MCP-mcp.zakatflow.org-0F766E.svg)](https://mcp.zakatflow.org)
+[![Live App](https://img.shields.io/badge/Web-zakatflow.org-047652.svg)](https://zakatflow.org)
+[![MCP Server](https://img.shields.io/badge/MCP-mcp.zakatflow.org-047652.svg)](https://mcp.zakatflow.org)
 [![ZMCS Standard](https://img.shields.io/badge/ZMCS-v1.2.0-blue.svg)](apps/web/docs/ZMCS_SPECIFICATION.md)
 [![Accessibility: WCAG 2.1 AA](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AA-success.svg)](https://www.w3.org/WAI/WCAG2AA-Conformance)
 

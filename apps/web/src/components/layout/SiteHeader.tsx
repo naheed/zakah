@@ -84,9 +84,14 @@ export function SiteHeader() {
 
     return (
         // In the calculator the bar with its steps stays in view instead
-        <header className={cn("top-0 z-20 border-b border-border bg-background", !isInCalculator && "sticky")}>
+        <header className={cn("group/header top-0 z-20 border-b border-border bg-background", !isInCalculator && "sticky")}>
             <div className="mx-auto flex h-16 max-w-4xl items-center gap-2 px-4">
-                <Logo size="md" className="mr-auto shrink-0" onClick={openStep(0)} />
+                {/* Shows only the ZF where a page's button needs the room */}
+                <Logo
+                    size="md"
+                    className="mr-auto shrink-0 overflow-hidden min-[375px]:max-[459px]:group-has-[#site-header-action>*]/header:w-[34px] lg:group-has-[#site-header-action>*]/header:w-[34px]"
+                    onClick={openStep(0)}
+                />
                 {/* Only where the whole row fits. The menu has "Calculate" at every width. */}
                 <div id={ACTION_ID} className="hidden min-[375px]:block md:hidden lg:block" />
 
