@@ -16,13 +16,13 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { defaultFormData } from '@zakatflow/core';
+import { type Madhab, ZAKAT_PRESETS, defaultFormData } from '@zakatflow/core';
 import { ASSET_SHARES, LIABILITY_MULTIPLIERS, MADHABS, RENTAL_RATE } from '../../../../../packages/core/src/__tests__/methodologyRulebook';
-import { METHOD_SUMMARIES } from '../methodSummaries';
 import { getPageRule } from '../pageRules';
+import { getDipRule } from '../zakatGuide';
 
 describe.each(MADHABS)('short texts for %s match what the calculator does', (madhab) => {
-    const summary = METHOD_SUMMARIES[madhab];
+    const summary = ZAKAT_PRESETS[madhab].meta.ui_summary!;
     const rule = (step: string, data = {}) => getPageRule(step, { ...defaultFormData, madhab, ...data });
     const shares = ASSET_SHARES.passiveInvestmentsValue[0][madhab];
     const jewelryCounts = ASSET_SHARES.goldJewelryValue[0][madhab] > 0;
@@ -53,4 +53,27 @@ describe.each(MADHABS)('short texts for %s match what the calculator does', (mad
     it('there is a rule for every page', () => {
         for (const step of ['liquid-assets', 'business', 'trusts', 'illiquid-assets']) expect(rule(step)).not.toBe('');
     });
+});
+
+it('the guidance of a new method follows from its config alone', () => {
+    const { hanafi } = ZAKAT_PRESETS;
+    const { real_estate, retirement } = hanafi.assets;
+    ZAKAT_PRESETS.new_method = {
+        ...hanafi,
+        thresholds: { ...hanafi.thresholds, nisab: { ...hanafi.thresholds.nisab, year_rule: undefined } },
+        assets: {
+            ...hanafi.assets,
+            real_estate: { ...real_estate, rental_property: { ...real_estate.rental_property, income_rate: 0.05 } },
+            retirement: { ...retirement, zakatability: 'conditional_age', post_threshold_method: 'proxy_rate', post_threshold_rate: 0.4 },
+        },
+    };
+    try {
+        const data = { ...defaultFormData, madhab: 'new_method' as Madhab, isOver59Half: true };
+        expect(getPageRule('real-estate', data)).toContain('5% of the net rent');
+        expect(getPageRule('retirement', data)).toBe('Once you are 59½, your accounts count at 40%.');
+        expect(getDipRule(hanafi)).toContain('A dip in between is ignored');
+        expect(getDipRule(ZAKAT_PRESETS.new_method)).toContain('scholars differ');
+    } finally {
+        delete ZAKAT_PRESETS.new_method;
+    }
 });

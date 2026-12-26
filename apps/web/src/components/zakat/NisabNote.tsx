@@ -53,7 +53,7 @@ export function NisabNote({ data }: { data: ZakatFormData }) {
       >
         {hawlContent.tips?.map(tip => <p key={tip.summary}>{tip.summary} {tip.details}</p>)}
         <p className="font-semibold">{hawlContent.learnMore!.title}</p>
-        <RichText content={getDipRule(data.madhab)} />
+        <RichText content={getDipRule(method)} />
         <RichText content={getLearnMore(hawlContent, method)} />
         <p>You can choose the calendar and the nisab in Settings.</p>
       </Why>

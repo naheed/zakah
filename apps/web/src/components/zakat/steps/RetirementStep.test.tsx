@@ -103,6 +103,14 @@ describe('RetirementStep over-59½ switch', () => {
     expect(screen.getByText(text)).toBeInTheDocument();
   });
 
+  it('says that Roth earnings are counted without tax from 59½, and for whom', () => {
+    render(<Harness initial={{ madhab: 'amja', rothIRAEarnings: 10000 }} />);
+    expect(screen.queryByText(/No tax or penalty is deducted/)).not.toBeInTheDocument();
+    fireEvent.click(ageSwitch());
+    expect(screen.getByText(/No tax or penalty is deducted, if your first Roth IRA is at least 5 years old/)).toBeInTheDocument();
+    expect(calculateZakat(latest).totalAssets).toBe(10000);
+  });
+
   it('asks about the first year of access only for Bradford over 59½, and applies it', () => {
     render(<Harness initial={{ madhab: 'bradford', fourOhOneKVestedBalance: 100000 }} />);
     const firstYear = () => screen.queryByRole('switch', { name: /first zakat/i });

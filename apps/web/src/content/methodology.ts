@@ -379,8 +379,8 @@ export const retirement = {
         intro: "Roth accounts have a split treatment due to contribution accessibility:",
         points: [
             { label: "Contributions", text: "Accessible at any age without penalty or tax. Bradford: Zakatable on 30% of what you put in. Other methodologies: 100%" },
-            { label: "Earnings", text: "Follows same rules as Traditional (Exempt in Bradford mode under 59½, Net Value in AMJA mode)" },
-            { label: "5-Year Rule", text: "Qualified distributions require 5-year holding. Before that, earnings may have penalties." }
+            { label: "Earnings", text: "Follows same rules as Traditional (Exempt in Bradford mode under 59½, Net Value in AMJA mode). From 59½ there is no tax or penalty to deduct" },
+            { label: "5-Year Rule", text: "Withdrawals from 59½ are tax-free once your first Roth IRA is 5 years old. Before that, income tax is due on earnings. The calculator assumes that the 5 years have passed." }
         ]
     },
     hsa: {

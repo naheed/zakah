@@ -15,6 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { ZAKAT_PRESETS } from "@zakatflow/core";
 import { realEstateContent } from "@/content/steps";
 import { isFieldUsed } from "@/lib/countedAmounts";
 import type { AssetStepProps } from "@/hooks/useDocumentExtraction";
@@ -23,7 +24,7 @@ import { AssetStepWrapper } from "../AssetStepWrapper";
 
 export function RealEstateStep(props: AssetStepProps) {
   const landCounts = isFieldUsed(props.data, "landBankingValue");
-  const isShareOfRent = props.data.madhab === "qaradawi";
+  const { income_rate: rentRate } = (ZAKAT_PRESETS[props.data.madhab] ?? ZAKAT_PRESETS.bradford).assets.real_estate.rental_property;
 
   return (
     <AssetStepWrapper
@@ -39,9 +40,9 @@ export function RealEstateStep(props: AssetStepProps) {
         fields={[
           {
             field: "rentalPropertyIncome",
-            label: isShareOfRent ? "Net rent you received" : "Rent you still have",
-            help: isShareOfRent
-              ? "After costs. Your method takes 10% of rent and 2.5% of cash, so enter your rent here and take it out of your cash. Don't add the value of the property."
+            label: rentRate ? "Net rent you received" : "Rent you still have",
+            help: rentRate
+              ? `After costs. Your method takes ${Math.round(rentRate * 100)}% of rent and 2.5% of cash, so enter your rent here and take it out of your cash. Don't add the value of the property.`
               : "After costs. Leave it out if you already entered it as cash. Don't add the value of the property.",
           },
           { field: "realEstateForSale", label: "Property you plan to sell soon", help: "What it would sell for today." },
