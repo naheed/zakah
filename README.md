@@ -130,10 +130,10 @@ All tools run against `@zakatflow/core` and live daily gold/silver prices from S
 
 - **10+ Asset Classes & Granular Liabilities:** Cash, stocks/ETFs (active *Mudīr* vs. passive *Muḥtakir*), RSUs/options/ESPP, retirement accounts (401k, Traditional/Roth IRA, 403b, 457b, pension, HSA), precious metals (bullion vs. personal jewelry), cryptocurrency (currency, trading, staking, DeFi liquidity pools), real estate (rental, flipping, inactive land banking), business assets (AAOIFI FAS 39 Net Current Assets), revocable/irrevocable trusts, receivables (good vs. bad debt), and methodology-specific liability rules.
 - **AI Statement & Receipt Extraction:** Upload bank statements, brokerage PDFs, or donation receipts. Edge Functions powered by **Google Gemini Helium** extract line items in memory and discard the raw file immediately; every extracted figure is reviewed by you before entering the calculation.
-- **Plaid Bank Sync:** Connect bank and brokerage accounts for read-only balances and holdings — never login credentials. Plaid access tokens and synced metadata are encrypted with AES-256-GCM using user-derived keys.
-- **Two-Tier Encryption Architecture:** All saved calculations and bank metadata are **encrypted in your browser before storage** (AES-256-GCM). We do not have access to your decrypted data.
-  - **Managed Mode (Default):** Your encryption key is stored in the database under Row Level Security so you can recover access across devices.
-  - **Sovereign Mode (Opt-in):** Your encryption key is wrapped with a 12-word BIP-39 recovery phrase (`@scure/bip39`) that only you hold.
+- **Plaid Bank Sync:** Connect bank and brokerage accounts for read-only balances and holdings — never login credentials. Plaid access tokens are encrypted with a server key, and account names, balances and holdings with your account's key (AES-256-GCM).
+- **Two-Tier Encryption Architecture:** Saved calculations, assets, bank details and donations are **encrypted in your browser before storage** (AES-256-GCM).
+  - **Managed Mode (Default):** Your encryption key is stored in our database under Row Level Security, so you can open your data on every device.
+  - **Sovereign Mode (Opt-in):** Your encryption key is wrapped with a 12-word BIP-39 recovery phrase (`@scure/bip39`) that only you hold, so we cannot read your data.
 - **Visualizations, Exports & Hawl Tracking:** Interactive Nivo Sankey flow conservation diagram, printer-ready PDF reports, formula-backed CSV exports, donation logging with receipt scanning, active Hawl progress tracking, and automated **WCAG 2.1 AA** accessibility testing (`axe-core`).
 
 ---
