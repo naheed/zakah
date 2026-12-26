@@ -1,7 +1,7 @@
 /* Copyright (C) 2026 ZakatFlow · AGPL-3.0-or-later */
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { clickBack, clickNext, expectStep, startWizard, tick } from './helpers/wizard-helpers';
+import { clickBack, clickNext, expectStep, reportLink, startWizard, tick } from './helpers/wizard-helpers';
 
 /** What the reader answers for a made-up statement. */
 const STATEMENT = {
@@ -68,4 +68,29 @@ test('says why a statement could not be read', async ({ page }) => {
     await openInvestments(page);
     await choose(page);
     await expect(page.getByRole('alert')).toHaveText('Please try a clearer image or PDF.');
+});
+
+test('a saved report does not take over the statements of the calculation before it', async ({ page }) => {
+    await page.goto(reportLink({ passiveInvestmentsValue: 40000, hasInvestments: true }));
+    await page.waitForFunction(() => localStorage.getItem('zakat-guest-history'));
+
+    await answerWith(page, 200, STATEMENT);
+    await page.waitForTimeout(500); // saved shortly after
+    await page.goto('/?step=investments');
+    await expectStep(page, 'Investments');
+    await choose(page);
+    await page.getByRole('button', { name: 'Save these amounts' }).click();
+    const remove = page.getByRole('button', { name: /^Remove .* and its amounts$/ });
+    await expect(remove).toBeVisible();
+    await expect(box(page, 'Shares and funds you keep long term')).toHaveValue('77,200');
+    await page.waitForTimeout(500);
+
+    await page.goto('/calculations');
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click({ timeout: 5000 }).catch(() => {});
+    await page.getByText(/^\$[\d,]+$/).first().click();
+    await expect(page).toHaveURL(/step=results/);
+    await page.waitForTimeout(500);
+    await page.goto('/?step=investments');
+    await expect(box(page, 'Shares and funds you keep long term')).toHaveValue('40,000');
+    await expect(remove).toHaveCount(0);
 });

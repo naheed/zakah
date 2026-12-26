@@ -34,6 +34,7 @@ export interface UploadedDocument {
   accountName?: string;
   accountId?: string; // Last 4 digits (e.g. "1234")
   accountType?: string; // The kind of account the person confirmed
+  accountHint?: number; // Stands for the bank and account once their names are gone, see getAccountHint
   documentDate?: string;
   summary: string;
   notes?: string;
@@ -239,6 +240,21 @@ export function generateDocumentId(): string {
 }
 
 /**
+ * A number from 0 to 65535 made from the bank and the account. It tells the few accounts of one person
+ * apart, but is too short to work out the bank or the account from, because very many share each number.
+ */
+export function getAccountHint({ institutionName, accountName, accountId, accountHint }: Partial<UploadedDocument>): number | undefined {
+  if (accountHint !== undefined) return accountHint;
+  const account = accountId || accountName;
+  if (!institutionName || !account) return undefined;
+  let hash = 0x811c9dc5; // FNV-1a
+  for (const char of `${institutionName}|${account}`.toLowerCase().replace(/\s+/g, "")) {
+    hash = Math.imul(hash ^ char.codePointAt(0)!, 0x01000193);
+  }
+  return (hash >>> 16) ^ (hash & 0xffff);
+}
+
+/**
  * Sanitize a document for storage by removing sensitive metadata.
  * Only the extracted numeric data and minimal identifiers are kept.
  * This ensures document filenames, institution names, and summaries
@@ -251,6 +267,7 @@ export function sanitizeDocumentForStorage(doc: UploadedDocument): UploadedDocum
     uploadedAt: doc.uploadedAt,
     institutionName: '', // Don't persist institution name
     documentDate: undefined, // Don't persist document date
+    accountHint: getAccountHint(doc),
     summary: '', // Don't persist AI-generated summary
     notes: undefined, // Don't persist notes
     extractedData: doc.extractedData, // Keep the numeric values only

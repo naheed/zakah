@@ -188,6 +188,11 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
         setUploadedDocuments(prev => prev.filter(d => d.id !== docId));
     }, []);
 
+    const openFormData = useCallback((data: ZakatFormData) => {
+        setFormData(data);
+        setUploadedDocuments([]);
+    }, []);
+
     const continueSession = useCallback(() => {
         setHasExistingSession(false);
         setSessionDismissed(true);
@@ -290,17 +295,17 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
 
     // Explicitly load a calculation into the active session
     const loadCalculation = useCallback((data: ZakatFormData, id: string) => {
-        setFormData(data);
+        openFormData(data);
         setSavedCalculationId(id);
         setStepIndex(0);
         setReportReady(true);
         setHasExistingSession(false);
         setSessionDismissed(true);
-    }, []);
+    }, [openFormData]);
 
     const value = {
         formData,
-        setFormData,
+        openFormData,
         stepIndex,
         updateFormData,
         setStepIndex,

@@ -18,8 +18,7 @@
     },
     "dependencies": {
         "zod": "^4.6.6",
-        "decimal.js": "^10.4.3",
-        "expr-eval": "^2.0.2"
+        "decimal.js": "^10.4.3"
     },
     "devDependencies": {
         "typescript": "^5.3.3",

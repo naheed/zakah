@@ -76,7 +76,7 @@ export function ZakatWizard() {
     continueSession,
     startFresh,
     isLoaded,
-    setFormData,
+    openFormData,
     setPriceSource,
   } = useZakatPersistence();
 
@@ -103,7 +103,7 @@ export function ZakatWizard() {
     if (loadedCalc) {
       try {
         const calc: SavedCalculation = JSON.parse(loadedCalc);
-        setFormData(calc.form_data);
+        openFormData(calc.form_data);
         setCalculationName(calc.name);
         setSavedCalculationId(calc.id);
         setPriceSource(priceSourceOf(calc));
@@ -114,7 +114,7 @@ export function ZakatWizard() {
       }
       localStorage.removeItem('zakat-load-calculation');
     }
-  }, [setFormData, setCurrentStepIndex, setPriceSource]);
+  }, [openFormData, setCurrentStepIndex, setPriceSource]);
 
   const activeSteps = getActiveSteps(formData);
   const currentStep = activeSteps[currentStepIndex] || activeSteps[0];
@@ -285,7 +285,7 @@ export function ZakatWizard() {
 
   // Handle loading a saved calculation from WelcomeStep
   const handleLoadCalculation = (calc: SavedCalculation) => {
-    setFormData(calc.form_data);
+    openFormData(calc.form_data);
     setCalculationName(calc.name);
     setSavedCalculationId(calc.id);
     setPriceSource(priceSourceOf(calc));

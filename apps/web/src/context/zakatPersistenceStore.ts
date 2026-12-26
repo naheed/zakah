@@ -4,7 +4,8 @@ import type { PriceSource } from '@/lib/reportPrices';
 
 export interface ZakatPersistenceContextType {
     formData: ZakatFormData;
-    setFormData: Dispatch<SetStateAction<ZakatFormData>>;
+    /** Replaces the whole form, and forgets the statements that filled in the one before it. */
+    openFormData: (data: ZakatFormData) => void;
     stepIndex: number;
     updateFormData: (updates: Partial<ZakatFormData>) => void;
     setStepIndex: Dispatch<SetStateAction<number>>;

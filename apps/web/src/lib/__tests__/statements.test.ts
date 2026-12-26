@@ -49,6 +49,19 @@ it('counts a statement once when it is read again, also after a reload', () => {
     expect(form.documents).toHaveLength(1);
 });
 
+it('keeps two accounts with the same balance apart after a reload', () => {
+    const form = calculator();
+    const savings = { ...brokerage, extractedData: { savingsAccounts: 5000 } };
+    form.add(savings);
+    form.reload();
+    expect(form.add({ ...savings, accountId: '9001' })).toBe(0);
+    form.reload();
+    expect(form.data.savingsAccounts).toBe(10000);
+    form.add({ ...savings, extractedData: { savingsAccounts: 6000 } });
+    expect(form.data.savingsAccounts).toBe(11000);
+    expect(JSON.stringify(form.documents[0])).not.toMatch(/Marigold|9001|Brokerage/);
+});
+
 it('replaces an account with its corrected or newer amounts, and keeps what was typed on top', () => {
     const form = calculator({ savingsAccounts: 500 });
     form.add(brokerage);

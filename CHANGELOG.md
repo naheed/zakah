@@ -6,11 +6,22 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 - **Same statement twice**: Reading a statement again, or using the saved account made from it, replaces its amounts instead of adding them a second time.
-- **Removing a statement**: Its amounts now come off the total. Amounts you typed yourself stay.
+- **Removing a statement**: Its amounts now come off the total. Amounts you typed yourself stay. Opening a saved report starts with an empty list of statements.
 - **Saved accounts**: An account is saved as the kind you confirmed, so an IRA no longer becomes a 401(k). Corrections to a statement that was already saved are kept, and its last four digits are saved, so that two accounts with the same name stay apart.
 - **Statement date**: You can check the date. If none was found, we ask for it instead of using today's, and we warn when a statement is more than 3 months old.
 - **Files that can't be read**: The page shows the reason. Files up to 10 MB now work.
 - **Privacy**: What was read from a statement is no longer printed to the browser's console.
+
+## [Website: published text sizes, and weights typed early] - 2026-12-26
+
+### Fixed
+- **Text sizes on the published site**: The site was published with older style settings, so titles and amounts were smaller than designed. The published site and the tests now use the same settings.
+- **Gold and silver by weight**: If you typed a weight before the day's prices had loaded, its value kept the approximate price. It now changes to the day's price.
+
+## [What counts and what is taken off] - 2026-12-26
+
+### Changed
+- **How it was worked out**: The result and the PDF now show two groups, what counts and what is taken off, each with a total. Debts were in one list with the amounts that count and had a minus sign, so they looked like negative values. No amount changes.
 
 ## [Why the result is $0] - 2026-12-26
 
@@ -41,6 +52,11 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 - **Terms of Service, section 11**: "Indemnification" had a heading but no text. It now says when you cover claims that others make because of how you used the Service, and when you don't.
+
+## [Sums in amount boxes] - 2026-12-26
+
+### Security
+- **Removed `expr-eval`**: The library that worked out sums typed into an amount box has known security holes and no fixed version. A small reader for `+ - * /` and brackets replaces it. Results are the same.
 
 ## [Website: reading, sign-in and sharing pages] - 2026-12-26
 

@@ -1,6 +1,6 @@
 /* Copyright (C) 2026 ZakatFlow · AGPL-3.0-or-later */
 /** Keeps the form's totals in step with the statements and saved accounts that filled them in. */
-import { fieldToStepMapping, type UploadedDocument, type ZakatFormData } from '@zakatflow/core';
+import { fieldToStepMapping, getAccountHint, type UploadedDocument, type ZakatFormData } from '@zakatflow/core';
 import { getFieldsForStep } from '@/hooks/useDocumentExtraction';
 import { getCategoryFlags } from '@/lib/categoryFlags';
 import { addAmounts, getAmount, listAmounts, setAmount, subtractAmounts, type AmountField } from '@/lib/formAmounts';
@@ -24,14 +24,11 @@ export function isSameAccount(a: Account, b: Account): boolean {
     return !!normalize(a.accountName) && normalize(a.accountName) === normalize(b.accountName);
 }
 
-const hasSameAmounts = (a: UploadedDocument, b: NewStatement) => {
-    const list = (doc: NewStatement) => JSON.stringify(listAmounts(doc.extractedData).sort(([x], [y]) => x.localeCompare(y)));
-    return list(a) === list(b);
-};
-
-/** Bank names are not kept after the page is reloaded, so from then on only the amounts can tell. */
+/** Names are not kept after the page is reloaded. A short number that stands for the account is. */
 const isSameStatement = (earlier: UploadedDocument, added: NewStatement) =>
-    earlier.institutionName ? isSameAccount(earlier, added) : hasSameAmounts(earlier, added);
+    earlier.institutionName
+        ? isSameAccount(earlier, added)
+        : earlier.accountHint !== undefined && earlier.accountHint === getAccountHint(added);
 
 /** Adds a statement. It takes the place of an earlier one from the same account, so that nothing counts twice. */
 export function addStatement(data: ZakatFormData, documents: UploadedDocument[], added: NewStatement) {

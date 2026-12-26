@@ -26,6 +26,7 @@ export function useCalculatorDeepLink() {
     const {
         formData,
         updateFormData,
+        setDocuments,
         setStepIndex,
         isLoaded,
     } = useZakatPersistence();
@@ -108,6 +109,7 @@ export function useCalculatorDeepLink() {
                 console.log(`[DeepLink] Hydrating full state from URL`);
                 // Report links leave out the nisab standard when it is the form default
                 updateFormData({ nisabStandard: defaultFormData.nisabStandard, ...loadedData });
+                setDocuments([]); // They filled in the amounts that were there before
 
                 // If data provided, assume they want to see results
                 setStepIndex(getResultsStepIndex({ ...defaultFormData, ...loadedData }));
@@ -124,7 +126,7 @@ export function useCalculatorDeepLink() {
             setSearchParams(newParams, { replace: true });
         }
 
-    }, [isLoaded, searchParams, setSearchParams, updateFormData, setStepIndex, formData, location.state]);
+    }, [isLoaded, searchParams, setSearchParams, updateFormData, setDocuments, setStepIndex, formData, location.state]);
 
     /** True once the step, method or report that the address asked for is open. */
     return { isReady };
