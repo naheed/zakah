@@ -34,7 +34,6 @@
 export * from './common';
 // marketing and report both export 'hero', so access via content.marketing.hero / content.report.hero
 export * from './assets';
-export * from './settings';
 export * from './steps';
 export * from './methodology';
 export * from './privacy';
@@ -46,7 +45,6 @@ import * as common from './common';
 import * as marketing from './marketing';
 import * as report from './report';
 import * as assets from './assets';
-import * as settings from './settings';
 import * as methodology from './methodology';
 import * as zakatGuide from './zakatGuide';
 import * as privacy from './privacy';
@@ -57,7 +55,6 @@ export const content = {
     marketing,
     report,
     assets,
-    settings,
     methodology,
     zakatGuide,
     privacy,

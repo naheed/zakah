@@ -56,6 +56,9 @@ export const hasAccountsIn = (country: Country, data: ZakatFormData) =>
 export const hasOnlyFundPensions = (country: Country) =>
     country.retirement.accounts.length === getAccounts(country, 'fund_pension').length;
 
+/** Saved accounts and linked banks are in dollars, so they are offered in no other currency. */
+export const hasLinkedBanks = ({ currency }: Pick<ZakatFormData, 'currency'>) => currency === 'USD';
+
 /** Such as "59½" */
 export const formatAge = (age: number) => `${Math.floor(age)}${age % 1 === 0.5 ? '½' : ''}`;
 

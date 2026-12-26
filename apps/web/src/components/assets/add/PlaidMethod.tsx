@@ -15,30 +15,53 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 import { Spinner } from '@phosphor-icons/react';
-import { usePlaidLink } from '@/hooks/usePlaidLink';
+import { useState } from 'react';
+import { type LinkKind, usePlaidLink } from '@/hooks/usePlaidLink';
+import type { NewStatement } from '@/lib/statements';
 import { Button } from '@/components/ui/button';
 
+const KINDS: Record<LinkKind, string> = { bank: 'Link a bank or credit card', investments: 'Link a brokerage or retirement account' };
+
 interface PlaidMethodProps {
-    onSuccess: () => void;
+    /** Leave out to let the person choose */
+    kind?: LinkKind;
+    /** The accounts are only for saving, so do not link a bank when they could not be saved */
+    mustSave?: boolean;
+    onLinked: (statements: NewStatement[]) => void | Promise<void>;
 }
 
-export function PlaidMethod({ onSuccess }: PlaidMethodProps) {
+export function PlaidMethod({ kind, mustSave, onLinked }: PlaidMethodProps) {
     const { openPlaidLink, status, isLoading, error } = usePlaidLink();
+    const [chosen, setChosen] = useState<LinkKind>();
+    const [isSaving, setIsSaving] = useState(false);
+    const isBusy = isLoading || isSaving;
 
-    const handleConnect = async () => {
-        if ((await openPlaidLink()).success) onSuccess();
+    const link = async (choice: LinkKind) => {
+        setChosen(choice);
+        const statements = await openPlaidLink(choice, { mustSave });
+        if (!statements) return;
+        setIsSaving(true);
+        try {
+            await onLinked(statements);
+        } finally {
+            setIsSaving(false);
+        }
     };
 
     return (
-        <div className="space-y-6">
-            <p className="text-muted-foreground">
-                You sign in to your bank in a window from Plaid, the service that makes the link. We never see your bank password.
-            </p>
+        <div className="space-y-4">
             {error && <p role="alert" className="text-destructive">{error}</p>}
-            <Button onClick={handleConnect} disabled={isLoading}>
-                {isLoading && <Spinner className="animate-spin" />}
-                {status === 'exchanging' ? 'Reading your accounts...' : status === 'loading_token' ? 'Opening Plaid...' : 'Choose your bank'}
-            </Button>
+            <div className="flex flex-wrap gap-4">
+                {(kind ? [kind] : Object.keys(KINDS) as LinkKind[]).map(choice => (
+                    <Button key={choice} variant="outline" className="h-auto min-h-12 whitespace-normal" onClick={() => link(choice)} disabled={isBusy}>
+                        {isBusy && chosen === choice && <Spinner className="animate-spin" />}
+                        {isBusy && chosen === choice ? (status === 'loading_token' ? 'Opening Plaid...' : 'Reading your accounts...') : KINDS[choice]}
+                    </Button>
+                ))}
+            </div>
+            <p className="text-sm text-muted-foreground">
+                You sign in through Plaid, so we never see your bank password. We read your balances once and then disconnect.
+            </p>
         </div>
     );
 }

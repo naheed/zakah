@@ -83,6 +83,23 @@ test.describe('Auto-save for signed-in users', () => {
         expect(rows).toEqual(before);
     });
 
+    test('keeps a report in the browser for a person who chose "On this device only"', async ({ page }) => {
+        const { saves } = await mockSupabase(page);
+        await page.goto('/about');
+        await signIn(page);
+        await page.goto('/donations');
+        await page.getByRole('radio', { name: 'On this device only' }).click();
+        await page.getByRole('dialog').getByRole('button', { name: 'Continue' }).click();
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+
+        await page.goto(REPORT);
+        await expect(page.getByTestId('zakat-due-amount')).toHaveText('$1,250', { timeout: 20000 });
+        await page.waitForFunction(() => localStorage.getItem('zakat-guest-history')?.includes('vault:'));
+        await page.goto('/calculations');
+        await expect(page.getByText('$1,250')).toBeVisible();
+        expect(saves).toEqual([]);
+    });
+
     test("keeps a report's own prices when updating them can't be saved", async ({ page }) => {
         const { rows, saves } = await mockSupabase(page);
         const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };

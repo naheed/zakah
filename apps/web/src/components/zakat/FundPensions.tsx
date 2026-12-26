@@ -41,10 +41,10 @@ interface FundPensionsProps {
 
 export function FundPensions({ data, updateData, config, country }: FundPensionsProps) {
   const funds = data.pensionFunds ?? {};
-  const [rows, setRows] = useState<FundType[]>(() => {
-    const used = FUNDS.map((f) => f.type).filter((t) => (funds[t] ?? 0) > 0);
-    return used.length ? used : ["equity"];
-  });
+  const used = FUNDS.map((f) => f.type).filter((t) => (funds[t] ?? 0) > 0);
+  const [chosen, setRows] = useState<FundType[]>(used.length ? used : ["equity"]);
+  // Also a type that was filled in elsewhere while the page is open
+  const rows = [...chosen, ...used.filter((t) => !chosen.includes(t))];
   const rates = config.assets.retirement.fund_rates;
   const change = (next: FundAmounts) => updateData({ pensionFunds: next });
   const free = FUNDS.filter((f) => !rows.includes(f.type));

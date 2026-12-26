@@ -9,6 +9,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { endConnection } from "../_shared/plaidTokens.ts";
 
 // --- Encryption Helper (AES-GCM) ---
 // Securely encrypts token using a derived key from a random salt + Master Key
@@ -125,6 +126,9 @@ serve(async (req) => {
         return new Response(null, { headers: corsHeaders });
     }
 
+    /** Set once a bank is connected. Ends the connection, unless an older version of the website needs it. */
+    let disconnect = async () => false;
+
     try {
         // Get auth header (do NOT log header values)
         const authHeader = req.headers.get("Authorization");
@@ -137,7 +141,7 @@ serve(async (req) => {
             );
         }
 
-        const { public_token } = await req.json();
+        const { public_token, read_once } = await req.json();
         if (!public_token) {
             throw new Error("Missing public_token");
         }
@@ -191,6 +195,17 @@ serve(async (req) => {
 
         const accessToken = exchangeData.access_token;
         const itemId = exchangeData.item_id;
+
+        // Plaid bills for a connection for as long as it is open, and a balance is needed once a year.
+        // If it can't be ended, the token stays stored, so that "Delete All Data" can end it later.
+        disconnect = async () => {
+            if (!read_once) return false;
+            const end = () => endConnection(accessToken).catch(() => false);
+            const ended = await end() || await end();
+            const deleted = ended && !(await supabase.from("plaid_items").delete().eq("item_id", itemId)).error;
+            if (!deleted) console.error("[plaid-exchange-token] A connection could not be ended");
+            return deleted;
+        };
 
         // Store the encrypted access token and item
 
@@ -275,11 +290,12 @@ serve(async (req) => {
             console.log("[plaid-exchange-token] No investment holdings available:", errorMsg);
         }
 
-        console.log("[plaid-exchange-token] Item stored; returning accounts and holdings to client for user-key encryption");
+        const disconnected = await disconnect();
 
         return new Response(
             JSON.stringify({
                 success: true,
+                disconnected,
                 item_id: plaidItem.id,
                 plaid_item_id: plaidItem.id,
                 item_id_plaid: itemId,
@@ -294,6 +310,7 @@ serve(async (req) => {
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : "Unknown error";
         console.error("Error exchanging Plaid token:", errorMessage);
+        await disconnect();
         return new Response(
             JSON.stringify({ error: errorMessage }),
             {

@@ -19,25 +19,25 @@ import { useId, useState } from "react";
 import { ZAKAT_PRESETS, type ZakatFormData, DEFAULT_CONFIG, getCountry } from "@zakatflow/core";
 import { familyContent, getLearnMore } from "@/content/steps";
 import { TOPICS, type Topic, getTopicText, getTopicUpdate, isTopicOn } from "@/lib/topics";
+import { hasLinkedBanks } from "@/lib/region";
+import type { AssetStepProps } from "@/hooks/useDocumentExtraction";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { CountryPicker } from "../CountryPicker";
+import { FillIn } from "../FillIn";
 import { MethodPicker, getMethodName } from "../MethodPicker";
 import { NisabNote } from "../NisabNote";
 import { RichText } from "../RichText";
 import { Why } from "../Why";
 
-interface SetupStepProps {
-  data: ZakatFormData;
-  updateData: (updates: Partial<ZakatFormData>) => void;
-}
 
 /** How many topics show before "Show more". The rest are rare. */
 const COMMON = 7;
 
 /** The first page: tick what you have. Only those pages follow. */
-export function SetupStep({ data, updateData }: SetupStepProps) {
+export function SetupStep(props: AssetStepProps) {
+  const { data, updateData } = props;
   const [showAll, setShowAll] = useState(() => TOPICS.slice(COMMON).some(topic => isTopicOn(topic, data)));
   const [showChoices, setShowChoices] = useState(false);
   const [cleared, setCleared] = useState<{ topic: Topic; before: ZakatFormData } | null>(null);
@@ -54,6 +54,11 @@ export function SetupStep({ data, updateData }: SetupStepProps) {
       <div>
         <h1 className="text-xl font-semibold text-foreground">What do you have?</h1>
         <p className="mb-4 mt-2 text-muted-foreground">We only ask about what you tick. Not sure? Tick it. You can leave boxes empty.</p>
+        {hasLinkedBanks(data) && (
+          <div className="mb-4">
+            <FillIn {...props} openLabel="Have statements? We can fill this in for you" />
+          </div>
+        )}
         <div>
           {TOPICS.slice(0, showAll ? undefined : COMMON).map(topic => (
             <TopicRow key={topic.id} topic={topic} data={data} onChange={(isOn) => toggle(topic, isOn)} />

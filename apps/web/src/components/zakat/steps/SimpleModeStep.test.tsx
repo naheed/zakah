@@ -18,10 +18,11 @@
 import { useCallback, useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ZAKAT_PRESETS, ZakatFormData, calculateZakat, defaultFormData } from '@zakatflow/core';
 import { applyFormUpdates } from '@/lib/formUpdates';
 import { SimpleModeStep } from './SimpleModeStep';
+vi.mock('../FillIn', () => ({ FillIn: () => null }));
 
 let latest: ZakatFormData;
 
@@ -32,7 +33,7 @@ function Harness({ initial }: { initial: Partial<ZakatFormData> }) {
     [],
   );
   latest = data;
-  return <SimpleModeStep data={data} updateData={updateData} />;
+  return <SimpleModeStep uploadedDocuments={[]} onStatementsAdded={() => 0} onRemoveDocument={() => undefined} data={data} updateData={updateData} />;
 }
 
 function estimate(madhab: string, amounts: Record<string, number>, initial: Partial<ZakatFormData> = {}) {
@@ -74,11 +75,11 @@ describe('SimpleModeStep totals', () => {
   });
 
   it('exempts retirement under 59½ for Bradford', () => {
-    expect(estimate('bradford', { cash: 25000, retirement: 40000, debts: 3000 }).zakatDue).toBeCloseTo(550);
+    expect(estimate('bradford', { cash: 25000, 'retirement-us': 40000, debts: 3000 }).zakatDue).toBeCloseTo(550);
   });
 
   it('counts retirement when the over-59½ switch was turned on in detailed mode', () => {
-    expect(estimate('bradford', { retirement: 100000 }, { isOver59Half: true }).zakatDue).toBeCloseTo(750);
+    expect(estimate('bradford', { 'retirement-us': 100000 }, { isOver59Half: true }).zakatDue).toBeCloseTo(750);
     expect(screen.queryByText(/Assumes you are under 59½/)).not.toBeInTheDocument();
   });
 

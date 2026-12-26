@@ -80,7 +80,13 @@ serve(async (req) => {
 
         const baseUrl = PLAID_ENVIRONMENTS[plaidEnv] || PLAID_ENVIRONMENTS.sandbox;
 
-        // Request Link Token from Plaid API
+        // Plaid shows only the companies that offer every product in `products`. A brokerage has no
+        // transactions, so the person says which kind theirs is. We never read the transactions, but
+        // Plaid has no product for balances alone, so ask for as few days as it allows.
+        const { kind } = await req.json().catch(() => ({}));
+        const products = kind === "investments"
+            ? { products: ["investments"] }
+            : { products: ["transactions"], transactions: { days_requested: 30 }, additional_consented_products: ["investments"] };
 
         // Create Link token using fetch API
         const plaidResponse = await fetch(`${baseUrl}/link/token/create`, {
@@ -95,8 +101,7 @@ serve(async (req) => {
                     client_user_id: userId,
                 },
                 client_name: "ZakatFlow",
-                products: ["transactions"],
-                additional_consented_products: ["investments"],
+                ...products,
                 country_codes: ["US"],
                 language: "en",
             }),

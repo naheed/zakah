@@ -51,6 +51,12 @@ export function Footer({ className = "" }: FooterProps) {
           >
             About
           </Link>
+          <Link
+            to="/share"
+            className="text-primary hover:underline"
+          >
+            Share
+          </Link>
           <a
             href="https://forms.gle/PrsqKbRZpkJS4tyh7"
             target="_blank"
