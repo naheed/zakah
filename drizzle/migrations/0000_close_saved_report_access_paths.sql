@@ -1,0 +1,2 @@
+DROP POLICY IF EXISTS "Recipients can accept shares" ON public.zakat_calculation_shares;
+DROP FUNCTION IF EXISTS public.update_calculation_with_version(uuid, uuid, jsonb, text, numeric, boolean, integer);
