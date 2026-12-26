@@ -48,7 +48,7 @@ Technical architecture, transport design, configuration, and deployment referenc
 ## 2. Transport Modes
 
 ### Streamable HTTP (`POST /mcp`)
-Primary transport for remote clients (ChatGPT, Claude custom connectors, Gemini, and remote MCP clients):
+Primary transport for remote clients (ChatGPT, Claude connectors, Gemini, and remote MCP clients):
 
 - **Endpoint:** `POST /mcp` — Stateless per-request execution. Each incoming request constructs an isolated `McpServer` instance and `StreamableHTTPServerTransport`, so no long-lived connection is pinned to a process.
 - **Health check:** `GET /health` — Returns the status, the released version and the Cloud Run revision.

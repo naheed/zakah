@@ -8,9 +8,13 @@ ZakatFlow provides calculations, not fatwas, and it is not financial, tax or leg
 
 You don't need a ZakatFlow account, and there is nothing to sign in to.
 
-1. In Claude, open [**Customize > Connectors**](https://claude.ai/customize/connectors).
-2. Add a custom connector with this URL: `https://mcp.zakatflow.org/mcp`
+1. Open [ZakatFlow in Claude's directory](https://claude.ai/plugins/id/plugin_01VoPx3G3EB7cL4zMTcpqvmY?via=directory).
+2. Connect it.
 3. In a chat, turn on ZakatFlow from **+ > Connectors**.
+
+If the page doesn't open, go to [**Customize > Connectors**](https://claude.ai/customize/connectors) and add a custom connector with this URL instead: `https://mcp.zakatflow.org/mcp`. It is the same server. If you already added it this way, you don't need to change anything.
+
+ZakatFlow is an independent project. A directory listing is not an endorsement by Anthropic.
 
 On Team and Enterprise plans, an Owner adds the connector for the organization first.
 

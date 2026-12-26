@@ -34,7 +34,7 @@ ZakatFlow treats conversational AI as a first-class user experience — not a th
 
 ZakatFlow hosts a free, public **Streamable HTTP** MCP server at `https://mcp.zakatflow.org/mcp`. No ZakatFlow account or sign-in is required.
 
-- **Claude (Web, Desktop, Mobile):** Open **Customize > Connectors**, add a custom connector with URL `https://mcp.zakatflow.org/mcp`, and enable ZakatFlow from **+ > Connectors**. See the [Claude Connector Guide](docs/claude-connector.md).
+- **Claude (Web, Desktop, Mobile):** Open [ZakatFlow in Claude's directory](https://claude.ai/plugins/id/plugin_01VoPx3G3EB7cL4zMTcpqvmY?via=directory), connect it, and turn it on from **+ > Connectors**. You can also add `https://mcp.zakatflow.org/mcp` as a custom connector. See the [Claude Connector Guide](docs/claude-connector.md).
 - **ChatGPT:** Packaged as an OpenAI Portable Agent Plugin ([`apps/openai-plugin`](apps/openai-plugin/README.md)) with native interactive widget cards via the MCP Apps SDK ([`apps/chatgpt-widget`](apps/chatgpt-widget/README.md)).
 - **Gemini & Any MCP Client (Gemini CLI, Antigravity, Cursor, Claude Desktop Stdio):** Connect to the remote Streamable HTTP endpoint or run the local Stdio server:
 
