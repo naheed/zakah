@@ -40,7 +40,9 @@ export function RealEstateStep(props: AssetStepProps) {
           {
             field: "rentalPropertyIncome",
             label: isShareOfRent ? "Net rent you received" : "Rent you still have",
-            help: "After costs. Leave it out if you already entered it as cash. Don't add the value of the property.",
+            help: isShareOfRent
+              ? "After costs. Your method takes 10% of rent and 2.5% of cash, so enter your rent here and take it out of your cash. Don't add the value of the property."
+              : "After costs. Leave it out if you already entered it as cash. Don't add the value of the property.",
           },
           { field: "realEstateForSale", label: "Property you plan to sell soon", help: "What it would sell for today." },
           {

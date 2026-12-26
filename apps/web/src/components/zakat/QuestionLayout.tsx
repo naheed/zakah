@@ -18,7 +18,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ZAKAT_PRESETS, type ZakatFormData } from "@zakatflow/core";
-import type { StepContent } from "@/content/steps";
+import { type StepContent, getLearnMore } from "@/content/steps";
 import { getPageRule } from "@/content/pageRules";
 import { MethodSelect } from "./MethodPicker";
 import { RichText } from "./RichText";
@@ -48,7 +48,7 @@ export function QuestionLayout({ title, stepId, content, data, updateData, child
         <div className="space-y-2">
           <p className="font-semibold">Your method</p>
           <MethodSelect value={data.madhab} onChange={(madhab) => updateData({ madhab })} />
-          <p>{intro?.summary ?? method.meta.description}</p>
+          {intro && <p>{intro.summary}</p>}
         </div>
         {content.tips?.map(tip => (
           <div key={tip.summary} className="space-y-1">
@@ -60,7 +60,7 @@ export function QuestionLayout({ title, stepId, content, data, updateData, child
         {content.learnMore && (
           <div className="space-y-3">
             <p className="font-semibold">{content.learnMore.title}</p>
-            <RichText content={content.learnMore.content} />
+            <RichText content={getLearnMore(content, method)} />
           </div>
         )}
         <Link to={`${path}?methodology=${data.madhab}${section ? `#${section}` : ""}`} className="inline-block text-primary underline underline-offset-4 hover:no-underline">

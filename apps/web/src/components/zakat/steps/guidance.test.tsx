@@ -24,6 +24,7 @@ import type { AssetStepProps } from '@/hooks/useDocumentExtraction';
 import * as guide from '@/content/zakatGuide';
 import { getFiqhExplanations, type FiqhExplanations } from '@/content/fiqhExplanations';
 import { METHOD_SUMMARIES } from '@/content/methodSummaries';
+import { getMethodName } from '../MethodPicker';
 import { ALL_CATEGORIES_ON } from '../../../../../../packages/core/src/__tests__/methodologyRulebook';
 import { BusinessStep } from './BusinessStep';
 import { CryptoStep } from './CryptoStep';
@@ -88,15 +89,23 @@ const page = (Step: ComponentType<AssetStepProps>, data: Partial<ZakatFormData>)
 
 afterEach(cleanup);
 
-describe.each(METHODS)('every ruling can be read in the calculator, with the %s method', (madhab) => {
+/** Words that only belong to one method */
+const NAMES: Record<Madhab, RegExp> = {
+    bradford: /Bradford/, hanafi: /Hanafi/, shafii: /Shafi'i/, maliki: /Maliki/, hanbali: /Hanbali|Imam Ahmad/,
+    amja: /AMJA/, qaradawi: /Qaradawi/, tahir_anwar: /Tahir Anwar/, uk_nzf: /NZF/,
+};
+
+describe.each(METHODS)('every ruling of the %s method can be read in the calculator, and no other method is named', (madhab) => {
     it.each(PAGES)('%s', (_name, Step, content, keys) => {
         const text = readAll(page(Step, { madhab }).container);
         const intros = content.introByMethodology as Record<string, { summary: string } | undefined> | undefined;
         if (intros) expect(text).toContain((intros[madhab] ?? intros.balanced)!.summary);
-        for (const line of linesOf(content.learnMore!.content)) expect(text).toContain(line);
+        for (const line of linesOf(guide.getLearnMore(content, ZAKAT_PRESETS[madhab]))) expect(text).toContain(line);
         for (const tip of content.tips ?? []) for (const part of [tip.summary, tip.details, tip.source]) expect(text).toContain(part ?? '');
         const rulings = getFiqhExplanations(ZAKAT_PRESETS[madhab]);
         for (const key of keys) expect(text).toContain(rulings[key].explanation);
+        const guidance = text.split(getMethodName(madhab)!).join('');
+        for (const other of METHODS) if (other !== madhab) expect(guidance).not.toMatch(NAMES[other]);
     });
 });
 
@@ -125,13 +134,24 @@ describe('the first page', () => {
         const container = start();
         expect(container.textContent).toContain('$574 today, for a year');
         const text = readAll(container);
-        expect(text).toContain('Gold Standard (85g) ≈ $8,198 today');
-        expect(text).toContain('Silver Standard (595g) ≈ $574 today');
+        expect(text).toContain('Gold: $8,198 today');
+        expect(text).toContain('Silver: $574 today');
+        expect(text).toContain(guide.nisabReasons.silver.split(' (*')[0]);
+        expect(text).not.toContain(guide.nisabReasons.gold);
         expect(text).not.toMatch(/[{}]/);
         for (const content of [guide.hawlContent, guide.familyContent]) {
-            for (const line of linesOf(content.learnMore!.content)) expect(text).toContain(line);
+            for (const line of linesOf(guide.getLearnMore(content, ZAKAT_PRESETS.bradford))) expect(text).toContain(line);
         }
         for (const summary of Object.values(METHOD_SUMMARIES)) expect(text).toContain(summary);
+    });
+
+    it.each([
+        ['hanafi', /A dip in between is ignored/], ['shafii', /the year ends/], ['maliki', /the year ends/], ['hanbali', /the year ends/],
+        ['amja', /the year ends/], ['qaradawi', /the year ends/], ['tahir_anwar', /A dip in between is ignored/], ['bradford', /ask a scholar/],
+    ] as [Madhab, RegExp][])('says what a dip below the nisab means with the %s method, and nothing else', (madhab, rule) => {
+        const text = readAll(start({ madhab }));
+        const rules = [/A dip in between is ignored/, /the year ends/, /ask a scholar/];
+        expect(rules.filter(each => each.test(text)).map(String)).toEqual([String(rule)]);
     });
 
     it('gives the nisab guidance of the chosen method', () => {

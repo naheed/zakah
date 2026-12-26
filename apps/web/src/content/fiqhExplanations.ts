@@ -160,7 +160,7 @@ const staticExplanations = {
     // ── Retirement (static entries) ──
     hsaAccount: {
         title: "Why is HSA zakatable?",
-        explanation: "HSA funds carry permanent ownership and penalty-free medical access (milk tām): cash balances are 100% zakatable, while invested stock/fund portions follow your methodology's investment rule (e.g., 30% proxy under Bradford). FSAs, HRAs, and commuter accounts are employer-controlled and exempt.",
+        explanation: "HSA funds carry permanent ownership and penalty-free medical access (milk tām): cash balances are 100% zakatable, while invested portions follow this methodology's rule for investments. FSAs, HRAs, and commuter accounts are employer-controlled and exempt.",
     },
     bradfordExclusion: {
         title: "Bradford Exclusion Rule",
@@ -300,7 +300,7 @@ export function getFiqhExplanations(config: ZakatMethodologyConfig): FiqhExplana
         thirtyPercentRule: {
             title: `The ${passivePercent}% Rule Derivation`,
             // The research below is about the 30% proxy, so other proxies use their own description
-            explanation: isOtherProxy && passive.description ? passive.description : `Sheikh Joe Bradford cites a market survey that puts a public company's zakatable assets at 25% to 30% of its market value. This methodology uses ${passivePercent}%, which gives an effective rate of ${(passiveRate * 2.5).toFixed(2)}%.`,
+            explanation: isOtherProxy && passive.description ? passive.description : `A [market survey](https://joebradford.net/zakat-on-stocks-and-investments-a-complete-guide-for-brokerage-accounts/) puts a public company's zakatable assets at 25% to 30% of its market value. This methodology uses ${passivePercent}%, which gives an effective rate of ${(passiveRate * 2.5).toFixed(2)}%.`,
         },
 
         // ── Retirement (dynamic) ──

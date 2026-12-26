@@ -19,12 +19,15 @@ import { calculateZakat, type ZakatFormData } from '@zakatflow/core';
 import { type AmountField, getAmount, setAmount } from './formAmounts';
 import { TOPICS } from './topics';
 
-/** Far above the nisab and every debt, so that neither hides the effect of one amount. */
-const PLENTY = 1e9;
+/**
+ * Far above the nisab and every debt, so that neither hides the effect of one amount.
+ * It is in two fields, so that there is still plenty when one of them is the amount we measure.
+ */
+const PLENTY = { checkingAccounts: 1e9, savingsAccounts: 1e9 };
 const ALL_TOPICS_ON = Object.fromEntries(TOPICS.map(({ flag }) => [flag, true])) as Partial<ZakatFormData>;
 
 function measure(data: ZakatFormData, updates: Partial<ZakatFormData>) {
-    const { netZakatableWealth, zakatDue } = calculateZakat({ ...data, ...ALL_TOPICS_ON, checkingAccounts: PLENTY, ...updates });
+    const { netZakatableWealth, zakatDue } = calculateZakat({ ...data, ...ALL_TOPICS_ON, ...PLENTY, ...updates });
     return { netZakatableWealth, zakatDue };
 }
 

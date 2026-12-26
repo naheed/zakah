@@ -16,7 +16,6 @@
  */
 
 import { Helmet } from 'react-helmet-async';
-import { motion } from 'framer-motion';
 import { CheckCircle, ArrowRight } from '@phosphor-icons/react';
 import { ReferralWidget } from '@/components/zakat/ReferralWidget';
 import { ImpactStats } from '@/components/zakat/ImpactStats';
@@ -37,12 +36,7 @@ export default function LogoutSuccess() {
             <div className="w-full max-w-md space-y-10 relative z-10">
 
                 {/* 1. Confirmation Header */}
-                <motion.div
-                    className="flex flex-col items-center text-center space-y-6"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                >
+                <div className="flex flex-col items-center text-center space-y-6">
                     <div className="space-y-2">
                         <div className="w-12 h-12 rounded-full bg-success-container flex items-center justify-center mx-auto mb-4">
                             <CheckCircle className="w-6 h-6 text-success-on-container" strokeWidth={2.5} />
@@ -54,23 +48,15 @@ export default function LogoutSuccess() {
                             Your data stays encrypted. Only you can access it with your account.
                         </p>
                     </div>
-                </motion.div>
+                </div>
 
                 {/* 2. Share CTA (Moved up) */}
-                <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2, duration: 0.5 }}
-                >
+                <div>
                     <ReferralWidget variant="compact" />
-                </motion.div>
+                </div>
 
                 {/* 3. Community Impact (Assets + Zakat only) */}
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.3, duration: 0.5 }}
-                >
+                <div>
                     <ImpactStats
                         isLoading={isLoading}
                         totalReferrals={metrics?.allTime.calculations || 0}
@@ -79,15 +65,10 @@ export default function LogoutSuccess() {
                         variant="community"
                         title="Community Impact"
                     />
-                </motion.div>
+                </div>
 
                 {/* 4. Sign Back In (Direct OAuth, bypasses /auth page) */}
-                <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.4, duration: 0.5 }}
-                    className="text-center"
-                >
+                <div className="text-center">
                     <Button
                         variant="link"
                         size="lg"
@@ -97,7 +78,7 @@ export default function LogoutSuccess() {
                         Sign back in
                         <ArrowRight className="w-4 h-4" />
                     </Button>
-                </motion.div>
+                </div>
 
             </div>
 

@@ -87,7 +87,8 @@ export function SiteHeader() {
         <header className={cn("top-0 z-20 border-b border-border bg-background", !isInCalculator && "sticky")}>
             <div className="mx-auto flex h-16 max-w-4xl items-center gap-2 px-4">
                 <Logo size="md" className="mr-auto shrink-0" onClick={openStep(0)} />
-                <div id={ACTION_ID} />
+                {/* Only where the whole row fits. The menu has "Calculate" at every width. */}
+                <div id={ACTION_ID} className="hidden min-[375px]:block md:hidden lg:block" />
 
                 <nav aria-label="Main" className="hidden items-center md:flex">
                     <Link to="/" onClick={calculate} aria-current={isInCalculator ? "page" : undefined} className={navClass(isInCalculator)}>
@@ -116,7 +117,7 @@ export function SiteHeader() {
                             </DropdownMenuContent>
                         </DropdownMenu>
                     ) : !loading && (
-                        <Link to="/auth" className={cn(navClass(pathname === "/auth"), "text-primary")}>Sign in</Link>
+                        <Link to="/auth" className={cn(navClass(pathname === "/auth"), "whitespace-nowrap text-primary")}>Sign in</Link>
                     )}
                 </div>
 

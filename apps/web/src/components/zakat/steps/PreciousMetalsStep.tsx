@@ -17,7 +17,7 @@
 
 import { useState } from "react";
 import { ZAKAT_PRESETS } from "@zakatflow/core";
-import { preciousMetalsContent } from "@/content/steps";
+import { excessiveJewelry, preciousMetalsContent } from "@/content/steps";
 import { getFiqhExplanations } from "@/content/fiqhExplanations";
 import { useMetalPrices } from "@/hooks/useMetalPrices";
 import type { AssetStepProps } from "@/hooks/useDocumentExtraction";
@@ -33,14 +33,13 @@ export function PreciousMetalsStep(props: AssetStepProps) {
   const config = ZAKAT_PRESETS[props.data.madhab] ?? ZAKAT_PRESETS.bradford;
   const why = getFiqhExplanations(config);
   const jewelryCounts = config.assets.precious_metals.jewelry.zakatable;
-  const [excessive] = preciousMetalsContent.tips!;
 
   const fields: (AmountFieldSpec & { price: number })[] = [
     {
       field: "goldInvestmentValue",
       label: "Gold coins and bars",
       help: jewelryCounts ? undefined : "Also add gold jewelry you bought as an investment, or have more of than is customary. Only the gold counts, not stones or craftsmanship.",
-      why: jewelryCounts ? undefined : { title: excessive.summary, explanation: `${excessive.details} Source: ${excessive.source}` },
+      why: jewelryCounts ? undefined : excessiveJewelry,
       price: goldPrice,
       testId: "gold-investment-input",
     },

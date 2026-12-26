@@ -16,7 +16,7 @@
  */
 
 import { ZAKAT_PRESETS, type ZakatFormData, calculateNisab, formatCurrency } from "@zakatflow/core";
-import { hawlContent, nisabContent } from "@/content/steps";
+import { getDipRule, getLearnMore, hawlContent, nisabContent, nisabReasons } from "@/content/steps";
 import { useMetalPrices } from "@/hooks/useMetalPrices";
 import { RichText } from "./RichText";
 import { Why } from "./Why";
@@ -24,11 +24,12 @@ import { Why } from "./Why";
 /** Who owes Zakat, and on which day to count. Many people start without knowing either. */
 export function NisabNote({ data }: { data: ZakatFormData }) {
   const { goldPrice, silverPrice } = useMetalPrices();
-  const { gold_grams, silver_grams } = (ZAKAT_PRESETS[data.madhab] ?? ZAKAT_PRESETS.bradford).thresholds.nisab;
+  const method = ZAKAT_PRESETS[data.madhab] ?? ZAKAT_PRESETS.bradford;
+  const { gold_grams, silver_grams } = method.thresholds.nisab;
   const nisab = (standard: "gold" | "silver") =>
     formatCurrency(calculateNisab(silverPrice, goldPrice, standard, gold_grams, silver_grams), data.currency);
   const intros = nisabContent.introByMethodology as Record<string, { summary: string } | undefined>;
-  const explanation = nisabContent.learnMore!.content
+  const explanation = getLearnMore(nisabContent, method)
     .replace("{goldGrams}", String(gold_grams)).replace("{silverGrams}", String(silver_grams))
     .replace("{gold}", nisab("gold")).replace("{silver}", nisab("silver"));
 
@@ -43,6 +44,7 @@ export function NisabNote({ data }: { data: ZakatFormData }) {
         <p>{(intros[data.madhab] ?? intros.balanced)!.summary}</p>
         <p className="font-semibold">{nisabContent.learnMore!.title}</p>
         <RichText content={explanation} />
+        <RichText content={nisabReasons[data.nisabStandard]} />
       </Why>
       <Why
         text="Enter what you have on your Zakat date, the same day every year. If you have no date yet, use today."
@@ -51,7 +53,8 @@ export function NisabNote({ data }: { data: ZakatFormData }) {
       >
         {hawlContent.tips?.map(tip => <p key={tip.summary}>{tip.summary} {tip.details}</p>)}
         <p className="font-semibold">{hawlContent.learnMore!.title}</p>
-        <RichText content={hawlContent.learnMore!.content} />
+        <RichText content={getDipRule(data.madhab)} />
+        <RichText content={getLearnMore(hawlContent, method)} />
         <p>You can choose the calendar and the nisab in Settings.</p>
       </Why>
     </section>

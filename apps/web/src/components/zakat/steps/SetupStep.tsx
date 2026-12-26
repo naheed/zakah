@@ -16,8 +16,8 @@
  */
 
 import { useId, useState } from "react";
-import type { ZakatFormData } from "@zakatflow/core";
-import { familyContent } from "@/content/steps";
+import { ZAKAT_PRESETS, type ZakatFormData } from "@zakatflow/core";
+import { familyContent, getLearnMore } from "@/content/steps";
 import { TOPICS, type Topic, getTopicText, getTopicUpdate, isTopicOn } from "@/lib/topics";
 import { isUK } from "@/lib/region";
 import { Button } from "@/components/ui/button";
@@ -87,7 +87,7 @@ export function SetupStep({ data, updateData }: SetupStepProps) {
         {showChoices && (
           <div className="space-y-8">
             <CountryPicker data={data} updateData={updateData} />
-            <WhoFor isHousehold={data.isHousehold} onChange={(isHousehold) => updateData({ isHousehold })} />
+            <WhoFor data={data} onChange={(isHousehold) => updateData({ isHousehold })} />
             <MethodPicker value={data.madhab} onChange={(madhab) => updateData({ madhab })} />
           </div>
         )}
@@ -117,8 +117,9 @@ function TopicRow({ topic, data, onChange }: { topic: Topic; data: ZakatFormData
   );
 }
 
-function WhoFor({ isHousehold, onChange }: { isHousehold: boolean; onChange: (isHousehold: boolean) => void }) {
+function WhoFor({ data, onChange }: { data: ZakatFormData; onChange: (isHousehold: boolean) => void }) {
   const id = useId();
+  const { isHousehold } = data;
   return (
     <div className="space-y-2">
       <h2 id={id} className="font-semibold text-foreground">Who is this for?</h2>
@@ -135,7 +136,7 @@ function WhoFor({ isHousehold, onChange }: { isHousehold: boolean; onChange: (is
         className="text-muted-foreground"
       >
         <p>Children are encouraged to work out their own Zakat separately, so that they build the habit.</p>
-        <RichText content={familyContent.learnMore!.content} />
+        <RichText content={getLearnMore(familyContent, ZAKAT_PRESETS[data.madhab] ?? ZAKAT_PRESETS.bradford)} />
       </Why>
     </div>
   );

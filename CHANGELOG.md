@@ -6,7 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 - **Start**: The first page asks what you have, and only those pages follow. Someone with only cash gets to the result in 4 taps. Country, method, and whether you count for yourself or with your spouse are on the same page, under Change.
-- **Guidance**: Each page says in one sentence what your method does. "Why?" next to a sentence or a box opens the full ruling in place. Nothing that the calculator explained before is gone.
+- **Guidance**: Each page says in one sentence what your method does. "Why?" next to a sentence or a box opens the ruling of your method and what is true for every method. The other methods are one link away.
 - **Running total**: The bar at the bottom shows what counts so far. An amount that counts in part shows how much of it counts.
 - **Amounts your method ignores**: The calculator no longer asks for them. You can still enter them to compare methods.
 - **Before the result**: The last page lists what you did not tick, so that nothing is forgotten.
@@ -14,8 +14,11 @@ All notable changes to this project will be documented in this file.
 - **Moving around**: "2 of 5" opens the list of pages. Swiping no longer changes the page, because it was easy to do by accident.
 
 ### Fixed
-- **Sources of rulings**: The calculator said one thing and its longer text another about an old debt that is repaid. It now shows what each school says, with a source, and says that it counts one year. A quotation that we could not find in Dr. Al-Qaradawi's work and a wrong book reference are gone. The 30% share of long-term investments names its real source.
-- **Nisab during the year**: The guidance now says what each school rules when your wealth drops below the nisab for a while.
+- **Sources of rulings**: The calculator said one thing and its longer text another about an old debt that is repaid. It now shows what your method says, and that the calculator counts one year. A quotation that we could not find in Dr. Al-Qaradawi's work and a wrong book reference are gone. The 30% share of long-term investments names its real source.
+- **Nisab during the year**: The guidance now says what your method rules when your wealth drops below the nisab for a while.
+- **Rent with the Al-Qaradawi method**: The page told people to leave out rent they had entered as cash, which takes 2.5% instead of the 10% of this method. It now says to enter the rent there and take it out of the cash.
+- **iPhone**: After choosing a page from the list of pages, the calculator scrolls again.
+- **Landing page menu**: It no longer runs off the side of narrow phones and tablets.
 
 ## [Website: one look and one menu] - 2026-12-26
 
