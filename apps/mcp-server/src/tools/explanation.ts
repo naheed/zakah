@@ -107,17 +107,18 @@ export function explainResult(
     const counted = items.reduce((sum, item) => sum + item.counted, 0);
     const reconciled = complete && cents(counted) === cents(result.totalAssets)
         && cents(Math.max(0, counted - result.totalLiabilities)) === cents(result.netZakatableWealth);
-    const overrides = calculateRateOverrides(data, ZAKAT_PRESETS[data.madhab]);
+    const preset = ZAKAT_PRESETS[data.madhab];
+    const overrides = calculateRateOverrides(data, preset);
     const assumptions: string[] = [];
     if (retirementAccessNote(input)) assumptions.push('Retirement calculation assumes you are under 59½.');
     if (input.gold_grams && input.gold_karat === undefined) assumptions.push('Gold by weight is valued as pure (24 karat).');
-    if (input.first_retirement_access_year && data.madhab === 'bradford' && result.enhancedBreakdown.retirement.total > 0) {
+    const isFirstAccess = isFirstAccessAssessment(data, preset);
+    if (input.first_retirement_access_year && isFirstAccess && result.enhancedBreakdown.retirement.total > 0) {
         assumptions.push('First year of penalty-free retirement access.');
     }
     const pastYears = pastYearsNote(input, data, result);
     if (pastYears) assumptions.push(pastYears);
-    const preset = ZAKAT_PRESETS[data.madhab];
-    const deductsTax = preset.assets.retirement.zakatability === 'net_accessible' || isFirstAccessAssessment(data, preset);
+    const deductsTax = preset.assets.retirement.zakatability === 'net_accessible' || isFirstAccess;
     if (data.rothIRAEarnings && deductsTax && getRetirementAge(data) >= 59.5) {
         assumptions.push('Roth earnings are counted without income tax, which assumes your first Roth IRA is at least 5 years old. If it is newer, you would owe tax on them.');
     }
