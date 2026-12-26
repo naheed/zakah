@@ -742,6 +742,7 @@ export type Database = {
           encrypted_form_data: string | null
           encrypted_symmetric_key: string | null
           id: string
+          owner_email: string | null
           owner_id: string
           shared_with_email: string
           shared_with_user_id: string | null
@@ -753,6 +754,7 @@ export type Database = {
           encrypted_form_data?: string | null
           encrypted_symmetric_key?: string | null
           id?: string
+          owner_email?: string | null
           owner_id: string
           shared_with_email: string
           shared_with_user_id?: string | null
@@ -764,6 +766,7 @@ export type Database = {
           encrypted_form_data?: string | null
           encrypted_symmetric_key?: string | null
           id?: string
+          owner_email?: string | null
           owner_id?: string
           shared_with_email?: string
           shared_with_user_id?: string | null
@@ -928,23 +931,6 @@ export type Database = {
           p_zakat: number
         }
         Returns: undefined
-      }
-      is_share_recipient: { Args: { share_id: string }; Returns: boolean }
-      update_calculation_with_version: {
-        Args: {
-          p_expected_version: number
-          p_form_data: Json
-          p_id: string
-          p_is_above_nisab: boolean
-          p_name: string
-          p_user_id: string
-          p_zakat_due: number
-        }
-        Returns: {
-          current_data: Json
-          new_version: number
-          success: boolean
-        }[]
       }
     }
     Enums: {

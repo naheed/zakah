@@ -21,7 +21,6 @@ import { calculateZakat, formatCurrency, ZakatFormData } from "@zakatflow/core";
 import { useMetalPrices } from "@/hooks/useMetalPrices";
 import { trackEvent, setUserProperties, AnalyticsEvents } from "@/lib/analytics";
 import { useZakatPersistence } from "@/hooks/useZakatPersistence";
-import { usePresence } from "@/hooks/usePresence";
 import { WelcomeStep } from "./steps/WelcomeStep";
 import { SetupStep } from "./steps/SetupStep";
 import { SimpleModeStep } from "./steps/SimpleModeStep";
@@ -42,7 +41,6 @@ import { Footer } from "./Footer";
 import { OtherTopics } from "./OtherTopics";
 import { StepNavigation } from "./StepNavigation";
 import { StepNavigatorDrawer } from "./StepNavigatorDrawer";
-import { PresenceIndicator } from "./PresenceIndicator";
 import { PrivacyShield } from "@/components/vault/PrivacyShield";
 import { Button } from "@/components/ui/button";
 import { SavedCalculation } from "@/hooks/useSavedCalculations";
@@ -91,10 +89,6 @@ export function ZakatWizard() {
 
   const [calculationName, setCalculationName] = useState<string | undefined>();
   const [savedCalculationId, setSavedCalculationId] = useState<string | undefined>();
-
-
-  // Presence tracking for collaborative editing
-  const { presentUsers, updatePresence } = usePresence(savedCalculationId);
 
   // Check for loaded calculation from saved calculations page
   useEffect(() => {
@@ -154,13 +148,6 @@ export function ZakatWizard() {
   }, [activeSteps.length, setCurrentStepIndex]);
 
   useStepHistory({ stepId: currentStep.id, formData, isReady, onStepChange: goToStep });
-
-  // Update presence when step changes
-  useEffect(() => {
-    if (savedCalculationId && currentStep) {
-      updatePresence(currentStep.title);
-    }
-  }, [savedCalculationId, currentStep, updatePresence]);
 
   const { goldPrice, silverPrice } = useMetalPrices();
 
@@ -367,7 +354,6 @@ export function ZakatWizard() {
               <Button variant="link" className="px-0 font-normal underline" onClick={goToPrevious}>Back</Button>
             )}
             <div className="flex items-center gap-2">
-              {presentUsers.length > 0 && <PresenceIndicator users={presentUsers} />}
               <PrivacyShield />
               {currentStep.id !== 'setup' && amountSteps.length > 1 && (
                 <StepNavigatorDrawer steps={activeSteps.filter(step => step.id !== 'welcome')} currentStep={currentStep} onStepSelect={step => openStep(step.id)}>

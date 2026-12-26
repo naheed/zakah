@@ -6,6 +6,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ZakatFlow</title>
 
+  <!-- Takes the key of a shared report out of the address before any other script can read it. See reportShares.ts -->
+  <script>
+    (function () {
+      var share = /^\/shared\/([\w-]+)$/.exec(location.pathname);
+      if (!share || location.hash.length < 2) return;
+      try {
+        var keys = JSON.parse(localStorage.getItem('zakat-shared-keys') || '{}');
+        keys[share[1]] = location.hash.slice(1);
+        localStorage.setItem('zakat-shared-keys', JSON.stringify(keys));
+      } catch (error) { /* The page asks for the link again */ }
+      history.replaceState(null, '', location.pathname);
+    })();
+  </script>
+
   <!-- Security Headers -->
 
   <meta name="referrer" content="strict-origin-when-cross-origin" />

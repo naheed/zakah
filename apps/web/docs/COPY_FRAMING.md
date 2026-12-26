@@ -19,7 +19,7 @@
 | **Encryption** | "Encrypted in your browser before storage" / "We only store encrypted data" | "Full encryption" (vague); "end-to-end encrypted" for assets, bank data or donations, because Managed mode stores the key |
 | **Access** | "In Managed Mode we also store the key" / "In Sovereign Mode we cannot read it" | "Our servers cannot read it" or "only you can decrypt it", unless it is about Sovereign mode or saved calculations |
 | **Scope** | "Saved calculations, assets, donations and bank connection details" when listing what's encrypted | "Your financial data" alone (fine but less specific) |
-| **Sign-in (Google)** | "Continue with Google" (primary CTA); "Sign in with Google to Share" (when action is sharing). Use `aria-label="Continue with Google"` on the button. | — |
+| **Sign-in (Google)** | "Continue with Google" (primary CTA). Use `aria-label="Continue with Google"` on the button. | — |
 | **Footer (Auth)** | "By signing in, you agree to our Privacy Policy. Your data is encrypted in your browser before it is stored." (link to /privacy) | "privacy-first approach" without linking to policy |
 
 ---
@@ -29,7 +29,7 @@
 - **Auth** (`pages/Auth.tsx`): Sign-in page bullets and footer
 - **LogoutSuccess**: Post-logout reassurance
 - **PersistenceChoiceModal**: Cloud vs local choice security note
-- **ShareDrawer**: Spouse/partner sharing — "Only they can decrypt"; E2E encrypted; invitation toast and description
+- **ShareReport** and **SharedReport**: Sharing a report with a spouse. The key is only in the link, so "we can't read what you share" is true in both modes. Say that we don't send an email
 - **Invite page** (`pages/Invite.tsx`): Meta description (privacy-focused, encrypted); what the person who invited them sees
 - **Referral / social share** (`ReferralWidget.tsx`): When mentioning saving, use "with encrypted storage" or "only you can decrypt it"; keep Twitter short ("your data stays encrypted")
 - **SecuritySettings**: Managed vs Sovereign explanation (already accurate)
