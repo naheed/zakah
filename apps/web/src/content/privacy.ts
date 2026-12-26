@@ -264,7 +264,7 @@ export const privacySections: SectionContent[] = [
                     "To open it, they need the link and must sign in with the email address you entered. Their browser then keeps the key until they sign out or clear it",
                     "They see the name of the report, its amounts and your email address. They can read and download it, but not change it",
                     "When you change the report, your browser updates their copy",
-                    "We store the encrypted copy, their email address and yours until one of you ends the sharing, or until you delete the report, your data or your account. A PDF they downloaded stays with them"
+                    "We store the encrypted copy, their email address and yours until one of you ends the sharing, until you delete the report or your data, or until either of you deletes their account. A PDF they downloaded stays with them"
                 ]
             },
             {

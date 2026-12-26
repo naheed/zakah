@@ -8,4 +8,4 @@
 - **Deleting your account**: Your email address is now also removed from reports that were shared with you after you signed up.
 
 ### Security
-- **Shared reports**: Someone you share a report with can read only the copy made for them. Before, a flaw in the access rules could let them reach other saved reports, which are encrypted unless they are from before we encrypted them.
+- **Shared reports**: Someone you share a report with can read only the copy made for them.

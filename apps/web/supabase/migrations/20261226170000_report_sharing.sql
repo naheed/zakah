@@ -3,7 +3,7 @@
 -- So that the recipient sees who shared it
 ALTER TABLE public.zakat_calculation_shares ADD COLUMN IF NOT EXISTS owner_email TEXT;
 
--- Recipients could change every column of a share, and so point it at any report
+-- Recipients only read shares
 DROP POLICY IF EXISTS "Recipients can accept shares" ON public.zakat_calculation_shares;
 DROP FUNCTION IF EXISTS public.is_share_recipient(uuid);
 
@@ -12,7 +12,7 @@ DROP POLICY IF EXISTS "Users can view their own calculations" ON public.zakat_ca
 CREATE POLICY "Users can view their own calculations" ON public.zakat_calculations
   FOR SELECT TO authenticated USING (auth.uid() = user_id);
 
--- It ran with full rights and answered a wrong version number with the saved report, whoever asked. Nothing uses it.
+-- Nothing uses it
 DROP FUNCTION IF EXISTS public.update_calculation_with_version(uuid, uuid, jsonb, text, numeric, boolean, integer);
 
 -- A person shares only their own reports, and only under their own email address
