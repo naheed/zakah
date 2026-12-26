@@ -83,10 +83,10 @@ Follow [apps/web/docs/COPY_FRAMING.md](../../../apps/web/docs/COPY_FRAMING.md) s
 
 - **Be specific about encryption**: Say **"encrypted in your browser before storage"** or **"end-to-end encrypted"**, never vague phrases like "fully secure" or "military-grade."
 - **Distinguish the two encryption tiers**:
-  - **Managed (Default)**: Your symmetric key is stored in the database under Row Level Security so your account can recover it; ZakatFlow does not read or use your decrypted data.
+  - **Managed (Default)**: For accounts, bank connections and donations, your symmetric key is stored in the database under Row Level Security so your account can recover it; ZakatFlow does not read or use your decrypted data.
   - **Sovereign (Opt-in)**: Your key is wrapped with a 12-word BIP-39 recovery phrase (`@scure/bip39`); only you hold the recovery phrase.
 - **Avoid overclaiming**: Do not say "not even our team could ever access your key" when describing Managed mode. Say **"We don't have access to your decrypted data."**
-- **AI / MCP privacy boundaries**: Say that single calculations are processed in memory and discarded after the response, and that guided sessions (`start_session`/`add_asset`) stay in server memory and expire 30 minutes after the last change. Say that report links, from `calculate_zakat` or `create_report_link`, contain the amounts, so anyone with the link can read them. Do not call the whole server "stateless" or say that all inputs are "immediately discarded".
+- **AI / MCP privacy boundaries**: Say that single calculations are processed in memory and discarded after the response, and that guided sessions (`start_session`/`add_asset`) stay in server memory and expire 30 minutes after the last change. Say that report links, from `calculate_zakat` or `create_report_link`, contain the amounts, so anyone with the link can read them. Say that each estimate or comparison saves an anonymized usage record, and that a report opened on the website is saved to the account of a signed-in person. Do not say that chat calculations are "never saved" or "never linked to an account" without these two facts. Do not call the whole server "stateless" or say that all inputs are "immediately discarded".
 - **Plaid boundaries**: Explicitly state that Plaid accesses **account balances and holdings only** — never login credentials.
 
 ---

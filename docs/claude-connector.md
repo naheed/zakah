@@ -100,6 +100,7 @@ Bradford (the default), Hanafi, Shafi'i, Maliki, Hanbali, AMJA, Al-Qaradawi and 
 - The same estimate is counted once a day. If you change your amounts and calculate again, that can be counted as a new estimate.
 - A saved record can't be traced back to you, so ZakatFlow can't look it up or remove it.
 - A report link contains your figures in the link itself. Anyone who has the link can see them, so share it with care.
+- If you open a report on zakatflow.org while signed in, or sign in afterwards, it is saved to your ZakatFlow account, encrypted. If you are not signed in, it stays in your browser.
 - Don't enter account numbers, passwords or government IDs. ZakatFlow never needs them.
 
 See the full [privacy policy](https://zakatflow.org/privacy) and [terms](https://zakatflow.org/terms).
