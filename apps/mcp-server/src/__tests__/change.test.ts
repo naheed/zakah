@@ -117,6 +117,14 @@ describe('prices between two estimates', () => {
         expect(corrected.zakatDue).toBeLessThan(zakatDue);
     });
 
+    it('are not blamed for a change of the years a repaid debt was owed', async () => {
+        const inputs = { madhab: 'shafii', cash: 25000, bad_debt_recovered: 1000 };
+        const { estimateRef } = await calculate(inputs);
+        const { change } = await calculate({ ...inputs, bad_debt_years: 3, corrects: estimateRef });
+        expect(change!.changed).toEqual(['Years the repaid debt was owed: 1 to 3']);
+        expect(change!.zakatChange).toBeCloseTo(24.38 + 23.77, 1);
+    });
+
     it('are disclosed without blame when they had no effect', async () => {
         const { estimateRef } = await calculate(passive);
         prices = { ...PRICES, gold: 5000 };

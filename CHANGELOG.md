@@ -44,6 +44,17 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 - **Calculation lost on reload**: Reloading the page erased the calculation of anyone who had set up storage.
 
+## [MCP server 1.5.0] - 2026-12-26
+
+These corrections apply to the website too.
+
+### Added
+- **Years a repaid debt was owed**: `calculate_zakat` and `compare_madhabs` accept `bad_debt_years`. Without it, one year is counted and the result says so for the Shafi'i method.
+
+### Fixed
+- **Student loans, Maliki and Al-Qaradawi**: The next 12 monthly payments are deducted, as both methods do for other installments. Before, only one was.
+- **A repaid bad debt, Shafi'i**: Zakat is due for every year the debt was owed, in the stronger view of the school. Each year counts what is left after the Zakat of the year before, and only while the wealth is above the nisab. Before, only one year counted.
+
 ## [Website: simpler landing page] - 2026-12-26
 
 ### Changed
