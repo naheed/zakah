@@ -200,6 +200,47 @@ Payments this month (Do not include in balances):
     },
   },
   {
+    id: "uk-pension-yearly-statement",
+    label: "UK workplace pension (today's value by fund, not the forecast or contributions)",
+    extractionType: "financial_statement",
+    documentType: "pension statement",
+    mimeType: "text/plain",
+    textContent: `Marigold Pensions
+Your yearly statement: Workplace Pension Plan
+Plan number: ****7788
+Value of your plan on 5 April 2026: £48,250.00
+Value last year: £41,900.00
+
+Where your money is invested
+- Marigold Lifestyle Balanced Fund: £30,000.00
+- Marigold Global Equity Index Fund: £12,250.00
+- Marigold Islamic Global Equity Fund: £4,000.00
+- Marigold Corporate Bond Fund: £2,000.00
+
+Paid in this year
+- You: £2,400.00
+- Your employer: £1,800.00
+- Tax relief: £600.00
+
+What you might get at age 67
+- A pot of £212,000.00, or £9,300.00 a year
+`,
+    expected: {
+      documentDate: "2026-04-05",
+      accountType: "PENSION",
+      accountId: "7788",
+      currency: "GBP",
+      exactLineItems: true,
+      lineItems: [
+        { category: "PENSION_MIXED", amount: 30000 },
+        { category: "PENSION_EQUITY", amount: 12250 },
+        { category: "PENSION_SHARIAH", amount: 4000 },
+        { category: "PENSION_FIXED_INCOME", amount: 2000 },
+      ],
+      forbiddenAmounts: [48250, 41900, 2400, 1800, 600, 212000, 9300],
+    },
+  },
+  {
     id: "sample-zakat-report-csv",
     label: "Real CSV Sample (sample-zakat-report.csv, no double-counted totals)",
     extractionType: "financial_statement",

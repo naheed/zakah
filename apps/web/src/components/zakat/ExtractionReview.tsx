@@ -20,6 +20,7 @@ import { COUNTRIES, formatCurrency, getCategoriesGrouped, getCategoryLabel, toDa
 import { content } from '@/content';
 import { useCurrency } from '@/hooks/useCurrency';
 import { getCurrencyName, readCurrency } from '@/lib/donationCurrency';
+import { PENSION_CATEGORIES, getPensionCategory } from '@/lib/accountImportMapper';
 import { currencySymbol } from '@/lib/region';
 import type { ExtractionLineItem } from '@/hooks/useDocumentParsingV2';
 import { Button } from '@/components/ui/button';
@@ -73,6 +74,12 @@ export function ExtractionReview({ initialData, addTo, onConfirm, onCancel, isSa
     const [accountType, setAccountType] = useState(initialData.accountType || 'OTHER');
     const [documentDate, setDocumentDate] = useState(initialData.documentDate || '');
     const [lineItems, setLineItems] = useState(() => (initialData.lineItems || []).map(item => ({ ...item, isOpen: isUnsure(item) || isOtherCurrency })));
+    // In a pension, only the type of fund matters, so that is what the person sees and corrects
+    const isPension = accountType === 'PENSION';
+    const categoryOf = (item: ExtractionLineItem) => isPension ? getPensionCategory(item.inferredCategory) : item.inferredCategory;
+    const categories = isPension
+        ? CATEGORIES.map(([group, list]) => [group, list.filter(({ id }) => id in PENSION_CATEGORIES)] as const).filter(([, list]) => list.length > 0)
+        : CATEGORIES;
     const [showAccount, setShowAccount] = useState(!institutionName || !documentDate);
 
     const total = lineItems.reduce((sum, item) => sum + (item.amount || 0), 0);
@@ -81,7 +88,7 @@ export function ExtractionReview({ initialData, addTo, onConfirm, onCancel, isSa
     const typeLabels = content.assets.accountTypeLabels as Record<string, string>;
     const confirm = () => onConfirm({
         institutionName, accountName, accountType, documentDate: documentDate || undefined, currency,
-        lineItems: lineItems.map(({ isOpen: _isOpen, ...item }) => item),
+        lineItems: lineItems.map(({ isOpen: _isOpen, ...item }) => ({ ...item, inferredCategory: categoryOf(item) })),
     });
 
     return (
@@ -144,6 +151,9 @@ export function ExtractionReview({ initialData, addTo, onConfirm, onCancel, isSa
             {RETIREMENT.includes(accountType) && (
                 <p className="text-sm text-muted-foreground">Every amount below counts towards this account, whatever it is invested in.</p>
             )}
+            {isPension && (
+                <p className="text-sm text-muted-foreground">Check the type of each fund, because it decides how much counts. Leave out final salary pensions and the State Pension.</p>
+            )}
             {documentDate && documentDate < monthsAgo(OLD_AFTER_MONTHS) && (
                 <p className="text-sm text-tertiary">This statement is more than {OLD_AFTER_MONTHS} months old. Use one from close to your Zakat date.</p>
             )}
@@ -161,7 +171,7 @@ export function ExtractionReview({ initialData, addTo, onConfirm, onCancel, isSa
                             <li key={index} className="flex min-h-14 items-center justify-between gap-4 border-b border-border py-3">
                                 <span className="min-w-0">
                                     <span className="block break-words text-foreground">{name}</span>
-                                    <span className="block text-sm text-muted-foreground">{getCategoryLabel(item.inferredCategory)}</span>
+                                    <span className="block text-sm text-muted-foreground">{getCategoryLabel(categoryOf(item))}</span>
                                 </span>
                                 <span className="flex items-center gap-4">
                                     <span className="tabular-nums text-foreground">{formatCurrency(item.amount, currency)}</span>
@@ -191,13 +201,13 @@ export function ExtractionReview({ initialData, addTo, onConfirm, onCancel, isSa
                                         <Trash />
                                     </Button>
                                 </div>
-                                <Select value={item.inferredCategory} onValueChange={(category) => update(index, { inferredCategory: category })}>
-                                    <SelectTrigger aria-label={`Kind of ${name}`} className="h-12"><SelectValue>{getCategoryLabel(item.inferredCategory)}</SelectValue></SelectTrigger>
+                                <Select value={categoryOf(item)} onValueChange={(category) => update(index, { inferredCategory: category })}>
+                                    <SelectTrigger aria-label={`Kind of ${name}`} className="h-12"><SelectValue>{getCategoryLabel(categoryOf(item))}</SelectValue></SelectTrigger>
                                     <SelectContent className="max-h-80">
-                                        {CATEGORIES.map(([group, categories]) => (
+                                        {categories.map(([group, list]) => (
                                             <SelectGroup key={group}>
                                                 <SelectLabel>{group}</SelectLabel>
-                                                {categories.map(category => <SelectItem key={category.id} value={category.id}>{category.label}</SelectItem>)}
+                                                {list.map(category => <SelectItem key={category.id} value={category.id}>{category.label}</SelectItem>)}
                                             </SelectGroup>
                                         ))}
                                     </SelectContent>

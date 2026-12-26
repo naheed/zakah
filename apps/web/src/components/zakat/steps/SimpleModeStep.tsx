@@ -87,11 +87,9 @@ export function SimpleModeStep(props: AssetStepProps) {
       <p className="mb-8 mt-2 text-muted-foreground">
         Enter rough totals. Leave a box empty if you have none. For an exact amount, go back and tick what you have.
       </p>
-      {hasLinkedBanks(data) && (
-        <div className="mb-8">
-          <FillIn {...props} openLabel="Fill in from a statement or bank" />
-        </div>
-      )}
+      <div className="mb-8">
+        <FillIn {...props} openLabel={hasLinkedBanks(data) ? "Fill in from a statement or bank" : "Fill in from a statement"} />
+      </div>
       <div className="space-y-12">
         {simpleSections.map((section) => (
           <section key={section.id} className="space-y-6">

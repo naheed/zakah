@@ -122,9 +122,9 @@ describe("extractionConfig", () => {
     );
   });
 
-  it("has valid inputs/files for all 7 golden extraction cases", () => {
+  it("has valid inputs/files for all 8 golden extraction cases", () => {
     const webRoot = path.resolve(__dirname, "../../..");
-    expect(GOLDEN_CASES).toHaveLength(7);
+    expect(GOLDEN_CASES).toHaveLength(8);
 
     for (const testCase of GOLDEN_CASES) {
       expect(Boolean(testCase.textContent || testCase.filePath)).toBe(true);

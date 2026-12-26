@@ -27,6 +27,7 @@ export const accountTypeLabels = {
     RETIREMENT_401K: '401(k) or 403(b)',
     RETIREMENT_IRA: 'Traditional IRA',
     ROTH_IRA: 'Roth IRA',
+    PENSION: 'UK pension or SIPP',
     CRYPTO_WALLET: 'Crypto',
     REAL_ESTATE: 'Real estate',
     TRUST: 'Trust',
