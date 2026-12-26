@@ -1,6 +1,8 @@
 /* Copyright (C) 2026 ZakatFlow · AGPL-3.0-or-later */
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
+import { FakeDatabase, SERVICE_KEY, createClient } from '../../../tests/edge-functions/fakes/supabase';
+import { runtime } from '../../../tests/edge-functions/fakes/runtime';
 import { stored } from '../../test/fakeIdb';
 
 const mocks = vi.hoisted(() => ({
@@ -14,7 +16,7 @@ vi.mock('@/lib/accountKey', () => ({ getAccountKey: mocks.key, useAccountKeyVers
 vi.mock('@/lib/plaidEncryptedPersistence', () => ({ persistPlaidData: mocks.persist }));
 vi.mock('@/integrations/supabase/runtimeClient', () => ({
     supabase: {
-        from: () => ({ select: () => ({ single: async () => ({ data: { id: 'portfolio' } }) }) }),
+        from: (table: string) => createClient('', SERVICE_KEY).from(table),
         auth: { getSession: async () => ({ data: { session: { access_token: 'secret-session-token' } } }) },
         functions: { invoke: mocks.invoke },
     },
@@ -28,6 +30,8 @@ let logged: string[];
 beforeEach(() => {
     vi.clearAllMocks();
     stored.clear();
+    runtime.database = new FakeDatabase();
+    runtime.database.tables.portfolios = [{ id: 'portfolio', user_id: 'me' }];
     logged = [];
     for (const level of ['log', 'warn', 'error'] as const) vi.spyOn(console, level).mockImplementation((...parts) => { logged.push(JSON.stringify(parts)); });
     mocks.user = { id: 'me' };
@@ -57,6 +61,7 @@ it('saves the bank with the account key, and tells neither the server, the log n
 it.each([
     ['the key cannot be reached', () => mocks.key.mockRejectedValue(new Error('offline')), 'offline'],
     ['the person keeps data on this device only', () => stored.set('zakat-vault-mode', 'local'), 'this device only'],
+    ['their portfolio cannot be read', () => runtime.database.failing.add('select portfolios'), 'failed'],
     ['nobody is signed in', () => { mocks.user = null; }, 'sign in'],
 ])('does not connect a bank when %s', async (_name, prepare, message) => {
     prepare();
