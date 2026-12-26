@@ -17,6 +17,7 @@ const ZAKAT_DUE = {
     tahir_anwar: '$825',
     qaradawi: '$650',    // 30% of the stocks
     uk_nzf: '$638',      // 25% of the stocks: $637.50
+    nzf_australia: '$575', // stocks are not counted
 };
 
 for (const [madhab, zakatDue] of Object.entries(ZAKAT_DUE)) {
@@ -33,8 +34,8 @@ for (const [madhab, zakatDue] of Object.entries(ZAKAT_DUE)) {
         await clickNext(page);
 
         await expectStep(page, 'Investments');
-        // AMJA leaves these out, so it only asks for them to compare methods
-        if (madhab === 'amja') await page.getByRole('button', { name: 'Enter anyway' }).click();
+        // These leave long-term stocks out, so they only ask for them to compare methods
+        if (['amja', 'nzf_australia'].includes(madhab)) await page.getByRole('button', { name: 'Enter anyway' }).click();
         await page.getByTestId('passive-investments-value-input').fill('10000');
         await clickNext(page);
 

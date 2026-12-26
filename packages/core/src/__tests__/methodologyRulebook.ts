@@ -8,27 +8,27 @@ import type { FundType, Madhab, ZakatFormData } from '../zakatTypes';
  * fail the rulebook tests until someone updates the ruling here too.
  */
 
-export const MADHABS = ['bradford', 'hanafi', 'shafii', 'maliki', 'hanbali', 'amja', 'tahir_anwar', 'qaradawi', 'uk_nzf'] as const satisfies readonly Madhab[];
+export const MADHABS = ['bradford', 'hanafi', 'shafii', 'maliki', 'hanbali', 'amja', 'tahir_anwar', 'qaradawi', 'uk_nzf', 'nzf_australia'] as const satisfies readonly Madhab[];
 
 type NumericKeys = { [K in keyof ZakatFormData]-?: ZakatFormData[K] extends number ? K : never }[keyof ZakatFormData];
 type PerMadhab = Record<Madhab, number>;
 
-const row = (...values: [number, number, number, number, number, number, number, number, number]): PerMadhab =>
+const row = (...values: [number, number, number, number, number, number, number, number, number, number]): PerMadhab =>
     Object.fromEntries(MADHABS.map((madhab, i) => [madhab, values[i]])) as PerMadhab;
-const everyone = (value: number) => row(value, value, value, value, value, value, value, value, value);
+const everyone = (value: number) => row(value, value, value, value, value, value, value, value, value, value);
 
-//                          bradford hanafi shafii maliki hanbali amja tahir qaradawi uk_nzf
-const JEWELRY = row(1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0);
-const LONG_TERM_STOCK = row(0.3, 1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 0.3, 0.25);
+//                          bradford hanafi shafii maliki hanbali amja tahir qaradawi uk_nzf nzf_au
+const JEWELRY = row(1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 1.0);
+const LONG_TERM_STOCK = row(0.3, 1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 0.3, 0.25, 0.0);
 // Maliki: one year's Zakat, once the loan is repaid
-const LOANS_OWED_TO_YOU = row(1.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0);
+const LOANS_OWED_TO_YOU = row(1.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0);
 // Bradford: zakat once, when the land is sold
-const LAND_BANKING = row(0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0);
+const LAND_BANKING = row(0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0);
 // Bradford: only what the pool pays out, or its sale proceeds
-const LIQUIDITY_POOL = row(0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0);
-// Hanafi, Shafi'i and Tahir Anwar: the full balance. Others: 25% tax, plus the 10% early withdrawal penalty under 59½. UK: 27% at any age, with no tax or penalty
-const RETIREMENT_UNDER = row(0.0, 1.0, 1.0, 0.65, 0.65, 0.65, 1.0, 0.65, 0.27);
-const RETIREMENT_OVER = row(0.3, 1.0, 1.0, 0.75, 0.75, 0.75, 1.0, 0.75, 0.27);
+const LIQUIDITY_POOL = row(0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0);
+// Hanafi, Shafi'i and Tahir Anwar: the full balance. Others: 25% tax, plus the 10% early withdrawal penalty under 59½. UK: 27% at any age, with no tax or penalty. NZF Australia: nothing while it is locked, then the full balance
+const RETIREMENT_UNDER = row(0.0, 1.0, 1.0, 0.65, 0.65, 0.65, 1.0, 0.65, 0.27, 0.0);
+const RETIREMENT_OVER = row(0.3, 1.0, 1.0, 0.75, 0.75, 0.75, 1.0, 0.75, 0.27, 1.0);
 
 /** Share of each asset that counts as zakatable wealth: [under 59½, over 59½]. */
 export const ASSET_SHARES = {
@@ -50,9 +50,9 @@ export const ASSET_SHARES = {
     passiveInvestmentsValue: [LONG_TERM_STOCK, LONG_TERM_STOCK],
     reitsValue: [LONG_TERM_STOCK, LONG_TERM_STOCK],
     dividends: [everyone(1), everyone(1)],
-    rothIRAContributions: [row(0.3, 1, 1, 1, 1, 1, 1, 1, 0.27), row(0.3, 1, 1, 1, 1, 1, 1, 1, 0.27)],
+    rothIRAContributions: [row(0.3, 1, 1, 1, 1, 1, 1, 1, 0.27, 1), row(0.3, 1, 1, 1, 1, 1, 1, 1, 0.27, 1)],
     // No income tax is due on them from 59½: 26 U.S.C. § 408A(d)
-    rothIRAEarnings: [RETIREMENT_UNDER, row(0.3, 1, 1, 1, 1, 1, 1, 1, 0.27)],
+    rothIRAEarnings: [RETIREMENT_UNDER, row(0.3, 1, 1, 1, 1, 1, 1, 1, 0.27, 1)],
     traditionalIRABalance: [RETIREMENT_UNDER, RETIREMENT_OVER],
     fourOhOneKVestedBalance: [RETIREMENT_UNDER, RETIREMENT_OVER],
     iraWithdrawals: [everyone(1), everyone(1)],
@@ -83,12 +83,12 @@ export const FUND_SHARES: Record<FundType, PerMadhab> = {
 };
 
 /** How many times the entered amount is deducted. Monthly costs can count 12 times. */
-const DEDUCTED_ONCE = row(1, 1, 0, 1, 1, 1, 1, 1, 1);
+const DEDUCTED_ONCE = row(1, 1, 0, 1, 1, 1, 1, 1, 1, 1);
 export const LIABILITY_MULTIPLIERS = {
-    //                     bradford hanafi shafii maliki hanbali amja tahir qaradawi uk_nzf
-    monthlyLivingExpenses: row(1, 1, 0, 1, 1, 1, 1, 1, 0),
-    monthlyMortgage: row(1, 12, 0, 12, 12, 1, 1, 12, 12),
-    studentLoansDue: row(1, 12, 0, 12, 12, 1, 1, 12, 12),
+    //                     bradford hanafi shafii maliki hanbali amja tahir qaradawi uk_nzf nzf_au
+    monthlyLivingExpenses: row(1, 1, 0, 1, 1, 1, 1, 1, 0, 0),
+    monthlyMortgage: row(1, 12, 0, 12, 12, 1, 1, 12, 12, 0),
+    studentLoansDue: row(1, 12, 0, 12, 12, 1, 1, 12, 12, 0),
     insuranceExpenses: DEDUCTED_ONCE,
     creditCardBalance: DEDUCTED_ONCE,
     unpaidBills: DEDUCTED_ONCE,
@@ -115,14 +115,14 @@ export const CATEGORY_FLAGS = {
 
 export const DEFAULT_NISAB: Record<Madhab, 'gold' | 'silver'> = {
     bradford: 'silver', hanafi: 'silver', shafii: 'gold', maliki: 'gold',
-    hanbali: 'silver', amja: 'silver', tahir_anwar: 'silver', qaradawi: 'gold', uk_nzf: 'silver',
+    hanbali: 'silver', amja: 'silver', tahir_anwar: 'silver', qaradawi: 'gold', uk_nzf: 'silver', nzf_australia: 'silver',
 };
 /** Nisab weights in grams, as [gold, silver]. Hanafi scholars convert 20 mithqal and 200 dirhams to heavier modern weights. */
 export const NISAB_GRAMS: Record<Madhab, readonly [gold: number, silver: number]> = {
     bradford: [85, 595], hanafi: [87.48, 612.36], shafii: [85, 595], maliki: [85, 595],
     hanbali: [85, 595], amja: [85, 595], tahir_anwar: [87.48, 612.36], qaradawi: [85, 595],
     // NZF publishes the same weights as the Hanafi ones
-    uk_nzf: [87.48, 612.36],
+    uk_nzf: [87.48, 612.36], nzf_australia: [85, 595],
 };
 /** Rate on net rental income; everything else uses the calendar's rate. */
 export const RENTAL_RATE: Partial<Record<Madhab, number>> = { qaradawi: 0.1 };

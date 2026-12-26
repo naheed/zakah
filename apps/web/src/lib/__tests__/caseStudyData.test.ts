@@ -24,6 +24,8 @@ const EXPECTED = {
     hanafi: 16475,
     // 45,000 + 12,000 rent + 75,000 land + 8,000 jewelry + 25% of 180,000 + 27% of 380,000 retirement - 41,000 (12 mortgage payments + card)
     uk_nzf: 6165,
+    // 45,000 + 87,000 + 8,000 jewelry + 60,000 Roth contributions - 5,000 (the card, no mortgage payment)
+    nzf_australia: 4875,
     // 700,000 - 8,000 jewelry, no debts deducted
     shafii: 17300,
     // 700,000 - 8,000 debts

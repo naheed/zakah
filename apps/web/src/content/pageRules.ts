@@ -16,6 +16,7 @@
  */
 
 import { ZAKAT_PRESETS, type ZakatFormData, getRetirementAge, DEFAULT_CONFIG, applyLaw, getAccounts, getCountry } from '@zakatflow/core';
+import { getMonthlyDebtTreatment } from './fiqhExplanations';
 import { formatAge, hasOnlyFundPensions } from '@/lib/region';
 import { isFieldUsed } from '@/lib/countedAmounts';
 
@@ -44,7 +45,8 @@ export function getPageRule(stepId: string, data: ZakatFormData): string {
             if (zakatability === 'conditional_age') {
                 const age = formatAge(exemption_age!);
                 if (getRetirementAge(data) >= exemption_age!) {
-                    return `Once you are ${age}, your accounts count${first_access_method ? ': in full after tax the first year, and' : ''} at ${percent(post_threshold_rate ?? 1)}${first_access_method ? ' in later years' : ''}.`;
+                    const share = (post_threshold_rate ?? 1) === 1 ? 'in full' : `at ${percent(post_threshold_rate!)}`;
+                    return `Once you are ${age}, your accounts count ${first_access_method ? `in full after tax the first year, and ${share} in later years` : share}.`;
                 }
                 const phrases = (kind: 'locked' | 'contributions') => getAccounts(country, kind).map(account => account.in_a_sentence).join(' and ');
                 const isPlanOpen = separation_age !== undefined && (data.employerSeparationAge ?? 0) >= separation_age;
@@ -84,9 +86,11 @@ export function getPageRule(stepId: string, data: ZakatFormData): string {
             return isFieldUsed(data, 'propertyTax') ? 'Taxes that are due now lower your Zakat.' : "Taxes don't lower your Zakat with this method.";
         case 'liabilities':
             if (liabilities.method === 'no_deduction') return "Debts don't lower your Zakat with this method.";
-            return liabilities.personal_debt.types?.housing === 'current_due'
-                ? 'Only what is due now lowers your Zakat, not the full balance of a loan.'
-                : 'Bills due now and the next 12 months of mortgage payments lower your Zakat, not the full balance of a loan.';
+            return {
+                none: "Bills and cards that are due now lower your Zakat. A mortgage doesn't.",
+                current: 'Only what is due now lowers your Zakat, not the full balance of a loan.',
+                annual: 'Bills due now and the next 12 months of mortgage payments lower your Zakat, not the full balance of a loan.',
+            }[getMonthlyDebtTreatment({ liabilities }, liabilities.personal_debt.types?.housing)];
         default:
             return '';
     }
