@@ -27,7 +27,7 @@ import { changeSchema, describeChange, estimateRef, explainChange, readEstimateR
 import { WIDGET_URI } from "../widget/template.js";
 import { countEstimate, COUNTING_NOTICE } from "../analytics.js";
 import { financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toFormData, treatmentNotes, INPUT_RULES } from "./financial_input.js";
-import { buildCompactReportLink, REPORT_LINK_PRIVACY_NOTE, type McpClientSource } from "./report_link.js";
+import { buildReportLink, NO_REPORT_LINK_NOTE, REPORT_LINK_PRIVACY_NOTE, websiteLink, type McpClientSource } from "./report_link.js";
 
 export function registerCalculateZakat(server: McpServer, options: { utmSource?: McpClientSource } = {}) {
     registerAppTool(
@@ -94,7 +94,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
 
             const result = calculateZakat(formData, prices.silver, prices.gold);
 
-            const reportLink = buildCompactReportLink(formData, {
+            const reportLink = await buildReportLink(formData, {
                 source: options.utmSource ?? 'mcp',
                 medium: 'widget',
             });
@@ -122,7 +122,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 isAboveNisab: result.isAboveNisab,
                 methodology: methodologyName,
                 methodologyId: selectedMadhab,
-                reportLink,
+                reportLink: reportLink ?? websiteLink(),
                 breakdown,
                 review,
                 estimateRef: reference,
@@ -187,8 +187,7 @@ Methodology: ${methodologyName}
 
 ${describeInputs(review, breakdown)}
 ${methodologyNote}
-Full Report: ${reportLink}
-${REPORT_LINK_PRIVACY_NOTE}
+${reportLink ? `Full Report: ${reportLink}\n${REPORT_LINK_PRIVACY_NOTE}` : NO_REPORT_LINK_NOTE}
 estimateRef, for a correction but not a what-if (contains the amounts entered): ${reference}
 
 Note: ZakatFlow provides calculations based on scholarly methodologies, not fatwas. Consult a qualified scholar for personal rulings.`

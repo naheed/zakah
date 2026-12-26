@@ -10,6 +10,7 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { calculateZakat, defaultFormData } from '@zakatflow/core';
 import { createApp } from '../app.js';
 import { resetWidgetHtmlCache } from '../widget/template.js';
+import { readReportLink } from './helpers/client.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const packageVersion = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../package.json'), 'utf-8')).version;
@@ -103,7 +104,6 @@ describe('Streamable HTTP server', () => {
         const calculate = async (args: Record<string, unknown>) =>
             (await client.callTool({ name: 'calculate_zakat', arguments: { cash: 5000, ...args } }))
                 .structuredContent as Result;
-        const linkData = (link: string) => JSON.parse(atob(new URL(link).searchParams.get('data')!));
 
         const hanafi = await calculate({ madhab: 'hanafi' });
         expect(hanafi.isAboveNisab).toBe(true);
@@ -112,7 +112,7 @@ describe('Streamable HTTP server', () => {
             const result = await calculate({ madhab });
             expect(result.isAboveNisab).toBe(false);
             expect(result.zakatDue).toBe(0);
-            expect(linkData(result.reportLink).nisabStandard).toBe('gold');
+            expect(readReportLink(result.reportLink).nisabStandard).toBe('gold');
         }
 
         // An explicit choice still wins
@@ -128,7 +128,7 @@ describe('Streamable HTTP server', () => {
             name: 'create_report_link',
             arguments: { cash: 5000, madhab: 'maliki' },
         }));
-        expect(linkData(report.match(/\((http[^)]+)\)/)![1]).nisabStandard).toBe('gold');
+        expect(readReportLink(report.match(/\((http[^)]+)\)/)![1]).nisabStandard).toBe('gold');
         await client.close();
     });
 
@@ -354,7 +354,7 @@ describe('Streamable HTTP server', () => {
         expect(tahirReport.isError).toBeFalsy();
         const tahirLink = (tahirReport.structuredContent as { reportLink: string }).reportLink;
         expect(tahirLink.length).toBeLessThan(300);
-        expect(JSON.parse(atob(new URL(tahirLink).searchParams.get('data')!)).madhab).toBe('tahir_anwar');
+        expect(readReportLink(tahirLink).madhab).toBe('tahir_anwar');
 
         await client.close();
     });
@@ -543,7 +543,7 @@ describe('Streamable HTTP server', () => {
             arguments: { cash: 20000, gold_value: 10000, madhab: 'hanafi' },
         });
         const { reportLink } = res.structuredContent as { reportLink: string };
-        const data = JSON.parse(atob(new URL(reportLink).searchParams.get('data')!));
+        const data = readReportLink(reportLink);
         expect(calculateZakat({ ...defaultFormData, ...data }, 42, 3600).zakatDue).toBe(750);
         await client.close();
     });
