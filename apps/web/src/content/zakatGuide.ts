@@ -379,7 +379,7 @@ export const investmentsContent: StepContent = {
       deepLink: "/methodology#stocks",
     },
     maliki: {
-      summary: "Maliki view: Active trading (Mudir) = annual 100% valuation. Long-term (Muhtakir) = Zakat on underlying assets or upon sale.",
+      summary: "Maliki view: All shares are Zakatable every year at 100% of market value, whether held long term or traded. You don't wait for a sale.",
       deepLink: "/methodology#stocks",
     },
     hanbali: {
@@ -445,7 +445,7 @@ export const retirementContent: StepContent = {
       deepLink: "/methodology#retirement",
     },
     maliki: {
-      summary: "Maliki view: Retirement assets are Zakatable on the net accessible amount. The Muhtakir principle may apply to deferred accounts.",
+      summary: "Maliki view: Retirement assets are Zakatable on the net accessible amount.",
       deepLink: "/methodology#retirement",
     },
     hanbali: {
@@ -584,7 +584,7 @@ export const cryptoContent: StepContent = {
       deepLink: "/methodology#crypto",
     },
     maliki: {
-      summary: "Maliki view: Crypto for trading is Mudir treatment (annual valuation). Long-term holds may follow Muhtakir rules (Zakat upon sale).",
+      summary: "Maliki view: Crypto is Zakatable every year at its full market value, whether you hold or trade it. You don't wait for a sale.",
       deepLink: "/methodology#crypto",
     },
     hanbali: {
@@ -800,7 +800,7 @@ export const illiquidAssetsContent: StepContent = {
       deepLink: "/methodology#business",
     },
     maliki: {
-      summary: "Maliki view: If you actively trade (Mudir), pay annually. If you hold for appreciation (Muhtakir), Zakat is due only upon sale.",
+      summary: "Maliki view: Items you hold to sell are Zakatable every year at market value. You don't wait for a sale. Items kept for personal use are exempt.",
       deepLink: "/methodology#business",
     },
     hanbali: {

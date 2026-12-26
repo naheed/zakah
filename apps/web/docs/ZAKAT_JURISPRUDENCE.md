@@ -87,6 +87,8 @@ This is **unique to the Maliki school** and addresses the concept of "velocity o
 - Taxing only upon realization prevents forced distress sales
 - Mirrors modern distinction between income tax and capital gains tax
 
+**In ZakatFlow**: The Maliki preset does not wait for a sale. It counts long-term shares, crypto, land and goods held for sale at full market value every year.
+
 ### 3.2 Debt Deduction
 
 > **Maliki Position**: Debt deductible from **monetary assets** (gold, silver, trade goods) but NOT from agricultural produce or livestock.
@@ -488,7 +490,7 @@ Dr. Yusuf Al-Qaradawi agrees that the rental building itself is an exempt produc
 
 **Majority / NZF UK Position**: If land was purchased with the clear intention of selling for profit or capital appreciation, Zakat is due annually at 2.5% of its approximate sale price.
 
-**Sheikh Joe Bradford (*Simple Zakat Guide*, p. 64) & Maliki Muhtakir View**: Inactive or undeveloped land held passively as a long-term investment (not actively marketed/flipped) is **exempt annually while held** (`land_banking: { zakatable: false, rate: 0.0 }` in Bradford's ZMCS config); Zakat is paid once on the net proceeds when sold. Active flipping/properties listed for sale (`for_sale`) remain zakatable annually at 100% of market value.
+**Sheikh Joe Bradford (*Simple Zakat Guide*, p. 64)**: Inactive or undeveloped land held passively as a long-term investment (not actively marketed/flipped) is **exempt annually while held** (`land_banking: { zakatable: false, rate: 0.0 }` in Bradford's ZMCS config); Zakat is paid once on the net proceeds when sold. Active flipping/properties listed for sale (`for_sale`) remain zakatable annually at 100% of market value.
 
 **Alternative Timing**: Some scholars permit deferring payment until the land is sold, then paying for all prior years based on each year's value.
 

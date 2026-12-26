@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 - **Land held as an investment**: The Maliki, Hanbali, AMJA and Imam Tahir Anwar methods showed Sheikh Joe Bradford's rule, that it is exempt each year. These methods count it, and the guidance now says so. It also says so for Hanafi, Shafi'i and Al-Qaradawi, where it was left out.
 - **Crypto**: The AMJA, Al-Qaradawi and Imam Tahir Anwar methods showed Sheikh Joe Bradford's rule for liquidity pools. They count these in full.
+- **Maliki method**: The guidance said that Zakat on long-term shares, crypto and goods held for sale may wait until a sale. It is due in full every year, as the calculator already counted.
 
 ## [Website: start from a new account] - 2026-12-26
 
