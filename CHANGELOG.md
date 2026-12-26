@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Website: published text sizes, and weights typed early] - 2026-12-26
+
+### Fixed
+- **Text sizes on the published site**: The site was published with older style settings, so titles and amounts were smaller than designed. The published site and the tests now use the same settings.
+- **Gold and silver by weight**: If you typed a weight before the day's prices had loaded, its value kept the approximate price. It now changes to the day's price.
+
 ## [What counts and what is taken off] - 2026-12-26
 
 ### Changed

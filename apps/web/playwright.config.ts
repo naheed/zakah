@@ -39,8 +39,8 @@ export default defineConfig({
             },
         ],
     webServer: {
-        // The built site: what people get, and it loads many times faster than the dev server
-        command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',
+        // The site as it is published: built from the repository's root, with the settings there
+        command: 'cd ../.. && npm run build && npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',
         url: 'http://127.0.0.1:4173',
         reuseExistingServer: !process.env.CI,
         timeout: 180 * 1000,
