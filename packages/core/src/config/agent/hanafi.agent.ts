@@ -11,14 +11,15 @@ export const hanafiAgent: AgentOverlay = {
     interaction_map: {
         assets: {
             ...baseAgent.interaction_map.assets,
-            // Override Retirement: Net Accessible (Standard Hanafi, distinct from Tahir Anwar's Full Balance)
+            // Override Retirement: Full Vested Balance
             retirement: {
                 ui_label: "Retirement",
                 trigger: "always_ask",
                 interview_protocol: {
-                    step_1_net_calc: {
-                        question: "For your retirement accounts (401k, IRA), what is the 'net accessible' value? This means the amount you would receive if you withdrew today, AFTER taxes and penalties.",
-                        intent: "net_withdrawable_valuation"
+                    step_1_full_balance: {
+                        question: "For your retirement accounts (401k, IRA), what is the full vested balance on your statement?",
+                        help_text: "Do not deduct taxes or penalties. Leave out employer money that hasn't vested.",
+                        intent: "gross_valuation"
                     }
                 }
             },

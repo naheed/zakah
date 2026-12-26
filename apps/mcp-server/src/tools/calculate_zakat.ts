@@ -152,7 +152,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                     const inputVal = formData.passiveInvestmentsValue;
                     const zakatableVal = inputVal * rate;
                     const reason = treatment === 'underlying_assets'
-                        ? 'underlying zakatable company assets (AAOIFI proxy)'
+                        ? 'underlying zakatable company assets (an estimate)'
                         : treatment === 'income_only'
                             ? 'income/dividends only'
                             : `${pct}% of market value`;
@@ -162,7 +162,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
 
             notes.push(...treatmentNotes(input, [invRules?.passive_investments?.rate ?? 1]));
 
-            const accessNote = retirementAccessNote(input);
+            const accessNote = retirementAccessNote(input, [formData.madhab]);
             if (accessNote) notes.push(accessNote);
             const pastYears = pastYearsNote(input, formData, result);
             if (pastYears) notes.push(pastYears);

@@ -18,7 +18,7 @@ describe('MethodologyExplorer case study', () => {
     ])('explains how %s treats stocks', async (mode, total, explanation) => {
         await openPractice(mode);
         expect(screen.getByText(total)).toBeInTheDocument();
-        expect(screen.getByText('Total Zakat: $13,675')).toBeInTheDocument();
+        expect(screen.getByText('Total Zakat: $16,475')).toBeInTheDocument();
         expect(screen.getByText(explanation)).toBeInTheDocument();
         expect(screen.getAllByText('Full market value is assessed.')).toHaveLength(1); // Hanafi only
     });

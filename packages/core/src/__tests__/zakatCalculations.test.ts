@@ -78,21 +78,21 @@ describe('Zakat Calculations - Super Ahmed Benchmark', () => {
         },
         {
             madhab: 'hanafi',
-            // Assets: Cash(10k) + Jewelry(5k) + 401k(65k) + Stock(50k) = 130,000
+            // Assets: Cash(10k) + Jewelry(5k) + 401k(100k) + Stock(50k) = 165,000
             // Liabil: CC(2k) + 12mo Mortgage(24k) + 1mo Living(1k) = 27k
-            expectedAssets: 130000,
+            expectedAssets: 165000,
             expectedLiabilities: 27000,
-            expectedNet: 103000,
-            breakdown: { jewelry: 5000, retirement: 65000, investments: 50000 }
+            expectedNet: 138000,
+            breakdown: { jewelry: 5000, retirement: 100000, investments: 50000 }
         },
         {
             madhab: 'shafii',
-            // Assets: Cash(10k) + Jewelry(0) + 401k(65k) + Stock(50k) = 125,000
+            // Assets: Cash(10k) + Jewelry(0) + 401k(100k) + Stock(50k) = 160,000
             // Liabil: None (0)
-            expectedAssets: 125000,
+            expectedAssets: 160000,
             expectedLiabilities: 0,
-            expectedNet: 125000, // 125k > Nisab
-            breakdown: { jewelry: 0, retirement: 65000, investments: 50000 }
+            expectedNet: 160000, // 160k > Nisab
+            breakdown: { jewelry: 0, retirement: 100000, investments: 50000 }
         },
         {
             madhab: 'maliki',

@@ -99,7 +99,8 @@ export const getAhmedResults = () =>
 
 export const getAhmedSummary = () => {
     const results = getAhmedResults();
-    const lowest = results[0];
-    const highest = results[results.length - 1];
-    return `Methodology matters. The same financial situation can result in Zakat ranging from ${formatCurrency(lowest.zakatDue)} (${lowest.label}) to ${formatCurrency(highest.zakatDue)} (${highest.label}) depending on how retirement accounts, investments, jewelry and debts are treated.`;
+    /** One end of the range, with every methodology that gives that amount. */
+    const describe = (due: number) =>
+        `${formatCurrency(due)} (${results.filter(r => r.zakatDue === due).map(r => r.label).join(' and ')})`;
+    return `Methodology matters. The same financial situation can result in Zakat ranging from ${describe(results[0].zakatDue)} to ${describe(results[results.length - 1].zakatDue)} depending on how retirement accounts, investments, jewelry and debts are treated.`;
 };

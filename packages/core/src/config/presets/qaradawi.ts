@@ -31,8 +31,7 @@ import { ZakatMethodologyConfig } from '../types';
 // KEY DISTINGUISHING FEATURES:
 //   - Jewelry: EXEMPT for permissible personal use (majority view), but paying
 //     is recommended as safer/closer to Allah (Ahwat). Investment/hoarded gold: zakatable.
-//   - Passive investments: Underlying-assets proxy (30%, AAOIFI) for commercial
-//     companies. Uniquely advocates 10% on NET PROFITS for purely industrial
+//   - Passive investments: Underlying-assets proxy (30%, ZakatFlow's reading). Uniquely advocates 10% on NET PROFITS for purely industrial
 //     companies (agricultural analogy) — documented but approximated via proxy.
 //   - Retirement: Net accessible value (rejects total exemption).
 //   - Debt: 12-month rule for modern amortized debts (mortgages, loans).
@@ -47,15 +46,14 @@ import { ZakatMethodologyConfig } from '../types';
 //   - Yusuf Al-Qaradawi, *Fiqh al-Zakah: A Comparative Study* (1973), 2 vols.
 //   - fiqh.islamonline.net/en/zakah-on-jewellery/
 //   - fiqh.islamonline.net/en/zakah-on-rental-property/
-//   - fiqh.islamonline.net/en/zakah-on-retirement-accounts/
 //   - IUMS (International Union of Muslim Scholars) rulings
 //   - islamiceconomicsproject.com/fiqh-uz-zakat/
 //
 // LIMITATIONS (ZMCS v1.0.1):
 //   Two of Al-Qaradawi's unique positions cannot be fully represented:
 //   1. 10% on net profits for purely industrial companies — ZakatFlow does not
-//      distinguish portfolio sectors. The 30% underlying-assets proxy (which
-//      Al-Qaradawi accepts as valid alternative) is used instead.
+//      distinguish portfolio sectors. The 30% underlying-assets proxy is used
+//      instead. We found no source in which he gives or accepts that figure.
 //   2. Zakat al-Mustafad (immediate salary Zakat) — ZakatFlow uses a year-end
 //      balance model. Salary accumulated as cash at year-end is still zakatable.
 //
@@ -119,7 +117,7 @@ export const QARADAWI_CONFIG: ZakatMethodologyConfig = {
                 rate: 1.0,
                 conditions: ['personal_use', 'non_excessive'],
                 description: 'Permissible personal-use jewelry is EXEMPT from obligatory Zakat (majority view). However, Al-Qaradawi strongly recommends paying Zakat on it as the safer position (Ahwat) that "brings her closer to Almighty Allah." Investment gold, hoarded gold, and men\'s gold jewelry are strictly zakatable.',
-                scholarly_basis: 'Fiqh al-Zakah, Vol. 1; fiqh.islamonline.net/en/zakah-on-jewellery/: "No authentic hadith explicitly addresses it... Zakat is not strictly obligatory [on permissible women\'s jewelry], but it is permissible and recommended for women to pay 2.5% annually, particularly for jewelry kept rather than worn." Prohibited jewelry (men\'s gold): unanimously zakatable. Hoarded/investment: unanimously zakatable.',
+                scholarly_basis: 'IslamOnline, quoting Dr. Al-Qaradawi (https://fiqh.islamonline.net/en/zakah-on-jewellery): no authentic hadith clearly confirms or denies Zakat on a woman\'s jewelry, so nobody can compel her to pay it. Paying is better for her and "brings her closer to Almighty Allah". Prohibited jewelry, such as gold worn by men, is zakatable.',
             },
             description: 'Investment metals always zakatable. Personal jewelry exempt but recommended to pay (Ahwat). Nisab: 85g gold, 595g silver.',
             tooltip: 'Personal jewelry EXEMPT but recommended to pay (Ahwat). Investment gold/hoarded gold: zakatable.',
@@ -135,7 +133,7 @@ export const QARADAWI_CONFIG: ZakatMethodologyConfig = {
                 vested_only: true,
             },
             description: 'If cryptocurrency is held, it is treated as a zakatable asset based on its monetary value. Note: The IUMS (International Union of Muslim Scholars, founded by Al-Qaradawi) considers cryptocurrency holdings problematic due to lack of intrinsic value and state backing.',
-            scholarly_basis: 'IUMS Secretary-General Ali al-Qaradaghi (Feb 2022): investment in cryptocurrencies is forbidden (haram) due to "tahreem al-wasail" (prohibition of means). However, if a user holds crypto regardless, the possessions carry monetary value and are treated like currency/trade goods for Zakat purposes — the general principle that Zakat applies to all forms of wealth (\'amwal) prevails.',
+            scholarly_basis: "We found no ruling of Dr. Al-Qaradawi on the Zakat of cryptocurrency. Ali al-Qaradaghi, Secretary-General of the IUMS, ruled in February 2022 that investing in it is prohibited as a means (tahrim al-wasa'il), and did not speak about Zakat (https://islamiclaw.blog/2022/04/29/the-syrian-islamic-councils-cryptocurrency-fatwa/). Counting what someone holds anyway is ZakatFlow's reading.",
             tooltip: 'If cryptocurrency is held, it is treated as a zakatable asset based on its monetary value.',
         },
 
@@ -145,8 +143,8 @@ export const QARADAWI_CONFIG: ZakatMethodologyConfig = {
             passive_investments: {
                 rate: 0.30,
                 treatment: 'underlying_assets',
-                description: 'Al-Qaradawi distinguishes between company types. COMMERCIAL companies: Zakat on underlying zakatable assets (cash, inventory, receivables) at 2.5% — approximated via 30% proxy (AAOIFI).',
-                scholarly_basis: 'Derived from "Fiqh al-Zakah": Deduction of fixed assets allowed. The 30% rule is a modern application of estimating the zakatable "growth" portion of a mixed entity.',
+                description: "Long-term shares count at 30% of market value, as an estimate of what the companies hold that is zakatable. This is ZakatFlow's reading, not a figure from Dr. Al-Qaradawi.",
+                scholarly_basis: 'We found no source in which Dr. Al-Qaradawi gives 30%. The figure is the one Sheikh Joe Bradford uses. A journal article that summarizes Fiqh al-Zakah (https://ejournal.uin-malang.ac.id/index.php/jurisdictie/article/download/1734/pdf, pp. 75-78) says that he rejects treating industrial and trading companies differently. It gives 2.5% of the market price for shares that are traded, and 10% of the net profit for factories.',
             },
             // Bonds: Fiqh al-Zakah, as summarized in https://ejournal.uin-malang.ac.id/index.php/jurisdictie/article/download/1734/pdf
             // Gold funds: our reading of the full rate on investment gold
@@ -158,7 +156,7 @@ export const QARADAWI_CONFIG: ZakatMethodologyConfig = {
                 description: 'Dividend income is zakatable. For purely industrial companies, Al-Qaradawi considers dividends/profits the primary Zakat base (10% rate via agricultural analogy). In ZakatFlow, dividends are added to liquid cash and taxed at the standard 2.5% rate.',
             },
             description: 'Active trading: 100% market value (trade goods). Passive: 30% underlying-assets proxy for commercial companies. Bonds, bond funds and funds that hold gold: full value. Industrial companies: Al-Qaradawi uniquely advocates 10% on net profits (documented, approximated).',
-            scholarly_basis: 'Fiqh al-Zakah classifies stocks using the classical Mudir (active trader, annual valuation) vs. Muhtakir (holder, underlying assets or income) framework. Al-Qaradawi extends this by distinguishing commercial companies (underlying assets) from industrial companies (profit analogy to agriculture). He treats a bond as a debt expected to be repaid, so Zakat is due on its face value and not on its interest.',
+            scholarly_basis: 'See the journal article https://ejournal.uin-malang.ac.id/index.php/jurisdictie/article/download/1734/pdf, pp. 75-78, which summarizes Fiqh al-Zakah. A bond is a debt expected to be repaid, so Zakat is due on its principal and not on its interest.',
             tooltip: 'Active trading: 100% market value. Passive: 30% proxy for commercial. Industrial: 10% on net profits (approx). Bonds and gold funds: 100%.',
         },
 
@@ -171,8 +169,8 @@ export const QARADAWI_CONFIG: ZakatMethodologyConfig = {
             roth_contributions_rate: 1.0,
             roth_earnings_follow_traditional: true,
             distributions_always_zakatable: true,
-            description: 'Zakat is due on retirement accounts based on the net accessible value. Al-Qaradawi does not support total exemption for accessible defined-contribution plans (401k, IRA). If funds are legally withdrawable (even with penalties), they are zakatable on the net amount. Pension funds not yet possessed (defined benefit not yet paid out) are exempt until distribution.',
-            scholarly_basis: 'Fiqh al-Zakah; fiqh.islamonline.net/en/zakah-on-retirement-accounts/: "Pension funds not yet possessed are not subject to Zakat" but "Zakat applies to wealth one owns with freedom to use." Voluntary contributions that are withdrawable are zakatable once they reach Nisab. Employer\'s forced contribution: treated as bonus gift, not zakatable until accessible. This aligns with the net-accessible approach rather than Bradford\'s total exemption or Tahir Anwar\'s full-balance view.',
+            description: 'Zakat is due on retirement accounts based on the net accessible value. This is ZakatFlow\'s reading, because we found no ruling of his on these accounts. If funds are legally withdrawable (even with penalties), they are zakatable on the net amount. Pension funds not yet possessed (defined benefit not yet paid out) are exempt until distribution.',
+            scholarly_basis: 'ZakatFlow\'s reading. We found no ruling of Dr. Al-Qaradawi on retirement accounts. The IslamOnline page that we used to cite gives the answers of Dr. Muzammil Siddiqi and Dr. Abdul-Azeez Al-Qassar, not his (https://fiqh.islamonline.net/en/zakah-on-retirement-accounts). Dr. Siddiqi says that Zakat is due on wealth "that one owns and has the freedom to use", and that money an employee puts in by choice counts.',
             tooltip: 'Zakat on the NET WITHDRAWABLE amount: balance minus prescribed penalties minus taxes.',
         },
 
@@ -208,7 +206,7 @@ export const QARADAWI_CONFIG: ZakatMethodologyConfig = {
             inventory_rate: 1.0,
             fixed_assets_rate: 0.0,
             description: 'Business cash, receivables, and inventory are zakatable. Fixed assets (equipment, machinery) are exempt as tools of production. Service businesses: Zakat primarily on net profits and accumulated cash, not capital equipment.',
-            scholarly_basis: 'Fiqh al-Zakah, Vol. 1: "Service income is like agricultural produce — taxed on the yield, not the land." Al-Qaradawi notably modernized Zakat doctrine by arguing productive capital (factories, plants) COULD be subject to Zakat, though ZakatFlow follows the majority view treating them as exempt fixed assets.',
+            scholarly_basis: "Goods for sale are zakatable (Fiqh al-Zakah, Vol. 1, chapter 4, p. 161). For factories, Dr. Al-Qaradawi prefers 10% or 5% of the net income, like farmland (https://ejournal.uin-malang.ac.id/index.php/jurisdictie/article/download/1734/pdf, p. 75). ZakatFlow doesn't apply that to a business. It leaves equipment out, as the other methods do.",
             tooltip: 'Business cash based on net profits. Fixed assets generally exempt.',
         },
 
@@ -218,7 +216,7 @@ export const QARADAWI_CONFIG: ZakatMethodologyConfig = {
             bad_debt_rate: 0.0,
             bad_debt_on_recovery: true,
             description: 'Good debts (collectible) are zakatable. Bad debts only upon actual recovery.',
-            scholarly_basis: 'Fiqh al-Zakah: debts owed by a solvent, acknowledging debtor are zakatable annually. Debts owed by an insolvent or denying debtor are māl ḍimār (inaccessible wealth) — Zakat deferred until recovery.',
+            scholarly_basis: "A debt that is expected back is zakatable every year (https://ejournal.uin-malang.ac.id/index.php/jurisdictie/article/download/1734/pdf, pp. 75-76, which summarizes Fiqh al-Zakah). Waiting for a doubtful debt until it is repaid is ZakatFlow's reading.",
             tooltip: 'Good debts zakatable. Bad debts only upon actual recovery.',
         },
 
@@ -246,9 +244,9 @@ export const QARADAWI_CONFIG: ZakatMethodologyConfig = {
                 taxes: 'full',
             },
             description: 'Only the IMMEDIATE due amount of long-term debts (mortgages, student loans) is deductible — not the entire principal. For amortized debts, deduct the next 12 months of payments. Credit cards and unpaid bills are due immediately and fully deductible. Living costs deduct one month. This prevents wealthy investors from using debt as a Zakat shield.',
-            scholarly_basis: 'Fiqh al-Zakah, Vol. 1: Al-Qaradawi supports debt deduction that reduces wealth below Nisab but aligns with the modern 12-month restriction for long-term debts. "The proliferation of commercial and investment loans led jurists to restrict full deduction to prevent wealthy investors from avoiding Zakat through prolonged indebtedness." Only principal amounts are deductible — interest (riba) cannot reduce Zakat obligation. Living costs: Fiqh al-Zakah, Vol. 2, p. 517, exempts the minimum cost of living from a year\'s salary (quoted at alukah.net/sharia/0/421). It gives no figure for savings, which are already what is left after the year\'s spending. Deducting one month is ZakatFlow\'s reading.',
+            scholarly_basis: 'Debts reduce the wealth that counts. In a text that IslamOnline reproduces, Dr. Al-Qaradawi prefers the view that there is no difference between a debt due now and a deferred one (https://fiqh.islamonline.net/ضوابط-خصم-الدين-من-الزكاة/). Counting only the next 12 months of a long loan is therefore not his figure. It is a contemporary limit that ZakatFlow applies, so that a large mortgage doesn\'t cancel Zakat. Leaving out interest is also ZakatFlow\'s reading. Living costs: Fiqh al-Zakah, Vol. 2, p. 517, exempts the minimum cost of living from a year\'s salary (quoted at alukah.net/sharia/0/421). It gives no figure for savings, which are already what is left after the year\'s spending. Deducting one month is ZakatFlow\'s reading.',
         },
-        description: 'Al-Qaradawi: 12-month rule for modern amortized debts. Aligns with AAOIFI and modern Hanafi interpretation (Mufti Taqi Usmani). Prevents the "debt shield" loophole where millionaires deduct entire 30-year mortgages.',
-        tooltip: '12-month rule for modern amortized debts. Aligns with AAOIFI.',
+        description: "Debts are deducted. Of a long loan, only the next 12 months of payments are. That limit is ZakatFlow's reading, not a figure from Dr. Al-Qaradawi.",
+        tooltip: 'Debts are deducted. Of a long loan, only the next 12 months of payments are.',
     },
 };

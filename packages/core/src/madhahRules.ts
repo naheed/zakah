@@ -77,19 +77,19 @@ export const MADHAB_RULES: Record<Madhab, MadhhabRules> = {
     hanafi: {
         name: 'hanafi',
         displayName: 'Hanafi',
-        description: '100% all assets, jewelry zakatable, full debt deduction, net accessible retirement',
+        description: '100% all assets, jewelry zakatable, full debt deduction, full vested retirement balance',
         jewelryZakatable: true,
         debtDeductionMethod: 'full',
-        retirementMethod: 'net_accessible',
+        retirementMethod: 'full',
         passiveInvestmentRate: 1.0,
     },
     shafii: {
         name: 'shafii',
         displayName: "Shafi'i",
-        description: '100% all assets, jewelry exempt, NO debt deduction',
+        description: '100% all assets, jewelry exempt, NO debt deduction, full vested retirement balance',
         jewelryZakatable: false,
         debtDeductionMethod: 'none',
-        retirementMethod: 'net_accessible',
+        retirementMethod: 'full',
         passiveInvestmentRate: 1.0,
     },
     maliki: {
