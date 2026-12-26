@@ -16,7 +16,7 @@
  */
 
 import { NisabStandard, ZakatFormData, ZakatCalculationResult, ZakatReport } from '../zakatTypes';
-import { Parser } from 'expr-eval';
+import { evaluateArithmetic } from './arithmetic';
 import { DEFAULT_CONFIG } from '../config/defaults';
 
 export function createZakatReport(data: ZakatFormData, calculations: ZakatCalculationResult, referralCode?: string): ZakatReport {
@@ -172,13 +172,10 @@ export function formatPercent(value: number): string {
 
 // --- Math Helpers ---
 
-const mathParser = new Parser();
-
 export function parseMathExpression(expression: string): number {
     if (!expression || expression.trim() === '') return 0;
     try {
-        // Use expr-eval for safe math expression parsing (no code execution risk)
-        const result = mathParser.evaluate(expression);
+        const result = evaluateArithmetic(expression);
         return Number.isFinite(result) ? result : 0;
     } catch {
         return 0;

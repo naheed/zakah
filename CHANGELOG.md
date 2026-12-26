@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Sums in amount boxes] - 2026-12-26
+
+### Security
+- **Removed `expr-eval`**: The library that worked out sums typed into an amount box has known security holes and no fixed version. A small reader for `+ - * /` and brackets replaces it. Results are the same.
+
 ## [Terms: indemnification] - 2026-12-26
 
 ### Fixed

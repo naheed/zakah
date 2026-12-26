@@ -132,7 +132,11 @@ describe('describing a methodology', () => {
 describe('typed amounts', () => {
     it.each([
         ['1000', 1000], ['1000 + 500', 1500], ['2 * (300 + 50)', 700], ['100 / 4', 25], ['12.5', 12.5], ['', 0], ['abc', 0], ['1 +', 0], ['   ', 0], ['"a" || "b"', 0], ['5 / 0', 0], ['0 / 0', 0],
+        ['10 - 4 - 3', 3], ['100 / 10 / 2', 5], ['2 + 3 * 4', 14], ['5 * -2', -10], ['5 - -2', 7], ['-(1 + 2)', -3], ['.5', 0.5], ['5.', 5], ['((2))', 2],
+        ['1.2.3', 0], ['.', 0], ['1 000', 0], ['2(3)', 0], ['(1', 0], ['1)', 0], ['()', 0], ['2 */ 3', 0], ['sqrt(4)', 0], ['constructor', 0], ['(', 0],
     ])('reads %j as %d', (text, value) => expect(parseMathExpression(text)).toBe(value));
+
+    it('reads very deep brackets as 0 instead of failing', () => expect(parseMathExpression('('.repeat(100_000))).toBe(0));
 });
 
 describe('Hijri dates', () => {
