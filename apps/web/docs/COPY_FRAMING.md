@@ -30,8 +30,8 @@
 - **LogoutSuccess**: Post-logout reassurance
 - **PersistenceChoiceModal**: Cloud vs local choice security note
 - **ShareDrawer**: Spouse/partner sharing — "Only they can decrypt"; E2E encrypted; invitation toast and description
-- **Invite page** (`pages/Invite.tsx`): Meta description (privacy-focused, encrypted); trust badge ("Save & resume with encrypted storage")
-- **Referral / social share** (`ReferralWidget.tsx`, `ShareToolSection.tsx`): When mentioning saving, use "with encrypted storage" or "only you can decrypt it"; keep Twitter short ("your data stays encrypted")
+- **Invite page** (`pages/Invite.tsx`): Meta description (privacy-focused, encrypted); what the person who invited them sees
+- **Referral / social share** (`ReferralWidget.tsx`): When mentioning saving, use "with encrypted storage" or "only you can decrypt it"; keep Twitter short ("your data stays encrypted")
 - **SecuritySettings**: Managed vs Sovereign explanation (already accurate)
 - **Privacy Policy** (`content/privacy.ts`): Full policy; keep Managed/Sovereign distinction
 

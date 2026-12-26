@@ -21,16 +21,15 @@ import { Link, useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Footer } from '@/components/zakat/Footer';
 import { landing } from '@/content/marketing';
-import { useReferral } from '@/hooks/useReferral';
 import { getPrimaryUrl } from '@/lib/domainConfig';
+import { receiveInvite } from '@/lib/invites';
 
 export default function Invite() {
   const { code } = useParams<{ code: string }>();
-  const { storeReferralCode } = useReferral();
 
   useEffect(() => {
-    if (code) storeReferralCode(code);
-  }, [code, storeReferralCode]);
+    if (code) receiveInvite(code);
+  }, [code]);
 
   return (
     <>
@@ -48,6 +47,7 @@ export default function Invite() {
           <Link to="/?start=1">Start Calculating</Link>
         </Button>
         <p className="mt-4 text-muted-foreground">{landing.reassurance}</p>
+        <p className="mt-4 text-muted-foreground">When you finish, the person who invited you sees one more person in their count. They never see your name or your own amounts.</p>
         <figure className="mt-12 border-t border-border pt-6 text-muted-foreground">
           <blockquote>"Whoever guides someone to goodness will have a reward like one who did it."</blockquote>
           <figcaption className="mt-1 text-sm">Prophet Muhammad ﷺ</figcaption>

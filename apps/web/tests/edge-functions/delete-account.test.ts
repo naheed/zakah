@@ -85,7 +85,8 @@ describe("deleting an account", () => {
 
     const invite = await loadFunction("generate-referral-code");
     invite.db.tables.referral_aggregates = fn.db.rows("referral_aggregates");
-    const { code } = await (await invite.send({ sessionHash: session, userId: "user-new" })).json();
+    invite.db.users["new-token"] = { id: "user-new" };
+    const { code } = await (await invite.send({ sessionHash: session }, { headers: { authorization: "Bearer new-token" } })).json();
     expect(code).toMatch(/^[a-z0-9]{8}$/);
     expect(invite.db.rows("referral_aggregates")).toEqual([
       expect.objectContaining({ referrer_user_id: null, total_referrals: 6 }),

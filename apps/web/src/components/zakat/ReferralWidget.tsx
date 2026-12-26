@@ -15,13 +15,16 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { formatLargeNumber } from '@zakatflow/core';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { getInviteUrl, useReferral } from '@/hooks/useReferral';
+import { useAuth } from '@/hooks/useAuth';
+import { useReferral, type ReferralStats } from '@/hooks/useReferral';
 import { useToast } from '@/hooks/use-toast';
+import { getInviteUrl } from '@/lib/domainConfig';
 
 const MESSAGE = 'Assalamu Alaikum! I used this to calculate my Zakat. It handles 401(k)s, crypto and real estate, it is free, and what you save is encrypted.';
 
@@ -37,26 +40,21 @@ function getShareLinks(url: string) {
   ];
 }
 
+function describeCount({ totalReferrals: people, peopleInTotals, totalZakatCalculated }: ReferralStats) {
+  if (!people) return 'Nobody has calculated through your link yet.';
+  const count = `${people} ${people === 1 ? 'person has' : 'people have'} calculated through your link.`;
+  if (totalZakatCalculated === null) return count;
+  return `${count} ${peopleInTotals < people ? `The first ${peopleInTotals}` : 'Together they'} calculated ${formatLargeNumber(totalZakatCalculated)} of Zakat.`;
+}
+
 /** The person's own link to ZakatFlow, ways to send it, and what came of it */
 export function ReferralWidget() {
   const { toast } = useToast();
-  const { referralCode, stats, generateReferralCode, fetchStats } = useReferral();
+  const { user, loading: isAuthLoading } = useAuth();
+  const { code, stats, reload } = useReferral();
   const [copied, setCopied] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const started = useRef(false);
-  const inviteUrl = referralCode ? getInviteUrl(referralCode) : '';
-
-  const makeLink = async () => {
-    setFailed(false);
-    if (!await generateReferralCode()) setFailed(true);
-  };
-
-  useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-    void makeLink().then(() => fetchStats());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const failed = code === 'failed';
+  const inviteUrl = failed || code === 'loading' ? '' : getInviteUrl(code);
 
   const handleCopy = async () => {
     try {
@@ -70,10 +68,10 @@ export function ReferralWidget() {
 
   return (
     <div className="space-y-8">
-      {failed && !inviteUrl ? (
+      {failed ? (
         <div className="space-y-4">
           <p role="alert" className="text-muted-foreground">Your link could not be made. Check your connection.</p>
-          <Button onClick={makeLink}>Try again</Button>
+          <Button onClick={reload}>Try again</Button>
         </div>
       ) : (
         <>
@@ -95,11 +93,18 @@ export function ReferralWidget() {
           )}
         </>
       )}
-      {!!stats?.totalReferrals && (
-        <p className="text-foreground">
-          Through your link, people made {stats.totalReferrals} {stats.totalReferrals === 1 ? 'calculation' : 'calculations'}
-          {stats.thresholdMet && stats.totalZakatCalculated !== null && `, with ${formatLargeNumber(stats.totalZakatCalculated)} of Zakat`}.
-        </p>
+      {!failed && (
+        <section aria-labelledby="invite-count" className="space-y-2 text-muted-foreground">
+          <h2 id="invite-count" className="text-lg font-semibold text-foreground">Who used your link</h2>
+          <div role="status" className="text-foreground">
+            {stats === 'loading' ? 'Loading your count…' : stats === 'failed' ? 'Your count could not be loaded.' : describeCount(stats)}
+          </div>
+          {stats === 'failed' && <Button variant="outline" onClick={reload}>Try again</Button>}
+          <p>We count each person who opens your link and calculates within 30 days. You never see who they are. You see their total Zakat, rounded, for groups of 5 people or more.</p>
+          {!user && !isAuthLoading && (
+            <p>Your link and count are kept in this browser. <Link to="/auth" className="text-primary underline underline-offset-4 hover:no-underline">Sign in</Link> to have them on all your devices.</p>
+          )}
+        </section>
       )}
       <figure className="text-muted-foreground">
         <blockquote>&quot;Whoever calls to guidance will have a reward similar to those who follow him, without detracting from their rewards at all.&quot;</blockquote>
