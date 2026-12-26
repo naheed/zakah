@@ -138,6 +138,8 @@ This is **unique to the Maliki school** and addresses the concept of "velocity o
 
 **Evidence (Ibn Qudamah)**: Cites Uthman ibn Affan: "This is the month of your Zakat. Whoever has a debt should pay it, so that you give Zakat on your [remaining] wealth."
 
+**Long-term loans**: The school does not separate deferred debt from debt due now ([Al-Mustaw'ib 3/197, cited by Alukah](https://www.alukah.net/sharia/0/70375/)). Limiting the deduction to the coming year is a contemporary view. Al-Ghufaili, *Nawazil al-Zakat*, pp. 72-75, deducts the yearly installment and not the later ones ([summary](https://saaid.org/twitter/205.htm)). ZakatFlow's Hanbali method follows it.
+
 ### 5.2 Fi Sabil Allah (In the Cause of God)
 
 Ibn Qudamah restricts this **strictly to Jihad** (defense/military) and support of warriors without state stipend. Explicitly argues against using Zakat for Hajj.

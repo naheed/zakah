@@ -32,6 +32,8 @@ export function LiabilitiesStep(props: AssetStepProps) {
   /** Some methods take off a year of a monthly payment. We ask for one month in every method. */
   const isYearly = (kind: string) => rules[kind] === "12_months" || rules[kind] === "full";
   const oneMonth = (kind: string) => isYearly(kind) ? "Enter one month. We take off 12." : "Enter this month's payment. Later ones aren't due yet.";
+  const { loans_only_in_hardship: onlyInHardship, exclude_loan_interest: withoutInterest } = config.liabilities.personal_debt;
+  const loanHelp = (kind: string) => `${oneMonth(kind)}${withoutInterest ? " Leave out the interest." : ""}`;
   const describeCounted = (counted: string) => `${counted} is taken off, for 12 months`;
   const getWarning = (kind: string, limit: number) => (value: number) =>
     value > limit
@@ -49,6 +51,11 @@ export function LiabilitiesStep(props: AssetStepProps) {
       {config.liabilities.personal_debt.surplus_assets_first && (
         <p className="text-muted-foreground">
           Do you own things beyond your needs, such as a second home or car? Set their value against your debts first, and enter only what is left.
+        </p>
+      )}
+      {onlyInHardship && (
+        <p className="text-muted-foreground">
+          Enter loan payments only if paying Zakat would make them hard to afford.
         </p>
       )}
       <AmountFields
@@ -72,7 +79,7 @@ export function LiabilitiesStep(props: AssetStepProps) {
           {
             field: "monthlyMortgage",
             label: "Monthly mortgage payment",
-            help: oneMonth("housing"),
+            help: loanHelp("housing"),
             why: why.mortgageDeduction,
             describeCounted,
             getWarning: getWarning("housing", 20_000),
@@ -81,7 +88,7 @@ export function LiabilitiesStep(props: AssetStepProps) {
           {
             field: "studentLoansDue",
             label: "Monthly student loan payment",
-            help: `${uk ? "Only if you are repaying it now. " : ""}${oneMonth("student_loans")}`,
+            help: `${uk ? "Only if you are repaying it now. " : ""}${loanHelp("student_loans")}`,
             why: why.studentLoans,
             describeCounted,
             getWarning: getWarning("student_loans", 5_000),

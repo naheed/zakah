@@ -153,7 +153,7 @@
 
 # ──────────────────────────────────────────────────────────
 # AHMED-QARADAWI-RENTAL: Qaradawi — Multi-rate rental override
-# Expected: Total Assets $299k, Liabilities $65k, Net $234k, Zakat $7,650
+# Expected: Total Assets $299k, Liabilities $32k, Net $267k, Zakat $8,475
 # ──────────────────────────────────────────────────────────
 
 - description: "AHMED-QARADAWI-RENTAL: Qaradawi with Rental Income Override"
