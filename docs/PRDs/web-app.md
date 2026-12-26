@@ -77,5 +77,5 @@ Every major product decision on `zakatflow.org` traces directly to the **"Even O
 ## Related Documents
 
 - **Master & Sibling PRDs:** [Canonical Master PRD](ZAKATFLOW_PRD.md) · [AI Assistants (MCP) Sub-PRD](mcp-ai-assistants.md) · [ZMCS Standard Sub-PRD](zmcs-standard.md)
-- **Methodology & Jurisprudence:** [ZMCS v1.2.0 Specification](../../apps/web/docs/ZMCS_SPECIFICATION.md) · [Zakat Jurisprudence](../../apps/web/docs/ZAKAT_JURISPRUDENCE.md) · [Contributing a Methodology](../../apps/web/docs/CONTRIBUTING_METHODOLOGY.md)
+- **Methodology & Jurisprudence:** [ZMCS v1.3.0 Specification](../../apps/web/docs/ZMCS_SPECIFICATION.md) · [Zakat Jurisprudence](../../apps/web/docs/ZAKAT_JURISPRUDENCE.md) · [Contributing a Methodology](../../apps/web/docs/CONTRIBUTING_METHODOLOGY.md)
 - **Engineering & Security:** [Engineering Design](../../apps/web/docs/ENGINEERING_DESIGN.md) · [Security Policy](../../apps/web/docs/SECURITY.md) · [Privacy Copy Framing](../../apps/web/docs/COPY_FRAMING.md)

@@ -19,7 +19,7 @@
 import { Coins, Bank, Gavel, Scales, Calculator, Scroll, Buildings, Wallet, UserMinus, Icon, CurrencyBtc, HouseLine, Briefcase, ChartLineUp, PiggyBank, HandCoins } from "@phosphor-icons/react";
 
 // =============================================================================
-// ZMCS UI Documentation Content (v1.2.0)
+// ZMCS UI Documentation Content (v1.3.0)
 // =============================================================================
 //
 // This file defines the structured content for the ZMCS specification page
@@ -87,7 +87,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "meta.zmcs_version",
                 type: "string",
-                description: "ZMCS schema version this config targets (e.g., '1.2.0'; earlier '1.x' configs remain fully compatible).",
+                description: "ZMCS schema version this config targets (e.g., '1.3.0'; earlier '1.x' configs remain fully compatible).",
                 default: "1.0.0",
                 required: true,
             },
@@ -126,6 +126,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 type: "string (url)",
                 description: "Link to the scholar's website or institution's official page.",
                 required: false,
+            },
+            {
+                path: "meta.country",
+                type: "string",
+                description: "Country this methodology is written for, as an ISO 3166-1 alpha-2 code such as GB (v1.3.0). The calculator suggests it to people there.",
+                required: false,
+                group: "Cash",
             },
             {
                 path: "meta.reference.authority",
@@ -464,6 +471,14 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 group: "Investments",
             },
             {
+                path: "assets.investments.dividends.rate",
+                type: "number (0-1)",
+                description: "Share of dividends that counts, after any purification (v1.3.0).",
+                default: "1.0",
+                required: false,
+                group: "Investments",
+            },
+            {
                 path: "assets.investments.fund_rates",
                 type: "object",
                 description: "Optional zakatable share of long-term holdings by fund type (v1.2.0). Types: equity, shariah, property, mixed, fixed_income and gold. A type left out follows passive_investments.",
@@ -573,6 +588,14 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 group: "Retirement",
             },
             {
+                path: "assets.retirement.penalty_free_age",
+                type: "number",
+                description: "Age from which penalty_rate no longer applies (v1.3.0).",
+                default: "59.5",
+                required: false,
+                group: "Retirement",
+            },
+            {
                 path: "assets.retirement.tax_rate_source",
                 type: "enum",
                 description: "How the tax rate for net-accessible calculation is determined.",
@@ -580,6 +603,14 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                     { value: "user_input", label: "User Input — User enters their marginal tax rate." },
                     { value: "flat_rate", label: "Flat Rate — Config specifies a fixed tax rate." },
                 ],
+                required: false,
+                group: "Retirement",
+            },
+            {
+                path: "assets.retirement.flat_tax_rate",
+                type: "number (0-1)",
+                description: "Tax rate used when tax_rate_source is 'flat_rate' (v1.3.0).",
+                default: "0.30",
                 required: false,
                 group: "Retirement",
             },
@@ -600,11 +631,50 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 helpText: "rothEarnings",
             },
             {
+                path: "assets.retirement.roth_earnings_rate",
+                type: "number (0-1)",
+                description: "Share of Roth earnings that counts when they do not follow the traditional rules (v1.3.0).",
+                default: "1.0",
+                required: false,
+                group: "Retirement",
+            },
+            {
+                path: "assets.retirement.roth_earnings_tax_free_age",
+                type: "number",
+                description: "Age from which no income tax is deducted from Roth earnings (v1.3.0).",
+                default: "59.5",
+                required: false,
+                group: "Retirement",
+            },
+            {
                 path: "assets.retirement.distributions_always_zakatable",
                 type: "boolean",
                 description: "Whether retirement distributions already taken (cash in hand) are always zakatable. Universally true.",
                 default: "true",
                 required: true,
+                group: "Retirement",
+            },
+            {
+                path: "assets.retirement.distributions_rate",
+                type: "number (0-1)",
+                description: "Share of withdrawn money that counts, when distributions are zakatable (v1.3.0).",
+                default: "1.0",
+                required: false,
+                group: "Retirement",
+            },
+            {
+                path: "assets.retirement.hsa_rate",
+                type: "number (0-1)",
+                description: "Share of a Health Savings Account that counts (v1.3.0). Omit to treat it like distributions.",
+                required: false,
+                group: "Retirement",
+            },
+            {
+                path: "assets.retirement.unvested_match_rate",
+                type: "number (0-1)",
+                description: "Share of an unvested employer match that counts (v1.3.0).",
+                default: "0.0",
+                required: false,
                 group: "Retirement",
             },
             {
@@ -646,6 +716,14 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 type: "number (0-1)",
                 description: "Override Zakat rate for rental income (v1.0.1). If set, rental income uses this rate instead of the global 2.5%. Al-Qaradawi uses 0.10 (10%) based on the agricultural analogy (ʿushr rate). Omit to use the standard global rate.",
                 detail: "Al-Qaradawi argues that rental buildings are analogous to land watered by rain — the income produced requires minimal ongoing effort, justifying the higher ʿushr (10%) rate. This is implemented via the ZMCS v1.0.1 multi-rate calculation, which separates override pools from the standard pool.",
+                required: false,
+                group: "Real Estate",
+            },
+            {
+                path: "assets.real_estate.rental_property.income_rate_after_debts",
+                type: "boolean",
+                description: "If true, debts larger than the person's other wealth also reduce the rent taxed at income_rate (v1.3.0).",
+                default: "false",
                 required: false,
                 group: "Real Estate",
             },
@@ -758,6 +836,14 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 group: "Debts Owed",
             },
             {
+                path: "assets.debts_owed_to_user.bad_debt_recovery_rate",
+                type: "number (0-1)",
+                description: "Share of a recovered bad debt that counts when bad_debt_on_recovery is true (v1.3.0).",
+                default: "1.0",
+                required: false,
+                group: "Debts Owed",
+            },
+            {
                 path: "assets.debts_owed_to_user.bad_debt_past_years",
                 type: "boolean",
                 description: "If true, a recovered bad debt is due for every year it was owed, not only the year of recovery. Each earlier year's Zakat reduces the amount the next year counts.",
@@ -804,6 +890,22 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 required: false,
                 group: "Trusts",
                 helpText: "irrevocableTrust",
+            },
+            {
+                path: "assets.trusts.inaccessible_irrevocable_rate",
+                type: "number (0-1)",
+                description: "Rate on irrevocable trusts the person can't take money from (v1.3.0).",
+                default: "0.0",
+                required: false,
+                group: "Trusts",
+            },
+            {
+                path: "assets.trusts.clat_rate",
+                type: "number (0-1)",
+                description: "Rate on a charitable lead annuity trust (CLAT) while the charity is paid (v1.3.0).",
+                default: "0.0",
+                required: false,
+                group: "Trusts",
             },
             {
                 path: "assets.trusts.tooltip",

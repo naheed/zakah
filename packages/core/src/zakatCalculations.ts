@@ -52,6 +52,7 @@ import {
   calculateEnhancedAssetBreakdown,
   calculateRateOverrides,
   calculateUnassessedAssets,
+  getRecoveredDebtRate,
   type RateOverridePool,
 } from './calculators/assets';
 import { calculateTotalLiabilities } from './calculators/liabilities';
@@ -138,8 +139,8 @@ export function calculateZakat(
       //
       // Important: Override amounts were included in totalAssets, so we
       // subtract them from netZakatableWealth to get the standard pool.
-      // Liabilities are deducted from the standard pool only (not from
-      // rate-override assets, which represent gross income already received).
+      // Liabilities are deducted from the standard pool first. The methodology's
+      // income_rate_after_debts decides whether the rest reduces the override pool.
       const standardPool = Math.max(0, netZakatableWealth - totalOverrideAmount);
       const standardZakat = standardPool * zakatRate;
 
@@ -172,11 +173,12 @@ export function calculateZakat(
   let pastYears: ZakatCalculationResult['pastYears'];
   if (isAboveNisab && effectiveConfig.assets.debts_owed_to_user.bad_debt_past_years
     && data.hasDebtOwedToYou && data.badDebtRecovered > 0 && badDebtYears > 1) {
-    let paid = data.badDebtRecovered * zakatRate;
+    const counted = data.badDebtRecovered * getRecoveredDebtRate(effectiveConfig);
+    let paid = counted * zakatRate;
     let years = 0;
     let zakat = 0;
     while (years < badDebtYears - 1 && netZakatableWealth - paid >= nisab) {
-      const yearly = (data.badDebtRecovered - paid) * zakatRate;
+      const yearly = (counted - paid) * zakatRate;
       zakat += yearly;
       paid += yearly;
       years++;

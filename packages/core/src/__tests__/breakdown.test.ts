@@ -166,13 +166,13 @@ describe('deductions without a rule for each debt', () => {
         const liabilities = { ...DEFAULT_CONFIG.liabilities, method, personal_debt: { ...personal_debt, deductible } };
         return Object.fromEntries(calculateLiabilityDeductions(data, { ...DEFAULT_CONFIG, liabilities }).map(({ name, value }) => [name, value]));
     };
-    const ONCE = { Insurance: 200, 'Credit Card': 300, 'Unpaid Bills': 400, 'Student Loans': 600, 'Property Tax': 700, 'Late Taxes': 800 };
+    const ONCE = { Insurance: 200, 'Credit Card': 300, 'Unpaid Bills': 400, 'Property Tax': 700, 'Late Taxes': 800 };
 
     it.each(['full_deduction', '12_month_rule'] as const)('takes 12 monthly payments under %s', (method) => {
-        expect(deductions(method)).toEqual({ ...ONCE, 'Living Expenses': 1_200, Mortgage: 6_000 });
+        expect(deductions(method)).toEqual({ ...ONCE, 'Living Expenses': 1_200, Mortgage: 6_000, 'Student Loans': 7_200 });
     });
     it('takes one monthly payment when only current debts count', () => {
-        expect(deductions('current_due_only')).toEqual({ ...ONCE, 'Living Expenses': 100, Mortgage: 500 });
+        expect(deductions('current_due_only')).toEqual({ ...ONCE, 'Living Expenses': 100, Mortgage: 500, 'Student Loans': 600 });
     });
     it('takes nothing when debts are not deductible', () => {
         expect(deductions('no_deduction')).toEqual({});
