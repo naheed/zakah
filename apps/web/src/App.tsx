@@ -22,7 +22,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { ThemeProvider } from "next-themes";
-import { useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { useAccountKeyVersion } from "@/lib/accountKey";
 import { encryptEarlierData } from "@/lib/savedRows";
@@ -32,32 +32,33 @@ import { VaultGuard } from "@/components/vault";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import ScrollToTop from "@/components/ScrollToTop";
 import Index from "./pages/Index";
-import Auth from "./pages/Auth";
-import SavedCalculations from "./pages/SavedCalculations";
-import Methodology from "./pages/Methodology";
-import { MethodologyZMCS } from "./pages/MethodologyZMCS";
-import Settings from "./pages/Settings";
-import PrivacyPolicy from "./pages/PrivacyPolicy";
-import Share from "./pages/Share";
-import Terms from "./pages/Terms";
-import Invite from "./pages/Invite";
-import About from "./pages/About";
-import NotFound from "./pages/NotFound";
-import ExtractionTest from "./pages/ExtractionTest";
-import Assets from "./pages/Assets";
-import AddAccount from "./pages/AddAccount";
-import AccountDetail from "./pages/AccountDetail";
-import LogoutSuccess from "./pages/LogoutSuccess";
-import DevTools from "./pages/DevTools";
-import SankeyTest from "./pages/SankeyTest";
-import AccountDeleted from "./pages/AccountDeleted";
-import Donations from "./pages/Donations";
-import Jurisprudence from "./pages/Jurisprudence";
-import Changelog from "./pages/Changelog";
-import { MethodologyContributing } from "./pages/MethodologyContributing";
 import { initAnalytics } from "./lib/analytics";
 import { usePageTracking } from "./hooks/usePageTracking";
 import { PRERENDERED_PATHS } from "./lib/prerenderedPaths";
+
+const Auth = lazy(() => import("./pages/Auth"));
+const SavedCalculations = lazy(() => import("./pages/SavedCalculations"));
+const Methodology = lazy(() => import("./pages/Methodology"));
+const MethodologyZMCS = lazy(() => import("./pages/MethodologyZMCS").then((m) => ({ default: m.MethodologyZMCS })));
+const MethodologyContributing = lazy(() => import("./pages/MethodologyContributing").then((m) => ({ default: m.MethodologyContributing })));
+const Settings = lazy(() => import("./pages/Settings"));
+const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
+const Share = lazy(() => import("./pages/Share"));
+const Terms = lazy(() => import("./pages/Terms"));
+const Invite = lazy(() => import("./pages/Invite"));
+const About = lazy(() => import("./pages/About"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const Assets = lazy(() => import("./pages/Assets"));
+const AddAccount = lazy(() => import("./pages/AddAccount"));
+const AccountDetail = lazy(() => import("./pages/AccountDetail"));
+const LogoutSuccess = lazy(() => import("./pages/LogoutSuccess"));
+const AccountDeleted = lazy(() => import("./pages/AccountDeleted"));
+const Donations = lazy(() => import("./pages/Donations"));
+const Jurisprudence = lazy(() => import("./pages/Jurisprudence"));
+const Changelog = lazy(() => import("./pages/Changelog"));
+const DevTools = lazy(() => import("./pages/DevTools"));
+const ExtractionTest = lazy(() => import("./pages/ExtractionTest"));
+const SankeyTest = lazy(() => import("./pages/SankeyTest"));
 
 // Initialize Analytics (once)
 initAnalytics();
@@ -77,80 +78,79 @@ function AppContent() {
     <>
       <ScrollToTop />
       <SiteHeader />
-      <Routes>
-        {/* Calculator - Vault optional (frictionless first experience) */}
-        <Route path="/" element={
-          <VaultGuard optional>
-            <Index />
-          </VaultGuard>
-        } />
+      <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
+        <Routes>
+          {/* Calculator - Vault optional (frictionless first experience) */}
+          <Route path="/" element={
+            <VaultGuard optional>
+              <Index />
+            </VaultGuard>
+          } />
 
-        <Route path="/auth" element={<Auth />} />
+          <Route path="/auth" element={<Auth />} />
 
-        {/* Public Content Pages */}
-        <Route path="/about" element={<About />} />
-        <Route path="/jurisprudence" element={<Jurisprudence />} />
-        <Route path="/changelog" element={<Changelog />} />
-        <Route path="/privacy" element={<PrivacyPolicy />} />
-        <Route path="/terms" element={<Terms />} />
+          {/* Public Content Pages */}
+          <Route path="/about" element={<About />} />
+          <Route path="/jurisprudence" element={<Jurisprudence />} />
+          <Route path="/changelog" element={<Changelog />} />
+          <Route path="/privacy" element={<PrivacyPolicy />} />
+          <Route path="/terms" element={<Terms />} />
 
-        {/* The build also writes these pages as /privacy.html and so on */}
-        {PRERENDERED_PATHS.map((path) => (
-          <Route key={path} path={`${path}.html`} element={<Navigate to={path} replace />} />
-        ))}
+          {/* The build also writes these pages as /privacy.html and so on */}
+          {PRERENDERED_PATHS.map((path) => (
+            <Route key={path} path={`${path}.html`} element={<Navigate to={path} replace />} />
+          ))}
 
-        {/* Protected data routes - Vault required */}
-        <Route path="/calculations" element={
-          <VaultGuard>
-            <SavedCalculations />
-          </VaultGuard>
-        } />
-        <Route path="/assets" element={
-          <VaultGuard>
-            <Assets />
-          </VaultGuard>
-        } />
-        <Route path="/assets/add" element={
-          <VaultGuard>
-            <AddAccount />
-          </VaultGuard>
-        } />
-        <Route path="/assets/:accountId" element={
-          <VaultGuard>
-            <AccountDetail />
-          </VaultGuard>
-        } />
-        <Route path="/donations" element={
-          <VaultGuard>
-            <Donations />
-          </VaultGuard>
-        } />
+          {/* Protected data routes - Vault required */}
+          <Route path="/calculations" element={
+            <VaultGuard>
+              <SavedCalculations />
+            </VaultGuard>
+          } />
+          <Route path="/assets" element={
+            <VaultGuard>
+              <Assets />
+            </VaultGuard>
+          } />
+          <Route path="/assets/add" element={
+            <VaultGuard>
+              <AddAccount />
+            </VaultGuard>
+          } />
+          <Route path="/assets/:accountId" element={
+            <VaultGuard>
+              <AccountDetail />
+            </VaultGuard>
+          } />
+          <Route path="/donations" element={
+            <VaultGuard>
+              <Donations />
+            </VaultGuard>
+          } />
 
-        {/* Public routes */}
-        <Route path="/methodology" element={<Methodology />} />
-        <Route path="/methodology/zmcs" element={<MethodologyZMCS />} />
-        <Route path="/methodology/zmcs/contributing" element={<MethodologyContributing />} />
-        <Route path="/settings" element={<Settings />} />
-        <Route path="/privacy" element={<PrivacyPolicy />} />
-        <Route path="/terms" element={<Terms />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/share" element={<Share />} />
-        <Route path="/invite/:code" element={<Invite />} />
-        <Route path="/logout" element={<LogoutSuccess />} />
-        <Route path="/account-deleted" element={<AccountDeleted />} />
+          {/* Public routes */}
+          <Route path="/methodology" element={<Methodology />} />
+          <Route path="/methodology/zmcs" element={<MethodologyZMCS />} />
+          <Route path="/methodology/zmcs/contributing" element={<MethodologyContributing />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="/share" element={<Share />} />
+          <Route path="/invite/:code" element={<Invite />} />
+          <Route path="/logout" element={<LogoutSuccess />} />
+          <Route path="/account-deleted" element={<AccountDeleted />} />
 
-        {/* Dev/debug routes — only accessible in development mode */}
-        {import.meta.env.DEV && (
-          <>
-            <Route path="/dev" element={<DevTools />} />
-            <Route path="/extraction-test" element={<ExtractionTest />} />
-            <Route path="/sankey-test" element={<SankeyTest />} />
-          </>
-        )}
+          {/* Dev/debug routes — only accessible in development mode */}
+          {import.meta.env.DEV && (
+            <>
+              <Route path="/dev" element={<DevTools />} />
+              <Route path="/extraction-test" element={<ExtractionTest />} />
+              <Route path="/sankey-test" element={<SankeyTest />} />
+            </>
+          )}
 
-        {/* Catch-all */}
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+          {/* Catch-all */}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
     </>
   );
 }

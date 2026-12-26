@@ -46,7 +46,6 @@ import { BackupPricesNotice } from "../BackupPricesNotice";
 import { getMethodName } from "../MethodPicker";
 import { SavedPricesNotice } from "../SavedPricesNotice";
 import { SubtotalNotice } from "../SubtotalNotice";
-import { generateZakatPDFV2 } from "../ZakatPDFDocumentV2";
 import { ZakatSankeyChart } from "../ZakatSankeyChart";
 import { CompareMethods } from "../report/CompareMethods";
 import { NextSteps } from "../report/NextSteps";
@@ -165,6 +164,7 @@ export function ResultsStep({ data, updateData, calculations, calculationName, s
   const handleDownload = async () => {
     setIsGeneratingPDF(true);
     try {
+      const { generateZakatPDFV2 } = await import("../ZakatPDFDocumentV2");
       await generateZakatPDFV2(createZakatReport(data, calculations), metalPrices, user?.email?.split('@')[0]);
       toast({ title: "Report downloaded" });
     } catch (error) {

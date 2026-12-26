@@ -19,14 +19,29 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 export default function ScrollToTop(): null {
-    const { pathname } = useLocation();
+    const { pathname, hash } = useLocation();
 
     useEffect(() => {
-        // Links such as /privacy#chatgpt open at their section
-        const section = document.getElementById(window.location.hash.slice(1));
-        if (section) section.scrollIntoView();
-        else window.scrollTo(0, 0);
-    }, [pathname]);
+        // Links such as /privacy#chatgpt open at their section, including after a lazy route mounts
+        const id = hash.slice(1);
+        if (!id) {
+            window.scrollTo(0, 0);
+            return;
+        }
+        const scrollToSection = () => {
+            const section = document.getElementById(id);
+            if (!section) return false;
+            section.scrollIntoView();
+            return true;
+        };
+        if (scrollToSection()) return;
+
+        const observer = new MutationObserver(() => {
+            if (scrollToSection()) observer.disconnect();
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+        return () => observer.disconnect();
+    }, [pathname, hash]);
 
     return null;
 }
