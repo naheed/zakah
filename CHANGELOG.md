@@ -8,6 +8,11 @@ All notable changes to this project will be documented in this file.
 - **Land held as an investment**: The Maliki, Hanbali, AMJA and Imam Tahir Anwar methods showed Sheikh Joe Bradford's rule, that it is exempt each year. These methods count it, and the guidance now says so. It also says so for Hanafi, Shafi'i and Al-Qaradawi, where it was left out.
 - **Crypto**: The AMJA, Al-Qaradawi and Imam Tahir Anwar methods showed Sheikh Joe Bradford's rule for liquidity pools. They count these in full.
 
+## [Website: start from a new account] - 2026-12-26
+
+### Fixed
+- **New accounts could not start a calculation**: Someone who signed in before calculating saw a home page with no way to calculate. It now has a "Start Calculating" button. Sharing and community totals come after the person's own reports and accounts.
+
 ## [Website: no recovery phrase needed on one device] - 2026-12-26
 
 ### Added

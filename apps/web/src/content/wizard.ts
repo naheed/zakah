@@ -22,6 +22,7 @@
 
 export const welcome = {
     // Dashboard (returning user)
+    headlineNew: 'Calculate your Zakat',
     headlineReturning: (firstName?: string) =>
         firstName ? `Welcome back, ${firstName}` : 'Welcome back',
     continueCard: {
