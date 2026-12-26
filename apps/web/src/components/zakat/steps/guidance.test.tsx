@@ -87,7 +87,7 @@ const page = (Step: ComponentType<AssetStepProps>, data: Partial<ZakatFormData>)
     <MemoryRouter>
         <Step
             data={{ ...defaultFormData, ...ALL_CATEGORIES_ON, ...data }}
-            updateData={vi.fn()} uploadedDocuments={[]} onDocumentAdded={vi.fn()} onRemoveDocument={vi.fn()}
+            updateData={vi.fn()} uploadedDocuments={[]} onStatementsAdded={vi.fn()} onRemoveDocument={vi.fn()}
         />
     </MemoryRouter>,
 );
@@ -137,7 +137,7 @@ describe('guidance that must not be missed is there without opening anything', (
 
 describe('the first page', () => {
     const start = (data: Partial<ZakatFormData> = {}) =>
-        render(<MemoryRouter><SetupStep data={{ ...defaultFormData, ...data }} updateData={vi.fn()} /></MemoryRouter>).container;
+        render(<MemoryRouter><SetupStep uploadedDocuments={[]} onStatementsAdded={() => 0} onRemoveDocument={() => undefined} data={{ ...defaultFormData, ...data }} updateData={vi.fn()} /></MemoryRouter>).container;
 
     it("explains the nisab at today's prices, the Zakat year and the choice of method", () => {
         const container = start();

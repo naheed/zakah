@@ -32,6 +32,7 @@ import {
     AccountType,
     ZakatCategory
 } from '@/types/assets';
+import type { NewStatement } from '@/lib/statements';
 import { ExtractionLineItem } from '@/hooks/useDocumentParsingV2';
 
 /**
@@ -124,8 +125,8 @@ interface PersistResult {
     error?: string;
 }
 
-/** Encrypts a statement's items, so that every way of adding an account stores them the same way. */
-export async function insertLineItems(
+/** Encrypts a statement's items. */
+async function insertLineItems(
     snapshotId: string, items: { description: string; amount: number; inferredCategory: string }[], key: CryptoKey,
 ) {
     const rows = await Promise.all(items.map(item => sealRow('asset_line_items', {
@@ -274,7 +275,8 @@ export function useAssetPersistence() {
         stepId?: string,
         accountName?: string,
         accountId?: string,
-        confirmedAccountType?: string
+        confirmedAccountType?: string,
+        method: 'PDF_PARSE' | 'PLAID_API' = 'PDF_PARSE'
     ): Promise<PersistResult> => {
         if (!user) {
             return { success: false, error: 'User not authenticated' };
@@ -327,7 +329,7 @@ export function useAssetPersistence() {
                 };
             }
 
-            const snapshotId = await createSnapshot(dbAccountId, date, lineItems, key);
+            const snapshotId = await createSnapshot(dbAccountId, date, lineItems, key, method);
             if (!snapshotId) {
                 throw new Error('Failed to create snapshot');
             }
@@ -347,6 +349,10 @@ export function useAssetPersistence() {
             return { success: false, error: errorMessage };
         }
     }, [user, findAccount, createAccount, loadSnapshots, createSnapshot]);
+
+    const saveStatement = useCallback((doc: NewStatement, method?: 'PDF_PARSE' | 'PLAID_API') => persistExtraction(
+        doc.institutionName, doc.documentDate, doc.lineItems ?? [], undefined, doc.accountName, doc.accountId, doc.accountType, method,
+    ), [persistExtraction]);
 
     /** The person's accounts, each with its newest snapshot. */
     const loadAccounts = useCallback(async (userId: string) => {
@@ -423,6 +429,7 @@ export function useAssetPersistence() {
         loading,
         error,
         persistExtraction,
+        saveStatement,
         fetchAccounts,
         fetchAccountsWithItems,
         fetchSnapshots,

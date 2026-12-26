@@ -60,7 +60,7 @@ let latest: ZakatFormData;
 function Harness({ Step }: { Step: ComponentType<AssetStepProps> }) {
     const [data, setData] = useState(BASE);
     latest = data;
-    return <Step data={data} updateData={updates => setData(prev => ({ ...prev, ...updates }))} uploadedDocuments={[]} onDocumentAdded={() => false} onRemoveDocument={() => undefined} />;
+    return <Step data={data} updateData={updates => setData(prev => ({ ...prev, ...updates }))} uploadedDocuments={[]} onStatementsAdded={() => 0} onRemoveDocument={() => undefined} />;
 }
 
 /** Types into every box of a step and returns the field each one changed. */
@@ -138,7 +138,7 @@ it('asks how many years a repaid debt was owed only where earlier years count', 
     const show = (data: Partial<ZakatFormData>) => {
         const updateData = vi.fn();
         cleanup();
-        render(<DebtOwedToYouStep data={{ ...defaultFormData, hasDebtOwedToYou: true, badDebtRecovered: 1000, ...data }} updateData={updateData} uploadedDocuments={[]} onDocumentAdded={vi.fn()} onRemoveDocument={vi.fn()} />);
+        render(<DebtOwedToYouStep data={{ ...defaultFormData, hasDebtOwedToYou: true, badDebtRecovered: 1000, ...data }} updateData={updateData} uploadedDocuments={[]} onStatementsAdded={vi.fn()} onRemoveDocument={vi.fn()} />);
         return { updateData, years: screen.queryByLabelText('How many years was it owed to you?') };
     };
     expect(show({ madhab: 'hanafi' }).years).toBeNull();

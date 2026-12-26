@@ -6,14 +6,12 @@ import { runtime } from '../../../tests/edge-functions/fakes/runtime';
 import { stored } from '../../test/fakeIdb';
 
 const mocks = vi.hoisted(() => ({
-    user: { id: 'me' } as { id: string } | null, invoke: vi.fn(), key: vi.fn(), persist: vi.fn(), track: vi.fn(), toast: vi.fn(),
+    user: { id: 'me' } as { id: string } | null, invoke: vi.fn(), key: vi.fn(), track: vi.fn(),
 }));
 vi.mock('idb-keyval', () => import('../../test/fakeIdb'));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: mocks.user }) }));
-vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: mocks.toast }) }));
 vi.mock('@/lib/analytics', () => ({ trackEvent: mocks.track }));
 vi.mock('@/lib/accountKey', () => ({ getAccountKey: mocks.key, useAccountKeyVersion: () => 0, LockedError: class extends Error {} }));
-vi.mock('@/lib/plaidEncryptedPersistence', () => ({ persistPlaidData: mocks.persist }));
 vi.mock('@/integrations/supabase/runtimeClient', () => ({
     supabase: {
         from: (table: string) => createClient('', SERVICE_KEY).from(table),
@@ -36,24 +34,26 @@ beforeEach(() => {
     for (const level of ['log', 'warn', 'error'] as const) vi.spyOn(console, level).mockImplementation((...parts) => { logged.push(JSON.stringify(parts)); });
     mocks.user = { id: 'me' };
     mocks.key.mockResolvedValue('the-key');
-    mocks.persist.mockResolvedValue({ success: true });
     mocks.invoke.mockImplementation(async (name: string) => ({
-        data: name === 'plaid-link-token' ? { link_token: 'link' } : { plaid_item_id: 'item', accounts: [{ account_id: 'a' }], holdings: [] },
+        data: name === 'plaid-link-token' ? { link_token: 'link' } : { accounts: [{ account_id: 'a', name: 'Everyday', type: 'depository', subtype: 'checking', mask: '4417', balance_current: 5 }], holdings: [] },
     }));
     // The person picks a bank and signs in there
     window.Plaid = { create: ({ onSuccess }) => ({ open: () => { opened(); onSuccess('public', { institution: bank }); } }) };
 });
 
-async function connect() {
+async function connect(options?: { mustSave: boolean }) {
     const { result } = renderHook(() => usePlaidLink());
-    let answer!: Awaited<ReturnType<typeof result.current.openPlaidLink>>;
-    await act(async () => { answer = await result.current.openPlaidLink(); });
-    return answer;
+    let statements!: Awaited<ReturnType<typeof result.current.openPlaidLink>>;
+    await act(async () => { statements = await result.current.openPlaidLink('bank', options); });
+    return { statements, error: result.current.error, status: result.current.status };
 }
 
-it('saves the bank with the account key, and tells neither the server, the log nor analytics which bank it is', async () => {
-    expect(await connect()).toMatchObject({ success: true, accountsCount: 1 });
-    expect(mocks.persist).toHaveBeenCalledWith('item', [{ account_id: 'a' }], [], 'the-key', 'portfolio', bank);
+it('returns the accounts, asks to disconnect, and tells neither the server, the log nor analytics which bank it is', async () => {
+    const { statements } = await connect({ mustSave: true });
+    expect(statements).toEqual([expect.objectContaining({ institutionName: 'First Bank', accountId: '4417', extractedData: { checkingAccounts: 5 } })]);
+    expect(mocks.invoke.mock.calls.map(([name, { body }]) => [name, body])).toEqual([
+        ['plaid-link-token', { kind: 'bank' }], ['plaid-exchange-token', { public_token: 'public', read_once: true }],
+    ]);
     expect(JSON.stringify([mocks.invoke.mock.calls, mocks.track.mock.calls, logged])).not.toMatch(/First Bank|ins_1/);
     expect(logged.join()).not.toContain('secret-session');
 });
@@ -61,17 +61,25 @@ it('saves the bank with the account key, and tells neither the server, the log n
 it.each([
     ['the key cannot be reached', () => mocks.key.mockRejectedValue(new Error('offline')), 'offline'],
     ['the person keeps data on this device only', () => stored.set('zakat-vault-mode', 'local'), 'this device only'],
-    ['their portfolio cannot be read', () => runtime.database.failing.add('select portfolios'), 'failed'],
     ['nobody is signed in', () => { mocks.user = null; }, 'sign in'],
-])('does not connect a bank when %s', async (_name, prepare, message) => {
+])('does not connect a bank to save it when %s', async (_name, prepare, message) => {
     prepare();
-    expect(await connect()).toMatchObject({ success: false, error: expect.stringContaining(message) });
+    expect(await connect({ mustSave: true })).toMatchObject({ statements: null, error: expect.stringContaining(message) });
     expect(opened).not.toHaveBeenCalled();
     expect(mocks.invoke).not.toHaveBeenCalled();
 });
 
-it('does not report success when the accounts could not be saved', async () => {
-    mocks.persist.mockResolvedValue({ success: false, error: 'x' });
-    expect((await connect()).success).toBe(false);
-    expect(mocks.toast).not.toHaveBeenCalledWith(expect.objectContaining({ title: 'Bank connected!' }));
+it('fills in the calculator for a person who keeps data on this device only', async () => {
+    stored.set('zakat-vault-mode', 'local');
+    expect((await connect()).statements).toHaveLength(1);
+});
+
+it('shows no error when the person closes the window', async () => {
+    window.Plaid = { create: ({ onExit }) => ({ open: () => onExit(null) }) };
+    expect(await connect()).toEqual({ statements: null, error: null, status: 'idle' });
+});
+
+it('gives the reason when the balances could not be read', async () => {
+    mocks.invoke.mockImplementation(async (name: string) => name === 'plaid-link-token' ? { data: { link_token: 'link' } } : { data: { error: 'login required' } });
+    expect(await connect()).toMatchObject({ statements: null, error: 'login required', status: 'error' });
 });

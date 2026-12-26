@@ -1,9 +1,10 @@
 /* Copyright (C) 2026 ZakatFlow · AGPL-3.0-or-later */
 /** Keeps the form's totals in step with the statements and saved accounts that filled them in. */
-import { fieldToStepMapping, getAccountHint, type UploadedDocument, type ZakatFormData } from '@zakatflow/core';
+import { fieldToStepMapping, formatCurrency, generateDocumentId, getAccountHint, type UploadedDocument, type ZakatFormData } from '@zakatflow/core';
 import { getFieldsForStep } from '@/hooks/useDocumentExtraction';
 import { getCategoryFlags } from '@/lib/categoryFlags';
 import { addAmounts, getAmount, listAmounts, setAmount, subtractAmounts, type AmountField } from '@/lib/formAmounts';
+import { TOPICS, getTopicFields, getTopicText } from '@/lib/topics';
 
 export type NewStatement = Omit<UploadedDocument, 'id' | 'uploadedAt'>;
 type Account = Pick<UploadedDocument, 'institutionName' | 'accountName' | 'accountId'>;
@@ -30,18 +31,32 @@ const isSameStatement = (earlier: UploadedDocument, added: NewStatement) =>
         ? isSameAccount(earlier, added)
         : earlier.accountHint !== undefined && earlier.accountHint === getAccountHint(added);
 
-/** Adds a statement. It takes the place of an earlier one from the same account, so that nothing counts twice. */
-export function addStatement(data: ZakatFormData, documents: UploadedDocument[], added: NewStatement) {
-    const statement = { ...added, extractedData: pick(added.extractedData, (field, value) => value > 0 && ALL_FIELDS.includes(field)) };
-    const replaced = documents.filter(earlier => isSameStatement(earlier, statement));
-    const removed = replaced.reduce<Partial<ZakatFormData>>(
-        (updates, { extractedData }) => ({ ...updates, ...subtractAmounts({ ...data, ...updates }, extractedData) }), {});
-    const updates = {
-        ...removed,
-        ...addAmounts({ ...data, ...removed }, statement.extractedData),
-        ...getCategoryFlags(statement.extractedData),
-    };
-    return { statement, updates, replacedIds: replaced.map(({ id }) => id) };
+/**
+ * Adds statements. Each takes the place of an earlier one from the same account, so that nothing
+ * counts twice. Statements added together are never the same account.
+ */
+export function addStatements(data: ZakatFormData, documents: UploadedDocument[], added: NewStatement[]) {
+    const statements = added.map(doc => ({
+        ...doc, id: generateDocumentId(), uploadedAt: new Date().toISOString(),
+        extractedData: pick(doc.extractedData, (field, value) => value > 0 && ALL_FIELDS.includes(field)),
+    }));
+    const replaced = documents.filter(earlier => statements.some(statement => isSameStatement(earlier, statement)));
+    const removed = replaced.reduce((form, { extractedData }) => ({ ...form, ...subtractAmounts(form, extractedData) }), data);
+    const form = statements.reduce(
+        (form, { extractedData }) => ({ ...form, ...addAmounts(form, extractedData), ...getCategoryFlags(extractedData) }), removed);
+    const updates: Partial<ZakatFormData> = Object.fromEntries(Object.entries(form).filter(([field, value]) => value !== data[field as keyof ZakatFormData]));
+    return { updates, documents: [...documents.filter(doc => !replaced.includes(doc)), ...statements], replaced: replaced.length };
+}
+
+/** Where amounts went, such as "$58,200 to Investments and $3,150 to Cash and bank accounts". */
+export function describeAmounts(amounts: Partial<ZakatFormData>[], data: ZakatFormData): string {
+    const totalOf = (fields: AmountField[]) => fields.reduce((sum, field) => sum + amounts.reduce((part, doc) => part + getAmount(doc, field), 0), 0);
+    const pages = [
+        ...TOPICS.map(topic => ({ label: getTopicText(topic, data).label, total: totalOf(getTopicFields(topic)) })),
+        { label: 'What you owe', total: totalOf(getFieldsForStep('liabilities')) },
+    ].filter(({ total }) => total > 0).sort((a, b) => b.total - a.total);
+    const parts = pages.map(({ label, total }) => `${formatCurrency(total, data.currency)} to ${label}`);
+    return [parts.slice(0, -1).join(', '), ...parts.slice(-1)].filter(Boolean).join(' and ');
 }
 
 /**

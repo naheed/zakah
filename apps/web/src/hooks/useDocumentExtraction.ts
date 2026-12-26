@@ -55,7 +55,7 @@ export interface AssetStepProps {
   data: ZakatFormData;
   updateData: (updates: Partial<ZakatFormData>) => void;
   uploadedDocuments: UploadedDocument[];
-  /** Fills in its amounts. Returns whether it took the place of an earlier statement. */
-  onDocumentAdded: (doc: Omit<UploadedDocument, 'id' | 'uploadedAt'>) => boolean;
+  /** Fills in their amounts. Returns how many earlier statements they took the place of. */
+  onStatementsAdded: (docs: Omit<UploadedDocument, 'id' | 'uploadedAt'>[]) => number;
   onRemoveDocument: (id: string) => void;
 }

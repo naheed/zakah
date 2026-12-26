@@ -51,7 +51,7 @@ import { priceSourceOf } from "@/lib/reportPrices";
 import { getActiveSteps, getResultsStepIndex } from "@/lib/wizardSteps";
 import { applyFormUpdates } from "@/lib/formUpdates";
 import { subtractAmounts } from "@/lib/formAmounts";
-import { type NewStatement, addStatement, dropClearedAmounts } from "@/lib/statements";
+import { type NewStatement, addStatements, dropClearedAmounts } from "@/lib/statements";
 import { type Topic, getTopic } from "@/lib/topics";
 import { useCalculatorDeepLink } from "@/hooks/useCalculatorDeepLink";
 import { useStepHistory } from "@/hooks/useStepHistory";
@@ -68,8 +68,6 @@ export function ZakatWizard() {
     setStepIndex: setCurrentStepIndex,
     updateFormData,
     uploadedDocuments,
-    addDocument,
-    removeDocument,
     setDocuments,
     hasExistingSession,
     lastUpdated,
@@ -220,17 +218,17 @@ export function ZakatWizard() {
     }
   }, [currentStep, formData.madhab, formData.isSimpleMode, formData.calendarType, formData.nisabStandard, calculations.zakatDue]);
 
-  const handleDocumentAdded = (doc: NewStatement) => {
-    const { statement, updates, replacedIds } = addStatement(formData, uploadedDocuments, doc);
-    updateData(updates);
-    addDocument(statement, replacedIds);
-    return replacedIds.length > 0;
+  const handleStatementsAdded = (docs: NewStatement[]) => {
+    const added = addStatements(formData, uploadedDocuments, docs);
+    updateData(added.updates);
+    setDocuments(added.documents);
+    return added.replaced;
   };
 
   const handleRemoveDocument = (id: string) => {
     const removed = uploadedDocuments.find(doc => doc.id === id);
     if (removed) updateData(subtractAmounts(formData, removed.extractedData));
-    removeDocument(id);
+    setDocuments(uploadedDocuments.filter(doc => doc.id !== id));
   };
 
   // When leaving the first page, and not on it, because the person can still undo there
@@ -308,7 +306,7 @@ export function ZakatWizard() {
       data: formData,
       updateData,
       uploadedDocuments,
-      onDocumentAdded: handleDocumentAdded,
+      onStatementsAdded: handleStatementsAdded,
       onRemoveDocument: handleRemoveDocument,
     };
 
@@ -316,9 +314,9 @@ export function ZakatWizard() {
       case 'welcome':
         return <WelcomeStep onNext={goToNext} onLoadCalculation={handleLoadCalculation} onStartOver={forgetSavedReport} onViewResults={handleViewResults} />;
       case 'setup':
-        return <SetupStep data={formData} updateData={updateFormData} />;
+        return <SetupStep {...assetStepProps} updateData={updateFormData} />;
       case 'simple-mode':
-        return <SimpleModeStep data={formData} updateData={updateFormData} />;
+        return <SimpleModeStep {...assetStepProps} updateData={updateFormData} />;
       case 'liquid-assets':
         return <LiquidAssetsStep {...assetStepProps} />;
       case 'precious-metals':

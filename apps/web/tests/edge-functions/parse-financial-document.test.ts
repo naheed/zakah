@@ -100,8 +100,8 @@ describe("refusing a file", () => {
 describe("limiting requests", () => {
   const from = (ip: string) => fn.send(statement, { headers: { "x-forwarded-for": `${ip}, 10.0.0.1` } });
 
-  it("allows 10 documents an hour from one address, without affecting others", async () => {
-    for (let i = 0; i < 10; i++) expect((await from("203.0.113.5")).status).toBe(200);
+  it("allows 30 documents an hour from one address, without affecting others", async () => {
+    for (let i = 0; i < 30; i++) expect((await from("203.0.113.5")).status).toBe(200);
     const refused = await from("203.0.113.5");
     expect(refused.status).toBe(429);
     expect(refused.headers.get("retry-after")).toBe("3600");
@@ -112,7 +112,7 @@ describe("limiting requests", () => {
   });
 
   it("does not log a full address", async () => {
-    for (let i = 0; i < 11; i++) await from("203.0.113.55");
+    for (let i = 0; i < 31; i++) await from("203.0.113.55");
     expect(fn.logs()).toContain("Rate limit exceeded");
     expect(fn.logs()).not.toContain("203.0.113.55");
   });

@@ -16,6 +16,7 @@ it('marks only what AI was not sure about, and passes on the corrected amounts',
     screen.getByText('Total $1,050');
     expect(screen.getAllByText(/not sure about this one/)).toHaveLength(1);
 
+    fireEvent.click(screen.getByRole('button', { name: 'Change Checking' }));
     fireEvent.change(screen.getByLabelText('Amount of Checking'), { target: { value: '1200' } });
     fireEvent.click(screen.getByRole('button', { name: 'Remove Blurry line' }));
     screen.getByText('Total $1,200');

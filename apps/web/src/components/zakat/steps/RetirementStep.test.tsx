@@ -32,7 +32,7 @@ let latest: ZakatFormData;
 function Harness({ initial }: { initial: Partial<ZakatFormData> }) {
   const [data, setData] = useState<ZakatFormData>({ ...defaultFormData, ...initial });
   latest = data;
-  return <RetirementStep data={data} uploadedDocuments={[]} onDocumentAdded={() => false} onRemoveDocument={() => undefined} updateData={updates => setData(prev => ({ ...prev, ...updates }))} />;
+  return <RetirementStep data={data} uploadedDocuments={[]} onStatementsAdded={() => 0} onRemoveDocument={() => undefined} updateData={updates => setData(prev => ({ ...prev, ...updates }))} />;
 }
 
 const ageSwitch = () => screen.getByRole('switch', { name: /over 59/i });

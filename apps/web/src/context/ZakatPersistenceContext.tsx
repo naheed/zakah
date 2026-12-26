@@ -17,7 +17,7 @@
 
 import React, { useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { ZakatFormData, defaultFormData } from '@zakatflow/core';
-import { UploadedDocument, generateDocumentId, sanitizeDocumentForStorage } from '@zakatflow/core';
+import { UploadedDocument, sanitizeDocumentForStorage } from '@zakatflow/core';
 import { encryptData, decryptData, isVaultEncrypted, shouldUpgradeToVault, reEncryptWithVault } from '@/lib/unifiedEncryption';
 import { isSessionEncrypted, deobfuscateLegacy } from '@/lib/sessionEncryption';
 import { applyFormUpdates } from '@/lib/formUpdates';
@@ -174,20 +174,6 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
         setFormData(prev => applyFormUpdates(prev, updates));
     }, []);
 
-    const addDocument = useCallback((doc: Omit<UploadedDocument, 'id' | 'uploadedAt'>, replacedIds: string[] = []) => {
-        const newDoc: UploadedDocument = {
-            ...doc,
-            id: generateDocumentId(),
-            uploadedAt: new Date().toISOString(),
-        };
-        setUploadedDocuments(prev => [...prev.filter(d => !replacedIds.includes(d.id)), newDoc]);
-        return newDoc;
-    }, []);
-
-    const removeDocument = useCallback((docId: string) => {
-        setUploadedDocuments(prev => prev.filter(d => d.id !== docId));
-    }, []);
-
     const openFormData = useCallback((data: ZakatFormData) => {
         setFormData(data);
         setUploadedDocuments([]);
@@ -310,9 +296,7 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
         updateFormData,
         setStepIndex,
         uploadedDocuments,
-        addDocument,
         setDocuments: setUploadedDocuments,
-        removeDocument,
         hasExistingSession: showSessionDialog,
         lastUpdated,
         continueSession,

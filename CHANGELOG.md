@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Fill in from statements or a bank] - 2026-12-26
+
+### Added
+- **One place to fill in amounts**: The first page, the quick estimate and every page with amounts now offer the same choices: read statements, link a bank, or use an account you saved. On the first page, this also ticks the topics that it found amounts for.
+- **Several statements at once**: Choose more than one file. You check them one after the other.
+- **Bank linking in the calculator**: It was only on the Accounts page. It asks for either a bank or a brokerage, so that more of them can be found.
+
+### Changed
+- **Banks are read once**: We read the balances of a bank you link and then disconnect, so we no longer keep access to it. Banks linked earlier are not changed.
+- **Checking what we read**: The amounts show as a short list. Open a line to change it. Lines that we are not sure about are already open.
+
 ## [Statements count once] - 2026-12-26
 
 ### Fixed

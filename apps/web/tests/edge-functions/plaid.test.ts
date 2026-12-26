@@ -39,6 +39,18 @@ describe("plaid-link-token", () => {
     expect(JSON.parse(fn.fetch.mock.calls[0][1]!.body as string)).toMatchObject({ user: { client_user_id: "user-me" }, country_codes: ["US"] });
   });
 
+  it.each([
+    [{ kind: "investments" }, { products: ["investments"] }],
+    [{ kind: "bank" }, { products: ["transactions"], transactions: { days_requested: 30 }, additional_consented_products: ["investments"] }],
+    [{}, { products: ["transactions"] }], // An older version of the website
+  ])("asks only for what %o needs", async (body, products) => {
+    plaidAnswers({ "/link/token/create": () => reply({ link_token: "link-1" }) });
+    await fn.send(body, { headers });
+    const sent = JSON.parse(fn.fetch.mock.calls[0][1]!.body as string);
+    expect(sent).toMatchObject(products);
+    if (body.kind === "investments") expect(JSON.stringify(sent)).not.toContain("transactions");
+  });
+
   it("passes on the bank service's message", async () => {
     plaidAnswers({ "/link/token/create": () => reply({ error_message: "invalid client" }, 400) });
     expect(await (await fn.send({}, { headers })).json()).toEqual({ error: "invalid client" });
@@ -96,6 +108,40 @@ describe("plaid-exchange-token", () => {
     const response = await exchange();
     expect(response.status).toBe(400);
     expect((await response.json()).success).toBeUndefined();
+  });
+
+  describe("when it reads only once", () => {
+    const readOnce = () => fn.send({ public_token: "public", read_once: true }, { headers });
+    const removals = () => fn.fetch.mock.calls.filter(([url]) => String(url).endsWith("/item/remove")).map(([, init]) => JSON.parse(init!.body as string).access_token);
+
+    it("ends the connection and keeps nothing of it", async () => {
+      plaidAnswers({ ...answers, "/item/remove": () => reply({}) });
+      expect(await (await readOnce()).json()).toMatchObject({ success: true, disconnected: true, accounts_count: 1, holdings: [{ institution_value: 1010 }] });
+      expect(removals()).toEqual(["access-secret-1"]);
+      expect(fn.db.rows("plaid_items")).toEqual([]);
+    });
+
+    it("also ends it when the balances cannot be read", async () => {
+      plaidAnswers({ ...answers, "/accounts/get": () => reply({ error_message: "login required" }, 400), "/item/remove": () => reply({}) });
+      expect((await readOnce()).status).toBe(400);
+      expect(removals()).toHaveLength(1);
+      expect(fn.db.rows("plaid_items")).toEqual([]);
+    });
+
+    it("also ends it when it could not be stored", async () => {
+      fn.db.failing.add("insert plaid_items");
+      plaidAnswers({ ...answers, "/item/remove": () => reply({}) });
+      expect((await readOnce()).status).toBe(400);
+      expect(removals()).toHaveLength(1);
+    });
+
+    it("tries twice, and then keeps the token so that it can still be ended", async () => {
+      plaidAnswers({ ...answers, "/item/remove": () => reply({ error_code: "INTERNAL_SERVER_ERROR" }, 500) });
+      expect(await (await readOnce()).json()).toMatchObject({ success: true, disconnected: false, accounts_count: 1 });
+      expect(removals()).toHaveLength(2);
+      expect(fn.db.rows("plaid_items")).toHaveLength(1);
+      expect(fn.logs()).toContain("could not be ended");
+    });
   });
 
   it("needs the one-time token", async () => {
