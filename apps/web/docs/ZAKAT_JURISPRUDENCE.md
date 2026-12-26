@@ -541,8 +541,6 @@ This is the Net Current Assets method codified in AAOIFI Financial Accounting St
 
 **Dr. Yusuf Al-Qaradawi's Position**: Service businesses lack inventory. Zakat is primarily due on net profits and accumulated cash—not on capital equipment.
 
-> "Service income is like agricultural produce—taxed on the yield, not the land."
-
 **Application**:
 - Cash & Savings: Fully Zakatable
 - Accounts Receivable: Good debt is Zakatable

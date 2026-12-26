@@ -41,7 +41,6 @@ vi.mock('../AssetStepWrapper', () => ({
     AssetStepWrapper: ({ children, stepId }: { children: React.ReactNode; stepId: string }) => { stepIds.push(stepId); return <div>{children}</div>; },
 }));
 vi.mock('@/hooks/useNisab', () => ({ useNisab: () => ({ data: { gold_price: 3110.35, silver_price: 31.1035 } }) }));
-vi.mock('../WhyTooltip', () => ({ WhyTooltip: () => null }));
 vi.mock('@/components/ui/slider', () => ({ Slider: () => null }));
 
 const STEPS: Record<string, ComponentType<AssetStepProps>> = {
@@ -67,7 +66,7 @@ function Harness({ Step }: { Step: ComponentType<AssetStepProps> }) {
 /** Types into every box of a step and returns the field each one changed. */
 function fillStep(Step: ComponentType<AssetStepProps>): Partial<Record<AmountField, number>> {
     render(<Harness Step={Step} />);
-    const valueTab = screen.queryByRole('tab', { name: /usd value/i });
+    const valueTab = screen.queryByRole('tab', { name: /by value/i });
     if (valueTab) fireEvent.mouseDown(valueTab);
     const boxes = screen.getAllByRole('textbox');
     const changed: Partial<Record<AmountField, number>> = {};
@@ -130,7 +129,7 @@ it('values metal entered by weight at today\'s price, the same one the nisab use
 
 it.each([['5', 5], ['150', 100], ['-20', 0], ['', 0]])('takes a purification share of "%s" as %d%%', (typed, share) => {
     render(<Harness Step={InvestmentsStep} />);
-    fireEvent.change(screen.getByLabelText(/Purification %/), { target: { value: '7' } });
-    fireEvent.change(screen.getByLabelText(/Purification %/), { target: { value: typed } });
+    fireEvent.change(screen.getByLabelText(/Share of dividends/), { target: { value: '7' } });
+    fireEvent.change(screen.getByLabelText(/Share of dividends/), { target: { value: typed } });
     expect(latest.dividendPurificationPercent).toBe(share);
 });

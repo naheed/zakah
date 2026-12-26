@@ -16,23 +16,19 @@
  */
 
 import { useState } from "react";
-import { ZakatFormData } from "@zakatflow/core";
+import { type UploadedDocument, ZAKAT_PRESETS } from "@zakatflow/core";
 import { trustsContent } from "@/content/steps";
-import { AssetStepWrapper } from "../AssetStepWrapper";
-import { CurrencyInput } from "../CurrencyInput";
-import { UploadedDocument } from "@zakatflow/core";
-import { AssetStepProps, getDocumentContributionsForField } from "@/hooks/useDocumentExtraction";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { TrustAllocationDialog } from "../TrustAllocationDialog";
-import { WhyTooltip } from "../WhyTooltip";
 import { getFiqhExplanations } from "@/content/fiqhExplanations";
-import { ZAKAT_PRESETS } from "@zakatflow/core";
+import type { AssetStepProps } from "@/hooks/useDocumentExtraction";
+import { AmountFields } from "../AmountFields";
+import { AssetStepWrapper } from "../AssetStepWrapper";
+import { TrustAllocationDialog } from "../TrustAllocationDialog";
+import { Explanation, Why } from "../Why";
+import { YesNoRow } from "../YesNoRow";
 
-export function TrustsStep({ data, updateData, uploadedDocuments, onDocumentAdded, onRemoveDocument, questionNumber }: AssetStepProps) {
-  const isHousehold = data.isHousehold;
-  const config = ZAKAT_PRESETS[data.madhab] || ZAKAT_PRESETS['bradford'];
-  const fiqhExplanations = getFiqhExplanations(config);
+export function TrustsStep(props: AssetStepProps) {
+  const { data, updateData, onDocumentAdded } = props;
+  const why = getFiqhExplanations(ZAKAT_PRESETS[data.madhab] ?? ZAKAT_PRESETS.bradford);
   const [allocationDialog, setAllocationDialog] = useState<{
     open: boolean;
     value: number;
@@ -94,90 +90,41 @@ export function TrustsStep({ data, updateData, uploadedDocuments, onDocumentAdde
   return (
     <>
       <AssetStepWrapper
+        {...props}
         content={trustsContent}
         stepId="trusts"
-        questionNumber={questionNumber}
-        data={data}
-        updateData={updateData}
-        uploadedDocuments={uploadedDocuments}
         onDocumentAdded={handleTrustDocumentAdded}
-        onRemoveDocument={onRemoveDocument}
-        showUpload={true}
-        uploadLabel="Upload Trust Document"
-        uploadDescription="Upload trust statements to auto-fill values"
+        uploadLabel="Choose a trust statement"
         householdReminder="Include trusts that belong to you and your spouse. Leave out children's trusts."
       >
-        <CurrencyInput
-          label={
-            <span className="flex items-center gap-2">
-              Revocable Trust Value
-              <WhyTooltip {...fiqhExplanations.revocableTrust} />
-            </span>
-          }
-          description="You retain control—fully Zakatable"
-          householdDescription="Combined revocable trust value for you and your spouse"
-          isHousehold={isHousehold}
-          value={data.revocableTrustValue}
-          onChange={(value) => updateData({ revocableTrustValue: value })}
-          documentContributions={getDocumentContributionsForField(uploadedDocuments, 'revocableTrustValue')}
+        <AmountFields
+          {...props}
+          fields={[{
+            field: "revocableTrustValue",
+            label: "Trusts you can change or cancel",
+            help: "Also called revocable or living trusts. They count in full, because you are still in control.",
+            why: why.revocableTrust,
+          }]}
         />
 
-        <div className="space-y-3 pt-4 border-t border-border">
-          <div className="flex items-center gap-2">
-            <h3 className="font-semibold text-foreground">Irrevocable Trust</h3>
-            <WhyTooltip {...fiqhExplanations.irrevocableTrust} />
-          </div>
+        <YesNoRow
+          label="Do you have a trust you can't cancel, but can take money out of?"
+          help="This is an irrevocable trust with access to the principal. Without access it doesn't count."
+          checked={data.irrevocableTrustAccessible}
+          onChange={(checked) => updateData({ irrevocableTrustAccessible: checked })}
+        />
+        <Why text="Ownership decides." about="Irrevocable trusts" className="text-muted-foreground"><Explanation {...why.irrevocableTrust} /></Why>
+        {data.irrevocableTrustAccessible && (
+          <AmountFields {...props} fields={[{ field: "irrevocableTrustValue", label: "Value of that trust", help: "What you could take out today." }]} />
+        )}
 
-          <CurrencyInput
-            label="Irrevocable Trust Value"
-            description="Trust value if accessible"
-            householdDescription="Combined irrevocable trust value for you and your spouse"
-            isHousehold={isHousehold}
-            value={data.irrevocableTrustValue}
-            onChange={(value) => updateData({ irrevocableTrustValue: value })}
-            documentContributions={getDocumentContributionsForField(uploadedDocuments, 'irrevocableTrustValue')}
-          />
-
-          <div className="flex items-center justify-between p-4 bg-accent rounded-lg">
-            <div>
-              <Label className="text-foreground">Can you access the principal?</Label>
-              <p className="text-sm text-muted-foreground">If no, it's not Zakatable</p>
-            </div>
-            <Switch
-              aria-label="Can you access the principal?"
-              checked={data.irrevocableTrustAccessible}
-              onCheckedChange={(checked) => updateData({ irrevocableTrustAccessible: checked })}
-            />
-          </div>
-
-          {data.irrevocableTrustValue > 0 && (
-            <div className={`p-3 rounded-lg text-sm ${data.irrevocableTrustAccessible ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}>
-              {data.irrevocableTrustAccessible
-                ? "✓ Zakatable — you can access the principal"
-                : "✗ Not Zakatable — you lack complete possession (Milk Tam)"
-              }
-            </div>
-          )}
-        </div>
-
-        <div className="space-y-3 pt-4 border-t border-border">
-          <div className="flex items-center gap-2">
-            <h3 className="font-semibold text-foreground">CLAT (Charitable Lead Annuity Trust)</h3>
-            <WhyTooltip {...fiqhExplanations.clatTrust} />
-          </div>
-          <CurrencyInput
-            label="CLAT Value"
-            description="Not Zakatable during annuity term"
-            value={data.clatValue}
-            onChange={(value) => updateData({ clatValue: value })}
-            documentContributions={getDocumentContributionsForField(uploadedDocuments, 'clatValue')}
-          />
-          {data.clatValue > 0 && (
-            <div className="p-3 bg-muted rounded-lg text-sm text-muted-foreground">
-              ✗ Not Zakatable — charity owns the usufruct during the term
-            </div>
-          )}
-        </div>
+        <Why
+          text="Leave out a trust that pays a charity first (CLAT). It doesn't count during that time."
+          about="Charitable lead annuity trusts"
+          className="text-muted-foreground"
+        >
+          <Explanation {...why.clatTrust} />
+        </Why>
       </AssetStepWrapper>
 
       <TrustAllocationDialog

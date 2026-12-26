@@ -15,188 +15,128 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { useId } from "react";
-import { useZakatPersistence } from "@/hooks/useZakatPersistence";
-import { content as c } from "@/content";
-import { cn } from "@/lib/utils";
-import { Madhab, MADHAB_RULES } from "@zakatflow/core";
-import { Check, Sparkle, ListChecks, ShieldCheck, BookOpen, type Icon } from "@phosphor-icons/react";
-import { Label } from "@/components/ui/label";
+import { useId, useState } from "react";
+import type { ZakatFormData } from "@zakatflow/core";
+import { familyContent } from "@/content/steps";
+import { TOPICS, type Topic, getTopicText, getTopicUpdate, isTopicOn } from "@/lib/topics";
+import { isUK } from "@/lib/region";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { MadhhabRules } from "@zakatflow/core";
 import { CountryPicker } from "../CountryPicker";
-import { StepHeader } from "../StepHeader";
-import { Link } from "react-router-dom";
+import { MethodPicker, getMethodName } from "../MethodPicker";
+import { NisabNote } from "../NisabNote";
+import { RichText } from "../RichText";
+import { Why } from "../Why";
 
-interface ChoiceCardsProps<T extends string> {
-    title: string;
-    value: T;
-    onChange: (value: T) => void;
-    choices: { value: T; icon: Icon; title: string; description: string }[];
+interface SetupStepProps {
+  data: ZakatFormData;
+  updateData: (updates: Partial<ZakatFormData>) => void;
 }
 
-/** A question with one answer, shown as cards. The arrow keys move between the answers. */
-function ChoiceCards<T extends string>({ title, value, onChange, choices }: ChoiceCardsProps<T>) {
-    const id = useId();
-    return (
-        <div className="space-y-4">
-            <h2 id={id} className="text-base font-semibold text-foreground">{title}</h2>
-            <RadioGroup
-                aria-labelledby={id}
-                value={value}
-                onValueChange={(next) => onChange(next as T)}
-                className="grid grid-cols-1 md:grid-cols-2 gap-4"
-            >
-                {choices.map(({ value: choice, icon: ChoiceIcon, title: name, description }) => {
-                    const isSelected = choice === value;
-                    return (
-                        <div key={choice} className="relative">
-                            <RadioGroupItem
-                                value={choice}
-                                id={`${id}-${choice}`}
-                                aria-labelledby={`${id}-${choice}-name`}
-                                aria-describedby={`${id}-${choice}-description`}
-                                className="peer sr-only"
-                            />
-                            <Label
-                                htmlFor={`${id}-${choice}`}
-                                className={cn(
-                                    "flex h-full flex-col p-4 rounded-lg border-2 transition-all cursor-pointer hover:border-primary/50 font-normal leading-normal",
-                                    "peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2",
-                                    isSelected ? "border-primary bg-primary/5" : "border-border bg-card"
-                                )}
-                            >
-                                <span className="flex items-start justify-between mb-2">
-                                    <ChoiceIcon
-                                        className={cn("w-6 h-6", isSelected ? "text-primary" : "text-muted-foreground")}
-                                        weight={isSelected ? "fill" : "duotone"}
-                                    />
-                                    {isSelected && (
-                                        <span className="w-5 h-5 rounded-full bg-primary flex items-center justify-center">
-                                            <Check className="w-3 h-3 text-primary-foreground" weight="bold" />
-                                        </span>
-                                    )}
-                                </span>
-                                <span id={`${id}-${choice}-name`} className={cn("text-base font-semibold mb-1", isSelected ? "text-primary" : "text-foreground")}>{name}</span>
-                                <span id={`${id}-${choice}-description`} className="text-sm text-muted-foreground">{description}</span>
-                            </Label>
-                        </div>
-                    );
-                })}
-            </RadioGroup>
+/** How many topics show before "Show more". The rest are rare. */
+const COMMON = 7;
+
+/** The first page: tick what you have. Only those pages follow. */
+export function SetupStep({ data, updateData }: SetupStepProps) {
+  const [showAll, setShowAll] = useState(() => TOPICS.slice(COMMON).some(topic => isTopicOn(topic, data)));
+  const [showChoices, setShowChoices] = useState(false);
+  const [cleared, setCleared] = useState<{ topic: Topic; before: ZakatFormData } | null>(null);
+
+  const toggle = (topic: Topic, isOn: boolean) => {
+    const updates = getTopicUpdate(topic, data, isOn);
+    // More than the tick itself changed, so there were amounts
+    setCleared(!isOn && Object.keys(updates).length > 1 ? { topic, before: data } : null);
+    updateData(updates);
+  };
+
+  return (
+    <div className="max-w-xl space-y-12">
+      <div>
+        <h1 className="text-xl font-semibold text-foreground">What do you have?</h1>
+        <p className="mb-4 mt-2 text-muted-foreground">We only ask about what you tick. Not sure? Tick it. You can leave boxes empty.</p>
+        <div>
+          {TOPICS.slice(0, showAll ? undefined : COMMON).map(topic => (
+            <TopicRow key={topic.id} topic={topic} data={data} onChange={(isOn) => toggle(topic, isOn)} />
+          ))}
         </div>
-    );
+        {!showAll && (
+          <Button variant="link" className="h-14 p-0 font-normal underline" onClick={() => setShowAll(true)}>Show more</Button>
+        )}
+        {cleared && (
+          <p role="status" className="mt-4">
+            We removed the amounts under {getTopicText(cleared.topic, data).label}.{" "}
+            <Button variant="link" className="h-auto p-0 font-normal underline" onClick={() => { updateData(cleared.before); setCleared(null); }}>
+              Undo
+            </Button>
+          </p>
+        )}
+        <p className="mt-4 text-muted-foreground">Your home, your car and things you use every day don't count.</p>
+      </div>
+
+      <NisabNote data={data} />
+
+      <section className="space-y-6">
+        <p className="text-muted-foreground">
+          {isUK(data) ? "United Kingdom" : "United States"}. Method: <span className="text-foreground">{getMethodName(data.madhab)}</span>.
+          {data.isHousehold ? " For you and your spouse." : " For yourself."}{" "}
+          <Button variant="link" className="h-auto p-0 font-normal underline" aria-expanded={showChoices} onClick={() => setShowChoices(!showChoices)}>
+            {showChoices ? "Done" : "Change"}
+          </Button>
+        </p>
+        {showChoices && (
+          <div className="space-y-8">
+            <CountryPicker data={data} updateData={updateData} />
+            <WhoFor isHousehold={data.isHousehold} onChange={(isHousehold) => updateData({ isHousehold })} />
+            <MethodPicker value={data.madhab} onChange={(madhab) => updateData({ madhab })} />
+          </div>
+        )}
+      </section>
+    </div>
+  );
 }
 
-export function SetupStep() {
-    const { formData, updateFormData } = useZakatPersistence();
-    const { isSimpleMode, madhab } = formData;
+function TopicRow({ topic, data, onChange }: { topic: Topic; data: ZakatFormData; onChange: (isOn: boolean) => void }) {
+  const id = useId();
+  const { label, examples } = getTopicText(topic, data);
+  return (
+    <label htmlFor={id} className="flex min-h-14 cursor-pointer items-center justify-between gap-4 border-b border-border py-3">
+      <span>
+        <span id={`${id}-label`} className="block text-foreground">{label}</span>
+        <span id={`${id}-examples`} className="block text-sm text-muted-foreground">{examples}</span>
+      </span>
+      <Checkbox
+        id={id}
+        checked={isTopicOn(topic, data)}
+        onCheckedChange={(isOn) => onChange(isOn === true)}
+        aria-labelledby={`${id}-label`}
+        aria-describedby={`${id}-examples`}
+        className="h-6 w-6 border-input data-[state=checked]:border-primary"
+      />
+    </label>
+  );
+}
 
-    const handleModeChange = (mode: 'simple' | 'detailed') => {
-        updateFormData({ isSimpleMode: mode === 'simple' });
-    };
-
-    const handleMadhabChange = (newMadhab: Madhab) => {
-        updateFormData({ madhab: newMadhab });
-    };
-
-    return (
-        <div className="space-y-8">
-            <StepHeader
-                title={c.wizard.preferences.title}
-                emoji={<Sparkle className="w-8 h-8 text-primary" weight="duotone" />}
-            />
-
-            <div className="space-y-8">
-                <ChoiceCards
-                    title={c.wizard.preferences.entryMethod.title}
-                    value={formData.entryMethod ?? 'manual'}
-                    onChange={(entryMethod) => updateFormData({ entryMethod })}
-                    choices={[
-                        { value: 'manual', icon: ListChecks, ...c.wizard.preferences.entryMethod.manual },
-                        { value: 'upload', icon: Sparkle, ...c.wizard.preferences.entryMethod.upload },
-                    ]}
-                />
-
-                <ChoiceCards
-                    title={c.wizard.preferences.calculationMode.title}
-                    value={isSimpleMode ? 'simple' : 'detailed'}
-                    onChange={handleModeChange}
-                    choices={[
-                        { value: 'detailed', icon: ListChecks, ...c.wizard.preferences.calculationMode.detailed },
-                        { value: 'simple', icon: Sparkle, ...c.wizard.preferences.calculationMode.simple },
-                    ]}
-                />
-
-                <CountryPicker data={formData} updateData={updateFormData} className="pt-4 border-t border-border" />
-
-                {/* Section 2: Methodology */}
-                <div className="space-y-4 pt-4 border-t border-border">
-                    <div className="flex items-center gap-2">
-                        <Label className="text-base font-semibold text-foreground">
-                            {c.wizard.preferences.methodology.title}
-                        </Label>
-                        <ShieldCheck className="w-4 h-4 text-muted-foreground" />
-                    </div>
-                    <p className="text-sm text-muted-foreground -mt-2 mb-2">
-                        {c.wizard.preferences.methodology.description}
-                    </p>
-
-                    {/* Methodology Link - Before choices */}
-                    <Link
-                        to="/methodology"
-                        className="flex items-center gap-3 mb-4 p-3 bg-muted/50 rounded-lg hover:bg-muted transition-colors group"
-                    >
-                        <BookOpen className="w-5 h-5 text-primary group-hover:scale-110 transition-transform" weight="duotone" />
-                        <div className="flex-1">
-                            <p className="font-semibold text-foreground text-sm">Learn about our methodology</p>
-                            <p className="text-sm text-muted-foreground">Supports Sheikh Joe Bradford (Default), AMJA & classical opinions</p>
-                        </div>
-                    </Link>
-
-                    <RadioGroup
-                        aria-label={c.wizard.preferences.methodology.title}
-                        value={madhab}
-                        onValueChange={(v) => handleMadhabChange(v as Madhab)}
-                        className="grid grid-cols-1 sm:grid-cols-2 gap-3"
-                    >
-                        {(Object.values(MADHAB_RULES) as MadhhabRules[]).map((rule) => {
-                            const isSelected = madhab === rule.name;
-                            return (
-                                <div key={rule.name} className="relative">
-                                    <RadioGroupItem
-                                        value={rule.name}
-                                        id={rule.name}
-                                        className="peer sr-only"
-                                    />
-                                    <Label
-                                        htmlFor={rule.name}
-                                        className={cn(
-                                            "flex items-center p-3 rounded-lg border-2 cursor-pointer transition-all hover:bg-muted/50",
-                                            "peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2",
-                                            isSelected
-                                                ? "border-primary bg-primary/5"
-                                                : "border-border bg-card"
-                                        )}
-                                    >
-                                        <div className="flex-1">
-                                            <div className={cn("font-semibold", isSelected && "text-primary")}>
-                                                {rule.displayName}
-                                            </div>
-                                            {rule.name === 'school_1' && (
-                                                <span className="text-sm text-muted-foreground">Standard</span>
-                                            )}
-                                        </div>
-                                        {isSelected && (
-                                            <Check className="w-4 h-4 text-primary" weight="bold" />
-                                        )}
-                                    </Label>
-                                </div>
-                            );
-                        })}
-                    </RadioGroup>
-                </div>
-            </div>
-        </div>
-    );
+function WhoFor({ isHousehold, onChange }: { isHousehold: boolean; onChange: (isHousehold: boolean) => void }) {
+  const id = useId();
+  return (
+    <div className="space-y-2">
+      <h2 id={id} className="font-semibold text-foreground">Who is this for?</h2>
+      <RadioGroup aria-labelledby={id} value={isHousehold ? "household" : "self"} onValueChange={(who) => onChange(who === "household")} className="gap-0">
+        {[["self", "Just me"], ["household", "Me and my spouse"]].map(([value, label]) => (
+          <label key={value} htmlFor={`${id}-${value}`} className="flex min-h-14 cursor-pointer items-center gap-4 border-b border-border">
+            <RadioGroupItem id={`${id}-${value}`} value={value} /> {label}
+          </label>
+        ))}
+      </RadioGroup>
+      <Why
+        text={`${isHousehold ? "Enter the total for both of you. " : ""}Leave out assets that belong to your children.`}
+        about="Families and Zakat"
+        className="text-muted-foreground"
+      >
+        <p>Children are encouraged to work out their own Zakat separately, so that they build the habit.</p>
+        <RichText content={familyContent.learnMore!.content} />
+      </Why>
+    </div>
+  );
 }

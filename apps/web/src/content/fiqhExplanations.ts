@@ -19,9 +19,9 @@
 // Fiqh Explanations — User-Facing Scholarly Content
 // =============================================================================
 //
-// This module centralizes all inline fiqh explanations displayed via WhyTooltip
+// This module centralizes all inline fiqh explanations displayed behind "Why?"
 // throughout the calculator. Content is separated from the visualization layer
-// (WhyTooltip.tsx) to maintain a clean content/component boundary.
+// (Why.tsx) to maintain a clean content/component boundary.
 //
 // ARCHITECTURE:
 //   - `staticExplanations`: Content that is universally true across all
@@ -52,7 +52,7 @@ import { ZakatMethodologyConfig } from '@zakatflow/core';
 // Types
 // =============================================================================
 
-/** A single fiqh explanation entry displayed in a WhyTooltip. */
+/** A single fiqh explanation entry displayed behind "Why?". */
 export interface FiqhExplanation {
     title: string;
     explanation: string;
@@ -154,7 +154,7 @@ const staticExplanations = {
     },
     passiveInvestments: {
         title: "Muḥtakir (Long-Term Investor)",
-        explanation: "One who holds for appreciation/dividends. Zakat shifts to the company's zakatable assets—approximately 30% of market value (AAOIFI Standard 35).",
+        explanation: "One who holds for appreciation/dividends. Zakat shifts to the company's zakatable assets—estimated as a share of the market value.",
     },
 
     // ── Retirement (static entries) ──
@@ -300,7 +300,7 @@ export function getFiqhExplanations(config: ZakatMethodologyConfig): FiqhExplana
         thirtyPercentRule: {
             title: `The ${passivePercent}% Rule Derivation`,
             // The research below is about the 30% proxy, so other proxies use their own description
-            explanation: isOtherProxy && passive.description ? passive.description : `Research on Shariah-compliant indices shows ~${passivePercent}% of market cap consists of liquid/zakatable assets. This proxy gives an effective rate of ${(passiveRate * 2.5).toFixed(2)}%.`,
+            explanation: isOtherProxy && passive.description ? passive.description : `Sheikh Joe Bradford cites a market survey that puts a public company's zakatable assets at 25% to 30% of its market value. This methodology uses ${passivePercent}%, which gives an effective rate of ${(passiveRate * 2.5).toFixed(2)}%.`,
         },
 
         // ── Retirement (dynamic) ──

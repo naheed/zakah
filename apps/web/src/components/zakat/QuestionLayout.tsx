@@ -15,85 +15,59 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { StepContent } from "@/content/steps";
-import { LearnMoreMarkdown } from "./LearnMore";
-import { BalancedTips } from "./BalancedTip";
-import { QuestionIntroBar } from "./QuestionIntroBar";
-import { Madhab } from "@zakatflow/core";
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { ZAKAT_PRESETS, type ZakatFormData } from "@zakatflow/core";
+import type { StepContent } from "@/content/steps";
+import { getPageRule } from "@/content/pageRules";
+import { MethodSelect } from "./MethodPicker";
+import { RichText } from "./RichText";
+import { Why } from "./Why";
 
 interface QuestionLayoutProps {
+  title: string;
+  /** Which page this is, for the rule of the chosen method */
+  stepId: string;
   content: StepContent;
-  /** Dynamic question number from wizard - takes precedence over content.questionNumber */
-  questionNumber?: number;
-  /** User's selected methodology for methodology-aware content */
-  madhab?: Madhab;
-  children: React.ReactNode;
+  data: ZakatFormData;
+  updateData: (updates: Partial<ZakatFormData>) => void;
+  children: ReactNode;
 }
 
-/**
- * Consistent layout wrapper for all question steps.
- * Implements 3-tier content model:
- * - Tier 1: QuestionIntroBar (methodology-specific, always visible)
- * - Tier 2: BalancedTips (contextual, expandable)
- * - Tier 3: LearnMore (deep dive, collapsible)
- */
-export function QuestionLayout({ content, questionNumber, madhab = 'bradford', children }: QuestionLayoutProps) {
-  // Use dynamic question number if provided, otherwise fall back to content
-  const displayQuestionNumber = questionNumber ?? content.questionNumber;
-
-  // Transform tips to BalancedTips format (handle legacy content field)
-  const balancedTips = content.tips?.map(tip => ({
-    summary: tip.summary || tip.content || '',
-    details: tip.details,
-    source: tip.source,
-    variant: tip.variant,
-  })).filter(t => t.summary);
+/** A page of the calculator: a title, what the chosen method does, and the boxes. "Why?" opens the full rulings in place. */
+export function QuestionLayout({ title, stepId, content, data, updateData, children }: QuestionLayoutProps) {
+  const method = ZAKAT_PRESETS[data.madhab] ?? ZAKAT_PRESETS.bradford;
+  const intros = content.introByMethodology as Record<string, { summary: string; deepLink?: string } | undefined> | undefined;
+  const intro = intros?.[data.madhab] ?? intros?.balanced;
+  const [path, section] = (intro?.deepLink ?? "/methodology").split("#");
 
   return (
     <div className="max-w-xl">
-      {/* Question Header */}
-      <div className="mb-4">
-        {displayQuestionNumber && (
-          <div className="inline-flex items-center gap-2 mb-3">
-            <span className="text-sm font-semibold text-primary bg-primary/10 px-2 py-1 rounded-full">
-              Question {displayQuestionNumber}
-            </span>
+      <h1 className="text-xl font-semibold text-foreground">{title}</h1>
+      <Why text={getPageRule(stepId, data)} about={title} className="mb-8 mt-2 text-muted-foreground">
+        <div className="space-y-2">
+          <p className="font-semibold">Your method</p>
+          <MethodSelect value={data.madhab} onChange={(madhab) => updateData({ madhab })} />
+          <p>{intro?.summary ?? method.meta.description}</p>
+        </div>
+        {content.tips?.map(tip => (
+          <div key={tip.summary} className="space-y-1">
+            <p>{tip.summary}</p>
+            {tip.details && <p>{tip.details}</p>}
+            {tip.source && <p className="text-sm">Source: {tip.source}</p>}
+          </div>
+        ))}
+        {content.learnMore && (
+          <div className="space-y-3">
+            <p className="font-semibold">{content.learnMore.title}</p>
+            <RichText content={content.learnMore.content} />
           </div>
         )}
-        <h1 className="text-xl md:text-xl font-semibold text-foreground mb-2">
-          {content.title}
-        </h1>
-        <p className="text-base text-muted-foreground leading-relaxed">
-          {content.subtitle}
-        </p>
-      </div>
-
-      {/* TIER 1: Methodology Intro Bar */}
-      {content.introByMethodology && (
-        <QuestionIntroBar content={content} madhab={madhab} className="mb-6" />
-      )}
-
-      {/* TIER 2: Contextual Tips */}
-      {balancedTips && balancedTips.length > 0 && (
-        <div className="mb-6">
-          <BalancedTips tips={balancedTips} />
-        </div>
-      )}
-
-      {/* Main Content (Form Inputs) */}
-      <div className="space-y-6">
-        {children}
-      </div>
-
-      {/* TIER 3: Deep Dive */}
-      {content.learnMore && (
-        <div className="mt-6">
-          <LearnMoreMarkdown
-            title={content.learnMore.title}
-            content={content.learnMore.content}
-          />
-        </div>
-      )}
+        <Link to={`${path}?methodology=${data.madhab}${section ? `#${section}` : ""}`} className="inline-block text-primary underline underline-offset-4 hover:no-underline">
+          Compare what each method says
+        </Link>
+      </Why>
+      <div className="space-y-6">{children}</div>
     </div>
   );
 }

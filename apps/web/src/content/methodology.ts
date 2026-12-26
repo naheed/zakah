@@ -606,7 +606,7 @@ export const business = {
             { label: "Equipment (Laptops, Tools)", text: "Exempt—tools of the trade" },
             { label: "Net Profits", text: "Once held for a year, Zakatable at 2.5%" }
         ],
-        source: "Dr. Yusuf Al-Qaradawi, Fiqh al-Zakat: service income is like agricultural produce—taxed on the yield, not the land."
+        source: "Dr. Yusuf Al-Qaradawi, Fiqh al-Zakah"
     },
     familyLLC: {
         title: "Family LLCs & Holding Companies",

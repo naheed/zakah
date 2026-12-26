@@ -42,7 +42,7 @@ export interface ZMCSField {
     required: boolean;
     group?: string;
     groupIcon?: Icon;
-    /** Key in fiqhExplanations linking this config field to its user-facing WhyTooltip. */
+    /** Key in fiqhExplanations linking this config field to its user-facing Why?. */
     helpText?: string;
     /** Field category: 'calculation' (default), 'content' (UI-facing text like tooltips), or 'metadata'. */
     category?: 'calculation' | 'content' | 'metadata';

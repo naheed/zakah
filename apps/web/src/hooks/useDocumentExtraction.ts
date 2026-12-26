@@ -15,9 +15,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import { FUND_TYPES, ZakatFormData, defaultFormData } from "@zakatflow/core";
 import { UploadedDocument, fieldToStepMapping } from "@zakatflow/core";
+import { getCategoryFlags } from "@/lib/categoryFlags";
 import { AmountField, addAmounts, getAmount, listAmounts, setAmount } from "@/lib/formAmounts";
 
 const NOT_AMOUNTS: (keyof ZakatFormData)[] = ['age', 'estimatedTaxRate', 'dividendPurificationPercent'];
@@ -31,32 +32,37 @@ export function getFieldsForStep(stepId: string): AmountField[] {
   );
 }
 
-// Hook to create a document extraction handler for a specific step
+const ALL_FIELDS = [...new Set(Object.values(fieldToStepMapping))].flatMap(getFieldsForStep);
+
+/**
+ * Adds the amounts read from a statement to the form. A statement can hold more than its page asks
+ * for, such as cash in a brokerage account. Those amounts go to their own pages, which are turned on.
+ */
 export function useDocumentExtraction(
   stepId: string,
   data: ZakatFormData,
   updateData: (updates: Partial<ZakatFormData>) => void
 ) {
   const stepFields = getFieldsForStep(stepId);
-  
-  // Use ref to avoid stale closures - always have access to latest data
-  // Update ref synchronously on each render (safe pattern, no useEffect needed)
+  const [amountsElsewhere, setAmountsElsewhere] = useState<Partial<ZakatFormData>>({});
+  // The reading takes a while, and the form can change in the meantime
   const dataRef = useRef(data);
   dataRef.current = data;
 
   const handleDataExtracted = useCallback((extractedData: Partial<ZakatFormData>) => {
     const amounts: Partial<ZakatFormData> = {};
+    const elsewhere: Partial<ZakatFormData> = {};
     for (const [field, value] of listAmounts(extractedData)) {
-      if (value > 0 && stepFields.includes(field)) Object.assign(amounts, setAmount(amounts, field, value));
+      if (value <= 0 || !ALL_FIELDS.includes(field)) continue;
+      Object.assign(amounts, setAmount(amounts, field, value));
+      if (!stepFields.includes(field)) Object.assign(elsewhere, setAmount(elsewhere, field, value));
     }
     const updates = addAmounts(dataRef.current, amounts);
-    
-    if (Object.keys(updates).length > 0) {
-      updateData(updates);
-    }
+    if (Object.keys(updates).length > 0) updateData({ ...updates, ...getCategoryFlags(amounts) });
+    setAmountsElsewhere(elsewhere);
   }, [stepFields, updateData]);
 
-  return { handleDataExtracted, stepFields };
+  return { handleDataExtracted, amountsElsewhere };
 }
 
 // Get document contributions for a field from all documents
@@ -86,5 +92,4 @@ export interface AssetStepProps {
   uploadedDocuments: UploadedDocument[];
   onDocumentAdded: (doc: Omit<UploadedDocument, 'id' | 'uploadedAt'>) => void;
   onRemoveDocument: (id: string) => void;
-  questionNumber?: number;
 }

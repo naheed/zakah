@@ -5,7 +5,7 @@ import { startWizard } from './helpers/wizard-helpers';
 const MENU = ['Calculate', 'Reports', 'Donations', 'Accounts', 'Settings', 'Sign in'];
 const TEXT_SIZES = [14, 16, 20, 28, 48];
 const PAGES = [
-    '/', '/?step=setup', '/?step=categories', '/?step=liquid-assets', '/?step=results', '/calculations', '/donations', '/assets',
+    '/', '/?step=setup', '/?step=liquid-assets', '/?step=results', '/calculations', '/donations', '/assets',
     '/settings', '/auth', '/invite/ABC123', '/logout', '/methodology', '/methodology/zmcs', '/privacy', '/terms', '/about',
     '/changelog', '/no-such-page',
 ];
@@ -47,7 +47,7 @@ for (const path of PAGES) {
 test('the menu returns to the step that was open, and the logo leads home', async ({ page }) => {
     await startWizard(page);
     await page.goto('/?step=liquid-assets');
-    await expect(page.getByRole('heading', { name: /liquid assets/i }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Cash and bank accounts' })).toBeVisible();
     const openPage = async (name: string) => {
         if (page.viewportSize()!.width < 768) {
             await page.locator('header').getByRole('button', { name: 'Menu' }).click();

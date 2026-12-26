@@ -93,28 +93,18 @@ export interface StepContent {
   }>;
 }
 
-export interface FieldContent {
-  label: string;
-  description?: string;
-  placeholder?: string;
-  learnMore?: {
-    title: string;
-    content: string;
-  };
-}
-
 // =============================================================================
 // INTRO SECTION
 // =============================================================================
 
-// [REPLACEMENT_1]
+/** {gold}, {silver}, {goldGrams} and {silverGrams} are filled in where it is shown, with today's prices. */
 export const nisabContent: StepContent = {
   questionNumber: 1,
   title: "What is your Niṣāb standard?",
   subtitle: "This determines the minimum threshold for Zakat obligation.",
   introByMethodology: {
     balanced: {
-      summary: "We recommend silver standard (~$550 USD) to ensure no eligible Zakat is missed. This follows the precautionary principle (aḥwaṭ) used by most relief organizations.",
+      summary: "We recommend silver standard to ensure no eligible Zakat is missed. This follows the precautionary principle (aḥwaṭ) used by most relief organizations.",
       deepLink: "/methodology#nisab",
     },
     hanafi: {
@@ -150,15 +140,12 @@ export const nisabContent: StepContent = {
 The Prophet Muhammad (ﷺ) set the niṣāb for gold at 20 mithqals (≈85 grams) and for silver at 200 dirhams (≈595 grams). Hanafi scholars convert these to 87.48 and 612.36 grams, which our Hanafi, Imam Tahir Anwar and UK methods use.
 
 **The Modern Divergence:**
-• **Gold Standard** (85g) ≈ $6,500–$7,000 USD — exempts more people
-• **Silver Standard** (595g) ≈ $450–$550 USD — captures more Muslims in the obligation
+• **Gold Standard** ({goldGrams}g) ≈ {gold} today — exempts more people
+• **Silver Standard** ({silverGrams}g) ≈ {silver} today — captures more Muslims in the obligation
 
-**Scholarly Consensus:**
-The majority of scholars, relief organizations, and researchers advocate for the **silver standard** for cash and mixed assets, based on:
-• *Anfa' li'l-fuqarā'* — most beneficial for the poor
-• *Aḥwaṭ* — the precautionary principle
-
-The gold standard remains valid for those holding wealth exclusively in gold bullion.`,
+**Which One to Use:**
+• **The lower of the two**, which today is silver, is the ruling of the [Fiqh Council of the Muslim World League](https://islamqa.info/en/answers/370380) for money. It reaches more people who need Zakat (*anfaʿ li'l-fuqarāʾ*).
+• **Gold** is the standard Dr. Al-Qaradawi prefers in wealthier countries, so that people with modest savings don't owe Zakat.`,
   },
   // Tips removed: Redundant with Intro
   tips: [],
@@ -172,6 +159,12 @@ export const hawlContent: StepContent = {
   learnMore: {
     title: "Understanding the Ḥawl (Zakat Year)",
     content: `Zakat is an **annual obligation**, not a transaction tax. The asset must be held for one full year (ḥawl). The ḥawl starts when your assets first reached the niṣāb, or when you last paid Zakat.
+
+**If You Drop Below the Niṣāb During the Year:**
+• **Hanafi:** only the start and the end of the year matter. [A dip in between is ignored](https://nzf.org.uk/knowledge/are-the-fluctuations-in-net-wealth-throughout-the-year-taken-into-consideration-for-zakat-payment/), unless you were left with nothing.
+• **Shafi'i, Maliki and Hanbali:** a dip ends the year, and a new one starts when you reach the niṣāb again.
+
+The calculator can't see your balances during the year, so check this yourself.
 
 **Lunar Year (Islamic Calendar):**
 • 354 days long
@@ -206,87 +199,10 @@ export const familyContent: StepContent = {
     content: `Zakat follows **ownership**. You and your spouse each have your own Zakat obligation on the wealth you own.
 
 **Calculating With Your Spouse:**
-If you choose **My household**, enter the combined total for you and your spouse in the following questions.
+If you choose **Me and my spouse**, enter the combined total for you and your spouse in the following questions.
 
 **Children's Assets:**
 Leave out wealth that belongs to your children, such as custodial accounts (UTMA/UGMA) and trusts in their names. Scholars differ on Zakat on a child's wealth. Children are encouraged to work out their own Zakat separately, so that they build the habit.`,
-  },
-};
-
-export const categoriesContent: StepContent = {
-  questionNumber: 1,
-  title: "What assets do you have?",
-  subtitle: "Select all that apply to personalize your calculation.",
-  learnMore: {
-    title: "Personalizing Your Calculation",
-    content: `We use **Progressive Disclosure**—showing simple options first, with advanced questions only when relevant to you.
-
-**Always Asked:**
-• Cash & Bank Accounts
-• Stocks & Investments  
-• Retirement Accounts
-
-These are asked of everyone because most Americans have them.
-
-**Optional Categories:**
-The checkboxes below help us skip questions that don't apply to you. If you're unsure about a category, select it anyway—you can leave any question blank later.`,
-  },
-  items: [
-    {
-      id: 'hasPreciousMetals',
-      label: 'Gold & Silver',
-      description: 'e.g., jewelry, coins, bullion, bars',
-    },
-    {
-      id: 'hasCrypto',
-      label: 'Cryptocurrency',
-      description: 'e.g., Bitcoin, Ethereum, staking rewards',
-    },
-    {
-      id: 'hasTrusts',
-      label: 'Trusts & Estates',
-      description: 'e.g., revocable trust, family trust',
-    },
-    {
-      id: 'hasRealEstate',
-      label: 'Rental or Flip Property',
-      description: 'e.g., rental income, property for sale',
-    },
-    {
-      id: 'hasBusiness',
-      label: 'Business Assets',
-      description: 'e.g., inventory, receivables, business cash',
-    },
-    {
-      id: 'hasIlliquidAssets',
-      label: 'Collectibles for Sale',
-      description: 'e.g., art, antiques, livestock to sell',
-    },
-    {
-      id: 'hasDebtOwedToYou',
-      label: 'Money Owed to You',
-      description: 'e.g., personal loans you expect to collect',
-    },
-    {
-      id: 'hasTaxPayments',
-      label: 'Outstanding Taxes',
-      description: 'e.g., property tax, late payments due',
-    },
-  ]
-};
-
-export const emailContent: StepContent = {
-  questionNumber: 5,
-  title: "Where should we send your results?",
-  subtitle: "Optional: Get a copy of your calculation.",
-  learnMore: {
-    title: "Why Provide Email?",
-    content: `Your email lets us send you a receipt of your calculation so you can:
-• Save this year's Zakat amount and date
-• Reference it when fulfilling your obligation
-• Compare with future years
-
-**Privacy:** Your data stays on your device. We never share or sell your information.`,
   },
 };
 
@@ -331,33 +247,6 @@ According to Islamic law, interest is not considered owned wealth—it is "impur
   },
   // Tips removed: Redundant with Intro
   tips: [],
-};
-
-export const liquidAssetsFields: Record<string, FieldContent> = {
-  checkingAccounts: {
-    label: "Checking Accounts",
-    description: "Total balance across all checking accounts",
-  },
-  savingsAccounts: {
-    label: "Savings Accounts",
-    description: "Total balance (exclude interest earned)",
-  },
-  cashOnHand: {
-    label: "Cash on Hand",
-    description: "Physical cash in wallet or home",
-  },
-  digitalWallets: {
-    label: "Digital Wallets",
-    description: "PayPal, Venmo, CashApp, Zelle",
-  },
-  foreignCurrency: {
-    label: "Foreign Currency",
-    description: "Converted to USD at today's rate",
-  },
-  interestEarned: {
-    label: "Interest Earned (For Purification)",
-    description: "Total interest this year—not Zakatable, but must be donated",
-  },
 };
 
 // [REPLACEMENT_4] - Investments: Mudir/Muhtakir & 30% Rule
@@ -411,8 +300,8 @@ If you buy stocks to sell short-term for capital gain (day trading, swing tradin
 **Muḥtakir (Long-Term Investor):**
 If shares are held for appreciation and dividends (buy and hold), Zakat shifts to the **company's Zakatable assets** (cash, receivables, inventory).
 
-**The 30% Rule (AAOIFI Shariah Standard 35):**
-Calculating precise Net Current Assets for hundreds of companies is impractical. AAOIFI's research shows the liquid/zakatable assets of Shariah-compliant companies average ~30% of market cap.
+**The 30% Estimate:**
+Calculating precise Net Current Assets for hundreds of companies is impractical. AAOIFI Shariah Standard 35 [allows an estimate](https://nzf.org.uk/knowledge/zakat-on-share-investments-determining-a-proxy-for-calculation/). Sheikh Joe Bradford cites a market survey that puts a typical public company at 25% to 30% of its value, and [uses 30% to be safe](https://joebradford.net/zakat-on-stocks-and-investments-a-complete-guide-for-brokerage-accounts/).
 
 This proxy gives an effective rate of **0.75% of market value** (30% × 2.5%).
 
@@ -560,7 +449,7 @@ Value only the **melt value** (scrap value) of the metal content. Gemstones and 
     {
       summary: "If your jewelry is 'excessive' (beyond custom) or held for investment, enter it as Investment Gold.",
       details: "The exemption only applies to customary personal adornment. Hoarded wealth disguised as jewelry is Zakatable (Shafi'i/Maliki/Hanbali).",
-      source: "Reliance of the Traveller f1.3 / Mukhtasar Khalil",
+      source: "SeekersGuidance, Must Women Pay Zakat on their Gold Jewelry? (Shafi'i)",
       variant: "warning",
     },
   ],
@@ -838,11 +727,11 @@ export const debtOwedContent: StepContent = {
       deepLink: "/methodology#debts",
     },
     hanafi: {
-      summary: "Hanafi view: Good debt is Zakatable annually. Bad debt is Zakatable when recovered, but you must pay for all past years it was owed.",
+      summary: "Hanafi view: Good debt is Zakatable annually. Money you may never see is not Zakatable, and nothing is due for the past years. Once it is repaid, it counts with your other wealth.",
       deepLink: "/methodology#debts",
     },
     shafii: {
-      summary: "Shafi'i view: Good debt is Zakatable annually. Bad debt is Zakatable when recovered, for one year only (not retroactive).",
+      summary: "Shafi'i view: Good debt is Zakatable annually. For a bad debt that is repaid, the stronger view in the school is Zakat for every past year. This calculator counts one year, so work out the earlier years with a scholar.",
       deepLink: "/methodology#debts",
     },
     maliki: {
@@ -850,7 +739,7 @@ export const debtOwedContent: StepContent = {
       deepLink: "/methodology#debts",
     },
     hanbali: {
-      summary: "Hanbali view: Good debt is Zakatable annually. Bad debt follows the one-year-upon-recovery rule.",
+      summary: "Hanbali view: Good debt is Zakatable annually. For a bad debt that is repaid, two views are reported from Imam Ahmad: nothing for the past years, or Zakat for all of them. This calculator counts one year, so ask a scholar about the earlier ones.",
       deepLink: "/methodology#debts",
     },
     uk_nzf: {
@@ -866,7 +755,13 @@ If the borrower is willing and able to pay, and you can collect at will, this de
 **Bad Debt (Dayn Da'if):**
 If the borrower is delinquent, bankrupt, or denying the debt, Zakat is NOT due until the money is actually received.
 
-Once recovered, Zakat is paid for **one year only**, even if the debt was outstanding for ten years.
+**When a Bad Debt Is Repaid**, [the schools differ](https://islamqa.info/en/answers/125854) about the years you waited:
+• **Hanafi:** nothing is due for those years
+• **Maliki:** one year, however long it took
+• **Shafi'i:** every past year, in the stronger view
+• **Hanbali:** both nothing and every past year are reported from Imam Ahmad
+
+This calculator counts it **once**, for one year.
 
 **Forgiven Debt:**
 If you forgive a debt as charity, it's no longer an asset and not Zakatable.`,

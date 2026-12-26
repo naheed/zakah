@@ -21,7 +21,7 @@ import { UploadedDocument, generateDocumentId, sanitizeDocumentForStorage } from
 import { encryptData, decryptData, isVaultEncrypted, shouldUpgradeToVault, reEncryptWithVault } from '@/lib/unifiedEncryption';
 import { isSessionEncrypted, deobfuscateLegacy } from '@/lib/sessionEncryption';
 import { applyFormUpdates } from '@/lib/formUpdates';
-import { getResultsStepIndex } from '@/lib/wizardSteps';
+import { getActiveSteps, getNearestStepIndex, getResultsStepIndex } from '@/lib/wizardSteps';
 import type { PriceSource } from '@/lib/reportPrices';
 import { ZakatPersistenceContext } from './zakatPersistenceStore';
 
@@ -32,6 +32,8 @@ const HISTORY_STORAGE_KEY = 'zakat-guest-history';
 interface PersistedData {
     formData: ZakatFormData;
     stepIndex: number;
+    /** Missing in data saved before the steps were reordered, when stepIndex meant other steps. */
+    stepId?: string;
     lastUpdated: string;
     uploadedDocuments: UploadedDocument[];
     reportReady?: boolean;
@@ -112,7 +114,11 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
                         setLastUpdated(new Date(parsed.lastUpdated));
                     }
                     setFormData(parsed.formData);
-                    setStepIndex(parsed.stepIndex);
+                    setStepIndex(
+                        parsed.stepId ? getNearestStepIndex(parsed.stepId, parsed.formData)
+                            : parsed.reportReady ? getResultsStepIndex(parsed.formData)
+                                : Math.min(parsed.stepIndex, 1)
+                    );
                     setUploadedDocuments(parsed.uploadedDocuments || []);
                     setReportReady(parsed.reportReady || false);
                     setSavedCalculationId(parsed.savedCalculationId);
@@ -144,6 +150,7 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
             const data: PersistedData = {
                 formData,
                 stepIndex,
+                stepId: getActiveSteps(formData)[stepIndex]?.id,
                 lastUpdated: new Date().toISOString(),
                 uploadedDocuments: sanitizedDocuments,
                 reportReady,

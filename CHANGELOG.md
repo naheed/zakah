@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Website: a shorter calculator that explains itself] - 2026-12-26
+
+### Changed
+- **Start**: The first page asks what you have, and only those pages follow. Someone with only cash gets to the result in 4 taps. Country, method, and whether you count for yourself or with your spouse are on the same page, under Change.
+- **Guidance**: Each page says in one sentence what your method does. "Why?" next to a sentence or a box opens the full ruling in place. Nothing that the calculator explained before is gone.
+- **Running total**: The bar at the bottom shows what counts so far. An amount that counts in part shows how much of it counts.
+- **Amounts your method ignores**: The calculator no longer asks for them. You can still enter them to compare methods.
+- **Before the result**: The last page lists what you did not tick, so that nothing is forgotten.
+- **Statements**: Each page can read a statement and puts the amounts on the pages they belong to. Statements are read one at a time. The separate page that took several at once is gone.
+- **Moving around**: "2 of 5" opens the list of pages. Swiping no longer changes the page, because it was easy to do by accident.
+
+### Fixed
+- **Sources of rulings**: The calculator said one thing and its longer text another about an old debt that is repaid. It now shows what each school says, with a source, and says that it counts one year. A quotation that we could not find in Dr. Al-Qaradawi's work and a wrong book reference are gone. The 30% share of long-term investments names its real source.
+- **Nisab during the year**: The guidance now says what each school rules when your wealth drops below the nisab for a while.
+
 ## [Website: one look and one menu] - 2026-12-26
 
 ### Changed
