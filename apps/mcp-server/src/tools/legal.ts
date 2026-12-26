@@ -26,7 +26,7 @@ const PRIVACY_SUMMARY = `# ZakatFlow Privacy Policy Summary
 When you use ZakatFlow through ChatGPT, Claude or another AI assistant:
 - **Single calculations**: Processed in memory and discarded as soon as the response is sent
 - **Step-by-step sessions**: Amounts are held temporarily in server memory. A session expires 30 minutes after its last change and can no longer be opened
-- **Report links**: A link contains the amounts entered. They are encoded, not encrypted, so anyone who has the link can read them. Links do not expire
+- **Report links**: A link contains the amounts entered, encrypted. We don't store the report and never receive it from the link. Anyone who has the link can read them for 90 days, or until someone turns it off on the page it opens
 - We do **NOT** save your raw financial inputs to a database or write them to our logs
 - **Anonymized usage totals**: For each estimate or comparison we save the date and time, which assistant it came from, your total assets rounded to the nearest $1,000 and your Zakat due rounded to the nearest $100. A one-way code stops the same conversation from being counted twice in a day. If your assistant sends no conversation ID, an estimate with different amounts can be counted again
 - We do **NOT** use your data to train AI models
@@ -70,7 +70,7 @@ We recommend you:
 ## AI Assistant Integration (§8)
 - **Financial Disclaimer**: The AI may help organize your financial information, but calculations use scholarly methodologies — not AI judgment
 - **Multi-Methodology**: Supporting 8 methodologies does not constitute endorsement of any one approach
-- **Data Handling**: Inputs are processed in memory and never saved to a database. Single calculations are discarded after the response, and step-by-step sessions expire 30 minutes after the last change. Anyone who has a report link can read the amounts in it (see Privacy Policy §4a)
+- **Data Handling**: Inputs are processed in memory and never saved to a database. Single calculations are discarded after the response, and step-by-step sessions expire 30 minutes after the last change. Anyone who has a report link can read the amounts in it, for 90 days or until it is turned off (see Privacy Policy §4a)
 - **Age Restriction**: 13+, or your AI assistant's minimum age if higher. Under 18 requires parental supervision
 - **Open Source**: AGPL v3 — inspect the code at github.com/naheed/zakah
 - **Third-Party**: Also subject to your AI assistant provider's terms, such as OpenAI's or Anthropic's
