@@ -101,7 +101,7 @@ export function ReferralWidget() {
           {stats.thresholdMet && stats.totalZakatCalculated !== null && `, with ${formatLargeNumber(stats.totalZakatCalculated)} of Zakat`}.
         </p>
       )}
-      <figure className="border-t border-border pt-6 text-muted-foreground">
+      <figure className="text-muted-foreground">
         <blockquote>&quot;Whoever calls to guidance will have a reward similar to those who follow him, without detracting from their rewards at all.&quot;</blockquote>
         <p lang="ar" dir="rtl" className="mt-2 font-arabic">مَنْ دَعَا إِلَى هُدًى كَانَ لَهُ مِنَ الأَجْرِ مِثْلُ أُجُورِ مَنْ تَبِعَهُ لاَ يَنْقُصُ ذَلِكَ مِنْ أُجُورِهِمْ شَيْئًا</p>
         <figcaption className="mt-2 text-sm">Prophet Muhammad ﷺ, Ṣaḥīḥ Muslim 2674</figcaption>

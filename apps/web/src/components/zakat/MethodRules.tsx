@@ -89,7 +89,7 @@ export function MethodRules({ method, other, onChange }: MethodRulesProps) {
             <dt className="font-semibold text-foreground">{label}</dt>
             {[method, ...(other ? [other] : [])].map((name) => (
               <dd key={name} className="mt-1">
-                {other && <p className="mt-2 text-sm text-foreground">{getMethodName(name)}</p>}
+                {other && <p className="mt-2 text-sm text-muted-foreground">{getMethodName(name)}</p>}
                 <Rule method={name} stepId={id} label={label} />
               </dd>
             ))}

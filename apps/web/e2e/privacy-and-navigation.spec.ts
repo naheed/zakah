@@ -35,7 +35,7 @@ test.describe('without JavaScript', () => {
         test(`${path} shows its full text`, async ({ page }) => {
             await page.goto(path);
             await expect(page).toHaveTitle(`${title} | ZakatFlow`);
-            await expect(page.getByText(text).first()).toBeVisible();
+            await expect(page.getByText(text).filter({ visible: true }).first()).toBeVisible();
             expect(await page.content()).not.toMatch(/opacity:\s*0[;"]/);
             await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://zakatflow.org${path}`);
         });

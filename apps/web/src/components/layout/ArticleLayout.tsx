@@ -18,6 +18,7 @@
 import { type ReactNode, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, useLocation } from "react-router-dom";
+import { CaretDown } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Footer } from "@/components/zakat/Footer";
 import { getPrimaryUrl } from "@/lib/domainConfig";
@@ -61,8 +62,11 @@ export function ArticleLayout({ title, heading = title, description, urlPath, su
         <h1 className="text-xl font-semibold text-foreground">{heading}</h1>
         {summary && <div className="mt-4 space-y-4 text-muted-foreground">{summary}</div>}
         {sections && (
-          <details className="mt-8 border-y border-border">
-            <summary className="flex min-h-14 cursor-pointer items-center font-semibold text-foreground">On this page</summary>
+          <details className="group mt-8 border-y border-border">
+            <summary className="flex min-h-14 cursor-pointer items-center justify-between font-semibold text-foreground">
+              On this page
+              <CaretDown aria-hidden className="h-4 w-4 text-muted-foreground group-open:rotate-180" />
+            </summary>
             <ol className="pb-4">
               {sections.map(({ id, title }) => (
                 <li key={id}>

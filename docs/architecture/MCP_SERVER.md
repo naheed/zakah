@@ -8,7 +8,7 @@ Technical architecture, transport design, configuration, and deployment referenc
 
 ## 1. System Context
 
-`apps/mcp-server` exposes the shared `@zakatflow/core` calculation engine (`ZMCS v1.2.0`) over the [Model Context Protocol](https://modelcontextprotocol.io). All Zakat calculation math, Nisab rules, and scholarly presets live exclusively in `@zakatflow/core` — the server contains zero duplicated fiqh logic.
+`apps/mcp-server` exposes the shared `@zakatflow/core` calculation engine (`ZMCS v1.3.0`) over the [Model Context Protocol](https://modelcontextprotocol.io). All Zakat calculation math, Nisab rules, and scholarly presets live exclusively in `@zakatflow/core` — the server contains zero duplicated fiqh logic.
 
 ```text
 ┌─────────────────────────────────────────────────────────┐

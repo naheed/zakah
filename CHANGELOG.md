@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Website: reading, sign-in and sharing pages] - 2026-12-26
+
+### Added
+- **What each method does**: The Methodology page starts with your method in plain words, for each kind of asset and for debts. "Why?" gives the reason and the source. You can compare it with a second method, and the address keeps your choice. All of it is read from the ZMCS configs.
+- **The example family by every method**: The Methodology page lists the Zakat of the same family by each of the nine methods.
+
+### Changed
+- **One layout for every page to read**: Methodology, Jurisprudence, ZMCS, Privacy, Terms, About and What's new share one narrow column, one list of sections and plain text without decoration.
+- **About**: Shorter, and it names every method.
+- **Sign in, signed out, deleted account and unknown address**: One message and one main button each.
+- **Where your data is kept**: The questions about it use the same words as Settings: "We keep the key for you" or "Only you hold the key".
+- **Share**: Your link comes first, then the ways to send it.
+
+### Fixed
+- **Claims about encryption**: Some texts said that nobody but you can ever read what you save. That is only true if you hold the key yourself, and the texts now say so.
+- **Accessibility**: Every page has one main area, one title and headings in order, and the checks now test it.
+- **Caps on debts in the report**: If a method limits what debts take off, the rows now add up to the total.
+
 ## [Website: home, reports, donations, accounts and settings] - 2026-12-26
 
 ### Added
@@ -58,6 +76,17 @@ All notable changes to this project will be documented in this file.
 - **Rulings come from the ZMCS config**: The guidance in the calculator no longer checks which method you chose. It reads the method's config, which can now also say what a drop below the nisab does, whether undecided property counts, whether debts are first set against surplus belongings, and what the list of methods says.
 - **iPhone**: After choosing a page from the list of pages, the calculator scrolls again.
 - **Landing page menu**: It no longer runs off the side of narrow phones and tablets.
+
+## [Every rule in the methodology config] - 2026-12-26
+
+### Changed
+- **ZMCS v1.3.0**: Rules that the calculation code held itself are now optional fields of a methodology, such as the age when the early withdrawal penalty ends. No built-in method calculates a different amount.
+- **One Bradford config**: The fallback methodology is now the Sheikh Joe Bradford preset itself, not a second copy of it.
+
+### Fixed
+- **Report**: Some categories said "100%" where the method leaves part of them out: liquidity pools and undeveloped land for Sheikh Joe Bradford, loans not yet repaid for Maliki, and unpaid invoices for services for the UK method. The amounts were right.
+- **Methodology page**: The nisab weights include the heavier ones that the Hanafi, Imam Tahir Anwar and UK methods use.
+- **Custom configs**: A cap on debts is now applied. Student loans follow the general debt rule when a config has no rule for each debt.
 
 ## [Roth earnings after 59½] - 2026-12-26
 

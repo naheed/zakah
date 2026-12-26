@@ -42,7 +42,7 @@ export function PersistenceChoiceModal({ open, onSelect, onDismiss, isInitializi
         <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onDismiss?.()}>
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
-                    <DialogTitle>Where should we keep your data?</DialogTitle>
+                    <DialogTitle className="pr-6">Where should we keep your data?</DialogTitle>
                     <DialogDescription>It is encrypted in this browser before it is saved.</DialogDescription>
                 </DialogHeader>
 

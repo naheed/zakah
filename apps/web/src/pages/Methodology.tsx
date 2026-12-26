@@ -35,6 +35,10 @@ const SECTIONS = [
   { id: "references", title: "Sources" },
 ];
 
+/** Every nisab weight the methods use, such as "85 or 87.48" */
+const nisabWeights = (metal: "gold_grams" | "silver_grams") =>
+  [...new Set(Object.values(ZAKAT_PRESETS).map(({ thresholds }) => thresholds.nisab[metal]))].sort((a, b) => a - b).join(" or ");
+
 const isMethod = (name: string | null): name is Madhab => !!name && name in ZAKAT_PRESETS;
 
 /** Terms that have a section of their own above the glossary */
@@ -83,6 +87,7 @@ export default function Methodology() {
       <Section id={nisab.id} title={nisab.title} intro={nisab.intro}>
         <Facts items={nisab.historical.items} />
         <p>{nisab.historical.note}</p>
+        <p>The methods on this site use {nisabWeights("gold_grams")} grams of gold and {nisabWeights("silver_grams")} grams of silver.</p>
         <p>{nisab.consensus.text}</p>
         <p>{nisab.consensus.note}</p>
         <Part title="The niṣāb on another day"><HistoricalNisabLookup /></Part>
