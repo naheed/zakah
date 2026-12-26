@@ -329,7 +329,7 @@ export function getFiqhExplanations(config: ZakatMethodologyConfig): FiqhExplana
         rothEarnings: {
             title: "Roth Earnings (Growth)",
             explanation: config.assets.retirement.roth_earnings_follow_traditional
-                ? "Investment gains are subject to 10% penalty plus taxes if withdrawn before 59½. Under this methodology, earnings follow the same treatment as traditional retirement accounts."
+                ? "Investment gains are subject to 10% penalty plus taxes if withdrawn before 59½. From 59½, neither applies if your first Roth IRA is at least 5 years old. Under this methodology, earnings follow the same treatment as traditional retirement accounts."
                 : "Investment gains in a Roth IRA are always fully zakatable under this methodology, regardless of age.",
         },
         traditional401k: {
