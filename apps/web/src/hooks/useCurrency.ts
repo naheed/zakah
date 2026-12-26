@@ -15,23 +15,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZakatFormData } from "./zakatTypes";
 
-/**
- * Aggregates multiple partial form data objects into a single one (summing numbers).
- */
-export function aggregateResults(results: Partial<ZakatFormData>[]): Partial<ZakatFormData> {
-    const totalData: Partial<ZakatFormData> = {};
+import { useContext } from 'react';
+import { ZakatPersistenceContext } from '@/context/zakatPersistenceStore';
 
-    results.forEach(res => {
-        (Object.keys(res) as (keyof ZakatFormData)[]).forEach(key => {
-            const val = res[key];
-            if (typeof val === 'number') {
-                const current = (totalData[key] as number | undefined) ?? 0;
-                (totalData as any)[key] = current + val;
-            }
-        });
-    });
-
-    return totalData;
-}
+/** The currency the person chose. Dollars where there is no calculation around, such as in a single component's test. */
+export const useCurrency = () => useContext(ZakatPersistenceContext)?.formData?.currency || 'USD';

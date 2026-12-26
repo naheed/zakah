@@ -39,12 +39,12 @@ export function RealEstateStep({ data, updateData, uploadedDocuments, onDocument
       onDocumentAdded={onDocumentAdded}
       onRemoveDocument={onRemoveDocument}
       showUpload={false}
-      householdReminder="Include investment properties owned by yourself, spouse, and children."
+      householdReminder="Include investment properties owned by you and your spouse. Leave out children's properties."
     >
       <CurrencyInput
         label="Real Estate for Sale (Flipping)"
         description="Market value of properties you intend to sell soon"
-        householdDescription="Combined real estate for sale for all family members"
+        householdDescription="Combined real estate for sale for you and your spouse"
         isHousehold={isHousehold}
         value={data.realEstateForSale}
         onChange={(value) => updateData({ realEstateForSale: value })}
@@ -70,7 +70,7 @@ export function RealEstateStep({ data, updateData, uploadedDocuments, onDocument
             ? "Undeveloped land held for long-term appreciation"
             : "Exempt annually under this methodology (pay once upon sale)"
         }
-        householdDescription="Combined land banking value for all family members"
+        householdDescription="Combined land banking value for you and your spouse"
         isHousehold={isHousehold}
         value={data.landBankingValue}
         onChange={(value) => updateData({ landBankingValue: value })}
@@ -80,7 +80,7 @@ export function RealEstateStep({ data, updateData, uploadedDocuments, onDocument
       <CurrencyInput
         label="Accumulated Rental Income"
         description="Net rental income remaining in your accounts"
-        householdDescription="Combined rental income for all family members"
+        householdDescription="Combined rental income for you and your spouse"
         isHousehold={isHousehold}
         value={data.rentalPropertyIncome}
         onChange={(value) => updateData({ rentalPropertyIncome: value })}

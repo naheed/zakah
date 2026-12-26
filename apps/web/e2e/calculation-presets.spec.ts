@@ -16,6 +16,7 @@ const ZAKAT_DUE = {
     amja: '$575',        // stocks are not counted
     tahir_anwar: '$825',
     qaradawi: '$650',    // 30% of the stocks
+    uk_nzf: '$638',      // 25% of the stocks: $637.50
 };
 
 for (const [madhab, zakatDue] of Object.entries(ZAKAT_DUE)) {

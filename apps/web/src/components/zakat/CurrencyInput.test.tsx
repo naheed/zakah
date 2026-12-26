@@ -30,7 +30,7 @@ describe('CurrencyInput', () => {
         const input = screen.getByLabelText('Test Input');
         fireEvent.change(input, { target: { value: '123' } });
 
-        expect(handleChange).toHaveBeenCalled();
+        expect(handleChange).toHaveBeenLastCalledWith(123);
         // Should not show error
         expect(screen.queryByText(/Invalid character/i)).not.toBeInTheDocument();
     });
@@ -42,7 +42,7 @@ describe('CurrencyInput', () => {
         const input = screen.getByLabelText('Math Input');
         fireEvent.change(input, { target: { value: '100 + 50' } });
 
-        expect(handleChange).toHaveBeenCalled();
+        expect(handleChange).toHaveBeenLastCalledWith(150);
         expect(screen.queryByText(/Invalid character/i)).not.toBeInTheDocument();
     });
 
@@ -79,6 +79,23 @@ describe('CurrencyInput', () => {
             expect(screen.queryByText(/Invalid character/i)).not.toBeInTheDocument();
         });
         expect(input).toHaveAttribute('aria-invalid', 'false');
+    });
+
+    it.each([['-500', true], ['100 - 600', true], ['5 / 0', false]])('never passes on %s as an amount', (text, belowZero) => {
+        const handleChange = vi.fn();
+        render(<CurrencyInput label="Amount" value={100} onChange={handleChange} />);
+        const input = screen.getByLabelText('Amount');
+        const paste = (value: string) => fireEvent.paste(input, { clipboardData: { getData: () => value } });
+
+        fireEvent.change(input, { target: { value: text } });
+        expect(handleChange).toHaveBeenLastCalledWith(0);
+        expect(screen.queryAllByText(/can't be below zero/)).toHaveLength(belowZero ? 1 : 0);
+        fireEvent.blur(input);
+        expect(input).toHaveValue('');
+
+        paste('-1,500');
+        expect(handleChange).toHaveBeenLastCalledWith(0);
+        expect(handleChange.mock.calls.every(([amount]) => amount === 0)).toBe(true);
     });
 
     it('maintains basic accessibility attributes', () => {

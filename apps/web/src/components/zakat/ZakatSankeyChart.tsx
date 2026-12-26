@@ -21,7 +21,6 @@ import { useTheme } from "next-themes";
 import { formatCurrency, formatCompactCurrency } from "@zakatflow/core";
 import { ASSET_COLORS } from "./sankey/constants";
 import { SankeyChartData, EnhancedSankeyChartData } from "./sankey/types";
-import { ArrowDown, ShieldSlash, Wallet } from "@phosphor-icons/react";
 
 // Re-export types
 export type { SankeyChartData, EnhancedSankeyChartData };
@@ -58,6 +57,15 @@ interface SankeyLink {
   type: 'zakat' | 'retained' | 'exempt' | 'liability';
 }
 
+/** Names that fit next to the chart on a phone. */
+const SHORT_NAMES: Record<string, string> = {
+  "Cash & Savings": "Cash",
+  "Precious Metals": "Metals",
+  "Crypto & Digital": "Crypto",
+  "Debt Owed to You": "Owed to you",
+  "Illiquid Assets": "Illiquid",
+};
+
 // Helper to sanitize IDs for Nivo
 const getSafeId = (id: string) => id.replace(/[^a-zA-Z0-9]/g, '_');
 
@@ -72,7 +80,7 @@ export function ZakatSankeyChart({
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
 
-  const { formattedData, totalLiabilities, netZakatableWealth, hasExemptions, totalExempt, totalAssets } = useMemo(() => {
+  const { formattedData } = useMemo(() => {
     // 1. Build Asset List
     // We strictly follow the "Option A" logic but simplified for Nivo's layout engine.
     // To ensure nodes are sized correctly on the LEFT (Gross Value), we must account for WHERE THE REST OF THE MONEY GOES.
@@ -252,6 +260,7 @@ export function ZakatSankeyChart({
     const chartTheme = {
       text: {
         fill: isDark ? "#e2e8f0" : "#334155",
+        fontFamily: "inherit", // The site's font, so labels have the same width in every browser
         fontSize: 11,
         fontWeight: 600,
       },
@@ -306,8 +315,8 @@ export function ZakatSankeyChart({
   // We need tighter margins on mobile.
   const isSmallScreen = (width || 800) < 500;
   const margin = isSmallScreen
-    ? { top: 10, right: 90, bottom: 10, left: 100 } // Compact margins for mobile (increased left for labels)
-    : { top: 20, right: 130, bottom: 20, left: 180 }; // Increased left from 130->180 to fit long labels
+    ? { top: 10, right: 112, bottom: 10, left: 128 } // Room for the longest short label and its amount
+    : { top: 20, right: 145, bottom: 20, left: 180 }; // Increased left from 130->180 to fit long labels
 
   // Adjust align based on screen size/flow
   // 'justify' stretches nodes to edges, 'center' might be better if we have space issues?
@@ -364,7 +373,7 @@ export function ZakatSankeyChart({
                 {formatCurrency(link.value, currency)}
               </div>
               <div className="text-[10px] text-muted-foreground mt-1 italic">
-                {link.type === 'zakat' && "2.5% Contribution"}
+                {link.type === 'zakat' && "Zakat"}
                 {link.type === 'retained' && "Retained Wealth"}
                 {link.type === 'exempt' && "Exempt Amount"}
                 {link.type === 'liability' && "Liability Deduction"}
@@ -381,9 +390,8 @@ export function ZakatSankeyChart({
               if (node.id === "Retained_Wealth") return `Retained\n${val}`;
               if (node.id === "Zakat_Due") return `Zakat\n${val}`;
               if (node.id === "Exempt") return `Exempt\n${val}`;
-              // Truncate long source names
-              const name = (node.displayName || node.id).substring(0, 10);
-              return `${name}\n${val}`;
+              const name = node.displayName || node.id;
+              return `${SHORT_NAMES[name] ?? name}\n${val}`;
             }
             // Desktop
             // For Retained Wealth, maybe simplify label
@@ -391,52 +399,6 @@ export function ZakatSankeyChart({
             return `${node.displayName || node.id}\n${val}`;
           }}
         />
-      </div>
-
-      {/* Summary Footer */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
-        {/* Total Assets */}
-        <div className="bg-muted/30 rounded-xl p-3 flex flex-col items-center justify-center">
-          <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Total Assets</span>
-          <span className="text-lg font-bold font-mono">{formatCompactCurrency(totalAssets, currency)}</span>
-        </div>
-
-        {/* Deductions (Liabilities + Exempt) */}
-        <div className="bg-muted/30 rounded-xl p-3 flex flex-col items-center justify-center relative overflow-hidden group">
-          <div className="absolute inset-0 bg-destructive/5 opacity-0 group-hover:opacity-100 transition-opacity" />
-          <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold flex items-center gap-1">
-            <ArrowDown className="w-3 h-3" /> Deductions
-          </span>
-          <div className="flex flex-col items-center">
-            <div className="flex gap-2 items-baseline">
-              {totalLiabilities > 0 && (
-                <span className="text-lg font-bold font-mono text-destructive" title="Liabilities">
-                  -{formatCompactCurrency(totalLiabilities, currency)}
-                </span>
-              )}
-              {totalExempt > 0 && (
-                <span className="text-lg font-bold font-mono text-muted-foreground" title="Exemptions">
-                  -{formatCompactCurrency(totalExempt, currency)}
-                </span>
-              )}
-              {totalLiabilities === 0 && totalExempt === 0 && <span className="text-lg font-bold font-mono text-muted-foreground">-</span>}
-            </div>
-            {(totalLiabilities > 0 || totalExempt > 0) && (
-              <div className="text-[10px] text-muted-foreground flex gap-2">
-                {totalLiabilities > 0 && <span>(Liab)</span>}
-                {totalExempt > 0 && <span>(Exempt)</span>}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Net Wealth */}
-        <div className="bg-primary/5 rounded-xl p-3 flex flex-col items-center justify-center border border-primary/10">
-          <span className="text-xs uppercase tracking-wider text-primary font-semibold flex items-center gap-1">
-            <Wallet className="w-3 h-3" /> Net Wealth
-          </span>
-          <span className="text-lg font-bold font-mono text-primary">{formatCompactCurrency(netZakatableWealth, currency)}</span>
-        </div>
       </div>
     </div>
   );

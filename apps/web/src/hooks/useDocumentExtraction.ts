@@ -16,17 +16,18 @@
  */
 
 import { useCallback, useRef } from "react";
-import { ZakatFormData, defaultFormData } from "@zakatflow/core";
+import { FUND_TYPES, ZakatFormData, defaultFormData } from "@zakatflow/core";
 import { UploadedDocument, fieldToStepMapping } from "@zakatflow/core";
+import { AmountField, addAmounts, getAmount, listAmounts, setAmount } from "@/lib/formAmounts";
 
 const NOT_AMOUNTS: (keyof ZakatFormData)[] = ['age', 'estimatedTaxRate', 'dividendPurificationPercent'];
 
-/** The money fields that belong to a step. */
-export function getFieldsForStep(stepId: string): (keyof ZakatFormData)[] {
-  return (Object.keys(fieldToStepMapping) as (keyof ZakatFormData)[]).filter(field =>
-    fieldToStepMapping[field] === stepId
-    && typeof defaultFormData[field] === 'number'
-    && !NOT_AMOUNTS.includes(field)
+/** The money fields that belong to a step, with one for each type of fund. */
+export function getFieldsForStep(stepId: string): AmountField[] {
+  const fields = (Object.keys(fieldToStepMapping) as (keyof ZakatFormData)[]).filter(field => fieldToStepMapping[field] === stepId);
+  return fields.flatMap(field =>
+    field === 'investmentFunds' ? FUND_TYPES.map(type => `investmentFunds.${type}` as const)
+      : typeof defaultFormData[field] === 'number' && !NOT_AMOUNTS.includes(field) ? [field as AmountField] : []
   );
 }
 
@@ -44,16 +45,11 @@ export function useDocumentExtraction(
   dataRef.current = data;
 
   const handleDataExtracted = useCallback((extractedData: Partial<ZakatFormData>) => {
-    const updates: Partial<ZakatFormData> = {};
-    const currentData = dataRef.current;
-    
-    for (const field of stepFields) {
-      const extractedValue = extractedData[field];
-      if (typeof extractedValue === 'number' && extractedValue > 0) {
-        const currentValue = (currentData[field] as number) || 0;
-        (updates as Record<string, number>)[field] = currentValue + extractedValue;
-      }
+    const amounts: Partial<ZakatFormData> = {};
+    for (const [field, value] of listAmounts(extractedData)) {
+      if (value > 0 && stepFields.includes(field)) Object.assign(amounts, setAmount(amounts, field, value));
     }
+    const updates = addAmounts(dataRef.current, amounts);
     
     if (Object.keys(updates).length > 0) {
       updateData(updates);
@@ -66,7 +62,7 @@ export function useDocumentExtraction(
 // Get document contributions for a field from all documents
 export function getDocumentContributionsForField(
   documents: UploadedDocument[],
-  fieldName: keyof ZakatFormData
+  fieldName: AmountField
 ): Array<{
   documentId: string;
   documentName: string;
@@ -74,15 +70,12 @@ export function getDocumentContributionsForField(
   amount: number;
 }> {
   return documents
-    .filter(doc => {
-      const value = doc.extractedData[fieldName];
-      return typeof value === 'number' && value > 0;
-    })
+    .filter(doc => getAmount(doc.extractedData, fieldName) > 0)
     .map(doc => ({
       documentId: doc.id,
       documentName: doc.fileName,
       institutionName: doc.institutionName,
-      amount: doc.extractedData[fieldName] as number,
+      amount: getAmount(doc.extractedData, fieldName),
     }));
 }
 

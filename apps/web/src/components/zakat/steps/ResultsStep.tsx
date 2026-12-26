@@ -15,17 +15,22 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZakatFormData, formatCurrency, formatPercent, Madhab, EnhancedAssetBreakdown, createZakatReport } from "@zakatflow/core";
+import { AssetItem, ZakatFormData, formatCurrency, formatPercent, Madhab, EnhancedAssetBreakdown, createZakatReport, toDay } from "@zakatflow/core";
 import { StepHeader } from "../StepHeader";
 import { InfoCard } from "../InfoCard";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, WarningCircle, DownloadSimple, ArrowCounterClockwise, GearSix, SignIn, ShareNetwork, CaretDown, CaretUp, PencilSimple, EnvelopeSimple, WhatsappLogo, XLogo, FacebookLogo, Copy, Check, Heart, Sparkle, Users, Warning, FileText, Table } from "@phosphor-icons/react";
+import { SubtotalNotice } from "../SubtotalNotice";
+import { useNisab } from "@/hooks/useNisab";
+import { getMetalPrices, toDollars } from "@/lib/region";
+import { hasSameAnswers, priceSourceOf, type ReportPrices } from "@/lib/reportPrices";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect, useRef } from "react";
 import { CharityRecommendations } from "../CharityRecommendations";
 import { YearOverYearChart } from "../YearOverYearChart";
 import { useAuth } from "@/hooks/useAuth";
 import { useNavigate } from "react-router-dom";
+import { getReportSum } from "@/lib/reportRows";
 import { generateCSV } from "@/lib/csvExport";
 import { generateZakatPDFV2 } from "@/components/zakat/ZakatPDFDocumentV2";
 import { ZakatSankeyChart } from "../ZakatSankeyChart";
@@ -34,7 +39,9 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useReferral } from "@/hooks/useReferral";
 import { useSavedCalculations } from "@/hooks/useSavedCalculations";
 import { useZakatPersistence } from "@/hooks/useZakatPersistence";
-import { useMetalPrices, formatMetalPrice } from "@/hooks/useMetalPrices";
+import { useMetalPrices } from "@/hooks/useMetalPrices";
+import { BackupPricesNotice } from "../BackupPricesNotice";
+import { SavedPricesNotice } from "../SavedPricesNotice";
 import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
 import { Confetti, useConfetti } from "@/components/ui/confetti";
@@ -67,7 +74,6 @@ import {
 
 import { SaveCalculationDialog } from "../SaveCalculationDialog";
 import { MethodologySelector } from "../MethodologySelector";
-import { getMethodologyDisplayName } from "@zakatflow/core";
 
 
 interface ResultsStepProps {
@@ -93,10 +99,12 @@ interface ResultsStepProps {
       exemptAssets: number;
     };
     enhancedBreakdown: EnhancedAssetBreakdown;
+    unassessedAssets?: AssetItem[];
   };
   calculationName?: string;
   savedCalculationId?: string;
   onCalculationSaved?: (id: string) => void;
+  onStartOver?: () => void;
   onEditCalculation?: () => void;
 }
 
@@ -107,6 +115,7 @@ export function ResultsStep({
   calculationName,
   savedCalculationId,
   onCalculationSaved,
+  onStartOver,
   onEditCalculation
 }: ResultsStepProps) {
   const { toast } = useToast();
@@ -118,7 +127,7 @@ export function ResultsStep({
   const [breakdownOpen, setBreakdownOpen] = useState(!isMobile);
   const [disclaimerOpen, setDisclaimerOpen] = useState(false);
   const { trackCalculation } = useTrackCalculation();
-  const { calculations: savedCalculations, refreshCalculations } = useSavedCalculations();
+  const { calculations: savedCalculations, refreshCalculations, saveCalculation, updateCalculation, canSave, shownPrices } = useSavedCalculations();
   const [charityOpen, setCharityOpen] = useState(false);
   const [trendOpen, setTrendOpen] = useState(false);
   const { currency } = data;
@@ -137,11 +146,13 @@ export function ResultsStep({
   } = calculations;
   // useReferral hook for stats
   const { stats, fetchStats, referralCode } = useReferral();
-  // Live metal prices
+  const { data: priceRow, isLoading: pricesLoading } = useNisab();
   const metalPrices = useMetalPrices();
   useEffect(() => {
     fetchStats();
   }, [fetchStats]);
+
+  const reportSum = getReportSum(calculations);
 
   const totalPurification = interestToPurify + dividendsToPurify;
 
@@ -151,8 +162,12 @@ export function ResultsStep({
 
   // Track anonymous usage metrics when results are shown
   useEffect(() => {
-    trackCalculation({ totalAssets, zakatDue });
-  }, [totalAssets, zakatDue, trackCalculation]);
+    if (pricesLoading) return;
+    trackCalculation({
+      totalAssets: toDollars(totalAssets, priceRow, currency),
+      zakatDue: toDollars(zakatDue, priceRow, currency),
+    });
+  }, [totalAssets, zakatDue, priceRow, pricesLoading, currency, trackCalculation]);
 
   // Fetch saved calculations for YoY chart
   useEffect(() => {
@@ -161,22 +176,44 @@ export function ResultsStep({
     }
   }, [user, refreshCalculations]);
 
-  const { markReportReady, savedCalculationId: contextSavedCalculationId, setSavedCalculationId } = useZakatPersistence();
-  const { saveCalculation, updateCalculation, canSave } = useSavedCalculations();
+  const { resetCalculator, markReportReady, savedCalculationId: contextSavedCalculationId, setSavedCalculationId, priceSource, setPriceSource } = useZakatPersistence();
   const saveAttempted = useRef(false);
+  // This step stays on screen while it fades out, and must not report on the emptied form
+  const isResetting = useRef(false);
 
   // Use prop if available (legacy/prop-drilling), otherwise context
   const activeSavedId = savedCalculationId || contextSavedCalculationId;
+  const savedReport = savedCalculations.find(calc => calc.id === activeSavedId);
+  const isUnchanged = !!savedReport && hasSameAnswers(savedReport.form_data, data);
+  const today = getMetalPrices(priceRow, currency);
+  const todaysPrices: ReportPrices | null = priceRow && today.isLive
+    ? { gold: today.gold, silver: today.silver, currency, asOf: priceRow.date }
+    : null;
+
+  const handleUseTodaysPrices = async (prices: ReportPrices) => {
+    if (!activeSavedId) return;
+    // If it can't be saved, the report keeps its own prices and the person can try again
+    if (await updateCalculation(activeSavedId, data, calculationName, prices)) setPriceSource(prices);
+  };
 
   // Mark report as ready and Auto-Save when viewing results
   useEffect(() => {
+    if (isResetting.current) return;
+
     // 1. Mark ready (UI state)
     markReportReady();
 
     // 2. Auto-Save Logic (Unified for Guest & User)
     const performAutoSave = async () => {
       if (!canSave || saveAttempted.current) return;
+      // A report that was open before a reload also keeps its own prices. Ones saved at backup prices get the real ones.
+      if (savedReport && !priceSource && savedReport.prices?.asOf !== null) {
+        setPriceSource(priceSourceOf(savedReport));
+        return;
+      }
       saveAttempted.current = true;
+      // Viewing a report must not change it
+      if (isUnchanged && (priceSource || shownPrices.asOf === null)) return;
 
       const yearValue = new Date().getFullYear();
       const yearType = 'gregorian';
@@ -186,13 +223,15 @@ export function ResultsStep({
         if (activeSavedId) {
           // Update existing
           console.debug('[AutoSave] Updating existing calculation:', activeSavedId);
-          await updateCalculation(activeSavedId, data, calculationName);
+          const result = await updateCalculation(activeSavedId, data, calculationName);
+          if (result && shownPrices.asOf) setPriceSource(shownPrices);
         } else {
           // Create new
           console.debug('[AutoSave] Creating new calculation');
           const result = await saveCalculation(calculationName || defaultName, yearType, yearValue, data);
           if (result?.id) {
             setSavedCalculationId(result.id);
+            if (shownPrices.asOf) setPriceSource(shownPrices);
           }
         }
       } catch (e) {
@@ -202,7 +241,7 @@ export function ResultsStep({
 
     performAutoSave();
 
-  }, [markReportReady, canSave, activeSavedId, setSavedCalculationId, saveCalculation, updateCalculation, data, calculationName]);
+  }, [markReportReady, canSave, activeSavedId, setSavedCalculationId, saveCalculation, updateCalculation, data, calculationName, savedReport, isUnchanged, priceSource, setPriceSource, shownPrices]);
 
   const handleSignIn = () => {
     navigate('/auth');
@@ -236,14 +275,17 @@ export function ResultsStep({
   };
 
   const handleReset = () => {
-    window.location.reload();
+    isResetting.current = true;
+    resetCalculator();
+    onStartOver?.();
+    window.scrollTo({ top: 0 });
   };
 
   const handleDownloadCSV = () => {
     // Create unified report object using imported factory
     const report = createZakatReport(data, calculations, referralCode || undefined);
 
-    generateCSV(report, `zakat-report-${new Date().toISOString().split('T')[0]}.csv`, {
+    generateCSV(report, `zakat-report-${toDay()}.csv`, {
       goldPrice: metalPrices.goldPrice,
       silverPrice: metalPrices.silverPrice,
       lastUpdated: metalPrices.lastUpdated,
@@ -254,14 +296,8 @@ export function ResultsStep({
     });
   };
 
-  const handleEdit = () => {
-    if (onEditCalculation) {
-      onEditCalculation();
-    }
-  };
-
   // Empty state guard — no data to show
-  if (totalAssets === 0 && zakatDue === 0 && totalLiabilities === 0) {
+  if (totalAssets === 0 && zakatDue === 0 && totalLiabilities === 0 && !calculations.unassessedAssets?.length) {
     return (
       <div className="max-w-md mx-auto text-center py-20 space-y-6 animate-fade-in">
         <div className="w-16 h-16 rounded-full bg-muted/50 flex items-center justify-center mx-auto">
@@ -286,73 +322,17 @@ export function ResultsStep({
       {/* Confetti celebration for above nisab */}
       <Confetti isActive={showConfetti} />
 
-      {/* 1. Context Toolbar / Actions */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-muted/30 p-4 rounded-xl border border-border">
-        <div>
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-1">Zakat Calculation Results</h2>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-muted-foreground bg-white dark:bg-card border border-border px-2 py-0.5 rounded shadow-sm">
-              {getMethodologyDisplayName(data.madhab)} Mode
-            </span>
-            {metalPrices.lastUpdated && (
-              <span className="text-xs text-muted-foreground bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 px-2 py-0.5 rounded">
-                Gold: {formatMetalPrice(metalPrices.goldPrice)}/oz • Silver: {formatMetalPrice(metalPrices.silverPrice)}/oz
-              </span>
-            )}
-          </div>
-        </div>
+      <BackupPricesNotice />
+      {savedReport && priceSource && canSave && (
+        <SavedPricesNotice
+          prices={shownPrices}
+          todaysPrices={todaysPrices}
+          savedZakatDue={isUnchanged && Math.abs(savedReport.zakat_due - zakatDue) >= 0.005 ? savedReport.zakat_due : undefined}
+          onUseTodaysPrices={handleUseTodaysPrices}
+        />
+      )}
 
-        <div className="flex flex-wrap gap-2 w-full md:w-auto">
-          <div className="flex items-center gap-2">
-            {/* Unified Download Dropdown */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  disabled={isGeneratingPDF}
-                  className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
-                >
-                  {isGeneratingPDF ? (
-                    <ArrowCounterClockwise className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <DownloadSimple className="w-4 h-4" />
-                  )}
-                  {isGeneratingPDF ? 'Generating...' : 'Download Report'}
-                  <CaretDown className="w-3 h-3" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={handleDownload} disabled={isGeneratingPDF}>
-                  <FileText className="w-4 h-4 mr-2" weight="duotone" />
-                  PDF Report
-                  <span className="ml-auto text-xs text-muted-foreground">Recommended</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={handleDownloadCSV}>
-                  <Table className="w-4 h-4 mr-2" weight="duotone" />
-                  CSV Spreadsheet
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            {/* Reset Button */}
-            <Button variant="outline" size="icon" className="w-10 px-0" onClick={handleReset} title="Start Over">
-              <ArrowCounterClockwise className="h-4 w-4" />
-            </Button>
-
-            {/* Hidden Trigger for Save Dialog to integrate with Dropdown */}
-            {user && (
-              <div className="hidden">
-                <SaveCalculationDialog
-                  formData={data}
-                  onSaved={onCalculationSaved}
-                  trigger={<button id="save-calc-trigger">Trigger</button>}
-                />
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* 2. The Report "Paper" */}
+      {/* The Report "Paper" */}
       <div className="bg-white dark:bg-card shadow-xl shadow-muted/20 rounded-[2rem] p-6 md:p-12 border border-border relative overflow-hidden">
         {/* Decorative Top Border */}
         <div className="absolute top-0 left-0 right-0 h-1.5 bg-primary" />
@@ -363,18 +343,88 @@ export function ResultsStep({
           reportId={savedCalculationId ? `ZF-${savedCalculationId.slice(0, 6).toUpperCase()}` : undefined}
         />
 
+        <SubtotalNotice items={calculations.unassessedAssets} currency={currency} />
+
         <ReportHero
           zakatDue={zakatDue}
-          totalAssets={totalAssets}
+          assetsEntered={reportSum.entered}
+          assetsNotCounted={reportSum.notCounted}
           totalLiabilities={totalLiabilities}
           netZakatableWealth={netZakatableWealth}
           currency={currency}
           isAboveNisab={isAboveNisab}
           madhab={data.madhab || 'bradford'}
+          zakatRate={zakatRate}
         />
 
-        {/* Methodology Comparison Table */}
+        {metalPrices.lastUpdated && (
+          <p className="mt-6 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+            <span>Gold: {formatCurrency(metalPrices.goldPrice, currency, 2)}/oz</span>
+            <span>Silver: {formatCurrency(metalPrices.silverPrice, currency, 2)}/oz</span>
+          </p>
+        )}
 
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          {/* Unified Download Dropdown */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                disabled={isGeneratingPDF}
+                className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
+              >
+                {isGeneratingPDF ? (
+                  <ArrowCounterClockwise className="w-4 h-4 animate-spin" />
+                ) : (
+                  <DownloadSimple className="w-4 h-4" />
+                )}
+                {isGeneratingPDF ? 'Generating...' : 'Download Report'}
+                <CaretDown className="w-3 h-3" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={handleDownload} disabled={isGeneratingPDF}>
+                <FileText className="w-4 h-4 mr-2" weight="duotone" />
+                PDF Report
+                <span className="ml-auto text-xs text-muted-foreground">Recommended</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleDownloadCSV}>
+                <Table className="w-4 h-4 mr-2" weight="duotone" />
+                CSV Spreadsheet
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <Button variant="outline" onClick={onEditCalculation}>Edit amounts</Button>
+
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="ghost">Start over</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Start over?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This clears the amounts and choices in this calculation. Reports you already saved stay.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleReset}>Start over</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+
+          {/* Hidden Trigger for Save Dialog to integrate with Dropdown */}
+          {user && (
+            <div className="hidden">
+              <SaveCalculationDialog
+                formData={data}
+                onSaved={onCalculationSaved}
+                trigger={<button id="save-calc-trigger">Trigger</button>}
+              />
+            </div>
+          )}
+        </div>
 
         <div className="my-10 flex flex-col items-center">
           <div className="w-full text-center mb-4">

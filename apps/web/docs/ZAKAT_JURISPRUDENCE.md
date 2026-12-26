@@ -162,7 +162,7 @@ Heavy emphasis on **Niyyah (Intention)**. An asset is only zakatable as trade go
 | **Trade Goods Valuation** | Year-end (Start & End) | Mudir: Annual / Muhtakir: Upon sale | Year-end | Year-end |
 | **Hawl Continuity** | Start & End only | Continuous | Continuous | Continuous |
 | **Jewelry** | **Zakatable** | Exempt | Exempt | Exempt |
-| **Zakat on Loans (Creditor)** | Pay when received for all years | One year only upon receipt | Pay annually | Pay annually |
+| **Zakat on Loans (Creditor)** | Pay when received for all years | [One year only upon receipt](https://islamqa.info/ar/125854) | Pay annually | Pay annually |
 
 ### 6.3 The "Debt Shield" Problem
 
@@ -373,6 +373,16 @@ Calculating this precisely for hundreds of companies is impractical.
 
 > **Proxy**: Approximately **25-30%** of a Shariah-compliant company's market value represents zakatable assets.
 
+**Bonds and Gold Funds**: The proxy covers shares only. ZakatFlow counts bonds, bond funds and funds that hold gold in full under every methodology.
+
+| Methodology | Source for bonds |
+|-------------|------------------|
+| **Sheikh Joe Bradford** | ["The principal value of the bond is zakatable as a receivable."](https://joebradford.net/how-to-calculate-your-zakat-a-complete-step-by-step-guide/) |
+| **AMJA** | [Fatwa #77687](https://www.amjaonline.org/fatwa/en/77687/are-treasury-bonds-halal-how-do-you-pay-zakat-on-them): 2.5% of the original capital, not of the interest |
+| **Dr. Al-Qaradawi** | *Fiqh al-Zakah*, as summarized in [a journal article](https://ejournal.uin-malang.ac.id/index.php/jurisdictie/article/download/1734/pdf): 2.5% of the face value, not of the interest |
+
+For gold funds, the full rate is ZakatFlow's reading of each methodology's own rule that investment gold counts in full. A fund of mining companies holds ordinary shares. None of these sources gives a rule for sukuk or mixed funds, so they follow the rule for shares.
+
 **Research Basis**: AAOIFI's analysis of Shariah-compliant equities found that the ratio of Net Current Assets (cash + inventory + receivables - current liabilities) to market cap averages 25-30%.
 
 ### Implementation
@@ -512,7 +522,7 @@ This is the Net Current Assets method codified in AAOIFI Financial Accounting St
 | **Inventory (Finished Goods)** | Zakatable at Market Value | Resale price on Zakat date, NOT cost |
 | **Inventory (Raw Materials)** | Zakatable at Replacement Cost | Current wholesale price |
 | **Work-in-Progress** | Zakatable | Materials + labor invested to date |
-| **Accounts Receivable** | Zakatable (Good Debt) | Amounts owed by solvent debtors |
+| **Accounts Receivable** | Zakatable (Good Debt) | Amounts owed by solvent debtors. Counted every year in the Maliki school too, unlike personal loans |
 | **Short-term Investments** | Zakatable | Marketable securities |
 
 ### Exempt Business Assets (Fixed Assets)
@@ -589,9 +599,13 @@ Waqf assets are not privately owned—ownership has been transferred to Allah fo
 
 | Position | Ruling |
 |----------|--------|
-| **Majority (Hanafi, Shafi'i)** | Zakat is obligatory on minors' property; guardian pays from child's wealth |
-| **Minority View** | Not obligatory until child reaches maturity (bulugh) |
+| **Majority (Maliki, Shafi'i, Hanbali)** | Zakat is obligatory on minors' property; guardian pays from child's wealth |
+| **Hanafi** | Not obligatory until child reaches maturity (bulugh) |
 | **UK Child Trust Funds (NZF UK)** | May defer until accessible, then backdate for all prior years |
+
+**Source**: [NZF UK](https://nzf.org.uk/knowledge/is-zakat-obligatory-on-children/), [SeekersGuidance](https://seekersguidance.org/answers/hanafi-fiqh/who-must-pay-zakat-on-money-held-in-a-childs-name/)
+
+**In ZakatFlow**: Household mode combines the assets of you and your spouse. It leaves out assets that belong to children, whichever methodology you select. This is a product choice, not a ruling. Children are encouraged to work out their own Zakat separately, so that they build the habit.
 
 ### Regional Fatwas on Trusts
 

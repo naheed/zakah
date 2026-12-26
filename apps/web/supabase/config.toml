@@ -28,6 +28,10 @@ verify_jwt = false
 [functions.plaid-exchange-token]
 verify_jwt = false
 
+# Encrypts older readable rows. Run by hand. Protected by x-encrypt-secret.
+[functions.encrypt-saved-data]
+verify_jwt = false
+
 # One-time cleanup: revoke all Plaid tokens and delete plaid_* rows. Protected by x-plaid-cleanup-secret.
 [functions.plaid-cleanup-all]
 verify_jwt = false

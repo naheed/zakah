@@ -15,9 +15,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { useCurrency } from "@/hooks/useCurrency";
+import { currencySymbol } from "@/lib/region";
 import { CheckCircle, Trash, CaretDown, CaretUp } from "@phosphor-icons/react";
 import { useState } from "react";
-import { UploadedDocument, fieldDisplayNames, fieldToStepMapping } from "@zakatflow/core";
+import { listAmounts } from "@/lib/formAmounts";
+import { getFieldsForStep } from "@/hooks/useDocumentExtraction";
+import { UploadedDocument, fieldDisplayNames } from "@zakatflow/core";
 import { Button } from "@/components/ui/button";
 
 interface UploadedDocumentCardProps {
@@ -35,20 +39,19 @@ export function UploadedDocumentCard({
 }: UploadedDocumentCardProps) {
   const [isExpanded, setIsExpanded] = useState(!compact);
 
+  const currency = useCurrency();
+
   // Filter extracted data to show only relevant fields
-  const displayData = Object.entries(document.extractedData).filter(([key, value]) => {
-    if (typeof value !== "number" || value === 0) return false;
-    if (showOnlyStepFields) {
-      return fieldToStepMapping[key as keyof typeof fieldToStepMapping] === showOnlyStepFields;
-    }
-    return true;
-  });
+  const displayData = listAmounts(document.extractedData).filter(([field]) =>
+    !showOnlyStepFields || getFieldsForStep(showOnlyStepFields).includes(field)
+  );
 
   if (displayData.length === 0 && showOnlyStepFields) {
     return null; // Don't render if no relevant fields for this step
   }
 
-  const totalValue = displayData.reduce((sum, [, value]) => sum + (value as number), 0);
+  const symbol = currencySymbol(currency);
+  const totalValue = displayData.reduce((sum, [, value]) => sum + value, 0);
 
   return (
     <div className="bg-chart-1/10 border border-chart-1/30 rounded-lg overflow-hidden">
@@ -88,7 +91,7 @@ export function UploadedDocumentCard({
           <div className="flex items-center gap-2 shrink-0">
             {compact && (
               <span className="text-sm font-medium text-chart-1">
-                ${totalValue.toLocaleString()}
+                {symbol}{totalValue.toLocaleString()}
               </span>
             )}
             {compact && (
@@ -137,7 +140,7 @@ export function UploadedDocumentCard({
                   key={key}
                   className="text-xs bg-chart-1/20 text-chart-1 px-2 py-1 rounded"
                 >
-                  {fieldDisplayNames[key] || key}: ${(value as number).toLocaleString()}
+                  {fieldDisplayNames[key] || key}: {symbol}{value.toLocaleString()}
                 </span>
               ))}
             </div>

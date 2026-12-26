@@ -67,6 +67,14 @@ test.describe('Links to a methodology or step', () => {
         await expect(page.locator('#tahir_anwar')).toBeChecked();
     });
 
+    test('each step explains the rule of the chosen methodology', async ({ page }) => {
+        for (const step of ['investments', 'liabilities']) {
+            await page.goto(`/?methodology=uk_nzf&step=${step}`);
+            await expect(page.getByText("UK, based on NZF's published guidance")).toBeVisible();
+            await expect(page.getByText('Sheikh Joe Bradford')).toHaveCount(0);
+        }
+    });
+
     test('unknown values are ignored', async ({ page }) => {
         await page.goto('/?methodology=nonsense&step=nowhere');
         await expect(page.getByTestId('start-calculating-button')).toBeVisible();

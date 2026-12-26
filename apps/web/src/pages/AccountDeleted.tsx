@@ -42,7 +42,7 @@ const AccountDeleted = () => {
                         <p>Your account and all associated data have been permanently removed from our systems.</p>
                     </div>
 
-                    <div className="bg-secondary/50 p-6 rounded-lg space-y-3">
+                    <div className="bg-muted p-6 rounded-lg space-y-3">
                         <h3 className="font-semibold flex items-center gap-2 text-foreground">
                             <Envelope className="w-4 h-4" />
                             Before you leave...

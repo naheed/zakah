@@ -18,12 +18,11 @@
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { ZAKAT_PRESETS } from "@zakatflow/core";
-
-const VALID_METHODOLOGY_IDS = Object.keys(ZAKAT_PRESETS);
+import { MADHAB_IDS } from "./financial_input.js";
 
 /** Accept both the tool IDs ("hanafi") and the ZMCS config IDs ("hanafi-standard"). */
 function findPreset(id: string) {
-    return Object.entries(ZAKAT_PRESETS).find(([key, preset]) => key === id || preset.meta.id === id);
+    return MADHAB_IDS.map((key) => [key, ZAKAT_PRESETS[key]] as const).find(([key, preset]) => key === id || preset.meta.id === id);
 }
 
 /** JSON replacer that drops UI copy duplicating each rule's description. */
@@ -61,7 +60,7 @@ export function registerAgentProtocol(mcp: McpServer) {
                     isError: true,
                     content: [{
                         type: "text" as const,
-                        text: `ZakatFlow holds no rules for "${methodology_id}". Available: ${VALID_METHODOLOGY_IDS.join(', ')}`,
+                        text: `ZakatFlow holds no rules for "${methodology_id}". Available: ${MADHAB_IDS.join(', ')}`,
                     }],
                 };
             }

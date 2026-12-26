@@ -106,6 +106,25 @@ describe('get_agent_protocol', () => {
     });
 });
 
+describe('the UK method, which is on the website only', () => {
+    it('is not described in the tool list or the instructions', async () => {
+        const { tools } = await client.listTools();
+        expect(JSON.stringify(tools) + client.getInstructions()).not.toMatch(/nzf/i);
+        const { text, data } = await call('list_methodologies');
+        expect(text + JSON.stringify(data)).not.toMatch(/nzf/i);
+    });
+
+    it.each([
+        ['get_agent_protocol', { methodology_id: 'uk_nzf' }],
+        ['get_agent_protocol', { methodology_id: ZAKAT_PRESETS.uk_nzf.meta.id }],
+        ['get_nisab_info', { methodology_id: 'uk_nzf' }],
+        ['calculate_zakat', { cash: 10000, madhab: 'uk_nzf' }],
+        ['compare_madhabs', { cash: 10000, methodologies: ['bradford', 'uk_nzf'] }],
+    ])('is refused by %s %o', async (name, args) => {
+        expect((await call(name, args)).isError).toBe(true);
+    });
+});
+
 describe('routing', () => {
     it('answers questions about methods without amounts', async () => {
         const { tools } = await client.listTools();

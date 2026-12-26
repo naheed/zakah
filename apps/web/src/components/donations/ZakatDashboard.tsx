@@ -15,13 +15,14 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { useCurrency } from "@/hooks/useCurrency";
 import { useNavigate } from 'react-router-dom';
 import { HandHeart, ArrowRight, CalendarBlank, Clock, CheckCircle } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { formatCurrency } from '@zakatflow/core';
+import { formatCurrency, parseDay } from '@zakatflow/core';
 import { content as c } from '@/content';
 
 interface ZakatDashboardProps {
@@ -56,6 +57,7 @@ export function ZakatDashboard({
     donationCount = 0,
 }: ZakatDashboardProps) {
     const navigate = useNavigate();
+    const currency = useCurrency();
 
     const remaining = Math.max(0, calculatedAmount - donatedAmount);
     const percentComplete = calculatedAmount > 0
@@ -66,7 +68,7 @@ export function ZakatDashboard({
     // Format date for display
     const formatDate = (dateStr?: string) => {
         if (!dateStr) return '';
-        return new Date(dateStr).toLocaleDateString('en-US', {
+        return parseDay(dateStr).toLocaleDateString('en-US', {
             month: 'short',
             day: 'numeric',
         });
@@ -95,10 +97,10 @@ export function ZakatDashboard({
                 <div className="space-y-3 mb-4">
                     <div className="flex items-baseline justify-between">
                         <span className="text-2xl font-bold text-foreground">
-                            {formatCurrency(remaining)}
+                            {formatCurrency(remaining, currency)}
                         </span>
                         <span className="text-xs text-muted-foreground">
-                            {c.dashboard.zakatProgress.remainingOf(formatCurrency(calculatedAmount))}
+                            {c.dashboard.zakatProgress.remainingOf(formatCurrency(calculatedAmount, currency))}
                         </span>
                     </div>
 

@@ -15,6 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { currencySymbol } from "@/lib/region";
 import { useMemo } from "react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
 import { formatCurrency } from "@zakatflow/core";
@@ -38,7 +39,8 @@ export function YearOverYearChart({
 }: YearOverYearChartProps) {
   const chartData = useMemo(() => {
     // Sort by year and get unique years
-    const sortedCalcs = [...calculations]
+    const sortedCalcs = calculations
+      .filter(calc => (calc.form_data?.currency || "USD") === currency) // Two currencies on one line would mislead
       .sort((a, b) => a.year_value - b.year_value);
     
     // Group by year and take the latest calculation per year
@@ -55,7 +57,7 @@ export function YearOverYearChart({
     }));
     
     return data;
-  }, [calculations]);
+  }, [calculations, currency]);
 
   // Calculate trend
   const trend = useMemo(() => {
@@ -131,7 +133,7 @@ export function YearOverYearChart({
               tickLine={{ stroke: "hsl(var(--border))" }}
             />
             <YAxis 
-              tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`}
+              tickFormatter={(value) => `${currencySymbol(currency)}${(value / 1000).toFixed(0)}k`}
               tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }}
               axisLine={{ stroke: "hsl(var(--border))" }}
               tickLine={{ stroke: "hsl(var(--border))" }}

@@ -266,9 +266,9 @@ export const stocks = {
         standard: "AAOIFI Shariah Standard 35",
         description: "For passive investments, Zakat is due only on the underlying zakatable assets of the company (cash, receivables, inventory). Research shows this averages ~30% of market cap for Shariah-compliant companies.",
         formula: "Market Value × 30% Proxy × 2.5% Rate = 0.75% effective rate",
-        effectiveRate: "Effective rate: 0.75% of total portfolio value",
+        effectiveRate: "Effective rate: 0.75% of the value of your shares",
         alternativeProxy: "NZF UK uses a 25% proxy (0.625% effective rate). Both are scholarly approximations.",
-        note: "Traditional schools (Hanafi/Maliki/Shafi'i/Hanbali) may require 100% valuation if specific company financials aren't available."
+        note: "Traditional schools (Hanafi/Maliki/Shafi'i/Hanbali) may require 100% valuation if specific company financials aren't available. The proxy covers shares only: every methodology counts bonds, bond funds and funds that hold gold in full."
     },
     employeeCompensation: {
         title: "Employee Compensation Plans",
@@ -381,7 +381,7 @@ export const retirement = {
             { label: "529 Plans", text: "Accessible (10% penalty + taxes on non-qualified). Consider Zakatable on net value." },
             { label: "Shariah Compliance", text: "Verify the underlying investments are halal. Many 529 plans invest in bonds or mixed funds." },
             { label: "Coverdell ESA", text: "Similar to 529—Zakatable on accessible amount." },
-            { label: "UTMA/UGMA", text: "Custodied for minor. Guardian pays Zakat on child's behalf." }
+            { label: "UTMA/UGMA", text: "Belongs to the child. Leave it out of your household calculation. Children are encouraged to work out their own Zakat separately." }
         ]
     },
     loans: {
@@ -635,7 +635,7 @@ export const debts = {
     receivables: {
         title: "Owed TO You",
         intro: "",
-        good: { title: "Good Debt", text: "Zakatable immediately." },
+        good: { title: "Good Debt", text: "Zakatable every year. In the Maliki school, a personal loan is Zakatable once, for one year, when it is repaid." },
         bad: { title: "Bad Debt", text: "Zakatable only when received." }
     },
     liabilities: {
@@ -685,10 +685,9 @@ export const trusts = {
     },
     custodial: {
         title: "Custodial Accounts (UTMA/UGMA)",
-        ruling: "Zakatable",
-        text: "Assets belong to the child, but the guardian/custodian is responsible for paying Zakat from the child's property.",
-        detail: "Many scholars hold that Zakat is obligatory on the property of orphans and minors. The guardian manages the payment on behalf of the minor.",
-        source: "SemanticScholar, classical Hanafi/Shafi'i position"
+        ruling: "Calculated Separately",
+        text: "These assets belong to the child, so leave them out of your household calculation.",
+        detail: "Scholars differ on Zakat on a child's wealth. Children are encouraged to work out their own Zakat separately, so that they build the habit."
     },
     trustees: {
         title: "Trustees",
@@ -707,11 +706,11 @@ export const trusts = {
         title: "Minor Beneficiaries",
         intro: "Differing scholarly views on Zakat for minors:",
         views: [
-            { position: "Majority (Hanafi, Shafi'i)", text: "Zakat is obligatory on the property of orphans and minors. The guardian pays from the child's wealth." },
-            { position: "Minority View", text: "Some scholars hold that Zakat is not obligatory until the child reaches maturity (bulugh)." },
+            { position: "Majority (Maliki, Shafi'i, Hanbali)", text: "Zakat is obligatory on the property of orphans and minors. The guardian pays from the child's wealth." },
+            { position: "Hanafi", text: "Zakat is not obligatory until the child reaches maturity (bulugh)." },
             { position: "Child Trust Fund (UK)", text: "NZF UK: May be permissible to defer Zakat until funds are accessible. Once accessible, backdate and pay for all prior years." }
         ],
-        source: "IlmGate.org, NZF UK"
+        source: "NZF UK, SeekersGuidance"
     },
     unitTrusts: {
         title: "Unit Trust Funds (Malaysia)",

@@ -73,7 +73,7 @@ Data privacy is the paramount requirement for a financial application. ZakatFlow
 
 - **Managed Mode** (Default): User's symmetric key stored in database under RLS. Frictionless — no recovery phrase needed. We store the key but do not access decrypted data.
 - **Sovereign Mode** (Opt-in): Key wrapped with a 12-word recovery phrase known only to the user. True zero-knowledge — server never sees the unencrypted key.
-- **Both modes**: AES-256-GCM via `SubtleCrypto` (Web Crypto API). All saved calculations, Plaid account data, and metadata blobs are encrypted client-side before storage.
+- **Both modes**: AES-256-GCM via `SubtleCrypto` (Web Crypto API). All saved calculations, assets, Plaid account data, donations, and metadata blobs are encrypted client-side before storage.
 
 ### 3.3 Guest Vault Encryption
 
@@ -186,7 +186,7 @@ The `Tests` workflow runs every layer on each pull request. If you change a ruli
 
 ### 6.1 ZMCS Compliance Tests
 
-All 8 presets are validated against a comprehensive compliance suite (`zmcs_compliance.test.ts`):
+All 9 presets are validated against a comprehensive compliance suite (`zmcs_compliance.test.ts`):
 
 - Schema validation (all presets pass Zod)
 - Metadata completeness

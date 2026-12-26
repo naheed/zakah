@@ -15,6 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { getMetalPrices } from "@/lib/region";
 import { Button } from "@/components/ui/button";
 import { content as c } from "@/content";
 import {
@@ -46,7 +47,6 @@ import { ReferralWidget } from "../ReferralWidget";
 import { RecentCalculations } from "../RecentCalculations";
 import { UserMenu } from "../UserMenu";
 import { SavedCalculation } from "@/hooks/useSavedCalculations";
-import { ProductDemo } from "../landing/ProductDemo";
 import { LandingPage } from "../landing/LandingPage";
 
 
@@ -59,7 +59,7 @@ import { AssetAccount } from "@/types/assets";
 import { ImpactStats } from "../ImpactStats";
 import { useSavedCalculations } from "@/hooks/useSavedCalculations";
 import { useNisab } from "@/hooks/useNisab";
-import { formatCurrency, calculateZakat, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE } from "@zakatflow/core";
+import { formatCurrency, calculateZakat } from "@zakatflow/core";
 import { useReferral } from "@/hooks/useReferral";
 import { MiniReportWidget } from "../dashboard/MiniReportWidget";
 import { ZakatDashboard } from "@/components/donations/ZakatDashboard";
@@ -68,6 +68,7 @@ import { PrivacyShield } from "@/components/vault/PrivacyShield";
 interface WelcomeStepProps {
   onNext: () => void;
   onLoadCalculation?: (calculation: SavedCalculation) => void;
+  onStartOver?: () => void;
   onViewResults?: () => void;
 }
 
@@ -75,7 +76,7 @@ interface WelcomeStepProps {
 // Value proposition badges removed for cleaner UI
 // import { valueBadges } from "@/content/marketing";
 
-export function WelcomeStep({ onNext, onLoadCalculation, onViewResults }: WelcomeStepProps) {
+export function WelcomeStep({ onNext, onLoadCalculation, onStartOver, onViewResults }: WelcomeStepProps) {
   const { user, signInWithGoogle } = useAuth();
   const { data: metrics, isLoading: metricsLoading } = useUsageMetrics();
   const { stats: userStats, fetchStats: fetchUserStats } = useReferral();
@@ -183,11 +184,12 @@ export function WelcomeStep({ onNext, onLoadCalculation, onViewResults }: Welcom
 
   // Calculate local results if report is ready (for Guest users)
   const { data: nisabData } = useNisab();
+  const metalPrices = getMetalPrices(nisabData, formData.currency);
   const localResult = reportReady
     ? calculateZakat(
       formData,
-      nisabData?.silver_price ?? SILVER_PRICE_PER_OUNCE,
-      nisabData?.gold_price ?? GOLD_PRICE_PER_OUNCE
+      metalPrices.silver,
+      metalPrices.gold
     )
     : null;
   // The report that is open now (such as one from a report link) comes before older saved ones
@@ -273,7 +275,7 @@ export function WelcomeStep({ onNext, onLoadCalculation, onViewResults }: Welcom
                       </CardContent>
                     </Card>
                     <div className="text-center mt-3">
-                      <Button variant="link" size="sm" onClick={() => { startFresh(); onNext(); }} className="text-muted-foreground hover:text-destructive text-xs">
+                      <Button variant="link" size="sm" onClick={() => { startFresh(); onStartOver?.(); onNext(); }} className="text-muted-foreground hover:text-destructive text-xs">
                         {c.wizard.welcome.discardPrompt}
                       </Button>
                     </div>
@@ -324,7 +326,7 @@ export function WelcomeStep({ onNext, onLoadCalculation, onViewResults }: Welcom
                             <span>Calculated {getRelativeTime() || 'recently'}</span>
                           </div>
                           <h3 className="text-3xl md:text-4xl font-bold text-foreground mb-1">
-                            {formatCurrency(displayZakatDue || 0)}
+                            {formatCurrency(displayZakatDue || 0, localResult ? formData.currency : latestCalculation?.form_data?.currency)}
                           </h3>
                           <p className="text-muted-foreground font-medium">Zakat Due</p>
                         </div>
@@ -349,7 +351,7 @@ export function WelcomeStep({ onNext, onLoadCalculation, onViewResults }: Welcom
                 >
                   <Button
                     variant="outline"
-                    onClick={() => { startFresh(); onNext(); }}
+                    onClick={() => { startFresh(); onStartOver?.(); onNext(); }}
                     className="gap-2"
                   >
                     <Calculator weight="duotone" className="w-4 h-4" />

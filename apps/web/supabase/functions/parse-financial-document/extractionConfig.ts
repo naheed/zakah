@@ -40,7 +40,7 @@ export const CATEGORY_TO_FORM_FIELD: Record<string, string | null> = {
   CASH_DIGITAL_WALLET: "digitalWallets",
   INVESTMENT_STOCK: "passiveInvestmentsValue",
   INVESTMENT_MUTUAL_FUND: "passiveInvestmentsValue",
-  INVESTMENT_BOND: "passiveInvestmentsValue",
+  INVESTMENT_BOND: "investmentFunds.fixed_income",
   INVESTMENT_ACTIVE: "activeInvestments",
   INVESTMENT_REIT: "reitsValue",
   INCOME_DIVIDEND: "dividends",
@@ -58,7 +58,7 @@ export const CATEGORY_TO_FORM_FIELD: Record<string, string | null> = {
 
   // Legacy category IDs (backward compat with old extractions in DB)
   INVESTMENT_EQUITY: "passiveInvestmentsValue",
-  INVESTMENT_FIXED_INCOME: "passiveInvestmentsValue",
+  INVESTMENT_FIXED_INCOME: "investmentFunds.fixed_income",
   INCOME_INTEREST: null,
   EXPENSE_UTILITY: null,
   EXPENSE_GROCERY: null,
@@ -117,9 +117,9 @@ OUTPUT CATEGORIES (use EXACTLY these IDs for inferredCategory):
 - CASH_SAVINGS: Savings accounts, Money Market accounts, CDs
 - CASH_ON_HAND: Physical cash
 - CASH_DIGITAL_WALLET: PayPal, Venmo, Apple Cash balances
-- INVESTMENT_STOCK: Individual stocks, ETFs (e.g. AAPL, VTI, SPY)
+- INVESTMENT_STOCK: Individual stocks, stock ETFs, sukuk (e.g. AAPL, VTI, SPY)
 - INVESTMENT_MUTUAL_FUND: Mutual funds (e.g. VFIAX, FXAIX)
-- INVESTMENT_BOND: Bonds, fixed income, sukuk
+- INVESTMENT_BOND: Bonds, Treasuries, bond funds and bond ETFs (e.g. BND, AGG, VBTLX), but not sukuk
 - INVESTMENT_ACTIVE: Day trading positions, options contracts
 - INVESTMENT_REIT: Real Estate Investment Trusts
 - INCOME_DIVIDEND: Dividend payments or accumulated dividends
@@ -136,8 +136,10 @@ OUTPUT CATEGORIES (use EXACTLY these IDs for inferredCategory):
 - OTHER: Anything that doesn't fit above categories
 
 DISTINGUISHING RULES:
-- Individual stocks (AAPL, MSFT, GOOG) and ETFs (VTI, SPY, QQQ) → INVESTMENT_STOCK
-- Mutual funds with 5-letter tickers ending in X (VFIAX, FXAIX) → INVESTMENT_MUTUAL_FUND
+- Individual stocks (AAPL, MSFT, GOOG) and stock ETFs (VTI, SPY, QQQ) → INVESTMENT_STOCK
+- A fund that holds bonds → INVESTMENT_BOND, whatever its ticker looks like
+- A fund that holds physical gold or silver → COMMODITY_GOLD or COMMODITY_SILVER. A fund of mining companies → INVESTMENT_STOCK
+- Other mutual funds with 5-letter tickers ending in X (VFIAX, FXAIX) → INVESTMENT_MUTUAL_FUND
 - "Cash & Cash Equivalents" or "Sweep" in a brokerage account → CASH_SAVINGS
 - Day trading or options → INVESTMENT_ACTIVE
 - If a brokerage holds BOTH stocks and a cash sweep, create SEPARATE line items for each

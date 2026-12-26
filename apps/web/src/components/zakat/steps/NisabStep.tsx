@@ -20,7 +20,7 @@ import { nisabContent } from "@/content/steps";
 import { QuestionLayout } from "../QuestionLayout";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Spinner } from "@phosphor-icons/react";
-import { useNisab } from "@/hooks/useNisab";
+import { useMetalPrices } from "@/hooks/useMetalPrices";
 
 interface NisabStepProps {
   data: ZakatFormData;
@@ -29,16 +29,7 @@ interface NisabStepProps {
 }
 
 export function NisabStep({ data, updateData, questionNumber }: NisabStepProps) {
-  const { data: nisabData, isLoading } = useNisab();
-
-  // Fallback to defaults if loading or error, but ideally show loading state
-  // Using 0 as fallback or keeping old constants as backup?
-  // Let's use the old constants as fallback to prevent UI breakage if API fails.
-  const SILVER_FALLBACK = 73.00;
-  const GOLD_FALLBACK = 4900;
-
-  const silverPrice = nisabData?.silver_price ?? SILVER_FALLBACK;
-  const goldPrice = nisabData?.gold_price ?? GOLD_FALLBACK;
+  const { silverPrice, goldPrice, lastUpdated, isLoading } = useMetalPrices();
 
   const { gold_grams, silver_grams } = (ZAKAT_PRESETS[data.madhab] ?? ZAKAT_PRESETS.bradford).thresholds.nisab;
   const silverNisab = calculateNisab(silverPrice, goldPrice, 'silver', gold_grams, silver_grams);
@@ -46,7 +37,7 @@ export function NisabStep({ data, updateData, questionNumber }: NisabStepProps) 
   const currentNisab = data.nisabStandard === 'gold' ? goldNisab : silverNisab;
 
   return (
-    <QuestionLayout content={nisabContent} questionNumber={questionNumber}>
+    <QuestionLayout content={nisabContent} questionNumber={questionNumber} madhab={data.madhab}>
       {/* Nisab Standard Selection */}
       <div className="space-y-3">
         <h3 className="font-medium text-foreground">Niṣāb Standard</h3>
@@ -102,12 +93,12 @@ export function NisabStep({ data, updateData, questionNumber }: NisabStepProps) 
           {formatCurrency(currentNisab, data.currency)}
         </p>
         <p className="text-xs text-muted-foreground mt-2">
-          Based on {nisabData ? 'live' : 'standard'} {data.nisabStandard} prices
-          {nisabData && ` (${formatCurrency(data.nisabStandard === 'gold' ? goldPrice : silverPrice, 'USD', 2)}/oz)`}
+          Based on {lastUpdated ? 'live' : 'standard'} {data.nisabStandard} prices
+          {lastUpdated && ` (${formatCurrency(data.nisabStandard === 'gold' ? goldPrice : silverPrice, data.currency, 2)}/oz)`}
         </p>
-        {nisabData && (
+        {lastUpdated && (
           <p className="text-[10px] text-muted-foreground mt-1">
-            Updated: {nisabData.date}
+            Updated: {lastUpdated}
           </p>
         )}
       </div>

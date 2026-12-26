@@ -103,6 +103,12 @@ export function getResultsStepIndex(data: ZakatFormData): number {
   return getActiveSteps(data).findIndex(step => step.id === 'results');
 }
 
+/** Where this step sits, or the closest step before it if this form data no longer shows it. */
+export function getNearestStepIndex(id: string | null, data: ZakatFormData): number {
+  const position = allSteps.findIndex(step => step.id === id);
+  return Math.max(0, getActiveSteps(data).filter(step => allSteps.indexOf(step) <= position).length - 1);
+}
+
 /** Where a link to a step leads, and what to set so that the step is shown. Null if there is no such step. */
 export function getStepLink(id: string, data: ZakatFormData): { index: number; updates: Partial<ZakatFormData> } | null {
   const step = allSteps.find(candidate => candidate.id === id);

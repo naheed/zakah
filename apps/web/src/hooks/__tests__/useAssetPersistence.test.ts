@@ -1,15 +1,18 @@
 /* Copyright (C) 2026 ZakatFlow · AGPL-3.0-or-later */
 import { act, renderHook } from '@testing-library/react';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { FakeDatabase, SERVICE_KEY, createClient } from '../../../tests/edge-functions/fakes/supabase';
 import { runtime } from '../../../tests/edge-functions/fakes/runtime';
+import { stored } from '../../test/fakeIdb';
 
 const state = vi.hoisted(() => ({ user: null as { id: string } | null }));
+vi.mock('idb-keyval', () => import('../../test/fakeIdb'));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: state.user }) }));
 vi.mock('@/integrations/supabase/runtimeClient', () => ({
     supabase: { from: (table: string) => createClient('', SERVICE_KEY).from(table) },
 }));
 
+import { startRecoveryPhrase, unlockAccountKey } from '@/lib/accountKey';
 import { useAssetPersistence } from '../useAssetPersistence';
 
 const items = [
@@ -18,7 +21,9 @@ const items = [
 ];
 
 let db: FakeDatabase;
+afterEach(() => vi.unstubAllGlobals());
 beforeEach(() => {
+    stored.clear();
     db = runtime.database = new FakeDatabase();
     state.user = { id: 'user-me' };
     vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -86,6 +91,51 @@ it('saves nothing for a guest', async () => {
 it('reports a statement that could not be saved', async () => {
     db.failing.add('insert asset_snapshots');
     expect((await add(open())).success).toBe(false);
+});
+
+it('stores nothing that can be read', async () => {
+    const saved = await add(open());
+    expect(saved.success).toBe(true);
+    expect(db.rows('asset_line_items')).toHaveLength(2);
+    // Short values only as a whole value, because random ids and encrypted text can contain them
+    expect(JSON.stringify(db.tables)).not.toMatch(/First Bank|Everyday|2026-02-28|Index fund|CHECKING|STOCK|[:"](4417|1500|41500|ETF)\b/);
+});
+
+it('saves nothing when the key cannot be reached', async () => {
+    db.failing.add('select user_profiles');
+    expect(await add(open())).toMatchObject({ success: false, error: expect.stringContaining('could not be reached') });
+    expect(db.rows('asset_accounts')).toEqual([]);
+});
+
+it('saves nothing to the account for a person who chose "This Device Only"', async () => {
+    stored.set('zakat-vault-mode', 'local');
+    expect(await add(open())).toMatchObject({ success: false, error: expect.stringContaining('this device only') });
+    expect(db.tables).toEqual({});
+});
+
+it('gives each account the items of its newest statement', async () => {
+    const hook = open();
+    await add(hook);
+    await add(hook, { date: '2026-01-31', amounts: [{ ...items[0], amount: 9 }] });
+    await add(hook, { bank: 'Second Credit Union', amounts: [{ ...items[0], amount: 77 }] });
+    const accounts = await hook.current.fetchAccountsWithItems();
+    expect(Object.fromEntries(accounts.map(account => [account.institution_name, account.lineItems.map(item => item.amount)])))
+        .toEqual({ 'First Bank': [1500.25, 40000], 'Second Credit Union': [77] });
+});
+
+it('loads again once the phrase is entered on a new device', async () => {
+    // jsdom has its own Uint8Array, which the encryption library does not accept
+    vi.stubGlobal('Uint8Array', new TextEncoder().encode('').constructor);
+    await add(open());
+    const { phrase, finish } = await startRecoveryPhrase('user-me');
+    await finish();
+    stored.clear();
+    const hook = open();
+    const before = hook.current.fetchAccounts;
+    expect(await before()).toEqual([]);
+    await act(async () => { await unlockAccountKey('user-me', phrase); });
+    expect(hook.current.fetchAccounts).not.toBe(before);
+    expect(await hook.current.fetchAccounts()).toHaveLength(1);
 });
 
 it('does not show another person\'s accounts', async () => {

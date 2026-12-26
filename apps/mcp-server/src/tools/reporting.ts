@@ -32,7 +32,8 @@ export function registerReportingTools(server: McpServer) {
                 cash: z.number().nonnegative().optional().describe("Total liquid cash in USD."),
                 gold_value: z.number().nonnegative().optional().describe("Value of gold investment in USD."),
                 silver_value: z.number().nonnegative().optional().describe("Value of silver investment in USD."),
-                stocks: z.number().nonnegative().optional().describe("Value of stocks, index funds, or ETFs in USD."),
+                stocks: z.number().nonnegative().optional().describe("Value of stocks, index funds, or ETFs in USD. Bonds belong in bonds."),
+                bonds: financialFields.bonds,
                 retirement: z.number().nonnegative().optional().describe("Total vested retirement balance in USD."),
                 over_59_half: financialFields.over_59_half,
                 first_retirement_access_year: financialFields.first_retirement_access_year,
@@ -55,7 +56,7 @@ export function registerReportingTools(server: McpServer) {
                 "openai/toolInvocation/invoked": "Report link ready",
             },
         },
-        async ({ cash, gold_value, silver_value, stocks, retirement, over_59_half, first_retirement_access_year, loans, madhab }) => {
+        async ({ cash, gold_value, silver_value, stocks, bonds, retirement, over_59_half, first_retirement_access_year, loans, madhab }) => {
             const selectedMadhab = madhab || 'bradford';
             const nisabStandard = ZAKAT_PRESETS[selectedMadhab].thresholds.nisab.default_standard;
 
@@ -66,6 +67,7 @@ export function registerReportingTools(server: McpServer) {
                 silverInvestmentValue: silver_value || 0,
                 hasPreciousMetals: !!(gold_value || silver_value),
                 passiveInvestmentsValue: stocks || 0,
+                ...(bonds ? { investmentFunds: { fixed_income: bonds } } : {}),
                 fourOhOneKVestedBalance: retirement || 0,
                 ...retirementAccess({ over_59_half, first_retirement_access_year }),
                 creditCardBalance: loans || 0,

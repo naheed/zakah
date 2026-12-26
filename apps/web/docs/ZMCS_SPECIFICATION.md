@@ -218,7 +218,7 @@ The calculator reads amounts by fund type from `pensionFunds` and `investmentFun
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `good_debt_rate` | number (0-1) | Yes | Rate on collectible debts. Usually `1.0`. |
+| `good_debt_rate` | number (0-1) | Yes | Rate on collectible debts. Usually `1.0`. Use `0.0` if a loan counts only once it is repaid (Maliki). |
 | `bad_debt_rate` | number (0-1) | Yes | Rate on doubtful debts. Usually `0.0`. |
 | `bad_debt_on_recovery` | boolean | Yes | Whether bad debt is only zakatable upon recovery. |
 
@@ -439,7 +439,7 @@ All registered presets are validated by `apps/web/src/lib/__tests__/zmcs_complia
 3. **Calculation sanity** — Produces Zakat > 0 for canonical test case.
 4. **Methodology-specific rules** — Jewelry, debt, retirement rules verified.
 5. **Documentation completeness** — Description and scholarly_basis strings present.
-6. **Cross-methodology comparison** — All 8 presets produce distinct results.
+6. **Cross-methodology comparison** — The presets produce distinct results.
 
 ---
 

@@ -42,7 +42,7 @@ export function CryptoStep({ data, updateData, uploadedDocuments, onDocumentAdde
       onRemoveDocument={onRemoveDocument}
       uploadLabel="Upload Crypto Statement"
       uploadDescription="Auto-fill from your exchange statement"
-      householdReminder="Include crypto holdings for yourself, spouse, and children."
+      householdReminder="Include crypto holdings for you and your spouse. Leave out children's holdings."
     >
       <CurrencyInput
         label={
@@ -52,7 +52,7 @@ export function CryptoStep({ data, updateData, uploadedDocuments, onDocumentAdde
           </span>
         }
         description="Treated as currency—100% Zakatable"
-        householdDescription="Combined major crypto holdings for all family members"
+        householdDescription="Combined major crypto holdings for you and your spouse"
         isHousehold={isHousehold}
         value={data.cryptoCurrency}
         onChange={(value) => updateData({ cryptoCurrency: value })}
@@ -67,7 +67,7 @@ export function CryptoStep({ data, updateData, uploadedDocuments, onDocumentAdde
           </span>
         }
         description="Held for trading/flipping—100% Zakatable"
-        householdDescription="Combined altcoins/NFTs for all family members"
+        householdDescription="Combined altcoins/NFTs for you and your spouse"
         isHousehold={isHousehold}
         value={data.cryptoTrading}
         onChange={(value) => updateData({ cryptoTrading: value })}
@@ -82,7 +82,7 @@ export function CryptoStep({ data, updateData, uploadedDocuments, onDocumentAdde
         <CurrencyInput
           label="Staked Assets (Principal)"
           description="Your staked principal—fully Zakatable"
-          householdDescription="Combined staked assets for all family members"
+          householdDescription="Combined staked assets for you and your spouse"
           isHousehold={isHousehold}
           value={data.stakedAssets}
           onChange={(value) => updateData({ stakedAssets: value })}
@@ -91,7 +91,7 @@ export function CryptoStep({ data, updateData, uploadedDocuments, onDocumentAdde
         <CurrencyInput
           label="Vested Staking Rewards"
           description="Only accessible/vested rewards"
-          householdDescription="Combined staking rewards for all family members"
+          householdDescription="Combined staking rewards for you and your spouse"
           isHousehold={isHousehold}
           value={data.stakedRewardsVested}
           onChange={(value) => updateData({ stakedRewardsVested: value })}
@@ -109,7 +109,7 @@ export function CryptoStep({ data, updateData, uploadedDocuments, onDocumentAdde
               ? "Exempt annually while held under this methodology (include yield received under Vested Staking Rewards or cash)"
               : "Current redeemable value of LP positions"
           }
-          householdDescription="Combined LP positions for all family members"
+          householdDescription="Combined LP positions for you and your spouse"
           isHousehold={isHousehold}
           value={data.liquidityPoolValue}
           onChange={(value) => updateData({ liquidityPoolValue: value })}

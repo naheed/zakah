@@ -22,6 +22,7 @@ import { Link } from "react-router-dom";
 interface LogoProps {
   className?: string;
   size?: "sm" | "md" | "lg";
+  onClick?: () => void;
 }
 
 const sizeClasses = {
@@ -30,9 +31,9 @@ const sizeClasses = {
   lg: "h-16",
 };
 
-export function Logo({ className = "", size = "md" }: LogoProps) {
+export function Logo({ className = "", size = "md", onClick }: LogoProps) {
   return (
-    <Link to="/" className={`block hover:opacity-80 transition-opacity ${className}`}>
+    <Link to="/" onClick={onClick} className={`block hover:opacity-80 transition-opacity ${className}`}>
       <img
         src={zakatflowLogo}
         alt="ZakatFlow"

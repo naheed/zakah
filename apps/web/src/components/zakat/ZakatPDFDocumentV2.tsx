@@ -25,6 +25,8 @@
  * - Footer: Purification + Impact
  */
 
+import { formatHijri } from "@zakatflow/core";
+import { getSubtotalNote } from "@/lib/region";
 import React from "react";
 import {
     Document,
@@ -39,8 +41,8 @@ import {
     Path,
 } from "@react-pdf/renderer";
 import { DOMAIN_CONFIG } from "@/lib/domainConfig";
-import { getLiabilityRows, getReportAssets } from "@/lib/reportRows";
-import { EnhancedAssetBreakdown, AssetCategory, ZakatFormData, ZakatReport, Madhab } from "@zakatflow/core";
+import { getLiabilityRows, getReportAssets, getReportSum } from "@/lib/reportRows";
+import { EnhancedAssetBreakdown, AssetCategory, ZakatFormData, ZakatReport, Madhab, toDay } from "@zakatflow/core";
 // QR code removed for cleaner reports
 import { getAssetRuleExplanations, getMethodologyDisplayName } from "@zakatflow/core";
 
@@ -222,31 +224,21 @@ const styles = StyleSheet.create({
         padding: 16,
         justifyContent: "center",
     },
-    equationRow: {
+    sumRow: {
         flexDirection: "row",
         justifyContent: "space-between",
-        alignItems: "center",
-        marginBottom: 12,
+        fontSize: 9,
+        marginBottom: 4,
     },
-    equationCol: {
-        alignItems: "flex-start",
+    sumLabel: {
+        color: COLORS.textMuted,
     },
-    eqnLabel: {
-        fontSize: 6,
+    sumTotal: {
+        borderTopWidth: 1,
+        borderTopColor: COLORS.border,
+        paddingTop: 4,
+        marginBottom: 8,
         fontWeight: 700,
-        textTransform: "uppercase",
-        color: COLORS.textLight,
-        marginBottom: 2,
-        letterSpacing: 0.5,
-    },
-    eqnValue: {
-        fontSize: 14,
-        fontWeight: 700,
-        color: COLORS.text,
-    },
-    eqnOperator: {
-        fontSize: 14,
-        color: COLORS.textLight,
     },
     trustRow: {
         flexDirection: "row",
@@ -415,7 +407,8 @@ export interface ZakatPDFDataV2 {
     madhab?: string;
     madhabLabel?: string;
     zakatRate: number;
-    grossAssets: number;
+    assetsEntered: number;
+    assetsNotCounted: number;
     totalZakatableAssets: number;
     totalLiabilities: number;
     netZakatableWealth: number;
@@ -427,6 +420,7 @@ export interface ZakatPDFDataV2 {
     enhancedBreakdown: EnhancedAssetBreakdown;
     generatedAt: string;
     generatedAtHijri: string;
+    subtotalNote?: string | null;
     reportId: string;
     referralCode?: string;
     formData?: ZakatFormData;
@@ -537,6 +531,10 @@ export function ZakatPDFDocumentV2({
                     </View>
                 </View>
 
+                {data.subtotalNote && (
+                    <Text style={{ fontSize: 9, fontWeight: 700, padding: 8, marginBottom: 10, backgroundColor: "#FEF3C7", color: "#78350F", borderRadius: 4 }}>{data.subtotalNote}</Text>
+                )}
+
                 {/* Hero */}
                 <View style={styles.heroSection}>
                     {/* Action Card */}
@@ -554,27 +552,27 @@ export function ZakatPDFDocumentV2({
                             </Text>
                         </View>
                         <Text style={styles.actionText}>
-                            This amount represents 2.5% of your zakatable wealth, purified and ready for distribution to those in need.
+                            This amount represents {Number((data.zakatRate * 100).toFixed(3))}% of your zakatable wealth, purified and ready for distribution to those in need.
                         </Text>
                     </View>
 
                     {/* Equation Card */}
                     <View style={styles.equationCard}>
-                        <View style={styles.equationRow}>
-                            <View style={styles.equationCol}>
-                                <Text style={styles.eqnLabel}>Total Wealth</Text>
-                                <Text style={styles.eqnValue}>{formatCompactCurrency(data.grossAssets, data.currency)}</Text>
+                        {[
+                            { label: 'Assets Entered', value: formatCurrency(Math.round(data.assetsEntered), data.currency, 0) },
+                            ...(data.assetsNotCounted > 0
+                                ? [{ label: 'Not Counted', value: `(${formatCurrency(Math.round(data.assetsNotCounted), data.currency, 0)})` }]
+                                : []),
+                            { label: 'Debts Deducted', value: `(${formatCurrency(Math.round(data.totalLiabilities), data.currency, 0)})` },
+                        ].map(({ label, value }) => (
+                            <View key={label} style={styles.sumRow}>
+                                <Text style={styles.sumLabel}>{label}</Text>
+                                <Text>{value}</Text>
                             </View>
-                            <Text style={styles.eqnOperator}>—</Text>
-                            <View style={styles.equationCol}>
-                                <Text style={styles.eqnLabel}>Needs & Liabilities</Text>
-                                <Text style={[styles.eqnValue, { color: COLORS.textMuted }]}>({formatCompactCurrency(data.totalLiabilities, data.currency)})</Text>
-                            </View>
-                            <Text style={styles.eqnOperator}>=</Text>
-                            <View style={styles.equationCol}>
-                                <Text style={styles.eqnLabel}>Wealth to Purify</Text>
-                                <Text style={styles.eqnValue}>{formatCompactCurrency(data.netZakatableWealth, data.currency)}</Text>
-                            </View>
+                        ))}
+                        <View style={[styles.sumRow, styles.sumTotal]}>
+                            <Text>Zakatable Wealth</Text>
+                            <Text>{formatCurrency(Math.round(data.netZakatableWealth), data.currency, 0)}</Text>
                         </View>
 
                         <View style={styles.trustRow}>
@@ -726,6 +724,7 @@ export async function generateZakatPDFV2(
     referralStats?: { totalReferrals: number; totalZakatCalculated: number | null; thresholdMet: boolean }
 ) {
     const { input: data, output: calculations } = report;
+    const reportSum = getReportSum(calculations);
 
     // Create Document Component
     const doc = (
@@ -741,8 +740,9 @@ export async function generateZakatPDFV2(
                 calculationMode: data.madhab,
                 calculationModeLabel: getMethodologyDisplayName(data.madhab || 'bradford'),
                 madhabLabel: getMethodologyDisplayName(data.madhab || 'bradford'),
-                zakatRate: data.isSimpleMode ? 0.025 : 0.0257, // Approx
-                grossAssets: calculations.totalAssets || 0,
+                zakatRate: calculations.zakatRate,
+                assetsEntered: reportSum.entered,
+                assetsNotCounted: reportSum.notCounted,
                 totalZakatableAssets: calculations.netZakatableWealth + calculations.totalLiabilities, // Approx
                 totalLiabilities: calculations.totalLiabilities || 0,
                 netZakatableWealth: calculations.netZakatableWealth || 0,
@@ -754,7 +754,8 @@ export async function generateZakatPDFV2(
                 enhancedBreakdown: calculations.enhancedBreakdown as EnhancedAssetBreakdown, // Use actual breakdown!
                 madhab: data.madhab, // Pass methodology for rule explanations
                 generatedAt: new Date().toLocaleDateString(),
-                generatedAtHijri: "1447 AH",
+                generatedAtHijri: formatHijri(new Date()),
+                subtotalNote: getSubtotalNote(calculations, amount => formatCurrency(amount, data.currency)),
                 reportId: report.meta.reportId, // Use ID from report object
                 formData: data, // Pass in original form payload for liability itemization
                 referralStats: referralStats || undefined,
@@ -764,6 +765,6 @@ export async function generateZakatPDFV2(
     );
 
     const blob = await pdf(doc).toBlob();
-    saveAs(blob, `ZakatReport-${new Date().toISOString().split('T')[0]}.pdf`);
+    saveAs(blob, `ZakatReport-${toDay()}.pdf`);
 }
 

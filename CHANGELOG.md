@@ -2,9 +2,56 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Website: simpler landing page] - 2026-12-26
+
+### Changed
+- **Landing page**: It says in plain words what the calculator does, how to add amounts, which methods and assets it covers, and where amounts are kept. Decoration, repeated buttons and repeated totals are gone.
+- **Example**: The chart shows the Ahmed family from the methodology page, calculated by the same engine as every report, instead of made-up numbers.
+
+### Fixed
+- **Claims that were not true for everyone**: The page promised "Zero-Knowledge Encryption", which only applies with a recovery phrase, and listed eight methods instead of nine.
+- **Chart on phones**: The flow chart was squeezed to a bar on the landing page, and its labels were cut off in the report.
+
+## [Website: simpler results and navigation] - 2026-12-26
+
+### Added
+- **Back and Forward buttons**: Each calculator step has its own address, so the browser's Back button returns to the previous step instead of leaving the calculator. Reloading stays on the same step. The amounts are never in the address.
+- **Keyboard access**: The entry method and calculation mode on the first step can be chosen with the keyboard and are announced by screen readers.
+
+### Changed
+- **Results page**: The Zakat amount comes first and nothing covers it. Download Report, Edit amounts and Start over are together below it. "Edit amounts" opens the first page of amounts.
+- **One sum in the report**: The page and the PDF go from the assets entered, minus what the method does not count and the debts deducted, to the zakatable wealth. The CSV has the same amounts.
+
+### Removed
+- **"Save your progress?" pop-up**: The results page still offers to save the calculation by signing in.
+
+### Fixed
+- **CSV total**: "Total Gross Assets" was described as all assets before exemptions, but left out exempt amounts. It is now three rows: Assets Entered, Not Counted and Assets Counted.
+
+## [MCP server 1.4.0] - 2026-12-26
+
+Some Zakat amounts change. The example amounts assume enough other wealth to be above nisab.
+
+### Added
+- **Bonds**: `bonds` takes the principal of bonds, Treasuries and bond funds in `calculate_zakat`, `compare_madhabs`, `create_report_link` and step-by-step sessions. The website asks for bonds and for funds that hold gold in their own boxes.
+
+### Fixed
+- **Bonds and gold funds**: The Bradford, AMJA and Al-Qaradawi methods count them in full. As stocks, they counted at 30%, 0% and 30%. Zakat on a $10,000 bond is $250 instead of $75, $0 and $75.
+- **Imported bonds**: Bonds from a statement or a linked account count as bonds instead of stocks. Bond, gold and silver funds in a linked account are recognized by name.
+- **Maliki loans owed to you**: A personal loan counts for one year when it is repaid, instead of every year. Zakat on a $10,000 loan that you still expect to get back is $0 instead of $250. Money that customers owe a business still counts every year.
+- **Imam Tahir Anwar nisab**: This method uses the Hanafi weights of 87.48 g of gold or 612.36 g of silver instead of 85 g and 595 g.
+
+## [Website: UK method] - 2026-12-25
+
+### Added
+- **A ninth method, for the UK**: "UK (based on NZF's published guidance)" counts pensions by fund type, 25% of long-term shares and all jewelry, and deducts up to 12 months of debt repayments. The National Zakat Foundation has not reviewed or endorsed it. The other eight methods give the same amounts as before. The new method is on the website only: the MCP server still offers eight. Questions about UK pensions by fund type, and amounts in pounds, are not on the website yet.
+
+### Fixed
+- **Step introductions**: Each step explains the rule of the method you chose. Every step except retirement showed Sheikh Joe Bradford's rule.
+
 ## [ZMCS 1.2.0] - 2026-12-25
 
-For people who write methodologies. No built-in methodology uses the new fields, so no Zakat amount changes.
+For people who write methodologies. No existing Zakat amount changes.
 
 ### Added
 - **Pensions by fund type**: the `underlying_assets` retirement method counts the zakatable share of what a pension fund holds, using `fund_rates` and `unspecified_fund_rate`.

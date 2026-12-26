@@ -15,8 +15,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { isUK } from "@/lib/region";
 import { useState } from "react";
-import { ZakatFormData, GOLD_PRICE_PER_OUNCE, SILVER_PRICE_PER_OUNCE } from "@zakatflow/core";
+import { ZakatFormData } from "@zakatflow/core";
 import { preciousMetalsContent } from "@/content/steps";
 import { AssetStepWrapper } from "../AssetStepWrapper";
 import { CurrencyInput } from "../CurrencyInput";
@@ -25,7 +26,8 @@ import { WhyTooltip } from "../WhyTooltip";
 import { getFiqhExplanations } from "@/content/fiqhExplanations";
 import { ZAKAT_PRESETS } from "@zakatflow/core";
 import { UploadedDocument } from "@zakatflow/core";
-import { useNisab } from "@/hooks/useNisab";
+import { useMetalPrices } from "@/hooks/useMetalPrices";
+import { BackupPricesNotice } from "../BackupPricesNotice";
 import { AssetStepProps, getDocumentContributionsForField } from "@/hooks/useDocumentExtraction";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -36,9 +38,7 @@ import { cn } from "@/lib/utils";
 
 export function PreciousMetalsStep({ data, updateData, uploadedDocuments, onDocumentAdded, onRemoveDocument, questionNumber }: AssetStepProps) {
   const isHousehold = data.isHousehold;
-  const { data: prices } = useNisab();
-  const goldPrice = prices?.gold_price ?? GOLD_PRICE_PER_OUNCE;
-  const silverPrice = prices?.silver_price ?? SILVER_PRICE_PER_OUNCE;
+  const { goldPrice, silverPrice } = useMetalPrices();
   const [inputMode, setInputMode] = useState<'weight' | 'value'>('weight');
   const config = ZAKAT_PRESETS[data.madhab] || ZAKAT_PRESETS['bradford'];
   const fiqhExplanations = getFiqhExplanations(config);
@@ -54,7 +54,7 @@ export function PreciousMetalsStep({ data, updateData, uploadedDocuments, onDocu
       onDocumentAdded={onDocumentAdded}
       onRemoveDocument={onRemoveDocument}
       showUpload={false}
-      householdReminder="Include gold and silver owned by yourself, spouse, and children."
+      householdReminder="Include gold and silver owned by you and your spouse. Leave out children's gold and silver."
     >
       {/* Input Mode Toggle */}
       <Tabs value={inputMode} onValueChange={(v) => setInputMode(v as 'weight' | 'value')} className="mb-6">
@@ -65,11 +65,12 @@ export function PreciousMetalsStep({ data, updateData, uploadedDocuments, onDocu
           </TabsTrigger>
           <TabsTrigger value="value" className="gap-2 h-10 min-h-[40px] touch-manipulation">
             <CurrencyDollar weight="duotone" className="w-4 h-4" />
-            Enter USD Value
+            {isUK(data) ? "Enter Value (£)" : "Enter USD Value"}
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="weight" className="mt-8 space-y-8">
+          <BackupPricesNotice />
           {/* Gold Section */}
           <div className="space-y-4">
             <div className="flex items-center gap-2 border-b border-border pb-2">

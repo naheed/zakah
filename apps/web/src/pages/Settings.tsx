@@ -15,6 +15,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { CountryPicker } from "@/components/zakat/CountryPicker";
+import { getMetalPrices } from "@/lib/region";
 import { useState } from "react";
 import { ArrowLeft, Trash, UserMinus, ShieldCheck, Calculator, CalendarBlank, FileText, House, Wallet, WarningCircle, Moon, Sun, Monitor } from "@phosphor-icons/react";
 import { useTheme } from "next-themes";
@@ -24,15 +26,13 @@ import { useZakatPersistence } from "@/hooks/useZakatPersistence";
 import {
   calculateNisab,
   formatCurrency,
-  SILVER_PRICE_PER_OUNCE,
-  GOLD_PRICE_PER_OUNCE,
   NisabStandard,
   CalendarType,
   Madhab,
   MADHAB_RULES,
   ZAKAT_PRESETS,
 } from "@zakatflow/core";
-import { getMadhhabDisplayName, MadhhabRules } from "@zakatflow/core";
+import { getMadhhabDisplayName, MadhhabRules, parseDay } from "@zakatflow/core";
 import { Helmet } from "react-helmet-async";
 import { useAuth } from "@/hooks/useAuth";
 import { useNisab } from "@/hooks/useNisab";
@@ -190,8 +190,7 @@ export default function Settings() {
   };
 
   const { data: nisabData } = useNisab();
-  const silverPrice = nisabData?.silver_price ?? SILVER_PRICE_PER_OUNCE;
-  const goldPrice = nisabData?.gold_price ?? GOLD_PRICE_PER_OUNCE;
+  const { silver: silverPrice, gold: goldPrice } = getMetalPrices(nisabData, formData.currency);
   const nisabRules = (ZAKAT_PRESETS[formData.madhab] ?? ZAKAT_PRESETS.bradford).thresholds.nisab;
   const silverNisab = calculateNisab(silverPrice, goldPrice, 'silver', nisabRules.gold_grams, nisabRules.silver_grams);
   const goldNisab = calculateNisab(silverPrice, goldPrice, 'gold', nisabRules.gold_grams, nisabRules.silver_grams);
@@ -247,6 +246,8 @@ export default function Settings() {
           {/* Section: Calculation Engine */}
           <SettingsSection title="Calculation Engine">
             <SettingsCard>
+              <CountryPicker data={formData} updateData={updateFormData} className="p-4 border-b border-border/50" />
+
               {/* Madhab */}
               <Sheet>
                 <SheetTrigger asChild>
@@ -294,7 +295,7 @@ export default function Settings() {
                   <SettingsRow
                     icon={<Wallet className="w-5 h-5 text-amber-500" />}
                     label="Niṣāb Threshold"
-                    value={formData.nisabStandard === 'silver' ? `Silver (${formatCurrency(silverNisab)})` : `Gold (${formatCurrency(goldNisab)})`}
+                    value={formData.nisabStandard === 'silver' ? `Silver (${formatCurrency(silverNisab, formData.currency)})` : `Gold (${formatCurrency(goldNisab, formData.currency)})`}
                     description="Minimum wealth to owe Zakat"
                     onClick={() => { }}
                   />
@@ -311,7 +312,7 @@ export default function Settings() {
                       <RadioGroupItem value="silver" id="silver" className="mt-1" />
                       <label htmlFor="silver" className="flex-1 cursor-pointer">
                         <div className="font-semibold">Silver Standard{methodologyNisab === 'silver' && ` (${getMadhhabDisplayName(formData.madhab)} default)`}</div>
-                        <div className="text-sm text-muted-foreground">Threshold: {formatCurrency(silverNisab)}</div>
+                        <div className="text-sm text-muted-foreground">Threshold: {formatCurrency(silverNisab, formData.currency)}</div>
                         <div className="text-xs text-muted-foreground mt-1">Historically the safer option to ensure Zakat is paid.</div>
                       </label>
                     </div>
@@ -319,7 +320,7 @@ export default function Settings() {
                       <RadioGroupItem value="gold" id="gold" className="mt-1" />
                       <label htmlFor="gold" className="flex-1 cursor-pointer">
                         <div className="font-semibold">Gold Standard{methodologyNisab === 'gold' && ` (${getMadhhabDisplayName(formData.madhab)} default)`}</div>
-                        <div className="text-sm text-muted-foreground">Threshold: {formatCurrency(goldNisab)}</div>
+                        <div className="text-sm text-muted-foreground">Threshold: {formatCurrency(goldNisab, formData.currency)}</div>
                       </label>
                     </div>
                   </RadioGroup>
@@ -332,7 +333,7 @@ export default function Settings() {
                   <SettingsRow
                     icon={<CalendarBlank className="w-5 h-5 text-blue-500" />}
                     label="Zakat Year (Hawl)"
-                    value={hawlDate ? new Date(hawlDate).toLocaleDateString() : 'Not Set'}
+                    value={hawlDate ? parseDay(hawlDate).toLocaleDateString() : 'Not Set'}
                     onClick={() => { }}
                   />
                 </SheetTrigger>
@@ -371,6 +372,9 @@ export default function Settings() {
                 }
                 hasChevron={false}
               />
+              <p className="px-4 py-3 text-sm text-muted-foreground">
+                Household mode covers you and your spouse. Leave out assets that belong to your children. Children are encouraged to work out their own Zakat separately, so that they build the habit.
+              </p>
             </SettingsCard>
           </SettingsSection>
 

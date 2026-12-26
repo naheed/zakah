@@ -105,7 +105,7 @@ export function TrustsStep({ data, updateData, uploadedDocuments, onDocumentAdde
         showUpload={true}
         uploadLabel="Upload Trust Document"
         uploadDescription="Upload trust statements to auto-fill values"
-        householdReminder="Include trusts benefiting yourself, spouse, and children."
+        householdReminder="Include trusts that belong to you and your spouse. Leave out children's trusts."
       >
         <CurrencyInput
           label={
@@ -115,7 +115,7 @@ export function TrustsStep({ data, updateData, uploadedDocuments, onDocumentAdde
             </span>
           }
           description="You retain control—fully Zakatable"
-          householdDescription="Combined revocable trust value for all family members"
+          householdDescription="Combined revocable trust value for you and your spouse"
           isHousehold={isHousehold}
           value={data.revocableTrustValue}
           onChange={(value) => updateData({ revocableTrustValue: value })}
@@ -131,7 +131,7 @@ export function TrustsStep({ data, updateData, uploadedDocuments, onDocumentAdde
           <CurrencyInput
             label="Irrevocable Trust Value"
             description="Trust value if accessible"
-            householdDescription="Combined irrevocable trust value for all family members"
+            householdDescription="Combined irrevocable trust value for you and your spouse"
             isHousehold={isHousehold}
             value={data.irrevocableTrustValue}
             onChange={(value) => updateData({ irrevocableTrustValue: value })}

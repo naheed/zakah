@@ -1,0 +1,57 @@
+/*
+ * Copyright (C) 2026 ZakatFlow
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+import type { FundType, ZakatFormData } from '@zakatflow/core';
+
+type NumericField = {
+    [K in keyof ZakatFormData]-?: ZakatFormData[K] extends number ? K : never;
+}[keyof ZakatFormData];
+
+/** One amount on the form. Long-term funds are kept by type, in one object. */
+export type AmountField = NumericField | `investmentFunds.${FundType}`;
+
+const FUNDS = 'investmentFunds.';
+const fundType = (field: string) => (field.startsWith(FUNDS) ? (field.slice(FUNDS.length) as FundType) : null);
+
+export function getAmount(data: Partial<ZakatFormData>, field: AmountField): number {
+    const type = fundType(field);
+    const value = type ? data.investmentFunds?.[type] : data[field as NumericField];
+    return typeof value === 'number' ? value : 0;
+}
+
+/** The update that sets one amount, keeping the other types of fund. */
+export function setAmount(data: Partial<ZakatFormData>, field: AmountField, value: number): Partial<ZakatFormData> {
+    const type = fundType(field);
+    return type ? { investmentFunds: { ...data.investmentFunds, [type]: value } } : { [field]: value };
+}
+
+/** Every amount that is filled in, with funds listed by type. */
+export function listAmounts(data: Partial<ZakatFormData>): [AmountField, number][] {
+    const { investmentFunds, ...fields } = data;
+    return [
+        ...Object.entries(fields),
+        ...Object.entries(investmentFunds ?? {}).map(([type, value]) => [FUNDS + type, value] as const),
+    ].filter((entry): entry is [AmountField, number] => typeof entry[1] === 'number' && entry[1] !== 0);
+}
+
+/** The updates that add imported amounts to the ones already on the form. */
+export function addAmounts(current: Partial<ZakatFormData>, added: Partial<ZakatFormData>): Partial<ZakatFormData> {
+    return listAmounts(added).reduce<Partial<ZakatFormData>>((updates, [field, value]) => ({
+        ...updates,
+        ...setAmount({ ...current, ...updates }, field, getAmount(current, field) + value),
+    }), {});
+}

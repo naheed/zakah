@@ -16,7 +16,7 @@ import { ZakatFormData } from '../zakatTypes';
 // THE AHMED MASTER MATRIX
 // =============================================================================
 // Ground Truth JSON for Agentic & Native Evaluation.
-// This parameterized test suite ensures that across all 8 supported Fiqh
+// This parameterized test suite ensures that across the supported Fiqh
 // presets, every major edge case translates to exact, proven mathematical
 // outputs. When LLM evaluations run, they must match these outputs.
 

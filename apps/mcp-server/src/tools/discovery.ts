@@ -25,8 +25,8 @@ import {
 } from "@zakatflow/core";
 import { nisabDetails, nisabDetailsSchema } from './nisab_details.js';
 import { describePrices, getMetalPrices } from "../prices.js";
+import { MADHAB_IDS } from "./financial_input.js";
 
-const VALID_METHODOLOGY_IDS = Object.keys(ZAKAT_PRESETS);
 
 /** Returned with the rules, so every client has it and not only those that read SKILL.md. */
 const METHOD_SCOPE =
@@ -70,7 +70,7 @@ export function registerDiscoveryTools(server: McpServer) {
             },
         },
         async () => {
-            const list = Object.entries(ZAKAT_PRESETS).map(([id, p]) => ({
+            const list = MADHAB_IDS.map((id) => [id, ZAKAT_PRESETS[id]] as const).map(([id, p]) => ({
                 id,
                 name: p.meta.name,
                 description: p.meta.description,
@@ -135,13 +135,14 @@ export function registerDiscoveryTools(server: McpServer) {
         },
         async ({ methodology_id }) => {
             const requestedId = methodology_id ? methodology_id.trim().toLowerCase() : 'bradford';
-            const preset = ZAKAT_PRESETS[requestedId];
-            if (!VALID_METHODOLOGY_IDS.includes(requestedId) || !preset) {
+            const methodologyId = MADHAB_IDS.find((id) => id === requestedId);
+            const preset = methodologyId && ZAKAT_PRESETS[methodologyId];
+            if (!preset) {
                 return {
                     isError: true,
                     content: [{
                         type: "text" as const,
-                        text: `Unknown methodology ID: ${methodology_id}. Available: ${VALID_METHODOLOGY_IDS.join(', ')}`,
+                        text: `Unknown methodology ID: ${methodology_id}. Available: ${MADHAB_IDS.join(', ')}`,
                     }],
                 };
             }

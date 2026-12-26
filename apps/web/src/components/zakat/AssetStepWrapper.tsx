@@ -15,12 +15,14 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { listAmounts } from '@/lib/formAmounts';
 import { ReactNode, useCallback, useState, useEffect } from "react";
-import { Madhab, ZakatFormData } from "@zakatflow/core";
+import { ZakatFormData } from "@zakatflow/core";
 import { StepContent } from "@/content/steps";
 import { QuestionLayout } from "./QuestionLayout";
 import { DocumentUpload, AccountWithLineItems } from "./DocumentUpload";
 import { StepDocumentsDisplay } from "./DocumentsManager";
+import { isUK } from "@/lib/region";
 import { UploadedDocument } from "@zakatflow/core";
 import { useDocumentExtraction } from "@/hooks/useDocumentExtraction";
 import { useAssetPersistence, inferAccountTypeFromStep } from "@/hooks/useAssetPersistence";
@@ -28,12 +30,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { ProTip } from "./ProTip";
 import { QuestionContext, filterRelevantAccounts, mergeAccountIntoFormData, savedAccountNotice } from "@/lib/accountImportMapper";
-import { latestLineItems } from "@/lib/savedAccounts";
 
 interface AssetStepWrapperProps {
   content: StepContent;
-  /** Methodology whose intro text to show. Without it, the Bradford text is shown. */
-  introMadhab?: Madhab;
   stepId: string;
   /** Dynamic question number from wizard */
   questionNumber?: number;
@@ -51,7 +50,6 @@ interface AssetStepWrapperProps {
 
 export function AssetStepWrapper({
   content,
-  introMadhab,
   stepId,
   questionNumber,
   data,
@@ -66,10 +64,12 @@ export function AssetStepWrapper({
   children,
 }: AssetStepWrapperProps) {
   const { handleDataExtracted } = useDocumentExtraction(stepId, data, updateData);
-  const { persistExtraction, fetchAccounts } = useAssetPersistence();
+  const { persistExtraction, fetchAccountsWithItems } = useAssetPersistence();
   const { user } = useAuth();
   const { toast } = useToast();
   const isHousehold = data.isHousehold;
+  // Saved accounts are in dollars, so they are neither offered nor added to for the UK
+  const usesSavedAccounts = !!user && !isUK(data);
 
   // State for existing accounts
   const [existingAccounts, setExistingAccounts] = useState<AccountWithLineItems[]>([]);
@@ -93,19 +93,15 @@ export function AssetStepWrapper({
 
   // Fetch and filter accounts for this step
   useEffect(() => {
-    if (!user) {
+    if (!usesSavedAccounts) {
       setExistingAccounts([]);
+      setAllAccounts([]);
       return;
     }
 
     const loadAccounts = async () => {
       try {
-        const accounts = await fetchAccounts();
-
-        // For each account, fetch line items
-        const accountsWithItems = await Promise.all(
-          accounts.map(async (account): Promise<AccountWithLineItems> => ({ ...account, lineItems: await latestLineItems(account) }))
-        );
+        const accountsWithItems = await fetchAccountsWithItems();
 
         // Filter by context and recency (6 months)
         const context = getContextForStep(stepId);
@@ -128,7 +124,7 @@ export function AssetStepWrapper({
     };
 
     loadAccounts();
-  }, [user, stepId, fetchAccounts]);
+  }, [usesSavedAccounts, stepId, fetchAccountsWithItems]);
 
   // Handle account selection - merge line items into form data
   const handleAccountSelected = useCallback((account: AccountWithLineItems) => {
@@ -160,7 +156,7 @@ export function AssetStepWrapper({
     onDocumentAdded(doc);
 
     // If user is logged in, persist to V2 tables
-    if (user && doc.institutionName) {
+    if (usesSavedAccounts && doc.institutionName) {
       try {
         // Use granular line items if available (from Review UI), otherwise fallback to legacy conversion
         let lineItems: { description: string; amount: number; inferredCategory: string; confidence: number }[] = [];
@@ -174,11 +170,11 @@ export function AssetStepWrapper({
           }));
         } else {
           // Legacy fallback
-          lineItems = Object.entries(doc.extractedData)
-            .filter(([_, value]) => typeof value === 'number' && value > 0)
+          lineItems = listAmounts(doc.extractedData)
+            .filter(([, value]) => value > 0)
             .map(([field, value]) => ({
               description: field,
-              amount: value as number,
+              amount: value,
               inferredCategory: mapLegacyFieldToCategory(field),
               confidence: 0.9,
             }));
@@ -207,10 +203,10 @@ export function AssetStepWrapper({
         // Don't show error to user - V2 persistence is silent enhancement
       }
     }
-  }, [onDocumentAdded, user, persistExtraction, stepId, toast]);
+  }, [onDocumentAdded, usesSavedAccounts, persistExtraction, stepId, toast]);
 
   return (
-    <QuestionLayout content={content} questionNumber={questionNumber} madhab={introMadhab}>
+    <QuestionLayout content={content} questionNumber={questionNumber} madhab={data.madhab}>
       {/* Pro tip for math in inputs */}
       <ProTip tipKey="math-inputs">
         <strong>Pro tip:</strong> You can do math in any field below, e.g. type "1000 + 500" and it will calculate automatically.
@@ -263,6 +259,7 @@ function mapLegacyFieldToCategory(field: string): string {
     // Investments
     activeInvestments: 'INVESTMENT_EQUITY',
     passiveInvestmentsValue: 'INVESTMENT_EQUITY',
+    'investmentFunds.fixed_income': 'INVESTMENT_BOND',
     dividends: 'INCOME_DIVIDEND',
     // Retirement
     rothIRAContributions: 'RETIREMENT_ROTH',

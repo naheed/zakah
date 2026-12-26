@@ -103,12 +103,12 @@ export const privacySections: SectionContent[] = [
                     "We use Plaid Inc. (\"Plaid\") to gather data from your financial institutions",
                     "By connecting your account, you grant Plaid the right, power, and authority to act on your behalf to access and transmit your personal and financial information",
                     "You agree to your personal and financial information being transferred, stored, and processed by Plaid in accordance with the Plaid Privacy Policy",
-                    "We store Plaid account and holding data (account names, balances, security details) encrypted with your own encryption key — the same zero-knowledge model as saved calculations. Our servers cannot read this data; only your browser can decrypt it."
+                    "We store Plaid account and holding data (account names, balances, security details) encrypted in your browser before we store it. In Managed Mode, the default, we also store the key, so that you can open your data on every device. If you choose Sovereign Mode, we cannot read this data. See Section 5.2."
                 ]
             },
             {
                 title: "2.5 Usage Data",
-                content: "We may collect anonymized usage analytics to improve the Service, including pages visited and feature usage patterns."
+                content: "We may collect anonymized usage analytics to improve the Service, including pages visited and feature usage patterns. Our website host, Lovable, measures this for us, along with loading times and errors. The amounts you enter and the names of your accounts are not part of it."
             },
             {
                 content: "While you use the calculator, your current session data (form values and extracted document values) is stored in your browser's localStorage. This data is:",
@@ -252,7 +252,7 @@ export const privacySections: SectionContent[] = [
                     "Managed Mode (Default): Your encryption key is stored in our database, protected by strict Row-Level Security (RLS). Only your authenticated session can access it. This mode is frictionless as you don't need a recovery phrase.",
                     "Sovereign Mode (Opt-in): Your encryption key is wrapped using a 12-word recovery phrase that only you know. Our servers never see the unencrypted key. This is a true zero-knowledge, zero-friction-protection model.",
                     "Encryption Standard: All saved data uses AES-256-GCM symmetric encryption, regardless of mode.",
-                    "What's Encrypted: Calculation names, asset values, Zakat amounts, and all metadata blobs.",
+                    "What's Encrypted: Calculation names, asset values, Zakat amounts, saved accounts and statements, bank connection data, donations, and your Zakat year dates. Record ids, the times when records were saved, the currency, the calendar type, and how an account was added are not encrypted.",
                     "Device-Specific Keys: Keys are generated client-side and handled in memory for maximum security."
                 ]
             }
@@ -283,7 +283,8 @@ export const privacySections: SectionContent[] = [
                     "Google Cloud / Gemini AI: Document processing and data extraction",
                     "Supabase: Database and authentication infrastructure",
                     "Google OAuth: Authentication provider",
-                    "Plaid: Banking connectivity (if enabled by you)"
+                    "Plaid: Banking connectivity (if enabled by you)",
+                    "Lovable: Website hosting, and basic usage and performance measurements"
                 ]
             },
             {
@@ -357,7 +358,7 @@ export const privacySections: SectionContent[] = [
             },
             {
                 title: "8.2 Bank Connection Privacy (Plaid)",
-                content: "Bank connection data is stored with strong encryption: the access token we need to refresh your connection is encrypted with a server key, and account names, balances, and holding details are encrypted with your own key (we cannot read them). If you disconnect a bank account (unlink it), we immediately revoke the connection with Plaid and delete the tokens and associated account/holding data for that institution. We retain the *results* of your past Zakat calculations (the final report) as part of your record, so you always have a history of your obligations."
+                content: "Bank connection data is stored with strong encryption: the access token we need to refresh your connection is encrypted with a server key, and account names, balances, and holding details are encrypted in your browser with your account's key. We store that key in Managed Mode, and cannot read the data in Sovereign Mode (see Section 5.2). If you disconnect a bank account (unlink it), we immediately revoke the connection with Plaid and delete the tokens and associated account/holding data for that institution. We retain the *results* of your past Zakat calculations (the final report) as part of your record, so you always have a history of your obligations."
             }
         ]
     },
@@ -367,7 +368,7 @@ export const privacySections: SectionContent[] = [
         content: "We implement appropriate technical and organizational measures to protect your data, including:",
         listItems: [
             "Session-specific encryption for browser-stored data",
-            "End-to-end encryption for saved calculations and for Plaid account/holding data (your key only)",
+            "Encryption in your browser before storage, for saved calculations, assets, bank connection data and donations",
             "Secure HTTPS connections",
             "Row-level security policies in our database",
             "Regular security reviews",

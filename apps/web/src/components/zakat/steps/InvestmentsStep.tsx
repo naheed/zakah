@@ -15,18 +15,33 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZakatFormData, formatCurrency } from "@zakatflow/core";
+import { FundType, formatCurrency } from "@zakatflow/core";
 import { MADHAB_RULES } from "@zakatflow/core";
 import { investmentsContent } from "@/content/steps";
 import { AssetStepWrapper } from "../AssetStepWrapper";
+import { isUK } from "@/lib/region";
 import { CurrencyInput } from "../CurrencyInput";
 import { WhyTooltip } from "../WhyTooltip";
 import { getFiqhExplanations } from "@/content/fiqhExplanations";
 import { ZAKAT_PRESETS } from "@zakatflow/core";
 import { UploadedDocument } from "@zakatflow/core";
 import { AssetStepProps, getDocumentContributionsForField } from "@/hooks/useDocumentExtraction";
+import { setAmount } from "@/lib/formAmounts";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+
+const FUNDS = [
+  {
+    type: "fixed_income",
+    label: "Bonds and bond funds",
+    description: "Enter the principal. Give any interest away instead of counting it.",
+  },
+  {
+    type: "gold",
+    label: "Funds that hold gold",
+    description: "Funds backed by physical gold. Shares in mining companies are ordinary shares.",
+  },
+] as const satisfies readonly { type: FundType; label: string; description: string }[];
 
 export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumentAdded, onRemoveDocument, questionNumber }: AssetStepProps) {
   // Use MADHAB_RULES for passive investment rate
@@ -38,6 +53,7 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
   const purificationAmount = data.dividends * (data.dividendPurificationPercent / 100);
   const isHousehold = data.isHousehold;
   const config = ZAKAT_PRESETS[data.madhab] || ZAKAT_PRESETS['bradford'];
+  const { fund_rates } = config.assets.investments;
   const fiqhExplanations = getFiqhExplanations(config);
 
   return (
@@ -52,7 +68,7 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
       onRemoveDocument={onRemoveDocument}
       uploadLabel="Upload Brokerage Statement"
       uploadDescription="Auto-fill from your investment statement"
-      householdReminder="Include investment accounts for yourself, spouse, and children."
+      householdReminder="Include investment accounts for you and your spouse. Leave out children's accounts."
     >
       <div className="space-y-3">
         <div className="flex items-center gap-2">
@@ -60,9 +76,9 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
           <WhyTooltip {...fiqhExplanations.activeInvestments} />
         </div>
         <CurrencyInput
-          label="Stocks held for trading"
+          label={isUK(data) ? "Shares bought to resell" : "Stocks held for trading"}
           description="Short-term holdings (<365 days) for capital gain. Include brokerage cash."
-          householdDescription="Combined short-term holdings for all family members"
+          householdDescription="Combined short-term holdings for you and your spouse"
           isHousehold={isHousehold}
           value={data.activeInvestments}
           onChange={(value) => updateData({ activeInvestments: value })}
@@ -87,9 +103,9 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
           <WhyTooltip {...fiqhExplanations.passiveInvestments} />
         </div>
         <CurrencyInput
-          label="Stocks held long-term"
-          description="Buy-and-hold investments (>365 days)"
-          householdDescription="Combined long-term investments for all family members"
+          label={isUK(data) ? "Shares and funds held long term" : "Stocks held long-term"}
+          description={isUK(data) ? "Include stocks and shares ISAs. Cash ISAs go under Cash. Bonds and gold funds have their own boxes below." : "Buy-and-hold investments (>365 days). Bonds and gold funds have their own boxes below."}
+          householdDescription={isUK(data) ? "Combined long-term investments, with stocks and shares ISAs" : "Combined long-term investments for you and your spouse"}
           isHousehold={isHousehold}
           value={data.passiveInvestmentsValue}
           onChange={(value) => updateData({ passiveInvestmentsValue: value })}
@@ -108,6 +124,31 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
           </div>
         )}
 
+        {FUNDS.map(({ type, label, description }) => {
+          const value = data.investmentFunds?.[type] ?? 0;
+          const rate = fund_rates?.[type] ?? passiveRate;
+          return (
+            <div key={type} className="space-y-3">
+              <CurrencyInput
+                label={label}
+                description={description}
+                householdDescription={`${description} Include your spouse's.`}
+                isHousehold={isHousehold}
+                value={value}
+                onChange={(amount) => updateData(setAmount(data, `investmentFunds.${type}`, amount))}
+                documentContributions={getDocumentContributionsForField(uploadedDocuments, `investmentFunds.${type}`)}
+                testId={`fund-${type}-input`}
+              />
+              {value > 0 && (
+                <div className="p-3 bg-accent rounded-lg text-sm">
+                  <span className="text-muted-foreground">Zakatable amount: </span>
+                  <span className="font-medium text-primary">{formatCurrency(value * rate, data.currency)} ({Math.round(rate * 100)}% of the value)</span>
+                </div>
+              )}
+            </div>
+          );
+        })}
+
         {/* REITs Section */}
         <CurrencyInput
           label={
@@ -120,7 +161,7 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
             </span>
           }
           description="Market value of Equity REIT shares only"
-          householdDescription="Combined REITs for all family members"
+          householdDescription="Combined REITs for you and your spouse"
           isHousehold={isHousehold}
           value={data.reitsValue}
           onChange={(value) => updateData({ reitsValue: value })}
@@ -142,8 +183,8 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
 
         <CurrencyInput
           label="Dividends Received"
-          description="Total dividends this year (don't double-count if in checking/savings)"
-          householdDescription="Combined dividends for all family members"
+          description={`Total dividends this year (don't double-count if in ${isUK(data) ? "current/savings accounts" : "checking/savings"})`}
+          householdDescription="Combined dividends for you and your spouse"
           isHousehold={isHousehold}
           value={data.dividends}
           onChange={(value) => updateData({ dividends: value })}
@@ -160,7 +201,7 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
             max={100}
             step={0.1}
             value={data.dividendPurificationPercent || 0}
-            onChange={(e) => updateData({ dividendPurificationPercent: parseFloat(e.target.value) || 0 })}
+            onChange={(e) => updateData({ dividendPurificationPercent: Math.min(100, Math.max(0, parseFloat(e.target.value) || 0)) })}
             className="max-w-24"
           />
           <p className="text-xs text-muted-foreground">% from impermissible sources (interest, alcohol, etc.)</p>

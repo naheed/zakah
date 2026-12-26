@@ -24,11 +24,11 @@ export default function About() {
     <StaggerContainer className="text-center" staggerDelay={0.15}>
       {/* Headline */}
       <StaggerItem variant="slide-up">
-        <p className="text-2xl md:text-3xl lg:text-4xl font-serif text-foreground leading-relaxed">
+        <h1 className="text-2xl md:text-3xl lg:text-4xl font-serif text-foreground leading-relaxed">
           Zakat is worship.
           <br />
           It deserves the same care you bring to your salah.
-        </p>
+        </h1>
       </StaggerItem>
 
       {/* Trust Signals */}

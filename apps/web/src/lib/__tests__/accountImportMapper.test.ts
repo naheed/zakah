@@ -19,6 +19,7 @@ import { describe, expect, it } from 'vitest';
 import { ASSET_CATEGORIES, calculateZakat, defaultFormData, type ZakatFormData } from '@zakatflow/core';
 import { ACCOUNT_TYPE_OVERRIDE, CATEGORY_TO_FORM_FIELD, TOOLS_STATEMENT } from '../../../supabase/functions/parse-financial-document/extractionConfig';
 import { getFieldsForStep } from '@/hooks/useDocumentExtraction';
+import { listAmounts, setAmount, type AmountField } from '../formAmounts';
 import type { AssetLineItem } from '@/types/assets';
 import { mapToAssetCategory } from '@/hooks/useAssetPersistence';
 import { accountTypeLabels } from '@/content/assets';
@@ -35,17 +36,17 @@ describe('statement uploads', () => {
     it.each(Object.entries(CATEGORY_TO_FORM_FIELD).filter(([id]) => !LOANS.includes(id)))(
         'puts %s where the server puts it (%s)',
         (category, field) => {
-            expect(mapExtractionToFormData([extracted(category)])).toEqual(field ? { [field]: 1000 } : {});
+            expect(mapExtractionToFormData([extracted(category)])).toEqual(field ? setAmount({}, field as AmountField, 1000) : {});
         },
     );
 
     it.each(ASSET_CATEGORIES.map(({ id }) => id).filter(id => !NOT_COUNTED.includes(id)))(
         'fills a field that a wizard step accepts when the person picks %s',
         (category) => {
-            const fields = Object.keys(mapExtractionToFormData([extracted(category)]));
-            expect(fields).toHaveLength(1);
+            const amounts = listAmounts(mapExtractionToFormData([extracted(category)]));
+            expect(amounts).toHaveLength(1);
             const steps = ['liquid-assets', 'investments', 'retirement', 'precious-metals', 'crypto', 'real-estate', 'business', 'liabilities'];
-            expect(steps.flatMap(getFieldsForStep)).toContain(fields[0]);
+            expect(steps.flatMap(getFieldsForStep)).toContain(amounts[0][0]);
         },
     );
 
@@ -59,7 +60,9 @@ describe('statement uploads', () => {
 
     it('adds up holdings in the same field', () => {
         expect(mapExtractionToFormData([extracted('INVESTMENT_STOCK', 100), extracted('INVESTMENT_BOND', 50), extracted('CASH_SAVINGS', 7)]))
-            .toEqual({ passiveInvestmentsValue: 150, savingsAccounts: 7 });
+            .toEqual({ passiveInvestmentsValue: 100, investmentFunds: { fixed_income: 50 }, savingsAccounts: 7 });
+        expect(mapExtractionToFormData([extracted('INVESTMENT_BOND', 50), extracted('INVESTMENT_FIXED_INCOME', 25)]))
+            .toEqual({ investmentFunds: { fixed_income: 75 } });
     });
 
     it('leaves loan balances for the person to enter, because the form wants one monthly payment', () => {
@@ -131,6 +134,12 @@ describe('saved account imports', () => {
         const data = mergeAccountIntoFormData(defaultFormData, [saved('INVESTMENT_STOCK')], 'RETIREMENT_401K');
         expect(data.fourOhOneKVestedBalance).toBe(100000);
         expect(data.passiveInvestmentsValue).toBe(0);
+    });
+
+    it('counts a saved bond in full where stocks count at 30%', () => {
+        const data = mergeAccountIntoFormData({ ...defaultFormData, investmentFunds: { fixed_income: 5, gold: 7 } }, [saved('INVESTMENT_BOND'), saved('INVESTMENT_STOCK')]);
+        expect(data.investmentFunds).toEqual({ fixed_income: 100005, gold: 7 });
+        expect(calculateZakat({ ...data, madhab: 'bradford' }).totalAssets).toBeCloseTo(130012);
     });
 
     it('adds to what was already entered and leaves switches on', () => {

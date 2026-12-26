@@ -24,8 +24,9 @@ import { HANBALI_CONFIG } from './hanbali';
 import { AMJA_CONFIG } from './amja';
 import { TAHIR_ANWAR_CONFIG } from './tahir_anwar';
 import { QARADAWI_CONFIG } from './qaradawi';
+import { UK_NZF_CONFIG } from './uk_nzf';
 
-export { bradford, HANAFI_CONFIG, SHAFII_CONFIG, MALIKI_CONFIG, HANBALI_CONFIG, AMJA_CONFIG, TAHIR_ANWAR_CONFIG, QARADAWI_CONFIG };
+export { bradford, HANAFI_CONFIG, SHAFII_CONFIG, MALIKI_CONFIG, HANBALI_CONFIG, AMJA_CONFIG, TAHIR_ANWAR_CONFIG, QARADAWI_CONFIG, UK_NZF_CONFIG };
 
 // =============================================================================
 // ZMCS Preset Registry
@@ -45,6 +46,9 @@ export const ZAKAT_PRESETS: Record<string, ZakatMethodologyConfig> = {
     'shafii': SHAFII_CONFIG,
     'maliki': MALIKI_CONFIG,
     'hanbali': HANBALI_CONFIG,
+
+    // Regional guidance
+    'uk_nzf': UK_NZF_CONFIG,
 };
 
 /** All available preset configurations as an array. */

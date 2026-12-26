@@ -84,7 +84,7 @@ export function BatchUploadDropzone({ onUploadComplete }: BatchUploadDropzonePro
                     (isUploading || isSuccess) && "pointer-events-none opacity-50"
                 )}
             >
-                <input {...getInputProps()} />
+                <input {...getInputProps({ "aria-label": "Choose financial documents" })} />
 
                 <div className="flex flex-col items-center gap-4">
                     <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center">
