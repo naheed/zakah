@@ -4,7 +4,8 @@ import {
     type FundType, type Madhab, type ZakatFormData, type ZakatMethodologyConfig,
 } from '../index';
 
-const PRESETS = Object.keys(ZAKAT_PRESETS) as Madhab[];
+/** The methodologies that predate v1.2.0. uk_nzf uses its fields, and has its own tests. */
+const PRESETS = (Object.keys(ZAKAT_PRESETS) as Madhab[]).filter((id) => id !== 'uk_nzf');
 const SHARES: Record<FundType, number> = { equity: 0.27, shariah: 0.26, property: 0.15, mixed: 0.5, fixed_income: 1, gold: 0.9 };
 
 /** A made-up methodology that uses every field added in v1.2.0. */

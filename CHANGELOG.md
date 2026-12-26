@@ -2,9 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Website: UK method] - 2026-12-25
+
+### Added
+- **A ninth method, for the UK**: "UK (based on NZF's published guidance)" counts pensions by fund type, 25% of long-term shares and all jewelry, and deducts up to 12 months of debt repayments. The National Zakat Foundation has not reviewed or endorsed it. The other eight methods give the same amounts as before. The new method is on the website only: the MCP server still offers eight. Questions about UK pensions by fund type, and amounts in pounds, are not on the website yet.
+
+### Fixed
+- **Step introductions**: Each step explains the rule of the method you chose. Every step except retirement showed Sheikh Joe Bradford's rule.
+
 ## [ZMCS 1.2.0] - 2026-12-25
 
-For people who write methodologies. No built-in methodology uses the new fields, so no Zakat amount changes.
+For people who write methodologies. No existing Zakat amount changes.
 
 ### Added
 - **Pensions by fund type**: the `underlying_assets` retirement method counts the zakatable share of what a pension fund holds, using `fund_rates` and `unspecified_fund_rate`.

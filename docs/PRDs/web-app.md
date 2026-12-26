@@ -31,7 +31,7 @@ It also serves **scholars and community leaders** who want to inspect, compare, 
 - **Bank Sync (Read-Only):** Connect financial accounts to pull current balances and holdings — read-only access, never login credentials.
 
 ### R2. Transparent Multi-Methodology Calculation & Exploration
-- **Eight Official Methodologies:** Sheikh Joe Bradford (default), AMJA, Imam Tahir Anwar, Dr. Yusuf Al-Qaradawi, Hanafi, Shafi'i, Maliki, and Hanbali — switchable at any time via a persistent indicator.
+- **Nine Built-in Methodologies:** Sheikh Joe Bradford (default), AMJA, Imam Tahir Anwar, Dr. Yusuf Al-Qaradawi, Hanafi, Shafi'i, Maliki, Hanbali, and one for the UK based on NZF's published guidance — switchable at any time via a persistent indicator.
 - **Theory vs. Practice Explorer (`/methodology`):** Compare any two methodologies side-by-side — both scholarly principles and live calculated results on the canonical Ahmed Family case study.
 - **Live Daily Nisab:** Applies the Nisab standard (`gold` or `silver`) of the selected methodology using daily metal prices, with an option to override in Settings.
 

@@ -3,12 +3,18 @@ const SWISSQUOTE_API_URL = "https://forex-data-feed.swissquote.com/public-quotes
 const REQUEST_TIMEOUT_MS = 8000;
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
+export interface PoundPrices {
+    gold_price: number;
+    silver_price: number;
+}
+
 export interface NisabRow {
     date: string;
     gold_price: number;
     silver_price: number;
     currency: string;
-    meta: { source: string; ratio: number; fetched_at?: string };
+    /** gbp holds the same prices in pounds. It is left out when the pound quotes fail. */
+    meta: { source: string; ratio: number; fetched_at?: string; gbp?: PoundPrices };
 }
 
 function isReasonablePrice(symbol: "XAU" | "XAG", price: number): boolean {
@@ -47,8 +53,8 @@ interface SwissquoteEntry {
     ts?: number;
 }
 
-async function fetchSwissquote(symbol: "XAU" | "XAG"): Promise<{ price: number; updatedAt: Date }> {
-    const response = await fetch(`${SWISSQUOTE_API_URL}/${symbol}/USD`, {
+async function fetchSwissquote(symbol: "XAU" | "XAG", currency: "USD" | "GBP" = "USD"): Promise<{ price: number; updatedAt: Date }> {
+    const response = await fetch(`${SWISSQUOTE_API_URL}/${symbol}/${currency}`, {
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     if (!response.ok) throw new Error(`Failed to fetch Swissquote ${symbol}: ${response.status}`);
@@ -105,8 +111,24 @@ export async function fetchSwissquotePrices(): Promise<NisabRow> {
     };
 }
 
-/** Current gold and silver prices in USD per troy ounce. */
+/** Current gold and silver prices in pounds per troy ounce, or undefined so that a failure never blocks the dollar prices. */
+async function fetchPoundPrices(): Promise<PoundPrices | undefined> {
+    try {
+        const [gold, silver] = await Promise.all([fetchSwissquote("XAU", "GBP"), fetchSwissquote("XAG", "GBP")]);
+        return { gold_price: gold.price, silver_price: silver.price };
+    } catch (error) {
+        console.warn("Pound prices are not available:", error);
+        return undefined;
+    }
+}
+
+/** Current gold and silver prices in USD per troy ounce, with the pound prices in meta.gbp. */
 export async function fetchSpotPrices(): Promise<NisabRow> {
+    const [row, gbp] = await Promise.all([fetchDollarPrices(), fetchPoundPrices()]);
+    return gbp ? { ...row, meta: { ...row.meta, gbp } } : row;
+}
+
+async function fetchDollarPrices(): Promise<NisabRow> {
     try {
         const [gold, silver] = await Promise.all([fetchSpot("XAU"), fetchSpot("XAG")]);
         const oldest = new Date(Math.min(gold.updatedAt.getTime(), silver.updatedAt.getTime()));

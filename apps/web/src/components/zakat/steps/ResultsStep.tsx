@@ -15,11 +15,14 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZakatFormData, formatCurrency, formatPercent, Madhab, EnhancedAssetBreakdown, createZakatReport, toDay } from "@zakatflow/core";
+import { AssetItem, ZakatFormData, formatCurrency, formatPercent, Madhab, EnhancedAssetBreakdown, createZakatReport, toDay } from "@zakatflow/core";
 import { StepHeader } from "../StepHeader";
 import { InfoCard } from "../InfoCard";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, WarningCircle, DownloadSimple, ArrowCounterClockwise, GearSix, SignIn, ShareNetwork, CaretDown, CaretUp, PencilSimple, EnvelopeSimple, WhatsappLogo, XLogo, FacebookLogo, Copy, Check, Heart, Sparkle, Users, Warning, FileText, Table } from "@phosphor-icons/react";
+import { SubtotalNotice } from "../SubtotalNotice";
+import { useNisab } from "@/hooks/useNisab";
+import { toDollars } from "@/lib/region";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect, useRef } from "react";
 import { CharityRecommendations } from "../CharityRecommendations";
@@ -94,10 +97,12 @@ interface ResultsStepProps {
       exemptAssets: number;
     };
     enhancedBreakdown: EnhancedAssetBreakdown;
+    unassessedAssets?: AssetItem[];
   };
   calculationName?: string;
   savedCalculationId?: string;
   onCalculationSaved?: (id: string) => void;
+  onStartOver?: () => void;
   onEditCalculation?: () => void;
 }
 
@@ -108,6 +113,7 @@ export function ResultsStep({
   calculationName,
   savedCalculationId,
   onCalculationSaved,
+  onStartOver,
   onEditCalculation
 }: ResultsStepProps) {
   const { toast } = useToast();
@@ -138,6 +144,7 @@ export function ResultsStep({
   } = calculations;
   // useReferral hook for stats
   const { stats, fetchStats, referralCode } = useReferral();
+  const { data: priceRow, isLoading: pricesLoading } = useNisab();
   const metalPrices = useMetalPrices();
   useEffect(() => {
     fetchStats();
@@ -151,8 +158,12 @@ export function ResultsStep({
 
   // Track anonymous usage metrics when results are shown
   useEffect(() => {
-    trackCalculation({ totalAssets, zakatDue });
-  }, [totalAssets, zakatDue, trackCalculation]);
+    if (pricesLoading) return;
+    trackCalculation({
+      totalAssets: toDollars(totalAssets, priceRow, currency),
+      zakatDue: toDollars(zakatDue, priceRow, currency),
+    });
+  }, [totalAssets, zakatDue, priceRow, pricesLoading, currency, trackCalculation]);
 
   // Fetch saved calculations for YoY chart
   useEffect(() => {
@@ -161,15 +172,19 @@ export function ResultsStep({
     }
   }, [user, refreshCalculations]);
 
-  const { markReportReady, savedCalculationId: contextSavedCalculationId, setSavedCalculationId } = useZakatPersistence();
+  const { resetCalculator, markReportReady, savedCalculationId: contextSavedCalculationId, setSavedCalculationId } = useZakatPersistence();
   const { saveCalculation, updateCalculation, canSave } = useSavedCalculations();
   const saveAttempted = useRef(false);
+  // This step stays on screen while it fades out, and must not report on the emptied form
+  const isResetting = useRef(false);
 
   // Use prop if available (legacy/prop-drilling), otherwise context
   const activeSavedId = savedCalculationId || contextSavedCalculationId;
 
   // Mark report as ready and Auto-Save when viewing results
   useEffect(() => {
+    if (isResetting.current) return;
+
     // 1. Mark ready (UI state)
     markReportReady();
 
@@ -236,7 +251,10 @@ export function ResultsStep({
   };
 
   const handleReset = () => {
-    window.location.reload();
+    isResetting.current = true;
+    resetCalculator();
+    onStartOver?.();
+    window.scrollTo({ top: 0 });
   };
 
   const handleDownloadCSV = () => {
@@ -261,7 +279,7 @@ export function ResultsStep({
   };
 
   // Empty state guard — no data to show
-  if (totalAssets === 0 && zakatDue === 0 && totalLiabilities === 0) {
+  if (totalAssets === 0 && zakatDue === 0 && totalLiabilities === 0 && !calculations.unassessedAssets?.length) {
     return (
       <div className="max-w-md mx-auto text-center py-20 space-y-6 animate-fade-in">
         <div className="w-16 h-16 rounded-full bg-muted/50 flex items-center justify-center mx-auto">
@@ -298,7 +316,7 @@ export function ResultsStep({
             </span>
             {metalPrices.lastUpdated && (
               <span className="text-xs text-muted-foreground bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 px-2 py-0.5 rounded">
-                Gold: {formatCurrency(metalPrices.goldPrice, "USD", 2)}/oz • Silver: {formatCurrency(metalPrices.silverPrice, "USD", 2)}/oz
+                Gold: {formatCurrency(metalPrices.goldPrice, currency, 2)}/oz • Silver: {formatCurrency(metalPrices.silverPrice, currency, 2)}/oz
               </span>
             )}
           </div>
@@ -336,9 +354,25 @@ export function ResultsStep({
             </DropdownMenu>
 
             {/* Reset Button */}
-            <Button variant="outline" size="icon" className="w-10 px-0" onClick={handleReset} title="Start Over">
-              <ArrowCounterClockwise className="h-4 w-4" />
-            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="outline" size="icon" className="w-10 px-0" title="Start Over" aria-label="Start over">
+                  <ArrowCounterClockwise className="h-4 w-4" />
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Start over?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This clears the amounts and choices in this calculation. Reports you already saved stay.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleReset}>Start over</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
 
             {/* Hidden Trigger for Save Dialog to integrate with Dropdown */}
             {user && (
@@ -365,6 +399,8 @@ export function ResultsStep({
           reportId={savedCalculationId ? `ZF-${savedCalculationId.slice(0, 6).toUpperCase()}` : undefined}
         />
 
+        <SubtotalNotice items={calculations.unassessedAssets} currency={currency} />
+
         <ReportHero
           zakatDue={zakatDue}
           totalAssets={totalAssets}
@@ -373,6 +409,7 @@ export function ResultsStep({
           currency={currency}
           isAboveNisab={isAboveNisab}
           madhab={data.madhab || 'bradford'}
+          zakatRate={zakatRate}
         />
 
         {/* Methodology Comparison Table */}

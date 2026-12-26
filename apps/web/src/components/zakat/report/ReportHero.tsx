@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { formatCurrency, Madhab } from "@zakatflow/core";
+import { formatCurrency, getMethodologyDisplayName, Madhab } from "@zakatflow/core";
 import { SealCheck, Minus, Equals, BookOpen } from "@phosphor-icons/react";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { cn } from "@/lib/utils";
@@ -29,6 +29,8 @@ interface ReportHeroProps {
     currency: string;
     isAboveNisab: boolean;
     madhab: string;
+    /** 0.025 for a lunar year, slightly more for a solar year */
+    zakatRate?: number;
 }
 
 export function ReportHero({
@@ -39,6 +41,7 @@ export function ReportHero({
     currency,
     isAboveNisab,
     madhab,
+    zakatRate = 0.025,
     className
 }: ReportHeroProps & { className?: string }) {
     // Format helpers
@@ -46,7 +49,11 @@ export function ReportHero({
     const decimalZakat = (zakatDue % 1).toFixed(2).substring(1); // .00
 
     // Madhab Label
-    const madhabLabel = madhab ? (madhab.charAt(0).toUpperCase() + madhab.slice(1) + " Methodology") : "Standard Methodology";
+    // Ids such as uk_nzf are not readable, so those use the display name
+    const madhabName = madhab.includes("_") ? getMethodologyDisplayName(madhab as Madhab) : madhab.charAt(0).toUpperCase() + madhab.slice(1);
+    const madhabLabel = madhab ? `${madhabName} Methodology` : "Standard Methodology";
+
+    const rateLabel = `${Number((zakatRate * 100).toFixed(3))}%`;
 
     // Animation Variants
     const containerVariants = {
@@ -104,7 +111,7 @@ export function ReportHero({
 
                     <div className="pt-4 mt-2">
                         <p className="text-sm text-muted-foreground font-medium leading-relaxed">
-                            This amount represents 2.5% of your zakatable wealth, purified and ready for distribution to those in need.
+                            This amount represents {rateLabel} of your zakatable wealth, purified and ready for distribution to those in need.
                         </p>
                     </div>
                 </motion.div>

@@ -18,6 +18,8 @@
 import { useState, useEffect, useRef, ReactNode } from "react";
 import { Input } from "@/components/ui/input";
 import { parseMathExpression } from "@zakatflow/core";
+import { useCurrency } from "@/hooks/useCurrency";
+import { currencySymbol } from "@/lib/region";
 import { cn } from "@/lib/utils";
 import { FileDoc, CaretDown } from "@phosphor-icons/react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -57,12 +59,14 @@ export function CurrencyInput({
   householdDescription,
   isHousehold = false,
   placeholder = "0",
-  currency = "$",
+  currency: symbol,
   className,
   fieldName,
   documentContributions = [],
   testId,
 }: CurrencyInputProps) {
+  const appCurrency = useCurrency();
+  const currency = symbol ?? currencySymbol(appCurrency);
   // Helper: strip commas from a string for numeric parsing
   const stripCommas = (str: string) => str.replace(/,/g, '');
 
@@ -245,7 +249,7 @@ export function CurrencyInput({
           <CollapsibleTrigger className="flex items-center gap-1.5 text-xs text-primary hover:underline w-full">
             <FileDoc className="w-3 h-3" weight="fill" />
             <span>
-              Includes ${totalFromDocs.toLocaleString()} from {documentContributions.length} document{documentContributions.length > 1 ? 's' : ''}
+              Includes {currency}{totalFromDocs.toLocaleString()} from {documentContributions.length} document{documentContributions.length > 1 ? 's' : ''}
             </span>
             <CaretDown className={cn(
               "w-3 h-3 transition-transform ml-auto",
@@ -263,14 +267,14 @@ export function CurrencyInput({
                     {contribution.institutionName || contribution.documentName}
                   </span>
                   <span className="font-medium text-foreground shrink-0">
-                    ${contribution.amount.toLocaleString()}
+                    {currency}{contribution.amount.toLocaleString()}
                   </span>
                 </div>
               ))}
               <div className="flex items-center justify-between text-sm pt-2 border-t border-border">
                 <span className="text-muted-foreground">Total from documents</span>
                 <span className="font-medium text-foreground">
-                  ${totalFromDocs.toLocaleString()}
+                  {currency}{totalFromDocs.toLocaleString()}
                 </span>
               </div>
             </div>

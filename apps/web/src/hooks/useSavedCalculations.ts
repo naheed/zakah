@@ -15,12 +15,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { getMetalPrices } from '@/lib/region';
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/runtimeClient';
 import type { Json } from '@/integrations/supabase/types';
 import { useAuth } from './useAuth';
 import { useEncryptionKeys } from './useEncryptionKeys';
-import { ZakatFormData, Madhab, defaultFormData, calculateZakat, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE } from '@zakatflow/core';
+import { ZakatFormData, Madhab, defaultFormData, calculateZakat } from '@zakatflow/core';
 import { useNisab } from './useNisab';
 import { useToast } from './use-toast';
 import { encryptData as encryptHistory, decryptData as decryptHistory } from '@/lib/unifiedEncryption';
@@ -72,8 +73,10 @@ export function useSavedCalculations() {
   const { toast } = useToast();
   const { isReady, encrypt, decrypt } = useEncryptionKeys();
   const { data: nisabData } = useNisab();
-  const liveSilverPrice = nisabData?.silver_price ?? SILVER_PRICE_PER_OUNCE;
-  const liveGoldPrice = nisabData?.gold_price ?? GOLD_PRICE_PER_OUNCE;
+  const calculate = useCallback((formData: ZakatFormData) => {
+    const { silver, gold } = getMetalPrices(nisabData, formData.currency);
+    return calculateZakat(formData, silver, gold);
+  }, [nisabData]);
   const [calculations, setCalculations] = useState<SavedCalculation[]>([]);
   const [loading, setLoading] = useState(false);
   // Whose calculations have loaded: a user ID, or 'guest'
@@ -117,7 +120,7 @@ export function useSavedCalculations() {
               let isAboveNisab = decrypted?.isAboveNisab;
 
               if (zakatDue === undefined && decrypted?.formData) {
-                const res = calculateZakat(decrypted.formData, liveSilverPrice, liveGoldPrice);
+                const res = calculate(decrypted.formData);
                 zakatDue = res.zakatDue;
                 isAboveNisab = res.isAboveNisab;
               }
@@ -270,7 +273,7 @@ export function useSavedCalculations() {
     setLoading(false);
     isFetchingRef.current = false;
     hasFetchedRef.current = true;
-  }, [user, toast, isReady, decrypt, liveSilverPrice, liveGoldPrice]);
+  }, [user, toast, isReady, decrypt, calculate]);
 
   // Trigger initial fetch when user state is resolved or guest mode
   // This ensures the calculations list is populated on mount
@@ -292,7 +295,7 @@ export function useSavedCalculations() {
     formData: ZakatFormData,
     existingId?: string // Optional ID for updates/local logic
   ) => {
-    const result = calculateZakat(formData, liveSilverPrice, liveGoldPrice);
+    const result = calculate(formData);
 
     // 1. Guest Mode: Save to Local History
     if (!user) {

@@ -25,6 +25,8 @@
  * - Footer: Purification + Impact
  */
 
+import { formatHijri } from "@zakatflow/core";
+import { getSubtotalNote } from "@/lib/region";
 import React from "react";
 import {
     Document,
@@ -427,6 +429,7 @@ export interface ZakatPDFDataV2 {
     enhancedBreakdown: EnhancedAssetBreakdown;
     generatedAt: string;
     generatedAtHijri: string;
+    subtotalNote?: string | null;
     reportId: string;
     referralCode?: string;
     formData?: ZakatFormData;
@@ -537,6 +540,10 @@ export function ZakatPDFDocumentV2({
                     </View>
                 </View>
 
+                {data.subtotalNote && (
+                    <Text style={{ fontSize: 9, fontWeight: 700, padding: 8, marginBottom: 10, backgroundColor: "#FEF3C7", color: "#78350F", borderRadius: 4 }}>{data.subtotalNote}</Text>
+                )}
+
                 {/* Hero */}
                 <View style={styles.heroSection}>
                     {/* Action Card */}
@@ -554,7 +561,7 @@ export function ZakatPDFDocumentV2({
                             </Text>
                         </View>
                         <Text style={styles.actionText}>
-                            This amount represents 2.5% of your zakatable wealth, purified and ready for distribution to those in need.
+                            This amount represents {Number((data.zakatRate * 100).toFixed(3))}% of your zakatable wealth, purified and ready for distribution to those in need.
                         </Text>
                     </View>
 
@@ -741,7 +748,7 @@ export async function generateZakatPDFV2(
                 calculationMode: data.madhab,
                 calculationModeLabel: getMethodologyDisplayName(data.madhab || 'bradford'),
                 madhabLabel: getMethodologyDisplayName(data.madhab || 'bradford'),
-                zakatRate: data.isSimpleMode ? 0.025 : 0.0257, // Approx
+                zakatRate: calculations.zakatRate,
                 grossAssets: calculations.totalAssets || 0,
                 totalZakatableAssets: calculations.netZakatableWealth + calculations.totalLiabilities, // Approx
                 totalLiabilities: calculations.totalLiabilities || 0,
@@ -754,7 +761,8 @@ export async function generateZakatPDFV2(
                 enhancedBreakdown: calculations.enhancedBreakdown as EnhancedAssetBreakdown, // Use actual breakdown!
                 madhab: data.madhab, // Pass methodology for rule explanations
                 generatedAt: new Date().toLocaleDateString(),
-                generatedAtHijri: "1447 AH",
+                generatedAtHijri: formatHijri(new Date()),
+                subtotalNote: getSubtotalNote(calculations, amount => formatCurrency(amount, data.currency)),
                 reportId: report.meta.reportId, // Use ID from report object
                 formData: data, // Pass in original form payload for liability itemization
                 referralStats: referralStats || undefined,

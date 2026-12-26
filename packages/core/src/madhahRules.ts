@@ -42,7 +42,7 @@ export interface MadhhabRules {
     description: string;
     jewelryZakatable: boolean;
     debtDeductionMethod: 'full' | 'none' | 'twelve_month' | 'current_due';
-    retirementMethod: 'gross' | 'net_accessible' | 'bradford_exempt' | 'full';
+    retirementMethod: 'gross' | 'net_accessible' | 'bradford_exempt' | 'full' | 'fund_share';
     passiveInvestmentRate: number;
 }
 
@@ -118,6 +118,15 @@ export const MADHAB_RULES: Record<Madhab, MadhhabRules> = {
         debtDeductionMethod: 'twelve_month',
         retirementMethod: 'net_accessible',
         passiveInvestmentRate: 0.30, // AAOIFI proxy (he accepts as valid alternative)
+    },
+    uk_nzf: {
+        name: 'uk_nzf',
+        displayName: "UK (based on NZF's published guidance)",
+        description: 'For the UK: jewelry zakatable, 25% of long-term shares, pensions by fund type, up to 12 months of debt repayments. Not reviewed or endorsed by NZF',
+        jewelryZakatable: true,
+        debtDeductionMethod: 'twelve_month',
+        retirementMethod: 'fund_share',
+        passiveInvestmentRate: 0.25,
     },
 };
 
@@ -219,6 +228,25 @@ export function getScholarlyDifferences(
         });
     }
 
+    if (madhab === 'uk_nzf') {
+        differences.push({
+            topic: 'Long-term Shares',
+            appliedOpinion: '25% of market value',
+            madhhabOpinion: '100% of market value (other schools)',
+            supportingScholars: ["NZF's published guidance"],
+            methodologyLink: '/methodology#stocks',
+            basis: 'A shortcut for the zakatable assets of the companies you hold shares in',
+        });
+        differences.push({
+            topic: 'Pensions',
+            appliedOpinion: 'Zakatable share of the fund, at any age',
+            madhhabOpinion: 'Net accessible value (other schools)',
+            supportingScholars: ["NZF's published guidance"],
+            methodologyLink: '/methodology#retirement',
+            basis: 'The money in the fund is treated as owned, so Zakat is due each year on its zakatable assets',
+        });
+    }
+
     // Jewelry: Hanafi/Bradford/Tahir differ from majority
     if (rules.jewelryZakatable) {
         differences.push({
@@ -227,6 +255,7 @@ export function getScholarlyDifferences(
             madhhabOpinion: 'Exempt (majority view)',
             supportingScholars: madhab === 'bradford' ? ['Sheikh Joe Bradford'] :
                 madhab === 'tahir_anwar' ? ['Imam Tahir Anwar', 'Hanafi scholars'] :
+                    madhab === 'uk_nzf' ? ["NZF's published guidance", 'Hanafi scholars'] :
                     ['Hanafi scholars'],
             methodologyLink: '/methodology#metals',
             basis: 'Gold and silver retain monetary nature regardless of form',
@@ -310,6 +339,7 @@ export function getAssetRuleExplanations(madhab: Madhab, data?: ZakatFormData) {
 
 function getRetirementExplanation(rules: MadhhabRules, data?: ZakatFormData) {
     if (rules.retirementMethod === 'full') return { ruling: "100%", sub: "Full Vested Balance" };
+    if (rules.retirementMethod === 'fund_share') return { ruling: "Mixed", sub: "Zakatable Share of Each Fund" };
     if (rules.retirementMethod !== 'bradford_exempt') {
         return { ruling: "Accessible", sub: "Net Accessible (After Tax/Penalty)" };
     }

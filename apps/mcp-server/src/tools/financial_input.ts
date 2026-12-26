@@ -19,6 +19,11 @@ import { z } from "zod";
 import { defaultFormData, ZAKAT_PRESETS, ZakatFormData } from "@zakatflow/core";
 import { type MetalPrices, perGram } from "../prices.js";
 
+/**
+ * The methods this server offers. uk_nzf is on the website only: the server takes US dollars and
+ * US accounts, and its app review covers these eight. Every tool must list methods from here,
+ * not from ZAKAT_PRESETS.
+ */
 export const MADHAB_IDS = ['bradford', 'hanafi', 'shafii', 'maliki', 'hanbali', 'amja', 'qaradawi', 'tahir_anwar'] as const;
 
 const methodsWhere = (counted: boolean) =>

@@ -15,6 +15,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { useCurrency } from "@/hooks/useCurrency";
+import { currencySymbol } from "@/lib/region";
 import { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -82,6 +84,8 @@ export function ExtractionReview({ initialData, onConfirm, onCancel, isSaving = 
         ]);
     };
 
+    const symbol = currencySymbol(useCurrency());
+
     const handleConfirm = () => {
         if (!institutionName.trim()) {
             return;
@@ -127,7 +131,7 @@ export function ExtractionReview({ initialData, onConfirm, onCancel, isSaving = 
                             </CardDescription>
                         </div>
                         <Badge variant="outline" className="text-base px-3 py-1 font-mono">
-                            Total: ${totalValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                            Total: {symbol}{totalValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                         </Badge>
                     </div>
                 </CardHeader>

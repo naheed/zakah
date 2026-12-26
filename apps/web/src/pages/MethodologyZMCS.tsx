@@ -422,7 +422,7 @@ export function MethodologyZMCS() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Official Calculation Standards</CardTitle>
+                        <CardTitle>Built-in Calculation Standards</CardTitle>
                         <CardDescription>
                             Presets maintained by the ZakatFlow team based on authoritative scholarly sources.
                         </CardDescription>
@@ -452,7 +452,7 @@ export function MethodologyZMCS() {
                                                 <TableCell>
                                                     {preset.meta.tier === 'official' ? (
                                                         <Badge variant="default" className="bg-primary/10 text-primary border-primary/20 hover:bg-primary/20 flex w-fit gap-1 items-center pl-1 pr-2">
-                                                            <CheckCircle weight="fill" className="w-3.5 h-3.5" /> Official
+                                                            <CheckCircle weight="fill" className="w-3.5 h-3.5" /> Built-in
                                                         </Badge>
                                                     ) : (
                                                         <Badge variant="secondary" className="flex w-fit gap-1 items-center pl-1 pr-2">

@@ -15,6 +15,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { useCurrency } from "@/hooks/useCurrency";
+import { currencySymbol } from "@/lib/region";
 import { CheckCircle, Trash, CaretDown, CaretUp } from "@phosphor-icons/react";
 import { useState } from "react";
 import { UploadedDocument, fieldDisplayNames, fieldToStepMapping } from "@zakatflow/core";
@@ -35,6 +37,8 @@ export function UploadedDocumentCard({
 }: UploadedDocumentCardProps) {
   const [isExpanded, setIsExpanded] = useState(!compact);
 
+  const currency = useCurrency();
+
   // Filter extracted data to show only relevant fields
   const displayData = Object.entries(document.extractedData).filter(([key, value]) => {
     if (typeof value !== "number" || value === 0) return false;
@@ -48,6 +52,7 @@ export function UploadedDocumentCard({
     return null; // Don't render if no relevant fields for this step
   }
 
+  const symbol = currencySymbol(currency);
   const totalValue = displayData.reduce((sum, [, value]) => sum + (value as number), 0);
 
   return (
@@ -88,7 +93,7 @@ export function UploadedDocumentCard({
           <div className="flex items-center gap-2 shrink-0">
             {compact && (
               <span className="text-sm font-medium text-chart-1">
-                ${totalValue.toLocaleString()}
+                {symbol}{totalValue.toLocaleString()}
               </span>
             )}
             {compact && (

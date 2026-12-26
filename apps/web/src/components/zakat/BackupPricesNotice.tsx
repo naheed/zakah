@@ -18,10 +18,12 @@
 import { formatCurrency } from "@zakatflow/core";
 import { Warning } from "@phosphor-icons/react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useCurrency } from "@/hooks/useCurrency";
 import { useMetalPrices } from "@/hooks/useMetalPrices";
 
 /** Says that amounts rest on approximate prices. Shows nothing when the day's prices loaded. */
 export function BackupPricesNotice() {
+  const currency = useCurrency();
   const { goldPrice, silverPrice, isBackup } = useMetalPrices();
   if (!isBackup) return null;
 
@@ -29,8 +31,8 @@ export function BackupPricesNotice() {
     <Alert>
       <Warning className="h-4 w-4" weight="fill" aria-hidden />
       <AlertDescription>
-        We couldn't load today's metal prices, so we used approximate ones: gold {formatCurrency(goldPrice, "USD", 2)} and
-        silver {formatCurrency(silverPrice, "USD", 2)} per ounce. They affect the nisab and any gold or silver entered by
+        We couldn't load today's metal prices, so we used approximate ones: gold {formatCurrency(goldPrice, currency, 2)} and
+        silver {formatCurrency(silverPrice, currency, 2)} per ounce. They affect the nisab and any gold or silver entered by
         weight. Reload the page to try again.
       </AlertDescription>
     </Alert>

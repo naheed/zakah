@@ -15,6 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { isUK } from "@/lib/region";
 import { useState } from "react";
 import { ZakatFormData } from "@zakatflow/core";
 import { preciousMetalsContent } from "@/content/steps";
@@ -64,7 +65,7 @@ export function PreciousMetalsStep({ data, updateData, uploadedDocuments, onDocu
           </TabsTrigger>
           <TabsTrigger value="value" className="gap-2 h-10 min-h-[40px] touch-manipulation">
             <CurrencyDollar weight="duotone" className="w-4 h-4" />
-            Enter USD Value
+            {isUK(data) ? "Enter Value (£)" : "Enter USD Value"}
           </TabsTrigger>
         </TabsList>
 

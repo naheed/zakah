@@ -364,7 +364,7 @@ export function ZakatSankeyChart({
                 {formatCurrency(link.value, currency)}
               </div>
               <div className="text-[10px] text-muted-foreground mt-1 italic">
-                {link.type === 'zakat' && "2.5% Contribution"}
+                {link.type === 'zakat' && "Zakat"}
                 {link.type === 'retained' && "Retained Wealth"}
                 {link.type === 'exempt' && "Exempt Amount"}
                 {link.type === 'liability' && "Liability Deduction"}
@@ -382,7 +382,8 @@ export function ZakatSankeyChart({
               if (node.id === "Zakat_Due") return `Zakat\n${val}`;
               if (node.id === "Exempt") return `Exempt\n${val}`;
               // Truncate long source names
-              const name = (node.displayName || node.id).substring(0, 10);
+              const fullName = node.displayName || node.id;
+              const name = fullName.length > 11 ? `${fullName.slice(0, 10).trimEnd()}…` : fullName;
               return `${name}\n${val}`;
             }
             // Desktop

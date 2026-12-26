@@ -15,18 +15,22 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { GOLD_PRICE_PER_OUNCE, SILVER_PRICE_PER_OUNCE } from '@zakatflow/core';
+import { getMetalPrices } from '@/lib/region';
+import { useCurrency } from './useCurrency';
 import { useNisab } from './useNisab';
 
-/** The gold and silver prices that the calculation uses, in USD per troy ounce. */
+/** The gold and silver prices that the calculation uses, per troy ounce, in the currency the person chose. */
 export function useMetalPrices() {
+    const currency = useCurrency();
     const { data, isLoading } = useNisab();
+    const { gold, silver, isLive } = getMetalPrices(data, currency);
     return {
-        goldPrice: data?.gold_price ?? GOLD_PRICE_PER_OUNCE,
-        silverPrice: data?.silver_price ?? SILVER_PRICE_PER_OUNCE,
+        goldPrice: gold,
+        silverPrice: silver,
         /** The day the prices are from (YYYY-MM-DD), or null for the built-in backup prices. */
-        lastUpdated: data?.date ?? null,
+        lastUpdated: isLive ? data?.date ?? null : null,
+        isLoading,
         /** The day's prices could not be loaded. False while they are still loading. */
-        isBackup: !data && !isLoading,
+        isBackup: !isLive && !isLoading,
     };
 }
