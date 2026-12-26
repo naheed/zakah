@@ -14,6 +14,12 @@ All notable changes to this project will be documented in this file.
 - **Signed-out page**: Two lines of text no longer overlap at the bottom of a phone.
 - **Boxes**: The border of every box that people type in is dark enough to see.
 
+## [Website: guidance matches the chosen method] - 2026-12-26
+
+### Fixed
+- **Land held as an investment**: The Maliki, Hanbali, AMJA and Imam Tahir Anwar methods showed Sheikh Joe Bradford's rule, that it is exempt each year. These methods count it, and the guidance now says so. It also says so for Hanafi, Shafi'i and Al-Qaradawi, where it was left out.
+- **Crypto**: The AMJA, Al-Qaradawi and Imam Tahir Anwar methods showed Sheikh Joe Bradford's rule for liquidity pools. They count these in full.
+
 ## [Website: start from a new account] - 2026-12-26
 
 ### Fixed
