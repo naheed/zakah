@@ -1010,12 +1010,13 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
-      get_recursive_referral_stats: {
-        Args: { p_referral_code: string; p_session_hash?: string }
+      get_invite_totals: {
+        Args: { p_codes: string[] }
         Returns: {
-          total_assets_calculated: number
-          total_referrals: number
-          total_zakat_calculated: number
+          people: number
+          people_in_totals: number
+          total_assets: number
+          total_zakat: number
         }[]
       }
       increment_referral_aggregate: {
