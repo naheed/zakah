@@ -150,7 +150,7 @@ describe('RetirementStep for someone who left their job at 55 or later', () => {
     expect(calculateZakat(latest).totalAssets).toBe(0);
   });
 
-  it.each([['uk_nzf', false], ['tahir_anwar', false], ['hanafi', true]] as const)('is asked in %s only if the config has the rule', (madhab, asked) => {
+  it.each([['uk_nzf', false], ['tahir_anwar', false], ['hanafi', false], ['maliki', true]] as const)('is asked in %s only if the config has the rule', (madhab, asked) => {
     render(<Harness initial={{ madhab }} />);
     expect(!!screen.queryByRole('switch', { name: /leave an employer/i })).toBe(asked);
   });

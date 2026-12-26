@@ -29,7 +29,7 @@ import { ZakatMethodologyConfig } from '../types';
 // KEY DISTINGUISHING FEATURES:
 //   - Jewelry: EXEMPT (personal adornment not zakatable — majority view)
 //   - Debt: NO deduction whatsoever (debts do not prevent Zakat obligation)
-//   - Retirement: Net accessible
+//   - Retirement: Full vested balance
 //   - Investments: 100% market value
 //   - Nisab: Some Shafi'i scholars prefer gold standard (higher threshold)
 //
@@ -39,14 +39,14 @@ export const SHAFII_CONFIG: ZakatMethodologyConfig = {
     meta: {
         id: 'shafii-standard',
         name: "Shafi'i",
-        version: '1.1.1',
+        version: '1.2.0',
         zmcs_version: '1.3.0',
         author: 'ZakatFlow Official',
-        description: "Classical Shafi'i: jewelry exempt, NO debt deduction, net accessible retirement, 100% investments.",
+        description: "Classical Shafi'i: jewelry exempt, NO debt deduction, full vested retirement balance, 100% investments.",
         ui_label: "Shafi'i",
         ui_summary: 'Debts are not taken off. Jewelry is left out.',
         tier: 'official',
-        tooltip: "Classical Shafi'i: jewelry exempt, NO debt deduction, net accessible retirement, 100% investments.",
+        tooltip: "Classical Shafi'i: jewelry exempt, NO debt deduction, full vested retirement balance, 100% investments.",
         reference: {
             authority: "Al-Nawawi (Al-Majmu' Sharh al-Muhadhdhab), Al-Shirazi (Al-Muhadhdhab fi Fiqh al-Imam al-Shafi'i)",
         },
@@ -97,14 +97,15 @@ export const SHAFII_CONFIG: ZakatMethodologyConfig = {
                 rate: 1.0,
                 conditions: ['personal_use'],
                 description: "Personal-use jewelry is EXEMPT from Zakat. Only gold/silver kept for trading or hoarding is zakatable.",
-                scholarly_basis: "Al-Nawawi in Al-Majmu' Sharh al-Muhadhdhab: jewelry used for permissible personal adornment is exempt from Zakat. Based on the practice of the Companions: 'A'ishah (raḍiya Allāhu 'anhā) used to care for orphan girls with gold jewelry and did not pay Zakat on it (Muwatta' Malik). Ibn 'Umar and Jābir also held this view. Al-Shirazi in Al-Muhadhdhab supports this ruling, classifying worn jewelry as personal-use goods (hawā'ij aṣliyya) rather than monetary wealth.",
+                scholarly_basis: "No Zakat is due on permitted jewelry that is worn, in the more accepted view of the school: Al-Majmu' 6/35 and Al-Hawi 3/272, as cited at dorar.net/feqhia/2134. Al-Majmu' 6/32 also reports a view of Al-Shafi'i that it is due. Reports say that Aisha did not pay it on the jewelry of the girls in her care. If the jewelry is more than is customary, Zakat is due on all of it (https://seekersguidance.org/answers/shafii-fiqh/must-women-pay-zakat-on-their-gold-jewelry/).",
             },
             description: 'Investment metals zakatable. Personal jewelry exempt (permissible use).',
             tooltip: 'Personal-use jewelry is EXEMPT from Zakat. Investment metals zakatable.',
             guidance: {
                 why: 'Jewelry that you wear is a personal belonging, like clothes. Companions of the Prophet did not pay Zakat on it. More than is customary, or jewelry kept as savings, does count.',
                 sources: [
-                    { title: "Al-Nawawi, Al-Majmu' Sharh al-Muhadhdhab" },
+                    { title: "Al-Nawawi, Al-Majmu' 6/35, as cited by Dorar", url: 'https://dorar.net/feqhia/2134' },
+                    { title: 'SeekersGuidance, Must Women Pay Zakat on Their Gold Jewelry?', url: 'https://seekersguidance.org/answers/shafii-fiqh/must-women-pay-zakat-on-their-gold-jewelry/' },
                 ],
                 basis: 'published',
             },
@@ -119,7 +120,7 @@ export const SHAFII_CONFIG: ZakatMethodologyConfig = {
                 vested_only: true,
             },
             description: 'Crypto fully zakatable as a store of value analogous to currency or trade goods.',
-            scholarly_basis: 'Contemporary Shafi\'i scholars apply qiyās (analogical reasoning) to classify cryptocurrency: if used as a medium of exchange, it takes the ruling of currency (nuqūd); if held for profit, it takes the ruling of trade goods (\'urūḍ al-tijāra). In either case, Zakat is due at market value. The key Shafi\'i principle is that any wealth (māl) with thamaniyya (monetary value recognized by people) is zakatable.',
+            scholarly_basis: "We found no published ruling of the school on the Zakat of cryptocurrency. Counting it at market value, as currency or as trade goods, is ZakatFlow's reading.",
             tooltip: 'Crypto fully zakatable as currency equivalent or trade goods.',
             guidance: {
                 why: "People accept it in payment and trade it, so it counts like money or like goods for sale. Either way it counts at today's value.",
@@ -133,7 +134,7 @@ export const SHAFII_CONFIG: ZakatMethodologyConfig = {
                 rate: 1.0,
                 treatment: 'market_value',
                 description: '100% of market value is zakatable. Stocks are viewed as trade goods.',
-                scholarly_basis: "Al-Nawawi in Al-Majmu': trade goods (\'urūḍ al-tijāra) are valued at their market price (al-qīma al-sūqiyya) on the day the Hawl is complete. Stocks represent fractional ownership in company assets and are classified as trade goods. The market price is the authoritative valuation.",
+                scholarly_basis: "Trade goods are zakatable at 2.5% of their value (Al-Majmu' 6/68, as cited at dorar.net/feqhia/2200). Classical books don't mention shares. Some modern scholars, such as Abu Zahra and Khallaf, count them as trade goods (https://ejournal.uin-malang.ac.id/index.php/jurisdictie/article/download/1734/pdf, p. 76). Applying that to the Shafi'i school is ZakatFlow's reading.",
             },
             reits_rate: 1.0,
             dividends: {
@@ -142,37 +143,39 @@ export const SHAFII_CONFIG: ZakatMethodologyConfig = {
                 description: 'Dividends zakatable.',
             },
             description: 'All investments at full market value.',
-            scholarly_basis: "Shafi'i fiqh: stocks are trade goods (\'urūḍ al-tijāra) valued at current market price. Al-Nawawi in Al-Majmu': the owner values trade goods at market price on the assessment date, not at cost.",
+            scholarly_basis: "Trade goods are valued at their market price when Zakat is due, not at what they cost (Al-Mawsu'a al-Fiqhiyya 23/275, as cited at dorar.net/feqhia/2194).",
             tooltip: '100% of market value is zakatable. Stocks are viewed as trade goods.',
             guidance: {
                 why: 'Shares are trade goods, so they count at their market price on your Zakat date, not at what you paid.',
+                basis: 'our_reading',
+            },
+        },
+
+        retirement: {
+            zakatability: 'full',
+            pension_vested_rate: 1.0,
+            roth_contributions_rate: 1.0,
+            roth_earnings_follow_traditional: true,
+            distributions_always_zakatable: true,
+            description: 'The full vested balance is zakatable at any age. Taxes and early withdrawal penalties are not deducted.',
+            scholarly_basis: "A SeekersGuidance answer that cites Al-Nawawi's Minhaj says that Zakat is due on the total in the fund, and that penalties or taxes are deducted only for an early withdrawal or cancellation (https://seekersguidance.org/answers/zakat/should-i-pay-zakat-on-a-401k-retirement-plan/).",
+            tooltip: 'The full vested balance is zakatable at any age. Taxes and penalties are not deducted.',
+            guidance: {
+                why: "The money is legally yours even while it is hard to reach. Taxes and penalties are due only if you take it out early, so they don't lower what you own today.",
                 sources: [
-                    { title: "Al-Nawawi, Al-Majmu' Sharh al-Muhadhdhab" },
+                    { title: 'SeekersGuidance, Should I pay Zakat on a 401(k) retirement plan?', url: 'https://seekersguidance.org/answers/zakat/should-i-pay-zakat-on-a-401k-retirement-plan/' },
                 ],
                 basis: 'published',
             },
         },
 
-        retirement: {
+        education_savings: {
             zakatability: 'net_accessible',
-            pension_vested_rate: 1.0,
-            penalty_rate: 0.10,
-            penalty_free_age: 59.5,
-            separation_age: 55,
-            tax_rate_source: 'user_input',
-            roth_contributions_rate: 1.0,
-            roth_earnings_follow_traditional: true,
-            roth_earnings_tax_free_age: 59.5,
-            distributions_always_zakatable: true,
-            description: 'Net accessible amount: balance minus taxes and penalties.',
-            scholarly_basis: "Contemporary Shafi'i application of the principle of milk tām (complete ownership) and qudrah 'ala al-taṣarruf (ability to dispose). Al-Nawawi in Al-Majmu' establishes that Zakat is due on wealth over which the owner has actual authority. Retirement funds with withdrawal restrictions are zakatable on the net amount one could actually access, deducting penalties and taxes that would be incurred upon withdrawal.",
-            tooltip: 'Net accessible amount: balance minus taxes and penalties.',
-            guidance: {
-                why: 'Zakat is due on wealth that you can really use. For a retirement account, that is what is left after tax and penalties.',
-                sources: [
-                    { title: "Al-Nawawi, Al-Majmu' Sharh al-Muhadhdhab" },
-                ],
-                basis: 'published',
+            description: 'Count what you could withdraw from a 529 plan today, after penalties, taxes and fees.',
+            scholarly_basis: "ZakatFlow's reading. We found no Shafi'i ruling on 529 plans, so this follows AMJA fatwa 82415.",
+            reference: {
+                authority: 'AMJA fatwa 82415',
+                url: 'https://www.amjaonline.org/fatwa/en/82415/college-savings-plan-and-zakat',
             },
         },
 
@@ -194,12 +197,12 @@ export const SHAFII_CONFIG: ZakatMethodologyConfig = {
             inventory_rate: 1.0,
             fixed_assets_rate: 0.0,
             description: 'Cash, receivables, inventory zakatable. Fixed assets exempt.',
-            scholarly_basis: "Al-Nawawi in Al-Majmu': trade goods (\'urūḍ al-tijāra) including inventory and receivables are valued at market price and are zakatable. Fixed assets used in production (ālāt al-ṣinā'a) are exempt as they are not items of trade. This follows the principle that only nāmī (growth-generating) wealth is zakatable.",
+            scholarly_basis: "Zakat is due on goods for sale, cash and debts that can be collected (dorar.net/feqhia/2200, citing Al-Majmu' 6/68). Equipment that is used and not sold is not trade goods.",
             tooltip: 'Cash, receivables, inventory zakatable. Fixed assets exempt.',
             guidance: {
                 why: 'Zakat is due on wealth that grows, such as goods for sale. Equipment is not for sale, so it is left out.',
                 sources: [
-                    { title: "Al-Nawawi, Al-Majmu' Sharh al-Muhadhdhab" },
+                    { title: "Al-Nawawi, Al-Majmu' 6/68, as cited by Dorar", url: 'https://dorar.net/feqhia/2200' },
                 ],
                 basis: 'published',
             },
@@ -211,12 +214,13 @@ export const SHAFII_CONFIG: ZakatMethodologyConfig = {
             bad_debt_on_recovery: true,
             bad_debt_past_years: true,
             description: 'Good debts (dayn on a solvent, acknowledging debtor) are fully zakatable. Bad debts (doubtful recovery) are not zakatable until actually recovered. Zakat is then due for every year the debt was owed.',
-            scholarly_basis: "Al-Nawawi in Al-Majmu': debts owed to you are classified by recoverability. A debt owed by a solvent, acknowledging debtor (mūsir muqirr) is treated as if the creditor holds the money — Zakat is due annually. A debt owed by an insolvent or denying debtor is like māl ḍimār (inaccessible wealth) — Zakat is deferred until recovery, and is then due for the years that passed, in the stronger view of the school. Each year counts what is left after the Zakat of the year before.",
+            scholarly_basis: 'A debt owed by someone who is able and willing to pay is zakatable every year (Tuhfat al-Muhtaj 3/335 and Nihayat al-Muhtaj 3/131, as cited at dorar.net/feqhia/2111). For one that is not expected back, Zakat waits until it is repaid and is then due for every past year, in the stronger view of the school (https://seekersguidance.org/answers/shafii-fiqh/is-zakat-obligatory-on-debts-that-are-not-expected-to-be-repaid/). Each year counts what is left after the Zakat of the year before.',
             tooltip: 'Good debts zakatable. Bad debts upon recovery, for every year they were owed.',
             guidance: {
                 why: 'A loan that will be repaid is as good as money you hold. A doubtful one waits until it is repaid. The stronger view in the school is that Zakat is then due for every year it was owed, each year on what is left after the Zakat of the year before.',
                 sources: [
-                    { title: "Al-Nawawi, Al-Majmu' Sharh al-Muhadhdhab" },
+                    { title: 'SeekersGuidance, Zakat on Debts Not Expected to Be Repaid', url: 'https://seekersguidance.org/answers/shafii-fiqh/is-zakat-obligatory-on-debts-that-are-not-expected-to-be-repaid/' },
+                    { title: 'Ibn Hajar al-Haytami, Tuhfat al-Muhtaj 3/335, as cited by Dorar', url: 'https://dorar.net/feqhia/2111' },
                 ],
                 basis: 'published',
             },
@@ -249,14 +253,14 @@ export const SHAFII_CONFIG: ZakatMethodologyConfig = {
                 taxes: 'none',
             },
             description: "NO debt deduction. Debts do not reduce Zakat liability in Shafi'i fiqh.",
-            scholarly_basis: "Shafi'i Position (Al-Nawawi, Al-Majmu' Sharh al-Muhadhdhab): Zakat is attached to the wealth itself ('ayn al-māl), independent of the owner's liabilities. The obligation arises from possessing Nisab, regardless of debt. Al-Nawawi: \"The correct view (al-ṣaḥīḥ) in our school is that debt does not prevent the obligation of Zakat.\" This is because Zakat is a right of the poor attached to the wealth, and the creditor's claim does not negate the poor's right.",
+            scholarly_basis: "Debt does not prevent Zakat, in the more apparent view of the school (Tuhfat al-Muhtaj 3/337, as cited by Egypt's Dar al-Ifta, https://www.dar-alifta.org/ar/fatwa/details/15928). The reason is that Zakat is attached to the wealth itself, not to what its owner owes.",
         },
         description: "Shafi'i: No debt deduction. Zakat obligation exists independently of the owner's debt situation.",
         tooltip: "NO debt deduction. Zakat obligation exists independently of the owner's debt situation.",
         guidance: {
             why: "Zakat is a right of the poor in the wealth itself. What you owe to someone else doesn't change that right.",
             sources: [
-                { title: "Al-Nawawi, Al-Majmu' Sharh al-Muhadhdhab" },
+                { title: 'Ibn Hajar al-Haytami, Tuhfat al-Muhtaj 3/337, as cited by Dar al-Ifta', url: 'https://www.dar-alifta.org/ar/fatwa/details/15928' },
             ],
             basis: 'published',
         },

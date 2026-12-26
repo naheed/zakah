@@ -32,13 +32,12 @@ import { ZakatMethodologyConfig } from '../types';
 //   - Debt: Full deduction (debts reduce strength of ownership)
 //   - Living expenses: One month only. Later months are not yet a debt.
 //   - Nisab: 87.48g gold or 612.36g silver, heavier than the other schools' 85g and 595g
-//   - Retirement: Net accessible (balance minus taxes/penalties)
+//   - Retirement: Full vested balance, with no tax or penalty deducted
 //   - Investments: 100% market value (trade goods)
 //
 // DIFFERENCE FROM IMAM TAHIR ANWAR:
-//   This config uses 'net_accessible' for retirement (mainstream contemporary
-//   Hanafi application), while Imam Tahir Anwar uses 'full' (strict strong
-//   ownership interpretation). Both are valid Hanafi positions.
+//   Both count the full vested retirement balance. They differ in debts: this
+//   config takes off 12 months of loan payments, his only this month's.
 //
 // =============================================================================
 
@@ -46,14 +45,14 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
     meta: {
         id: 'hanafi-standard',
         name: 'Hanafi',
-        version: '1.2.1',
+        version: '1.3.0',
         zmcs_version: '1.3.0',
         author: 'ZakatFlow Official',
-        description: 'Classical Hanafi: jewelry zakatable, full debt deduction, net accessible retirement, 100% investments.',
+        description: 'Classical Hanafi: jewelry zakatable, full debt deduction, full vested retirement balance, 100% investments.',
         ui_label: 'Hanafi',
         ui_summary: 'Jewelry counts. 12 months of mortgage and student loan payments are taken off.',
         tier: 'official',
-        tooltip: 'Classical Hanafi: jewelry zakatable, full debt deduction, net accessible retirement, 100% investments.',
+        tooltip: 'Classical Hanafi: jewelry zakatable, full debt deduction, full vested retirement balance, 100% investments.',
         reference: {
             authority: "Al-Kasani (Badai' al-Sanai'), Al-Marghinani (Al-Hidaya), Al-Sarakhsi (Al-Mabsut)",
         },
@@ -105,14 +104,15 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
                 rate: 1.0,
                 conditions: [],
                 description: 'Gold and silver jewelry is zakatable regardless of whether it is worn for adornment.',
-                scholarly_basis: 'Abu Hanifa: gold and silver are inherently monetary (thaman) and do not lose their zakatable nature when fashioned into jewelry. Al-Kasani in Badai\' al-Sanai\': "They are created as prices, and their nature does not change." Supported by the hadith of the woman with gold bracelets (Sunan Abu Dawud #1563): The Prophet ﷺ asked, "Do you pay Zakat on these?" She said no, and he said, "Would you like Allah to make you wear bracelets of fire?" Also narrated by Al-Tirmidhi #637.',
+                scholarly_basis: "The Hanafi school counts jewelry that is worn: Tabyin al-Haqa'iq 1/277 and Fath al-Qadir 2/215, as cited at dorar.net/feqhia/2134. In Sunan Abu Dawud 1563, the Prophet ﷺ asked a woman whose daughter wore two gold bangles whether she paid Zakat on them. When she said no, he warned her of two bangles of fire. Al-Albani graded it hasan (sunnah.com/abudawud:1563).",
             },
             description: 'All gold and silver is zakatable — investment and personal jewelry alike.',
             tooltip: 'All gold and silver is zakatable — investment and personal jewelry alike.',
             guidance: {
                 why: "Gold and silver are money by nature, and making jewelry from them doesn't change that.",
                 sources: [
-                    { title: "Al-Kasani, Badai' al-Sanai'" },
+                    { title: "Al-Zayla'i, Tabyin al-Haqa'iq 1/277, and Ibn al-Humam, Fath al-Qadir 2/215, as cited by Dorar", url: 'https://dorar.net/feqhia/2134' },
+                    { title: 'Sunan Abu Dawud 1563', url: 'https://sunnah.com/abudawud:1563' },
                 ],
                 basis: 'published',
             },
@@ -127,7 +127,7 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
                 vested_only: true,
             },
             description: 'Crypto classified as trade goods or currency — fully zakatable at market value on the assessment date.',
-            scholarly_basis: 'Contemporary Hanafi scholars apply analogical reasoning (qiyās) to classify cryptocurrency as either currency (nuqūd) based on its medium-of-exchange function, or trade goods (\'urūḍ al-tijāra) based on its store-of-value function. In either case, it is fully zakatable at market value. Dar al-Ifta al-Misriyyah (2018) and various Hanafi muftis have issued fatwas supporting zakatability.',
+            scholarly_basis: "We found no published ruling of the school on the Zakat of cryptocurrency. Counting it at market value, as currency or as trade goods, is ZakatFlow's reading. Egypt's Dar al-Ifta forbade trading Bitcoin in January 2018. That ruling is not about Zakat.",
             tooltip: 'Crypto classified as trade goods or currency — fully zakatable.',
             guidance: {
                 why: "People accept it in payment and trade it, so it counts like money or like goods for sale. Either way it counts at today's value.",
@@ -141,7 +141,7 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
                 rate: 1.0,
                 treatment: 'market_value',
                 description: '100% of market value is zakatable. Stocks are treated as trade goods regardless of intent (active vs passive).',
-                scholarly_basis: 'Hanafi fiqh treats all stocks as trade goods (\'urūḍ al-tijāra) valued at market price on the assessment date. Al-Kasani in Badai\' al-Sanai\': trade goods are valued "at the price for which they can be sold" (bi-qīmatihi). The market price represents the liquidation value of the owner\'s share.',
+                scholarly_basis: "Trade goods have the nisab of gold or silver and are counted by their value (Badai' al-Sanai' 2/20, as cited at dorar.net/feqhia/2178). Classical books don't mention shares. Some modern scholars, such as Abu Zahra and Khallaf, count them as trade goods (https://ejournal.uin-malang.ac.id/index.php/jurisdictie/article/download/1734/pdf, p. 76). Applying that to the Hanafi school is ZakatFlow's reading.",
             },
             reits_rate: 1.0,
             dividends: {
@@ -150,35 +150,40 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
                 description: 'Dividend income is zakatable.',
             },
             description: 'All investments at full market value. Stocks treated as trade goods.',
-            scholarly_basis: 'Classical Hanafi: \'urūḍ al-tijāra (trade goods) are valued at market price (al-qīma al-sūqiyya) on the Zakat assessment date. Al-Marghinani in Al-Hidaya confirms valuation at current market price.',
+            scholarly_basis: "Trade goods are valued at their market price when Zakat is due, not at what they cost (Al-Mawsu'a al-Fiqhiyya 23/275, as cited at dorar.net/feqhia/2194).",
             tooltip: '100% of market value is zakatable. Stocks are treated as trade goods.',
             guidance: {
                 why: "Shares are trade goods, so they count at the price they would sell for. Shares you were promised but don't own yet, such as unvested RSUs, aren't yours to count.",
+                basis: 'our_reading',
+            },
+        },
+
+        retirement: {
+            zakatability: 'full',
+            pension_vested_rate: 1.0,
+            roth_contributions_rate: 1.0,
+            roth_earnings_follow_traditional: true,
+            distributions_always_zakatable: true,
+            description: 'The full vested balance is zakatable at any age. Taxes and early withdrawal penalties are not deducted.',
+            scholarly_basis: "SeekersGuidance (2013) says that Zakat is due on the total in the fund, and that penalties or taxes are deducted only for an early withdrawal or cancellation (https://seekersguidance.org/uncategorized/zakat-on-401kretirement-plans/). An answer approved by Mufti Ebrahim Desai counts the full vested balance, before penalties and taxes (https://islamqa.org/hanafi/askimam/81435/how-do-i-pay-zakat-on-my-401k-plan/).",
+            tooltip: 'The full vested balance is zakatable at any age. Taxes and penalties are not deducted.',
+            guidance: {
+                why: "The money is legally yours even while it is hard to reach. Taxes and penalties are due only if you take it out early, so they don't lower what you own today.",
                 sources: [
-                    { title: "Al-Kasani, Badai' al-Sanai'" },
-                    { title: 'Al-Marghinani, Al-Hidaya' },
+                    { title: 'SeekersGuidance, Zakat on 401(k) and retirement plans', url: 'https://seekersguidance.org/uncategorized/zakat-on-401kretirement-plans/' },
+                    { title: 'Mufti Ebrahim Desai, How do I pay Zakat on my 401(k) plan?', url: 'https://islamqa.org/hanafi/askimam/81435/how-do-i-pay-zakat-on-my-401k-plan/' },
                 ],
                 basis: 'published',
             },
         },
 
-        retirement: {
+        education_savings: {
             zakatability: 'net_accessible',
-            pension_vested_rate: 1.0,
-            penalty_rate: 0.10,
-            penalty_free_age: 59.5,
-            separation_age: 55,
-            tax_rate_source: 'user_input',
-            roth_contributions_rate: 1.0,
-            roth_earnings_follow_traditional: true,
-            roth_earnings_tax_free_age: 59.5,
-            distributions_always_zakatable: true,
-            description: 'Zakatable on net accessible amount: vested balance minus taxes and early withdrawal penalties.',
-            scholarly_basis: 'Mainstream contemporary Hanafi application: Zakat is due on what you could access today. Early withdrawal penalties and taxes reduce the net accessible amount, as they represent costs that diminish the owner\'s actual claim (milk tām). This is the position of most contemporary Hanafi scholars including those at Dar al-Ifta and SeekersGuidance. Note: Imam Tahir Anwar holds the stricter "full balance" view — see his dedicated preset.',
-            tooltip: 'Zakatable on net accessible amount: vested balance minus taxes and early withdrawal penalties.',
-            guidance: {
-                why: 'Tax and penalties reduce what you can really claim, so only what you could take out today is fully yours.',
-                basis: 'our_reading',
+            description: 'Count what you could withdraw from a 529 plan today, after penalties, taxes and fees.',
+            scholarly_basis: "ZakatFlow's reading. We found no Hanafi ruling on 529 plans, so this follows AMJA fatwa 82415.",
+            reference: {
+                authority: 'AMJA fatwa 82415',
+                url: 'https://www.amjaonline.org/fatwa/en/82415/college-savings-plan-and-zakat',
             },
         },
 
@@ -200,12 +205,12 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
             inventory_rate: 1.0,
             fixed_assets_rate: 0.0,
             description: 'Cash, receivables, and inventory are fully zakatable. Fixed assets (machinery, buildings) are exempt.',
-            scholarly_basis: 'Al-Kasani in Badai\' al-Sanai\': trade goods (\'urūḍ al-tijāra) — including inventory and receivables — are zakatable at market value. Fixed assets used in production (ālāt al-hirfa) are exempt as they are personal-use tools, not items of trade.',
+            scholarly_basis: "Zakat is due on goods for sale, cash and debts that can be collected (dorar.net/feqhia/2200, citing Al-'Ayni, Al-Binaya 3/386). Equipment that is used and not sold is not trade goods.",
             tooltip: 'Cash, receivables, and inventory are fully zakatable. Fixed assets (machinery, buildings) are exempt.',
             guidance: {
                 why: 'Goods for sale count at the price they would sell for. Equipment is a tool of the trade, not something to sell.',
                 sources: [
-                    { title: "Al-Kasani, Badai' al-Sanai'" },
+                    { title: "Al-'Ayni, Al-Binaya 3/386, as cited by Dorar", url: 'https://dorar.net/feqhia/2200' },
                 ],
                 basis: 'published',
             },
@@ -216,12 +221,12 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
             bad_debt_rate: 0.0,
             bad_debt_on_recovery: true,
             description: 'Good debts (dayn qawī — owed by a willing, solvent debtor) are fully zakatable. Bad debts (dayn ḍa\'īf) are not zakatable until actually recovered.',
-            scholarly_basis: 'Hanafi fiqh classifies debts into three categories: strong (dayn qawī, e.g., trade receivables), medium (dayn mutawassiṭ, e.g., loans), and weak (dayn ḍa\'īf, e.g., inheritance before possession). Al-Kasani: strong debts are zakatable immediately; weak debts only upon recovery of Nisab equivalent.',
+            scholarly_basis: "A debt owed by someone who is able and willing to pay is zakatable every year (Al-Bahr al-Ra'iq 2/223). For a debt that is not expected back, nothing is due for the past years, and a new year starts when it is received (Al-Bahr al-Ra'iq 2/223 and Fath al-Qadir 2/167). Both as cited at dorar.net/feqhia/2111. The school divides debts into strong, medium and weak. ZakatFlow only asks whether the debt is expected back.",
             tooltip: 'Good debts zakatable. Bad debts upon recovery only.',
             guidance: {
                 why: "A loan that will be repaid is as good as money you hold. Money you may never see isn't in your control, so nothing is due for the past years. Once it is repaid, it counts with your other wealth.",
                 sources: [
-                    { title: "Al-Kasani, Badai' al-Sanai'" },
+                    { title: "Ibn Nujaym, Al-Bahr al-Ra'iq 2/223, and Ibn al-Humam, Fath al-Qadir 2/167, as cited by Dorar", url: 'https://dorar.net/feqhia/2111' },
                 ],
                 basis: 'published',
             },
@@ -254,15 +259,14 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
                 taxes: 'full',
             },
             description: 'Full deduction: all debts reduce zakatable wealth. "Debt weakens ownership" (al-dayn yunqiṣ al-milk). Long-term loans deduct the next 12 monthly payments. Living expenses deduct one month, because later months are not yet owed.',
-            scholarly_basis: 'Hanafi Position: All debts owed to other humans (dayn al-\'ibād) that are demandable prevent Zakat obligation by reducing net wealth below Nisab. Al-Kasani in Badai\' al-Sanai\': "Debt prevents Zakat because it negates the meaning of wealth (al-ghinā) which is the basis of the obligation." Al-Marghinani in Al-Hidaya: "Debt that has a claimant reduces the zakatable estate." This applies to all types of personal debt — housing, student loans, credit cards, and taxes owed. Living expenses: known upcoming expenses may be deducted for the next month, "yet not beyond that", while a long-term debt may deduct a lunar year of payments (Ustadh Tabraze Azam, SeekersGuidance, 2017).',
+            scholarly_basis: 'Someone whose debts cover their wealth owes no Zakat (Al-Hidaya 1/95, as cited by Egypt\'s Dar al-Ifta, https://www.dar-alifta.org/ar/fatwa/details/15928; see also Badai\' al-Sanai\' 2/6). This is about debts to people, not vows or expiations. Living expenses: known upcoming expenses may be deducted for the next month, "yet not beyond that", while a long-term debt may deduct a lunar year of payments (Ustadh Tabraze Azam, SeekersGuidance, 2017).',
         },
         description: 'Hanafi: debts are a full offset against zakatable wealth. Long-term loans deduct the next 12 monthly payments, and living expenses deduct one month.',
         tooltip: 'Full deduction: all debts reduce zakatable wealth. "Debt weakens ownership".',
         guidance: {
             why: 'Zakat is due from people who have more than they need, and someone in debt has less than it seems.',
             sources: [
-                { title: "Al-Kasani, Badai' al-Sanai'" },
-                { title: 'Al-Marghinani, Al-Hidaya' },
+                { title: 'Al-Marghinani, Al-Hidaya 1/95, as cited by Dar al-Ifta', url: 'https://www.dar-alifta.org/ar/fatwa/details/15928' },
             ],
             basis: 'published',
         },

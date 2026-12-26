@@ -56,7 +56,7 @@ export const COMMON_AHMED_INPUTS: Partial<ZakatFormData> = {
 
 export const MASTER_MATRIX: AhmedMatrixCase[] = [
     // -------------------------------------------------------------------------
-    // 1. Hanafi Presets (Full deductions, jewelry zakatable, net retirement, full equities)
+    // 1. Hanafi Presets (Full deductions, jewelry zakatable, full retirement, full equities)
     // -------------------------------------------------------------------------
     {
         caseId: 'AHMED-HANAFI-01',
@@ -64,12 +64,12 @@ export const MASTER_MATRIX: AhmedMatrixCase[] = [
         madhab: 'hanafi',
         inputs: COMMON_AHMED_INPUTS,
         expected: {
-            totalAssets: 390000,
+            totalAssets: 460000,
             // Liabilities: CC(5k) + 12mo Mort(24k) + 1mo Living(3k) = 32,000
             totalLiabilities: 32000,
-            netZakatableWealth: 358000,
-            zakatDue: 358000 * 0.025, // 8950
-            breakdown: { jewelry: 10000, retirement: 130000, investments: 150000 }
+            netZakatableWealth: 428000,
+            zakatDue: 428000 * 0.025, // 10700
+            breakdown: { jewelry: 10000, retirement: 200000, investments: 150000 }
         }
     },
     // -------------------------------------------------------------------------
@@ -81,12 +81,12 @@ export const MASTER_MATRIX: AhmedMatrixCase[] = [
         madhab: 'shafii',
         inputs: COMMON_AHMED_INPUTS,
         expected: {
-            // Assets: Cash(100k) + Jewelry(0) + Retirement Net(130k) + Stocks(150k) = 380,000
-            totalAssets: 380000,
+            // Assets: Cash(100k) + Jewelry(0) + Retirement(200k) + Stocks(150k) = 450,000
+            totalAssets: 450000,
             // Liabilities: 0 (Shafi'i doesn't deduct personal debts)
             totalLiabilities: 0,
-            netZakatableWealth: 380000,
-            zakatDue: 380000 * 0.025, // 9500
+            netZakatableWealth: 450000,
+            zakatDue: 450000 * 0.025, // 11250
             breakdown: { jewelry: 0 }
         }
     },

@@ -61,17 +61,17 @@ describe('leaving an employer at 55 or later', () => {
     it('covers only the part from that employer, such as one spouse\'s plan', () => {
         const household = { ...left, fourOhOneKVestedBalance: 200_000, separatedPlanBalance: 100_000 };
         expect(calc(household).totalAssets).toBeCloseTo(30_000);
-        expect(calc({ ...household, madhab: 'hanafi' }).totalAssets).toBeCloseTo(80_000 + 70_000);
+        expect(calc({ ...household, madhab: 'maliki' }).totalAssets).toBeCloseTo(80_000 + 70_000);
         expect(calc({ ...household, separatedPlanBalance: 500_000 }).totalAssets).toBeCloseTo(60_000);
         expect(calc({ ...household, employerSeparationAge: undefined }).totalAssets).toBe(0);
     });
 
-    it.each(['hanafi', 'shafii', 'maliki', 'hanbali', 'amja', 'qaradawi'] as const)('ends the penalty on that plan, not the tax, in %s', (madhab) => {
+    it.each(['maliki', 'hanbali', 'amja', 'qaradawi'] as const)('ends the penalty on that plan, not the tax, in %s', (madhab) => {
         expect(calc({ ...left, madhab, fourOhOneKVestedBalance: 100_000 }).totalAssets).toBeCloseTo(80_000);
         expect(calc({ ...left, madhab, traditionalIRABalance: 100_000 }).totalAssets).toBeCloseTo(70_000);
     });
 
-    it.each(['tahir_anwar', 'uk_nzf'] as const)('changes nothing in %s, which has no penalty', (madhab) => {
+    it.each(['hanafi', 'shafii', 'tahir_anwar', 'uk_nzf'] as const)('changes nothing in %s, which has no penalty', (madhab) => {
         expect(calc({ ...left, ...accounts, madhab }).totalAssets).toBe(calc({ ...left, ...accounts, madhab, employerSeparationAge: undefined }).totalAssets);
     });
 

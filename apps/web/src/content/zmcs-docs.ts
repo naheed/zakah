@@ -484,7 +484,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 path: "assets.investments.passive_investments.rate",
                 type: "number (0-1)",
                 description: "Zakatable portion of passive investment market value.",
-                detail: "1.0 = classical (full market value as trade goods). 0.30 = Bradford/AAOIFI proxy for underlying zakatable company assets. 0.0 = AMJA income-only view (only dividends zakatable, not principal).",
+                detail: "1.0 = classical (full market value as trade goods). 0.30 = Sheikh Joe Bradford's proxy for underlying zakatable company assets. 0.0 = AMJA income-only view (only dividends zakatable, not principal).",
                 required: true,
                 group: "Investments",
                 helpText: "thirtyPercentRule",
@@ -495,7 +495,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 description: "Treatment philosophy for passive (long-term, buy-and-hold) investments.",
                 options: [
                     { value: "market_value", label: "Market Value — Full market value is zakatable (Classical Hanafi/Shafi'i/Maliki/Hanbali)." },
-                    { value: "underlying_assets", label: "Underlying Assets — Proxy % represents zakatable company assets (Bradford 30% / AAOIFI Standard 35)." },
+                    { value: "underlying_assets", label: "Underlying Assets — Proxy % represents zakatable company assets (for example, Sheikh Joe Bradford's 30%)." },
                     { value: "income_only", label: "Income Only — Only dividends/distributions are zakatable, NOT principal (AMJA exploited-asset view)." },
                 ],
                 required: true,
@@ -561,8 +561,8 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 description: "Primary method for calculating the zakatable amount of retirement accounts (401k, IRA).",
                 detail: "This is the most divergent parameter across methodologies. Options range from full balance (strong ownership) to complete exemption, with net-accessible and conditional-age approaches in between.",
                 options: [
-                    { value: "full", label: "Full Balance — 100% of vested balance (Strong Ownership / Imam Tahir Anwar)." },
-                    { value: "net_accessible", label: "Net Accessible — Balance minus taxes and penalties (AMJA / Classical majority)." },
+                    { value: "full", label: "Full Balance — 100% of vested balance (Imam Tahir Anwar, Hanafi, Shafi'i)." },
+                    { value: "net_accessible", label: "Net Accessible — Balance minus taxes and penalties (AMJA, Al-Qaradawi, Maliki, Hanbali)." },
                     { value: "conditional_age", label: "Conditional Age — Exempt below threshold (e.g., 59.5), then post_threshold_method applies (Bradford)." },
                     { value: "deferred_upon_access", label: "Deferred — Zakat due only when funds are actually withdrawn (Māl ḍimār strict view)." },
                     { value: "underlying_assets", label: "Underlying Assets — Zakatable share of what the fund holds, at any age, with no tax or penalty deducted (v1.2.0)." },
