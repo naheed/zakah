@@ -34,12 +34,15 @@ describe('website calculations in the usage totals', () => {
 });
 
 describe('an invite link that the person came through', () => {
+    let lastBody: { inviteVisitor?: string; sessionHash: string };
     const calculate = async () => {
+        invoke.mockClear();
         const { result } = renderHook(() => useTrackCalculation());
         await result.current.trackCalculation({ totalAssets: 12_345, zakatDue: 308 });
         await waitFor(() => expect(invoke).toHaveBeenCalled());
-        await Promise.resolve();
-        const [, { body }] = invoke.mock.lastCall as unknown as [string, { body: { referredBy?: string } }];
+        await new Promise(resolve => setTimeout(resolve));
+        const [, { body }] = invoke.mock.lastCall as unknown as [string, { body: { referredBy?: string; inviteVisitor?: string; sessionHash: string } }];
+        lastBody = body;
         return body.referredBy;
     };
 
@@ -59,6 +62,30 @@ describe('an invite link that the person came through', () => {
         invoke.mockResolvedValueOnce(answer as never);
         expect(await calculate()).toBe('friend01');
         expect(await calculate()).toBe('friend01');
+    });
+
+    it('comes with the same code in every tab, which differs for each invite and from the usage code', async () => {
+        const visitors = [];
+        for (const code of ['friend01', 'friend01', 'friend02']) {
+            sessionStorage.clear();
+            receiveInvite(code);
+            await calculate();
+            expect(lastBody.inviteVisitor).toMatch(/^[0-9a-f]{64}$/);
+            expect(lastBody.inviteVisitor).not.toBe(lastBody.sessionHash);
+            visitors.push(lastBody.inviteVisitor);
+        }
+        expect(visitors[1]).toBe(visitors[0]);
+        expect(visitors[2]).not.toBe(visitors[0]);
+    });
+
+    it.each([undefined, 'friend01'])('is kept when it was opened while a calculation with invite %s was being counted', async earlier => {
+        if (earlier) receiveInvite(earlier);
+        invoke.mockImplementationOnce(async () => {
+            receiveInvite('friend02');
+            return { data: { success: true, referralSettled: true }, error: null };
+        });
+        await calculate();
+        expect(await calculate()).toBe('friend02');
     });
 
     it('is forgotten after 30 days', async () => {

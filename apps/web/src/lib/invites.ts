@@ -4,6 +4,7 @@
 const MINE_KEY = 'zakat_my_invite';
 const OLD_MINE_KEY = 'zakat_my_referral_code';
 const RECEIVED_KEY = 'zakat_received_invite';
+const VISITOR_KEY = 'zakat_invite_visitor';
 const RECEIVED_FOR = 30 * 24 * 60 * 60 * 1000;
 
 export interface MyInvite {
@@ -56,7 +57,22 @@ export function getReceivedInvite(): string | undefined {
   return received && received.until > Date.now() ? received.code : undefined;
 }
 
-/** After a calculation is counted, so that nobody is counted twice for the same invite. */
-export function forgetReceivedInvite(): void {
-  localStorage.removeItem(RECEIVED_KEY);
+/** After this invite is counted. Another one may have been opened in the meantime. */
+export function forgetReceivedInvite(code: string): void {
+  if (read<{ code: string }>(RECEIVED_KEY)?.code === code) localStorage.removeItem(RECEIVED_KEY);
+}
+
+export async function sha256(text: string): Promise<string> {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * Stands for this browser in the count of one invite, so that opening the link again doesn't add a person.
+ * It differs for each invite, and from the code of the usage records, so none of them can be connected.
+ */
+export async function getInviteVisitor(code: string): Promise<string> {
+  const secret = localStorage.getItem(VISITOR_KEY) ?? randomHex();
+  localStorage.setItem(VISITOR_KEY, secret);
+  return sha256(`${secret}:${code}`);
 }

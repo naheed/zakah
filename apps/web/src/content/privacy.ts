@@ -129,7 +129,7 @@ export const privacySections: SectionContent[] = [
                     "Privacy threshold — aggregate financial metrics (total Zakat calculated) are only shown to you after a minimum of 5 referrals, and grow by 5 people at a time, to prevent individual identification",
                     "Same privacy protections — referral data uses hashed session IDs and rounded values, just like general usage metrics",
                     "No personal data shared — referrers never see individual calculations, only aggregate totals",
-                    "In your browser — if you open someone's invite link, your browser's localStorage keeps its code for up to 30 days, or until your calculation is counted. If you make an invite link, your browser keeps it, with a random key that shows it is yours, until you sign out or clear your browser data"
+                    "In your browser — if you open someone's invite link, your browser's localStorage keeps its code for up to 30 days, or until your calculation is counted. A random code stays there so that opening the link again doesn't count you twice. If you make an invite link, your browser keeps it, with a random key that shows it is yours, until you sign out or clear your browser data"
                 ],
                 note: "This threshold ensures that no individual's financial calculation can be identified or attributed, even by the person who shared the link with them."
             }

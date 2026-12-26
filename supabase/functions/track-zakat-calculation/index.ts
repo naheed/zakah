@@ -19,7 +19,7 @@ serve(async (req) => {
   }
 
   try {
-    const { sessionHash, totalAssets, zakatDue, referredBy, source } = await req.json();
+    const { sessionHash, totalAssets, zakatDue, referredBy, inviteVisitor, source } = await req.json();
 
     // Validate input
     if (!sessionHash || typeof sessionHash !== "string" || sessionHash.length !== 64) {
@@ -149,6 +149,8 @@ serve(async (req) => {
     // Outside the check above: a person can open an invite after today's calculation was already counted
     let referralSettled = true; // Nothing is left to record for the invite, so the browser can forget it
     if (typeof referredBy === "string" && referredBy.length > 0 && referredBy.length <= 20) {
+      // The browser's own code for this invite, the same in every tab. Websites opened before it existed don't send one.
+      const visitor = typeof inviteVisitor === "string" && inviteVisitor.length === 64 ? inviteVisitor : sessionHash;
       const { data: invite, error: inviteError } = await supabase
         .from("referral_aggregates")
         .select("referrer_session_hash, referrer_user_id")
@@ -158,7 +160,7 @@ serve(async (req) => {
         .from("referrals")
         .select("id")
         .eq("referral_code", referredBy)
-        .eq("referred_session_hash", sessionHash)
+        .eq("referred_session_hash", visitor)
         .limit(1);
 
       if (inviteError || earlierError) {
@@ -169,7 +171,7 @@ serve(async (req) => {
           referrer_session_hash: invite.referrer_session_hash,
           referrer_user_id: invite.referrer_user_id,
           referral_code: referredBy,
-          referred_session_hash: sessionHash,
+          referred_session_hash: visitor,
           total_assets: roundedAssets,
           zakat_due: roundedZakat,
           converted_at: new Date().toISOString(),
