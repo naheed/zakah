@@ -110,7 +110,7 @@ export function explainResult(
     const preset = ZAKAT_PRESETS[data.madhab];
     const overrides = calculateRateOverrides(data, preset);
     const assumptions: string[] = [];
-    if (retirementAccessNote(input)) assumptions.push('Retirement calculation assumes you are under 59½.');
+    if (retirementAccessNote(input, [data.madhab])) assumptions.push('Retirement calculation assumes you are under 59½.');
     if (input.gold_grams && input.gold_karat === undefined) assumptions.push('Gold by weight is valued as pure (24 karat).');
     const isFirstAccess = isFirstAccessAssessment(data, preset);
     if (input.first_retirement_access_year && isFirstAccess && result.enhancedBreakdown.retirement.total > 0) {

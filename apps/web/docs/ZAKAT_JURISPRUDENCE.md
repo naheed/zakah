@@ -56,7 +56,7 @@ Originating in Kufa, Iraq—a bustling cosmopolitan trade center—the Hanafi sc
 **Rationale**: Simplified accounting for pre-modern merchants lacking sophisticated ledgers.
 
 > [!NOTE]
-> **Shafi'i, Maliki, Hanbali** require **continuous** Nisab possession. Any dip below threshold during the year breaks the Hawl.
+> **Shafi'i, Maliki, Hanbali** require **continuous** Nisab possession. Any dip below threshold during the year breaks the Hawl. For trade goods, the Malikis and most Shafi'is look only at the end of the year ([Dorar](https://dorar.net/feqhia/2178), citing *Al-Dhakhira* 3/24 and *Al-Majmu'* 6/55).
 
 > [!IMPORTANT]
 > **ZakatFlow Implementation**: Full Hawl tracking requires connected accounts via Plaid for complete asset visibility. Without this, users should manually verify their Nisab status using their own records.
@@ -65,7 +65,7 @@ Originating in Kufa, Iraq—a bustling cosmopolitan trade center—the Hanafi sc
 
 > **Hanafi Position**: Gold/silver jewelry is **zakatable** regardless of use (adornment or storage).
 
-**Evidence**: Hadith of the woman with gold bracelets warned of "bracelets of fire."
+**Evidence**: The hadith of the woman whose daughter wore two gold bangles ([Sunan Abu Dawud 1563](https://sunnah.com/abudawud:1563)). *Tabyin al-Haqa'iq* 1/277 and *Fath al-Qadir* 2/215, as cited by [Dorar](https://dorar.net/feqhia/2134).
 
 **Sociological Factor**: In Iraqi commercial centers, gold was a primary store of value. Taxing substance (gold/silver) rather than form prevents hoarding loopholes.
 
@@ -103,6 +103,8 @@ This is **unique to the Maliki school** and addresses the concept of "velocity o
 
 > **Maliki Position**: Permissible jewelry for personal adornment is **exempt**.
 
+**Source**: *Al-Muwatta'*, [book 17, no. 11](https://sunnah.com/malik/17), and *Al-Mudawwana* 1/305, as cited by [Dorar](https://dorar.net/feqhia/2134).
+
 ---
 
 ## 4. The Shafi'i School: Systematic Theology and Absolute Liability
@@ -110,6 +112,8 @@ This is **unique to the Maliki school** and addresses the concept of "velocity o
 ### 4.1 Debt Deduction (Most Rigorous Position)
 
 > **Shafi'i Position**: **Debt does NOT prevent Zakat liability.**
+
+**Source**: *Tuhfat al-Muhtaj* 3/337, as cited by [Egypt's Dar al-Ifta](https://www.dar-alifta.org/ar/fatwa/details/15928).
 
 **Ruling**: A person with $10,000 cash and $20,000 debt is still liable for Zakat on the $10,000.
 
@@ -125,6 +129,8 @@ This is **unique to the Maliki school** and addresses the concept of "velocity o
 ### 4.3 Jewelry
 
 > **Shafi'i Position**: Permissible jewelry (*Huli Mubah*) for personal use is **exempt**.
+
+**Source**: *Al-Majmu'* 6/35, as cited by [Dorar](https://dorar.net/feqhia/2134).
 
 **Conditions**: Must be for adornment, not extravagant (*Israf*), and not hoarded as bullion.
 
@@ -183,6 +189,7 @@ Heavy emphasis on **Niyyah (Intention)**. An asset is only zakatable as trade go
 **Modern Corrections**:
 - AAOIFI: Hybrid model restricting debt deduction
 - Modern Hanafi: 12-month rule
+- Dr. Al-Qaradawi: he prefers [no difference](https://fiqh.islamonline.net/ضوابط-خصم-الدين-من-الزكاة/) between a debt due now and a deferred one. ZakatFlow applies the 12-month limit to his method as its own reading
 - Maliki condition: Debt covered by fixed assets first
 
 ---
@@ -287,17 +294,25 @@ Zakat Due = Full Vested Balance × 2.5%
 
 **ZMCS Config**: `zakatability: 'net_accessible'`
 
-**Scholarly Basis (Fiqh al-Zakah; fiqh.islamonline.net)**:
+**Basis**: This is ZakatFlow's reading. We found no ruling of Dr. Al-Qaradawi on these accounts. The [IslamOnline page](https://fiqh.islamonline.net/en/zakah-on-retirement-accounts) that this document used to cite gives the answers of two other scholars:
 
-1. **Accessible Funds Are Zakatable**: "Zakat applies to wealth one owns with freedom to use"
-2. **Pension Funds Not Yet Possessed**: Exempt until distribution — similar to a debt owed to you
-3. **Employer's Forced Contribution**: Treated as a bonus gift, not zakatable until accessible
+1. **Dr. Muzammil Siddiqi**: Zakat is due on wealth "that one owns and has the freedom to use". Money that an employee puts in by choice counts. Money that an employer or a government policy takes counts once it can be withdrawn.
+2. **Dr. Abdul-Azeez Al-Qassar**: Pension money counts once it is in the person's possession.
 
-Al-Qaradawi explicitly rejects Bradford's total exemption for accessible defined-contribution plans (401k, IRA) where the owner CAN withdraw with penalties.
+### 7.5.5 Hanafi and Shafi'i: Full Vested Balance
 
-### 7.5.5 Classical Madhabs — Net Accessible Value
+> **Position**: The full vested balance counts at any age. Taxes and penalties are not deducted.
 
-> The four classical madhabs generally follow the **net accessible value** approach, recognizing ownership but accounting for the practical costs of accessing retirement funds.
+**ZMCS Config**: `zakatability: 'full'`
+
+**Basis**:
+
+- SeekersGuidance, [Hanafi](https://seekersguidance.org/uncategorized/zakat-on-401kretirement-plans/) and [citing Al-Nawawi's *Minhaj*](https://seekersguidance.org/answers/zakat/should-i-pay-zakat-on-a-401k-retirement-plan/): Zakat is due on the total in the fund. Penalties or taxes are deducted only for an early withdrawal or cancellation.
+- Mufti Ebrahim Desai, [Hanafi](https://islamqa.org/hanafi/askimam/81435/how-do-i-pay-zakat-on-my-401k-plan/): the full vested balance, before penalties and taxes.
+
+### 7.5.6 Maliki and Hanbali: Net Accessible Value
+
+> ZakatFlow counts the **net accessible value** for these two schools. This is our reading. We found no published answer for them.
 
 **ZMCS Config**: `zakatability: 'net_accessible'`
 
@@ -309,11 +324,12 @@ Al-Qaradawi explicitly rejects Bradford's total exemption for accessible defined
 | **AMJA** | `net_accessible` | Net accessible (balance − taxes − 10% penalty) | Net accessible | 100% (accessible) |
 | **Al-Qaradawi** | `net_accessible` | Net accessible | Net accessible | 100% (accessible) |
 | **Imam Tahir Anwar** | `full` | 100% of vested balance | 100% of vested balance | 100% |
-| **Classical Madhabs** | `net_accessible` | Net accessible | Net accessible | 100% (accessible) |
+| **Hanafi and Shafi'i** | `full` | 100% of vested balance | 100% of vested balance | 100% |
+| **Maliki and Hanbali** | `net_accessible` | Net accessible | Net accessible | 100% (accessible) |
 
 ### 529 College Savings Plans
 
-**AMJA**: Zakat is due every year on the amount that could be withdrawn, after penalties, taxes and fees ([fatwa 82415](https://www.amjaonline.org/fatwa/en/82415/college-savings-plan-and-zakat)). ZakatFlow gives this guidance for every methodology that uses the net accessible value. We have no source yet for Sheikh Joe Bradford or Imam Tahir Anwar.
+**AMJA**: Zakat is due every year on the amount that could be withdrawn, after penalties, taxes and fees ([fatwa 82415](https://www.amjaonline.org/fatwa/en/82415/college-savings-plan-and-zakat)). ZakatFlow gives this guidance for every methodology that uses the net accessible value, and for Hanafi and Shafi'i, because we found no ruling of these schools on 529 plans. We have no source yet for Sheikh Joe Bradford or Imam Tahir Anwar.
 
 ### Account Type Nuances
 
@@ -381,7 +397,7 @@ Al-Qaradawi explicitly rejects Bradford's total exemption for accessible defined
 
 ---
 
-## 7.7 The AAOIFI 30% Proxy for Passive Investments
+## 7.7 The 30% Proxy for Passive Investments
 
 ### The Problem
 
@@ -389,9 +405,11 @@ Long-term stock investors (Muhtakir) should technically pay Zakat only on a comp
 
 Calculating this precisely for hundreds of companies is impractical.
 
-### The AAOIFI Solution (Shariah Standard No. 35)
+### The Solution: an Estimate
 
-> **Proxy**: Approximately **25-30%** of a Shariah-compliant company's market value represents zakatable assets.
+AAOIFI Shari'ah Standard No. 35 (4/2/4) lets the zakatable share of a company be [reached through estimation](https://nzf.org.uk/knowledge/zakat-on-share-investments-determining-a-proxy-for-calculation/) when it can't be known. We found no source in which AAOIFI sets a percentage.
+
+> **Proxy**: Sheikh Joe Bradford reports [a market survey](https://joebradford.net/zakat-on-stocks-and-investments-a-complete-guide-for-brokerage-accounts/) in which a typical public company's zakatable assets are **25% to 30%** of its market value. He uses 30%, above the average, as a buffer.
 
 **Bonds and Gold Funds**: The proxy covers shares only. ZakatFlow counts bonds, bond funds and funds that hold gold in full under every methodology.
 
@@ -403,13 +421,15 @@ Calculating this precisely for hundreds of companies is impractical.
 
 For gold funds, the full rate is ZakatFlow's reading of each methodology's own rule that investment gold counts in full. A fund of mining companies holds ordinary shares. None of these sources gives a rule for sukuk or mixed funds, so they follow the rule for shares.
 
-**Research Basis**: AAOIFI's analysis of Shariah-compliant equities found that the ratio of Net Current Assets (cash + inventory + receivables - current liabilities) to market cap averages 25-30%.
+**Research Basis**: NZF analyzed the FTSE 100 with scholars and accountants. For 66 companies, the zakatable share was [below 25%](https://nzf.org.uk/knowledge/zakat-on-share-investments-determining-a-proxy-for-calculation/), so NZF uses 25%.
+
+**Dr. Al-Qaradawi**: We found no source in which he gives 30%. ZakatFlow applies it to his method as its own reading. [A summary of *Fiqh al-Zakah*](https://ejournal.uin-malang.ac.id/index.php/jurisdictie/article/download/1734/pdf) (pp. 75-78) says that he rejects treating industrial and trading companies differently.
 
 ### Implementation
 
 | Proxy | Source | Effective Rate |
 |-------|--------|----------------|
-| **30%** | AAOIFI, Islamic Finance Guru | 0.75% of market value |
+| **30%** | Sheikh Joe Bradford | 0.75% of market value |
 | **25%** | NZF UK | 0.625% of market value |
 
 **Formula**:
@@ -715,7 +735,7 @@ ZakatFlow implements all these positions through the **Zakat Methodology Configu
 - Mufti Taqi Usmani, *Fatawa on Zakat and Modern Finance*
 - Sheikh Joe Bradford, *Simple Zakat Guide: Understand and Calculate Your Zakat* (3rd Ed., March 2022; [simplezakatguide.com](https://simplezakatguide.com/))
 - AMJA (Assembly of Muslim Jurists of America), Fatwa #77832 on Retirement Accounts
-- Imam Tahir Anwar, Zaytuna College — Hanafi methodology lectures
+- Imam Tahir Anwar, [All Things Zakat: From Stocks to Livestock](https://www.youtube.com/watch?v=ZNBkJzQ9MPs)
 - National Zakat Foundation UK, *Zakat on Investments Guide*
 - Islamic Finance Guru, *Zakat on Stocks and Shares*
 

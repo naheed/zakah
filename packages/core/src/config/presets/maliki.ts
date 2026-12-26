@@ -80,13 +80,12 @@ export const MALIKI_CONFIG: ZakatMethodologyConfig = {
             zakatable: true,
             rate: 1.0,
             description: 'All cash holdings fully zakatable.',
-            scholarly_basis: 'Quran 9:34-35 establishes the obligation on gold and silver. Cash is the modern equivalent of gold and silver coinage (thaman). Imam Malik in Al-Mudawwana: Zakat is due on all gold and silver currency holdings that reach Nisab and complete the Hawl. Consensus (ijma\') of all four schools.',
+            scholarly_basis: 'Quran 9:34-35 establishes the obligation on gold and silver. Cash is the modern equivalent of gold and silver coinage (thaman). All four schools agree.',
             tooltip: 'All cash holdings fully zakatable.',
             guidance: {
                 why: 'Money does today what gold and silver coins did, and scholars agree that Zakat is due on those.',
                 sources: [
                     { title: 'Quran 9:34-35' },
-                    { title: 'Imam Malik, Al-Mudawwana' },
                 ],
                 basis: 'published',
             },
@@ -100,15 +99,15 @@ export const MALIKI_CONFIG: ZakatMethodologyConfig = {
                 rate: 1.0,
                 conditions: ['personal_use'],
                 description: 'Personal-use jewelry EXEMPT. Jewelry for trading or hoarding is zakatable.',
-                scholarly_basis: "Khalil in Mukhtasar Khalil: gold and silver used for permissible adornment (ḥulī mubāḥ) are exempt from Zakat. Imam Malik in Al-Mudawwana: \"There is no Zakat on women's jewelry that is worn and used for adornment.\" This follows the practice of the Companions — 'A'ishah, Ibn 'Umar, and Jābir did not pay Zakat on personal jewelry. Jewelry kept for savings, hoarding, or trade is zakatable.",
+                scholarly_basis: "No Zakat is due on jewelry that is kept to be worn: Al-Muwatta', book 17, no. 11 (sunnah.com/malik/17), and Al-Mudawwana 1/305, as cited at dorar.net/feqhia/2134. Bullion, and jewelry kept for any other purpose, is zakatable.",
             },
             description: 'Investment metals zakatable. Personal jewelry exempt.',
             tooltip: 'Personal-use jewelry EXEMPT. Jewelry for trading or hoarding is zakatable.',
             guidance: {
                 why: 'Jewelry that is worn is a personal belonging, and Companions of the Prophet did not pay Zakat on it. Jewelry kept as savings, to sell or in excess does count.',
                 sources: [
-                    { title: 'Imam Malik, Al-Mudawwana' },
-                    { title: 'Khalil ibn Ishaq, Mukhtasar Khalil' },
+                    { title: "Imam Malik, Al-Muwatta', book 17, no. 11", url: 'https://sunnah.com/malik/17' },
+                    { title: 'Al-Mudawwana 1/305, as cited by Dorar', url: 'https://dorar.net/feqhia/2134' },
                 ],
                 basis: 'published',
             },
@@ -123,7 +122,7 @@ export const MALIKI_CONFIG: ZakatMethodologyConfig = {
                 vested_only: true,
             },
             description: 'Cryptocurrency is fully zakatable as a store of value with monetary characteristics (thamaniyya).',
-            scholarly_basis: 'Contemporary Maliki scholars apply the principle of thamaniyya (monetary value recognized by people in transactions) to classify crypto as zakatable wealth. The Maliki school is particularly open to expanding the definition of currency beyond gold and silver — Imam Malik himself accepted fulūs (copper coins) as potentially zakatable if widely circulated. Crypto with market value and exchange utility falls under this principle.',
+            scholarly_basis: "We found no published ruling of the school on the Zakat of cryptocurrency. Counting it at market value, as currency or as trade goods, is ZakatFlow's reading.",
             tooltip: 'Crypto fully zakatable as a store of value.',
             guidance: {
                 why: "People accept it in payment, so it counts like money, every year. You don't wait for a sale.",
@@ -137,7 +136,7 @@ export const MALIKI_CONFIG: ZakatMethodologyConfig = {
                 rate: 1.0,
                 treatment: 'market_value',
                 description: '100% of market value is zakatable. For modern listed shares, the market value indicates the tradeable price.',
-                scholarly_basis: "Maliki fiqh distinguishes between Mudir (active trader — valued at market price annually) and Muḥtakir (long-term holder — valued at cost, Zakat due only upon sale). For modern diversified stock portfolios on public exchanges, the Mudir treatment is applied: stocks are valued at market price. Al-Dardir in Al-Sharh al-Kabir: the Mudir's goods are valued \"at the price for which they sell on the day of assessment.\"",
+                scholarly_basis: 'The school separates a trader who sells all the time (mudir) from one who holds goods until the price rises (muhtakir). The second pays for one year, when he sells (dorar.net/feqhia/2180). Shares can be sold on any day, so ZakatFlow treats them like the goods of the first. That is our reading.',
             },
             reits_rate: 1.0,
             dividends: {
@@ -146,14 +145,11 @@ export const MALIKI_CONFIG: ZakatMethodologyConfig = {
                 description: 'Dividends zakatable.',
             },
             description: 'All investments at full market value.',
-            scholarly_basis: "Maliki Mudir/Muḥtakir framework applied to modern markets. Al-Dardir: the Mudir values goods at market price annually. For publicly traded stocks, market price is the practical standard.",
+            scholarly_basis: "ZakatFlow's reading of the school's rule for a trader who sells all the time. By the rule for goods that are held until the price rises, long-term shares would count once, when sold.",
             tooltip: '100% of market value is zakatable.',
             guidance: {
                 why: "The school values the goods of an active trader every year, at the price they would sell for. Shares can be sold on any day, so we treat them that way. You don't wait for a sale.",
-                sources: [
-                    { title: 'Al-Dardir, Al-Sharh al-Kabir' },
-                ],
-                basis: 'published',
+                basis: 'our_reading',
             },
         },
 
@@ -169,14 +165,11 @@ export const MALIKI_CONFIG: ZakatMethodologyConfig = {
             roth_earnings_tax_free_age: 59.5,
             distributions_always_zakatable: true,
             description: 'Net accessible amount: balance minus taxes and penalties.',
-            scholarly_basis: "Contemporary Maliki application of the concept of māl ḍimār (inaccessible wealth). Imam Malik in Al-Mudawwana: wealth that the owner cannot access or dispose of is not subject to Zakat until it returns to their possession. Retirement funds with restrictions are a modern form of māl ḍimār — Zakat is due on the net amount that could actually be withdrawn, deducting penalties and taxes.",
+            scholarly_basis: "ZakatFlow's reading. We found no published ruling of the school on retirement accounts. The reading compares them to wealth out of reach, which is not counted until it is back in hand.",
             tooltip: 'Net accessible amount: balance minus taxes and penalties.',
             guidance: {
                 why: "Wealth that you can't reach isn't counted until it is back in your hands. For a retirement account, what you could take out today is within your reach.",
-                sources: [
-                    { title: 'Imam Malik, Al-Mudawwana' },
-                ],
-                basis: 'published',
+                basis: 'our_reading',
             },
         },
 
@@ -198,12 +191,12 @@ export const MALIKI_CONFIG: ZakatMethodologyConfig = {
             inventory_rate: 1.0,
             fixed_assets_rate: 0.0,
             description: 'Cash, receivables, inventory zakatable. Fixed assets exempt.',
-            scholarly_basis: "Al-Dardir in Al-Sharh al-Kabir: trade goods valued at market price for the Mudir (frequent trader). The Maliki school uniquely ring-fences commercial debt to business assets only — business debts cannot reduce personal zakatable wealth.",
+            scholarly_basis: "Zakat is due on the goods of a trader at 2.5% of their value (Al-Kafi 1/298, as cited at dorar.net/feqhia/2200). We found no source for keeping business debts apart from personal wealth, so that part is ZakatFlow's reading.",
             tooltip: 'Cash, receivables, inventory zakatable. Fixed assets exempt.',
             guidance: {
                 why: 'The goods of an active trader count every year, at the price they would sell for. Money that customers owe you is part of the trade, so it counts too.',
                 sources: [
-                    { title: 'Al-Dardir, Al-Sharh al-Kabir' },
+                    { title: "Ibn 'Abd al-Barr, Al-Kafi 1/298, as cited by Dorar", url: 'https://dorar.net/feqhia/2200' },
                 ],
                 basis: 'published',
             },
@@ -215,13 +208,13 @@ export const MALIKI_CONFIG: ZakatMethodologyConfig = {
             bad_debt_rate: 0.0,
             bad_debt_on_recovery: true,
             description: 'Personal loans are not zakatable while they are owed to you, even when you expect to be repaid. Zakat is due once, for one year, when the money comes back. Money that customers owe a trading business is counted every year, under business assets.',
-            scholarly_basis: "Al-Mawsu'a al-Fiqhiyya 23/238-239: in the Maliki school a trader's receivables are assessed every year, but money that was lent is assessed for one year, when it is received. Imam Malik in Al-Mudawwana: debts owed by an insolvent or absent debtor are classified as māl ḍimār (inaccessible wealth). No Zakat is due on them until recovered. Upon recovery, one year's Zakat is paid (not retroactive). Khalil in Mukhtasar: \"He pays Zakat for one year only\" upon recovery of a long-lost debt.",
+            scholarly_basis: "Al-Mawsu'a al-Fiqhiyya 23/238-239: in the Maliki school a trader's receivables are assessed every year, but money that was lent is assessed for one year, when it is received. Al-Muwatta', book 17, no. 19 (sunnah.com/malik/17): the lender pays when he collects the debt, and pays once, even if it was owed for years. See also Minah al-Jalil 2/61, as cited at dorar.net/feqhia/2111.",
             tooltip: 'Personal loans count once, when they are repaid.',
             guidance: {
                 why: "Money that you lent is out of your hands, so it doesn't count while it is owed to you. When it is repaid, Zakat is due once, for one year. What customers owe your business counts every year, so enter it under business.",
                 sources: [
                     { title: "Al-Mawsu'a al-Fiqhiyya 23/238-239" },
-                    { title: 'Imam Malik, Al-Mudawwana' },
+                    { title: "Imam Malik, Al-Muwatta', book 17, no. 19", url: 'https://sunnah.com/malik/17' },
                 ],
                 basis: 'published',
             },
@@ -255,14 +248,15 @@ export const MALIKI_CONFIG: ZakatMethodologyConfig = {
                 taxes: 'current_due',
             },
             description: '12-month rule: Only debts due within the coming year reduce zakatable wealth. Commercial debts are ring-fenced — deductible only against business assets, not personal wealth.',
-            scholarly_basis: "Maliki Position (Khalil in Mukhtasar Khalil): Debts are deductible ONLY if they (1) reduce wealth below Nisab and (2) the debtor possesses no other assets to pay them from. Commercial debts are uniquely ring-fenced to business assets — they cannot reduce personal zakatable wealth. This \"middle path\" between the Hanafi full deduction and the Shafi'i no deduction reflects the Maliki principle of balancing the rights of the poor against the debtor's genuine obligations.",
+            scholarly_basis: "Al-Muwatta', book 17, no. 19 (sunnah.com/malik/17): goods that a debtor owns are set against the debt first. If they cover it, Zakat is due on all the cash. If not, Zakat is due on the cash that is left after the rest of the debt, if it reaches the nisab. See also Minah al-Jalil 2/45, as cited by Egypt's Dar al-Ifta, https://www.dar-alifta.org/ar/fatwa/details/15928. Keeping business debts apart from personal wealth is ZakatFlow's reading.",
         },
         description: 'Maliki: limited debt deduction with 12-month horizon and business-asset ring-fencing.',
         tooltip: '12-month rule: Only debts due within the coming year reduce zakatable wealth.',
         guidance: {
             why: "If you own things beyond your needs, they could pay your debts, so the debts don't lower your Zakat. Only what those things can't cover does.",
             sources: [
-                { title: 'Khalil ibn Ishaq, Mukhtasar Khalil' },
+                { title: "Imam Malik, Al-Muwatta', book 17, no. 19", url: 'https://sunnah.com/malik/17' },
+                { title: 'Minah al-Jalil 2/45, as cited by Dar al-Ifta', url: 'https://www.dar-alifta.org/ar/fatwa/details/15928' },
             ],
             basis: 'published',
         },

@@ -157,7 +157,7 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
   Liability Method: ${c.keyRules?.liabilityMethod}`;
             });
 
-            const accessNote = retirementAccessNote(input);
+            const accessNote = retirementAccessNote(input, methodologies);
             const notes = [
                 ...treatmentNotes(input, comparisons.map((c) => c.keyRules?.passiveInvestmentRate ?? 1)),
                 ...(accessNote ? [accessNote] : []),

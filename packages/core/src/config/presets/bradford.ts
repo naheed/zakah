@@ -85,7 +85,7 @@ export const bradford: ZakatMethodologyConfig = {
                 rate: 1.0,
                 conditions: [],
                 description: 'All gold and silver jewelry is zakatable regardless of personal use. No exemption for adornment.',
-                scholarly_basis: 'Bradford holds the precautionary (Ahwat) position: gold and silver retain monetary nature regardless of form. Based on hadith in Sahih Muslim about the obligation on gold and silver possessions. "There is insufficient textual evidence for distinguishing worn from stored jewelry."',
+                scholarly_basis: 'Sheikh Joe Bradford counts worn and stored gold alike, because of "the lack of clear textual evidence to say that gold or silver worn is any different than that which is stored" (https://joebradford.net/zakat-gold-silver-jewelry-2/). He relies on a hadith in Sahih Muslim on gold and silver.',
             },
             description: 'Investment metals are universally zakatable. Bradford rules jewelry zakatable as well (precautionary/Hanafi-aligned position).',
             tooltip: 'Investment metals are universally zakatable. Jewelry is also zakatable in this methodology (precautionary view).',
@@ -127,7 +127,7 @@ export const bradford: ZakatMethodologyConfig = {
                 rate: 0.30,
                 treatment: 'underlying_assets',
                 description: '30% proxy rule: Only ~30% of a diversified fund\'s market value represents underlying zakatable assets (cash, receivables, inventory). The remainder is non-zakatable (equipment, IP, goodwill).',
-                scholarly_basis: 'Approximation of AAOIFI Shariah Standard No. 35. Estimates that ~30% of a diversified equity portfolio represents zakatable liquid assets (cash, receivables, inventory).',
+                scholarly_basis: 'Sheikh Joe Bradford reports a market survey in which the zakatable assets of a typical public company are 25% to 30% of its market value. He uses 30%, above the average, as a buffer (https://joebradford.net/zakat-on-stocks-and-investments-a-complete-guide-for-brokerage-accounts/).',
             },
             // Bonds: https://joebradford.net/how-to-calculate-your-zakat-a-complete-step-by-step-guide/
             // Gold funds: our reading of the full rate on investment gold

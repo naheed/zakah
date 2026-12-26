@@ -96,8 +96,8 @@ export default function Jurisprudence() {
                     <p>You own this money, but taking it out early costs you. The methods differ:</p>
                     <Bullets items={[
                         "Sheikh Joe Bradford: Traditional accounts are exempt under age 59½. On first penalty-free access they are assessed once, net of tax, and at 30% in later years.",
-                        "AMJA (Fatwa #77832), Al-Qaradawi and the classical schools: The amount you could take out today counts, which is the vested balance × (1 - tax rate - 10% penalty).",
-                        "Imam Tahir Anwar: The full vested balance counts.",
+                        "AMJA (Fatwa #77832), Al-Qaradawi, Maliki and Hanbali: The amount you could take out today counts, which is the vested balance × (1 - tax rate - 10% penalty).",
+                        "Imam Tahir Anwar, Hanafi and Shafi'i: The full vested balance counts.",
                     ].map((text) => <Labelled key={text} text={text} />)} />
                 </Part>
                 <Part title="Crypto">
@@ -108,7 +108,7 @@ export default function Jurisprudence() {
                     ].map((text) => <Labelled key={text} text={text} />)} />
                 </Part>
                 <Part title="Long-term investments (the 30% rule)">
-                    <p>With ETFs and index funds, it is impractical to work out the cash and receivables inside each company. AAOIFI Shariah Standard No. 35 allows counting 30% instead, which Sheikh Joe Bradford and Dr. Al-Qaradawi do.</p>
+                    <p>With ETFs and index funds, it is impractical to work out the cash and receivables inside each company. AAOIFI Shariah Standard No. 35 allows an estimate. Sheikh Joe Bradford uses 30%, from a market survey. We use the same figure for Dr. Al-Qaradawi&apos;s method, which is our reading.</p>
                     <p>The traditional schools generally count the full market value when the companies&apos; figures are not available. AMJA counts only the dividends received.</p>
                 </Part>
             </Section>

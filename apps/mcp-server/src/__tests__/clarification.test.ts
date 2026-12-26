@@ -91,8 +91,8 @@ describe('assumptions stated in results', () => {
 });
 
 it.each([
-    ['bradford', '30% (underlying zakatable company assets (AAOIFI proxy)). Your $40,000 in stocks counts as $12,000'],
-    ['qaradawi', '30% (underlying zakatable company assets (AAOIFI proxy)). Your $40,000 in stocks counts as $12,000'],
+    ['bradford', '30% (underlying zakatable company assets (an estimate)). Your $40,000 in stocks counts as $12,000'],
+    ['qaradawi', '30% (underlying zakatable company assets (an estimate)). Your $40,000 in stocks counts as $12,000'],
     ['amja', '0% (income/dividends only). Your $40,000 in stocks counts as $0'],
     ...['hanafi', 'shafii', 'maliki', 'hanbali', 'tahir_anwar'].map(madhab => [madhab, null] as const),
 ] as const)('explains how %s counts stocks held long term', async (madhab, sentence) => {
@@ -114,6 +114,17 @@ it('says that under 59½ was assumed for any retirement amounts, even equal ones
         expect(await ask({}), JSON.stringify(input)).toContain('assessed as if the user is under 59½');
         expect(await ask({ over_59_half: false })).not.toContain('assessed as if');
     }
+});
+
+it('does not mention 59½ for methods that count the full balance at any age', async () => {
+    const amounts = { cash: 25000, over_59_half: undefined };
+    for (const madhab of ['hanafi', 'shafii', 'tahir_anwar']) {
+        const { text } = await call('calculate_zakat', { ...amounts, retirement_total: 30000, madhab });
+        expect(text, madhab).not.toContain('59½');
+    }
+    const compare = async (methodologies: string[]) => (await call('compare_madhabs', { ...amounts, retirement: 30000, methodologies })).text;
+    expect(await compare(['hanafi', 'shafii'])).not.toContain('59½');
+    expect(await compare(['hanafi', 'maliki'])).toContain('assessed as if the user is under 59½');
 });
 
 it('gives every client the rules without the ChatGPT plugin', async () => {

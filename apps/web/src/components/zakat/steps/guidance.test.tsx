@@ -122,7 +122,7 @@ describe('guidance that must not be missed is there without opening anything', (
         [LiquidAssetsStep, { madhab: 'bradford' }, [/Leave out interest you earned/, /Give it to charity, separately from your Zakat/]],
         [InvestmentsStep, { madhab: 'bradford' }, [/Leave out what hasn't vested/, /mortgage REITs.*should be avoided/, /company earned from interest, alcohol or gambling/]],
         [RetirementStep, { madhab: 'bradford' }, [/401\(k\) loan.*cash now.*doesn't lower your Zakat/, /Until you are 59½/, /Leave out FSAs and HRAs/]],
-        [RetirementStep, { madhab: 'hanafi' }, [/after tax and penalties/, /employer money that hasn't vested/]],
+        [RetirementStep, { madhab: 'maliki' }, [/after tax and penalties/, /employer money that hasn't vested/]],
         [PreciousMetalsStep, { madhab: 'shafii' }, [/jewelry you wear doesn't/, /more of than is customary/, /not stones or craftsmanship/]],
         [LiabilitiesStep, { madhab: 'hanafi', monthlyMortgage: 250_000 }, [/Enter one month\. We take off 12/, /looks like the full balance/]],
         [LiabilitiesStep, { madhab: 'bradford', studentLoansDue: 40_000 }, [/Later ones aren't due yet/, /Enter only this month's payment/]],

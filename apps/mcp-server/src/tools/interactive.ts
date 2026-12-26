@@ -392,7 +392,7 @@ export function registerInteractiveTools(server: McpServer) {
         const current = candidate === session ? session : SessionStore.update({ ...candidate, prices });
         if (!current) return failure(stale);
 
-        const accessNote = retirementAccessNote(input);
+        const accessNote = retirementAccessNote(input, [candidate.madhab]);
         const state = progress(current, request.operation === 'finish');
         // Repeating the optional question in a hint makes assistants repeat it to the user, so it is returned once.
         if (request.operation === 'finish' || state.nextHint.includes(OFFER)) SessionStore.note(current, { offeredMore: true });
