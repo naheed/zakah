@@ -54,6 +54,7 @@ import { List, GearSix, Sun, Moon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { UploadedDocument } from "@zakatflow/core";
 import { SavedCalculation } from "@/hooks/useSavedCalculations";
+import { priceSourceOf } from "@/lib/reportPrices";
 import { ActiveMethodologyIndicator } from "./ActiveMethodologyIndicator";
 import { Logo } from "./Logo";
 
@@ -110,6 +111,7 @@ export function ZakatWizard() {
     startFresh,
     isLoaded,
     setFormData,
+    setPriceSource,
   } = useZakatPersistence();
 
   // Handle ?start=1 query param to skip welcome step
@@ -141,6 +143,7 @@ export function ZakatWizard() {
         setFormData(calc.form_data);
         setCalculationName(calc.name);
         setSavedCalculationId(calc.id);
+        setPriceSource(priceSourceOf(calc));
         // Go to results step
         setCurrentStepIndex(getResultsStepIndex(calc.form_data));
       } catch (e) {
@@ -148,7 +151,7 @@ export function ZakatWizard() {
       }
       localStorage.removeItem('zakat-load-calculation');
     }
-  }, [setFormData, setCurrentStepIndex]);
+  }, [setFormData, setCurrentStepIndex, setPriceSource]);
 
   const activeSteps = getActiveSteps(formData);
   const currentStep = activeSteps[currentStepIndex] || activeSteps[0];
@@ -309,6 +312,7 @@ export function ZakatWizard() {
     setFormData(calc.form_data);
     setCalculationName(calc.name);
     setSavedCalculationId(calc.id);
+    setPriceSource(priceSourceOf(calc));
     // Go to results step
     setCurrentStepIndex(getResultsStepIndex(calc.form_data));
   };

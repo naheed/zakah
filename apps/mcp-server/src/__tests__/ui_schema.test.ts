@@ -35,6 +35,7 @@ const CalculateZakatSchema = z.object({
     staked_rewards: z.number().optional(),
     liquidity_pool: z.number().optional(),
     stocks: z.number().optional(),
+    bonds: z.number().optional(),
     active_trading: z.number().optional(),
     reits: z.number().optional(),
     dividends: z.number().optional(),

@@ -266,9 +266,9 @@ export const stocks = {
         standard: "AAOIFI Shariah Standard 35",
         description: "For passive investments, Zakat is due only on the underlying zakatable assets of the company (cash, receivables, inventory). Research shows this averages ~30% of market cap for Shariah-compliant companies.",
         formula: "Market Value × 30% Proxy × 2.5% Rate = 0.75% effective rate",
-        effectiveRate: "Effective rate: 0.75% of total portfolio value",
+        effectiveRate: "Effective rate: 0.75% of the value of your shares",
         alternativeProxy: "NZF UK uses a 25% proxy (0.625% effective rate). Both are scholarly approximations.",
-        note: "Traditional schools (Hanafi/Maliki/Shafi'i/Hanbali) may require 100% valuation if specific company financials aren't available."
+        note: "Traditional schools (Hanafi/Maliki/Shafi'i/Hanbali) may require 100% valuation if specific company financials aren't available. The proxy covers shares only: every methodology counts bonds, bond funds and funds that hold gold in full."
     },
     employeeCompensation: {
         title: "Employee Compensation Plans",
@@ -635,7 +635,7 @@ export const debts = {
     receivables: {
         title: "Owed TO You",
         intro: "",
-        good: { title: "Good Debt", text: "Zakatable immediately." },
+        good: { title: "Good Debt", text: "Zakatable every year. In the Maliki school, a personal loan is Zakatable once, for one year, when it is repaid." },
         bad: { title: "Bad Debt", text: "Zakatable only when received." }
     },
     liabilities: {

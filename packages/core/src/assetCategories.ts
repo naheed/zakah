@@ -99,7 +99,7 @@ export const ASSET_CATEGORIES: AssetCategory[] = [
     {
         id: 'INVESTMENT_BOND',
         label: 'Bonds / Fixed Income',
-        description: 'Government or corporate bonds',
+        description: 'Bonds, Treasuries and bond funds',
         icon: 'Certificate',
         group: 'investments',
     },

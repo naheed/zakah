@@ -180,7 +180,7 @@ export function calculateRetirementZakatable(
 }
 
 const FUND_LABELS: Record<FundType, string> = {
-    equity: 'Equity', shariah: 'Shariah', property: 'Property', mixed: 'Mixed Assets', fixed_income: 'Bonds', gold: 'Gold',
+    equity: 'Equity', shariah: 'Shariah', property: 'Property', mixed: 'Mixed Assets', fixed_income: 'Bond', gold: 'Gold',
 };
 
 function fundItems(amounts: FundAmounts | undefined, suffix: string, rateOf: (type: FundType) => number): AssetItem[] {

@@ -29,6 +29,7 @@ describe('hasAmounts', () => {
         expect(hasAmounts(defaultFormData)).toBe(false);
         expect(hasAmounts({ ...defaultFormData, cashOnHand: 5 })).toBe(true);
         expect(hasAmounts({ ...defaultFormData, pensionFunds: { equity: 5 } })).toBe(true);
+        expect(hasAmounts({ ...defaultFormData, investmentFunds: { fixed_income: 5 } })).toBe(true);
     });
 });
 

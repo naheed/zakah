@@ -218,7 +218,7 @@ The calculator reads amounts by fund type from `pensionFunds` and `investmentFun
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `good_debt_rate` | number (0-1) | Yes | Rate on collectible debts. Usually `1.0`. |
+| `good_debt_rate` | number (0-1) | Yes | Rate on collectible debts. Usually `1.0`. Use `0.0` if a loan counts only once it is repaid (Maliki). |
 | `bad_debt_rate` | number (0-1) | Yes | Rate on doubtful debts. Usually `0.0`. |
 | `bad_debt_on_recovery` | boolean | Yes | Whether bad debt is only zakatable upon recovery. |
 
