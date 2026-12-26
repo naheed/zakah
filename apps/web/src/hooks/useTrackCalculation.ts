@@ -89,12 +89,12 @@ export function useTrackCalculation() {
           zakatDue: roundedZakat,
           referredBy: getReceivedInvite(),
         },
-      }).then(({ error }) => {
+      }).then(({ data, error }) => {
         if (error) {
           console.warn('Failed to track calculation (likely CORS in dev):', error);
           return;
         }
-        forgetReceivedInvite();
+        if (data?.referralSettled) forgetReceivedInvite();
       }).catch(err => {
         // Swallow network errors (CORS) to prevent console noise
         console.debug('Tracking swallowed error:', err);

@@ -2,7 +2,7 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const { invoke } = vi.hoisted(() => ({ invoke: vi.fn(() => Promise.resolve({ error: null })) }));
+const { invoke } = vi.hoisted(() => ({ invoke: vi.fn(() => Promise.resolve({ data: { success: true, referralSettled: true }, error: null })) }));
 vi.mock('@/integrations/supabase/runtimeClient', () => ({ supabase: { functions: { invoke } } }));
 
 import { receiveInvite, saveMyInvite } from '@/lib/invites';
@@ -51,9 +51,12 @@ describe('an invite link that the person came through', () => {
         expect(await calculate()).toBeUndefined();
     });
 
-    it('is kept for another try when counting fails', async () => {
+    it.each([
+        ['the request', { data: null, error: new Error('offline') }],
+        ['recording the referral', { data: { success: true, referralSettled: false }, error: null }],
+    ])('is kept for another try when %s fails', async (_what, answer) => {
         receiveInvite('friend01');
-        invoke.mockResolvedValueOnce({ error: new Error('offline') } as never);
+        invoke.mockResolvedValueOnce(answer as never);
         expect(await calculate()).toBe('friend01');
         expect(await calculate()).toBe('friend01');
     });

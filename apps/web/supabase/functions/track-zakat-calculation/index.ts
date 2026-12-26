@@ -144,57 +144,56 @@ serve(async (req) => {
           }
         }
       }
+    }
 
-      // Handle referral tracking if referredBy code is provided
-      if (referredBy && typeof referredBy === "string" && referredBy.length > 0 && referredBy.length <= 20) {
-        // Get the referral aggregate to find the referrer
-        const { data: referralAggregate } = await supabase
-          .from("referral_aggregates")
-          .select("referrer_session_hash, referrer_user_id")
-          .eq("referral_code", referredBy)
-          .maybeSingle();
+    // Outside the check above: a person can open an invite after today's calculation was already counted
+    let referralSettled = true; // Nothing is left to record for the invite, so the browser can forget it
+    if (typeof referredBy === "string" && referredBy.length > 0 && referredBy.length <= 20) {
+      const { data: invite, error: inviteError } = await supabase
+        .from("referral_aggregates")
+        .select("referrer_session_hash, referrer_user_id")
+        .eq("referral_code", referredBy)
+        .maybeSingle();
+      const { data: earlier, error: earlierError } = await supabase
+        .from("referrals")
+        .select("id")
+        .eq("referral_code", referredBy)
+        .eq("referred_session_hash", sessionHash)
+        .limit(1);
 
-        if (referralAggregate) {
-          // Insert the referral record
-          const { error: referralInsertError } = await supabase
-            .from("referrals")
-            .insert({
-              referrer_session_hash: referralAggregate.referrer_session_hash,
-              referrer_user_id: referralAggregate.referrer_user_id,
-              referral_code: referredBy,
-              referred_session_hash: sessionHash,
-              total_assets: roundedAssets,
-              zakat_due: roundedZakat,
-              converted_at: new Date().toISOString(),
-            });
+      if (inviteError || earlierError) {
+        console.error("Error reading referral:", inviteError ?? earlierError);
+        referralSettled = false;
+      } else if (invite && earlier.length === 0) {
+        const { error: referralError } = await supabase.from("referrals").insert({
+          referrer_session_hash: invite.referrer_session_hash,
+          referrer_user_id: invite.referrer_user_id,
+          referral_code: referredBy,
+          referred_session_hash: sessionHash,
+          total_assets: roundedAssets,
+          zakat_due: roundedZakat,
+          converted_at: new Date().toISOString(),
+        });
 
-          if (referralInsertError) {
-            console.error("Error inserting referral:", referralInsertError);
-          } else {
-            // Update the referral aggregate
-            const { error: aggregateError } = await supabase.rpc("increment_referral_aggregate", {
-              p_referral_code: referredBy,
-              p_referrer_session_hash: referralAggregate.referrer_session_hash,
-              p_referrer_user_id: referralAggregate.referrer_user_id,
-              p_assets: roundedAssets,
-              p_zakat: roundedZakat,
-            });
-
-            if (aggregateError) {
-              console.error("Error updating referral aggregate:", aggregateError);
-            } else {
-              console.log("Referral tracked successfully");
-            }
-          }
+        if (referralError) {
+          console.error("Error inserting referral:", referralError);
+          referralSettled = false;
         } else {
-          console.log("Referral code not found");
+          const { error: aggregateError } = await supabase.rpc("increment_referral_aggregate", {
+            p_referral_code: referredBy,
+            p_referrer_session_hash: invite.referrer_session_hash,
+            p_referrer_user_id: invite.referrer_user_id,
+            p_assets: roundedAssets,
+            p_zakat: roundedZakat,
+          });
+          if (aggregateError) console.error("Error updating referral aggregate:", aggregateError);
         }
       }
     }
 
     console.log("Successfully tracked calculation");
     return new Response(
-      JSON.stringify({ success: true }),
+      JSON.stringify({ success: true, referralSettled }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error) {

@@ -119,6 +119,22 @@ describe("referrals", () => {
     expect(credited).toHaveLength(1);
   });
 
+  it("credits a link that was opened after today's estimate was counted", async () => {
+    await fn.send(estimate);
+    const response = await fn.send({ ...estimate, referredBy: "friend01" });
+    expect(await response.json()).toEqual({ success: true, referralSettled: true });
+    expect(credited).toHaveLength(1);
+    expect(fn.db.rows("zakat_anonymous_events")).toHaveLength(1);
+  });
+
+  it.each(["select referral_aggregates", "select referrals", "insert referrals"])("asks the browser to keep the invite when %s fails, and records it next time", async (call) => {
+    fn.db.failing.add(call);
+    expect(await (await fn.send({ ...estimate, referredBy: "friend01" })).json()).toEqual({ success: true, referralSettled: false });
+    fn.db.failing.clear();
+    expect(await (await fn.send({ ...estimate, referredBy: "friend01" })).json()).toEqual({ success: true, referralSettled: true });
+    expect(credited).toHaveLength(1);
+  });
+
   it.each(["unknown1", "x".repeat(21), 5, ""])("ignores the code %s but still counts the estimate", async (referredBy) => {
     const response = await fn.send({ ...estimate, referredBy });
     expect(response.status).toBe(200);
