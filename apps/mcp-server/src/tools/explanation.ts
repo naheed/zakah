@@ -63,13 +63,19 @@ const ASSET_NAMES = new Map([...ASSET_IDS].map(([name, id]) => [id, name]));
 export const categoryLabel = (id: keyof FinancialInput) => LABELS[id] ?? ASSET_NAMES.get(id) ?? id;
 const cents = (value: number) => Math.round(value * 100);
 
+const BELOW_NISAB = ' Earlier years stop counting once the wealth left after each year\'s Zakat is below the nisab.';
+
 /** Some methods count a repaid debt for every year it was owed. Says what was added, or that the years are missing. */
 export function pastYearsNote(input: FinancialInput, data: ZakatFormData, { pastYears, isAboveNisab }: ZakatCalculationResult): string | null {
     const { meta, assets } = ZAKAT_PRESETS[data.madhab];
+    const earlierYears = (input.bad_debt_years ?? 1) - 1;
     if (pastYears) {
         const { years, zakat } = pastYears;
         const amount = (cents(zakat) / 100).toLocaleString('en-US', { minimumFractionDigits: 2 });
-        return `${meta.name}: Zakat due includes $${amount} for the ${years === 1 ? 'earlier year' : `${years} earlier years`} that the repaid debt was owed.`;
+        return `${meta.name}: Zakat due includes $${amount} for ${years === 1 ? '1 earlier year' : `${years} earlier years`} that the repaid debt was owed.${years < earlierYears ? BELOW_NISAB : ''}`;
+    }
+    if (isAboveNisab && input.bad_debt_recovered && earlierYears > 0 && assets.debts_owed_to_user.bad_debt_past_years) {
+        return `${meta.name}: The repaid debt was counted for one year.${BELOW_NISAB}`;
     }
     return isAboveNisab && input.bad_debt_recovered && !input.bad_debt_years && assets.debts_owed_to_user.bad_debt_past_years
         ? `${meta.name}: The repaid debt was counted for one year. Zakat is also due for each earlier year it was owed.`

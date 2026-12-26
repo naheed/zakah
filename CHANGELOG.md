@@ -67,7 +67,7 @@ These corrections apply to the website too.
 
 ### Fixed
 - **Student loans, Maliki and Al-Qaradawi**: The next 12 monthly payments are deducted, as both methods do for other installments. Before, only one was.
-- **A repaid bad debt, Shafi'i**: Zakat is due for every year the debt was owed, in the stronger view of the school. Each year counts what is left after the Zakat of the year before. Before, only one year counted.
+- **A repaid bad debt, Shafi'i**: Zakat is due for every year the debt was owed, in the stronger view of the school. Each year counts what is left after the Zakat of the year before, and only while the wealth is above the nisab. Before, only one year counted.
 
 ## [Website: simpler landing page] - 2026-12-26
 

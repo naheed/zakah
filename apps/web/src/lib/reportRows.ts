@@ -73,7 +73,7 @@ export function getReportSum(result: Pick<ZakatCalculationResult, 'totalAssets' 
 export function getPastYearsNote({ pastYears }: Pick<ZakatCalculationResult, 'pastYears'>, format: (amount: number) => string) {
     if (!pastYears) return null;
     const { years, zakat } = pastYears;
-    return `This includes ${format(zakat)} for the ${years === 1 ? 'earlier year' : `${years} earlier years`} that the repaid debt was owed to you.`;
+    return `This includes ${format(zakat)} for ${years === 1 ? '1 earlier year' : `${years} earlier years`} that the repaid debt was owed to you.`;
 }
 
 const LIABILITY_FIELDS = [
