@@ -10,7 +10,7 @@ import { type AssetStepProps, getFieldsForStep } from "@/hooks/useDocumentExtrac
 import { type QuestionContext, extractionNotice, filterRelevantAccounts, mapLineItemsToFormData, savedAccountNotice } from "@/lib/accountImportMapper";
 import { getAmount, listAmounts } from "@/lib/formAmounts";
 import { getCurrencyName } from "@/lib/donationCurrency";
-import { isUK } from "@/lib/region";
+import { hasLinkedBanks } from "@/lib/region";
 import { type NewStatement, describeAmounts, isSameAccount } from "@/lib/statements";
 import { StatementReader } from "./StatementReader";
 
@@ -36,8 +36,7 @@ export function FillIn({ data, uploadedDocuments, onStatementsAdded, onRemoveDoc
   const [accounts, setAccounts] = useState<AccountWithItems[]>([]);
   const [showAll, setShowAll] = useState(false);
   const [message, setMessage] = useState("");
-  // Plaid is set up for banks in the US only
-  const canLink = !isUK(data);
+  const canLink = hasLinkedBanks(data);
 
   useEffect(() => {
     if (user && isOpen) void fetchAccountsWithItems().then(setAccounts);

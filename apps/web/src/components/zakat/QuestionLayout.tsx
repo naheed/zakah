@@ -17,7 +17,7 @@
 
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ZAKAT_PRESETS, type ZakatFormData, DEFAULT_CONFIG } from "@zakatflow/core";
+import { ZAKAT_PRESETS, type ZakatFormData, DEFAULT_CONFIG, getCountry } from "@zakatflow/core";
 import { type StepContent, getLearnMore } from "@/content/steps";
 import { getMethodGuidance } from "@/content/methodGuidance";
 import { getPageRule } from "@/content/pageRules";
@@ -40,6 +40,7 @@ interface QuestionLayoutProps {
 export function QuestionLayout({ title, stepId, content, data, updateData, children }: QuestionLayoutProps) {
   const method = ZAKAT_PRESETS[data.madhab] ?? DEFAULT_CONFIG;
   const guidance = getMethodGuidance(stepId, data);
+  const learnMore = getLearnMore(content, method, getCountry(data));
   const [path, section] = (content.deepLink ?? "/methodology").split("#");
 
   return (
@@ -58,10 +59,10 @@ export function QuestionLayout({ title, stepId, content, data, updateData, child
             {tip.source && <p className="text-sm">Source: {tip.source}</p>}
           </div>
         ))}
-        {content.learnMore && (
+        {content.learnMore && learnMore && (
           <div className="space-y-3">
             <p className="font-semibold">{content.learnMore.title}</p>
-            <RichText content={getLearnMore(content, method)} />
+            <RichText content={learnMore} />
           </div>
         )}
         <Link to={`${path}?methodology=${data.madhab}${section ? `#${section}` : ""}`} className="inline-block text-primary underline underline-offset-4 hover:no-underline">

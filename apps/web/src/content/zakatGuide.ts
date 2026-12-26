@@ -24,11 +24,12 @@
  * This file centralizes all UI text content for consistency and easy updates.
  */
 
-import { type ZakatMethodologyConfig } from '@zakatflow/core';
+import { type Country, type CountryAccount, type ZakatMethodologyConfig, DEFAULT_COUNTRY, applyLaw, getAccounts } from '@zakatflow/core';
+import { formatAge } from '@/lib/region';
 
-/** The general guidance of a page, for someone who follows this method */
-export const getLearnMore = ({ learnMore }: StepContent, method: ZakatMethodologyConfig) =>
-  typeof learnMore?.content === 'function' ? learnMore.content(method) : learnMore?.content ?? '';
+/** The general guidance of a page, for someone who follows this method and has the accounts of this country */
+export const getLearnMore = ({ learnMore }: StepContent, method: ZakatMethodologyConfig, country: Country = DEFAULT_COUNTRY) =>
+  typeof learnMore?.content === 'function' ? learnMore.content(method, country) : learnMore?.content ?? '';
 
 const percent = (rate: number) => `${Math.round(rate * 100)}%`;
 
@@ -39,7 +40,7 @@ export interface StepContent {
   learnMore?: {
     title: string;
     /** General guidance. What depends on the method is a function of it, so that people only read about their own. */
-    content: string | ((method: ZakatMethodologyConfig) => string);
+    content: string | ((method: ZakatMethodologyConfig, country: Country) => string);
   };
   /** Where to compare what the methods say about this page. The reasons for a method's rules are in its config. */
   deepLink?: string;
@@ -209,43 +210,47 @@ If a company earns a small part of its income from interest, alcohol or gambling
 };
 
 // [RESTORED_MIDDLE_ASSETS]
-/** A method's rule for 529 plans, if its config has one */
-function getEducationRule(rule: ZakatMethodologyConfig['assets']['education_savings']): string {
-  if (!rule) return '';
-  return `\n\n**529 college savings plan:**\n${rule.description} [Source](${rule.reference.url}).${rule.zakatability === 'net_accessible' ? ' Enter it with your cash.' : ''}`;
+/** Why this method counts each kind of account in a country as it does. Empty for a country with only pensions counted by fund type. */
+function getRetirementGuide(method: ZakatMethodologyConfig, country: Country): string {
+  const { retirement, education_savings, investments: { passive_investments: { rate } } } = applyLaw(method, country).assets;
+  const [locked, contributions, growth, open] = (['locked', 'contributions', 'growth', 'open'] as const).map(kind => getAccounts(country, kind));
+  const labels = (accounts: CountryAccount[]) => accounts.map(({ label }) => label).join(' and ');
+  const section = (accounts: CountryAccount[], title: string, text: string) => accounts.length ? [`**${title}**\n${text}`] : [];
+  const waits = retirement.zakatability === 'conditional_age' ? locked : [];
+  const age = formatAge(retirement.exemption_age ?? 0);
+  const plans = waits.filter(account => account.employer_plan);
+  const others = waits.filter(account => !account.employer_plan);
+
+  const sections = [
+    ...section(waits, `${labels(waits)} before age ${age}:`, `${retirement.penalty_rate === 1
+      ? "You can't take the money out yet."
+      : `The ${percent(retirement.penalty_rate ?? 0)} penalty and the tax stand between you and the money.`} That resembles wealth out of reach (māl ḍimār), so it doesn't count yet.`),
+    ...section(waits, `After age ${age}:`, `${retirement.first_access_method ? 'In the first year, Zakat is due once on the full balance after income tax. In later years, ' : ''}${percent(retirement.post_threshold_rate ?? 1)} of the value counts.`),
+    ...section(retirement.separation_age ? plans : [], `If you left an employer at ${retirement.separation_age} or later:`, `The plan of that employer (${labels(plans)}) is open to you without a penalty, so it counts from then.${others.length ? ` This doesn't apply to ${others.map(account => account.in_a_sentence).join(' or ')}.` : ''}`),
+    ...section(contributions, `${labels(contributions)}:`, `You can take it out at any time, without tax. ${percent(retirement.roth_contributions_rate ?? 1)} of it counts.`),
+    ...section(growth, `${labels(growth)}:`, retirement.roth_earnings_follow_traditional === false ? `${percent(retirement.roth_earnings_rate ?? 1)} of it counts.` : 'It follows the rule for your other retirement accounts.'),
+    ...open.map(account => `**${account.label}:**\n${[
+      account.why_open,
+      'Cash in it counts in full.',
+      rate < 1 ? `Money in it that you invested long term counts at ${percent(rate)}.` : 'So does money in it that you invested.',
+    ].filter(Boolean).join(' ')}`),
+    ...(country.education_savings && education_savings
+      ? [`**${country.education_savings}:**\n${education_savings.description} [Source](${education_savings.reference.url}).${education_savings.zakatability === 'net_accessible' ? ' Enter it with your cash.' : ''}`]
+      : []),
+  ];
+  if (!sections.length) return '';
+  return ['Zakat is due on what you fully own and can use (milk tām). Tax and penalties on early withdrawals make that hard to judge for retirement accounts.', ...sections].join('\n\n');
 }
 
 export const retirementContent: StepContent = {
   questionNumber: 8,
   title: "What retirement accounts do you have?",
-  subtitle: "401(k), IRA, Roth, HSA, and other tax-advantaged accounts.",
+  subtitle: "Accounts and pensions for later in life.",
   deepLink: "/methodology#retirement",
   learnMore: {
     title: 'Retirement accounts and complete ownership',
-    content: ({ assets: { retirement, education_savings, investments: { passive_investments: { rate } } } }) => `Zakat is due on what you fully own and can use (milk tām). Tax and penalties on early withdrawals make that hard to judge for retirement accounts.
-
-${retirement.zakatability === 'conditional_age' ? `**401(k) and traditional IRA before age 59½:**
-The 10% penalty and the tax stand between you and the money. That resembles wealth out of reach (māl ḍimār), so it doesn't count yet.
-
-**After age 59½:**
-In the first year, Zakat is due once on the full balance after income tax. In later years, ${percent(retirement.post_threshold_rate ?? 1)} of the value counts.
-${retirement.separation_age ? `
-**If you left an employer at ${retirement.separation_age} or later:**
-Its 401(k) or 403(b) has no penalty anymore, so it counts from then. An IRA still waits until 59½.
-` : ''}
-` : ''}**Roth IRA:**
-• **What you put in** can be taken out at any time, without tax. ${percent(retirement.roth_contributions_rate ?? 1)} of it counts.
-• **The growth** follows the rule for your other retirement accounts.
-
-**HSA:**
-You own it and can use it for medical costs, so cash in it counts in full.${rate < 1 ? ` Money in it that you invested long term counts at ${percent(rate)}.` : ' So does money in it that you invested.'} FSAs and HRAs belong to your employer and don't count.${getEducationRule(education_savings)}`,
+    content: getRetirementGuide,
   },
-  tips: [
-    {
-      summary: "401(k) loan? That money is now cash in hand and Zakatable. The loan is NOT deductible—you owe it to yourself.",
-      variant: "warning",
-    },
-  ],
 };
 
 /** For methods that leave out jewelry people wear */

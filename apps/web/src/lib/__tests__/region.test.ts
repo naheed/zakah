@@ -35,7 +35,7 @@ describe('hasAmounts', () => {
 
 describe('getSubtotalNote', () => {
     const data = { ...defaultFormData, currency: 'GBP', pensionFunds: { equity: 60000, shariah: 10000 } };
-    const note = (madhab: 'hanafi' | 'uk_nzf') => getSubtotalNote(calculateZakat({ ...data, madhab }), amount => formatCurrency(amount, 'GBP'));
+    const note = (madhab: 'hanafi' | 'uk_nzf') => getSubtotalNote(calculateZakat({ ...data, madhab }), data, amount => formatCurrency(amount, 'GBP'));
 
     it('names the amount left out, only when something is left out', () => {
         expect(note('hanafi')).toContain('£70,000');

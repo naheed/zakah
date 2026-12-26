@@ -1,9 +1,11 @@
+import { OTHER_CURRENCIES } from "./currencies.generated.ts";
+
 const SPOT_API_URL = "https://api.gold-api.com/price";
 const SWISSQUOTE_API_URL = "https://forex-data-feed.swissquote.com/public-quotes/bboquotes/instrument";
 const REQUEST_TIMEOUT_MS = 8000;
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
-export interface PoundPrices {
+export interface MetalPrices {
     gold_price: number;
     silver_price: number;
 }
@@ -13,8 +15,8 @@ export interface NisabRow {
     gold_price: number;
     silver_price: number;
     currency: string;
-    /** gbp holds the same prices in pounds. It is left out when the pound quotes fail. */
-    meta: { source: string; ratio: number; fetched_at?: string; gbp?: PoundPrices };
+    /** The same prices in other currencies are under their codes, such as gbp. One is left out when its quotes fail. */
+    meta: { source: string; ratio: number; fetched_at?: string; [currency: string]: MetalPrices | string | number | undefined };
 }
 
 function isReasonablePrice(symbol: "XAU" | "XAG", price: number): boolean {
@@ -53,7 +55,7 @@ interface SwissquoteEntry {
     ts?: number;
 }
 
-async function fetchSwissquote(symbol: "XAU" | "XAG", currency: "USD" | "GBP" = "USD"): Promise<{ price: number; updatedAt: Date }> {
+async function fetchSwissquote(symbol: "XAU" | "XAG", currency = "USD"): Promise<{ price: number; updatedAt: Date }> {
     const response = await fetch(`${SWISSQUOTE_API_URL}/${symbol}/${currency}`, {
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
@@ -77,7 +79,7 @@ async function fetchSwissquote(symbol: "XAU" | "XAG", currency: "USD" | "GBP" = 
         if (!selected) continue;
 
         const mid = (selected.bid! + selected.ask!) / 2;
-        if (!isReasonablePrice(symbol, mid)) {
+        if (currency === "USD" && !isReasonablePrice(symbol, mid)) {
             throw new Error(`Unexpected Swissquote ${symbol} price`);
         }
 
@@ -111,21 +113,25 @@ export async function fetchSwissquotePrices(): Promise<NisabRow> {
     };
 }
 
-/** Current gold and silver prices in pounds per troy ounce, or undefined so that a failure never blocks the dollar prices. */
-async function fetchPoundPrices(): Promise<PoundPrices | undefined> {
+/** Gold and silver prices per troy ounce in another currency, or undefined so that a failure never blocks the dollar prices. */
+async function fetchPricesIn(currency: string): Promise<MetalPrices | undefined> {
     try {
-        const [gold, silver] = await Promise.all([fetchSwissquote("XAU", "GBP"), fetchSwissquote("XAG", "GBP")]);
+        const [gold, silver] = await Promise.all([fetchSwissquote("XAU", currency), fetchSwissquote("XAG", currency)]);
+        // A price can be any number in a currency we don't know, but the ratio is the same in all of them
+        const ratio = gold.price / silver.price;
+        if (!(ratio > 10 && ratio < 500)) throw new Error(`Unexpected ratio of gold to silver: ${ratio}`);
         return { gold_price: gold.price, silver_price: silver.price };
     } catch (error) {
-        console.warn("Pound prices are not available:", error);
+        console.warn(`Prices in ${currency} are not available:`, error);
         return undefined;
     }
 }
 
-/** Current gold and silver prices in USD per troy ounce, with the pound prices in meta.gbp. */
+/** Current gold and silver prices in USD per troy ounce, with the other currencies in meta. */
 export async function fetchSpotPrices(): Promise<NisabRow> {
-    const [row, gbp] = await Promise.all([fetchDollarPrices(), fetchPoundPrices()]);
-    return gbp ? { ...row, meta: { ...row.meta, gbp } } : row;
+    const [row, ...others] = await Promise.all([fetchDollarPrices(), ...OTHER_CURRENCIES.map(fetchPricesIn)]);
+    const byCurrency = Object.fromEntries(OTHER_CURRENCIES.flatMap((code, i) => others[i] ? [[code.toLowerCase(), others[i]]] : []));
+    return { ...row, meta: { ...row.meta, ...byCurrency } };
 }
 
 async function fetchDollarPrices(): Promise<NisabRow> {

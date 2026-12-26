@@ -25,10 +25,11 @@ import {
     FundType,
 } from '../zakatTypes';
 import { ZakatMethodologyConfig } from '../config/types';
-import { ASSET_COLORS, RETIREMENT_QUESTION_AGE } from './utils';
+import { ASSET_COLORS, RETIREMENT_QUESTION_AGE, defaultFormData } from './utils';
 import { calculateLiabilityDeductions, calculateTotalLiabilities } from './liabilities';
 import { DEFAULT_CONFIG, RULE_DEFAULTS } from '../config/defaults';
 import { FUND_TYPES } from '../config/schema';
+import { type AccountKind, type Country, type CountryAccount, COUNTRIES, applyLaw, getAccountAmount, getAccounts, getCountry } from '../config/countries';
 
 const DEFAULTS = RULE_DEFAULTS.retirement;
 
@@ -161,9 +162,19 @@ function getEmployerPlanAge(data: ZakatFormData, { assets: { retirement: rules }
     return Math.max(age, rules.penalty_free_age ?? DEFAULTS.penalty_free_age, rules.exemption_age ?? DEFAULTS.exemption_age);
 }
 
-/** Zakatable amount of 401(k) and 403(b) plans. Only the part from an employer they left can be penalty-free early. */
-export function calculateEmployerPlansZakatable(data: ZakatFormData, config: ZakatMethodologyConfig): number {
-    const balance = data.fourOhOneKVestedBalance;
+/** The answer to "Are you over {age}?", as updates to the form. A country's law says which age. */
+export function answerAge(data: ZakatFormData, age: number, isOver: boolean): Partial<ZakatFormData> {
+    if (isOver) return age === RETIREMENT_QUESTION_AGE ? { isOver59Half: true } : { age: Math.max(data.age, age) };
+    return {
+        ...(age <= RETIREMENT_QUESTION_AGE && { isOver59Half: false }),
+        // An age from a report link would otherwise keep the answer on
+        ...(data.age >= age && { age: Math.min(defaultFormData.age, age - 1) }),
+        isFirstRetirementAccessYear: false,
+    };
+}
+
+/** Zakatable amount of an employer's plan. Only the part from an employer they left can be penalty-free early. */
+export function calculateEmployerPlansZakatable(balance: number, data: ZakatFormData, config: ZakatMethodologyConfig): number {
     const fromThatEmployer = Math.min(data.separatedPlanBalance || balance, balance);
     return calculateRetirementZakatable(fromThatEmployer, data, config, { employerPlan: true })
         + calculateRetirementZakatable(balance - fromThatEmployer, data, config);
@@ -242,6 +253,48 @@ function pensionFundItems(data: ZakatFormData, config: ZakatMethodologyConfig): 
 export function calculateUnassessedAssets(data: ZakatFormData, config: ZakatMethodologyConfig = DEFAULT_CONFIG): AssetItem[] {
     if (config.assets.retirement.zakatability === 'underlying_assets') return [];
     return fundItems(data.pensionFunds, 'Pension', () => 0).map(({ name, value }) => ({ name, value }));
+}
+
+/** The country whose pensions are counted by fund type: the person's own if it has them. */
+export function getFundPensionCountry(data: Pick<ZakatFormData, 'country' | 'currency'>): Country | undefined {
+    return [getCountry(data), ...COUNTRIES].find(country => getAccounts(country, 'fund_pension').length > 0);
+}
+
+/**
+ * What the methodology counts of an account, by its kind and the law of its country. Pensions by fund
+ * type are not here, because each type has its own rate.
+ */
+export function calculateAccountZakatable(amount: number, account: CountryAccount, country: Country, data: ZakatFormData, methodology: ZakatMethodologyConfig): number {
+    const config = applyLaw(methodology, country);
+    const rules = config.assets.retirement;
+    switch (account.kind) {
+        case 'locked':
+            return account.employer_plan ? calculateEmployerPlansZakatable(amount, data, config) : calculateRetirementZakatable(amount, data, config);
+        case 'contributions':
+            return amount * (rules.roth_contributions_rate ?? DEFAULTS.roth_contributions_rate);
+        case 'growth':
+            return rules.roth_earnings_follow_traditional === false
+                ? amount * (rules.roth_earnings_rate ?? DEFAULTS.roth_earnings_rate)
+                : calculateRetirementZakatable(amount, data, config, { taxFree: true });
+        case 'open':
+            return amount * (rules.hsa_rate ?? getDistributionsRate(rules));
+        case 'fund_pension':
+            return 0;
+    }
+}
+
+/** Share of money already taken out of an account that counts */
+const getDistributionsRate = (rules: ZakatMethodologyConfig['assets']['retirement']) =>
+    rules.distributions_always_zakatable === false ? 0 : rules.distributions_rate ?? DEFAULTS.distributions_rate;
+
+/** The accounts of these kinds, in every country. An amount still counts after the person moved. */
+function accountItems(data: ZakatFormData, config: ZakatMethodologyConfig, ...kinds: AccountKind[]): AssetItem[] {
+    return COUNTRIES.flatMap(country => getAccounts(country, ...kinds).flatMap(account => {
+        const value = getAccountAmount(data, country, account);
+        if (!(value > 0)) return [];
+        const zakatableAmount = calculateAccountZakatable(value, account, country, data, config);
+        return [{ name: account.name, value, zakatableAmount, zakatablePercent: zakatableAmount / value }];
+    }));
 }
 
 /** Counted wealth. It is the sum of the itemized report, so each rule is applied in one place and the two can't disagree. */
@@ -388,38 +441,8 @@ function calculateAssetCategories(
 
     // Retirement
     const retirementItems: AssetItem[] = [];
-    // Contributions
     const retirement = config.assets.retirement;
-    const rothContributionsRate = retirement.roth_contributions_rate ?? DEFAULTS.roth_contributions_rate;
-    if (data.rothIRAContributions > 0) retirementItems.push({ name: 'Roth IRA Contributions', value: data.rothIRAContributions, zakatablePercent: rothContributionsRate, zakatableAmount: data.rothIRAContributions * rothContributionsRate });
-
-    // Earnings
-    const rothEarningsZakatable = retirement.roth_earnings_follow_traditional === false
-        ? data.rothIRAEarnings * (retirement.roth_earnings_rate ?? DEFAULTS.roth_earnings_rate)
-        : calculateRetirementZakatable(data.rothIRAEarnings, data, config, { taxFree: true });
-    if (data.rothIRAEarnings > 0) retirementItems.push({
-        name: 'Roth IRA Earnings',
-        value: data.rothIRAEarnings,
-        zakatableAmount: rothEarningsZakatable,
-        zakatablePercent: rothEarningsZakatable / data.rothIRAEarnings
-    });
-
-    const fourOhOneKZakatable = calculateEmployerPlansZakatable(data, config);
-    if (data.fourOhOneKVestedBalance > 0) retirementItems.push({
-        name: '401(k) Vested',
-        value: data.fourOhOneKVestedBalance,
-        zakatableAmount: fourOhOneKZakatable,
-        zakatablePercent: fourOhOneKZakatable / data.fourOhOneKVestedBalance
-    });
-
-    const iraZakatable = calculateRetirementZakatable(data.traditionalIRABalance, data, config);
-    if (data.traditionalIRABalance > 0) retirementItems.push({
-        name: 'Traditional IRA',
-        value: data.traditionalIRABalance,
-        zakatableAmount: iraZakatable,
-        zakatablePercent: iraZakatable / data.traditionalIRABalance
-    });
-
+    retirementItems.push(...accountItems(data, config, 'contributions', 'growth', 'locked'));
     retirementItems.push(...pensionFundItems(data, config));
 
     // An employer match that has not vested is listed as exempt, unless the methodology counts it
@@ -427,12 +450,11 @@ function calculateAssetCategories(
     if (data.fourOhOneKUnvestedMatch > 0 && unvestedRate > 0) retirementItems.push({ name: '401(k) Unvested', value: data.fourOhOneKUnvestedMatch, zakatablePercent: unvestedRate, zakatableAmount: data.fourOhOneKUnvestedMatch * unvestedRate });
 
     // Withdrawals (already net)
-    const distributionsRate = retirement.distributions_always_zakatable === false ? 0 : retirement.distributions_rate ?? DEFAULTS.distributions_rate;
-    const hsaRate = retirement.hsa_rate ?? distributionsRate;
+    const distributionsRate = getDistributionsRate(retirement);
     if (data.iraWithdrawals > 0) retirementItems.push({ name: 'IRA Withdrawals', value: data.iraWithdrawals, zakatablePercent: distributionsRate, zakatableAmount: data.iraWithdrawals * distributionsRate });
     if (data.esaWithdrawals > 0) retirementItems.push({ name: 'ESA Withdrawals', value: data.esaWithdrawals, zakatablePercent: distributionsRate, zakatableAmount: data.esaWithdrawals * distributionsRate });
     if (data.fiveTwentyNineWithdrawals > 0) retirementItems.push({ name: '529 Withdrawals', value: data.fiveTwentyNineWithdrawals, zakatablePercent: distributionsRate, zakatableAmount: data.fiveTwentyNineWithdrawals * distributionsRate });
-    if (data.hsaBalance > 0) retirementItems.push({ name: 'HSA Balance', value: data.hsaBalance, zakatablePercent: hsaRate, zakatableAmount: data.hsaBalance * hsaRate });
+    retirementItems.push(...accountItems(data, config, 'open'));
 
     const retirementGross = retirementItems.reduce((s, i) => s + i.value, 0);
     const retirementZakatable = retirementItems.reduce((s, i) => s + (i.zakatableAmount || 0), 0);

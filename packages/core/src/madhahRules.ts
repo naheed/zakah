@@ -27,6 +27,7 @@ import type { Madhab, ZakatFormData } from './zakatTypes';
 import { calculateRetirementZakatable, getPassiveRate, getRecoveredDebtRate, getRetirementAge, isFirstAccessAssessment } from './calculators/assets';
 import type { ZakatMethodologyConfig } from './config/types';
 import { DEFAULT_CONFIG, RULE_DEFAULTS } from './config/defaults';
+import { applyLaw } from './config/countries';
 import { DEFAULT_METHOD, ZAKAT_PRESETS } from './config/presets';
 
 export interface MadhhabRules {
@@ -103,7 +104,8 @@ export function getAssetRuleExplanations(madhab: Madhab, data?: ZakatFormData) {
     };
 }
 
-function getRetirementExplanation(config: ZakatMethodologyConfig, data?: ZakatFormData) {
+function getRetirementExplanation(methodology: ZakatMethodologyConfig, data?: ZakatFormData) {
+    const config = applyLaw(methodology);
     const rules = config.assets.retirement;
     const accessible = { ruling: 'Accessible', sub: 'Net Accessible (After Tax/Penalty)' };
     const full = { ruling: '100%', sub: 'Full Vested Balance' };

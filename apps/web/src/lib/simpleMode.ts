@@ -15,7 +15,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import type { ZakatFormData } from "@zakatflow/core";
+import { type Country, FUND_TYPES, type ZakatFormData, getAccounts } from "@zakatflow/core";
+import { getAccountField } from "./region";
 import { AmountField, getAmount, setAmount } from "./formAmounts";
 
 export interface SimpleModeInput {
@@ -59,12 +60,6 @@ export const simpleModeInputs = {
       label: 'Crypto',
       fields: ['cryptoCurrency', 'cryptoTrading', 'stakedAssets', 'stakedRewardsVested', 'liquidityPoolValue'],
     },
-    {
-      id: 'retirement',
-      label: 'Retirement accounts',
-      description: 'Vested 401(k) and IRA balances',
-      fields: ['fourOhOneKVestedBalance', 'traditionalIRABalance', 'rothIRAContributions', 'rothIRAEarnings'],
-    },
   ],
   metals: [
     {
@@ -89,6 +84,14 @@ export const simpleModeInputs = {
     },
   ],
 } satisfies Record<string, SimpleModeInput[]>;
+
+/** One box for all retirement accounts of a country. Savings that are open, such as an HSA, are too different to add up with them. */
+export function getRetirementInput(country: Country): SimpleModeInput | undefined {
+  const accounts = getAccounts(country, 'locked', 'contributions', 'growth', 'fund_pension');
+  const [first, ...rest] = accounts.flatMap(account => account.kind === 'fund_pension' ? FUND_TYPES.map(type => `pensionFunds.${type}` as const) : [getAccountField(country, account)]);
+  const { label, help } = country.retirement.quick_estimate;
+  return first && { id: `retirement-${country.meta.code.toLowerCase()}`, label, description: help, fields: [first, ...rest] };
+}
 
 export function getSimpleModeValue(data: ZakatFormData, input: SimpleModeInput): number {
   return input.fields.reduce((sum, field) => sum + getAmount(data, field), 0);

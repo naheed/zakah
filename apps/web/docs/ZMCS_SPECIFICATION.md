@@ -107,7 +107,6 @@ Describes the configuration file itself. Required for versioning, attribution, a
 | `ui_summary` | string | No | **v1.3.0**: One line for the list of methodologies: what sets this one apart. Falls back to `description`. |
 | `notes` | string[] | No | **v1.3.0**: For the people who maintain the config: further sources, limits and open questions. No product shows them. |
 | `scholar_url` | string (URL) | No | Link to the scholar's website. |
-| `country` | string | No | **v1.3.0**: ISO 3166-1 alpha-2 code of the country the methodology is written for (e.g., `GB`). The calculator suggests it to people there. |
 | `reference.authority` | string | No | Name of the scholar, body, or text being referenced. |
 | `reference.date` | string | No | Date of the ruling or publication (ISO 8601). |
 | `reference.url` | string (URL) | No | Link to the official fatwa, paper, or source document. |
@@ -195,20 +194,20 @@ This is the most divergent area across methodologies.
 | `zakatability` | enum | Yes | Primary method. See below. |
 | `fund_rates` | object | No | **v1.2.0**: Zakatable share of a pension by [fund type](#fund-types-v120), for `underlying_assets`. A type left out uses `unspecified_fund_rate`. |
 | `unspecified_fund_rate` | number (0-1) | For `underlying_assets` | **v1.2.0**: Share of a retirement balance whose fund type is unknown. |
-| `exemption_age` | number | No | Age threshold for `conditional_age` (e.g., `59.5`). |
+| `exemption_age` | number | No | Age threshold for `conditional_age`. Omit it to use the law of the account's country. |
 | `post_threshold_method` | `"net_accessible"` \| `"proxy_rate"` \| `"full"` | No | What happens after age threshold is met. |
 | `post_threshold_rate` | number (0-1) | No | Rate for `proxy_rate` method (e.g., `0.30`). |
 | `first_access_method` | `"net_of_tax"` | No | **v1.1.0**: One-time method for the first year of penalty-free access. Replaces `post_threshold_method` that year. Omit for no one-time assessment. |
 | `pension_vested_rate` | number (0-1) | No | Rate on vested balance. |
-| `penalty_rate` | number (0-1) | No | Early withdrawal penalty (US: `0.10`). |
-| `penalty_free_age` | number | No | **v1.3.0**: Age from which `penalty_rate` no longer applies. Defaults to `59.5`. |
-| `separation_age` | number | No | **v1.3.0**: Age from which leaving an employer makes its plan (401(k), 403(b)) penalty-free, so it counts as past `penalty_free_age` and `exemption_age`. IRAs are not affected. US law: `55`. Omit for no exception. |
+| `penalty_rate` | number (0-1) | No | Early withdrawal penalty. Omit it to use the law of the account's country (US: `0.10`). |
+| `penalty_free_age` | number | No | **v1.3.0**: Age from which `penalty_rate` no longer applies. Omit it to use the law of the account's country (US: `59.5`). |
+| `separation_age` | number | No | **v1.3.0**: Age from which leaving an employer makes its plan (401(k), 403(b)) penalty-free, so it counts as past `penalty_free_age` and `exemption_age`. IRAs are not affected. Omit it to use the law of the account's country (US: `55`). |
 | `tax_rate_source` | `"user_input"` \| `"flat_rate"` | No | Tax rate determination. |
 | `flat_tax_rate` | number (0-1) | No | **v1.3.0**: Tax rate for `tax_rate_source: "flat_rate"`. Defaults to `0.30`. |
 | `roth_contributions_rate` | number (0-1) | Yes | **Key divergence**: `0.30` (Bradford proxy) vs `1.0` (most others). |
 | `roth_earnings_follow_traditional` | boolean | Yes | Whether Roth earnings use same rules as Traditional. |
 | `roth_earnings_rate` | number (0-1) | No | **v1.3.0**: Share of Roth earnings that counts when `roth_earnings_follow_traditional` is `false`. Defaults to `1.0`. |
-| `roth_earnings_tax_free_age` | number | No | **v1.3.0**: Age from which no income tax is deducted from Roth earnings. Defaults to `59.5`. |
+| `roth_earnings_tax_free_age` | number | No | **v1.3.0**: Age from which no income tax is deducted from Roth earnings. Omit it to use the law of the account's country (US: `59.5`). |
 | `distributions_always_zakatable` | boolean | Yes | Whether already-withdrawn funds are zakatable. |
 | `distributions_rate` | number (0-1) | No | **v1.3.0**: Share of withdrawn funds that counts, when they are zakatable. Defaults to `1.0`. |
 | `hsa_rate` | number (0-1) | No | **v1.3.0**: Share of a Health Savings Account that counts. Defaults to the rule for withdrawn funds. |

@@ -92,7 +92,7 @@ interface ZakatPDFDocumentProps {
 export function ZakatPDFDocumentV2({ report, metalPrices, userName, date = new Date() }: ZakatPDFDocumentProps) {
     const { input: data, output: result } = report;
     const format = (amount: number) => formatCurrency(amount, data.currency, 0);
-    const subtotalNote = getSubtotalNote(result, format);
+    const subtotalNote = getSubtotalNote(result, data, format);
     const giveAway = getGiveAway(result, format);
     const conditions = getDebtConditions(data);
     const debts = getDebtRows(data, format);

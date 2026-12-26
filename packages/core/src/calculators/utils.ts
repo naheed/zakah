@@ -18,6 +18,7 @@
 import { NisabStandard, ZakatFormData, ZakatCalculationResult, ZakatReport } from '../zakatTypes';
 import { evaluateArithmetic } from './arithmetic';
 import { DEFAULT_CONFIG } from '../config/defaults';
+import { DEFAULT_COUNTRY } from '../config/countries';
 import { DEFAULT_METHOD } from '../config/presets';
 
 export function createZakatReport(data: ZakatFormData, calculations: ZakatCalculationResult, referralCode?: string): ZakatReport {
@@ -39,16 +40,16 @@ export const SILVER_NISAB_GRAMS = DEFAULT_CONFIG.thresholds.nisab.silver_grams;
 export const GOLD_NISAB_GRAMS = DEFAULT_CONFIG.thresholds.nisab.gold_grams;
 /** The age the website and the MCP tools ask about ("Are you over 59½?"). It is a question, not a methodology's rule. */
 export const RETIREMENT_QUESTION_AGE = 59.5;
-// Backup prices, used only when the day's prices can't be loaded. Rounded from 2026-12-25.
-export const SILVER_PRICE_PER_OUNCE = 42.60;
-export const GOLD_PRICE_PER_OUNCE = 3640;
+// Backup prices, used only when the day's prices can't be loaded
+export const SILVER_PRICE_PER_OUNCE = DEFAULT_COUNTRY.currency.backup_prices.silver;
+export const GOLD_PRICE_PER_OUNCE = DEFAULT_COUNTRY.currency.backup_prices.gold;
 export const GRAMS_PER_OUNCE = 31.1035;
 
 export const ZAKAT_RATE = DEFAULT_CONFIG.thresholds.zakat_rate.lunar;
 export const SOLAR_ZAKAT_RATE = DEFAULT_CONFIG.thresholds.zakat_rate.solar;
 
 export const defaultFormData: ZakatFormData = {
-    currency: 'USD',
+    currency: DEFAULT_COUNTRY.currency.code,
     calendarType: 'lunar',
     nisabStandard: DEFAULT_CONFIG.thresholds.nisab.default_standard,
     madhab: DEFAULT_METHOD,
@@ -58,7 +59,7 @@ export const defaultFormData: ZakatFormData = {
     householdMembers: [{ id: 'self', name: 'You', relationship: 'self' }],
     email: '',
     age: 30,
-    estimatedTaxRate: 0.25,
+    estimatedTaxRate: DEFAULT_COUNTRY.retirement.law!.default_tax_rate,
     hasPreciousMetals: false,
     hasRealEstate: false,
     hasBusiness: false,

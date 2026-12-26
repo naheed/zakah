@@ -221,7 +221,7 @@ export function ResultsStep({ data, updateData, calculations, calculationName, s
             onUseTodaysPrices={handleUseTodaysPrices}
           />
         )}
-        <SubtotalNotice items={calculations.unassessedAssets} currency={currency} />
+        <SubtotalNotice items={calculations.unassessedAssets} data={data} />
 
         <div>
           <h1 className="text-lg font-semibold text-foreground">Zakat due</h1>

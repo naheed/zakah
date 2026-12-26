@@ -1,0 +1,129 @@
+{
+  "meta": {
+    "code": "US",
+    "name": "United States",
+    "sources": [
+      {
+        "title": "26 U.S.C. § 72(t): the penalty on early withdrawals and its exceptions",
+        "url": "https://www.law.cornell.edu/uscode/text/26/72"
+      },
+      {
+        "title": "26 U.S.C. § 408A(d): tax on withdrawals from a Roth IRA",
+        "url": "https://www.law.cornell.edu/uscode/text/26/408A"
+      }
+    ]
+  },
+  "currency": {
+    "code": "USD",
+    "symbol": "$",
+    "name": "dollars",
+    "backup_prices": {
+      "gold": 3640,
+      "silver": 42.6,
+      "date": "2026-12-25"
+    }
+  },
+  "retirement": {
+    "name": "US retirement accounts",
+    "household_reminder": "Include retirement accounts for you and your spouse. Leave out children's accounts.",
+    "note": "Do you have a 401(k) loan? The money you borrowed is cash now, so count it under cash. The loan doesn't lower your Zakat, because you owe it to yourself.",
+    "quick_estimate": {
+      "label": "Retirement accounts",
+      "help": "Vested 401(k) and IRA balances."
+    },
+    "law": {
+      "penalty_free_age": 59.5,
+      "penalty_rate": 0.1,
+      "separation_age": 55,
+      "tax_free_growth_age": 59.5,
+      "default_tax_rate": 0.25
+    },
+    "tax_help": "Federal and state tax if you took out the full balance. Roth earnings are counted without tax.",
+    "accounts": [
+      {
+        "id": "401k",
+        "kind": "locked",
+        "employer_plan": true,
+        "field": "fourOhOneKVestedBalance",
+        "name": "401(k) Vested",
+        "label": "401(k) or 403(b)",
+        "in_a_sentence": "a 401(k)",
+        "help": "Your vested balance. Leave out employer money that hasn't vested."
+      },
+      {
+        "id": "traditional_ira",
+        "kind": "locked",
+        "field": "traditionalIRABalance",
+        "name": "Traditional IRA",
+        "label": "Traditional IRA",
+        "in_a_sentence": "a traditional IRA",
+        "help": "The full balance."
+      },
+      {
+        "id": "roth_contributions",
+        "kind": "contributions",
+        "field": "rothIRAContributions",
+        "name": "Roth IRA Contributions",
+        "label": "Roth IRA: what you put in",
+        "in_a_sentence": "what you put into a Roth IRA"
+      },
+      {
+        "id": "roth_growth",
+        "kind": "growth",
+        "field": "rothIRAEarnings",
+        "name": "Roth IRA Earnings",
+        "label": "Roth IRA: growth",
+        "in_a_sentence": "the growth in a Roth IRA",
+        "help": "The balance, minus what you put in.",
+        "tax_free_condition": "if your first Roth IRA is at least 5 years old"
+      },
+      {
+        "id": "hsa",
+        "kind": "open",
+        "field": "hsaBalance",
+        "name": "HSA Balance",
+        "label": "Health savings account (HSA)",
+        "in_a_sentence": "an HSA",
+        "help": "Leave out FSAs and HRAs, which belong to your employer.",
+        "why_open": "You own it and can use it for medical costs."
+      }
+    ]
+  },
+  "education_savings": "529 college savings plan",
+  "wording": {
+    "topics": {
+      "liquid-assets": {
+        "label": "Cash and bank accounts",
+        "examples": "Checking, savings, cash at home, PayPal, Venmo"
+      },
+      "investments": {
+        "label": "Investments",
+        "examples": "Stocks, funds, bonds, company shares from work"
+      },
+      "retirement": {
+        "label": "Retirement accounts",
+        "examples": "401(k), 403(b), IRA, Roth IRA, HSA"
+      }
+    },
+    "fields": {
+      "checkingAccounts": {
+        "label": "Checking accounts"
+      },
+      "savingsAccounts": {
+        "help": "Leave out interest you earned."
+      },
+      "digitalWallets": {
+        "help": "PayPal, Venmo, Cash App, Zelle"
+      },
+      "passiveInvestmentsValue": {
+        "help": "Held for more than a year. Bonds and gold funds have their own boxes below."
+      },
+      "activeInvestments": {
+        "label": "Shares you trade"
+      },
+      "dividends": {
+        "help": "From this year. Leave them out if they are already in your checking or savings account."
+      }
+    }
+  }
+}

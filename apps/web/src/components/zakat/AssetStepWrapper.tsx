@@ -18,7 +18,7 @@
 import type { ReactNode } from "react";
 import type { StepContent } from "@/content/steps";
 import type { AssetStepProps } from "@/hooks/useDocumentExtraction";
-import { isUK } from "@/lib/region";
+import { hasLinkedBanks } from "@/lib/region";
 import { getTopic, getTopicText } from "@/lib/topics";
 import { FillIn } from "./FillIn";
 import { QuestionLayout } from "./QuestionLayout";
@@ -41,7 +41,7 @@ export function AssetStepWrapper({ content, stepId, showUpload = true, uploadLab
     <QuestionLayout title={topic ? getTopicText(topic, data).label : "What you owe"} stepId={topic?.id ?? stepId} content={content} data={data} updateData={updateData}>
       {data.isHousehold && householdReminder && <p>{householdReminder}</p>}
       {showUpload && (
-        <FillIn {...props} stepId={stepId} openLabel={isUK(data) ? "Fill in from a statement" : "Fill in from a statement or bank"} uploadLabel={uploadLabel} />
+        <FillIn {...props} stepId={stepId} openLabel={hasLinkedBanks(data) ? "Fill in from a statement or bank" : "Fill in from a statement"} uploadLabel={uploadLabel} />
       )}
       {children}
     </QuestionLayout>

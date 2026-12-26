@@ -42,6 +42,8 @@ export interface HouseholdMember {
 
 export interface ZakatFormData {
     // Preferences
+    /** ISO 3166 code. Older reports leave it out and only have the currency. */
+    country?: string;
     currency: string;
     calendarType: CalendarType;
     nisabStandard: NisabStandard;
@@ -109,6 +111,7 @@ export interface ZakatFormData {
     fourOhOneKVestedBalance: number; // Vested balance
     fourOhOneKUnvestedMatch: number; // Not Zakatable
     pensionFunds?: FundAmounts; // Defined contribution pensions by fund type
+    countryAccounts?: Record<string, number>; // Accounts from the country files that have no field of their own, by getAccountKey
     iraWithdrawals: number;
     esaWithdrawals: number;
     fiveTwentyNineWithdrawals: number;

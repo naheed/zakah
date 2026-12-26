@@ -19,7 +19,7 @@ import { type Madhab, ZAKAT_PRESETS, defaultFormData } from "@zakatflow/core";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getRuleText } from "@/content/methodGuidance";
 import { getPageRule } from "@/content/pageRules";
-import { TOPICS } from "@/lib/topics";
+import { TOPICS, getTopicText } from "@/lib/topics";
 import { getMethodName, MethodSelect } from "./MethodPicker";
 import { MethodReason } from "./MethodReason";
 import { Why } from "./Why";
@@ -27,7 +27,7 @@ import { METHODS } from "@/lib/methods";
 
 const NONE = "none";
 
-const SUBJECTS = [...TOPICS.map(({ id, text }) => ({ id: id as string, label: text.label })), { id: "liabilities", label: "What you owe" }];
+const SUBJECTS = [...TOPICS.map(topic => ({ id: topic.id as string, label: getTopicText(topic, defaultFormData).label })), { id: "liabilities", label: "What you owe" }];
 
 function Rule({ method, stepId, label }: { method: Madhab; stepId: string; label: string }) {
   const text = getPageRule(stepId, { ...defaultFormData, madhab: method });

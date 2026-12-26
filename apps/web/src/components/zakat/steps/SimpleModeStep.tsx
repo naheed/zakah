@@ -15,16 +15,17 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { getUKPensionTotal, hasUSRetirement, isUK } from "@/lib/region";
+import { formatAge, hasAccountsIn, hasLinkedBanks } from "@/lib/region";
 import { SubtotalNotice } from "../SubtotalNotice";
 import { useEffect, useState } from "react";
-import { calculateZakat, getRetirementAge } from "@zakatflow/core";
+import { COUNTRIES, calculateZakat, getAccounts, getCountry, getRetirementAge } from "@zakatflow/core";
 import type { AssetStepProps } from "@/hooks/useDocumentExtraction";
 import { CurrencyInput } from "../CurrencyInput";
 import { FillIn } from "../FillIn";
 import {
   SimpleModeInput,
   getMissingCategoryFlags,
+  getRetirementInput,
   getSimpleModeUpdates,
   getSimpleModeValue,
   simpleModeInputs,
@@ -70,16 +71,15 @@ export function SimpleModeStep(props: AssetStepProps) {
   // Same engine as the results page, so the two always agree
   const { unassessedAssets } = calculateZakat({ ...data, ...missingFlags });
 
-  const getDescription = (input: SimpleModeInput) =>
-    input.id === 'retirement' && getRetirementAge(data) < 59.5
-      ? `${input.description}. Assumes you are under 59½.`
-      : input.description;
-
-  // US retirement amounts stay visible, because they still count after a change of country
-  const [hadUSAccounts] = useState(() => hasUSRetirement(data));
-  const isShown = (input: SimpleModeInput) => input.id !== 'retirement' || !isUK(data) || hadUSAccounts;
-  const pensionTotal = getUKPensionTotal(data);
-  const [hadUKPensions] = useState(pensionTotal > 0);
+  // Accounts in another country stay visible, because they still count after a move
+  const own = getCountry(data);
+  const [before] = useState(() => COUNTRIES.filter(country => hasAccountsIn(country, data)));
+  const retirement = COUNTRIES.filter(country => country === own || before.includes(country)).flatMap(country => {
+    const input = getRetirementInput(country);
+    const { law } = country.retirement;
+    const isEarly = !!law && getAccounts(country, 'locked').length > 0 && getRetirementAge(data) < law.penalty_free_age;
+    return input ? [{ ...input, description: `${input.description}${isEarly ? ` Assumes you are under ${formatAge(law.penalty_free_age)}.` : ''}` }] : [];
+  });
 
   return (
     <div className="max-w-xl">
@@ -87,7 +87,7 @@ export function SimpleModeStep(props: AssetStepProps) {
       <p className="mb-8 mt-2 text-muted-foreground">
         Enter rough totals. Leave a box empty if you have none. For an exact amount, go back and tick what you have.
       </p>
-      {!isUK(data) && (
+      {hasLinkedBanks(data) && (
         <div className="mb-8">
           <FillIn {...props} openLabel="Fill in from a statement or bank" />
         </div>
@@ -96,28 +96,19 @@ export function SimpleModeStep(props: AssetStepProps) {
         {simpleSections.map((section) => (
           <section key={section.id} className="space-y-6">
             <h2 className="text-lg font-semibold text-foreground">{section.title}</h2>
-            {section.inputs.filter(isShown).map(input => (
+            {[...section.inputs, ...(section.id === 'investments' ? retirement : [])].map(input => (
               <CurrencyInput
                 key={input.id}
                 label={input.label}
-                help={getDescription(input)}
+                help={input.description}
                 value={getSimpleModeValue(data, input)}
                 onChange={(value) => updateData(getSimpleModeUpdates(data, input, value))}
                 testId={`simple-${input.id}-input`}
               />
             ))}
-            {section.id === 'investments' && (isUK(data) || hadUKPensions) && (
-              <CurrencyInput
-                label="UK pensions"
-                help="Workplace and personal pensions, counted as share funds. For other types of fund, go back and tick Pensions."
-                value={pensionTotal}
-                onChange={(value) => updateData({ pensionFunds: { equity: value } })}
-                testId="simple-uk-pensions-input"
-              />
-            )}
           </section>
         ))}
-        <SubtotalNotice items={unassessedAssets} currency={data.currency} />
+        <SubtotalNotice items={unassessedAssets} data={data} />
       </div>
     </div>
   );

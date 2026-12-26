@@ -120,7 +120,7 @@ function Report({ share, report }: { share: ReceivedShare; report: SharedCopy })
             parent={{ to: "/calculations", label: "Reports" }}
             description={`${share.isOwn ? "What people you share it with see." : `Shared by ${share.from ?? "someone else"}.`} Saved ${new Date(report.savedAt).toLocaleDateString("en-US", { dateStyle: "long" })}.`}
           />
-          <SubtotalNotice items={result.unassessedAssets} currency={data.currency} />
+          <SubtotalNotice items={result.unassessedAssets} data={data} />
           <div>
             <h2 className="text-lg font-semibold text-foreground">Zakat due</h2>
             <p className="break-words text-2xl font-semibold tabular-nums text-foreground" data-testid="zakat-due-amount">{format(result.zakatDue)}</p>

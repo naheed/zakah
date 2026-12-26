@@ -76,7 +76,7 @@ export function generateCSV(
     rows.push(["Zakat Due", money(zakatDue), `${Number((calculations.zakatRate * 100).toFixed(3))}% of Net Zakatable Wealth`]);
     const pastYearsNote = getPastYearsNote(calculations, amount => formatCurrency(amount, currency));
     if (pastYearsNote) rows.push(["Past Years", money(calculations.pastYears?.zakat), safe(pastYearsNote)]);
-    const subtotalNote = getSubtotalNote(calculations, amount => formatCurrency(amount, currency));
+    const subtotalNote = getSubtotalNote(calculations, formData, amount => formatCurrency(amount, currency));
     if (subtotalNote) rows.push(["Note", "", safe(subtotalNote)]);
     rows.push([]);
 

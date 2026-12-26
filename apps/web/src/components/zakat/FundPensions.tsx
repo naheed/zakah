@@ -17,11 +17,10 @@
 
 
 import { useState } from "react";
-import { FundAmounts, FundType, ZakatFormData, ZakatMethodologyConfig, formatCurrency } from "@zakatflow/core";
+import { type Country, FundAmounts, FundType, ZakatFormData, ZakatMethodologyConfig, formatCurrency, getAccounts } from "@zakatflow/core";
 import { Trash } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import type { StepContent } from "@/content/steps";
 import { CurrencyInput } from "./CurrencyInput";
 
 const FUNDS: { type: FundType; label: string }[] = [
@@ -32,29 +31,20 @@ const FUNDS: { type: FundType; label: string }[] = [
   { type: "fixed_income", label: "Bonds or cash" },
 ];
 
-/** Replaces the US account names on the retirement step. */
-export function getUKPensionContent(content: StepContent): StepContent {
-  return {
-    ...content,
-    title: "What pensions do you have?",
-    subtitle: "Workplace pensions, personal pensions and SIPPs.",
-    tips: [],
-    learnMore: undefined,
-  };
-}
-
-interface UKPensionsProps {
+/** Pensions that are counted by the type of fund they hold, with a box for each type */
+interface FundPensionsProps {
   data: ZakatFormData;
   updateData: (updates: Partial<ZakatFormData>) => void;
   config: ZakatMethodologyConfig;
+  country: Country;
 }
 
-export function UKPensions({ data, updateData, config }: UKPensionsProps) {
+export function FundPensions({ data, updateData, config, country }: FundPensionsProps) {
   const funds = data.pensionFunds ?? {};
-  const [rows, setRows] = useState<FundType[]>(() => {
-    const used = FUNDS.map((f) => f.type).filter((t) => (funds[t] ?? 0) > 0);
-    return used.length ? used : ["equity"];
-  });
+  const used = FUNDS.map((f) => f.type).filter((t) => (funds[t] ?? 0) > 0);
+  const [chosen, setRows] = useState<FundType[]>(used.length ? used : ["equity"]);
+  // Also a type that was filled in elsewhere while the page is open
+  const rows = [...chosen, ...used.filter((t) => !chosen.includes(t))];
   const rates = config.assets.retirement.fund_rates;
   const change = (next: FundAmounts) => updateData({ pensionFunds: next });
   const free = FUNDS.filter((f) => !rows.includes(f.type));
@@ -63,8 +53,7 @@ export function UKPensions({ data, updateData, config }: UKPensionsProps) {
     <div className="space-y-6">
       {!rates && <p role="status">Your pensions will be left out, and your result will be shown as a subtotal.</p>}
       <p className="text-muted-foreground">
-        Your statement or app shows the type of fund. Not sure? Choose Shares. Leave out final salary (defined benefit) pensions and
-        the State Pension. They count only once they are paid to you.
+        {country.retirement.note}
       </p>
       {rows.map((type) => {
         const value = funds[type] ?? 0;
@@ -93,7 +82,7 @@ export function UKPensions({ data, updateData, config }: UKPensionsProps) {
               )}
             </div>
             <CurrencyInput
-              label="Pension value"
+              label={getAccounts(country, "fund_pension")[0].label}
               value={value}
               onChange={(v) => change({ ...funds, [type]: v })}
               note={value > 0 && rate !== undefined && `${formatCurrency(value * rate, data.currency)} counts (${Math.round(rate * 100)}% of the value)`}

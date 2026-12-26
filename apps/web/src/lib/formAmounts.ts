@@ -21,30 +21,34 @@ type NumericField = {
     [K in keyof ZakatFormData]-?: ZakatFormData[K] extends number ? K : never;
 }[keyof ZakatFormData];
 
-/** One amount on the form. Long-term funds are kept by type, in one object. */
-export type AmountField = NumericField | `investmentFunds.${FundType}`;
+/** One amount on the form. Funds are kept by type, and accounts without a field of their own by country, each in one object. */
+export type AmountField = NumericField | `${'investmentFunds' | 'pensionFunds'}.${FundType}` | `countryAccounts.${string}`;
 
-const FUNDS = 'investmentFunds.';
-const fundType = (field: string) => (field.startsWith(FUNDS) ? (field.slice(FUNDS.length) as FundType) : null);
+const GROUPS = ['investmentFunds', 'pensionFunds', 'countryAccounts'] as const;
+type Amounts = Record<string, number | undefined>;
+
+function inGroup(field: string) {
+    const [group, key] = field.split('.');
+    return key ? { group: group as (typeof GROUPS)[number], key } : null;
+}
 
 export function getAmount(data: Partial<ZakatFormData>, field: AmountField): number {
-    const type = fundType(field);
-    const value = type ? data.investmentFunds?.[type] : data[field as NumericField];
+    const place = inGroup(field);
+    const value = place ? (data[place.group] as Amounts | undefined)?.[place.key] : data[field as NumericField];
     return typeof value === 'number' ? value : 0;
 }
 
-/** The update that sets one amount, keeping the other types of fund. */
+/** The update that sets one amount, keeping the others in its group. */
 export function setAmount(data: Partial<ZakatFormData>, field: AmountField, value: number): Partial<ZakatFormData> {
-    const type = fundType(field);
-    return type ? { investmentFunds: { ...data.investmentFunds, [type]: value } } : { [field]: value };
+    const place = inGroup(field);
+    return place ? { [place.group]: { ...data[place.group], [place.key]: value } } : { [field]: value };
 }
 
-/** Every amount that is filled in, with funds listed by type. */
+/** Every amount that is filled in, with the ones in a group listed one by one. */
 export function listAmounts(data: Partial<ZakatFormData>): [AmountField, number][] {
-    const { investmentFunds, ...fields } = data;
     return [
-        ...Object.entries(fields),
-        ...Object.entries(investmentFunds ?? {}).map(([type, value]) => [FUNDS + type, value] as const),
+        ...Object.entries(data),
+        ...GROUPS.flatMap(group => Object.entries(data[group] ?? {}).map(([key, value]) => [`${group}.${key}`, value] as const)),
     ].filter((entry): entry is [AmountField, number] => typeof entry[1] === 'number' && entry[1] !== 0);
 }
 

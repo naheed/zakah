@@ -47,7 +47,7 @@ import { z } from 'zod';
 //   `assets.investments.fund_rates`, `assets.business.service_receivables_rate`).
 //   v1.3.0 adds optional fields for rules that the calculators used to hold themselves
 //   (ages, flat tax rate, and rates for withdrawals, HSAs, dividends, recovered debts,
-//   unvested matches and trusts), `meta.country`, and `guidance` with the reason for a rule.
+//   unvested matches and trusts), and `guidance` with the reason for a rule.
 //   Every v1.x config stays valid and calculates the same amounts. What a field means
 //   when it is left out is in RULE_DEFAULTS (config/defaults.ts).
 //
@@ -106,10 +106,6 @@ export const MetaSchema = z.object({
             .describe("URL to the fatwa, paper, or official source document."),
     }).optional()
         .describe("Optional reference information linking to authoritative sources."),
-
-    /** Country whose accounts and rules this methodology is written for, as an ISO 3166-1 alpha-2 code (v1.3.0). */
-    country: z.string().regex(/^[A-Z]{2}$/).optional()
-        .describe("Optional ISO 3166-1 alpha-2 code of the country this methodology is written for, e.g. 'GB' (v1.3.0). The calculator suggests it to people there. Omit if it isn't tied to a country."),
 
     /** Trust tier for the methodology. */
     tier: z.enum(['official', 'community']).default('community')
@@ -391,9 +387,13 @@ export const AssetsSchema = z.object({
         unspecified_fund_rate: z.number().min(0).max(1).optional()
             .describe("Zakatable share of a retirement balance whose fund type is unknown. Required by the 'underlying_assets' method (v1.2.0)."),
 
-        /** Age threshold below which funds are exempt (for 'conditional_age' method). Typically 59.5 (US). */
+        /**
+         * Age threshold below which funds are exempt (for 'conditional_age' method).
+         * This and the other legal ages and rates below come from the country file. Set one here only for a
+         * scholar who rules on a fixed number, whatever the law says. It then applies in every country.
+         */
         exemption_age: z.number().optional()
-            .describe("Age threshold for 'conditional_age' method. Below this age, retirement funds are exempt. US standard: 59.5."),
+            .describe("Age threshold for 'conditional_age' method. Below this age, retirement funds are exempt. Leave it out to use the age from which the account's country allows access without a penalty."),
 
         /**
          * What happens once the age threshold is reached (for 'conditional_age' method).
@@ -420,20 +420,20 @@ export const AssetsSchema = z.object({
         pension_vested_rate: z.number().min(0).max(1).optional()
             .describe("Rate applied to vested pension/401k balance when accessible. Usually 1.0."),
 
-        /** Early withdrawal penalty rate (US standard: 10%). */
+        /** Early withdrawal penalty rate. Left out: the law of the account's country. */
         penalty_rate: z.number().min(0).max(1).optional()
-            .describe("Early withdrawal penalty rate for retirement accounts. US standard: 0.10 (10%)."),
+            .describe("Early withdrawal penalty rate for retirement accounts. Leave it out to use the law of the account's country (US: 0.10)."),
 
-        /** Age from which the early withdrawal penalty no longer applies. US law: 59.5. */
+        /** Age from which the early withdrawal penalty no longer applies. Left out: the law of the account's country. */
         penalty_free_age: z.number().min(0).optional()
-            .describe("Age from which penalty_rate no longer applies (v1.3.0). Defaults to 59.5, the US rule."),
+            .describe("Age from which penalty_rate no longer applies (v1.3.0). Leave it out to use the law of the account's country (US: 59.5)."),
 
         /**
          * An employer plan is penalty-free at any age for someone who left that employer at this age or later.
-         * It then counts as past penalty_free_age and exemption_age. It does not apply to IRAs. US law: 55.
+         * It then counts as past penalty_free_age and exemption_age. It does not apply to IRAs. Left out: the law of the account's country.
          */
         separation_age: z.number().min(0).optional()
-            .describe("Age from which leaving the employer makes that employer's plan (401(k), 403(b)) penalty-free, so it counts as past penalty_free_age and exemption_age (v1.3.0). IRAs are not affected. US law: 55. Omit for no such exception."),
+            .describe("Age from which leaving the employer makes that employer's plan (401(k), 403(b)) penalty-free, so it counts as past penalty_free_age and exemption_age (v1.3.0). IRAs are not affected. Leave it out to use the law of the account's country (US: 55)."),
 
         /** How to determine the tax deduction for net-accessible calculations. */
         tax_rate_source: z.enum(['user_input', 'flat_rate']).optional()
@@ -464,9 +464,9 @@ export const AssetsSchema = z.object({
         roth_earnings_rate: z.number().min(0).max(1).optional()
             .describe("Share of Roth earnings that counts when roth_earnings_follow_traditional is false (v1.3.0). Defaults to 1.0."),
 
-        /** Age from which no income tax is deducted from Roth earnings. US law: 59.5. */
+        /** Age from which no income tax is deducted from Roth earnings. Left out: the law of the account's country. */
         roth_earnings_tax_free_age: z.number().min(0).optional()
-            .describe("Age from which no income tax is deducted from Roth earnings (v1.3.0). Defaults to 59.5, the US rule for a Roth IRA that is at least 5 years old."),
+            .describe("Age from which no income tax is deducted from Roth earnings (v1.3.0). Leave it out to use the law of the account's country (US: 59.5, for a Roth IRA that is at least 5 years old)."),
 
         /**
          * Whether already-withdrawn distributions are always zakatable regardless of retirement method.

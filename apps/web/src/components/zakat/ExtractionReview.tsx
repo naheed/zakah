@@ -16,11 +16,11 @@
  */
 import { useId, useState } from 'react';
 import { Trash, SpinnerGap } from '@phosphor-icons/react';
-import { formatCurrency, getCategoriesGrouped, getCategoryLabel, toDay } from '@zakatflow/core';
+import { COUNTRIES, formatCurrency, getCategoriesGrouped, getCategoryLabel, toDay } from '@zakatflow/core';
 import { content } from '@/content';
 import { useCurrency } from '@/hooks/useCurrency';
 import { getCurrencyName, readCurrency } from '@/lib/donationCurrency';
-import { COUNTRIES, currencySymbol } from '@/lib/region';
+import { currencySymbol } from '@/lib/region';
 import type { ExtractionLineItem } from '@/hooks/useDocumentParsingV2';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -129,7 +129,7 @@ export function ExtractionReview({ initialData, addTo, onConfirm, onCancel, isSa
                             <Select value={currency} onValueChange={setCurrency}>
                                 <SelectTrigger id={`${id}-currency`} className="h-12"><SelectValue /></SelectTrigger>
                                 <SelectContent>
-                                    {COUNTRIES.map(country => <SelectItem key={country.currency} value={country.currency}>{currencyLabel(country.currency)}</SelectItem>)}
+                                    {[...new Set(COUNTRIES.map(country => country.currency.code))].map(code => <SelectItem key={code} value={code}>{currencyLabel(code)}</SelectItem>)}
                                 </SelectContent>
                             </Select>
                         </div>

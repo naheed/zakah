@@ -27,7 +27,7 @@ import { useCurrency } from "@/hooks/useCurrency";
 import { useExtractionFlow } from "@/hooks/useExtractionFlow";
 import { useToast } from "@/hooks/use-toast";
 import { getPrimaryUrl } from "@/lib/domainConfig";
-import { currencySymbol, isUK } from "@/lib/region";
+import { currencySymbol, hasLinkedBanks } from "@/lib/region";
 import type { AccountType } from "@/types/assets";
 import { PlaidMethod } from "@/components/assets/add/PlaidMethod";
 import { PageTitle } from "@/components/layout/PageTitle";
@@ -54,7 +54,7 @@ export default function AddAccount() {
   const by = params.get("by");
   const way = by && by in WAYS ? by as Way : null;
   // Plaid is set up for banks in the US only
-  const canLink = !isUK({ currency: useCurrency() });
+  const canLink = hasLinkedBanks({ currency: useCurrency() });
   const finish = () => navigate("/assets");
 
   useEffect(() => {

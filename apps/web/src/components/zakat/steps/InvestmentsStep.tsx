@@ -15,10 +15,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZAKAT_PRESETS, formatCurrency, DEFAULT_CONFIG } from "@zakatflow/core";
+import { ZAKAT_PRESETS, formatCurrency, DEFAULT_CONFIG, getCountry } from "@zakatflow/core";
 import { investmentsContent } from "@/content/steps";
 import { getFiqhExplanations } from "@/content/fiqhExplanations";
-import { isUK } from "@/lib/region";
 import type { AssetStepProps } from "@/hooks/useDocumentExtraction";
 import { Input } from "@/components/ui/input";
 import { AmountFields } from "../AmountFields";
@@ -26,7 +25,7 @@ import { AssetStepWrapper } from "../AssetStepWrapper";
 
 export function InvestmentsStep(props: AssetStepProps) {
   const { data, updateData } = props;
-  const uk = isUK(data);
+  const { fields } = getCountry(data).wording;
   const config = ZAKAT_PRESETS[data.madhab] ?? DEFAULT_CONFIG;
   const why = getFiqhExplanations(config);
   const { rate } = config.assets.investments.passive_investments;
@@ -50,13 +49,13 @@ export function InvestmentsStep(props: AssetStepProps) {
           {
             field: "passiveInvestmentsValue",
             label: "Shares and funds you keep long term",
-            help: uk ? "More than a year. Include stocks and shares ISAs. Cash ISAs go under cash." : "Held for more than a year. Bonds and gold funds have their own boxes below.",
+            help: fields.passiveInvestmentsValue.help,
             why: sharesWhy,
             testId: "passive-investments-value-input",
           },
           {
             field: "activeInvestments",
-            label: uk ? "Shares you bought to resell" : "Shares you trade",
+            label: fields.activeInvestments.label,
             help: "Held for less than a year to sell for a gain. Include cash in your brokerage account.",
             why: why.activeInvestments,
             testId: "active-investments-input",
@@ -82,7 +81,7 @@ export function InvestmentsStep(props: AssetStepProps) {
           {
             field: "dividends",
             label: "Dividends you still have",
-            help: `From this year. Leave them out if they are already in your ${uk ? "current or savings" : "checking or savings"} account.`,
+            help: fields.dividends.help,
             testId: "dividends-input",
           },
         ]}

@@ -75,11 +75,11 @@ describe('SimpleModeStep totals', () => {
   });
 
   it('exempts retirement under 59½ for Bradford', () => {
-    expect(estimate('bradford', { cash: 25000, retirement: 40000, debts: 3000 }).zakatDue).toBeCloseTo(550);
+    expect(estimate('bradford', { cash: 25000, 'retirement-us': 40000, debts: 3000 }).zakatDue).toBeCloseTo(550);
   });
 
   it('counts retirement when the over-59½ switch was turned on in detailed mode', () => {
-    expect(estimate('bradford', { retirement: 100000 }, { isOver59Half: true }).zakatDue).toBeCloseTo(750);
+    expect(estimate('bradford', { 'retirement-us': 100000 }, { isOver59Half: true }).zakatDue).toBeCloseTo(750);
     expect(screen.queryByText(/Assumes you are under 59½/)).not.toBeInTheDocument();
   });
 
