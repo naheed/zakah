@@ -25,6 +25,16 @@ it('marks only what AI was not sure about, and passes on the corrected amounts',
     });
 });
 
+it('asks for a date it could not find, and warns about an old statement', () => {
+    const onConfirm = vi.fn();
+    render(<ExtractionReview initialData={{ institutionName: 'Marigold Bank', lineItems }} onConfirm={onConfirm} onCancel={vi.fn()} />);
+    screen.getByText(/We found no date/);
+    fireEvent.change(screen.getByLabelText('Statement date'), { target: { value: '2020-01-31' } });
+    screen.getByText(/more than 3 months old/);
+    fireEvent.click(screen.getByRole('button', { name: 'Save these amounts' }));
+    expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({ documentDate: '2020-01-31' }));
+});
+
 it('needs the name of the bank', () => {
     render(<ExtractionReview initialData={{ lineItems }} onConfirm={vi.fn()} onCancel={vi.fn()} />);
     expect((screen.getByRole('button', { name: 'Save these amounts' }) as HTMLButtonElement).disabled).toBe(true);

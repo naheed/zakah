@@ -25,8 +25,7 @@
 import { formatCurrency, type ZakatFormData } from '@zakatflow/core';
 import { AssetLineItem, AccountType } from '@/types/assets';
 import type { ExtractionLineItem } from '@/hooks/useDocumentParsingV2';
-import { getCategoryFlags } from '@/lib/categoryFlags';
-import { addAmounts, getAmount, setAmount, type AmountField } from '@/lib/formAmounts';
+import { getAmount, setAmount, type AmountField } from '@/lib/formAmounts';
 
 /**
  * Maps Plaid account subtype strings to our internal AccountType enum.
@@ -363,19 +362,6 @@ export const extractionNotice = (lineItems: ExtractionLineItem[], accountType?: 
 
 export const savedAccountNotice = (lineItems: AssetLineItem[], accountType?: string) =>
     importNotice(lineItems.map(savedItem), accountType);
-
-/**
- * Merge imported account data into existing form data
- */
-export function mergeAccountIntoFormData(
-    currentFormData: ZakatFormData,
-    lineItems: AssetLineItem[],
-    accountType?: string
-): ZakatFormData {
-    const updates = mapLineItemsToFormData(lineItems, accountType);
-
-    return { ...currentFormData, ...addAmounts(currentFormData, updates), ...getCategoryFlags(updates) };
-}
 
 /**
  * Get all form fields that would be updated by an account's line items

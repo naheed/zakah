@@ -52,9 +52,14 @@ describe("reading a statement", () => {
 
   it.each([
     ["is missing", undefined], ["is in the future", "2027-01-01"], ["cannot be read", "last spring"],
-  ])("uses today when the document date %s", async (_name, documentDate) => {
+  ])("leaves the date out, so that the person is asked, when it %s", async (_name, documentDate) => {
     fn.fetch.mockResolvedValue(answer({ ...extracted, documentDate }));
-    expect((await (await fn.send(statement)).json()).documentDate).toBe("2026-03-15");
+    expect((await (await fn.send(statement)).json()).documentDate).toBeUndefined();
+  });
+
+  it("accepts a file of 10 MB, which is longer as text", async () => {
+    const documentBase64 = PNG.padEnd(Math.ceil((10 * 1024 * 1024) / 3) * 4, "A");
+    expect((await fn.send({ ...statement, documentBase64 })).status).toBe(200);
   });
 
   it("returns an empty result, not an error, when no amounts were found", async () => {
@@ -75,7 +80,7 @@ it("reads a donation receipt, and logs nothing from it", async () => {
 describe("refusing a file", () => {
   it.each([
     ["nothing was sent", { documentBase64: "" }, /required/],
-    ["it is above 10 MB", { documentBase64: PNG + "A".repeat(10 * 1024 * 1024) }, /10MB/],
+    ["it is above 10 MB", { documentBase64: PNG + "A".repeat(14 * 1024 * 1024) }, /10MB/],
     ["its content does not match its type", { documentBase64: PDF }, /Invalid file type/],
     ["its type is not supported", { mimeType: "text/html" }, /Invalid file type/],
   ])("when %s", async (_name, change, message) => {

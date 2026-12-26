@@ -141,7 +141,7 @@ export function CurrencyInput({ label, value, onChange, help, why, note, documen
       {note && <div className="text-foreground">{note}</div>}
       {documentContributions.length > 0 && (
         <p className="text-muted-foreground">
-          {formatCurrency(documentTotal, currency)} is from {documentContributions.map(doc => doc.institutionName || doc.documentName).join(", ")}.
+          {formatCurrency(documentTotal, currency)} is from {[...new Set(documentContributions.map(doc => doc.institutionName || doc.documentName || "a statement"))].join(", ")}.
         </p>
       )}
     </div>

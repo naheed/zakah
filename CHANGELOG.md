@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Statements count once] - 2026-12-26
+
+### Fixed
+- **Same statement twice**: Reading a statement again, or using the saved account made from it, replaces its amounts instead of adding them a second time.
+- **Removing a statement**: Its amounts now come off the total. Amounts you typed yourself stay. Opening a saved report starts with an empty list of statements.
+- **Saved accounts**: An account is saved as the kind you confirmed, so an IRA no longer becomes a 401(k). Corrections to a statement that was already saved are kept, and its last four digits are saved, so that two accounts with the same name stay apart.
+- **Statement date**: You can check the date. If none was found, we ask for it instead of using today's, and we warn when a statement is more than 3 months old.
+- **Files that can't be read**: The page shows the reason. Files up to 10 MB now work.
+- **Privacy**: What was read from a statement is no longer printed to the browser's console.
+
 ## [Website: published text sizes, and weights typed early] - 2026-12-26
 
 ### Fixed

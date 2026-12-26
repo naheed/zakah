@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import { calculateZakat, formatCurrency, ZakatFormData } from "@zakatflow/core";
 import { useMetalPrices } from "@/hooks/useMetalPrices";
@@ -45,12 +45,13 @@ import { StepNavigatorDrawer } from "./StepNavigatorDrawer";
 import { PresenceIndicator } from "./PresenceIndicator";
 import { PrivacyShield } from "@/components/vault/PrivacyShield";
 import { Button } from "@/components/ui/button";
-import { UploadedDocument } from "@zakatflow/core";
 import { SavedCalculation } from "@/hooks/useSavedCalculations";
 import { priceSourceOf } from "@/lib/reportPrices";
 
 import { getActiveSteps, getResultsStepIndex } from "@/lib/wizardSteps";
 import { applyFormUpdates } from "@/lib/formUpdates";
+import { subtractAmounts } from "@/lib/formAmounts";
+import { type NewStatement, addStatement, dropClearedAmounts } from "@/lib/statements";
 import { type Topic, getTopic } from "@/lib/topics";
 import { useCalculatorDeepLink } from "@/hooks/useCalculatorDeepLink";
 import { useStepHistory } from "@/hooks/useStepHistory";
@@ -69,12 +70,13 @@ export function ZakatWizard() {
     uploadedDocuments,
     addDocument,
     removeDocument,
+    setDocuments,
     hasExistingSession,
     lastUpdated,
     continueSession,
     startFresh,
     isLoaded,
-    setFormData,
+    openFormData,
     setPriceSource,
   } = useZakatPersistence();
 
@@ -101,7 +103,7 @@ export function ZakatWizard() {
     if (loadedCalc) {
       try {
         const calc: SavedCalculation = JSON.parse(loadedCalc);
-        setFormData(calc.form_data);
+        openFormData(calc.form_data);
         setCalculationName(calc.name);
         setSavedCalculationId(calc.id);
         setPriceSource(priceSourceOf(calc));
@@ -112,7 +114,7 @@ export function ZakatWizard() {
       }
       localStorage.removeItem('zakat-load-calculation');
     }
-  }, [setFormData, setCurrentStepIndex, setPriceSource]);
+  }, [openFormData, setCurrentStepIndex, setPriceSource]);
 
   const activeSteps = getActiveSteps(formData);
   const currentStep = activeSteps[currentStepIndex] || activeSteps[0];
@@ -218,12 +220,28 @@ export function ZakatWizard() {
     }
   }, [currentStep, formData.madhab, formData.isSimpleMode, formData.calendarType, formData.nisabStandard, calculations.zakatDue]);
 
-  // Wrapper for adding documents that also updates form values
-  const handleDocumentAdded = (doc: Omit<UploadedDocument, 'id' | 'uploadedAt'>) => {
-    addDocument(doc);
+  const handleDocumentAdded = (doc: NewStatement) => {
+    const { statement, updates, replacedIds } = addStatement(formData, uploadedDocuments, doc);
+    updateData(updates);
+    addDocument(statement, replacedIds);
+    return replacedIds.length > 0;
   };
 
+  const handleRemoveDocument = (id: string) => {
+    const removed = uploadedDocuments.find(doc => doc.id === id);
+    if (removed) updateData(subtractAmounts(formData, removed.extractedData));
+    removeDocument(id);
+  };
 
+  // When leaving the first page, and not on it, because the person can still undo there
+  const lastStepId = useRef(currentStep.id);
+  useEffect(() => {
+    if (lastStepId.current === 'setup' && currentStep.id !== 'setup') {
+      const documents = dropClearedAmounts(uploadedDocuments, formData);
+      if (documents !== uploadedDocuments) setDocuments(documents);
+    }
+    lastStepId.current = currentStep.id;
+  }, [currentStep.id, uploadedDocuments, formData, setDocuments]);
 
   // Don't render until we've loaded persisted data
   if (!isLoaded) {
@@ -267,7 +285,7 @@ export function ZakatWizard() {
 
   // Handle loading a saved calculation from WelcomeStep
   const handleLoadCalculation = (calc: SavedCalculation) => {
-    setFormData(calc.form_data);
+    openFormData(calc.form_data);
     setCalculationName(calc.name);
     setSavedCalculationId(calc.id);
     setPriceSource(priceSourceOf(calc));
@@ -291,7 +309,7 @@ export function ZakatWizard() {
       updateData,
       uploadedDocuments,
       onDocumentAdded: handleDocumentAdded,
-      onRemoveDocument: removeDocument,
+      onRemoveDocument: handleRemoveDocument,
     };
 
     switch (currentStep.id) {

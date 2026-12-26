@@ -16,7 +16,7 @@
  */
 import { useId, useState } from 'react';
 import { Trash, SpinnerGap } from '@phosphor-icons/react';
-import { formatCurrency, getCategoriesGrouped, getCategoryLabel } from '@zakatflow/core';
+import { formatCurrency, getCategoriesGrouped, getCategoryLabel, toDay } from '@zakatflow/core';
 import { content } from '@/content';
 import { useCurrency } from '@/hooks/useCurrency';
 import type { ExtractionLineItem } from '@/hooks/useDocumentParsingV2';
@@ -25,16 +25,17 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-interface ReviewData {
+export interface ReviewedStatement {
     institutionName: string;
     accountName: string;
     accountType: string;
+    documentDate?: string;
     lineItems: ExtractionLineItem[];
 }
 
 interface ExtractionReviewProps {
-    initialData: Partial<ReviewData> & Pick<ReviewData, 'lineItems'>;
-    onConfirm: (data: ReviewData) => void;
+    initialData: Partial<ReviewedStatement> & Pick<ReviewedStatement, 'lineItems'>;
+    onConfirm: (data: ReviewedStatement) => void;
     onCancel: () => void;
     isSaving?: boolean;
 }
@@ -42,6 +43,11 @@ interface ExtractionReviewProps {
 const CATEGORIES = Object.entries(getCategoriesGrouped());
 /** All of the money in these accounts counts as that one kind, whatever it is invested in. */
 const RETIREMENT = ['RETIREMENT_401K', 'RETIREMENT_IRA', 'ROTH_IRA', 'HSA'];
+const OLD_AFTER_MONTHS = 3;
+const monthsAgo = (months: number) => {
+    const now = new Date();
+    return toDay(new Date(now.getFullYear(), now.getMonth() - months, now.getDate()));
+};
 const NEW_ITEM: ExtractionLineItem = { description: '', amount: 0, inferredCategory: 'OTHER', confidence: 1 };
 
 /** What AI read from a statement, to be checked before it is used. One block per amount. */
@@ -51,6 +57,7 @@ export function ExtractionReview({ initialData, onConfirm, onCancel, isSaving = 
     const [institutionName, setInstitutionName] = useState(initialData.institutionName || '');
     const [accountName, setAccountName] = useState(initialData.accountName || '');
     const [accountType, setAccountType] = useState(initialData.accountType || 'OTHER');
+    const [documentDate, setDocumentDate] = useState(initialData.documentDate || '');
     const [lineItems, setLineItems] = useState(initialData.lineItems || []);
 
     const total = lineItems.reduce((sum, item) => sum + (item.amount || 0), 0);
@@ -73,7 +80,7 @@ export function ExtractionReview({ initialData, onConfirm, onCancel, isSaving = 
                     <Label htmlFor={`${id}-name`}>Name (optional)</Label>
                     <Input id={`${id}-name`} value={accountName} onChange={(e) => setAccountName(e.target.value)} className="h-12" />
                 </div>
-                <div className="space-y-2 sm:col-span-2">
+                <div className="space-y-2">
                     <Label htmlFor={`${id}-type`}>Kind of account</Label>
                     <Select value={accountType} onValueChange={setAccountType}>
                         <SelectTrigger id={`${id}-type`} className="h-12"><SelectValue /></SelectTrigger>
@@ -83,6 +90,14 @@ export function ExtractionReview({ initialData, onConfirm, onCancel, isSaving = 
                     </Select>
                     {RETIREMENT.includes(accountType) && (
                         <p className="text-sm text-muted-foreground">Every amount below counts towards this account, whatever it is invested in.</p>
+                    )}
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor={`${id}-date`}>Statement date</Label>
+                    <Input id={`${id}-date`} type="date" max={toDay()} value={documentDate} onChange={(e) => setDocumentDate(e.target.value)} className="h-12" />
+                    {!documentDate && <p className="text-sm text-tertiary">We found no date. Enter it, or we use today's.</p>}
+                    {documentDate && documentDate < monthsAgo(OLD_AFTER_MONTHS) && (
+                        <p className="text-sm text-tertiary">This statement is more than {OLD_AFTER_MONTHS} months old. Use one from close to your Zakat date.</p>
                     )}
                 </div>
             </div>
@@ -138,7 +153,7 @@ export function ExtractionReview({ initialData, onConfirm, onCancel, isSaving = 
             </div>
 
             <div className="flex flex-wrap gap-4">
-                <Button onClick={() => onConfirm({ institutionName, accountName, accountType, lineItems })} disabled={isSaving || !institutionName.trim()}>
+                <Button onClick={() => onConfirm({ institutionName, accountName, accountType, documentDate: documentDate || undefined, lineItems })} disabled={isSaving || !institutionName.trim()}>
                     {isSaving && <SpinnerGap className="animate-spin" />}
                     Save these amounts
                 </Button>

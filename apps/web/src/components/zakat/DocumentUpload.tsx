@@ -18,12 +18,12 @@
 import { useState, useRef, useCallback } from "react";
 import { SpinnerGap } from "@phosphor-icons/react";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/runtimeClient";
-import { ZakatFormData, formatCurrency } from "@zakatflow/core";
-import { UploadedDocument } from "@zakatflow/core";
+import { formatCurrency } from "@zakatflow/core";
+import { readStatement } from "@/lib/readStatement";
+import type { NewStatement } from "@/lib/statements";
 import { cn } from "@/lib/utils";
-import { ExtractionReview } from "./ExtractionReview";
-import { ExtractionLineItem } from "@/hooks/useDocumentParsingV2";
+import { ExtractionReview, type ReviewedStatement } from "./ExtractionReview";
+import type { DocumentExtractionResult } from "@/hooks/useDocumentParsingV2";
 import { AssetAccount, AssetLineItem } from "@/types/assets";
 import { extractionNotice, mapExtractionToFormData } from "@/lib/accountImportMapper";
 import { Button } from "@/components/ui/button";
@@ -34,46 +34,33 @@ export interface AccountWithLineItems extends AssetAccount {
 }
 
 interface DocumentUploadProps {
-  onDataExtracted: (data: Partial<ZakatFormData>) => void;
-  onDocumentAdded?: (doc: Omit<UploadedDocument, 'id' | 'uploadedAt'>) => void;
+  /** Fills in the amounts. Returns whether they took the place of an earlier statement. */
+  onDocumentAdded: (doc: NewStatement) => boolean;
   /** Existing accounts to show for selection (filtered by context) */
   existingAccounts?: AccountWithLineItems[];
   /** All accounts (unfiltered) for "Show all" option */
   allAccounts?: AccountWithLineItems[];
   /** Called when user selects an existing account */
   onAccountSelected?: (account: AccountWithLineItems) => void;
+  /** Whether the amounts of a saved account are already filled in */
+  isAccountUsed?: (account: AccountWithLineItems) => boolean;
   acceptedTypes?: string;
   label?: string;
 }
 
-type UploadStatus = "idle" | "uploading" | "processing" | "reviewing" | "success" | "error";
-
-interface ExtractedResult {
-  success: boolean;
-  extractedData: Partial<ZakatFormData>;
-  summary: string;
-  documentDate?: string;
-  institutionName?: string;
-  accountName?: string;
-  accountType?: string;
-  accountId?: string;
-  notes?: string;
-  error?: string;
-  lineItems?: ExtractionLineItem[];
-}
+type UploadStatus = "idle" | "processing" | "reviewing" | "success" | "error";
 
 interface ReviewData {
-  result: ExtractedResult;
-  lineItems: ExtractionLineItem[];
+  result: DocumentExtractionResult;
   file: File;
 }
 
 export function DocumentUpload({
-  onDataExtracted,
   onDocumentAdded,
   existingAccounts = [],
   allAccounts = [],
   onAccountSelected,
+  isAccountUsed = () => false,
   acceptedTypes = ".pdf,.png,.jpg,.jpeg,.webp",
   label = "Choose a statement",
 }: DocumentUploadProps) {
@@ -81,7 +68,6 @@ export function DocumentUpload({
   const [reviewData, setReviewData] = useState<ReviewData | null>(null);
   const [lastError, setLastError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const [usedAccountId, setUsedAccountId] = useState<string | null>(null);
   const [showAllAccounts, setShowAllAccounts] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -115,70 +101,16 @@ export function DocumentUpload({
   }, []);
 
   const processFile = async (file: File) => {
-    // Validate file size (max 10MB)
-    if (file.size > 10 * 1024 * 1024) {
-      toast({
-        title: "File too large",
-        description: "Please upload a file smaller than 10MB",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    // Validate file type
-    const validTypes = ["application/pdf", "image/png", "image/jpeg", "image/webp"];
-    if (!validTypes.includes(file.type)) {
-      toast({
-        title: "Invalid file type",
-        description: "Please upload a PDF or image file (PNG, JPG, WebP)",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setStatus("uploading");
+    setStatus("processing");
     setReviewData(null);
     setLastError(null);
 
     try {
-      const base64 = await fileToBase64(file);
-      setStatus("processing");
-
-      const documentType = getDocumentType(file.name);
-
-      const { data, error } = await supabase.functions.invoke("parse-financial-document", {
-        body: {
-          documentBase64: base64,
-          documentType,
-          mimeType: file.type,
-        },
-      });
-
-      if (error) throw new Error(error.message);
-      if (data.error) throw new Error(data.error);
-
-      console.log("[DocumentUpload] Edge Function Response:", data);
-
-      // Prepare review data
-      const lineItems = data.lineItems || [];
-
-      setReviewData({
-        result: data,
-        lineItems: lineItems,
-        file: file
-      });
+      setReviewData({ result: await readStatement(file), file });
       setStatus("reviewing");
-
     } catch (error) {
-      console.error("Document upload error:", error);
       setStatus("error");
       setLastError(error instanceof Error ? error.message : "Failed to process document");
-
-      toast({
-        title: "Processing failed",
-        description: error instanceof Error ? error.message : "Failed to process document",
-        variant: "destructive",
-      });
     }
 
     if (fileInputRef.current) {
@@ -186,39 +118,27 @@ export function DocumentUpload({
     }
   };
 
-  const handleConfirmReview = (confirmed: { institutionName: string; accountName: string; accountType: string; lineItems: ExtractionLineItem[] }) => {
+  const handleConfirmReview = (confirmed: ReviewedStatement) => {
     if (!reviewData) return;
-
     const { result, file } = reviewData;
 
-    const extractedFields = mapExtractionToFormData(confirmed.lineItems, confirmed.accountType);
+    const replaced = onDocumentAdded({
+      ...confirmed,
+      fileName: file.name,
+      accountId: result.accountId,
+      summary: result.summary || "Financial data extracted",
+      notes: result.notes,
+      extractedData: mapExtractionToFormData(confirmed.lineItems, confirmed.accountType),
+      mimeType: file.type,
+    });
 
-    // Update wizard form values
-    onDataExtracted(extractedFields);
-
-    // Notify parent for persistence (includes lineItems for V2 storage)
-    if (onDocumentAdded) {
-      onDocumentAdded({
-        fileName: file.name,
-        institutionName: confirmed.institutionName,
-        accountName: confirmed.accountName,
-        accountId: result.accountId,
-        documentDate: result.documentDate,
-        summary: result.summary || "Financial data extracted",
-        notes: result.notes,
-        extractedData: extractedFields,
-        lineItems: confirmed.lineItems, // Pass confirmed line items for V2 persistence
-        mimeType: file.type,
-      });
-    }
-
-    // Show success state
     setStatus("success");
-
     toast({
-      title: "Amounts added",
-      description: extractionNotice(confirmed.lineItems, confirmed.accountType)
-        ?? `From ${confirmed.institutionName}`,
+      title: replaced ? "Amounts updated" : "Amounts added",
+      description: [
+        replaced ? `They replace what we read from ${confirmed.institutionName} before.` : `From ${confirmed.institutionName}.`,
+        extractionNotice(confirmed.lineItems, confirmed.accountType),
+      ].filter(Boolean).join(" "),
     });
   };
 
@@ -246,7 +166,8 @@ export function DocumentUpload({
             institutionName: reviewData.result.institutionName || reviewData.file.name.replace(/\.[^/.]+$/, ''),
             accountName: reviewData.result.accountName || reviewData.file.name.replace(/\.[^/.]+$/, ''),
             accountType: reviewData.result.accountType || 'OTHER',
-            lineItems: reviewData.lineItems,
+            documentDate: reviewData.result.documentDate,
+            lineItems: reviewData.result.lineItems,
           }}
           onConfirm={handleConfirmReview}
           onCancel={handleCancelReview}
@@ -255,18 +176,13 @@ export function DocumentUpload({
     );
   }
 
-  const isBusy = status === "uploading" || status === "processing";
-  const buttonText = status === "uploading" ? "Uploading..."
-    : status === "processing" ? "Reading your statement..."
+  const isBusy = status === "processing";
+  const buttonText = isBusy ? "Reading your statement..."
       : status === "success" ? "Choose another statement"
         : status === "error" ? "Try again"
           : label;
 
   const visibleAccounts = showAllAccounts ? allAccounts : existingAccounts;
-  const pickAccount = (account: AccountWithLineItems) => {
-    onAccountSelected?.(account);
-    setUsedAccountId(account.id);
-  };
 
   return (
     <div className="space-y-6">
@@ -283,11 +199,11 @@ export function DocumentUpload({
                 <Button
                   variant="link"
                   className="px-0 font-normal underline"
-                  disabled={usedAccountId === account.id}
+                  disabled={isAccountUsed(account)}
                   aria-label={`Use ${account.name || "account without a name"}`}
-                  onClick={() => pickAccount(account)}
+                  onClick={() => onAccountSelected?.(account)}
                 >
-                  {usedAccountId === account.id ? "Added" : "Use"}
+                  {isAccountUsed(account) ? "Added" : "Use"}
                 </Button>
               </li>
             ))}
@@ -319,29 +235,4 @@ export function DocumentUpload({
       </div>
     </div>
   );
-}
-
-// Helper functions
-function fileToBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = reader.result as string;
-      const base64 = result.split(",")[1];
-      resolve(base64);
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
-
-function getDocumentType(filename: string): string {
-  const lower = filename.toLowerCase();
-  if (lower.includes("401k") || lower.includes("401(k)")) return "401(k) statement";
-  if (lower.includes("ira")) return "IRA statement";
-  if (lower.includes("roth")) return "Roth IRA statement";
-  if (lower.includes("brokerage") || lower.includes("invest")) return "brokerage statement";
-  if (lower.includes("bank") || lower.includes("checking") || lower.includes("savings")) return "bank statement";
-  if (lower.includes("crypto")) return "cryptocurrency statement";
-  return "financial statement";
 }

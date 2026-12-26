@@ -55,3 +55,11 @@ export function addAmounts(current: Partial<ZakatFormData>, added: Partial<Zakat
         ...setAmount({ ...current, ...updates }, field, getAmount(current, field) + value),
     }), {});
 }
+
+/** The updates that take imported amounts off again. What the person typed on top of them stays. */
+export function subtractAmounts(current: Partial<ZakatFormData>, removed: Partial<ZakatFormData>): Partial<ZakatFormData> {
+    return listAmounts(removed).reduce<Partial<ZakatFormData>>((updates, [field, value]) => ({
+        ...updates,
+        ...setAmount({ ...current, ...updates }, field, Math.max(0, Math.round((getAmount(current, field) - value) * 100) / 100)),
+    }), {});
+}
