@@ -170,13 +170,6 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 required: false,
                 category: "content",
             },
-            {
-                path: "meta.guidance",
-                type: "object",
-                description: GUIDANCE_DESCRIPTION,
-                required: false,
-                category: "content",
-            },
         ],
     },
 

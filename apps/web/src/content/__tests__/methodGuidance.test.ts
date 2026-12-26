@@ -19,6 +19,7 @@ import { describe, expect, it } from 'vitest';
 import { type Madhab, ZAKAT_PRESETS, defaultFormData, validateConfig } from '@zakatflow/core';
 import { getMethodGuidance, getRuleText } from '../methodGuidance';
 import { getPageRule } from '../pageRules';
+import { ZMCS_DOCS } from '../zmcs-docs';
 
 const PAGES = ['nisab', 'liquid-assets', 'investments', 'retirement', 'precious-metals', 'crypto', 'real-estate', 'business', 'debt-owed-to-you', 'trusts', 'liabilities'];
 
@@ -51,6 +52,13 @@ it('a new method needs no reasons, and one that has them shows its own', () => {
 it('the reason for US retirement accounts is not given for a UK pension', () => {
     expect(getMethodGuidance('retirement', { ...defaultFormData, madhab: 'hanafi', currency: 'GBP' })).toBeUndefined();
     expect(getMethodGuidance('retirement', { ...defaultFormData, madhab: 'uk_nzf', currency: 'GBP' })).toBeDefined();
+});
+
+it('the schema reference lists guidance exactly where the presets hold it', () => {
+    const held = (node: object, path: string[] = []): string[] => Object.entries(node).flatMap(([key, value]) =>
+        key === 'guidance' ? [[...path, key].join('.')] : value && typeof value === 'object' ? held(value, [...path, key]) : []);
+    const documented = ZMCS_DOCS.flatMap(({ fields }) => fields.map(({ path }) => path)).filter(path => path.endsWith('.guidance'));
+    expect(documented.sort()).toEqual(held(ZAKAT_PRESETS.bradford).sort());
 });
 
 /** A text that is chosen by the id of a method has to be written again for every new one. */

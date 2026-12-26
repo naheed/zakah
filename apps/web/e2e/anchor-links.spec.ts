@@ -29,7 +29,7 @@ test.describe('Methodology page', () => {
         const rules = page.locator('#explorer');
         await expect(rules.getByRole('combobox', { name: 'Compare with' })).toContainText("Shafi'i");
         await rules.getByRole('button', { name: /^Why\? What you owe, Hanafi/ }).click();
-        await expect(rules.getByText('Source:').first()).toBeVisible();
+        await expect(rules.getByText(/^Sources?:/).first()).toBeVisible();
         await rules.getByRole('combobox', { name: 'Compare with' }).click();
         await page.getByRole('option', { name: 'No other method' }).click();
         await expect(page).toHaveURL(/\?methodology=hanafi$/);

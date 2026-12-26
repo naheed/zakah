@@ -289,9 +289,9 @@ export function getDebtConditions(data: ZakatFormData, config: ZakatMethodologyC
     const takesOffDebts = calculateTotalLiabilities(data, config) > 0;
     const takesOffLoans = calculateTotalLiabilities({ ...defaultFormData, monthlyMortgage, studentLoansDue }, { ...config, liabilities: { ...config.liabilities, personal_debt: { ...config.liabilities.personal_debt, cap: 'none' } } }) > 0;
     return [
-        ...(surplus_assets_first && takesOffDebts ? ["Debts count only if you own nothing beyond your needs, such as a second car, that could pay them."] : []),
-        ...(loans_only_in_hardship && takesOffLoans ? ['Loan payments count only if paying Zakat would make them hard to afford.'] : []),
-        ...(exclude_loan_interest && takesOffLoans ? ["The interest in a loan payment doesn't count."] : []),
+        ...(surplus_assets_first && takesOffDebts ? ["Debts are taken off only if you own nothing beyond your needs, such as a second car, that could pay them."] : []),
+        ...(loans_only_in_hardship && takesOffLoans ? ['Loan payments are taken off only if paying Zakat would make them hard to afford.'] : []),
+        ...(exclude_loan_interest && takesOffLoans ? ["The interest in a loan payment can't be taken off."] : []),
     ];
 }
 
