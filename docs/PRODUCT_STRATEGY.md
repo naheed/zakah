@@ -95,7 +95,7 @@ Unlike Product Principles, these are **invariants and trust boundaries** — the
 
 | Product Decision | Driven By | Trade-Off Accepted |
 | :--- | :--- | :--- |
-| **Open, config-driven methodologies (`ZMCS v1.2.0`) instead of hardcoded logic** | **P1** (Scholarly fidelity over simplicity) | Slower schema evolution and strict backward-compatibility governance (`1.0.x` configs stay untouched) in exchange for scholar-readable, auditable rules. |
+| **Open, config-driven methodologies (`ZMCS v1.3.0`) instead of hardcoded logic** | **P1** (Scholarly fidelity over simplicity) | Slower schema evolution and strict backward-compatibility governance (`1.0.x` configs stay untouched) in exchange for scholar-readable, auditable rules. |
 | **8 switchable methodologies with neutral side-by-side comparisons (never "lowest Zakat" badges)** | **P1** + **P2** (Fidelity & neutral transparency) | Higher maintenance and testing burden across 8 full rulebooks; no "savings" hook for viral growth. |
 | **Two-tier browser encryption (Managed default + Sovereign opt-in)** | **P4** (Recoverable safety over mandatory ZK purity) | Requires nuanced, transparent privacy copy explaining both tiers instead of a blanket "nobody holds any key" slogan. |
 | **Zero-account Guest Vault on web & stateless 30-minute MCP sessions in chat** | **P3** (Data minimization over personalization) | Fewer registered accounts, no persistent chat memory across days, and leaner behavioral analytics. |
@@ -130,4 +130,4 @@ Non-goals are product spaces we consciously decline to enter (distinct from Cons
 - **Canonical Master PRD:** [ZakatFlow Master PRD](PRDs/ZAKATFLOW_PRD.md)
 - **Sub-Product PRDs:** [Web App](PRDs/web-app.md) · [AI Assistants (MCP)](PRDs/mcp-ai-assistants.md) · [ZMCS Standard](PRDs/zmcs-standard.md) · [Conversational & Multi-Host Evaluation](PRDs/eval-infrastructure.md)
 - **Architecture & Technical Design:** [System Design](../apps/web/docs/architecture/system-design.md) · [ZMCS Architecture](architecture/ZMCS.md) · [Compute Pipeline](architecture/COMPUTE_PIPELINE.md) · [Presentation & Export](architecture/PRESENTATION_DATA.md) · [MCP Server Architecture](architecture/MCP_SERVER.md) · [Interactive Chat Widgets Architecture](architecture/CHATGPT_APPS_SDK.md)
-- **Jurisprudence & Specification:** [ZMCS v1.2.0 Specification](../apps/web/docs/ZMCS_SPECIFICATION.md) · [Zakat Jurisprudence](../apps/web/docs/ZAKAT_JURISPRUDENCE.md)
+- **Jurisprudence & Specification:** [ZMCS v1.3.0 Specification](../apps/web/docs/ZMCS_SPECIFICATION.md) · [Zakat Jurisprudence](../apps/web/docs/ZAKAT_JURISPRUDENCE.md)

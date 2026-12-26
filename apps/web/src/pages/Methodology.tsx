@@ -48,6 +48,10 @@ import {
 } from "@phosphor-icons/react";
 import { HistoricalNisabLookup } from "@/components/tools/HistoricalNisabLookup";
 
+/** Every nisab weight the methods use, such as "85 or 87.48". */
+const nisabWeights = (metal: "gold_grams" | "silver_grams") =>
+  [...new Set(Object.values(ZAKAT_PRESETS).map(({ thresholds }) => thresholds.nisab[metal]))].sort((a, b) => a - b).join(" or ");
+
 const SectionHeader = ({ icon: Icon, number, title, intro }: any) => (
   <div className="mb-8">
     <AnimatedSectionHeader
@@ -236,7 +240,7 @@ const Methodology = () => {
                     <p className={cn(
                       "text-xl font-semibold",
                       idx === 0 ? "text-tertiary" : "text-muted-foreground"
-                    )}>{idx === 0 ? "85 grams Gold" : "595 grams Silver"}</p>
+                    )}>{idx === 0 ? `${nisabWeights("gold_grams")} grams Gold` : `${nisabWeights("silver_grams")} grams Silver`}</p>
                   </div>
                 </CardContent>
               </Card>
