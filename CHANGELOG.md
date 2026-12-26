@@ -43,6 +43,11 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 - **Terms of Service, section 11**: "Indemnification" had a heading but no text. It now says when you cover claims that others make because of how you used the Service, and when you don't.
 
+## [Sums in amount boxes] - 2026-12-26
+
+### Security
+- **Removed `expr-eval`**: The library that worked out sums typed into an amount box has known security holes and no fixed version. A small reader for `+ - * /` and brackets replaces it. Results are the same.
+
 ## [Website: reading, sign-in and sharing pages] - 2026-12-26
 
 ### Added
