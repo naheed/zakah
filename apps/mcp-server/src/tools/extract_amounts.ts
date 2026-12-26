@@ -92,6 +92,8 @@ const KEYWORDS: [category: Category, pattern: string][] = [
     ['loans', String.raw`(?:student\s+)?loans?|debts?|credit\s+cards?`],
     ['bonds', String.raw`(?:(?:savings?|treasury|corporate|government|municipal)\s+)?bonds?(?:\s+(?:index\s+)?(?:funds?|etfs?))?|treasur(?:y\s+(?:bills?|notes?)|ies)|t-bills?`],
     ['cash', String.raw`cash|checking|savings?|bank`],
+    // A mining company is a business that holds little metal
+    ['stocks', String.raw`(?:gold|silver)\s+(?:mining|miners?)(?:\s+(?:compan(?:y|ies)|stocks?|shares?|etfs?|funds?))*`],
     ['gold', String.raw`gold(?:\s+(?:jewell?e?ry|etfs?|funds?))?`],
     ['silver', String.raw`silver(?:\s+(?:jewell?e?ry|etfs?|funds?))?`],
     ['jewelry', String.raw`jewell?e?ry`],
