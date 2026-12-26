@@ -509,8 +509,7 @@ export const realEstate = {
             title: "Land Banking / Speculation",
             ruling: "Methodology-Dependent",
             text: "Majority views assess undeveloped land held for resale annually at 2.5% of market value. Sheikh Joe Bradford (Simple Zakat Guide, p. 64) exempts inactive land held passively as a long-term investment annually—Zakat is paid once on proceeds upon sale.",
-            detail: "NZF UK / Majority Position: If land was purchased with intent to sell for profit, Zakat is due annually on its approximate sale price. Bradford / Maliki Muhtakir Position: Inactive land not actively marketed is exempt annually and assessed once when sold.",
-            malikiView: "Maliki & Bradford View: Held passively as a long-term investment (Muhtakir), Zakat is due once upon sale rather than annually."
+            detail: "NZF UK / Majority Position: If land was purchased with intent to sell for profit, Zakat is due annually on its approximate sale price. Bradford Position: Inactive land not actively marketed is exempt annually and assessed once when sold."
         },
         {
             title: "Undecided Intent",

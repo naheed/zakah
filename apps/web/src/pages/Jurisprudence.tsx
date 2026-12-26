@@ -146,6 +146,9 @@ export default function Jurisprudence() {
                                 <strong className="text-foreground">Muhtakir (Speculator):</strong> Holds goods for appreciation (real estate investors). Zakat is paid <strong>only upon sale</strong> for one year, preventing distress sales for illiquid assets.
                             </li>
                         </ul>
+                        <p className="text-muted-foreground leading-relaxed">
+                            ZakatFlow does not wait for a sale. Its Maliki method counts long-term shares, crypto, land and goods held for sale at their full market value every year.
+                        </p>
                     </div>
                 </section>
             </ScrollReveal>

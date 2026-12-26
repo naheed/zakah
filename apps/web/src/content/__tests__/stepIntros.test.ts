@@ -3,7 +3,7 @@ import {
     ASSET_SHARES, DEFAULT_NISAB, LIABILITY_MULTIPLIERS, MADHABS, RENTAL_RATE,
 } from '../../../../../packages/core/src/__tests__/methodologyRulebook';
 import {
-    cryptoContent, investmentsContent, liabilitiesContent, nisabContent, preciousMetalsContent, realEstateContent, type StepContent,
+    cryptoContent, illiquidAssetsContent, investmentsContent, liabilitiesContent, nisabContent, preciousMetalsContent, realEstateContent, type StepContent,
 } from '../zakatGuide';
 
 /** The intro a person sees at the top of a step, with the same fallback as QuestionIntroBar. */
@@ -42,6 +42,14 @@ describe.each(MADHABS)('step intros for %s match what the calculator does', (mad
     it('liquidity pools', () => {
         const isExempt = ASSET_SHARES.liquidityPoolValue[0][madhab] === 0;
         expect(/liquidity pool principal is exempt/.test(intro(cryptoContent, madhab))).toBe(isExempt);
+    });
+
+    it('waiting for a sale', () => {
+        for (const content of [investmentsContent, cryptoContent, realEstateContent, illiquidAssetsContent]) {
+            // Only Sheikh Joe Bradford's method leaves something out until it is sold
+            expect(/upon sale/i.test(intro(content, madhab)))
+                .toBe(madhab === 'bradford' && (content === cryptoContent || content === realEstateContent));
+        }
     });
 
     it('debts', () => {
