@@ -252,6 +252,16 @@ export function getDebtRows(data: ZakatFormData, format: (amount: number) => str
     }));
 }
 
+/** How the zakatable wealth follows from the two totals above it, or null if nothing was taken off. */
+export function getWealthReason(
+    { totalAssets, totalLiabilities }: Pick<ZakatCalculationResult, 'totalAssets' | 'totalLiabilities'>,
+    format: (amount: number) => string,
+): string | null {
+    if (!(totalLiabilities > 0)) return null;
+    if (totalLiabilities > totalAssets) return 'More is taken off than counts, so nothing is left.';
+    return `${format(totalAssets)} less ${format(totalLiabilities)}.`;
+}
+
 /** How the amount follows from the wealth that counts, such as "2.5% of $72,500". */
 export function getZakatFormula(
     data: ZakatFormData,

@@ -8,6 +8,11 @@ All notable changes to this project will be documented in this file.
 - **Text sizes on the published site**: The site was published with older style settings, so titles and amounts were smaller than designed. The published site and the tests now use the same settings.
 - **Gold and silver by weight**: If you typed a weight before the day's prices had loaded, its value kept the approximate price. It now changes to the day's price.
 
+## [What counts and what is taken off] - 2026-12-26
+
+### Changed
+- **How it was worked out**: The result and the PDF now show two groups, what counts and what is taken off, each with a total. Debts were in one list with the amounts that count and had a minus sign, so they looked like negative values. No amount changes.
+
 ## [Why the result is $0] - 2026-12-26
 
 ### Added

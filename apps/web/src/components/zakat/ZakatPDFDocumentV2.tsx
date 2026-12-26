@@ -24,7 +24,7 @@ import workSansSemiBold from "@/assets/pdf-fonts/WorkSans-SemiBold.ttf?url";
 import logo from "@/assets/zakatflow-logo.png";
 import type { MetalPricesForExport } from "@/lib/csvExport";
 import { getSubtotalNote } from "@/lib/region";
-import { getDebtConditions, getDebtRows, getGiveAway, getNothingDueText, getPricesText, getReportRows, getZakatFormula } from "@/lib/reportRows";
+import { getDebtConditions, getDebtRows, getGiveAway, getNothingDueText, getPricesText, getReportRows, getWealthReason, getZakatFormula } from "@/lib/reportRows";
 
 Font.register({
     family: "Work Sans",
@@ -53,6 +53,8 @@ const styles = StyleSheet.create({
     row: { flexDirection: "row", justifyContent: "space-between", gap: 16, paddingVertical: 6, borderBottomWidth: 0.5, borderBottomColor: LINE },
     rowText: { flex: 1 },
     reason: { fontSize: 9, color: MUTED },
+    group: { fontWeight: 600, marginTop: 4 },
+    subtotal: { flexDirection: "row", justifyContent: "space-between", paddingTop: 6, fontWeight: 600 },
     total: { flexDirection: "row", justifyContent: "space-between", paddingTop: 8, borderTopWidth: 1, borderTopColor: INK, marginTop: -0.5, fontWeight: 600 },
     closing: { marginTop: 32, textAlign: "center", fontFamily: "Noto Naskh Arabic", fontSize: 12 },
     footer: { position: "absolute", top: 794, left: 48, right: 48, flexDirection: "row", justifyContent: "space-between", fontSize: 9, color: MUTED },
@@ -65,6 +67,15 @@ function Row({ label, reason, amount }: { label: string; reason: string; amount:
                 <Text>{label}</Text>
                 <Text style={styles.reason}>{reason}</Text>
             </View>
+            <Text>{amount}</Text>
+        </View>
+    );
+}
+
+function Total({ label, amount }: { label: string; amount: string }) {
+    return (
+        <View style={styles.subtotal} wrap={false}>
+            <Text>{label}</Text>
             <Text>{amount}</Text>
         </View>
     );
@@ -84,6 +95,8 @@ export function ZakatPDFDocumentV2({ report, metalPrices, userName, date = new D
     const subtotalNote = getSubtotalNote(result, format);
     const giveAway = getGiveAway(result, format);
     const conditions = getDebtConditions(data);
+    const debts = getDebtRows(data, format);
+    const wealthReason = getWealthReason(result, format);
 
     return (
         <Document title="Zakat report" author="ZakatFlow">
@@ -113,14 +126,19 @@ export function ZakatPDFDocumentV2({ report, metalPrices, userName, date = new D
                 {subtotalNote && <Text style={{ marginTop: 8, fontWeight: 600 }}>{subtotalNote}</Text>}
 
                 <Text style={styles.heading} minPresenceAhead={60}>How it was worked out</Text>
+                <Text style={styles.group} minPresenceAhead={40}>What counts</Text>
                 {getReportRows(data, result, format).map((row, i) => (
                     <Row key={i} label={row.label} reason={row.reason} amount={format(row.counted)} />
                 ))}
-                {getDebtRows(data, format).map(row => (
-                    <Row key={row.label} label={row.label} reason={row.reason} amount={row.deduction > 0 ? `−${format(row.deduction)}` : format(0)} />
-                ))}
-                <View style={styles.total} wrap={false}>
-                    <Text>Zakatable wealth</Text>
+                {debts.length > 0 && <Total label="Total that counts" amount={format(result.totalAssets)} />}
+                {debts.length > 0 && <Text style={[styles.group, { marginTop: 16 }]} minPresenceAhead={40}>What is taken off</Text>}
+                {debts.map(row => <Row key={row.label} label={row.label} reason={row.reason} amount={format(row.deduction)} />)}
+                {debts.length > 0 && <Total label="Total taken off" amount={format(result.totalLiabilities)} />}
+                <View style={[styles.total, { marginTop: 16 }]} wrap={false}>
+                    <View style={styles.rowText}>
+                        <Text>Zakatable wealth</Text>
+                        {wealthReason && <Text style={[styles.reason, { fontWeight: 400 }]}>{wealthReason}</Text>}
+                    </View>
                     <Text>{format(result.netZakatableWealth)}</Text>
                 </View>
                 <Text style={[styles.reason, { marginTop: 8 }]}>{getPricesText(data, result.nisab, metalPrices)}</Text>
