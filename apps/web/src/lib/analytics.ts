@@ -21,9 +21,10 @@ import ReactGA from "react-ga4";
 const IS_PROD = import.meta.env.PROD;
 const GA_ID = import.meta.env.VITE_GOOGLE_ANALYTICS_ID;
 
-/** Report links carry the user's amounts in `data`, which must never reach analytics. */
+/** Report links carry the user's amounts in `data`, and links to a shared report its key. Neither may reach analytics. */
 export const withoutReportData = (url: string): string =>
     url
+        .replace(/\/shared\/.*$/, "/shared")
         .replace(/([?&])data=[^&#]*/g, "$1")
         .replace(/&{2,}/g, "&")
         .replace("?&", "?")

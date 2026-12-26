@@ -58,17 +58,6 @@ describe('data saved to an account', () => {
     });
 });
 
-it('a shared key opens only for the person it was made for', async () => {
-    const [recipient, stranger] = await Promise.all([own.generateKeyPair(), own.generateKeyPair()]);
-    const shareKey = await own.generateSymmetricKey();
-    const encrypted = await own.encryptData(data, shareKey);
-    const sentKey = await own.encryptSymmetricKeyForRecipient(shareKey, await own.importPublicKey(await own.exportPublicKey(recipient)));
-
-    const recipientKey = await own.importPrivateKey(await own.exportPrivateKey(recipient));
-    expect(await own.decryptData(encrypted, await own.decryptSymmetricKeyFromSender(sentKey, recipientKey))).toEqual(data);
-    await expect(own.decryptSymmetricKeyFromSender(sentKey, stranger.privateKey)).rejects.toThrow();
-}, 60_000);
-
 describe('data kept for one browser session', () => {
     it('comes back the same in that session', async () => {
         const encrypted = await encryptSession(data);

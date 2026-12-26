@@ -22,6 +22,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useMetalPrices } from "@/hooks/useMetalPrices";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useNisab } from "@/hooks/useNisab";
+import { usePrivacyVault } from "@/hooks/usePrivacyVault";
 import { useSavedCalculations } from "@/hooks/useSavedCalculations";
 import { useToast } from "@/hooks/use-toast";
 import { useTrackCalculation } from "@/hooks/useTrackCalculation";
@@ -49,6 +50,7 @@ import { SubtotalNotice } from "../SubtotalNotice";
 import { ZakatSankeyChart } from "../ZakatSankeyChart";
 import { CompareMethods } from "../report/CompareMethods";
 import { NextSteps } from "../report/NextSteps";
+import { ShareReport } from "../report/ShareReport";
 import { WorkedOut } from "../report/WorkedOut";
 
 interface ResultsStepProps {
@@ -65,6 +67,7 @@ interface ResultsStepProps {
 export function ResultsStep({ data, updateData, calculations, calculationName, savedCalculationId, onStartOver, onEditCalculation }: ResultsStepProps) {
   const { toast } = useToast();
   const { user } = useAuth();
+  const { persistenceMode, status: vaultStatus } = usePrivacyVault();
   const isMobile = useIsMobile();
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   const [isComparing, setIsComparing] = useState(false);
@@ -97,6 +100,8 @@ export function ResultsStep({ data, updateData, calculations, calculationName, s
   // Use prop if available (legacy/prop-drilling), otherwise context
   const activeSavedId = savedCalculationId || contextSavedCalculationId;
   const savedReport = savedCalculations.find(calc => calc.id === activeSavedId);
+  // A report that stays on this device can't be read anywhere else
+  const canShare = !!user && !!savedReport && !['loading', 'unavailable'].includes(vaultStatus) && persistenceMode !== 'local';
   const isUnchanged = !!savedReport && hasSameAnswers(savedReport.form_data, data);
   const today = getMetalPrices(priceRow, currency);
   const todaysPrices: ReportPrices | null = priceRow && today.isLive
@@ -255,7 +260,21 @@ export function ResultsStep({ data, updateData, calculations, calculationName, s
         </p>
       </div>
 
-      <NextSteps data={data} result={calculations} format={format} isSignedIn={!!user} />
+      <NextSteps data={data} result={calculations} format={format} isSignedIn={!!user}
+        share={canShare && (
+          <ShareReport
+            calculationId={savedReport.id}
+            copy={{
+              name: savedReport.name,
+              formData: savedReport.form_data,
+              zakatDue: savedReport.zakat_due,
+              isAboveNisab: savedReport.is_above_nisab,
+              prices: savedReport.prices ?? shownPrices,
+              savedAt: savedReport.updated_at,
+            }}
+          />
+        )}
+      />
 
       <section>
         <h2 className="mb-4 text-lg font-semibold text-foreground">The same as a chart</h2>

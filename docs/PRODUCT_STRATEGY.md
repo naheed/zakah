@@ -66,7 +66,7 @@ A product principle is an **opinionated tie-breaker between two genuinely strong
 
 ### P3. Data minimization & anonymous entry *even over* rich personalization
 - **The strong alternative we reject:** Require accounts up front and retain financial profiles, birthdates, statements, and chat histories (the Mint / Monarch / Copilot model) to power persistent AI memory, proactive reminders, and deep funnel analytics.
-- **Why we choose this:** Asking for a household's full net worth demands radical restraint. Anyone can complete a calculation anonymously (Guest Vault on web; stateless, zero-account MCP in chat), uploaded PDFs are discarded immediately after parsing, and chat assistants ask only *"Are you under 59½, or not?"* rather than a date of birth — even though this limits cross-session memory and retention analytics.
+- **Why we choose this:** Asking for a household's full net worth demands radical restraint. Anyone can complete a calculation anonymously (Guest Vault on web; stateless, zero-account MCP in chat), we do not keep uploaded PDFs after they are read (Google keeps them for 55 days to detect misuse), and chat assistants ask only *"Are you under 59½, or not?"* rather than a date of birth — even though this limits cross-session memory and retention analytics.
 
 ### P4. Recoverable safety *even over* mandatory zero-knowledge purity
 - **The strong alternative we reject:** Enforce mandatory 12-word recovery phrases for every signed-in user (like Signal or crypto wallets) so the server never holds key material under any tier.
