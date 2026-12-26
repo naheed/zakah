@@ -19,7 +19,7 @@ const PRIVACY_SUMMARY = `# ZakatFlow Privacy Policy Summary
 ## What We Collect
 - **Account Info**: Email, display name, profile picture (Google OAuth sign-in)
 - **Financial Data**: Asset values and liabilities you enter (encrypted before storage)
-- **Uploaded Documents** (website only): Processed by AI in memory, immediately discarded
+- **Uploaded Documents** (website only): Read by Google Gemini. We do not keep the file. Google keeps it for 55 days to detect misuse
 - **Usage Analytics**: Anonymized records with rounded totals, from the website and from AI assistants
 
 ## AI Assistants (§4a)

@@ -35,7 +35,7 @@ export const privacyHighlights: string[] = [
     "What you enter is encrypted in your browser, with a key that stays there",
     "What you save to your account is encrypted before it leaves your browser. The key to your Zakat reports stays in that browser. For everything else we keep the key for you, unless you choose to hold it yourself",
     "Without an account, closing your browser clears the key, so an unfinished calculation can no longer be read",
-    "AI reads the documents you upload. The file is not kept, only the amounts",
+    "Google's AI reads the documents you upload. We don't keep the file. Google keeps it for 55 days, to detect misuse",
     "When you use ChatGPT, Claude or another AI assistant, we save an anonymized usage record with rounded totals. We don't save the exact amounts from the chat",
     "If you open a report link from an assistant and are signed in, or sign in afterwards, we save that report to your account, encrypted",
 ];
@@ -68,8 +68,8 @@ export const privacySections: SectionContent[] = [
                 content: "When you upload financial documents (bank statements, brokerage statements, etc.) for automatic data extraction:",
                 listItems: [
                     "Data Extracted: We parse these documents to extract numeric values (like account balances) needed for your calculation.",
-                    "Ephemeral Processing: Documents are processed securely and not permanently stored. See Section 4 (AI Document Processing) for full security details.",
-                    "Metadata: Filenames are session-only and cleared when you close your browser.",
+                    "The File: We send it to Google to be read, and don't keep it ourselves. Google keeps it for 55 days. See Section 4 (AI Document Processing).",
+                    "Details: The file name and the bank's name are cleared when you reload or close the page. To recognize the same account again, your browser keeps a short code that many accounts share. If you are signed in, we also save the bank, account name, last four digits, date and amounts to your account, encrypted. See Section 5.2.",
                     "Anonymized Logs: To keep document reading reliable, our logs record the document type, the account type, the number of amounts found and their total rounded to the nearest $1,000. They do not record exact amounts, names, account details or the document's text."
                 ]
             },
@@ -141,12 +141,12 @@ export const privacySections: SectionContent[] = [
         title: "AI Document Processing",
         subsections: [
             {
-                title: "Transparency & Trust",
-                content: "We use advanced AI to save you from manual data entry. To do this securely:",
+                content: "Google Gemini reads your documents for us:",
                 listItems: [
-                    "We use enterprise-grade partners (currently Google Gemini) with strong privacy commitments.",
-                    "Your raw documents are processed in ephemeral memory—they exist only for the seconds it takes to read them.",
-                    "We never use your personal financial data to train public AI models."
+                    "What we send: The whole file, including any name, address, account number and transactions on it.",
+                    "What we keep: Not the file, only the amounts and details that you confirm. See Section 2.3.",
+                    "What Google keeps: The file and what was read, for 55 days, only to detect misuse and where the law requires it. Its staff can review requests that are flagged.",
+                    "AI training: We use Google's paid service, so Google does not use your documents to improve its products. We don't use them to train AI either."
                 ]
             }
         ]
@@ -332,8 +332,8 @@ export const privacySections: SectionContent[] = [
             "Session Data: Encrypted in browser localStorage; effectively deleted when you close your browser (encryption key is cleared from sessionStorage)",
             "Account Information: Retained while your account is active; deleted immediately upon account deletion",
             "Saved Calculations: Encrypted, and retained until you delete them or delete your account",
-            "Uploaded Documents: Processed in memory only; not retained after extraction (typically seconds). Only anonymized log entries remain (see Section 2.3)",
-            "Document Metadata: Shown during session only; not persisted to storage",
+            "Uploaded Documents: We don't keep the file. Google keeps it and what was read for 55 days (see Section 4). Our own logs are anonymized (see Section 2.3)",
+            "Document Details: Cleared when you reload or close the page. If you are signed in, the account and its amounts are saved, encrypted, until you delete them (see Section 2.3)",
             "AI Assistant Calculations: Single calculations are discarded as soon as the response is sent. Step-by-step sessions expire 30 minutes after the last change (see Section 4a.2). A report that is saved to your account is kept like any other saved calculation (see Section 4a.7)",
             "Usage Analytics: Anonymized usage records and totals are kept, including after you delete your data or your account (see Section 8.1)"
         ],
@@ -350,7 +350,7 @@ export const privacySections: SectionContent[] = [
             },
             {
                 title: "8.2 Bank Connection Privacy (Plaid)",
-                content: "Bank connection data is stored with strong encryption: the access token we need to refresh your connection is encrypted with a server key, and account names, balances, and holding details are encrypted in your browser with your account's key. We keep that key for you by default, and cannot read the data if only you hold the key (see Section 5.2). If you disconnect a bank account (unlink it), we immediately revoke the connection with Plaid and delete the tokens and associated account/holding data for that institution. We retain the results of your past Zakat calculations (the final report) as part of your record, so you always have a history of your obligations."
+                content: "When you link a bank, we read your balances and holdings once and then end the connection, so we no longer have access to your bank. If Plaid does not confirm that it ended, we keep the access token, encrypted with a server key, so that it can be ended later. Banks that you linked before we changed this can still be connected, until you delete your data. Account names, balances, and holding details are encrypted in your browser with your account's key. We keep that key for you by default, and cannot read the data if only you hold the key (see Section 5.2). Delete All Data and Delete Account also end any connection that is still open, and delete the tokens and the account and holding data. We retain the results of your past Zakat calculations (the final report) as part of your record, so you always have a history of your obligations."
             }
         ]
     },
