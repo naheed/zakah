@@ -20,27 +20,29 @@ const PRIVACY_SUMMARY = `# ZakatFlow Privacy Policy Summary
 - **Account Info**: Email, display name, profile picture (Google OAuth sign-in)
 - **Financial Data**: Asset values and liabilities you enter (encrypted before storage)
 - **Uploaded Documents** (website only): Processed by AI in memory, immediately discarded
-- **Usage Analytics**: Anonymized, aggregate statistics only
+- **Usage Analytics**: Anonymized records with rounded totals, from the website and from AI assistants
 
 ## AI Assistants (§4a)
 When you use ZakatFlow through ChatGPT, Claude or another AI assistant:
 - **Single calculations**: Processed in memory and discarded as soon as the response is sent
 - **Step-by-step sessions**: Amounts are held temporarily in server memory. A session expires 30 minutes after its last change and can no longer be opened
 - **Report links**: A link contains the amounts entered. They are encoded, not encrypted, so anyone who has the link can read them. Links do not expire
-- We do **NOT** save your raw financial inputs to a database or write them to our logs
-- **Anonymized usage totals**: For each estimate or comparison we save the date and time, which assistant it came from, your total assets rounded to the nearest $1,000 and your Zakat due rounded to the nearest $100. A one-way code stops the same conversation from being counted twice in a day. If your assistant sends no conversation ID, an estimate with different amounts can be counted again
+- **Opening a report and signing in**: If you open a report link on zakatflow.org while signed in, or sign in afterwards, the report is saved to your ZakatFlow account, encrypted. If you are not signed in, it is saved in your browser only
+- We do **NOT** save the exact amounts from the chat to a database or write them to our logs
+- **Anonymized usage records**: For each estimate or comparison we save the date and time, which assistant it came from, your total assets rounded to the nearest $1,000 and your Zakat due rounded to the nearest $100. A one-way code stops the same conversation from being counted twice in a day. If your assistant sends no conversation ID, an estimate with different amounts can be counted again
 - We do **NOT** use your data to train AI models
 - We do **NOT** sell, share, or rent your data
 
 ## Data Deletion
-- **AI assistants**: We keep no user record or saved calculations, so there is nothing to delete after a session expires. To delete the conversation, use your assistant's own settings
-- **Web users**: Settings → Danger Zone → Delete All Data / Delete Account
+- **AI assistants**: We keep no user record or saved calculations from the chat, so there is nothing to delete after a session expires. A report saved to your ZakatFlow account can be deleted on the website. To delete the conversation, use your assistant's own settings
+- **Web users**: Settings → Your data → Delete all data / Delete account
 - **Manual requests**: Contact privacy@vora.dev
 
 ## Encryption
 - Session data: AES-256-GCM (key in browser sessionStorage)
-- Saved calculations: AES-256-GCM (Managed or Sovereign zero-knowledge mode)
-- All data encrypted at rest and in transit (HTTPS)
+- Saved Zakat reports: AES-256-GCM. The key stays in the browser that saved them
+- Saved accounts, bank connections and donations: AES-256-GCM. We keep the key for you, unless you choose to hold it yourself
+- Everything is sent over HTTPS
 
 ## Children's Privacy
 - Not intended for users under 13. Your AI assistant may set a higher minimum age
@@ -70,7 +72,7 @@ We recommend you:
 ## AI Assistant Integration (§8)
 - **Financial Disclaimer**: The AI may help organize your financial information, but calculations use scholarly methodologies — not AI judgment
 - **Multi-Methodology**: Supporting 8 methodologies does not constitute endorsement of any one approach
-- **Data Handling**: Inputs are processed in memory and never saved to a database. Single calculations are discarded after the response, and step-by-step sessions expire 30 minutes after the last change. Anyone who has a report link can read the amounts in it (see Privacy Policy §4a)
+- **Data Handling**: Our server processes inputs in memory and does not save the exact amounts to a database. It saves an anonymized usage record with rounded totals. Single calculations are discarded after the response, and step-by-step sessions expire 30 minutes after the last change. Anyone who has a report link can read the amounts in it. A report opened on zakatflow.org while signed in, or before signing in, is saved to the ZakatFlow account, encrypted (see Privacy Policy §4a)
 - **Age Restriction**: 13+, or your AI assistant's minimum age if higher. Under 18 requires parental supervision
 - **Open Source**: AGPL v3 — inspect the code at github.com/naheed/zakah
 - **Third-Party**: Also subject to your AI assistant provider's terms, such as OpenAI's or Anthropic's
