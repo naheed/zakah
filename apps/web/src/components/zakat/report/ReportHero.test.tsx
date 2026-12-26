@@ -25,7 +25,7 @@ const show = (madhab: string) =>
 
 it("says how much is for the earlier years of a repaid debt", () => {
   render(<ReportHero zakatDue={1189} pastYears={{ years: 4, zakat: 939.04 }} assetsEntered={10000} assetsNotCounted={0} totalLiabilities={0} netZakatableWealth={10000} currency="USD" isAboveNisab madhab="shafii" />);
-  expect(screen.getByText(/includes \$939 for the 4 earlier years/)).toBeInTheDocument();
+  expect(screen.getByText(/includes \$939 for 4 earlier years/)).toBeInTheDocument();
 });
 
 describe("ReportHero methodology label", () => {

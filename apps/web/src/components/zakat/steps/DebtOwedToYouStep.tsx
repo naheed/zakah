@@ -76,7 +76,7 @@ export function DebtOwedToYouStep({ data, updateData, uploadedDocuments, onDocum
             onChange={(e) => updateData({ badDebtYears: Math.min(100, Math.max(0, Math.floor(Number(e.target.value)))) || undefined })}
             className="max-w-24"
           />
-          <p className="text-sm text-muted-foreground">Count full years, with this one. Your method counts Zakat on this money for each of them.</p>
+          <p className="text-sm text-muted-foreground">Count full years, with this one. Your method counts Zakat on this money for each of them, while what is left is above the nisab.</p>
         </div>
       )}
     </AssetStepWrapper>

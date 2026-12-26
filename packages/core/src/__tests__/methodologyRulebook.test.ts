@@ -149,6 +149,17 @@ describe('a bad debt that is repaid after five years', () => {
         expectBreakdownToMatch(result);
     });
 
+    it('stops at the year that starts below nisab', () => {
+        const nisab = run({ madhab: 'shafii' }).nisab;
+        const owed = (badDebtRecovered: number, cashOnHand = 0) => run({ madhab: 'shafii', badDebtRecovered, cashOnHand, badDebtYears: 5 });
+        expect(owed(nisab)).toMatchObject({ zakatDue: expect.closeTo(nisab * 0.025, 6) });
+        expect(owed(nisab).pastYears).toBeUndefined();
+        const twoYears = nisab / 0.975 + 1;
+        expect(owed(twoYears).pastYears).toEqual({ years: 1, zakat: expect.closeTo(twoYears * 0.975 * 0.025, 6) });
+        // Other wealth counts towards the nisab too
+        expect(owed(1_000, nisab * 2).pastYears?.years).toBe(4);
+    });
+
     it('is due once when no earlier years apply', () => {
         for (const data of [{ badDebtYears: undefined }, { badDebtYears: 1 }, { badDebtYears: 0 }, { badDebtYears: 1.9 }]) {
             expect(run({ madhab: 'shafii', ...repaid, ...data }).zakatDue).toBeCloseTo(2_750, 6);
