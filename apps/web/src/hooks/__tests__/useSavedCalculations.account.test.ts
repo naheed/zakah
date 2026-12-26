@@ -5,14 +5,21 @@ import { defaultFormData } from '@zakatflow/core';
 import { FakeDatabase, SERVICE_KEY, createClient } from '../../../tests/edge-functions/fakes/supabase';
 import { runtime } from '../../../tests/edge-functions/fakes/runtime';
 
-const state = vi.hoisted(() => ({ keys: {} as Record<string, unknown>, user: { id: 'user-me' }, toast: vi.fn(), prices: {} as Record<string, unknown> }));
+const state = vi.hoisted(() => ({ keys: {} as Record<string, unknown>, user: { id: 'user-me' }, toast: vi.fn(), prices: {} as Record<string, unknown>, isDown: false }));
 vi.mock('../useAuth', () => ({ useAuth: () => ({ user: state.user, loading: false }) }));
 vi.mock('../use-toast', () => ({ useToast: () => ({ toast: state.toast }) }));
 vi.mock('../useEncryptionKeys', () => ({ useEncryptionKeys: () => state.keys }));
 vi.mock('../useNisab', () => ({ useNisab: () => state.prices }));
 vi.mock('idb-keyval', () => import('../../test/fakeIdb'));
 vi.mock('@/integrations/supabase/runtimeClient', () => ({
-    supabase: { from: (table: string) => createClient('', SERVICE_KEY).from(table) },
+    supabase: {
+        from: (table: string) => {
+            if (!state.isDown) return createClient('', SERVICE_KEY).from(table);
+            const down: Record<string, unknown> = { then: (done: (answer: unknown) => void) => done({ data: null, error: { message: 'down' } }) };
+            for (const step of ['select', 'eq', 'order']) down[step] = () => down;
+            return down;
+        },
+    },
 }));
 
 import { decryptData, encryptData, generateSymmetricKey } from '@/lib/encryption';
@@ -23,6 +30,7 @@ const form = { ...defaultFormData, madhab: 'hanafi' as const, checkingAccounts: 
 let db: FakeDatabase;
 
 beforeEach(async () => {
+    state.isDown = false;
     localStorage.clear();
     await setPersistenceMode(null);
     db = runtime.database = new FakeDatabase();
@@ -104,6 +112,17 @@ describe('a person who chose "On this device only"', () => {
         // The key outlives the tab
         expect(localStorage.getItem('zakat-guest-history')).toContain('vault:');
         expect((await open()).current.calculations).toEqual([expect.objectContaining({ name: 'Mine', zakat_due: 1250 })]);
+    });
+
+    it('opens and saves reports here when the account cannot be reached', async () => {
+        await setPersistenceMode('local');
+        const hook = await open();
+        await act(async () => { await hook.current.saveCalculation('Mine', 'gregorian', 2026, form); });
+        state.isDown = true;
+        const offline = await open();
+        expect(offline.current.calculations.map(report => report.name)).toEqual(['Mine']);
+        await act(async () => { await offline.current.saveCalculation('Second', 'gregorian', 2026, form); });
+        expect(offline.current.calculations.map(report => report.name)).toEqual(['Second', 'Mine']);
     });
 
     it('still lists reports from the account, changes them only here, and deletes both copies', async () => {

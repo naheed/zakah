@@ -187,6 +187,12 @@ export function useSavedCalculations() {
     isFetchingRef.current = true;
     setLoading(true);
 
+    const isOnDevice = await keepsOnDevice();
+    const onDevice = isOnDevice ? await readDeviceReports().catch(e => {
+      console.error("Error loading local history", e);
+      return [];
+    }) : [];
+
     const { data, error } = await supabase
       .from('zakat_calculations')
       .select('*')
@@ -200,6 +206,11 @@ export function useSavedCalculations() {
         description: 'Could not load saved calculations.',
         variant: 'destructive',
       });
+      // Reports in this browser open, and new ones are saved here, without the account
+      if (isOnDevice) {
+        setCalculations(onDevice);
+        setLoadedFor(user.id);
+      }
       setLoading(false);
       isFetchingRef.current = false;
       return;
@@ -289,13 +300,6 @@ export function useSavedCalculations() {
 
     // Filter out null values (failed decryptions)
     const inAccount = decryptedData.filter((c): c is SavedCalculation => c !== null);
-    let onDevice: SavedCalculation[] = [];
-    if (await keepsOnDevice()) {
-      onDevice = await readDeviceReports().catch(e => {
-        console.error("Error loading local history", e);
-        return [];
-      });
-    }
     // A report that was in the account before the person chose this device stays listed, unless a newer copy is here
     setCalculations([...onDevice, ...inAccount.filter(({ id }) => !onDevice.some(report => report.id === id))]);
     setLoadedFor(user.id);
