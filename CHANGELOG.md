@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [Why the result is $0] - 2026-12-26
 
 ### Added
-- **Conditions on debts**: The comparison, the result, the PDF and the spreadsheet now say what must be true for the debts that a method takes off. With Maliki, you own nothing beyond your needs that could pay them. With the UK method, paying Zakat would make loan payments hard to afford. The interest in a loan payment doesn't count with the UK and Al-Qaradawi methods.
+- **Conditions on debts**: The comparison, the result, the PDF and the spreadsheet now say what must be true for the debts that a method takes off. With Maliki, only what your belongings beyond your needs can't cover is taken off. With the UK method, paying Zakat would make loan payments hard to afford. The interest in a loan payment doesn't count with the UK and Al-Qaradawi methods.
 - **ZMCS v1.3.0**: Optional `loans_only_in_hardship` and `exclude_loan_interest` for personal debts. These two change no amount.
 
 ### Changed

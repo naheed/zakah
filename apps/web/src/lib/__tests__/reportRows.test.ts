@@ -195,7 +195,8 @@ describe('conditions on debts', () => {
             expect(text.includes('hard to afford'), madhab).toBe(!!loans_only_in_hardship);
             expect(text.includes('interest'), madhab).toBe(!!exclude_loan_interest);
         }
-        expect(conditions(loan, 'maliki')).toContain('beyond your needs');
+        // Belongings that cover a part of the debts leave the rest to take off
+        expect(conditions(loan, 'maliki')).toMatch(/beyond your needs.*only the debts that their value can't cover/);
         expect(conditions(loan, 'uk_nzf')).toMatch(/hard to afford.*interest/);
         expect(conditions(loan, 'qaradawi')).toContain('interest');
     });
