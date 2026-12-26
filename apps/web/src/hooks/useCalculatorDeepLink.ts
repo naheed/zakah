@@ -1,10 +1,10 @@
-import { useEffect, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { useZakatPersistence } from '@/hooks/useZakatPersistence';
 import { ZAKAT_PRESETS, defaultFormData } from '@zakatflow/core';
 import { trackEvent, AnalyticsEvents } from '@/lib/analytics';
 import { Madhab } from '@zakatflow/core';
-import { getResultsStepIndex, getStepLink } from '@/lib/wizardSteps';
+import { getResultsStepIndex, getNearestStepIndex, getStepLink } from '@/lib/wizardSteps';
 
 /**
  * Validates if the provided string is a known ZMCS preset ID
@@ -32,9 +32,14 @@ export function useCalculatorDeepLink() {
 
     // Use a ref to track if we've already applied deep link logic to prevent double-firing
     const processedRef = useRef(false);
+    const [isReady, setIsReady] = useState(false);
+    const location = useLocation();
 
     useEffect(() => {
         if (!isLoaded || processedRef.current) return;
+        // Only the address the calculator opened with counts. Later ones come from its own steps.
+        processedRef.current = true;
+        setIsReady(true);
 
         let paramsChanged = false;
         const methodology = searchParams.get('methodology');
@@ -60,7 +65,10 @@ export function useCalculatorDeepLink() {
         }
 
         // 2. Handle Step Navigation
-        if (stepParam) {
+        if (stepParam && location.state?.calculatorStep) {
+            // Back, Forward or a reload: return to the step without changing any choices
+            setStepIndex(getNearestStepIndex(stepParam, formData));
+        } else if (stepParam) {
             let stepIndex: number | null = null;
 
             // Try parsing as number first
@@ -112,14 +120,12 @@ export function useCalculatorDeepLink() {
             }
         }
 
-        // Mark as processed so we don't re-run on every render
-        // This prevents sticky params if cleanup fails or during strict mode double-invocations
         if (paramsChanged) {
-            processedRef.current = true;
             setSearchParams(newParams, { replace: true });
         }
 
-    }, [isLoaded, searchParams, setSearchParams, updateFormData, setStepIndex, formData]);
+    }, [isLoaded, searchParams, setSearchParams, updateFormData, setStepIndex, formData, location.state]);
 
-    return {};
+    /** True once the step, method or report that the address asked for is open. */
+    return { isReady };
 }

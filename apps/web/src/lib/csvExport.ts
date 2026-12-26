@@ -20,7 +20,7 @@ import { formatCurrency, ZakatReport } from "@zakatflow/core";
 import type { CalculatedAssetCategory, AssetItem } from "@zakatflow/core";
 import { format } from "date-fns";
 import { saveAs } from "file-saver";
-import { getLiabilityRows, getReportAssets, type ReportAssetKey } from "@/lib/reportRows";
+import { getLiabilityRows, getReportAssets, getReportSum, type ReportAssetKey } from "@/lib/reportRows";
 import { getAssetRuleExplanations, getMethodologyDisplayName } from "@zakatflow/core";
 
 export interface MetalPricesForExport {
@@ -67,7 +67,10 @@ export function generateCSV(
     // 2. Summary Section
     rows.push(["CALCULATION SUMMARY"]);
     rows.push(["Metric", "Value", "Notes"]);
-    rows.push(["Total Gross Assets", money(totalAssets), "All assets before deductions/exemptions"]);
+    const { entered, notCounted } = getReportSum(calculations);
+    rows.push(["Assets Entered", money(entered), "Everything you entered"]);
+    rows.push(["Not Counted", money(notCounted), "Left out by your method"]);
+    rows.push(["Assets Counted", money(totalAssets), "Assets entered minus the amount not counted"]);
     rows.push(["Total Liabilities", money(totalLiabilities), "Deductible debts/expenses"]);
     rows.push(["Net Zakatable Wealth", money(netZakatableWealth), "Wealth subject to Zakat"]);
     rows.push(["Zakat Due", money(zakatDue), `${Number((calculations.zakatRate * 100).toFixed(3))}% of Net Zakatable Wealth`]);

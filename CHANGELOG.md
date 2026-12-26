@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Website: simpler results and navigation] - 2026-12-26
+
+### Added
+- **Back and Forward buttons**: Each calculator step has its own address, so the browser's Back button returns to the previous step instead of leaving the calculator. Reloading stays on the same step. The amounts are never in the address.
+- **Keyboard access**: The entry method and calculation mode on the first step can be chosen with the keyboard and are announced by screen readers.
+
+### Changed
+- **Results page**: The Zakat amount comes first and nothing covers it. Download Report, Edit amounts and Start over are together below it. "Edit amounts" opens the first page of amounts.
+- **One sum in the report**: The page and the PDF go from the assets entered, minus what the method does not count and the debts deducted, to the zakatable wealth. The CSV has the same amounts.
+
+### Removed
+- **"Save your progress?" pop-up**: The results page still offers to save the calculation by signing in.
+
+### Fixed
+- **CSV total**: "Total Gross Assets" was described as all assets before exemptions, but left out exempt amounts. It is now three rows: Assets Entered, Not Counted and Assets Counted.
+
 ## [MCP server 1.4.0] - 2026-12-26
 
 Some Zakat amounts change. The example amounts assume enough other wealth to be above nisab.

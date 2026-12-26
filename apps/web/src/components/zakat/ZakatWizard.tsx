@@ -48,7 +48,6 @@ import { ProgressBar } from "./ProgressBar";
 import { StepNavigation } from "./StepNavigation";
 import { StepNavigatorDrawer } from "./StepNavigatorDrawer";
 import { UserMenu } from "./UserMenu";
-import { SaveProgressPrompt } from "./SaveProgressPrompt";
 import { PresenceIndicator } from "./PresenceIndicator";
 import { PrivacyShield } from "@/components/vault/PrivacyShield";
 import { List, GearSix, Sun, Moon } from "@phosphor-icons/react";
@@ -90,12 +89,13 @@ const SWIPE_VELOCITY_THRESHOLD = 500; // Reduced (was 800)
 
 import { getActiveSteps, getResultsStepIndex } from "@/lib/wizardSteps";
 import { useCalculatorDeepLink } from "@/hooks/useCalculatorDeepLink";
+import { useStepHistory } from "@/hooks/useStepHistory";
 
 export function ZakatWizard() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Initialize deep linking logic
-  useCalculatorDeepLink();
+  const { isReady } = useCalculatorDeepLink();
 
   const {
     formData,
@@ -180,6 +180,8 @@ export function ZakatWizard() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, [currentStepIndex, activeSteps.length, setCurrentStepIndex]);
+
+  useStepHistory({ stepId: currentStep.id, formData, isReady, onStepChange: goToStep });
 
   // Swipe gesture handlers
   const handleDragEnd = useCallback(
@@ -384,7 +386,7 @@ export function ZakatWizard() {
             savedCalculationId={savedCalculationId}
             onCalculationSaved={setSavedCalculationId}
             onStartOver={forgetSavedReport}
-            onEditCalculation={() => setCurrentStepIndex(1)}
+            onEditCalculation={() => goToStep(activeSteps.findIndex(step => step.section === 'assets'))}
           />
         );
       default:
@@ -402,7 +404,7 @@ export function ZakatWizard() {
           <div className="max-w-4xl mx-auto px-4 py-3">
             <div className="flex items-center gap-2 mb-2">
               {/* Logo — home link */}
-              <Logo size="sm" className="shrink-0" />
+              <Logo size="sm" className="shrink-0" onClick={() => setCurrentStepIndex(0)} />
 
               {/* Step Navigator Button */}
               <StepNavigatorDrawer
@@ -481,22 +483,13 @@ export function ZakatWizard() {
         </AnimatePresence>
       </main>
 
-      {!isWelcomePage && (
-        <>
-          <SaveProgressPrompt
-            currentStepIndex={currentStepIndex}
-            totalSteps={activeSteps.length}
-            onDismiss={() => { }}
-          />
-          <StepNavigation
-            onPrevious={goToPrevious}
-            onNext={goToNext}
-            canGoBack={currentStepIndex > 0}
-            canGoForward={currentStepIndex < activeSteps.length - 1}
-            isLastStep={currentStep.id === 'results'}
-            currentStepTitle={currentStep.title}
-          />
-        </>
+      {!isWelcomePage && currentStep.id !== 'results' && (
+        <StepNavigation
+          onPrevious={goToPrevious}
+          onNext={goToNext}
+          canGoBack={currentStepIndex > 0}
+          canGoForward={currentStepIndex < activeSteps.length - 1}
+        />
       )}
     </div>
   );

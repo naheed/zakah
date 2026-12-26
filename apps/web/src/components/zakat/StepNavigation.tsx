@@ -24,8 +24,6 @@ interface StepNavigationProps {
   onNext: () => void;
   canGoBack: boolean;
   canGoForward: boolean;
-  isLastStep: boolean;
-  currentStepTitle: string;
 }
 
 export function StepNavigation({
@@ -33,7 +31,6 @@ export function StepNavigation({
   onNext,
   canGoBack,
   canGoForward,
-  isLastStep,
 }: StepNavigationProps) {
   return (
     <motion.div 
@@ -60,22 +57,20 @@ export function StepNavigation({
             </Button>
           </motion.div>
           
-          {!isLastStep && (
-            <motion.div whileTap={{ scale: 0.95 }}>
-              <Button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onNext();
-                }}
-                onPointerDown={(e) => e.stopPropagation()}
-                disabled={!canGoForward}
-                className="gap-2 h-12 min-w-[120px] touch-manipulation select-none"
-              >
-                Continue
-                <CaretRight weight="bold" className="h-5 w-5" />
-              </Button>
-            </motion.div>
-          )}
+          <motion.div whileTap={{ scale: 0.95 }}>
+            <Button
+              onClick={(e) => {
+                e.stopPropagation();
+                onNext();
+              }}
+              onPointerDown={(e) => e.stopPropagation()}
+              disabled={!canGoForward}
+              className="gap-2 h-12 min-w-[120px] touch-manipulation select-none"
+            >
+              Continue
+              <CaretRight weight="bold" className="h-5 w-5" />
+            </Button>
+          </motion.div>
         </div>
       </div>
     </motion.div>

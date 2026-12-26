@@ -22,6 +22,7 @@ import {
     defaultFormData,
     type CalculatedAssetCategory,
     type EnhancedAssetBreakdown,
+    type ZakatCalculationResult,
     type ZakatFormData,
 } from '@zakatflow/core';
 
@@ -52,6 +53,20 @@ export function getReportAssets(breakdown: EnhancedAssetBreakdown): { key: Repor
     return REPORT_ASSET_KEYS
         .map(key => ({ key, cat: breakdown[key] }))
         .filter(({ cat }) => cat && cat.total > 0);
+}
+
+/**
+ * How the report gets from everything entered to the zakatable wealth.
+ * `totalAssets` in the result already leaves out what does not count, so it is not what the person entered.
+ */
+export function getReportSum(result: Pick<ZakatCalculationResult, 'totalAssets' | 'enhancedBreakdown' | 'unassessedAssets'>) {
+    const amounts = [
+        ...getReportAssets(result.enhancedBreakdown).map(({ cat }) => cat.total),
+        result.enhancedBreakdown.exempt?.total ?? 0,
+        ...(result.unassessedAssets ?? []).map(({ value }) => value),
+    ];
+    const entered = amounts.reduce((sum, amount) => sum + amount, 0);
+    return { entered, notCounted: Math.max(0, entered - result.totalAssets) };
 }
 
 const LIABILITY_FIELDS = [

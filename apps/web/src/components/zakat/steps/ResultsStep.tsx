@@ -30,6 +30,7 @@ import { CharityRecommendations } from "../CharityRecommendations";
 import { YearOverYearChart } from "../YearOverYearChart";
 import { useAuth } from "@/hooks/useAuth";
 import { useNavigate } from "react-router-dom";
+import { getReportSum } from "@/lib/reportRows";
 import { generateCSV } from "@/lib/csvExport";
 import { generateZakatPDFV2 } from "@/components/zakat/ZakatPDFDocumentV2";
 import { ZakatSankeyChart } from "../ZakatSankeyChart";
@@ -73,7 +74,6 @@ import {
 
 import { SaveCalculationDialog } from "../SaveCalculationDialog";
 import { MethodologySelector } from "../MethodologySelector";
-import { getMethodologyDisplayName } from "@zakatflow/core";
 
 
 interface ResultsStepProps {
@@ -151,6 +151,8 @@ export function ResultsStep({
   useEffect(() => {
     fetchStats();
   }, [fetchStats]);
+
+  const reportSum = getReportSum(calculations);
 
   const totalPurification = interestToPurify + dividendsToPurify;
 
@@ -294,12 +296,6 @@ export function ResultsStep({
     });
   };
 
-  const handleEdit = () => {
-    if (onEditCalculation) {
-      onEditCalculation();
-    }
-  };
-
   // Empty state guard — no data to show
   if (totalAssets === 0 && zakatDue === 0 && totalLiabilities === 0 && !calculations.unassessedAssets?.length) {
     return (
@@ -336,89 +332,7 @@ export function ResultsStep({
         />
       )}
 
-      {/* 1. Context Toolbar / Actions */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-muted/30 p-4 rounded-xl border border-border">
-        <div>
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-1">Zakat Calculation Results</h2>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-muted-foreground bg-white dark:bg-card border border-border px-2 py-0.5 rounded shadow-sm">
-              {getMethodologyDisplayName(data.madhab)} Mode
-            </span>
-            {metalPrices.lastUpdated && (
-              <span className="text-xs text-muted-foreground bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 px-2 py-0.5 rounded">
-                Gold: {formatCurrency(metalPrices.goldPrice, currency, 2)}/oz • Silver: {formatCurrency(metalPrices.silverPrice, currency, 2)}/oz
-              </span>
-            )}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap gap-2 w-full md:w-auto">
-          <div className="flex items-center gap-2">
-            {/* Unified Download Dropdown */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  disabled={isGeneratingPDF}
-                  className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
-                >
-                  {isGeneratingPDF ? (
-                    <ArrowCounterClockwise className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <DownloadSimple className="w-4 h-4" />
-                  )}
-                  {isGeneratingPDF ? 'Generating...' : 'Download Report'}
-                  <CaretDown className="w-3 h-3" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={handleDownload} disabled={isGeneratingPDF}>
-                  <FileText className="w-4 h-4 mr-2" weight="duotone" />
-                  PDF Report
-                  <span className="ml-auto text-xs text-muted-foreground">Recommended</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={handleDownloadCSV}>
-                  <Table className="w-4 h-4 mr-2" weight="duotone" />
-                  CSV Spreadsheet
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            {/* Reset Button */}
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button variant="outline" size="icon" className="w-10 px-0" title="Start Over" aria-label="Start over">
-                  <ArrowCounterClockwise className="h-4 w-4" />
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Start over?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    This clears the amounts and choices in this calculation. Reports you already saved stay.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleReset}>Start over</AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-
-            {/* Hidden Trigger for Save Dialog to integrate with Dropdown */}
-            {user && (
-              <div className="hidden">
-                <SaveCalculationDialog
-                  formData={data}
-                  onSaved={onCalculationSaved}
-                  trigger={<button id="save-calc-trigger">Trigger</button>}
-                />
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* 2. The Report "Paper" */}
+      {/* The Report "Paper" */}
       <div className="bg-white dark:bg-card shadow-xl shadow-muted/20 rounded-[2rem] p-6 md:p-12 border border-border relative overflow-hidden">
         {/* Decorative Top Border */}
         <div className="absolute top-0 left-0 right-0 h-1.5 bg-primary" />
@@ -433,7 +347,8 @@ export function ResultsStep({
 
         <ReportHero
           zakatDue={zakatDue}
-          totalAssets={totalAssets}
+          assetsEntered={reportSum.entered}
+          assetsNotCounted={reportSum.notCounted}
           totalLiabilities={totalLiabilities}
           netZakatableWealth={netZakatableWealth}
           currency={currency}
@@ -442,8 +357,74 @@ export function ResultsStep({
           zakatRate={zakatRate}
         />
 
-        {/* Methodology Comparison Table */}
+        {metalPrices.lastUpdated && (
+          <p className="mt-6 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+            <span>Gold: {formatCurrency(metalPrices.goldPrice, currency, 2)}/oz</span>
+            <span>Silver: {formatCurrency(metalPrices.silverPrice, currency, 2)}/oz</span>
+          </p>
+        )}
 
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          {/* Unified Download Dropdown */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                disabled={isGeneratingPDF}
+                className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
+              >
+                {isGeneratingPDF ? (
+                  <ArrowCounterClockwise className="w-4 h-4 animate-spin" />
+                ) : (
+                  <DownloadSimple className="w-4 h-4" />
+                )}
+                {isGeneratingPDF ? 'Generating...' : 'Download Report'}
+                <CaretDown className="w-3 h-3" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={handleDownload} disabled={isGeneratingPDF}>
+                <FileText className="w-4 h-4 mr-2" weight="duotone" />
+                PDF Report
+                <span className="ml-auto text-xs text-muted-foreground">Recommended</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleDownloadCSV}>
+                <Table className="w-4 h-4 mr-2" weight="duotone" />
+                CSV Spreadsheet
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <Button variant="outline" onClick={onEditCalculation}>Edit amounts</Button>
+
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="ghost">Start over</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Start over?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This clears the amounts and choices in this calculation. Reports you already saved stay.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleReset}>Start over</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+
+          {/* Hidden Trigger for Save Dialog to integrate with Dropdown */}
+          {user && (
+            <div className="hidden">
+              <SaveCalculationDialog
+                formData={data}
+                onSaved={onCalculationSaved}
+                trigger={<button id="save-calc-trigger">Trigger</button>}
+              />
+            </div>
+          )}
+        </div>
 
         <div className="my-10 flex flex-col items-center">
           <div className="w-full text-center mb-4">
