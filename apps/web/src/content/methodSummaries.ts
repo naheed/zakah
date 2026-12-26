@@ -25,7 +25,7 @@ export const METHOD_SUMMARIES: Record<Madhab, string> = {
     qaradawi: 'From Fiqh al-Zakah. 30% of long-term shares, 10% of rent. Jewelry is left out.',
     hanafi: 'Jewelry counts. 12 months of mortgage and student loan payments are taken off.',
     shafii: 'Debts are not taken off. Jewelry is left out.',
-    maliki: '12 months of mortgage payments are taken off. Jewelry is left out.',
+    maliki: '12 months of mortgage and student loan payments are taken off. Jewelry is left out.',
     hanbali: '12 months of mortgage and student loan payments are taken off. Jewelry is left out.',
     uk_nzf: "Based on NZF's published guidance. 25% of long-term shares, pensions by type of fund. Jewelry counts.",
 };

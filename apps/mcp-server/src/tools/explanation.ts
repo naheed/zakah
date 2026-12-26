@@ -63,6 +63,19 @@ const ASSET_NAMES = new Map([...ASSET_IDS].map(([name, id]) => [id, name]));
 export const categoryLabel = (id: keyof FinancialInput) => LABELS[id] ?? ASSET_NAMES.get(id) ?? id;
 const cents = (value: number) => Math.round(value * 100);
 
+/** Some methods count a repaid debt for every year it was owed. Says what was added, or that the years are missing. */
+export function pastYearsNote(input: FinancialInput, data: ZakatFormData, { pastYears, isAboveNisab }: ZakatCalculationResult): string | null {
+    const { meta, assets } = ZAKAT_PRESETS[data.madhab];
+    if (pastYears) {
+        const { years, zakat } = pastYears;
+        const amount = (cents(zakat) / 100).toLocaleString('en-US', { minimumFractionDigits: 2 });
+        return `${meta.name}: Zakat due includes $${amount} for the ${years === 1 ? 'earlier year' : `${years} earlier years`} that the repaid debt was owed.`;
+    }
+    return isAboveNisab && input.bad_debt_recovered && !input.bad_debt_years && assets.debts_owed_to_user.bad_debt_past_years
+        ? `${meta.name}: The repaid debt was counted for one year. Zakat is also due for each earlier year it was owed.`
+        : null;
+}
+
 /** Project actual core amounts. Never use the PDF's illustrative liability entries for deductions. */
 export function explainResult(
     input: FinancialInput, data: ZakatFormData, result: ZakatCalculationResult,
@@ -95,6 +108,8 @@ export function explainResult(
     if (input.first_retirement_access_year && data.madhab === 'bradford' && result.enhancedBreakdown.retirement.total > 0) {
         assumptions.push('First year of penalty-free retirement access.');
     }
+    const pastYears = pastYearsNote(input, data, result);
+    if (pastYears) assumptions.push(pastYears);
     return {
         reconciled,
         items: reconciled ? items : [],

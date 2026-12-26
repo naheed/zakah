@@ -221,6 +221,7 @@ The calculator reads amounts by fund type from `pensionFunds` and `investmentFun
 | `good_debt_rate` | number (0-1) | Yes | Rate on collectible debts. Usually `1.0`. Use `0.0` if a loan counts only once it is repaid (Maliki). |
 | `bad_debt_rate` | number (0-1) | Yes | Rate on doubtful debts. Usually `0.0`. |
 | `bad_debt_on_recovery` | boolean | Yes | Whether bad debt is only zakatable upon recovery. |
+| `bad_debt_past_years` | boolean | No | Whether a recovered bad debt is due for every year it was owed (Shafi'i). Each year counts what is left after the Zakat of the year before. Defaults to `false`. |
 
 #### 3.9 Optional Sections
 

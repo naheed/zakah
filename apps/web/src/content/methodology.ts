@@ -141,7 +141,7 @@ export const madhahSchools = {
                 evidence: "Settling debts takes precedence."
             }
         ],
-        zakatFlowApproach: "Sheikh Joe Bradford and AMJA deduct only currently due obligations (this month's mortgage/living/student-loan payments plus immediately due bills and credit cards). Maliki and Al-Qaradawi deduct 12 months of mortgage payments and this month's student loan payment; Hanafi, Hanbali and NZF deduct 12 months of both, and Hanafi and Hanbali one month of living expenses; Imam Tahir Anwar deducts what is due this month; and Shafi'i applies no debt deduction."
+        zakatFlowApproach: "Sheikh Joe Bradford and AMJA deduct only currently due obligations (this month's mortgage/living/student-loan payments plus immediately due bills and credit cards). Maliki, Al-Qaradawi, Hanafi, Hanbali and NZF deduct 12 months of mortgage and student loan payments. Maliki, Hanafi and Hanbali also deduct one month of living expenses, and Al-Qaradawi 12; Imam Tahir Anwar deducts what is due this month; and Shafi'i applies no debt deduction."
     },
     practicalGuidance: {
         title: "Choosing Your Mode",
@@ -655,7 +655,7 @@ export const debts = {
         title: "Owed BY You",
         intro: "Deduct immediate debts according to your methodology.",
         views: [] as string[],
-        zakatFlowView: "Sheikh Joe Bradford and AMJA deduct only currently due obligations (this month's mortgage, rent/living expenses, and student loan installment, plus credit cards and unpaid bills due now). Maliki and Al-Qaradawi deduct 12 months of mortgage payments and this month's student loan payment; Hanafi, Hanbali and NZF deduct 12 months of both, and Hanafi and Hanbali one month of living expenses; Imam Tahir Anwar deducts what is due this month; Shafi'i applies no deduction. In the Maliki school, set other property beyond your needs against your debts first, and deduct only what is left."
+        zakatFlowView: "Sheikh Joe Bradford and AMJA deduct only currently due obligations (this month's mortgage, rent/living expenses, and student loan installment, plus credit cards and unpaid bills due now). Maliki, Al-Qaradawi, Hanafi, Hanbali and NZF deduct 12 months of mortgage and student loan payments. Maliki, Hanafi and Hanbali also deduct one month of living expenses, and Al-Qaradawi 12; Imam Tahir Anwar deducts what is due this month; Shafi'i applies no deduction. In the Maliki school, set other property beyond your needs against your debts first, and deduct only what is left."
     },
     deductible: {
         title: "Deductible",

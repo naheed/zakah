@@ -742,7 +742,7 @@ export const debtOwedContent: StepContent = {
       deepLink: "/methodology#debts",
     },
     shafii: {
-      summary: "Good debt is Zakatable annually. For a bad debt that is repaid, the stronger view in the school is Zakat for every past year. This calculator counts one year, so work out the earlier years with a scholar.",
+      summary: "Good debt is Zakatable annually. For a bad debt that is repaid, the stronger view in the school is Zakat for every year it was owed. Each year counts what is left after the Zakat of the year before.",
       deepLink: "/methodology#debts",
     },
     maliki: {
@@ -790,7 +790,7 @@ export const liabilitiesContent: StepContent = {
       deepLink: "/methodology#debts",
     },
     maliki: {
-      summary: "Debts are deductible only if you own nothing else beyond your needs that could pay them. We deduct the next 12 months of mortgage payments, one month of living costs and student loan payments, and cards and bills in full.",
+      summary: "Debts are deductible only if you own nothing else beyond your needs that could pay them. We deduct the next 12 months of mortgage and student loan payments, one month of living costs, and cards and bills in full.",
       deepLink: "/methodology#debts",
     },
     hanbali: {
@@ -806,7 +806,7 @@ export const liabilitiesContent: StepContent = {
       deepLink: "/methodology#debts",
     },
     qaradawi: {
-      summary: "Debts due within the coming year are deductible. Enter one month's mortgage and living costs, and we deduct the next 12 months of each. For student loans we deduct this month's payment only.",
+      summary: "Debts due within the coming year are deductible. Enter one month's mortgage, student loan payment and living costs, and we deduct the next 12 months of each.",
       deepLink: "/methodology#debts",
     },
     uk_nzf: {
@@ -820,7 +820,7 @@ export const liabilitiesContent: StepContent = {
       ? "Zakat is a right that attaches to the wealth itself, not to your balance after debts. So debts don't lower it."
       : `**What counts as a debt here:**
 • Credit card balances and unpaid bills
-• ${types?.housing === 'current_due' ? "This month's mortgage payment. Later payments aren't due yet" : 'The next 12 months of mortgage payments. The rest of the loan isn\'t due yet'}
+• ${types?.housing === 'current_due' ? "This month's mortgage payment. Later payments aren't due yet" : 'The next 12 months of mortgage and student loan payments. The rest of the loan isn\'t due yet'}
 
 **What doesn't:**
 • The full balance of a mortgage or student loan

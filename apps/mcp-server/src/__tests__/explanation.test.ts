@@ -41,6 +41,29 @@ async function compare(args: Record<string, unknown>) {
     return { rows, differences };
 }
 
+describe('a bad debt that is repaid', () => {
+    const args = { cash: 100000, bad_debt_recovered: 10000 };
+
+    it('is due for every year it was owed with the Shafi\'i method only', async () => {
+        const { rows } = await compare({ ...args, bad_debt_years: 5, methodologies: ['shafii', 'hanafi', 'maliki'] });
+        expect(rows[0].zakatDue).toBeCloseTo(2500 + 250 + 243.75 + 237.65625 + 231.71484375 + 225.92197265625, 6);
+        expect(rows.slice(1).map(row => row.zakatDue)).toEqual([2750, 2750]);
+        expect(rows[0].breakdown.assumptions.join()).toContain('$939.04 for the 4 earlier years');
+        expect(rows.slice(1).flatMap(row => row.breakdown.assumptions)).toEqual([]);
+    });
+
+    it('says that one year was counted when the years are missing', async () => {
+        const said = async (extra: object) => {
+            const { content } = await client.callTool({ name: 'calculate_zakat', arguments: { ...args, madhab: 'shafii', ...extra } });
+            return (content as { text: string }[])[0].text;
+        };
+        expect(await said({})).toContain('counted for one year');
+        expect(await said({ bad_debt_years: 1 })).not.toContain('counted for one year');
+        expect(await said({ bad_debt_years: 3 })).toContain('for the 2 earlier years');
+        expect(await said({ madhab: 'bradford' })).not.toContain('counted for one year');
+    });
+});
+
 describe('calculation explanations', () => {
     it('reports assessed amounts and exemptions, with pair changes matching direct calculations', async () => {
         const args = { cash: 15000, stocks: 50000, gold_jewelry: 5000 };
@@ -133,7 +156,7 @@ describe('calculation explanations', () => {
         expect(explainDifferences([row('a', 100), row('b', 200)])).toHaveLength(1);
     });
     it.each(MADHAB_IDS)('reconciles every exposed balance independently for %s', (method) => {
-        const fields = Object.keys(financialFields).filter(field => !['over_59_half', 'first_retirement_access_year', 'gold_karat'].includes(field));
+        const fields = Object.keys(financialFields).filter(field => !['over_59_half', 'first_retirement_access_year', 'gold_karat', 'bad_debt_years'].includes(field));
         expect(fields.length).toBeGreaterThan(30);
         for (const field of fields) {
             const args = { cash: 12345.67, [field]: 123.45 };

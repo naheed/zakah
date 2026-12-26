@@ -169,6 +169,7 @@ Heavy emphasis on **Niyyah (Intention)**. An asset is only zakatable as trade go
 | **Hawl Continuity** | Start & End only | Continuous | Continuous | Continuous |
 | **Jewelry** | **Zakatable** | Exempt | Exempt | Exempt |
 | **Zakat on Loans (Creditor)** | Pay when received for all years | [One year only upon receipt](https://islamqa.info/ar/125854) | Pay annually | Pay annually |
+| **Bad debt, once repaid** | Zakat from the day it is received | One year only | [Every past year](https://seekersguidance.org/answers/shafii-fiqh/is-zakat-obligatory-on-debts-that-are-not-expected-to-be-repaid/), each on [what is left after the Zakat of the year before](https://islamqa.org/shafii/qibla-shafii/33536/on-repaid-debt-am-i-obliged-to-pay-zakat-on-it-how-do-i-calculate-the-amount/) | Under review ([#284](https://github.com/naheed/zakah/issues/284)) |
 
 ### 6.3 The "Debt Shield" Problem
 

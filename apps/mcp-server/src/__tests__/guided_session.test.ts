@@ -259,7 +259,7 @@ describe('detailed amounts in a guided session', () => {
 
     it('accounts for every calculate_zakat amount, as a basic category or a detail', () => {
         const basic = ['cash', 'gold_value', 'silver_value', 'stocks', 'retirement_total', 'loans'];
-        const answers = ['over_59_half', 'first_retirement_access_year', 'gold_karat'];
+        const answers = ['over_59_half', 'first_retirement_access_year', 'gold_karat', 'bad_debt_years'];
         expect([...basic, ...answers, ...DETAIL_FIELDS].sort()).toEqual(Object.keys(financialFields).sort());
         expect(Object.keys(DETAILS).sort()).toEqual([...DETAIL_FIELDS].sort());
     });
