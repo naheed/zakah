@@ -218,8 +218,8 @@ export default function About() {
               <div className="absolute left-0 ml-5 -translate-x-1/2 mt-1.5 w-3 h-3 bg-primary rounded-full border-2 border-background ring-4 ring-background" />
               <div className="ml-12">
                 <span className="text-xs font-mono text-primary uppercase tracking-wider mb-1 block">Dec 2026</span>
-                <h3 className="text-lg font-medium">Find ZakatFlow in Claude&apos;s Directory</h3>
-                <p className="text-muted-foreground mt-1 text-sm">ZakatFlow is now listed in Claude&apos;s Connectors Directory. In Claude, open <a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">Customize &gt; Connectors</a>, search for ZakatFlow and connect it. You don&apos;t need a ZakatFlow account.</p>
+                <h3 className="text-lg font-medium">ZakatFlow in Claude&apos;s Directory</h3>
+                <p className="text-muted-foreground mt-1 text-sm">You can now connect ZakatFlow from <a href="https://claude.ai/plugins/id/plugin_01VoPx3G3EB7cL4zMTcpqvmY?via=directory" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">its page in Claude&apos;s directory</a>, with no address to copy. You don&apos;t need a ZakatFlow account.</p>
               </div>
             </div>
 

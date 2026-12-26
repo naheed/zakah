@@ -86,7 +86,7 @@ For people who write methodologies. No existing Zakat amount changes.
 ## [MCP server 1.1.1] - 2026-12-24
 
 ### Added
-- **Claude's Connectors Directory** (December 25): ZakatFlow is listed, so people can connect it from **Customize > Connectors** in Claude without copying its address.
+- **Claude's directory** (December 25): People can connect ZakatFlow from [its page in Claude's directory](https://claude.ai/plugins/id/plugin_01VoPx3G3EB7cL4zMTcpqvmY?via=directory) without copying its address.
 
 ### Fixed
 - **Card page**: Removed an unused Apple Pay browser check that came from the styling tool. The cards never took payments.
