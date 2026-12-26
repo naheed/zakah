@@ -308,7 +308,7 @@ Al-Qaradawi explicitly rejects Bradford's total exemption for accessible defined
 | Account | Notes |
 | :--- | :--- |
 | **Roth IRA/401k Contributions** | Always accessible without penalty. Bradford: 30% proxy. Others: 100% |
-| **Roth Earnings** | Subject to penalty if under 59½. Follows the methodology's retirement rules |
+| **Roth Earnings** | Subject to tax and penalty if under 59½. Follows the methodology's retirement rules. From 59½ no tax is deducted, because a withdrawal is tax-free once the first Roth IRA is 5 years old ([26 U.S.C. § 408A(d)](https://www.govinfo.gov/content/pkg/USCODE-2021-title26/html/USCODE-2021-title26-subtitleA-chap1-subchapD-partI-subpartA-sec408A.htm)). The calculator assumes that it is |
 | **HSA** | Accessible for medical expenses at any age → Cash balances 100% zakatable; invested portions follow the methodology's investment rule (e.g., 30% proxy under Bradford). FSAs and HRAs are employer-controlled and exempt. |
 | **457(b) Governmental** | No 10% penalty → May be more accessible |
 | **Defined Benefit Pension** | Apply vested amount; inaccessible until retirement triggers exemption |

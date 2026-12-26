@@ -1,7 +1,7 @@
 /* Copyright (C) 2026 ZakatFlow · AGPL-3.0-or-later */
 import { z } from 'zod';
 import {
-    calculateRateOverrides, ZAKAT_PRESETS,
+    calculateRateOverrides, getRetirementAge, isFirstAccessAssessment, ZAKAT_PRESETS,
     type AssetItem, type ZakatCalculationResult, type ZakatFormData,
 } from '@zakatflow/core';
 import { retirementAccessNote, type FinancialInput } from './financial_input.js';
@@ -116,6 +116,11 @@ export function explainResult(
     }
     const pastYears = pastYearsNote(input, data, result);
     if (pastYears) assumptions.push(pastYears);
+    const preset = ZAKAT_PRESETS[data.madhab];
+    const deductsTax = preset.assets.retirement.zakatability === 'net_accessible' || isFirstAccessAssessment(data, preset);
+    if (data.rothIRAEarnings && deductsTax && getRetirementAge(data) >= 59.5) {
+        assumptions.push('Roth earnings are counted without income tax, which assumes your first Roth IRA is at least 5 years old. If it is newer, you would owe tax on them.');
+    }
     return {
         reconciled,
         items: reconciled ? items : [],

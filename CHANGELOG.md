@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Roth earnings after 59½] - 2026-12-26
+
+### Fixed
+- **Roth IRA earnings**: From 59½, the Hanafi, Shafi'i, Maliki, Hanbali, AMJA and Al-Qaradawi methods count them in full. They used to deduct 25% for income tax, but these withdrawals are tax-free. The calculator assumes that the first Roth IRA is at least 5 years old, and says so. Under 59½ nothing changes.
+
 ## [Website: one look and one menu] - 2026-12-26
 
 ### Changed
