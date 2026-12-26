@@ -4,7 +4,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defaultFormData } from '@zakatflow/core';
-import type { Donation, DonationSummary } from '@/types/donations';
+import type { DonationSummary, RecordedDonation } from '@/types/donations';
 
 const actions = vi.hoisted(() => ({
     addDonation: vi.fn(), updateDonation: vi.fn(), deleteDonation: vi.fn(), setHawlSettings: vi.fn(),
@@ -20,17 +20,18 @@ vi.mock('@/hooks/useDonationPersistence', () => ({
     useDonationPersistence: () => ({ ...actions, loading: false, summary: state.summary, hawlSettings: { calendar_type: 'gregorian' } }),
 }));
 
+import { getTotal } from '@/lib/donationCurrency';
 import Donations from './Donations';
 
 const gift = {
-    id: 'gift', zakat_year_id: 'year', amount: 300, recipient_name: 'Orchard Relief', recipient_category: 'AL_FUQARAA',
+    id: 'gift', zakat_year_id: 'year', amount: 300, currency: 'USD', recipient_name: 'Orchard Relief', recipient_category: 'AL_FUQARAA',
     donation_date: '2026-02-01', extracted_via_ai: false,
-} as Donation;
-const makeSummary = (due: number, donations: Donation[], hawl_end = '2026-03-15'): DonationSummary => {
-    const totalDonated = donations.reduce((sum, { amount }) => sum + amount, 0);
+} as RecordedDonation;
+const makeSummary = (due: number, donations: RecordedDonation[], hawl_end = '2026-03-15', currency = 'USD'): DonationSummary => {
+    const totalDonated = getTotal(donations, currency);
     return {
         zakatYear: { id: 'year', hawl_start: '2025-03-15', hawl_end, calculated_amount: due } as DonationSummary['zakatYear'],
-        totalDonated, remaining: Math.max(0, due - totalDonated), percentComplete: 0, donations, daysRemaining: 0,
+        currency, totalDonated, remaining: Math.max(0, due - totalDonated), percentComplete: 0, donations, daysRemaining: 0,
     };
 };
 const show = (address = '/donations') => render(<HelmetProvider><MemoryRouter initialEntries={[address]}><Donations /></MemoryRouter></HelmetProvider>);
@@ -53,7 +54,7 @@ describe('Donations', () => {
     it('takes the first amount from the report once, in the calendar of the calculation', async () => {
         show('/donations?zakatDue=1000');
         await waitFor(() => expect(actions.setCalculatedAmount).toHaveBeenCalledOnce());
-        expect(actions.setCalculatedAmount).toHaveBeenCalledWith(1000, 'gregorian');
+        expect(actions.setCalculatedAmount).toHaveBeenCalledWith(1000, 'gregorian', 'USD');
     });
 
     it('shows what is left, that it is due, and one way to add a donation', () => {
@@ -76,7 +77,7 @@ describe('Donations', () => {
         show('/donations?zakatDue=1500');
         expect(actions.setCalculatedAmount).not.toHaveBeenCalled();
         fireEvent.click(screen.getByRole('button', { name: 'Use $1,500' }));
-        expect(actions.setCalculatedAmount).toHaveBeenCalledWith(1500, 'gregorian');
+        expect(actions.setCalculatedAmount).toHaveBeenCalledWith(1500, 'gregorian', 'USD');
     });
 
     it('does not put the last amount on the next year by itself', () => {
@@ -106,9 +107,39 @@ describe('Donations', () => {
         fireEvent.change(screen.getByLabelText('Who received it'), { target: { value: 'Orchard Relief' } });
         fireEvent.submit(screen.getByRole('button', { name: 'Save donation' }).closest('form')!);
         expect(actions.addDonation).toHaveBeenCalledWith(expect.objectContaining({
-            amount: 250.5, recipient_name: 'Orchard Relief', recipient_category: 'AL_FUQARAA', donation_date: '2026-03-15',
+            amount: 250.5, currency: 'USD', recipient_name: 'Orchard Relief', recipient_category: 'AL_FUQARAA', donation_date: '2026-03-15',
         }));
         expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('takes the currency of the report in the address', async () => {
+        show('/donations?zakatDue=1000&currency=GBP');
+        await waitFor(() => expect(actions.setCalculatedAmount).toHaveBeenCalledWith(1000, 'gregorian', 'GBP'));
+    });
+
+    it('keeps dollars as dollars after a change to the UK, and offers the pound amount', () => {
+        state.formData = { ...defaultFormData, currency: 'GBP' };
+        state.summary = makeSummary(1000, [gift]);
+        show('/donations?zakatDue=1000&currency=GBP');
+        screen.getByText('You gave $300 of $1,000.');
+        screen.getByRole('button', { name: /Orchard Relief.*\$300/ });
+        fireEvent.click(screen.getByRole('button', { name: 'Use £1,000' }));
+        expect(actions.setCalculatedAmount).toHaveBeenCalledWith(1000, 'gregorian', 'GBP');
+    });
+
+    it('leaves a dollar donation out of a pound total, says so, and counts it once its amount is entered in pounds', () => {
+        const pounds = { ...gift, id: 'pounds', amount: 200, currency: 'GBP', recipient_name: 'Harbour Aid' };
+        state.summary = makeSummary(1000, [gift, pounds], undefined, 'GBP');
+        show();
+        screen.getByText('You gave £200 of £1,000.');
+        screen.getByText(/Your Zakat for this year is in pounds, so \$300 is not counted above/);
+        fireEvent.click(screen.getByRole('button', { name: /Orchard Relief/ }));
+        fireEvent.click(screen.getByRole('button', { name: 'Enter it in pounds' }));
+        const amount = screen.getByLabelText<HTMLInputElement>('Amount');
+        expect(amount.value).toBe('');
+        fireEvent.change(amount, { target: { value: '230' } });
+        fireEvent.submit(screen.getByRole('button', { name: 'Save donation' }).closest('form')!);
+        expect(actions.updateDonation).toHaveBeenCalledWith('gift', expect.objectContaining({ amount: 230, currency: 'GBP' }));
     });
 
     it('changes a donation, and deletes one only after a second click', () => {

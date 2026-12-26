@@ -8,6 +8,7 @@ import { stored } from '../../test/fakeIdb';
 
 const state = vi.hoisted(() => ({
     user: null as { id: string } | null,
+    currency: 'USD',
     vault: { status: 'needs_setup', persistenceMode: null as string | null },
 }));
 const toastError = vi.hoisted(() => vi.fn());
@@ -18,6 +19,8 @@ vi.mock('@/hooks/usePrivacyVault', () => ({ usePrivacyVault: () => state.vault }
 vi.mock('@/integrations/supabase/runtimeClient', () => ({
     supabase: { from: (table: string) => createClient('', SERVICE_KEY).from(table) },
 }));
+
+vi.mock('@/hooks/useCurrency', () => ({ useCurrency: () => state.currency }));
 
 import { useDonationPersistence } from '../useDonationPersistence';
 
@@ -36,6 +39,7 @@ beforeEach(() => {
     sessionStorage.clear();
     db = runtime.database = new FakeDatabase();
     state.user = null;
+    state.currency = 'USD';
     state.vault = { status: 'needs_setup', persistenceMode: null };
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'debug').mockImplementation(() => {});
@@ -248,6 +252,58 @@ describe('a guest who signs in and has not chosen yet', () => {
         state.vault = { status: 'unlocked', persistenceMode: 'managed' };
         expect((await open()).result.current.summary).toMatchObject({ totalDonated: 300, remaining: 700 });
         expect(db.rows('donations')).toHaveLength(1);
+    });
+});
+
+describe('the currency of amounts', () => {
+    const signIn = () => {
+        state.user = ME;
+        state.vault = { status: 'unlocked', persistenceMode: 'managed' };
+    };
+    const pounds = { ...donation, amount: 200, currency: 'GBP' };
+
+    it.each(['a guest', 'an account'])('stays with the year and each donation after the person changes country (%s)', async (who) => {
+        if (who === 'an account') signIn();
+        const view = await open();
+        await act(() => view.result.current.setCalculatedAmount(1000));
+        await act(async () => { await view.result.current.addDonation({ ...donation, currency: 'USD' }); });
+        state.currency = 'GBP';
+        const { result } = await open();
+        expect(result.current.summary).toMatchObject({ currency: 'USD', totalDonated: 300, remaining: 700 });
+        expect(result.current.summary!.donations).toMatchObject([{ amount: 300, currency: 'USD' }]);
+
+        // A new amount in pounds leaves the dollars out
+        await act(() => result.current.setCalculatedAmount(1000));
+        await act(async () => { await result.current.addDonation(pounds); });
+        await act(() => result.current.setHawlSettings('2026-01-01', 'gregorian'));
+        const { summary, donations } = (await open()).result.current;
+        expect(summary).toMatchObject({ currency: 'GBP', totalDonated: 200, remaining: 800, percentComplete: 20 });
+        expect(summary!.donations).toHaveLength(2);
+
+        const dollars = donations.find(({ currency }) => currency === 'USD')!;
+        const again = await open();
+        await act(() => again.result.current.updateDonation(dollars.id, { amount: 230, currency: 'GBP' }));
+        expect((await open()).result.current.summary).toMatchObject({ totalDonated: 430 });
+    });
+
+    it('is stored encrypted, and never as a column that the database does not have', async () => {
+        signIn();
+        const view = await open();
+        await act(() => view.result.current.setCalculatedAmount(1000, 'gregorian', 'GBP'));
+        await act(async () => { await view.result.current.addDonation(pounds); });
+        await act(() => view.result.current.updateDonation(view.result.current.donations[0].id, { amount: 210 }));
+        for (const row of [...db.rows('zakat_years'), ...db.rows('donations')]) expect(row).not.toHaveProperty('currency');
+        expect((await open()).result.current.summary).toMatchObject({ currency: 'GBP', totalDonated: 210 });
+    });
+
+    it('is dollars for everything recorded before pounds were added, also after it moves to an account', async () => {
+        await track(await open()); // Recorded without a currency, in March 2026
+        vi.setSystemTime(new Date('2026-12-27T12:00:00Z'));
+        state.currency = 'GBP';
+        expect((await open()).result.current.summary).toMatchObject({ currency: 'USD', totalDonated: 300 });
+        signIn();
+        expect((await open()).result.current.summary).toMatchObject({ currency: 'USD', totalDonated: 300, remaining: 700 });
+        expect((await open()).result.current.summary!.donations).toMatchObject([{ currency: 'USD' }]);
     });
 });
 
