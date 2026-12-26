@@ -16,298 +16,183 @@
  */
 
 import { useState } from "react";
-import { ZakatFormData, defaultFormData, formatCurrency, calculateRetirementZakatable, getRetirementAge, isFirstAccessAssessment } from "@zakatflow/core";
-import { ZAKAT_PRESETS } from "@zakatflow/core";
-import { DEFAULT_CONFIG } from "@zakatflow/core";
+import { ZAKAT_PRESETS, defaultFormData, formatCurrency, getRetirementAge, isFirstAccessAssessment } from "@zakatflow/core";
 import { retirementContent } from "@/content/steps";
-import { AssetStepWrapper } from "../AssetStepWrapper";
-import { CurrencyInput } from "../CurrencyInput";
-import { UploadedDocument } from "@zakatflow/core";
-import { AssetStepProps, getDocumentContributionsForField } from "@/hooks/useDocumentExtraction";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { UKPensions, getUKPensionContent } from "../UKPensions";
-import { currencySymbol, getUKPensionTotal, hasUSRetirement, isUK } from "@/lib/region";
-import { WhyTooltip } from "../WhyTooltip";
 import { getFiqhExplanations } from "@/content/fiqhExplanations";
-import { Badge } from "@/components/ui/badge";
+import { doesAnswerMatter } from "@/lib/countedAmounts";
+import { getUKPensionTotal, hasUSRetirement, isUK } from "@/lib/region";
+import type { AssetStepProps } from "@/hooks/useDocumentExtraction";
 import { Slider } from "@/components/ui/slider";
-import { ShieldCheck } from "@phosphor-icons/react";
+import { AmountFields } from "../AmountFields";
+import { AssetStepWrapper } from "../AssetStepWrapper";
+import { UKPensions, getUKPensionContent } from "../UKPensions";
+import { YesNoRow } from "../YesNoRow";
 
-export function RetirementStep({ data, updateData, uploadedDocuments, onDocumentAdded, onRemoveDocument, questionNumber }: AssetStepProps) {
-  const effectiveConfig = ZAKAT_PRESETS[data.madhab] || DEFAULT_CONFIG;
-  const fiqhExplanations = getFiqhExplanations(effectiveConfig);
-  const retirementAge = getRetirementAge(data);
-  const isUnder59Half = retirementAge < 59.5;
-  const accessible401k = calculateRetirementZakatable(data.fourOhOneKVestedBalance, data, effectiveConfig);
-  const accessibleIRA = calculateRetirementZakatable(data.traditionalIRABalance, data, effectiveConfig);
-  const isHousehold = data.isHousehold;
-  const isBradfordMode = data.madhab === 'bradford';
-  // Pensions counted by what the fund holds: age, tax and access make no difference
-  const isFundShareMode = effectiveConfig.assets.retirement.zakatability === 'underlying_assets';
-  const rothContributionsPercent = Math.round((effectiveConfig.assets.retirement.roth_contributions_rate ?? 1) * 100);
-  const asksFirstAccessYear = !isUnder59Half && !!effectiveConfig.assets.retirement.first_access_method;
-  const isFirstAccess = isFirstAccessAssessment(data, effectiveConfig);
-  const fundSharePercent = Math.round((effectiveConfig.assets.retirement.unspecified_fund_rate ?? 1) * 100);
-  const amountNote = isFundShareMode ? `(${fundSharePercent}% of the balance)` : isFirstAccess ? '(One time, after tax)' : isBradfordMode ? '(30% of market value)' : '(After tax/penalty)';
-  const showBradfordExempt = isBradfordMode && isUnder59Half;
+interface PercentRowProps {
+  label: string;
+  help: string;
+  value: number;
+  max: number;
+  step: number;
+  onChange: (share: number) => void;
+}
+
+function PercentRow({ label, help, value, max, step, onChange }: PercentRowProps) {
+  const percent = Math.round(value * 100);
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-4">
+        <p className="font-semibold text-foreground">{label}</p>
+        <p className="tabular-nums">{percent}%</p>
+      </div>
+      <Slider value={[percent]} onValueChange={([next]) => onChange(next / 100)} max={max} step={step} aria-label={label} />
+      <p className="text-muted-foreground">{help}</p>
+    </div>
+  );
+}
+
+export function RetirementStep(props: AssetStepProps) {
+  const { data, updateData } = props;
+  const config = ZAKAT_PRESETS[data.madhab] ?? ZAKAT_PRESETS.bradford;
+  const rules = config.assets.retirement;
+  const why = getFiqhExplanations(config);
+  const isOver59Half = getRetirementAge(data) >= 59.5;
+  const waitsForAge = rules.zakatability === "conditional_age";
+  const laterRate = `${Math.round((rules.post_threshold_rate ?? 1) * 100)}%`;
+  const longTermRate = config.assets.investments.passive_investments.rate;
+  const rothPercent = Math.round((rules.roth_contributions_rate ?? 1) * 100);
+  const isFirstAccess = isFirstAccessAssessment(data, config);
+
+  // Tax-free from 59½, in the methods that take tax off the other accounts
+  const isRothUntaxed = isFirstAccess || (isOver59Half && rules.zakatability === "net_accessible");
+
+  // Only questions whose answer changes the result with this method and the other answers
+  const sample = { fourOhOneKVestedBalance: 100_000, traditionalIRABalance: 100_000, rothIRAEarnings: 100_000 };
+  const canWithdraw = data.retirementWithdrawalAllowed !== false;
+  const asksAge = doesAnswerMatter(data, sample, { isOver59Half: true, age: 60 }, { isOver59Half: false, age: 40 });
+  const asksWithdrawal = doesAnswerMatter(data, { ...sample, retirementWithdrawalLimit: 1 }, { retirementWithdrawalAllowed: true }, { retirementWithdrawalAllowed: false });
+
+  const describeCounted = (counted: string, value: number) =>
+    rules.zakatability === "underlying_assets" ? `${counted} counts (${Math.round((rules.unspecified_fund_rate ?? 1) * 100)}% of the balance)`
+      : isFirstAccess ? `${counted} counts. One time, after tax.`
+        : waitsForAge && rules.post_threshold_method === "proxy_rate" ? `${counted} counts (${laterRate} of market value)`
+          : `${counted} of ${formatCurrency(value, data.currency)} counts, after tax and penalties`;
 
   // Amounts for the other country stay visible, because they still count after a change of country
   const uk = isUK(data);
   const [hadUSAccounts] = useState(() => hasUSRetirement(data));
   const [hadUKPensions] = useState(() => getUKPensionTotal(data) > 0);
-  const showUKPensions = uk || hadUKPensions;
   const showUSAccounts = !uk || hadUSAccounts || hasUSRetirement(data);
 
   return (
     <AssetStepWrapper
-      content={uk ? getUKPensionContent(retirementContent, isFundShareMode) : retirementContent}
+      {...props}
+      content={uk ? getUKPensionContent(retirementContent, rules.zakatability === "underlying_assets") : retirementContent}
       stepId="retirement"
-      questionNumber={questionNumber}
-      data={data}
-      updateData={updateData}
-      uploadedDocuments={uploadedDocuments}
-      onDocumentAdded={onDocumentAdded}
-      onRemoveDocument={onRemoveDocument}
       showUpload={!uk} // Statement reading only knows US retirement accounts
-      uploadLabel="Upload Retirement Statement"
-      uploadDescription="Auto-fill from your 401(k) or IRA statement"
+      uploadLabel="Choose a retirement statement"
       householdReminder={uk ? "Include pensions for you and your spouse. Leave out children's pensions." : "Include retirement accounts for you and your spouse. Leave out children's accounts."}
     >
-      {showUKPensions && <UKPensions data={data} updateData={updateData} config={effectiveConfig} />}
+      {(uk || hadUKPensions) && <UKPensions data={data} updateData={updateData} config={config} />}
 
-      {showUSAccounts && (<>
-      {uk && <h3 className="font-semibold text-foreground pt-4 border-t border-border">US retirement accounts</h3>}
-      {/* Bradford Mode Callout */}
-      {isBradfordMode && (
-        <div className="flex items-start gap-3 p-4 bg-tertiary/10 border border-tertiary/20 rounded-lg">
-          <ShieldCheck weight="duotone" className="w-5 h-5 text-tertiary shrink-0 mt-0.5" />
-          <div className="space-y-1">
-            <p className="text-sm font-semibold text-foreground">Sheikh Joe Bradford Exclusion Rule Active</p>
-            <p className="text-sm text-muted-foreground">
-              Traditional 401(k)/IRA accounts are {isUnder59Half ? (
-                <strong className="text-tertiary">fully exempt</strong>
-              ) : (
-                isFirstAccess ? "counted once on the full balance after tax" : "counted at 30% of market value"
-              )} under this mode.
-              {` Roth IRA contributions count at ${rothContributionsPercent}% at any age.`}
-            </p>
-          </div>
-        </div>
-      )}
-
-      {!isFundShareMode && (
-        <div className="flex flex-col gap-4 p-4 bg-accent rounded-lg">
-          <div className="flex items-center justify-between">
-            <div>
-              <Label className="text-foreground">Are you over 59½?</Label>
-              <p className="text-sm text-muted-foreground">No early withdrawal penalty</p>
-            </div>
-            <Switch
-              checked={!isUnder59Half}
-              onCheckedChange={(checked) => updateData({
-                isOver59Half: checked,
-                // An age from a report link would otherwise keep the switch on
-                ...(!checked ? { isFirstRetirementAccessYear: false } : {}),
-                ...(!checked && data.age >= 59.5 ? { age: defaultFormData.age } : {}),
-              })}
-              aria-label="Are you over 59 and a half years old"
-            />
-          </div>
-
-          {asksFirstAccessYear && (
-            <>
-              <div className="h-px bg-border/50" />
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <Label className="text-foreground">Is this your first Zakat since these accounts became penalty-free?</Label>
-                  <p className="text-sm text-muted-foreground">
-                    Usually the year you turn 59½. Zakat is due once on the full balance after tax. In later years, turn this off and 30% counts.
-                  </p>
-                </div>
-                <Switch
-                  checked={!!data.isFirstRetirementAccessYear}
-                  onCheckedChange={(checked) => updateData({ isFirstRetirementAccessYear: checked })}
-                  aria-label="First Zakat since retirement accounts became penalty-free"
+      {showUSAccounts && (
+        <>
+          {uk && <h2 className="pt-6 text-lg font-semibold text-foreground">US retirement accounts</h2>}
+          {(asksAge || asksWithdrawal) && (
+            <div className="space-y-4">
+              {asksAge && (
+                <YesNoRow
+                  label="Are you over 59½?"
+                  help="After that age you can take the money out without a penalty."
+                  checked={isOver59Half}
+                  onChange={(checked) => updateData({
+                    isOver59Half: checked,
+                    // An age from a report link would otherwise keep the switch on
+                    ...(!checked ? { isFirstRetirementAccessYear: false } : {}),
+                    ...(!checked && data.age >= 59.5 ? { age: defaultFormData.age } : {}),
+                  })}
                 />
-              </div>
-              {isFirstAccess && (
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <Label className="text-foreground">Estimated income tax rate</Label>
-                    <span className="text-sm tabular-nums bg-background px-2 py-0.5 rounded border">
-                      {Math.round(data.estimatedTaxRate * 100)}%
-                    </span>
-                  </div>
-                  <Slider
-                    value={[Math.round(data.estimatedTaxRate * 100)]}
-                    onValueChange={(vals) => updateData({ estimatedTaxRate: vals[0] / 100 })}
-                    max={60}
-                    step={1}
-                    aria-label="Estimated income tax rate"
-                  />
-                  <p className="text-sm text-muted-foreground mt-1.5">
-                    Federal and state tax if you withdrew the full balance. Roth earnings are counted without tax.
-                  </p>
-                </div>
               )}
-            </>
-          )}
-
-          <div className="h-px bg-border/50" />
-
-          <div className="flex items-center justify-between">
-            <div>
-              <Label className="text-foreground">Does your employer allow early withdrawal?</Label>
-              <p className="text-sm text-muted-foreground">Even if there is a penalty</p>
-            </div>
-            <Switch
-              checked={data.retirementWithdrawalAllowed !== false} // Default to true if undefined
-              onCheckedChange={(checked) => updateData({ retirementWithdrawalAllowed: checked })}
-              aria-label="Does employer allow early withdrawal"
-            />
-          </div>
-
-          {data.retirementWithdrawalAllowed !== false && (
-            <div className="pt-2 animate-in fade-in slide-in-from-top-2">
-              <div className="flex items-center justify-between mb-2">
-                <Label className="text-foreground">Withdrawal Limit</Label>
-                <span className="text-sm tabular-nums bg-background px-2 py-0.5 rounded border">
-                  {Math.round((data.retirementWithdrawalLimit ?? 1) * 100)}%
-                </span>
-              </div>
-              <div className="flex items-center gap-4">
-                <Slider
-                  value={[(data.retirementWithdrawalLimit ?? 1) * 100]}
-                  onValueChange={(vals) => updateData({ retirementWithdrawalLimit: vals[0] / 100 })}
+              {isOver59Half && !!rules.first_access_method && (
+                <YesNoRow
+                  label="Is this your first Zakat since then?"
+                  help={`Usually the year you turn 59½. Zakat is due once on the full balance after tax. In later years, turn this off and ${laterRate} counts.`}
+                  checked={!!data.isFirstRetirementAccessYear}
+                  onChange={(checked) => updateData({ isFirstRetirementAccessYear: checked })}
+                />
+              )}
+              {isFirstAccess && (
+                <PercentRow
+                  label="Your income tax rate"
+                  help="Federal and state tax if you took out the full balance. Roth earnings are counted without tax."
+                  value={data.estimatedTaxRate}
+                  max={60}
+                  step={1}
+                  onChange={(estimatedTaxRate) => updateData({ estimatedTaxRate })}
+                />
+              )}
+              {asksWithdrawal && (
+                <YesNoRow
+                  label="Does your employer let you take money out early?"
+                  help="Answer yes even if there is a penalty."
+                  checked={canWithdraw}
+                  onChange={(checked) => updateData({ retirementWithdrawalAllowed: checked })}
+                />
+              )}
+              {asksWithdrawal && canWithdraw && (
+                <PercentRow
+                  label="How much you could take out today"
+                  help="The share of your vested balance."
+                  value={data.retirementWithdrawalLimit ?? 1}
                   max={100}
                   step={5}
-                  aria-label="Share of the balance you can withdraw"
-                  className="flex-1"
+                  onChange={(retirementWithdrawalLimit) => updateData({ retirementWithdrawalLimit })}
                 />
-              </div>
-              <p className="text-sm text-muted-foreground mt-1.5">
-                Percentage of vested balance you can access today
-              </p>
+              )}
             </div>
           )}
-        </div>
+
+          <p>
+            Do you have a 401(k) loan? The money you borrowed is cash now, so count it under cash. The loan doesn't lower your Zakat, because you owe it to yourself.
+          </p>
+
+          <AmountFields
+            {...props}
+            fields={[
+              {
+                field: "fourOhOneKVestedBalance",
+                label: "401(k) or 403(b)",
+                help: "Your vested balance. Leave out employer money that hasn't vested.",
+                why: waitsForAge && !isOver59Half ? why.bradfordExclusion : why.retirementAccounts,
+                describeCounted,
+                testId: "401k-input",
+              },
+              { field: "traditionalIRABalance", label: "Traditional IRA", help: "The full balance.", describeCounted },
+              {
+                field: "rothIRAContributions",
+                label: "Roth IRA: what you put in",
+                help: rothPercent === 100
+                  ? "You can take it out at any time, so it counts in full."
+                  : `You can take it out at any time. ${rothPercent}% of what you put in counts.`,
+                why: why.rothIRA,
+              },
+              {
+                field: "rothIRAEarnings",
+                label: "Roth IRA: growth",
+                help: `The balance, minus what you put in.${isRothUntaxed ? " No tax or penalty is deducted, if your first Roth IRA is at least 5 years old." : ""}`,
+                why: why.rothEarnings,
+                describeCounted: isRothUntaxed ? (counted) => `${counted} counts` : describeCounted,
+              },
+              {
+                field: "hsaBalance",
+                label: "Health savings account (HSA)",
+                help: `Leave out FSAs and HRAs, which belong to your employer.${longTermRate < 1 ? ` Enter HSA money you invested long term under investments, where ${longTermRate ? `${Math.round(longTermRate * 100)}% counts` : "only the dividends count"}.` : ""}`,
+                why: why.hsaAccount,
+              },
+            ]}
+          />
+        </>
       )}
-
-      <div className="space-y-3">
-        <div className="flex items-center gap-2">
-          <h3 className="font-semibold text-foreground">401(k) / 403(b)</h3>
-          <WhyTooltip {...(showBradfordExempt ? fiqhExplanations.bradfordExclusion : fiqhExplanations.retirementAccounts)} />
-          {showBradfordExempt && (
-            <Badge variant="secondary" className="text-sm bg-tertiary/15 text-tertiary border-0">
-              Exempt
-            </Badge>
-          )}
-        </div>
-        <CurrencyInput
-          label="Vested Balance"
-          description="Exclude unvested employer match"
-          householdDescription="Combined vested 401(k) for you and your spouse"
-          isHousehold={isHousehold}
-          value={data.fourOhOneKVestedBalance}
-          onChange={(value) => updateData({ fourOhOneKVestedBalance: value })}
-          documentContributions={getDocumentContributionsForField(uploadedDocuments, 'fourOhOneKVestedBalance')}
-        />
-        {data.fourOhOneKVestedBalance > 0 && (
-          <div className="p-3 bg-accent rounded-lg text-sm">
-            <span className="text-muted-foreground">Zakatable amount: </span>
-            {showBradfordExempt ? (
-              <span className="font-semibold text-tertiary">{currencySymbol(data.currency)}0.00 (Exempt)</span>
-            ) : (
-              <span className="font-semibold text-primary">{formatCurrency(accessible401k, data.currency)} {amountNote}</span>
-            )}
-          </div>
-        )}
-      </div>
-
-      <div className="space-y-3">
-        <div className="flex items-center gap-2">
-          <h3 className="font-semibold text-foreground">Traditional IRA</h3>
-          {showBradfordExempt && (
-            <Badge variant="secondary" className="text-sm bg-tertiary/15 text-tertiary border-0">
-              Exempt
-            </Badge>
-          )}
-        </div>
-        <CurrencyInput
-          label="IRA Balance"
-          description="Total Traditional IRA balance"
-          householdDescription="Combined Traditional IRA for you and your spouse"
-          isHousehold={isHousehold}
-          value={data.traditionalIRABalance}
-          onChange={(value) => updateData({ traditionalIRABalance: value })}
-          documentContributions={getDocumentContributionsForField(uploadedDocuments, 'traditionalIRABalance')}
-        />
-        {data.traditionalIRABalance > 0 && (
-          <div className="p-3 bg-accent rounded-lg text-sm">
-            <span className="text-muted-foreground">Zakatable amount: </span>
-            {showBradfordExempt ? (
-              <span className="font-semibold text-tertiary">{currencySymbol(data.currency)}0.00 (Exempt)</span>
-            ) : (
-              <span className="font-semibold text-primary">{formatCurrency(accessibleIRA, data.currency)} {amountNote}</span>
-            )}
-          </div>
-        )}
-      </div>
-
-      <div className="space-y-3 pt-4 border-t border-border">
-        <div className="flex items-center gap-2">
-          <h3 className="font-semibold text-foreground">Roth IRA</h3>
-          <WhyTooltip {...fiqhExplanations.rothIRA} />
-        </div>
-        <CurrencyInput
-          label="Contributions (Principal)"
-          description={rothContributionsPercent === 100
-            ? "Always accessible, fully Zakatable"
-            : `Always accessible. ${rothContributionsPercent}% of what you put in is Zakatable.`}
-          householdDescription="Combined Roth IRA contributions for you and your spouse"
-          isHousehold={isHousehold}
-          value={data.rothIRAContributions}
-          onChange={(value) => updateData({ rothIRAContributions: value })}
-          documentContributions={getDocumentContributionsForField(uploadedDocuments, 'rothIRAContributions')}
-        />
-        <CurrencyInput
-          label="Earnings (Growth)"
-          description={showBradfordExempt ? "Exempt under Sheikh Joe Bradford rule" : isFundShareMode ? `${fundSharePercent}% is Zakatable at any age` : isUnder59Half || isBradfordMode ? "Subject to penalty if under 59½" : "No tax or penalty is deducted, if your first Roth IRA is at least 5 years old"}
-          householdDescription="Combined Roth IRA earnings for you and your spouse"
-          isHousehold={isHousehold}
-          value={data.rothIRAEarnings}
-          onChange={(value) => updateData({ rothIRAEarnings: value })}
-          documentContributions={getDocumentContributionsForField(uploadedDocuments, 'rothIRAEarnings')}
-        />
-        {data.rothIRAEarnings > 0 && showBradfordExempt && (
-          <div className="p-3 bg-accent rounded-lg text-sm">
-            <span className="text-muted-foreground">Roth earnings: </span>
-            <span className="font-semibold text-tertiary">{currencySymbol(data.currency)}0.00 (Exempt under Sheikh Joe Bradford rule)</span>
-          </div>
-        )}
-      </div>
-
-      <div className="space-y-3 pt-4 border-t border-border">
-        <div className="flex items-center gap-2">
-          <h3 className="font-semibold text-foreground">HSA (Health Savings Account)</h3>
-          <WhyTooltip {...fiqhExplanations.hsaAccount} />
-        </div>
-        <CurrencyInput
-          label="HSA Balance"
-          description={
-            isBradfordMode
-              ? "Cash HSA is 100% Zakatable (enter long-term invested HSA funds under Passive Investments for the 30% rule). Exclude FSAs and HRAs."
-              : "Fully accessible for medical expenses—100% Zakatable. Exclude FSAs and HRAs."
-          }
-          householdDescription="Combined HSA balances for you and your spouse"
-          isHousehold={isHousehold}
-          value={data.hsaBalance}
-          onChange={(value) => updateData({ hsaBalance: value })}
-          documentContributions={getDocumentContributionsForField(uploadedDocuments, 'hsaBalance')}
-        />
-      </div>
-      </>)}
     </AssetStepWrapper>
   );
 }

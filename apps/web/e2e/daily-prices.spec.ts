@@ -43,9 +43,8 @@ for (const [madhab, nisabStandard, cash, zakatDue, nisab] of [
 
 test("gold entered by weight is valued at the day's price", async ({ page }) => {
     await page.goto('/?step=precious-metals');
-    await expect(page.getByText('@ $96.45/g').first()).toBeVisible({ timeout: 15000 });
-    await page.getByPlaceholder('Enter weight').first().fill('100');
-    await expect(page.getByText(/9,645/).first()).toBeVisible();
+    await page.getByLabel('Gold coins and bars').first().fill('100');
+    await expect(page.getByText(/9,645.*at \$96\.45 a gram/)).toBeVisible({ timeout: 15000 });
 });
 
 test('the CSV report lists the prices that the calculation used', async ({ page }) => {

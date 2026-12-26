@@ -44,6 +44,7 @@ export const HANBALI_CONFIG: ZakatMethodologyConfig = {
         author: 'ZakatFlow Official',
         description: 'Classical Hanbali: jewelry exempt, full debt deduction, net accessible retirement, 100% investments.',
         ui_label: 'Hanbali',
+        ui_summary: '12 months of mortgage and student loan payments are taken off. Jewelry is left out.',
         tier: 'official',
         tooltip: 'Classical Hanbali: jewelry exempt, full debt deduction, net accessible retirement.',
         reference: {
@@ -56,6 +57,7 @@ export const HANBALI_CONFIG: ZakatMethodologyConfig = {
             default_standard: 'silver',
             gold_grams: 85.0,
             silver_grams: 595.0,
+            year_rule: 'continuous', // ZAKAT_JURISPRUDENCE.md, section 2.3
             description: 'Hanbali standard: silver threshold (200 Dirhams = 595g).',
             tooltip: 'Hanbali standard: silver threshold (200 Dirhams = 595g).',
         },

@@ -85,6 +85,10 @@ export const MetaSchema = z.object({
     ui_label: z.string().optional()
         .describe("Short display label for methodology selector dropdowns (e.g., 'AMJA Compliant')."),
 
+    /** What sets this methodology apart, in one line, for the list where people choose one. */
+    ui_summary: z.string().optional()
+        .describe("One line for the list of methodologies: what sets this one apart. Falls back to `description`."),
+
     /** URL to the scholar's or institution's official website or fatwa page. */
     scholar_url: z.string().url().optional()
         .describe("URL to the scholar's website or institution's official page."),
@@ -134,6 +138,14 @@ export const ThresholdsSchema = z.object({
         /** Nisab threshold in grams of silver. Classical: 595g (200 dirhams). Some use 612.36g. */
         silver_grams: z.number().min(0)
             .describe("Nisab threshold in grams of silver. Classical consensus: 595g (200 Dirhams). Some scholars use 612.36g."),
+
+        /**
+         * What happens when wealth drops below the Nisab during the year. The calculator can't see earlier balances, so it explains this rule.
+         * - 'start_and_end': Only the start and the end of the year matter.
+         * - 'continuous': The year ends, and a new one starts at the next time the Nisab is reached.
+         */
+        year_rule: z.enum(['start_and_end', 'continuous']).optional()
+            .describe("What a drop below the Nisab during the year does. 'start_and_end' = nothing, only the start and end of the year matter. 'continuous' = the year ends. Omit if the methodology has no published position."),
 
         /** Methodology-specific notes on Nisab determination. */
         description: z.string().optional()
@@ -491,6 +503,15 @@ export const AssetsSchema = z.object({
             rate: z.number().min(0).max(1).describe("Rate on land banking value."),
             description: z.string().optional().describe("Notes on land banking treatment."),
         }),
+        /** Property the owner has not decided about. The calculator has no box for it, so it explains this rule. */
+        undecided: z.object({
+            zakatable: z.boolean().describe("Whether property counts while the owner has not decided what to do with it."),
+            reference: z.object({
+                authority: z.string().describe("Name of the ruling."),
+                url: z.string().url().describe("URL of the ruling."),
+            }).describe("Source of the ruling."),
+        }).optional()
+            .describe("Optional rule for property the owner has not decided about. Omit to leave it out until there is a firm intention to sell."),
         /** Section-level description. */
         description: z.string().optional()
             .describe("General notes on real estate Zakat treatment."),
@@ -623,6 +644,10 @@ export const LiabilitiesSchema = z.object({
          */
         cap: z.enum(['none', 'total_assets', 'total_cash']).optional()
             .describe("Optional cap on total deductible debt amount."),
+
+        /** Whether debts are first set against belongings beyond the owner's needs. */
+        surplus_assets_first: z.boolean().optional()
+            .describe("If true, debts are first set against belongings beyond the owner's needs, such as a second home, and only the rest is deducted. The calculator asks the user to do this before entering debts. Defaults to false."),
 
         /** Per-category debt deduction rules. */
         types: z.object({

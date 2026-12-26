@@ -5,6 +5,7 @@ import { clickNext, expectStep, expectZakatDue } from './helpers/wizard-helpers'
 test.describe('UK settings', () => {
     test.beforeEach(async ({ page }) => {
         await page.goto('/?step=setup');
+        await page.getByRole('button', { name: 'Change', exact: true }).click();
         await page.getByRole('combobox', { name: 'Country' }).click();
         await page.getByRole('option', { name: /United Kingdom/ }).click();
     });
@@ -12,7 +13,7 @@ test.describe('UK settings', () => {
     const enterPension = async (page: import('@playwright/test').Page) => {
         await page.waitForTimeout(1000); // Choices are saved to the browser after a short delay
         await page.goto('/?step=liquid-assets');
-        await expect(page.getByText('Current Accounts', { exact: true })).toBeVisible();
+        await expect(page.getByText('Current accounts', { exact: true })).toBeVisible();
         await page.getByTestId('checking-accounts-input').fill('20000');
         await page.waitForTimeout(1000);
         await page.goto('/?step=retirement');
@@ -66,17 +67,17 @@ test('a calculation made after Start Over does not replace the saved report', as
     await page.getByRole('alertdialog').getByRole('button', { name: 'Start over' }).click();
 
     await page.getByRole('button', { name: 'Start New Calculation' }).click();
-    await expectStep(page, 'Personalize Your Calculation');
+    await expectStep(page, 'What do you have?');
     const cash = page.getByTestId('checking-accounts-input');
     for (let i = 0; i < 5 && !(await cash.isVisible()); i++) {
         await clickNext(page);
-        await page.waitForTimeout(700); // Steps cross-fade
+        await page.waitForTimeout(300);
     }
     await cash.fill('40000');
     const due = page.getByTestId('zakat-due-amount');
     for (let i = 0; i < 15 && !(await due.isVisible()); i++) {
         await clickNext(page);
-        await page.waitForTimeout(700);
+        await page.waitForTimeout(300);
     }
     await expectZakatDue(page, '$1,000');
     await expect.poll(savedReports).toBe(2);

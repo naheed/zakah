@@ -75,6 +75,7 @@ export const QARADAWI_CONFIG: ZakatMethodologyConfig = {
         author: 'ZakatFlow Official (based on Fiqh al-Zakah by Dr. Yusuf Al-Qaradawi)',
         description: 'The most comprehensive modern Zakat treatise. Combines classical scholarship with progressive ijtihād: jewelry exempt (paying recommended), 30% proxy for passive investments, 10% on rental income (agricultural analogy), net-accessible retirement, 12-month debt rule, gold Nisab standard.',
         ui_label: 'Al-Qaradawi (Fiqh al-Zakah)',
+        ui_summary: 'From Fiqh al-Zakah. 30% of long-term shares, 10% of rent. Jewelry is left out.',
         tier: 'official',
         tooltip: 'Al-Qaradawi: jewelry exempt (paying recommended), 30% proxy for commercial, 10% on rental income, 12-month debt rule.',
         scholar_url: 'https://fiqh.islamonline.net',
@@ -89,6 +90,7 @@ export const QARADAWI_CONFIG: ZakatMethodologyConfig = {
             default_standard: 'gold',
             gold_grams: 85.0,
             silver_grams: 595.0,
+            year_rule: 'continuous', // ZAKAT_JURISPRUDENCE.md, section 2.3
             description: 'Al-Qaradawi advocates using whichever standard most benefits the poor. In stronger economies (Western countries), the gold standard is preferred — it ensures only genuinely wealthy individuals pay Zakat while excluding modest savers. In poorer economies, silver may be more appropriate to capture more wealth for redistribution.',
             tooltip: 'Al-Qaradawi advocates using whichever standard most benefits the poor. In stronger economies, the gold standard is preferred.',
         },

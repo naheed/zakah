@@ -15,107 +15,44 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZakatFormData } from "@zakatflow/core";
-import { cryptoContent } from "@/content/steps";
-import { AssetStepWrapper } from "../AssetStepWrapper";
-import { CurrencyInput } from "../CurrencyInput";
-import { UploadedDocument } from "@zakatflow/core";
-import { AssetStepProps, getDocumentContributionsForField } from "@/hooks/useDocumentExtraction";
-import { WhyTooltip } from "../WhyTooltip";
-import { getFiqhExplanations } from "@/content/fiqhExplanations";
 import { ZAKAT_PRESETS } from "@zakatflow/core";
+import { cryptoContent } from "@/content/steps";
+import { getFiqhExplanations } from "@/content/fiqhExplanations";
+import type { AssetStepProps } from "@/hooks/useDocumentExtraction";
+import { AmountFields } from "../AmountFields";
+import { AssetStepWrapper } from "../AssetStepWrapper";
 
-export function CryptoStep({ data, updateData, uploadedDocuments, onDocumentAdded, onRemoveDocument, questionNumber }: AssetStepProps) {
-  const isHousehold = data.isHousehold;
-  const config = ZAKAT_PRESETS[data.madhab] || ZAKAT_PRESETS['bradford'];
-  const fiqhExplanations = getFiqhExplanations(config);
+export function CryptoStep(props: AssetStepProps) {
+  const why = getFiqhExplanations(ZAKAT_PRESETS[props.data.madhab] ?? ZAKAT_PRESETS.bradford);
 
   return (
     <AssetStepWrapper
+      {...props}
       content={cryptoContent}
       stepId="crypto"
-      questionNumber={questionNumber}
-      data={data}
-      updateData={updateData}
-      uploadedDocuments={uploadedDocuments}
-      onDocumentAdded={onDocumentAdded}
-      onRemoveDocument={onRemoveDocument}
-      uploadLabel="Upload Crypto Statement"
-      uploadDescription="Auto-fill from your exchange statement"
+      uploadLabel="Choose a crypto statement"
       householdReminder="Include crypto holdings for you and your spouse. Leave out children's holdings."
     >
-      <CurrencyInput
-        label={
-          <span className="flex items-center gap-2">
-            Bitcoin, Ethereum & Major Crypto
-            <WhyTooltip {...fiqhExplanations.cryptoCurrency} />
-          </span>
-        }
-        description="Treated as currency—100% Zakatable"
-        householdDescription="Combined major crypto holdings for you and your spouse"
-        isHousehold={isHousehold}
-        value={data.cryptoCurrency}
-        onChange={(value) => updateData({ cryptoCurrency: value })}
-        documentContributions={getDocumentContributionsForField(uploadedDocuments, 'cryptoCurrency')}
-        testId="crypto-currency-input"
+      <AmountFields
+        {...props}
+        fields={[
+          { field: "cryptoCurrency", label: "Bitcoin, Ethereum and other major coins", why: why.cryptoCurrency, testId: "crypto-currency-input" },
+          {
+            field: "cryptoTrading",
+            label: "Other tokens and NFTs you trade",
+            help: "Leave out NFTs you keep as art.",
+            why: why.cryptoTrading,
+          },
+          { field: "stakedAssets", label: "Staked coins", help: "The coins you staked, without the rewards.", why: why.stakedAssets },
+          { field: "stakedRewardsVested", label: "Staking rewards you can take out", help: "Leave out rewards that are still locked." },
+          {
+            field: "liquidityPoolValue",
+            label: "Liquidity pools",
+            help: "What you could take out today. Money you already received from a pool goes under staking rewards or cash.",
+            why: why.defiLiquidity,
+          },
+        ]}
       />
-      <CurrencyInput
-        label={
-          <span className="flex items-center gap-2">
-            Altcoins, Tokens & NFTs (Trading)
-            <WhyTooltip {...fiqhExplanations.cryptoTrading} />
-          </span>
-        }
-        description="Held for trading/flipping—100% Zakatable"
-        householdDescription="Combined altcoins/NFTs for you and your spouse"
-        isHousehold={isHousehold}
-        value={data.cryptoTrading}
-        onChange={(value) => updateData({ cryptoTrading: value })}
-        documentContributions={getDocumentContributionsForField(uploadedDocuments, 'cryptoTrading')}
-      />
-
-      <div className="space-y-3 pt-4 border-t border-border">
-        <div className="flex items-center gap-2">
-          <h3 className="font-semibold text-foreground">Staking & DeFi</h3>
-          <WhyTooltip {...fiqhExplanations.stakedAssets} />
-        </div>
-        <CurrencyInput
-          label="Staked Assets (Principal)"
-          description="Your staked principal—fully Zakatable"
-          householdDescription="Combined staked assets for you and your spouse"
-          isHousehold={isHousehold}
-          value={data.stakedAssets}
-          onChange={(value) => updateData({ stakedAssets: value })}
-          documentContributions={getDocumentContributionsForField(uploadedDocuments, 'stakedAssets')}
-        />
-        <CurrencyInput
-          label="Vested Staking Rewards"
-          description="Only accessible/vested rewards"
-          householdDescription="Combined staking rewards for you and your spouse"
-          isHousehold={isHousehold}
-          value={data.stakedRewardsVested}
-          onChange={(value) => updateData({ stakedRewardsVested: value })}
-          documentContributions={getDocumentContributionsForField(uploadedDocuments, 'stakedRewardsVested')}
-        />
-        <CurrencyInput
-          label={
-            <span className="flex items-center gap-2">
-              Liquidity Pool Value
-              <WhyTooltip {...fiqhExplanations.defiLiquidity} />
-            </span>
-          }
-          description={
-            (config.assets.crypto.liquidity_pool_rate ?? config.assets.crypto.trading_rate) === 0
-              ? "Exempt annually while held under this methodology (include yield received under Vested Staking Rewards or cash)"
-              : "Current redeemable value of LP positions"
-          }
-          householdDescription="Combined LP positions for you and your spouse"
-          isHousehold={isHousehold}
-          value={data.liquidityPoolValue}
-          onChange={(value) => updateData({ liquidityPoolValue: value })}
-          documentContributions={getDocumentContributionsForField(uploadedDocuments, 'liquidityPoolValue')}
-        />
-      </div>
     </AssetStepWrapper>
   );
 }

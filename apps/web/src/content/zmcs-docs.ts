@@ -42,7 +42,7 @@ export interface ZMCSField {
     required: boolean;
     group?: string;
     groupIcon?: Icon;
-    /** Key in fiqhExplanations linking this config field to its user-facing WhyTooltip. */
+    /** Key in fiqhExplanations linking this config field to its user-facing Why?. */
     helpText?: string;
     /** Field category: 'calculation' (default), 'content' (UI-facing text like tooltips), or 'metadata'. */
     category?: 'calculation' | 'content' | 'metadata';
@@ -107,6 +107,12 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 path: "meta.ui_label",
                 type: "string",
                 description: "Short label for methodology selector dropdowns (e.g., 'AMJA Compliant').",
+                required: false,
+            },
+            {
+                path: "meta.ui_summary",
+                type: "string",
+                description: "One line for the list of methodologies: what sets this one apart. Falls back to the description.",
                 required: false,
             },
             {
@@ -205,6 +211,16 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 description: "Nisab threshold in grams of silver. Classical consensus: 595g (200 Dirhams). Some scholars use 612.36g.",
                 default: "595.0",
                 required: true,
+            },
+            {
+                path: "thresholds.nisab.year_rule",
+                type: "enum",
+                description: "What a drop below the Nisab during the year does. Omit it if the methodology has no published position.",
+                options: [
+                    { value: "start_and_end", label: "Only the start and the end of the year matter." },
+                    { value: "continuous", label: "The year ends, and a new one starts when the Nisab is reached again." },
+                ],
+                required: false,
             },
             {
                 path: "thresholds.nisab.description",
@@ -758,6 +774,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 group: "Real Estate",
             },
             {
+                path: "assets.real_estate.undecided",
+                type: "object",
+                description: "Whether property counts while the owner has not decided what to do with it, with the ruling it comes from. Omit it to leave the property out until there is a firm intention to sell.",
+                required: false,
+                group: "Real Estate",
+            },
+            {
                 path: "assets.real_estate.tooltip",
                 type: "string",
                 description: "User-facing guidance text displayed in the calculator UI for the Real Estate section. Config authors should write clear, concise summaries that help end-users understand the ruling.",
@@ -963,6 +986,14 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 required: true,
                 group: "Personal Debt",
                 groupIcon: Bank,
+            },
+            {
+                path: "liabilities.personal_debt.surplus_assets_first",
+                type: "boolean",
+                description: "If true, debts are first set against belongings beyond the owner's needs, such as a second home, and only the rest is deducted.",
+                default: "false",
+                required: false,
+                group: "Personal Debt",
             },
             {
                 path: "liabilities.personal_debt.cap",

@@ -84,13 +84,11 @@ export function PrivacyShield() {
                     variant="ghost"
                     size="sm"
                     className={cn(
-                        "h-8 gap-2 rounded-full border border-transparent transition-all",
-                        bgClass,
-                        colorClass
+                        "h-12 gap-2 px-3 text-muted-foreground"
                     )}
                 >
                     <Icon className="w-4 h-4" weight="fill" />
-                    <span className="text-sm font-semibold sr-only md:not-sr-only">{label}</span>
+                    <span className="font-normal">{label}</span>
                 </Button>
             </SheetTrigger>
 

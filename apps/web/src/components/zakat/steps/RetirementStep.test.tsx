@@ -25,7 +25,6 @@ import { RetirementStep } from './RetirementStep';
 vi.mock('../AssetStepWrapper', () => ({
   AssetStepWrapper: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
-vi.mock('../WhyTooltip', () => ({ WhyTooltip: () => null }));
 vi.mock('@/components/ui/slider', () => ({ Slider: () => null }));
 
 let latest: ZakatFormData;
@@ -97,8 +96,8 @@ describe('RetirementStep over-59½ switch', () => {
   });
 
   it.each([
-    ['bradford', /30% of what you put in is Zakatable/],
-    ['hanafi', /Always accessible, fully Zakatable/],
+    ['bradford', /30% of what you put in counts/],
+    ['hanafi', /at any time, so it counts in full/],
   ] as const)('describes Roth contributions at the rate %s uses', (madhab, text) => {
     render(<Harness initial={{ madhab }} />);
     expect(screen.getByText(text)).toBeInTheDocument();
@@ -106,7 +105,7 @@ describe('RetirementStep over-59½ switch', () => {
 
   it('says that Roth earnings are counted without tax from 59½, and for whom', () => {
     render(<Harness initial={{ madhab: 'amja', rothIRAEarnings: 10000 }} />);
-    expect(screen.getByText('Subject to penalty if under 59½')).toBeInTheDocument();
+    expect(screen.queryByText(/No tax or penalty is deducted/)).not.toBeInTheDocument();
     fireEvent.click(ageSwitch());
     expect(screen.getByText(/No tax or penalty is deducted, if your first Roth IRA is at least 5 years old/)).toBeInTheDocument();
     expect(calculateZakat(latest).totalAssets).toBe(10000);

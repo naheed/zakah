@@ -16,19 +16,14 @@
  */
 
 import { useEffect, useState, useCallback } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { motion, AnimatePresence, PanInfo } from "framer-motion";
-import { useTheme } from "next-themes";
-import { calculateZakat, ZakatFormData } from "@zakatflow/core";
+import { useSearchParams } from "react-router-dom";
+import { calculateZakat, formatCurrency, ZakatFormData } from "@zakatflow/core";
 import { useMetalPrices } from "@/hooks/useMetalPrices";
 import { trackEvent, setUserProperties, AnalyticsEvents } from "@/lib/analytics";
 import { useZakatPersistence } from "@/hooks/useZakatPersistence";
-import { content as c } from "@/content";
 import { usePresence } from "@/hooks/usePresence";
 import { WelcomeStep } from "./steps/WelcomeStep";
 import { SetupStep } from "./steps/SetupStep";
-import { UploadFirstStep } from "./steps/UploadFirstStep";
-import { CategorySelectionStep } from "./steps/CategorySelectionStep";
 import { SimpleModeStep } from "./steps/SimpleModeStep";
 import { LiquidAssetsStep } from "./steps/LiquidAssetsStep";
 import { PreciousMetalsStep } from "./steps/PreciousMetalsStep";
@@ -43,49 +38,19 @@ import { DebtOwedToYouStep } from "./steps/DebtOwedToYouStep";
 import { LiabilitiesStep } from "./steps/LiabilitiesStep";
 import { TaxStep } from "./steps/TaxStep";
 import { ResultsStep } from "./steps/ResultsStep";
-import { SimpleModeToggle } from "./SimpleModeToggle";
-import { ProgressBar } from "./ProgressBar";
+import { OtherTopics } from "./OtherTopics";
 import { StepNavigation } from "./StepNavigation";
 import { StepNavigatorDrawer } from "./StepNavigatorDrawer";
 import { PresenceIndicator } from "./PresenceIndicator";
 import { PrivacyShield } from "@/components/vault/PrivacyShield";
-import { List, GearSix, Sun, Moon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { UploadedDocument } from "@zakatflow/core";
 import { SavedCalculation } from "@/hooks/useSavedCalculations";
 import { priceSourceOf } from "@/lib/reportPrices";
-import { ActiveMethodologyIndicator } from "./ActiveMethodologyIndicator";
-
-// Animation variants for step transitions
-const stepVariants = {
-  enter: (direction: number) => ({
-    x: direction > 0 ? 20 : -20, // Reduced offset for subtler movement (was 50)
-    opacity: 0,
-    // scale: 0.98, // Removed scale to prevent blurriness during text rendering
-  }),
-  center: {
-    x: 0,
-    opacity: 1,
-    // scale: 1,
-  },
-  exit: (direction: number) => ({
-    x: direction < 0 ? 20 : -20,
-    opacity: 0,
-    // scale: 0.98,
-  }),
-};
-
-const stepTransition = {
-  type: "spring" as const,
-  stiffness: 250, // Softer (was 300)
-  damping: 30, // Smoother (was 28)
-  mass: 1,
-};
-
-const SWIPE_THRESHOLD = 50; // Reduced for easier intent (was 100)
-const SWIPE_VELOCITY_THRESHOLD = 500; // Reduced (was 800)
 
 import { getActiveSteps, getResultsStepIndex } from "@/lib/wizardSteps";
+import { applyFormUpdates } from "@/lib/formUpdates";
+import { type Topic, getTopic } from "@/lib/topics";
 import { useCalculatorDeepLink } from "@/hooks/useCalculatorDeepLink";
 import { useStepHistory } from "@/hooks/useStepHistory";
 
@@ -122,12 +87,9 @@ export function ZakatWizard() {
     }
   }, [searchParams, setSearchParams, currentStepIndex, setCurrentStepIndex, isLoaded]);
 
-  // Theme toggle moved to UserMenu
-  const { theme, setTheme, resolvedTheme } = useTheme();
-
   const [calculationName, setCalculationName] = useState<string | undefined>();
   const [savedCalculationId, setSavedCalculationId] = useState<string | undefined>();
-  const [direction, setDirection] = useState(1); // 1 for forward, -1 for backward
+
 
   // Presence tracking for collaborative editing
   const { presentUsers, updatePresence } = usePresence(savedCalculationId);
@@ -154,10 +116,22 @@ export function ZakatWizard() {
   const activeSteps = getActiveSteps(formData);
   const currentStep = activeSteps[currentStepIndex] || activeSteps[0];
 
+  /** Turning a topic on or off moves the pages after it, so stay on the page that is open. */
+  const updateData = useCallback((updates: Partial<ZakatFormData>) => {
+    const index = getActiveSteps(applyFormUpdates(formData, updates)).findIndex(step => step.id === currentStep.id);
+    updateFormData(updates);
+    if (index >= 0) setCurrentStepIndex(index);
+  }, [formData, currentStep.id, updateFormData, setCurrentStepIndex]);
+
+  // A page can be open only because it has amounts, as in an old report. It must not close when they are cleared.
+  const currentTopic = getTopic(currentStep.id);
+  const needsTick = isLoaded && !!currentTopic && !formData[currentTopic.flag];
+  useEffect(() => {
+    if (needsTick) updateFormData({ [currentTopic.flag]: true });
+  }, [needsTick, currentTopic, updateFormData]);
 
   const goToNext = useCallback(() => {
     if (currentStepIndex < activeSteps.length - 1) {
-      setDirection(1);
       setCurrentStepIndex(currentStepIndex + 1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -165,7 +139,6 @@ export function ZakatWizard() {
 
   const goToPrevious = useCallback(() => {
     if (currentStepIndex > 0) {
-      setDirection(-1);
       setCurrentStepIndex(currentStepIndex - 1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -173,33 +146,12 @@ export function ZakatWizard() {
 
   const goToStep = useCallback((index: number) => {
     if (index >= 0 && index < activeSteps.length) {
-      setDirection(index > currentStepIndex ? 1 : -1);
       setCurrentStepIndex(index);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  }, [currentStepIndex, activeSteps.length, setCurrentStepIndex]);
+  }, [activeSteps.length, setCurrentStepIndex]);
 
   useStepHistory({ stepId: currentStep.id, formData, isReady, onStepChange: goToStep });
-
-  // Swipe gesture handlers
-  const handleDragEnd = useCallback(
-    (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
-      const { offset, velocity } = info;
-
-      if (
-        offset.x < -SWIPE_THRESHOLD ||
-        velocity.x < -SWIPE_VELOCITY_THRESHOLD
-      ) {
-        goToNext();
-      } else if (
-        offset.x > SWIPE_THRESHOLD ||
-        velocity.x > SWIPE_VELOCITY_THRESHOLD
-      ) {
-        goToPrevious();
-      }
-    },
-    [goToNext, goToPrevious]
-  );
 
   // Update presence when step changes
   useEffect(() => {
@@ -284,20 +236,27 @@ export function ZakatWizard() {
   // Check if we're on welcome page
   const isWelcomePage = currentStep.id === 'welcome';
 
-  // Progress and question numbering should exclude the welcome step (but include results)
-  const progressSteps = activeSteps.filter(s => s.id !== 'welcome');
-  const progressStepIndexRaw = progressSteps.findIndex(s => s.id === currentStep.id);
-  const progressStepIndex = progressStepIndexRaw >= 0 ? progressStepIndexRaw : progressSteps.length - 1;
+  /** The pages with amounts, which are the ones we count */
+  const amountSteps = activeSteps.filter(step => !['welcome', 'setup', 'results'].includes(step.id));
+  const amountStepNumber = amountSteps.indexOf(currentStep) + 1;
 
-  // Calculate question number (1-indexed, excluding welcome)
-  const getQuestionNumber = () => {
-    if (currentStep.id === 'welcome') {
-      return undefined;
-    }
-    return progressStepIndex + 1;
+  const openStep = (id: string, data: ZakatFormData = formData) => {
+    const index = getActiveSteps(data).findIndex(step => step.id === id);
+    setCurrentStepIndex(index);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const questionNumber = getQuestionNumber();
+  /** The first page leads to a quick estimate or to the pages for what was ticked. */
+  const startAmounts = (isSimpleMode: boolean) => {
+    updateFormData({ isSimpleMode });
+    setCurrentStepIndex(currentStepIndex + 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const addTopic = (topic: Topic) => {
+    updateFormData({ [topic.flag]: true });
+    openStep(topic.id, { ...formData, [topic.flag]: true });
+  };
 
   // A new calculation must not be saved over the report that was open before it
   const forgetSavedReport = () => {
@@ -328,28 +287,19 @@ export function ZakatWizard() {
     // Common props for asset steps
     const assetStepProps = {
       data: formData,
-      updateData: updateFormData,
+      updateData,
       uploadedDocuments,
       onDocumentAdded: handleDocumentAdded,
       onRemoveDocument: removeDocument,
-      questionNumber,
     };
 
     switch (currentStep.id) {
       case 'welcome':
         return <WelcomeStep onNext={goToNext} onLoadCalculation={handleLoadCalculation} onStartOver={forgetSavedReport} onViewResults={handleViewResults} />;
       case 'setup':
-        return <SetupStep />;
-      case 'upload-first':
-        return <UploadFirstStep onNext={goToNext} />;
-      case 'categories':
-        return (
-          <div className="space-y-6">
-            <CategorySelectionStep data={formData} updateData={updateFormData} questionNumber={questionNumber} />
-          </div>
-        );
+        return <SetupStep data={formData} updateData={updateFormData} />;
       case 'simple-mode':
-        return <SimpleModeStep data={formData} updateData={updateFormData} questionNumber={questionNumber} />;
+        return <SimpleModeStep data={formData} updateData={updateFormData} />;
       case 'liquid-assets':
         return <LiquidAssetsStep {...assetStepProps} />;
       case 'precious-metals':
@@ -371,7 +321,12 @@ export function ZakatWizard() {
       case 'debt-owed-to-you':
         return <DebtOwedToYouStep {...assetStepProps} />;
       case 'liabilities':
-        return <LiabilitiesStep {...assetStepProps} />;
+        return (
+          <>
+            <LiabilitiesStep {...assetStepProps} />
+            <OtherTopics data={formData} onAdd={addTopic} />
+          </>
+        );
       case 'tax':
         return <TaxStep {...assetStepProps} />;
       case 'results':
@@ -384,7 +339,7 @@ export function ZakatWizard() {
             savedCalculationId={savedCalculationId}
             onCalculationSaved={setSavedCalculationId}
             onStartOver={forgetSavedReport}
-            onEditCalculation={() => goToStep(activeSteps.findIndex(step => step.section === 'assets'))}
+            onEditCalculation={() => goToStep(activeSteps.findIndex(step => step.id === 'setup') + 1)}
           />
         );
       default:
@@ -395,87 +350,41 @@ export function ZakatWizard() {
   return (
     <div className="min-h-[calc(100dvh-4rem)] bg-background">
 
-      {!isWelcomePage && (
-        <div className="sticky top-0 z-10 bg-background border-b border-border">
-          <div className="max-w-4xl mx-auto px-4 py-1">
-            <div className="flex items-center gap-2">
-              {/* Step Navigator Button */}
-              <StepNavigatorDrawer
-                steps={activeSteps.filter(s => s.id !== 'welcome')}
-                currentStepIndex={Math.max(0, currentStepIndex - (activeSteps[0]?.id === 'welcome' ? 1 : 0))}
-                onStepSelect={(idx) => {
-                  // Map back to real index (offset by 1 if welcome exists)
-                  const offset = activeSteps[0]?.id === 'welcome' ? 1 : 0;
-                  goToStep(idx + offset);
-                }}
-              >
-                <Button variant="ghost" size="icon" className="shrink-0 -ml-2 min-h-12 min-w-12">
-                  <List className="h-5 w-5" weight="bold" />
-                  <span className="sr-only">Navigate steps</span>
-                </Button>
-              </StepNavigatorDrawer>
-
-              <div className="flex-1 min-w-0 flex justify-center">
-                <ActiveMethodologyIndicator
-                  currentMadhab={formData.madhab}
-                  onSelect={(newMadhab) => updateFormData({ madhab: newMadhab })}
-                />
-              </div>
-
-              {/* Presence Indicator - shows other users editing */}
-              {presentUsers.length > 0 && (
-                <PresenceIndicator users={presentUsers} />
-              )}
-
-              <PrivacyShield />
-            </div>
-          </div>
-        </div>
-      )}
-
-      <main className={`overflow-x-clip ${isWelcomePage ? 'w-full' : 'max-w-4xl mx-auto px-4 py-6 pb-32'}`}>
-
-        {/* Progress Bar - In Content Flow (User Feedback) */}
+      <main className={`overflow-x-clip ${isWelcomePage ? 'w-full' : 'max-w-4xl mx-auto px-6 pb-32 pt-4'}`}>
         {!isWelcomePage && (
-          <div className="mb-6 pt-2">
-            <ProgressBar
-              currentStep={progressStepIndex}
-              totalSteps={progressSteps.length}
-            />
+          <div className="mb-2 flex min-h-12 items-center justify-between gap-2">
+            {currentStep.id === 'setup' ? <span /> : (
+              <Button variant="link" className="px-0 font-normal underline" onClick={goToPrevious}>Back</Button>
+            )}
+            <div className="flex items-center gap-2">
+              {presentUsers.length > 0 && <PresenceIndicator users={presentUsers} />}
+              <PrivacyShield />
+              {currentStep.id !== 'setup' && amountSteps.length > 1 && (
+                <StepNavigatorDrawer steps={activeSteps.filter(step => step.id !== 'welcome')} currentStep={currentStep} onStepSelect={step => openStep(step.id)}>
+                  <Button variant="link" className="px-0 font-normal underline" aria-label={amountStepNumber ? `${amountStepNumber} of ${amountSteps.length}. Go to a page` : undefined}>
+                    {amountStepNumber ? `${amountStepNumber} of ${amountSteps.length}` : 'All pages'}
+                  </Button>
+                </StepNavigatorDrawer>
+              )}
+            </div>
           </div>
         )}
 
-        <AnimatePresence mode="wait" custom={direction}>
-          <motion.div
-            key={currentStep.id}
-            custom={direction}
-            variants={stepVariants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            transition={stepTransition}
-
-            // Layout Projection: Animates height changes smoothly!
-            layout="position"
-
-            drag={!isWelcomePage ? "x" : false}
-            dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.1} // Reduced, matches plan
-            onDragEnd={handleDragEnd}
-            className="touch-pan-y"
-          >
-            {renderStep()}
-          </motion.div>
-        </AnimatePresence>
+        <div key={currentStep.id} className={isWelcomePage ? undefined : 'animate-in fade-in motion-reduce:animate-none'}>
+          {renderStep()}
+        </div>
       </main>
 
-      {!isWelcomePage && currentStep.id !== 'results' && (
-        <StepNavigation
-          onPrevious={goToPrevious}
-          onNext={goToNext}
-          canGoBack={currentStepIndex > 0}
-          canGoForward={currentStepIndex < activeSteps.length - 1}
-        />
+      {currentStep.id === 'setup' && (
+        <StepNavigation onNext={() => startAmounts(false)}>
+          <Button variant="link" className="px-0 font-normal underline" onClick={() => startAmounts(true)}>Quick estimate</Button>
+        </StepNavigation>
+      )}
+      {amountStepNumber > 0 && (
+        <StepNavigation onNext={goToNext}>
+          <p className="text-sm text-muted-foreground">Counts so far</p>
+          <p className="font-semibold tabular-nums" data-testid="counts-so-far">{formatCurrency(calculations.netZakatableWealth, formData.currency)}</p>
+        </StepNavigation>
       )}
     </div>
   );

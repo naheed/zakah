@@ -64,6 +64,7 @@ export const TAHIR_ANWAR_CONFIG: ZakatMethodologyConfig = {
         author: 'ZakatFlow Official (based on Imam Tahir Anwar teachings)',
         description: 'Hanafi "strong ownership" approach: full retirement balance zakatable, jewelry zakatable, 100% investment market value, full debt deduction for short-term debts.',
         ui_label: 'Imam Tahir Anwar',
+        ui_summary: 'Hanafi. Your full retirement balance counts at any age. Jewelry counts.',
         tier: 'official',
         tooltip: 'Imam Tahir Anwar: Full retirement balance zakatable, jewelry zakatable, 100% investments, full debt deduction.',
         scholar_url: 'https://www.zaytuna.edu',
@@ -79,6 +80,7 @@ export const TAHIR_ANWAR_CONFIG: ZakatMethodologyConfig = {
             // Our reading: we found no weight published by Imam Tahir Anwar, so this uses the Hanafi preset's sourced ones
             gold_grams: 87.48,
             silver_grams: 612.36,
+            year_rule: 'start_and_end', // ZAKAT_JURISPRUDENCE.md, section 2.3
             description: 'Standard Hanafi Nisab: 87.48g gold (20 Mithqal) or 612.36g silver (200 Dirhams). Silver standard preferred (lower threshold, more inclusive).',
             tooltip: 'Standard Hanafi Nisab: 87.48g gold (20 Mithqal) or 612.36g silver (200 Dirhams). Silver standard preferred.',
         },

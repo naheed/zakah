@@ -1,13 +1,13 @@
 /** Each calculator step has an address, so the browser's Back button moves between steps. */
 
+import type { Locator } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { clickNext, expectStep, expectZakatDue, reportLink, startWizard } from './helpers/wizard-helpers';
+import { clickNext, expectStep, expectZakatDue, reportLink, startWizard, tick } from './helpers/wizard-helpers';
 
 test('Back and Forward move between steps and keep the amounts', async ({ page }) => {
     await startWizard(page);
     await expect(page).toHaveURL(/\?step=setup$/);
-    await clickNext(page);
-    await expectStep(page, 'What assets do you have?');
+    await tick(page, 'Investments');
     await clickNext(page);
     await page.getByTestId('checking-accounts-input').fill('12345');
     await clickNext(page);
@@ -17,11 +17,10 @@ test('Back and Forward move between steps and keep the amounts', async ({ page }
     await expect(page).toHaveURL(/\?step=liquid-assets$/);
     await expect(page.getByTestId('checking-accounts-input')).toHaveValue('12,345');
     await page.goBack();
-    await expectStep(page, 'What assets do you have?');
+    await expectStep(page, 'What do you have?');
     await page.goForward();
     await expect(page.getByTestId('checking-accounts-input')).toHaveValue('12,345');
 
-    await page.goBack();
     await page.goBack();
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);
@@ -30,29 +29,33 @@ test('Back and Forward move between steps and keep the amounts', async ({ page }
 test('reloading stays on the step, and Back from another page returns to it', async ({ page }) => {
     await startWizard(page);
     await clickNext(page);
-    await expectStep(page, 'What assets do you have?');
+    await expectStep(page, 'Cash and bank accounts');
     await page.waitForTimeout(500); // saved shortly after the step changes
     await page.reload();
-    await expectStep(page, 'What assets do you have?');
-    await page.goBack();
-    await expectStep(page, 'Personalize Your Calculation');
+    await expectStep(page, 'Cash and bank accounts');
 
-    await page.getByRole('link', { name: /Learn about our methodology/ }).click();
-    await expect(page).toHaveURL(/\/methodology$/);
+    await page.getByRole('button', { name: 'Why? Cash and bank accounts' }).click();
+    await page.getByRole('link', { name: 'Compare what each method says' }).click();
+    await expect(page).toHaveURL(/\/methodology\?methodology=bradford#liquid$/);
     await page.goBack();
-    await expectStep(page, 'Personalize Your Calculation');
+    await expectStep(page, 'Cash and bank accounts');
+    await page.goBack();
+    await expectStep(page, 'What do you have?');
 });
 
 test('Back to a step that a later choice removed opens the closest earlier one', async ({ page }) => {
     await startWizard(page);
+    await tick(page, 'Crypto');
     await clickNext(page);
-    await expectStep(page, 'What assets do you have?');
-    await page.getByRole('button', { name: 'Previous', exact: true }).click();
-    await expectStep(page, 'Personalize Your Calculation');
-    await page.getByRole('radio', { name: 'Quick Estimate' }).click({ force: true });
-    await page.goBack(); // to the categories, which a quick estimate does not have
-    await expect(page).toHaveURL(/\?step=setup$/);
-    await expect(page.getByRole('radio', { name: 'Quick Estimate' })).toBeChecked();
+    await clickNext(page);
+    await expectStep(page, 'Crypto');
+    await page.getByRole('button', { name: /Go to a page/ }).click();
+    await page.getByRole('button', { name: 'What do you have?' }).click();
+    await expectStep(page, 'What do you have?');
+    await tick(page, 'Crypto', false);
+    await page.goBack(); // to crypto, which is no longer there
+    await expect(page).toHaveURL(/\?step=liquid-assets$/);
+    await expectStep(page, 'Cash and bank accounts');
 });
 
 test('the logo returns to the home page', async ({ page }) => {
@@ -61,21 +64,23 @@ test('the logo returns to the home page', async ({ page }) => {
     await expect(page.getByTestId('start-calculating-button')).toBeVisible();
 });
 
-test('the setup choices work with the keyboard', async ({ page }) => {
+test('the first page works with the keyboard', async ({ page }) => {
     await startWizard(page);
-    const manual = page.getByRole('radio', { name: 'Manual Entry' });
-    for (let i = 0; i < 12 && !(await manual.evaluate(el => el === document.activeElement)); i++) await page.keyboard.press('Tab');
-    await expect(manual).toBeFocused();
+    const crypto = page.getByRole('checkbox', { name: 'Crypto' });
+    const change = page.getByRole('button', { name: 'Change' });
+    const tabTo = async (target: Locator) => {
+        for (let i = 0; i < 25 && !(await target.evaluate(el => el === document.activeElement)); i++) await page.keyboard.press('Tab');
+        await expect(target).toBeFocused();
+    };
+    await tabTo(crypto);
+    await page.keyboard.press('Space');
+    await expect(crypto).toBeChecked();
+    await tabTo(change);
+    await page.keyboard.press('Enter');
+    const bradford = page.getByRole('radio', { name: 'Sheikh Joe Bradford' });
+    await tabTo(bradford);
     await page.keyboard.press('ArrowDown', { delay: 100 });
-    await expect(page.getByRole('radio', { name: /Auto-Fill/ })).toBeChecked();
-    await page.keyboard.press('ArrowUp', { delay: 100 });
-    await expect(manual).toBeChecked();
-    await page.keyboard.press('Tab');
-    await expect(page.getByRole('radio', { name: 'Detailed Breakdown' })).toBeFocused();
-    await page.keyboard.press('ArrowDown', { delay: 100 });
-    await expect(page.getByRole('radio', { name: 'Quick Estimate' })).toBeChecked();
-    await clickNext(page);
-    await expectStep(page, 'Total Cash & Savings');
+    await expect(page.getByRole('radio', { name: 'AMJA Standard' })).toBeChecked();
 });
 
 test('the results open on the amount, and show one sum from what was entered', async ({ page }) => {

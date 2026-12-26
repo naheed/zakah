@@ -32,7 +32,7 @@ describe('CurrencyInput', () => {
 
         expect(handleChange).toHaveBeenLastCalledWith(123);
         // Should not show error
-        expect(screen.queryByText(/Invalid character/i)).not.toBeInTheDocument();
+        expect(screen.queryByText(/Use only numbers/)).not.toBeInTheDocument();
     });
 
     it('accepts math expressions', () => {
@@ -43,7 +43,7 @@ describe('CurrencyInput', () => {
         fireEvent.change(input, { target: { value: '100 + 50' } });
 
         expect(handleChange).toHaveBeenLastCalledWith(150);
-        expect(screen.queryByText(/Invalid character/i)).not.toBeInTheDocument();
+        expect(screen.queryByText(/Use only numbers/)).not.toBeInTheDocument();
     });
 
     it('rejects invalid characters and shows error', () => {
@@ -54,7 +54,7 @@ describe('CurrencyInput', () => {
         fireEvent.change(input, { target: { value: '100abc' } });
 
         // Should show error message
-        expect(screen.getByText(/Invalid character/i)).toBeInTheDocument();
+        expect(screen.getByText(/Use only numbers/)).toBeInTheDocument();
 
         // Should still call onChange (with 0 or fallback as per implementation)
         expect(handleChange).toHaveBeenCalledWith(0);
@@ -68,7 +68,7 @@ describe('CurrencyInput', () => {
 
         // Invalid first
         fireEvent.change(input, { target: { value: 'abc' } });
-        expect(screen.getByText(/Invalid character/i)).toBeInTheDocument();
+        expect(screen.getByText(/Use only numbers/)).toBeInTheDocument();
         expect(input).toHaveAttribute('aria-invalid', 'true');
 
         // Fix it
@@ -76,7 +76,7 @@ describe('CurrencyInput', () => {
 
         // Wait for error to be removed from DOM (framer-motion exit animation)
         await waitFor(() => {
-            expect(screen.queryByText(/Invalid character/i)).not.toBeInTheDocument();
+            expect(screen.queryByText(/Use only numbers/)).not.toBeInTheDocument();
         });
         expect(input).toHaveAttribute('aria-invalid', 'false');
     });
@@ -105,7 +105,7 @@ describe('CurrencyInput', () => {
         const input = screen.getByLabelText('A11y Input');
 
         // Check for accessible name association
-        expect(input).toHaveAttribute('id', 'A11y Input');
+        expect(input).toHaveAccessibleName('A11y Input');
 
         // Check for correct type
         expect(input).toHaveAttribute('type', 'text');
@@ -124,7 +124,7 @@ describe('CurrencyInput', () => {
         fireEvent.change(input, { target: { value: '50,000' } });
 
         // Should not show error
-        expect(screen.queryByText(/Invalid character/i)).not.toBeInTheDocument();
+        expect(screen.queryByText(/Use only numbers/)).not.toBeInTheDocument();
         // Should call onChange with the stripped numeric value
         expect(handleChange).toHaveBeenCalledWith(50000);
     });
@@ -136,7 +136,7 @@ describe('CurrencyInput', () => {
         const input = screen.getByLabelText('Multi Comma');
         fireEvent.change(input, { target: { value: '1,250,000' } });
 
-        expect(screen.queryByText(/Invalid character/i)).not.toBeInTheDocument();
+        expect(screen.queryByText(/Use only numbers/)).not.toBeInTheDocument();
         expect(handleChange).toHaveBeenCalledWith(1250000);
     });
 
@@ -147,7 +147,7 @@ describe('CurrencyInput', () => {
         const input = screen.getByLabelText('Comma Decimal');
         fireEvent.change(input, { target: { value: '1,250,000.50' } });
 
-        expect(screen.queryByText(/Invalid character/i)).not.toBeInTheDocument();
+        expect(screen.queryByText(/Use only numbers/)).not.toBeInTheDocument();
         expect(handleChange).toHaveBeenCalledWith(1250000.50);
     });
 

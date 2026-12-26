@@ -44,6 +44,7 @@ export const SHAFII_CONFIG: ZakatMethodologyConfig = {
         author: 'ZakatFlow Official',
         description: "Classical Shafi'i: jewelry exempt, NO debt deduction, net accessible retirement, 100% investments.",
         ui_label: "Shafi'i",
+        ui_summary: 'Debts are not taken off. Jewelry is left out.',
         tier: 'official',
         tooltip: "Classical Shafi'i: jewelry exempt, NO debt deduction, net accessible retirement, 100% investments.",
         reference: {
@@ -56,6 +57,7 @@ export const SHAFII_CONFIG: ZakatMethodologyConfig = {
             default_standard: 'gold',
             gold_grams: 85.0,
             silver_grams: 595.0,
+            year_rule: 'continuous', // ZAKAT_JURISPRUDENCE.md, section 2.3
             description: "Shafi'i scholars often prefer the gold standard (higher threshold), though silver is also accepted.",
             tooltip: "Shafi'i scholars often prefer the gold standard (higher threshold), though silver is also accepted.",
         },
