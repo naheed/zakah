@@ -96,7 +96,7 @@ describe.each(MADHABS)('%s', (madhab) => {
 
     it('respects plan limits on early withdrawal only where access matters', () => {
         const share = (data: Partial<ZakatFormData>) => run({ madhab, fourOhOneKVestedBalance: 10_000, ...data }).totalAssets / 10_000;
-        const netAccessible = !['bradford', 'tahir_anwar'].includes(madhab);
+        const netAccessible = !['bradford', 'tahir_anwar', 'uk_nzf'].includes(madhab);
         const normal = ASSET_SHARES.fourOhOneKVestedBalance[0][madhab];
         expect(share({ retirementWithdrawalAllowed: false })).toBeCloseTo(netAccessible ? 0 : normal, 6);
         expect(share({ retirementWithdrawalLimit: 0.5 })).toBeCloseTo(netAccessible ? normal / 2 : normal, 6);

@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { formatCurrency, Madhab } from "@zakatflow/core";
+import { formatCurrency, getMethodologyDisplayName, Madhab } from "@zakatflow/core";
 import { SealCheck, Minus, Equals, BookOpen } from "@phosphor-icons/react";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { cn } from "@/lib/utils";
@@ -46,7 +46,9 @@ export function ReportHero({
     const decimalZakat = (zakatDue % 1).toFixed(2).substring(1); // .00
 
     // Madhab Label
-    const madhabLabel = madhab ? (madhab.charAt(0).toUpperCase() + madhab.slice(1) + " Methodology") : "Standard Methodology";
+    // Ids such as uk_nzf are not readable, so those use the display name
+    const madhabName = madhab.includes("_") ? getMethodologyDisplayName(madhab as Madhab) : madhab.charAt(0).toUpperCase() + madhab.slice(1);
+    const madhabLabel = madhab ? `${madhabName} Methodology` : "Standard Methodology";
 
     // Animation Variants
     const containerVariants = {

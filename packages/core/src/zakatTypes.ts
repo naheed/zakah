@@ -35,7 +35,7 @@ export type NisabStandard = 'silver' | 'gold';
  *   - 'tahir_anwar'   — Imam Tahir Anwar's Hanafi-leaning approach (strong ownership)
  *   - 'qaradawi'      — Dr. Yusuf Al-Qaradawi's Fiqh al-Zakah (progressive ijtihād, most influential modern text)
  */
-export type Madhab = 'bradford' | 'hanafi' | 'shafii' | 'maliki' | 'hanbali' | 'amja' | 'tahir_anwar' | 'qaradawi';
+export type Madhab = 'bradford' | 'hanafi' | 'shafii' | 'maliki' | 'hanbali' | 'amja' | 'tahir_anwar' | 'qaradawi' | 'uk_nzf';
 
 // Legacy alias for backward compatibility during migration
 // No alias needed, Madhab is the single source of truth

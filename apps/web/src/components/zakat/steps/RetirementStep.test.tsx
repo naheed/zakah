@@ -38,6 +38,15 @@ function Harness({ initial }: { initial: Partial<ZakatFormData> }) {
 
 const ageSwitch = () => screen.getByRole('switch', { name: /over 59/i });
 
+describe('RetirementStep for a method that counts the share of the fund', () => {
+  it('asks nothing about age or access, and shows the share', () => {
+    render(<Harness initial={{ madhab: 'uk_nzf', fourOhOneKVestedBalance: 100000 }} />);
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    expect(screen.getByText(/\$27,000.*27% of the balance/)).toBeInTheDocument();
+    expect(calculateZakat(latest).zakatDue).toBeCloseTo(675);
+  });
+});
+
 describe('RetirementStep over-59½ switch', () => {
   it('changes the Zakat total and the amount shown', () => {
     render(<Harness initial={{ madhab: 'bradford', fourOhOneKVestedBalance: 100000 }} />);

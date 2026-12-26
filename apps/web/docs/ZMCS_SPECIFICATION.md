@@ -439,7 +439,7 @@ All registered presets are validated by `apps/web/src/lib/__tests__/zmcs_complia
 3. **Calculation sanity** — Produces Zakat > 0 for canonical test case.
 4. **Methodology-specific rules** — Jewelry, debt, retirement rules verified.
 5. **Documentation completeness** — Description and scholarly_basis strings present.
-6. **Cross-methodology comparison** — All 8 presets produce distinct results.
+6. **Cross-methodology comparison** — The presets produce distinct results.
 
 ---
 

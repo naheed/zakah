@@ -16,7 +16,7 @@
  */
 
 import { ReactNode, useCallback, useState, useEffect } from "react";
-import { Madhab, ZakatFormData } from "@zakatflow/core";
+import { ZakatFormData } from "@zakatflow/core";
 import { StepContent } from "@/content/steps";
 import { QuestionLayout } from "./QuestionLayout";
 import { DocumentUpload, AccountWithLineItems } from "./DocumentUpload";
@@ -31,8 +31,6 @@ import { QuestionContext, filterRelevantAccounts, mergeAccountIntoFormData, save
 
 interface AssetStepWrapperProps {
   content: StepContent;
-  /** Methodology whose intro text to show. Without it, the Bradford text is shown. */
-  introMadhab?: Madhab;
   stepId: string;
   /** Dynamic question number from wizard */
   questionNumber?: number;
@@ -50,7 +48,6 @@ interface AssetStepWrapperProps {
 
 export function AssetStepWrapper({
   content,
-  introMadhab,
   stepId,
   questionNumber,
   data,
@@ -204,7 +201,7 @@ export function AssetStepWrapper({
   }, [onDocumentAdded, user, persistExtraction, stepId, toast]);
 
   return (
-    <QuestionLayout content={content} questionNumber={questionNumber} madhab={introMadhab}>
+    <QuestionLayout content={content} questionNumber={questionNumber} madhab={data.madhab}>
       {/* Pro tip for math in inputs */}
       <ProTip tipKey="math-inputs">
         <strong>Pro tip:</strong> You can do math in any field below, e.g. type "1000 + 500" and it will calculate automatically.

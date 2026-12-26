@@ -41,28 +41,15 @@ export function LiabilitiesStep({ data, updateData, uploadedDocuments, onDocumen
   const livingAnnualized = personalTypes.living_expenses === '12_months' || personalTypes.living_expenses === 'full';
   const studentLoansAnnualized = personalTypes.student_loans === '12_months' || personalTypes.student_loans === 'full';
   const isNoDeduction = liabMethod === 'no_deduction';
-
-  // Dynamic Content for AssetStepWrapper
-  const dynamicContent = {
-    ...liabilitiesContent,
-    introByMethodology: {
-      ...liabilitiesContent.introByMethodology,
-      [methodId]: {
-        ...liabilitiesContent.introByMethodology?.[methodId as keyof typeof liabilitiesContent.introByMethodology],
-        summary: isNoDeduction
-          ? "Debts are not deductible under this methodology."
-          : housingAnnualized
-            ? "Only immediate debts due within 12 months are deductible. Long-term mortgage principal and deferred loans don't reduce your Zakatable wealth."
-            : "Only what you plan to pay this month is deductible. Future obligations do not reduce your current Zakatable wealth."
-      }
-    }
-  };
+  const livingExcluded = personalTypes.living_expenses === 'none';
 
   const livingExpensesDesc = isNoDeduction
     ? "Rent, utilities, groceries, transport — not deductible under this methodology"
-    : livingAnnualized
-      ? "Rent, utilities, groceries, transport — annualized (×12)"
-      : "Rent, utilities, groceries, transport — current month only";
+    : livingExcluded
+      ? "Upcoming costs are not deductible. Enter bills that are already due under Unpaid Bills."
+      : livingAnnualized
+        ? "Rent, utilities, groceries, transport — annualized (×12)"
+        : "Rent, utilities, groceries, transport — current month only";
 
   const mortgageDesc = isNoDeduction
     ? "Not deductible under this methodology"
@@ -72,7 +59,7 @@ export function LiabilitiesStep({ data, updateData, uploadedDocuments, onDocumen
 
   return (
     <AssetStepWrapper
-      content={dynamicContent}
+      content={liabilitiesContent}
       stepId="liabilities"
       questionNumber={questionNumber}
       data={data}

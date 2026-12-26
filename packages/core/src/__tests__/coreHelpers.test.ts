@@ -85,7 +85,7 @@ describe('describing a methodology', () => {
     const METHODS: Record<string, string> = {
         full_deduction: 'full', no_deduction: 'none', '12_month_rule': 'twelve_month', current_due_only: 'current_due',
     };
-    const RETIREMENT: Record<string, string> = { conditional_age: 'bradford_exempt', full: 'full', net_accessible: 'net_accessible' };
+    const RETIREMENT: Record<string, string> = { conditional_age: 'bradford_exempt', full: 'full', net_accessible: 'net_accessible', underlying_assets: 'fund_share' };
 
     it.each(MADHABS)('%s summary matches its rules', (madhab) => {
         const { assets, liabilities } = ZAKAT_PRESETS[madhab];

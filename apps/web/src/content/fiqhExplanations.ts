@@ -267,7 +267,9 @@ function getMonthlyDebtTreatment(config: ZakatMethodologyConfig, rule: string | 
  */
 export function getFiqhExplanations(config: ZakatMethodologyConfig): FiqhExplanations {
     const liabMethod = config.liabilities.method;
-    const passiveRate = config.assets.investments.passive_investments.rate;
+    const passive = config.assets.investments.passive_investments;
+    const passiveRate = passive.rate;
+    const isOtherProxy = passive.treatment === 'underlying_assets' && passiveRate !== 0.3;
     const passivePercent = Math.round(passiveRate * 100);
     const jewelryZakatable = config.assets.precious_metals.jewelry.zakatable;
     const retirementMethod = config.assets.retirement.zakatability;
@@ -297,7 +299,8 @@ export function getFiqhExplanations(config: ZakatMethodologyConfig): FiqhExplana
         // ── Investments (dynamic) ──
         thirtyPercentRule: {
             title: `The ${passivePercent}% Rule Derivation`,
-            explanation: `Research on Shariah-compliant indices shows ~${passivePercent}% of market cap consists of liquid/zakatable assets. This proxy gives an effective rate of ${(passiveRate * 2.5).toFixed(2)}%.`,
+            // The research below is about the 30% proxy, so other proxies use their own description
+            explanation: isOtherProxy && passive.description ? passive.description : `Research on Shariah-compliant indices shows ~${passivePercent}% of market cap consists of liquid/zakatable assets. This proxy gives an effective rate of ${(passiveRate * 2.5).toFixed(2)}%.`,
         },
 
         // ── Retirement (dynamic) ──
