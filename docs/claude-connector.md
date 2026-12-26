@@ -103,8 +103,8 @@ Bradford (the default), Hanafi, Shafi'i, Maliki, Hanbali, AMJA, Al-Qaradawi and 
 - When Claude makes an estimate or comparison, ZakatFlow saves an anonymized record for its usage statistics. The record holds your total assets rounded to the nearest $1,000, your Zakat due rounded to the nearest $100, the date and time, the fact that it came from Claude, and a one-way code that prevents double counting. It doesn't hold your exact amounts, your name or your conversation.
 - The same estimate is counted once a day. If you change your amounts and calculate again, that can be counted as a new estimate.
 - A saved record can't be traced back to you, so ZakatFlow can't look it up or remove it.
-- A report link contains your figures, encrypted. Anyone who has the link can open it for 90 days, so share it with care. To stop it earlier, open it and choose **Turn off the link**. ZakatFlow doesn't store the report.
-- Older report links, which don't start with `zakatflow.org/?data=1`, are not encrypted and do not expire.
+- A report link contains your figures, and anyone who has the link can see them, so share it with care. ZakatFlow doesn't store the report from the chat.
+- Links that start with `zakatflow.org/?data=1` are encrypted and open for 90 days. To stop one earlier, open it and choose **Turn off the link**. Other links are not encrypted and do not expire.
 - If you open a report on zakatflow.org while signed in, or sign in afterwards, it is saved to your ZakatFlow account, encrypted. If you are not signed in, it stays in your browser.
 - Don't enter account numbers, passwords or government IDs. ZakatFlow never needs them.
 
