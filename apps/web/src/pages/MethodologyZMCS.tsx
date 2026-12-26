@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { saveAs } from "file-saver";
 import { type Madhab, ZAKAT_PRESETS } from "@zakatflow/core";
@@ -85,31 +85,20 @@ export function MethodologyZMCS() {
     const [copied, setCopied] = useState(false);
 
     const preset = params.get("preset");
-    const method = (preset && preset in ZAKAT_PRESETS ? preset : "bradford") as Madhab;
+    const method = (preset && Object.keys(ZAKAT_PRESETS).includes(preset) ? preset : "bradford") as Madhab;
     const config = ZAKAT_PRESETS[method];
-    const isSection = (id: string | null) => ZMCS_DOCS.some((section) => section.id === id);
-    const chosen = params.get("section");
-    const section = isSection(chosen) ? chosen! : "assets";
 
+    // A link to a field opens the tab that it is on
+    const path = decodeURIComponent(hash.slice(1));
+    const home = ZMCS_DOCS.find(({ fields }) => fields.some((field) => field.path === path));
+    const section = (home ?? ZMCS_DOCS.find(({ id }) => id === params.get("section")))?.id ?? "assets";
+
+    /** This drops the link to a field from the address, so the tab is kept there instead */
     const setParam = (name: string, value: string) => setParams((current) => {
+        if (home) current.set("section", home.id);
         current.set(name, value);
         return current;
     }, { replace: true, preventScrollReset: true });
-
-    // A link to a field opens the tab that it is on
-    useEffect(() => {
-        const path = decodeURIComponent(hash.slice(1));
-        const home = ZMCS_DOCS.find(({ fields }) => fields.some((field) => field.path === path));
-        if (!home) return;
-        setParams((current) => {
-            current.set("section", home.id);
-            return current;
-        }, { replace: true, preventScrollReset: true });
-        const timer = setTimeout(() => document.getElementById(path)?.scrollIntoView(), 200);
-        return () => clearTimeout(timer);
-        // Only when the link changes, so that another tab can be chosen afterwards
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [hash]);
 
     const copyLink = async () => {
         await navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}?preset=${method}#presets`);

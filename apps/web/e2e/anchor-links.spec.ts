@@ -53,3 +53,17 @@ test('ZMCS page lists every methodology and switches schema tabs', async ({ page
     await page.getByRole('tab', { name: 'Thresholds' }).click();
     await expect(page.getByRole('heading', { name: /Thresholds/ }).first()).toBeVisible();
 });
+
+test('a link to a ZMCS field opens its tab at the field, and another tab can be chosen after it', async ({ page }) => {
+    await page.goto('/methodology/zmcs#thresholds.nisab.gold_grams');
+    await expect(page.getByRole('tab', { name: 'Thresholds' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('[id="thresholds.nisab.gold_grams"]')).toBeInViewport();
+    await expect(page).toHaveURL(/#thresholds\.nisab\.gold_grams$/);
+    await page.getByRole('tab', { name: 'Liabilities' }).click();
+    await expect(page.getByRole('tab', { name: 'Liabilities' })).toHaveAttribute('aria-selected', 'true');
+});
+
+test('an unknown method in the address falls back to the first one', async ({ page }) => {
+    await page.goto('/methodology?methodology=constructor&compare=toString');
+    await expect(page.locator('#explorer').getByRole('combobox', { name: 'Compare with' })).toContainText('No other method');
+});

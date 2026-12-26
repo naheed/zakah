@@ -39,7 +39,7 @@ const SECTIONS = [
 const nisabWeights = (metal: "gold_grams" | "silver_grams") =>
   [...new Set(Object.values(ZAKAT_PRESETS).map(({ thresholds }) => thresholds.nisab[metal]))].sort((a, b) => a - b).join(" or ");
 
-const isMethod = (name: string | null): name is Madhab => !!name && name in ZAKAT_PRESETS;
+const isMethod = (name: string | null): name is Madhab => !!name && Object.keys(ZAKAT_PRESETS).includes(name);
 
 /** Terms that have a section of their own above the glossary */
 const EXPLAINED_ABOVE = ["nisab", "hawl", "mal_dimar"];
