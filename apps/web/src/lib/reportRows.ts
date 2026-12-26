@@ -30,6 +30,7 @@ import {
     type CalculatedAssetCategory,
     type EnhancedAssetBreakdown,
     type ZakatCalculationResult,
+    type ZakatMethodologyConfig,
     type ZakatFormData,
 } from '@zakatflow/core';
 
@@ -100,6 +101,8 @@ export interface LiabilityRow {
     deduction: number;
     isRecurring: boolean;
     isAnnualized: boolean;
+    /** The method limits what all debts together take off */
+    isCapped: boolean;
     rule: string;
 }
 
@@ -236,11 +239,12 @@ export function getReportRows(
 }
 
 /** Every debt the person entered, what it took off and how that was worked out. */
-export function getDebtRows(data: ZakatFormData, format: (amount: number) => string) {
-    return getLiabilityRows(data).map(({ label, amount, deduction, isRecurring, isAnnualized }) => ({
+export function getDebtRows(data: ZakatFormData, format: (amount: number) => string, config?: ZakatMethodologyConfig) {
+    return getLiabilityRows(data, config).map(({ label, amount, deduction, isRecurring, isAnnualized, isCapped }) => ({
         label,
         deduction,
-        reason: deduction === 0 ? `${format(amount)}${isRecurring ? ' a month' : ''}. Your method doesn't take it off.`
+        reason: isCapped ? 'Only a part, because your method limits what debts take off.'
+            : deduction === 0 ? `${format(amount)}${isRecurring ? ' a month' : ''}. Your method doesn't take it off.`
             : isAnnualized ? `12 months of ${format(amount)}.`
                 : isRecurring ? "This month's payment. Later ones aren't due yet." : 'All of it.',
     }));
@@ -282,18 +286,28 @@ export function getPricesText({ currency, nisabStandard }: ZakatFormData, nisab:
 }
 
 /** Every debt the person entered and what it deducts, including debts that deduct nothing. */
-export function getLiabilityRows(data: ZakatFormData): LiabilityRow[] {
-    const config = ZAKAT_PRESETS[data.madhab] ?? DEFAULT_CONFIG;
-    return LIABILITY_FIELDS.flatMap(({ key, label, isRecurring }) => {
+export function getLiabilityRows(
+    data: ZakatFormData,
+    config: ZakatMethodologyConfig = ZAKAT_PRESETS[data.madhab] ?? DEFAULT_CONFIG,
+): LiabilityRow[] {
+    const { liabilities } = config;
+    const uncapped = { ...config, liabilities: { ...liabilities, personal_debt: { ...liabilities.personal_debt, cap: 'none' as const } } };
+    const debts = LIABILITY_FIELDS.flatMap(({ key, label, isRecurring }) => {
         const amount = data[key];
         const isTax = key === 'propertyTax' || key === 'lateTaxPayments';
         if (!(amount > 0) || (isTax && !data.hasTaxPayments)) return [];
+        return [{ label, amount, isRecurring, full: calculateTotalLiabilities({ ...defaultFormData, hasTaxPayments: isTax, [key]: amount }, uncapped) }];
+    });
 
-        const deduction = calculateTotalLiabilities({ ...defaultFormData, hasTaxPayments: isTax, [key]: amount }, config);
-        const isAnnualized = deduction > amount;
-        const rule = deduction === 0 ? 'Not Deductible'
+    const total = debts.reduce((sum, { full }) => sum + full, 0);
+    // A cap shrinks every debt by the same share
+    const share = total > 0 ? calculateTotalLiabilities(data, config) / total : 1;
+    const isCapped = share < 1 - 1e-9;
+    return debts.map(({ full, ...debt }) => {
+        const isAnnualized = full > debt.amount;
+        const rule = full === 0 ? 'Not Deductible'
             : isAnnualized ? 'Annualized (12 Mo.)'
-                : isRecurring ? 'Current Month' : 'Full Value';
-        return [{ label, amount, deduction, isRecurring, isAnnualized, rule }];
+                : debt.isRecurring ? 'Current Month' : 'Full Value';
+        return { ...debt, deduction: isCapped ? full * share : full, isAnnualized, isCapped: isCapped && full > 0, rule: isCapped && full > 0 ? `${rule}, Capped` : rule };
     });
 }
