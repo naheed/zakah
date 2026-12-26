@@ -87,7 +87,7 @@ const DEDUCTED_ONCE = row(1, 1, 0, 1, 1, 1, 1, 1, 1, 1);
 export const LIABILITY_MULTIPLIERS = {
     //                     bradford hanafi shafii maliki hanbali amja tahir qaradawi uk_nzf nzf_au
     monthlyLivingExpenses: row(1, 1, 0, 1, 1, 1, 1, 1, 0, 0),
-    monthlyMortgage: row(1, 12, 0, 12, 12, 1, 1, 12, 12, 0),
+    monthlyMortgage: row(1, 12, 0, 12, 12, 1, 1, 12, 12, 1),
     studentLoansDue: row(1, 12, 0, 12, 12, 1, 1, 12, 12, 0),
     insuranceExpenses: DEDUCTED_ONCE,
     creditCardBalance: DEDUCTED_ONCE,

@@ -73,11 +73,13 @@ it('the guidance of a new method follows from its config alone', () => {
             real_estate: { ...real_estate, rental_property: { ...real_estate.rental_property, income_rate: 0.05 } },
             retirement: { ...retirement, zakatability: 'conditional_age', post_threshold_method: 'proxy_rate', post_threshold_rate: 0.4 },
         },
+        liabilities: { ...hanafi.liabilities, personal_debt: { ...hanafi.liabilities.personal_debt, types: { ...hanafi.liabilities.personal_debt.types!, housing: 'none' } } },
     };
     try {
         const data = { ...defaultFormData, madhab: 'new_method' as Madhab, isOver59Half: true };
         expect(getPageRule('real-estate', data)).toContain('5% of the net rent');
         expect(getPageRule('retirement', data)).toBe('Once you are 59½, your accounts count at 40%.');
+        expect(getPageRule('liabilities', data)).toContain("A mortgage doesn't");
         expect(getDipRule(hanafi)).toContain('A dip in between is ignored');
         expect(getDipRule(ZAKAT_PRESETS.new_method)).toContain('scholars differ');
     } finally {

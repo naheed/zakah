@@ -5,11 +5,11 @@
     "version": "1.0.0",
     "zmcs_version": "1.3.0",
     "author": "ZakatFlow (based on the National Zakat Foundation Australia's published guidance, not reviewed or endorsed by NZF Australia)",
-    "description": "For Zakat in Australia, based on guidance published by the National Zakat Foundation (NZF) Australia. Jewelry is counted, only the dividends of long-term shares count, super counts in full once you can take it out, and mortgages and HECS debts are not deducted. NZF Australia has not reviewed or endorsed this version.",
+    "description": "For Zakat in Australia, based on guidance published by the National Zakat Foundation (NZF) Australia. Jewelry is counted, only the dividends of long-term shares count, super counts in full once you can take it out, and debts are deducted only when a payment is due. NZF Australia has not reviewed or endorsed this version.",
     "ui_label": "Australia (NZF Australia guidance)",
     "ui_summary": "Based on NZF Australia's published guidance. Long-term shares are left out, and so is super until you can take it out. Jewelry counts.",
     "tier": "official",
-    "tooltip": "Based on NZF Australia's published guidance: jewelry counted, dividends of long-term shares, super once it is accessible, no deduction for mortgages or HECS.",
+    "tooltip": "Based on NZF Australia's published guidance: jewelry counted, dividends of long-term shares, super once it is accessible, only debt payments that are due.",
     "scholar_url": "https://www.nzf.org.au/",
     "reference": {
       "authority": "National Zakat Foundation Australia (published guidance)",
@@ -17,10 +17,14 @@
     },
     "notes": [
       "Not an NZF Australia product: ZakatFlow wrote this from guidance that NZF Australia publishes. NZF Australia has not reviewed or endorsed it. Keep that wording wherever the method is described.",
-      "Open question on super: NZF Australia's pages differ. https://www.nzf.org.au/zakat-on-superannuation/ says no Zakat is due before the preservation age, and this config follows it. The guide for individuals (p. 6) counts the year's voluntary contributions if the owner can choose how they are invested. https://www.nzf.org.au/blog/how-to-calculate-zakat-australia-2025 advises, to be cautious, paying for previous years too once the money is available.",
+      "Sources: the guides named in each section, and the explanations in NZF Australia's calculator (https://www.nzf.org.au/calculate/), read on 26 December 2026.",
+      "Open question on super before the preservation age: https://www.nzf.org.au/zakat-on-superannuation/ says no Zakat is due before you can take it out, and this config follows it. The guide for individuals (p. 6) and the calculator say that NZF Australia adopts the view that the year's voluntary contributions count, if the owner has some ability to choose how super is invested. https://www.nzf.org.au/blog/how-to-calculate-zakat-australia-2025 advises, to be cautious, paying for previous years too once the money is available.",
       "Open question on super after that age: the page on superannuation counts the Zakatable part of the fund, and the guide for retirees (p. 3) says Zakat is payable in full on super received after retirement. NZF Australia gives no share for a fund, so this config counts the full balance, which can be more than is due.",
-      "thresholds.nisab: the guide for individuals (p. 4) uses silver. The weights are from https://www.nzf.org.au/blog/how-to-calculate-zakat-australia-2025.",
-      "Our reading, where NZF Australia gives no rule: REITs, bonds, gold funds, staking, trusts, money owed to you, upcoming living costs, US accounts and the solar rate."
+      "Open question on long-term shares: the guide for individuals (p. 5) counts the dividends only, and this config follows it. The calculator adds a portion for the Zakatable assets of the company, but gives no share.",
+      "thresholds.nisab: the guide for individuals (p. 4) and the calculator use silver. The weights are from https://www.nzf.org.au/blog/how-to-calculate-zakat-australia-2025.",
+      "liabilities.personal_debt.types: the guide for individuals (p. 8) does not allow deducting a home mortgage or a HECS debt. The calculator allows a mortgage payment that is due, but not later ones. So this config deducts one payment, and nothing for HECS.",
+      "NZF Australia counts the wealth of children (guide for individuals, p. 3). The website asks every method to leave it out and work it out separately.",
+      "Our reading, where NZF Australia gives no rule: REITs, gold funds, staking, trusts, upcoming living costs, US accounts and the solar rate."
     ]
   },
   "thresholds": {
@@ -132,8 +136,8 @@
         "deduct_purification": true,
         "description": "Dividends count, after any impermissible part is given away."
       },
-      "description": "Shares held mainly to resell count at their market value. For shares you keep, only the dividends count. NZF Australia gives no rule for REITs, bonds or gold funds. REITs are treated like shares you keep, and bonds and gold funds count in full.",
-      "scholarly_basis": "NZF Australia, guide for individuals, p. 5.",
+      "description": "Shares held mainly to resell count at their market value. For shares you keep, only the dividends count. Bonds count at what you invested, without the interest. NZF Australia gives no rule for REITs or gold funds. REITs are treated like shares you keep, and gold funds count in full.",
+      "scholarly_basis": "NZF Australia, guide for individuals, p. 5, and its calculator for bonds.",
       "tooltip": "Shares you trade: full value. Shares you keep: only the dividends.",
       "guidance": {
         "why": "Shares bought mainly to resell are like the goods of a business. Shares you keep are there to earn, so Zakat is due on their dividends.",
@@ -141,6 +145,10 @@
           {
             "title": "NZF Australia, Zakat guide for individuals",
             "url": "https://www.nzf.org.au/static/individuals_guide-f1abb5e0a107257258b85ca5ad207347.pdf"
+          },
+          {
+            "title": "NZF Australia, Zakat calculator",
+            "url": "https://www.nzf.org.au/calculate/"
           }
         ],
         "basis": "published"
@@ -230,12 +238,22 @@
       "good_debt_rate": 1,
       "bad_debt_rate": 0,
       "bad_debt_on_recovery": true,
-      "description": "Loans you expect to get back count in full. Money you may not get back counts once you receive it. NZF Australia's guides only cover a rental bond, which counts once, when you get it back.",
-      "scholarly_basis": "ZakatFlow's usual treatment. For rental bonds: NZF Australia, guide for individuals, p. 8.",
+      "description": "Money you are confident of getting back counts in full, such as a loan to family or friends. Unpaid wages, dowry and inheritance count once you receive them. A rental bond counts once, when you get it back.",
+      "scholarly_basis": "NZF Australia, Zakat calculator (strong debts), and guide for individuals, p. 8 (rental bond).",
       "tooltip": "Loans you expect to get back count. Other money counts once received.",
       "guidance": {
-        "why": "A loan that will be repaid is as good as money you hold. NZF Australia's guides only cover a rental bond, which counts once you get it back.",
-        "basis": "our_reading"
+        "why": "A loan that you are confident of getting back is as good as money you hold. A rental bond counts once, when you get it back.",
+        "sources": [
+          {
+            "title": "NZF Australia, Zakat calculator",
+            "url": "https://www.nzf.org.au/calculate/"
+          },
+          {
+            "title": "NZF Australia, Zakat guide for individuals",
+            "url": "https://www.nzf.org.au/static/individuals_guide-f1abb5e0a107257258b85ca5ad207347.pdf"
+          }
+        ],
+        "basis": "published"
       }
     },
     "trusts": {
@@ -255,7 +273,7 @@
     "personal_debt": {
       "deductible": true,
       "types": {
-        "housing": "none",
+        "housing": "current_due",
         "student_loans": "none",
         "credit_cards": "full",
         "living_expenses": "none",
@@ -263,21 +281,21 @@
         "unpaid_bills": "full",
         "taxes": "current_due"
       },
-      "description": "Short-term debts are deducted, such as credit cards and bills that are due. A home mortgage and HECS debts are not. NZF Australia gives no rule for upcoming living costs, so by our reading they are not deducted.",
-      "scholarly_basis": "NZF Australia, guide for individuals, p. 8 (mortgage and HECS), and How to Calculate Zakat in Australia (short-term and business debts)."
+      "description": "Payments that are due are deducted, such as bills, credit cards, and a rent or mortgage payment. The rest of a home mortgage and HECS debts are not. Upcoming living costs are not deducted either.",
+      "scholarly_basis": "NZF Australia, Zakat calculator (payments that are due), and guide for individuals, p. 8 (mortgage and HECS)."
     },
-    "description": "Short-term debts and business debts are deducted. Home mortgages, HECS debts and upcoming living costs are not.",
-    "tooltip": "Short-term debts are deducted. Mortgages, HECS and upcoming living costs are not.",
+    "description": "Payments that are due and business debts are deducted. The rest of a home mortgage, HECS debts and upcoming living costs are not.",
+    "tooltip": "Payments that are due are deducted. The rest of a mortgage, HECS and upcoming living costs are not.",
     "guidance": {
-      "why": "NZF Australia lets you take off short-term debts and business debts, but not your home mortgage or your HECS debt.",
+      "why": "NZF Australia lets you take off what is due now, such as bills and this month's mortgage payment. It doesn't let you take off the rest of your mortgage, or your HECS debt.",
       "sources": [
+        {
+          "title": "NZF Australia, Zakat calculator",
+          "url": "https://www.nzf.org.au/calculate/"
+        },
         {
           "title": "NZF Australia, Zakat guide for individuals",
           "url": "https://www.nzf.org.au/static/individuals_guide-f1abb5e0a107257258b85ca5ad207347.pdf"
-        },
-        {
-          "title": "NZF Australia, How to Calculate Zakat in Australia",
-          "url": "https://www.nzf.org.au/blog/how-to-calculate-zakat-australia-2025"
         }
       ],
       "basis": "published"

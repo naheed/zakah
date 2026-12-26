@@ -94,7 +94,7 @@
         "help": "From this year. Leave them out if they are already in your everyday or savings account."
       },
       "studentLoansDue": {
-        "help": "HECS or HELP repayments that are due now."
+        "help": "HECS or HELP."
       }
     }
   }

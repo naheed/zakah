@@ -24,9 +24,9 @@ describe('super', () => {
     });
 });
 
-it('deducts bills and cards, but no mortgage, HECS debt or upcoming living costs', () => {
+it('deducts bills, cards and one mortgage payment, but no HECS debt or upcoming living costs', () => {
     const debts = { monthlyMortgage: 3_000, studentLoansDue: 400, monthlyLivingExpenses: 2_000, creditCardBalance: 300, unpaidBills: 200 };
-    expect(run({ checkingAccounts: 50_000, ...debts }).totalLiabilities).toBe(500);
+    expect(run({ checkingAccounts: 50_000, ...debts }).totalLiabilities).toBe(3_500);
 });
 
 it('counts jewelry, and only the dividends of shares that are kept', () => {
