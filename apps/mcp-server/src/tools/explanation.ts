@@ -1,7 +1,7 @@
 /* Copyright (C) 2026 ZakatFlow · AGPL-3.0-or-later */
 import { z } from 'zod';
 import {
-    calculateRateOverrides, ZAKAT_PRESETS,
+    calculateRateOverrides, getRetirementAge, isFirstAccessAssessment, ZAKAT_PRESETS,
     type AssetItem, type ZakatCalculationResult, type ZakatFormData,
 } from '@zakatflow/core';
 import { retirementAccessNote, type FinancialInput } from './financial_input.js';
@@ -40,6 +40,7 @@ const ASSET_IDS = new Map<string, keyof FinancialInput>([
     ['Trading Altcoins', 'crypto_trading'], ['Staked Assets', 'staked_assets'],
     ['Staking Rewards', 'staked_rewards'], ['Liquidity Pools', 'liquidity_pool'],
     ['Active Investments', 'active_trading'], ['Passive Investments', 'stocks'],
+    ['Bond Funds', 'bonds'],
     ['Dividends', 'dividends'], ['REITs (Equity)', 'reits'],
     ['Roth IRA Contributions', 'roth_ira_contributions'], ['Roth IRA Earnings', 'roth_ira_earnings'],
     ['401(k) Vested', 'four_oh_one_k'], ['Traditional IRA', 'traditional_ira'],
@@ -53,7 +54,7 @@ const ASSET_IDS = new Map<string, keyof FinancialInput>([
 ]);
 const LABELS: Partial<Record<keyof FinancialInput, string>> = {
     cash: 'Cash', stocks: 'Passive stocks', gold_jewelry: 'Gold jewelry', silver_jewelry: 'Silver jewelry',
-    crypto: 'Cryptocurrency', retirement_total: 'Retirement balance', active_trading: 'Active trading',
+    crypto: 'Cryptocurrency', retirement_total: 'Retirement balance', active_trading: 'Active trading', bonds: 'Bonds and bond funds',
     loans: 'Debts due now', unpaid_bills: 'Unpaid bills', monthly_mortgage: 'Mortgage payment',
     student_loans: 'Student loan payments', property_tax: 'Property tax', living_expenses: 'Living expenses',
 };
@@ -61,6 +62,25 @@ const ASSET_NAMES = new Map([...ASSET_IDS].map(([name, id]) => [id, name]));
 /** One name per category, so entered and counted amounts always read the same. */
 export const categoryLabel = (id: keyof FinancialInput) => LABELS[id] ?? ASSET_NAMES.get(id) ?? id;
 const cents = (value: number) => Math.round(value * 100);
+
+const BELOW_NISAB = ' Earlier years stop counting once the wealth left after each year\'s Zakat is below the nisab.';
+
+/** Some methods count a repaid debt for every year it was owed. Says what was added, or that the years are missing. */
+export function pastYearsNote(input: FinancialInput, data: ZakatFormData, { pastYears, isAboveNisab }: ZakatCalculationResult): string | null {
+    const { meta, assets } = ZAKAT_PRESETS[data.madhab];
+    const earlierYears = (input.bad_debt_years ?? 1) - 1;
+    if (pastYears) {
+        const { years, zakat } = pastYears;
+        const amount = (cents(zakat) / 100).toLocaleString('en-US', { minimumFractionDigits: 2 });
+        return `${meta.name}: Zakat due includes $${amount} for ${years === 1 ? '1 earlier year' : `${years} earlier years`} that the repaid debt was owed.${years < earlierYears ? BELOW_NISAB : ''}`;
+    }
+    if (isAboveNisab && input.bad_debt_recovered && earlierYears > 0 && assets.debts_owed_to_user.bad_debt_past_years) {
+        return `${meta.name}: The repaid debt was counted for one year.${BELOW_NISAB}`;
+    }
+    return isAboveNisab && input.bad_debt_recovered && !input.bad_debt_years && assets.debts_owed_to_user.bad_debt_past_years
+        ? `${meta.name}: The repaid debt was counted for one year. Zakat is also due for each earlier year it was owed.`
+        : null;
+}
 
 /** Project actual core amounts. Never use the PDF's illustrative liability entries for deductions. */
 export function explainResult(
@@ -87,12 +107,20 @@ export function explainResult(
     const counted = items.reduce((sum, item) => sum + item.counted, 0);
     const reconciled = complete && cents(counted) === cents(result.totalAssets)
         && cents(Math.max(0, counted - result.totalLiabilities)) === cents(result.netZakatableWealth);
-    const overrides = calculateRateOverrides(data, ZAKAT_PRESETS[data.madhab]);
+    const preset = ZAKAT_PRESETS[data.madhab];
+    const overrides = calculateRateOverrides(data, preset);
     const assumptions: string[] = [];
     if (retirementAccessNote(input)) assumptions.push('Retirement calculation assumes you are under 59½.');
     if (input.gold_grams && input.gold_karat === undefined) assumptions.push('Gold by weight is valued as pure (24 karat).');
-    if (input.first_retirement_access_year && data.madhab === 'bradford' && result.enhancedBreakdown.retirement.total > 0) {
+    const isFirstAccess = isFirstAccessAssessment(data, preset);
+    if (input.first_retirement_access_year && isFirstAccess && result.enhancedBreakdown.retirement.total > 0) {
         assumptions.push('First year of penalty-free retirement access.');
+    }
+    const pastYears = pastYearsNote(input, data, result);
+    if (pastYears) assumptions.push(pastYears);
+    const deductsTax = preset.assets.retirement.zakatability === 'net_accessible' || isFirstAccess;
+    if (data.rothIRAEarnings && deductsTax && getRetirementAge(data) >= 59.5) {
+        assumptions.push('Roth earnings are counted without income tax, which assumes your first Roth IRA is at least 5 years old. If it is newer, you would owe tax on them.');
     }
     return {
         reconciled,

@@ -5,15 +5,15 @@ import type { SessionAssetType, ZakatSessionState } from './store.js';
 /** What each basic category means. Everything else is a detailed entry under its own calculate_zakat field name. */
 export const SESSION_CATEGORIES: Record<SessionAssetType, string> = {
     cash: 'Cash and bank balances',
-    gold: 'Investment gold (coins, bars) in USD, not jewelry',
+    gold: 'Investment gold (coins, bars, funds that hold gold) in USD, not jewelry',
     silver: 'Investment silver in USD, not jewelry',
-    stocks: 'Stocks and funds held long term, not active trades',
+    stocks: 'Stocks and stock funds held long term, not active trades or bonds',
     retirement: 'One combined vested retirement balance',
     loans: 'Debts due now, such as credit cards',
 };
 
 type Basic = 'cash' | 'gold_value' | 'silver_value' | 'stocks' | 'retirement_total' | 'loans';
-type NotAnAmount = 'over_59_half' | 'first_retirement_access_year' | 'gold_karat';
+type NotAnAmount = 'over_59_half' | 'first_retirement_access_year' | 'gold_karat' | 'bad_debt_years';
 export type DetailField = Exclude<keyof typeof financialFields, Basic | NotAnAmount>;
 
 /** Another way to enter a basic category. findConflict rejects both at once, so one replaces the other. */
@@ -38,6 +38,7 @@ const MAY_BE_INSIDE: Record<Exclude<DetailField, keyof typeof ALTERNATIVE_TO>, S
     staked_assets: null,
     staked_rewards: null,
     liquidity_pool: null,
+    bonds: 'stocks',
     active_trading: 'stocks',
     reits: 'stocks',
     dividends: 'cash',

@@ -149,7 +149,7 @@ describe('guided sessions', () => {
 const DETAILS: Record<string, [amount: number, related?: string]> = {
     gold_grams: [100, 'gold'], gold_jewelry: [5000, 'gold'], silver_grams: [2500, 'silver'], silver_jewelry: [900, 'silver'],
     crypto: [12000], crypto_trading: [4000], staked_assets: [7000], staked_rewards: [300], liquidity_pool: [6000],
-    active_trading: [40000, 'stocks'], reits: [9000, 'stocks'], dividends: [800, 'cash'],
+    bonds: [25000, 'stocks'], active_trading: [40000, 'stocks'], reits: [9000, 'stocks'], dividends: [800, 'cash'],
     roth_ira_contributions: [15000, 'retirement'], roth_ira_earnings: [5000, 'retirement'],
     traditional_ira: [60000, 'retirement'], four_oh_one_k: [80000, 'retirement'], hsa_balance: [3000],
     revocable_trust: [50000], irrevocable_trust: [20000],
@@ -250,7 +250,7 @@ describe('detailed amounts in a guided session', () => {
 
     it('accounts for every calculate_zakat amount, as a basic category or a detail', () => {
         const basic = ['cash', 'gold_value', 'silver_value', 'stocks', 'retirement_total', 'loans'];
-        const answers = ['over_59_half', 'first_retirement_access_year', 'gold_karat'];
+        const answers = ['over_59_half', 'first_retirement_access_year', 'gold_karat', 'bad_debt_years'];
         expect([...basic, ...answers, ...DETAIL_FIELDS].sort()).toEqual(Object.keys(financialFields).sort());
         expect(Object.keys(DETAILS).sort()).toEqual([...DETAIL_FIELDS].sort());
     });

@@ -142,6 +142,10 @@ export function explainChange(before: EstimateBasis, after: EstimateBasis): Chan
     if (before.input.gold_grams && after.input.gold_grams && karat(before) !== karat(after)) {
         changed.push(`Gold purity: ${karat(before)} to ${karat(after)} karat`);
     }
+    const years = ({ input }: EstimateBasis) => input.bad_debt_years ?? 1;
+    if (before.input.bad_debt_recovered && after.input.bad_debt_recovered && years(before) !== years(after)) {
+        changed.push(`Years the repaid debt was owed: ${years(before)} to ${years(after)}`);
+    }
     if (before.madhab !== after.madhab) {
         changed.push(`Method: ${ZAKAT_PRESETS[before.madhab].meta.name} to ${ZAKAT_PRESETS[after.madhab].meta.name}`);
     }

@@ -46,6 +46,7 @@ How each amount that `calculate_zakat` accepts is entered in a guided session (`
 | `staked_rewards` | Detail | |
 | `liquidity_pool` | Detail | |
 | `stocks` | Basic: `stocks` | |
+| `bonds` | Detail | May already be inside `stocks` |
 | `active_trading` | Detail | May already be inside `stocks` |
 | `reits` | Detail | May already be inside `stocks` |
 | `dividends` | Detail | May already be inside `cash` |
@@ -68,6 +69,7 @@ How each amount that `calculate_zakat` accepts is entered in a guided session (`
 | `livestock` | Detail | |
 | `good_debt_owed` | Detail | |
 | `bad_debt_recovered` | Detail | May already be inside `cash` |
+| `bad_debt_years` | Not in a session. Send it to `calculate_zakat` with the finished amounts | |
 | `loans` | Basic: `loans` | |
 | `unpaid_bills` | Detail | May already be inside `loans` |
 | `monthly_mortgage` | Detail, one month's payment | May already be inside `loans` |

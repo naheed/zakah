@@ -55,7 +55,9 @@ export function calculateRetirementAccessible(
     taxRate: number,
     config: ZakatMethodologyConfig,
     withdrawalAllowed: boolean = true,
-    withdrawalLimit: number = 1.0
+    withdrawalLimit: number = 1.0,
+    /** Roth earnings: they can be withdrawn without income tax from 59½ */
+    taxFree: boolean = false
 ): number {
     const rules = config.assets.retirement;
 
@@ -131,7 +133,7 @@ export function calculateRetirementAccessible(
     const penalty = isUnderAge ? (rules.penalty_rate ?? 0.10) : 0;
 
     // Tax rate: user-provided or flat rate override
-    const effectiveTaxRate = rules.tax_rate_source === 'flat_rate' ? 0.30 : taxRate;
+    const effectiveTaxRate = taxFree && !isUnderAge ? 0 : rules.tax_rate_source === 'flat_rate' ? 0.30 : taxRate;
 
     // Net factor = 1 - (tax + penalty), floored at 0
     const netFactor = Math.max(0, 1 - (effectiveTaxRate + penalty));
@@ -163,7 +165,8 @@ export function isFirstAccessAssessment(data: ZakatFormData, config: ZakatMethod
 
 /**
  * Zakatable amount of a tax-deferred balance, or of Roth earnings (taxFree: no income tax is
- * owed on them once they are accessible).
+ * owed on them from 59½, 26 U.S.C. § 408A(d)). This assumes that the person's first Roth IRA is at
+ * least five years old, which nobody asks them.
  */
 export function calculateRetirementZakatable(
     balance: number,
@@ -176,11 +179,11 @@ export function calculateRetirementZakatable(
         const taxRate = config.assets.retirement.tax_rate_source === 'flat_rate' ? 0.30 : data.estimatedTaxRate;
         return balance * Math.max(0, 1 - taxRate);
     }
-    return calculateRetirementAccessible(balance, getRetirementAge(data), data.estimatedTaxRate, config, data.retirementWithdrawalAllowed, data.retirementWithdrawalLimit);
+    return calculateRetirementAccessible(balance, getRetirementAge(data), data.estimatedTaxRate, config, data.retirementWithdrawalAllowed, data.retirementWithdrawalLimit, taxFree);
 }
 
 const FUND_LABELS: Record<FundType, string> = {
-    equity: 'Equity', shariah: 'Shariah', property: 'Property', mixed: 'Mixed Assets', fixed_income: 'Bonds', gold: 'Gold',
+    equity: 'Equity', shariah: 'Shariah', property: 'Property', mixed: 'Mixed Assets', fixed_income: 'Bond', gold: 'Gold',
 };
 
 function fundItems(amounts: FundAmounts | undefined, suffix: string, rateOf: (type: FundType) => number): AssetItem[] {

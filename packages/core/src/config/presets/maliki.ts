@@ -41,7 +41,7 @@ export const MALIKI_CONFIG: ZakatMethodologyConfig = {
     meta: {
         id: 'maliki-standard',
         name: 'Maliki',
-        version: '1.0.0',
+        version: '1.1.0',
         zmcs_version: '1.0.0',
         author: 'ZakatFlow Official',
         description: 'Classical Maliki: jewelry exempt, 12-month debt deduction, commercial debt ring-fenced to business assets, 100% investments.',
@@ -156,12 +156,13 @@ export const MALIKI_CONFIG: ZakatMethodologyConfig = {
         },
 
         debts_owed_to_user: {
-            good_debt_rate: 1.0,
+            // al-Mawsu'a al-Fiqhiyya 23/238-239, quoted at https://islamqa.info/ar/125854
+            good_debt_rate: 0.0,
             bad_debt_rate: 0.0,
             bad_debt_on_recovery: true,
-            description: 'Good debts (on a solvent, acknowledging debtor) are zakatable. Bad debts (māl ḍimār — doubtful recovery) are not zakatable until actually recovered.',
-            scholarly_basis: "Imam Malik in Al-Mudawwana: debts owed by an insolvent or absent debtor are classified as māl ḍimār (inaccessible wealth). No Zakat is due on them until recovered. Upon recovery, one year's Zakat is paid (not retroactive). Khalil in Mukhtasar: \"He pays Zakat for one year only\" upon recovery of a long-lost debt.",
-            tooltip: 'Good debts zakatable. Bad debts upon recovery only.',
+            description: 'Personal loans are not zakatable while they are owed to you, even when you expect to be repaid. Zakat is due once, for one year, when the money comes back. Money that customers owe a trading business is counted every year, under business assets.',
+            scholarly_basis: "Al-Mawsu'a al-Fiqhiyya 23/238-239: in the Maliki school a trader's receivables are assessed every year, but money that was lent is assessed for one year, when it is received. Imam Malik in Al-Mudawwana: debts owed by an insolvent or absent debtor are classified as māl ḍimār (inaccessible wealth). No Zakat is due on them until recovered. Upon recovery, one year's Zakat is paid (not retroactive). Khalil in Mukhtasar: \"He pays Zakat for one year only\" upon recovery of a long-lost debt.",
+            tooltip: 'Personal loans count once, when they are repaid.',
         },
 
         trusts: {
@@ -179,7 +180,7 @@ export const MALIKI_CONFIG: ZakatMethodologyConfig = {
             deductible: true,
             types: {
                 housing: '12_months',
-                student_loans: 'current_due',
+                student_loans: '12_months',
                 credit_cards: 'full',
                 living_expenses: 'current_due',
                 insurance: 'current_due',

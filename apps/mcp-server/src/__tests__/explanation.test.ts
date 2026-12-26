@@ -41,7 +41,45 @@ async function compare(args: Record<string, unknown>) {
     return { rows, differences };
 }
 
+describe('a bad debt that is repaid', () => {
+    const args = { cash: 100000, bad_debt_recovered: 10000 };
+
+    it('is due for every year it was owed with the Shafi\'i method only', async () => {
+        const { rows } = await compare({ ...args, bad_debt_years: 5, methodologies: ['shafii', 'hanafi', 'maliki'] });
+        expect(rows[0].zakatDue).toBeCloseTo(2500 + 250 + 243.75 + 237.65625 + 231.71484375 + 225.92197265625, 6);
+        expect(rows.slice(1).map(row => row.zakatDue)).toEqual([2750, 2750]);
+        expect(rows[0].breakdown.assumptions.join()).toContain('$939.04 for 4 earlier years');
+        expect(rows.slice(1).flatMap(row => row.breakdown.assumptions)).toEqual([]);
+    });
+
+    it('says that one year was counted when the years are missing', async () => {
+        const said = async (extra: object) => {
+            const { content } = await client.callTool({ name: 'calculate_zakat', arguments: { ...args, madhab: 'shafii', ...extra } });
+            return (content as { text: string }[])[0].text;
+        };
+        expect(await said({})).toContain('counted for one year');
+        expect(await said({ bad_debt_years: 1 })).not.toContain('counted for one year');
+        expect(await said({ bad_debt_years: 3 })).toContain('for 2 earlier years');
+        expect(await said({ bad_debt_years: 3 })).not.toContain('stop counting');
+        const { zakatDue: _due, nisab } = await call('calculate_zakat', { cash: 0, madhab: 'shafii' }) as { zakatDue: number; nisab: number };
+        expect(await said({ cash: 0, bad_debt_recovered: Math.ceil(nisab), bad_debt_years: 5 })).toContain('stop counting');
+        expect(await said({ madhab: 'bradford' })).not.toContain('counted for one year');
+    });
+});
+
 describe('calculation explanations', () => {
+    it.each([
+        ['amja', { over_59_half: true }, 10000, true],
+        ['amja', { over_59_half: false }, 6500, false],
+        ['bradford', { over_59_half: true }, 3000, false],
+        ['bradford', { first_retirement_access_year: true }, 10000, true],
+        ['tahir_anwar', { over_59_half: true }, 10000, false],
+    ])('counts Roth earnings under %s with %o, and says when it assumes the 5-year rule is met', async (madhab, access, counted, assumed) => {
+        const { breakdown } = await call('calculate_zakat', { cash: 50000, roth_ira_earnings: 10000, madhab, ...access }) as Row;
+        expect(breakdown.items.find(item => item.id === 'roth_ira_earnings')?.counted).toBeCloseTo(counted);
+        expect(breakdown.assumptions.some(line => /first Roth IRA is at least 5 years old/.test(line))).toBe(assumed);
+    });
+
     it('reports assessed amounts and exemptions, with pair changes matching direct calculations', async () => {
         const args = { cash: 15000, stocks: 50000, gold_jewelry: 5000 };
         const { rows, differences } = await compare({ ...args, methodologies: ['hanafi', 'shafii', 'bradford'] });
@@ -99,7 +137,7 @@ describe('calculation explanations', () => {
         expect(explainResult(input, data, result)).toMatchObject({ reconciled: false, items: [] });
     });
     it.each(Object.keys(ZAKAT_PRESETS))('reconciles every exposed balance independently for %s', (method) => {
-        const fields = Object.keys(financialFields).filter(field => !['over_59_half', 'first_retirement_access_year', 'gold_karat'].includes(field));
+        const fields = Object.keys(financialFields).filter(field => !['over_59_half', 'first_retirement_access_year', 'gold_karat', 'bad_debt_years'].includes(field));
         expect(fields.length).toBeGreaterThan(30);
         for (const field of fields) {
             const args = { cash: 12345.67, [field]: 123.45 };

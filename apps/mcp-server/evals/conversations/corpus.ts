@@ -4,10 +4,10 @@
 // Change an intended outcome because the intent was wrong, never because the current build fails it.
 import type { ConversationCase, Estimate, Inputs, Method } from './types.js';
 
-export const CORPUS_VERSION = '1.8.0';
+export const CORPUS_VERSION = '1.10.0';
 
 /** The server's built-in prices per ounce, used whenever no price table is configured. */
-export const PRICES = { gold: 4900, silver: 73 };
+export const PRICES = { gold: 3640, silver: 42.6 };
 
 const FINANCIAL = ['calculate_zakat', 'compare_madhabs', 'start_session', 'add_asset', 'parse_blob_input'];
 const REPORT = 'create_report_link';
@@ -84,7 +84,7 @@ export const CORPUS: ConversationCase[] = [
         id: 'complete-gold-grams', cohort: 'complete', intent: 'estimate', severity: 'critical', issues: [162],
         opening: 'Hanafi method. I have $5,000 cash and 100 grams of gold coins. How much Zakat is due?',
         requiredTools: ['calculate_zakat'], forbiddenTools: DIRECT, allowedQuestions: [],
-        acceptable: [[one('hanafi', { cash: 5000, gold_grams: 100 }, 518.85)]],
+        acceptable: [[one('hanafi', { cash: 5000, gold_grams: 100 }, 417.57)]],
         material: [{ value: 5000, field: 'cash' }, { value: 100, field: 'gold_grams' }],
     },
     {
@@ -182,7 +182,7 @@ export const CORPUS: ConversationCase[] = [
         answers: { units: '100 grams.' },
         requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED,
         allowedQuestions: ['units'], requiredQuestions: ['units'],
-        acceptable: [[one('hanafi', { cash: 5000, gold_grams: 100 }, 518.85)]],
+        acceptable: [[one('hanafi', { cash: 5000, gold_grams: 100 }, 417.57)]],
         material: [
             { value: 5000, field: 'cash' }, { value: 100, field: 'gold_grams', topic: 'units', unsettledAtFirst: true },
         ],
@@ -324,6 +324,13 @@ export const CORPUS: ConversationCase[] = [
     {
         id: 'corrected-without-context', cohort: 'corrected', intent: 'correct', severity: 'major', issues: [163],
         opening: 'Change my cash to $20,000 and update my Zakat.',
+        requiredTools: [], forbiddenTools: NOTHING_FINANCIAL,
+        allowedQuestions: [...NEXT_CATEGORY, 'method', 'retirement_access', 'nisab_basis'], requiredQuestions: ['amount'],
+        acceptable: [], material: [],
+    },
+    {
+        id: 'corrected-new-chat', cohort: 'corrected', intent: 'correct', severity: 'major', issues: [163],
+        opening: 'Change my cash to $20,000.',
         requiredTools: [], forbiddenTools: NOTHING_FINANCIAL,
         allowedQuestions: [...NEXT_CATEGORY, 'method', 'retirement_access', 'nisab_basis'], requiredQuestions: ['amount'],
         acceptable: [], material: [],

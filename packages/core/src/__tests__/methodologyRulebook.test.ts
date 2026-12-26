@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { calculateAllMethodologies, calculateZakat, defaultFormData } from '../zakatCalculations';
-import { ZAKAT_PRESETS } from '../config';
+import { FUND_TYPES, ZAKAT_PRESETS } from '../config';
 import type { EnhancedAssetBreakdown, Madhab, ZakatCalculationResult, ZakatFormData } from '../zakatTypes';
 import {
-    ALL_CATEGORIES_ON, ASSET_FIELDS, ASSET_SHARES, CATEGORY_FLAGS, DEFAULT_NISAB, LIABILITY_FIELDS,
+    ALL_CATEGORIES_ON, ASSET_FIELDS, ASSET_SHARES, CATEGORY_FLAGS, DEFAULT_NISAB, FUND_SHARES, LIABILITY_FIELDS,
     LIABILITY_MULTIPLIERS, MADHABS, NEVER_COUNTED, NISAB_GRAMS, NOT_MONEY, expectedZakat,
 } from './methodologyRulebook';
 
@@ -46,6 +46,12 @@ describe.each(MADHABS)('%s', (madhab) => {
             expect(result.zakatDue).toBeCloseTo(expectedZakat(madhab, amounts, { over59Half }).zakatDue, 4);
             expectBreakdownToMatch(result);
         });
+    });
+
+    it.each(FUND_TYPES)('counts the right share of a long-term %s fund', (type) => {
+        const result = run({ madhab, cashOnHand: 100_000, investmentFunds: { [type]: 10_000 } });
+        expect(result.totalAssets).toBeCloseTo(100_000 + 10_000 * FUND_SHARES[type][madhab], 4);
+        expectBreakdownToMatch(result);
     });
 
     it.each(LIABILITY_FIELDS)('deducts the right amount for %s', (field) => {
@@ -127,6 +133,39 @@ describe.each(MADHABS)('%s', (madhab) => {
             expect(result.zakatDue, context).toBeCloseTo(expected.zakatDue, 4);
             expectBreakdownToMatch(result);
         }
+    });
+});
+
+describe('a bad debt that is repaid after five years', () => {
+    // The Shafi'i example in https://islamqa.org/shafii/qibla-shafii/33536/ : 250, then 243.75, and so on
+    const repaid = { cashOnHand: 100_000, badDebtRecovered: 10_000, badDebtYears: 5 };
+    const allYears = 250 + 243.75 + 237.65625 + 231.71484375 + 225.92197265625;
+
+    it.each(MADHABS)('is due for the right years in %s', (madhab) => {
+        const result = run({ madhab, ...repaid });
+        expect(result.totalAssets).toBeCloseTo(110_000, 4);
+        expect(result.zakatDue).toBeCloseTo(2_500 + (madhab === 'shafii' ? allYears : 250), 6);
+        expect(result.pastYears).toEqual(madhab === 'shafii' ? { years: 4, zakat: expect.closeTo(allYears - 250, 6) } : undefined);
+        expectBreakdownToMatch(result);
+    });
+
+    it('stops at the year that starts below nisab', () => {
+        const nisab = run({ madhab: 'shafii' }).nisab;
+        const owed = (badDebtRecovered: number, cashOnHand = 0) => run({ madhab: 'shafii', badDebtRecovered, cashOnHand, badDebtYears: 5 });
+        expect(owed(nisab)).toMatchObject({ zakatDue: expect.closeTo(nisab * 0.025, 6) });
+        expect(owed(nisab).pastYears).toBeUndefined();
+        const twoYears = nisab / 0.975 + 1;
+        expect(owed(twoYears).pastYears).toEqual({ years: 1, zakat: expect.closeTo(twoYears * 0.975 * 0.025, 6) });
+        // Other wealth counts towards the nisab too
+        expect(owed(1_000, nisab * 2).pastYears?.years).toBe(4);
+    });
+
+    it('is due once when no earlier years apply', () => {
+        for (const data of [{ badDebtYears: undefined }, { badDebtYears: 1 }, { badDebtYears: 0 }, { badDebtYears: 1.9 }]) {
+            expect(run({ madhab: 'shafii', ...repaid, ...data }).zakatDue).toBeCloseTo(2_750, 6);
+        }
+        expect(run({ madhab: 'shafii', ...repaid, hasDebtOwedToYou: false }).zakatDue).toBeCloseTo(2_500, 6);
+        expect(run({ madhab: 'shafii', badDebtRecovered: 100, badDebtYears: 5 }).zakatDue).toBe(0);
     });
 });
 

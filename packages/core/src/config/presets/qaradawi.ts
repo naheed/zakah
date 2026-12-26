@@ -70,8 +70,8 @@ export const QARADAWI_CONFIG: ZakatMethodologyConfig = {
     meta: {
         id: 'qaradawi-fiqh-alzakah-v1',
         name: 'Dr. Yusuf Al-Qaradawi (Fiqh al-Zakah)',
-        version: '1.0.0',
-        zmcs_version: '1.0.0',
+        version: '1.1.0',
+        zmcs_version: '1.2.0',
         author: 'ZakatFlow Official (based on Fiqh al-Zakah by Dr. Yusuf Al-Qaradawi)',
         description: 'The most comprehensive modern Zakat treatise. Combines classical scholarship with progressive ijtihād: jewelry exempt (paying recommended), 30% proxy for passive investments, 10% on rental income (agricultural analogy), net-accessible retirement, 12-month debt rule, gold Nisab standard.',
         ui_label: 'Al-Qaradawi (Fiqh al-Zakah)',
@@ -148,15 +148,18 @@ export const QARADAWI_CONFIG: ZakatMethodologyConfig = {
                 description: 'Al-Qaradawi distinguishes between company types. COMMERCIAL companies: Zakat on underlying zakatable assets (cash, inventory, receivables) at 2.5% — approximated via 30% proxy (AAOIFI).',
                 scholarly_basis: 'Derived from "Fiqh al-Zakah": Deduction of fixed assets allowed. The 30% rule is a modern application of estimating the zakatable "growth" portion of a mixed entity.',
             },
+            // Bonds: Fiqh al-Zakah, as summarized in https://ejournal.uin-malang.ac.id/index.php/jurisdictie/article/download/1734/pdf
+            // Gold funds: our reading of the full rate on investment gold
+            fund_rates: { fixed_income: 1.0, gold: 1.0 },
             reits_rate: 0.30,
             dividends: {
                 zakatable: true,
                 deduct_purification: true,
                 description: 'Dividend income is zakatable. For purely industrial companies, Al-Qaradawi considers dividends/profits the primary Zakat base (10% rate via agricultural analogy). In ZakatFlow, dividends are added to liquid cash and taxed at the standard 2.5% rate.',
             },
-            description: 'Active trading: 100% market value (trade goods). Passive: 30% underlying-assets proxy for commercial companies. Industrial companies: Al-Qaradawi uniquely advocates 10% on net profits (documented, approximated).',
-            scholarly_basis: 'Fiqh al-Zakah classifies stocks using the classical Mudir (active trader, annual valuation) vs. Muhtakir (holder, underlying assets or income) framework. Al-Qaradawi extends this by distinguishing commercial companies (underlying assets) from industrial companies (profit analogy to agriculture).',
-            tooltip: 'Active trading: 100% market value. Passive: 30% proxy for commercial. Industrial: 10% on net profits (approx).',
+            description: 'Active trading: 100% market value (trade goods). Passive: 30% underlying-assets proxy for commercial companies. Bonds, bond funds and funds that hold gold: full value. Industrial companies: Al-Qaradawi uniquely advocates 10% on net profits (documented, approximated).',
+            scholarly_basis: 'Fiqh al-Zakah classifies stocks using the classical Mudir (active trader, annual valuation) vs. Muhtakir (holder, underlying assets or income) framework. Al-Qaradawi extends this by distinguishing commercial companies (underlying assets) from industrial companies (profit analogy to agriculture). He treats a bond as a debt expected to be repaid, so Zakat is due on its face value and not on its interest.',
+            tooltip: 'Active trading: 100% market value. Passive: 30% proxy for commercial. Industrial: 10% on net profits (approx). Bonds and gold funds: 100%.',
         },
 
         // ── Retirement ──
@@ -235,7 +238,7 @@ export const QARADAWI_CONFIG: ZakatMethodologyConfig = {
             deductible: true,
             types: {
                 housing: '12_months',
-                student_loans: 'current_due',
+                student_loans: '12_months',
                 credit_cards: 'full',
                 living_expenses: '12_months',
                 insurance: 'current_due',
