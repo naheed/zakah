@@ -132,7 +132,7 @@ describe('RetirementStep over-59½ switch', () => {
 });
 
 describe('RetirementStep for someone who left their job at 55 or later', () => {
-  const separation = () => screen.getByRole('switch', { name: /leave this employer at 55/i });
+  const separation = () => screen.getByRole('switch', { name: /leave an employer at 55/i });
 
   it('counts the 401(k) and leaves the IRA exempt for Bradford', () => {
     render(<Harness initial={{ madhab: 'bradford', fourOhOneKVestedBalance: 100000, traditionalIRABalance: 50000 }} />);
@@ -140,6 +140,9 @@ describe('RetirementStep for someone who left their job at 55 or later', () => {
     fireEvent.click(separation());
     expect(screen.getByText(/\$30,000.*30% of market value/)).toBeInTheDocument();
     expect(screen.getByText(/0\.00 \(Exempt\)/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/from that employer/i), { target: { value: '40000' } });
+    expect(calculateZakat(latest).totalAssets).toBeCloseTo(12000);
+    fireEvent.change(screen.getByLabelText(/from that employer/i), { target: { value: '' } });
     fireEvent.click(screen.getByRole('switch', { name: /first Zakat/i }));
     expect(calculateZakat(latest).totalAssets).toBeCloseTo(75000);
     fireEvent.click(separation());
@@ -149,6 +152,6 @@ describe('RetirementStep for someone who left their job at 55 or later', () => {
 
   it.each([['uk_nzf', false], ['tahir_anwar', false], ['hanafi', true]] as const)('is asked in %s only if the config has the rule', (madhab, asked) => {
     render(<Harness initial={{ madhab }} />);
-    expect(!!screen.queryByRole('switch', { name: /leave this employer/i })).toBe(asked);
+    expect(!!screen.queryByRole('switch', { name: /leave an employer/i })).toBe(asked);
   });
 });

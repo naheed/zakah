@@ -161,6 +161,14 @@ function getEmployerPlanAge(data: ZakatFormData, { assets: { retirement: rules }
     return Math.max(age, rules.penalty_free_age ?? DEFAULTS.penalty_free_age, rules.exemption_age ?? DEFAULTS.exemption_age);
 }
 
+/** Zakatable amount of 401(k) and 403(b) plans. Only the part from an employer they left can be penalty-free early. */
+export function calculateEmployerPlansZakatable(data: ZakatFormData, config: ZakatMethodologyConfig): number {
+    const balance = data.fourOhOneKVestedBalance;
+    const fromThatEmployer = Math.min(data.separatedPlanBalance || balance, balance);
+    return calculateRetirementZakatable(fromThatEmployer, data, config, { employerPlan: true })
+        + calculateRetirementZakatable(balance - fromThatEmployer, data, config);
+}
+
 function isPenaltyFreeBySeparation({ employerSeparationAge }: ZakatFormData, { separation_age }: ZakatMethodologyConfig['assets']['retirement']): boolean {
     return !!employerSeparationAge && separation_age !== undefined && employerSeparationAge >= separation_age;
 }
@@ -396,7 +404,7 @@ function calculateAssetCategories(
         zakatablePercent: rothEarningsZakatable / data.rothIRAEarnings
     });
 
-    const fourOhOneKZakatable = calculateRetirementZakatable(data.fourOhOneKVestedBalance, data, config, { employerPlan: true });
+    const fourOhOneKZakatable = calculateEmployerPlansZakatable(data, config);
     if (data.fourOhOneKVestedBalance > 0) retirementItems.push({
         name: '401(k) Vested',
         value: data.fourOhOneKVestedBalance,

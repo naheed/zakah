@@ -16,7 +16,7 @@
  */
 
 import { useState } from "react";
-import { ZakatFormData, defaultFormData, formatCurrency, calculateRetirementZakatable, getRetirementAge, isFirstAccessAssessment } from "@zakatflow/core";
+import { ZakatFormData, defaultFormData, formatCurrency, calculateEmployerPlansZakatable, calculateRetirementZakatable, getRetirementAge, isFirstAccessAssessment } from "@zakatflow/core";
 import { ZAKAT_PRESETS } from "@zakatflow/core";
 import { DEFAULT_CONFIG } from "@zakatflow/core";
 import { retirementContent } from "@/content/steps";
@@ -39,7 +39,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
   const fiqhExplanations = getFiqhExplanations(effectiveConfig);
   const retirementAge = getRetirementAge(data);
   const isUnder59Half = retirementAge < 59.5;
-  const accessible401k = calculateRetirementZakatable(data.fourOhOneKVestedBalance, data, effectiveConfig, { employerPlan: true });
+  const accessible401k = calculateEmployerPlansZakatable(data, effectiveConfig);
   const accessibleIRA = calculateRetirementZakatable(data.traditionalIRABalance, data, effectiveConfig);
   const isHousehold = data.isHousehold;
   const isBradfordMode = data.madhab === 'bradford';
@@ -47,12 +47,14 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
   const isFundShareMode = effectiveConfig.assets.retirement.zakatability === 'underlying_assets';
   const rothContributionsPercent = Math.round((effectiveConfig.assets.retirement.roth_contributions_rate ?? 1) * 100);
   // An employer's plan can be penalty-free before 59½, but an IRA can't
-  const { separation_age: separationAge } = effectiveConfig.assets.retirement;
+  const { separation_age: separationAge, post_threshold_method: laterMethod, post_threshold_rate: laterRate } = effectiveConfig.assets.retirement;
+  const laterPercent = `${Math.round((laterRate ?? 1) * 100)}%`;
+  const laterShare = laterMethod === 'proxy_rate' ? `${laterPercent} of market value` : laterMethod === 'full' ? 'the full balance' : 'the balance after tax';
   const leftEmployer = isUnder59Half && !!separationAge && (data.employerSeparationAge ?? 0) >= separationAge;
   const asksFirstAccessYear = (!isUnder59Half || leftEmployer) && !!effectiveConfig.assets.retirement.first_access_method;
   const isFirstAccess = isFirstAccessAssessment(data, effectiveConfig, { employerPlan: true });
   const fundSharePercent = Math.round((effectiveConfig.assets.retirement.unspecified_fund_rate ?? 1) * 100);
-  const amountNote = isFundShareMode ? `(${fundSharePercent}% of the balance)` : isFirstAccess ? '(One time, after tax)' : isBradfordMode ? '(30% of market value)' : '(After tax/penalty)';
+  const amountNote = isFundShareMode ? `(${fundSharePercent}% of the balance)` : isFirstAccess ? '(One time, after tax)' : isBradfordMode ? `(${leftEmployer && data.separatedPlanBalance ? 'Only the plan of the employer you left' : laterShare})` : '(After tax/penalty)';
   const showBradfordExempt = isBradfordMode && isUnder59Half;
   const show401kExempt = showBradfordExempt && !leftEmployer;
 
@@ -92,9 +94,9 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
               Traditional {leftEmployer ? "IRA" : "401(k)/IRA"} accounts are {isUnder59Half ? (
                 <strong className="text-tertiary">fully exempt</strong>
               ) : (
-                isFirstAccess ? "counted once on the full balance after tax" : "counted at 30% of market value"
+                isFirstAccess ? "counted once on the full balance after tax" : `counted at ${laterShare}`
               )} under this mode.
-              {leftEmployer && ` Your 401(k) or 403(b) is ${isFirstAccess ? "counted once on the full balance after tax" : "counted at 30% of market value"}.`}
+              {leftEmployer && ` The 401(k) or 403(b) of the employer you left is ${isFirstAccess ? "counted once on the full balance after tax" : `counted at ${laterShare}`}.`}
               {` Roth IRA contributions count at ${rothContributionsPercent}% at any age.`}
             </p>
           </div>
@@ -125,7 +127,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
               <div className="h-px bg-border/50" />
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <Label className="text-foreground">Did you leave this employer at {separationAge} or later?</Label>
+                  <Label className="text-foreground">{isHousehold ? "Did you or your spouse leave an employer" : "Did you leave an employer"} at {separationAge} or later?</Label>
                   <p className="text-sm text-muted-foreground">
                     You can then take money out of its 401(k) or 403(b) without the penalty. This doesn't apply to IRAs.
                   </p>
@@ -134,11 +136,21 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
                   checked={leftEmployer}
                   onCheckedChange={(checked) => updateData({
                     employerSeparationAge: checked ? separationAge : undefined,
-                    ...(!checked ? { isFirstRetirementAccessYear: false } : {}),
+                    ...(!checked ? { isFirstRetirementAccessYear: false, separatedPlanBalance: undefined } : {}),
                   })}
-                  aria-label={`Did you leave this employer at ${separationAge} or later`}
+                  aria-label={`Did you leave an employer at ${separationAge} or later`}
                 />
               </div>
+              {leftEmployer && (
+                <CurrencyInput
+                  label="How much of your 401(k) or 403(b) is from that employer?"
+                  description="Leave this empty if all of it is."
+                  householdDescription="Leave this empty if all of it is. Leave out your spouse's plan, unless this applies to them too."
+                  isHousehold={isHousehold}
+                  value={data.separatedPlanBalance ?? 0}
+                  onChange={(value) => updateData({ separatedPlanBalance: value || undefined })}
+                />
+              )}
             </>
           )}
 
@@ -149,7 +161,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
                 <div>
                   <Label className="text-foreground">Is this your first Zakat since these accounts became penalty-free?</Label>
                   <p className="text-sm text-muted-foreground">
-                    {leftEmployer ? "Usually the year you left." : "Usually the year you turn 59½."} Zakat is due once on the full balance after tax. In later years, turn this off and 30% counts.
+                    {leftEmployer ? "Usually the year you left." : "Usually the year you turn 59½."} Zakat is due once on the full balance after tax. In later years, turn this off and {laterShare} counts.
                   </p>
                 </div>
                 <Switch

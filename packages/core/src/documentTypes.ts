@@ -72,6 +72,7 @@ export const fieldToStepMapping: Partial<Record<keyof ZakatFormData, string>> = 
   hsaBalance: "retirement",
   isOver59Half: "retirement",
   employerSeparationAge: "retirement",
+  separatedPlanBalance: "retirement",
   isFirstRetirementAccessYear: "retirement",
 
   // Precious Metals
