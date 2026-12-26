@@ -22,6 +22,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ZAKAT_PRESETS, defaultFormData, type Madhab, type ZakatFormData } from '@zakatflow/core';
 import type { AssetStepProps } from '@/hooks/useDocumentExtraction';
 import * as guide from '@/content/zakatGuide';
+import { getRuleText } from '@/content/methodGuidance';
 import { getFiqhExplanations, type FiqhExplanations } from '@/content/fiqhExplanations';
 import { getMethodName } from '../MethodPicker';
 import { ALL_CATEGORIES_ON } from '../../../../../../packages/core/src/__tests__/methodologyRulebook';
@@ -63,6 +64,11 @@ const PAGES: [string, ComponentType<AssetStepProps>, guide.StepContent, Keys][] 
     ['taxes', TaxStep, guide.taxContent, []],
     ['debts', LiabilitiesStep, guide.liabilitiesContent, ['monthlyLiving', 'mortgageDeduction', 'studentLoans']],
 ];
+/** Where the config explains the page, by the ids of the wizard */
+const METHOD_PAGES: Record<string, string> = {
+    cash: 'liquid-assets', investments: 'investments', retirement: 'retirement', metals: 'precious-metals', crypto: 'crypto', property: 'real-estate',
+    business: 'business', 'money owed': 'debt-owed-to-you', trusts: 'trusts', debts: 'liabilities',
+};
 const METHODS = Object.keys(ZAKAT_PRESETS) as Madhab[];
 
 /** The lines of an explanation as they read on the page */
@@ -95,16 +101,19 @@ const NAMES: Record<Madhab, RegExp> = {
 };
 
 describe.each(METHODS)('every ruling of the %s method can be read in the calculator, and no other method is named', (madhab) => {
-    it.each(PAGES)('%s', (_name, Step, content, keys) => {
+    it.each(PAGES)('%s', (name, Step, content, keys) => {
         const text = readAll(page(Step, { madhab }).container);
-        const intros = content.introByMethodology as Record<string, { summary: string } | undefined> | undefined;
-        if (intros) expect(text).toContain((intros[madhab] ?? intros.balanced)!.summary);
+        const guidance = METHOD_PAGES[name] && getRuleText(ZAKAT_PRESETS[madhab], METHOD_PAGES[name]).guidance;
+        if (guidance) {
+            for (const part of [guidance.why, ...(guidance.sources ?? []).map(({ title }) => title)]) expect(text).toContain(part);
+            expect(text.includes('This reason is our reading')).toBe(guidance.basis === 'our_reading');
+        }
         for (const line of linesOf(guide.getLearnMore(content, ZAKAT_PRESETS[madhab]))) expect(text).toContain(line);
         for (const tip of content.tips ?? []) for (const part of [tip.summary, tip.details, tip.source]) expect(text).toContain(part ?? '');
         const rulings = getFiqhExplanations(ZAKAT_PRESETS[madhab]);
         for (const key of keys) expect(text).toContain(rulings[key].explanation);
-        const guidance = text.split(getMethodName(madhab)!).join('');
-        for (const other of METHODS) if (other !== madhab) expect(guidance).not.toMatch(NAMES[other]);
+        const others = text.split(getMethodName(madhab)!).join('');
+        for (const other of METHODS) if (other !== madhab) expect(others).not.toMatch(NAMES[other]);
     });
 });
 
@@ -155,6 +164,6 @@ describe('the first page', () => {
     });
 
     it('gives the nisab guidance of the chosen method', () => {
-        expect(readAll(start({ madhab: 'qaradawi', nisabStandard: 'gold' }))).toContain("Dr. Al-Qaradawi's view uses the gold standard");
+        expect(readAll(start({ madhab: 'qaradawi', nisabStandard: 'gold' }))).toContain(ZAKAT_PRESETS.qaradawi.thresholds.nisab.guidance!.why);
     });
 });

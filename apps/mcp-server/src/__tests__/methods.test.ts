@@ -92,6 +92,7 @@ describe('get_agent_protocol', () => {
     it.each(MADHAB_IDS)('%s names each section that has no source recorded', async (id) => {
         const rules = JSON.parse((await call('get_agent_protocol', { methodology_id: id })).text);
         const sections = { ...rules.assets, liabilities: rules.liabilities };
+        expect(JSON.stringify(rules)).not.toContain('"guidance":');
         expect(rules.no_scholarly_basis_recorded_for).toEqual(['real_estate', 'trusts']);
         for (const [name, section] of Object.entries(sections)) {
             expect(JSON.stringify(section).includes('scholarly_basis'), name).toBe(!rules.no_scholarly_basis_recorded_for.includes(name));

@@ -100,7 +100,7 @@ export function RetirementStep(props: AssetStepProps) {
   return (
     <AssetStepWrapper
       {...props}
-      content={uk ? getUKPensionContent(retirementContent, rules.zakatability === "underlying_assets") : retirementContent}
+      content={uk ? getUKPensionContent(retirementContent) : retirementContent}
       stepId="retirement"
       showUpload={!uk} // Statement reading only knows US retirement accounts
       uploadLabel="Choose a retirement statement"

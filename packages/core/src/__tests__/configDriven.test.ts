@@ -27,11 +27,12 @@ const NOT_CALCULATED: Record<string, string> = {
 };
 
 type Leaf = { path: string; values: unknown[] };
+/** `guidance` only explains a rule, so it is left out here. Another test checks that it changes nothing. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function leaves(schema: any, path: string[] = [], isOptional = false): Leaf[] {
     const { type, innerType, entries } = schema.def;
     if (innerType) return leaves(innerType, path, isOptional || type === 'optional');
-    if (type === 'object') return Object.entries(schema.shape).flatMap(([key, child]) => leaves(child, [...path, key]));
+    if (type === 'object') return Object.entries(schema.shape).filter(([key]) => key !== 'guidance').flatMap(([key, child]) => leaves(child, [...path, key]));
     if (type === 'string') return [];
     const values = type === 'boolean' ? [true, false] : type === 'enum' ? [...Object.values(entries), ...(isOptional ? [undefined] : [])] : type === 'number' ? [0, 0.5, 1, 45, 70] : [];
     return [{ path: path.join('.'), values }];
@@ -84,6 +85,26 @@ describe('every rule in the schema', () => {
         const rule = RULES.find(rule => rule.path === path);
         expect(rule).toBeDefined();
         expect(changesAResult(rule!)).toBe(false);
+    });
+});
+
+describe('guidance', () => {
+    const errors = (guidance: unknown) => validateConfig(withRule(ZAKAT_PRESETS.hanafi, 'assets.cash.guidance', guidance)).errors;
+    const why = 'A reason.';
+
+    it('needs a source, unless it is our own reading', () => {
+        expect(errors(undefined)).toEqual([]);
+        expect(errors({ why, basis: 'our_reading' })).toEqual([]);
+        expect(errors({ why, basis: 'published', sources: [{ title: 'A book' }] })).toEqual([]);
+        for (const sources of [undefined, []]) expect(errors({ why, basis: 'published', sources })).toEqual([expect.stringMatching(/^assets\.cash\.guidance\.sources: .*at least one source/)]);
+        expect(errors({ why: ' ', basis: 'our_reading' })).toHaveLength(1);
+        expect(errors({ why })).toHaveLength(1);
+        expect(errors({ why, basis: 'published', sources: [{ title: 'A page', url: 'javascript:alert(1)' }] })).toHaveLength(1);
+    });
+
+    it.each(Object.entries(ZAKAT_PRESETS))('changes no result of %s', (_id, config) => {
+        const without = JSON.parse(JSON.stringify(config, (key, value) => key === 'guidance' ? undefined : value));
+        for (const form of FORMS) expect(outcome(form, without)).toBe(outcome(form, config));
     });
 });
 

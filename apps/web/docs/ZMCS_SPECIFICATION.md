@@ -62,6 +62,33 @@ ZMCS configurations serve a dual purpose: they define the calculation rules **an
 
 ---
 
+### Guidance: Why a Rule Is What It Is (v1.3.0)
+
+Every section that supports a `tooltip`, except `meta` and `zakat_rate`, also supports an optional `guidance` object, and so does `assets.illiquid_assets`. The calculator shows it under "Why?", so a new methodology needs no text in the website's code.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `why` | string | Yes | The reason for the rule, in plain words for the person who follows it. |
+| `sources` | array of `{ title, url? }` | If `basis` is `published` | Where the reason is published. A book needs no `url`. |
+| `basis` | `"published"` \| `"our_reading"` | Yes | `published`: the sources give this reason. `our_reading`: the author explains the rule, and readers are told so. |
+
+```json
+"guidance": {
+  "why": "It is enough that you could take the money out, even if you leave it in. What you would lose to tax and penalties isn't yours to count.",
+  "sources": [
+    { "title": "AMJA fatwa 82475, Zakat on 401K & Shares", "url": "https://www.amjaonline.org/fatwa/en/82475/zakat-on-401k-shares" }
+  ],
+  "basis": "published"
+}
+```
+
+**Authoring guidelines:**
+1. Give only the reason. The calculator words what the rule does, with its rates and ages, from the rule itself.
+2. Use plain text, with no page names, layout or HTML.
+3. Leave `guidance` out if you have no reason to give. The calculator then shows only the rule.
+
+---
+
 ## Schema Reference
 
 ### 1. Metadata (`meta`)
@@ -506,7 +533,7 @@ The engine produces an identical output structure regardless of which config was
 
 1. Copy an existing preset file from `packages/core/src/config/presets/`.
 2. Modify the values to match the scholar's rulings.
-3. Add scholarly citations in `description` and `scholarly_basis` fields.
+3. Add scholarly citations in `description` and `scholarly_basis` fields, and the reasons in plain words in `guidance`.
 4. Register the preset in `packages/core/src/config/presets/index.ts`.
 5. The calculator immediately supports the new methodology — **no engine code changes needed**.
 6. Run compliance tests (`zmcs_compliance.test.ts`) to validate.
@@ -540,7 +567,7 @@ ZMCS follows Semantic Versioning (`MAJOR.MINOR.PATCH`). All `1.x` configs (`1.0.
 
 | Version | Date | Changes | Impact on Existing Configs |
 |---------|------|---------|----------------------------|
-| **v1.3.0** | December 26, 2026 | Added optional fields for every rule the calculators used to hold themselves: ages, the flat tax rate, and rates for withdrawals, HSAs, dividends, recovered debts, unvested matches and trusts. Added `retirement.separation_age`, `education_savings` and `meta.country` and `income_rate_after_debts`. `personal_debt.cap` is now enforced. | **None** for built-in presets. A config that sets `cap`, or leaves out `personal_debt.types`, now follows its own rule: the cap applies, and student loans follow `method`. |
+| **v1.3.0** | December 26, 2026 | Added optional fields for every rule the calculators used to hold themselves: ages, the flat tax rate, and rates for withdrawals, HSAs, dividends, recovered debts, unvested matches and trusts. Added `retirement.separation_age`, `education_savings`, `meta.country` and `income_rate_after_debts`, and `guidance` with the reason for a rule. `personal_debt.cap` is now enforced. | **None** for built-in presets. A config that sets `cap`, or leaves out `personal_debt.types`, now follows its own rule: the cap applies, and student loans follow `method`. |
 | **v1.2.0** | December 25, 2026 | Added the `underlying_assets` retirement method with `fund_rates` and `unspecified_fund_rate`, and optional `assets.investments.fund_rates` and `assets.business.service_receivables_rate`. | **None** — every new field is optional, and existing presets calculate the same amounts. |
 | **v1.1.0** | December 24, 2026 | Added optional `assets.retirement.first_access_method` (`"net_of_tax"`) and optional `assets.crypto.liquidity_pool_rate` (defaults to `trading_rate`). Aligned `bradford` preset (`v1.1.0`) with *Simple Zakat Guide* (3rd Ed.). | **None** — both fields are optional with safe defaults; all `1.0.0` presets remain untouched and valid. |
 | **v1.0.1** | February 17, 2026 | Added optional `assets.real_estate.rental_property.income_rate` for multi-rate Zakat calculation (Al-Qaradawi 10% agricultural analogy). | **None** — omitted field uses global rate. |

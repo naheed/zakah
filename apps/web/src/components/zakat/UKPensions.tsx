@@ -33,18 +33,11 @@ const FUNDS: { type: FundType; label: string }[] = [
 ];
 
 /** Replaces the US account names on the retirement step. */
-export function getUKPensionContent(content: StepContent, methodHasRule: boolean): StepContent {
-  const intro = {
-    summary: methodHasRule
-      ? "UK, based on NZF's published guidance: a pension counts at any age, on the share of the fund held in Zakatable assets. That share depends on the type of fund."
-      : "In ZakatFlow, this method covers US retirement accounts. It has no rule for UK pensions.",
-    deepLink: "/methodology#retirement",
-  };
+export function getUKPensionContent(content: StepContent): StepContent {
   return {
     ...content,
     title: "What pensions do you have?",
     subtitle: "Workplace pensions, personal pensions and SIPPs.",
-    introByMethodology: Object.fromEntries(Object.keys(content.introByMethodology ?? {}).map((key) => [key, intro])) as StepContent["introByMethodology"],
     tips: [],
     learnMore: undefined,
   };

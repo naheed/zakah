@@ -15,44 +15,29 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { type Madhab, ZAKAT_PRESETS, type ZakatMethodologyConfig, defaultFormData } from "@zakatflow/core";
+import { type Madhab, ZAKAT_PRESETS, defaultFormData } from "@zakatflow/core";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { getRuleText } from "@/content/methodGuidance";
 import { getPageRule } from "@/content/pageRules";
 import { TOPICS } from "@/lib/topics";
 import { getMethodName, MethodSelect } from "./MethodPicker";
+import { MethodReason } from "./MethodReason";
 import { Why } from "./Why";
 
 const NONE = "none";
 const METHODS = Object.keys(ZAKAT_PRESETS) as Madhab[];
 
-/** The explanation and the source that a method's config gives for a page of the calculator */
-export function getRuleSource({ assets, liabilities }: ZakatMethodologyConfig, stepId: string): { description?: string; scholarly_basis?: string } {
-  switch (stepId) {
-    case "liquid-assets": return assets.cash;
-    case "investments": return assets.investments.passive_investments;
-    case "retirement": return assets.retirement;
-    case "precious-metals": return assets.precious_metals.jewelry;
-    case "crypto": return assets.crypto;
-    case "real-estate": return assets.real_estate;
-    case "business": return assets.business;
-    case "debt-owed-to-you": return assets.debts_owed_to_user;
-    case "trusts": return assets.trusts ?? {};
-    case "illiquid-assets": return assets.illiquid_assets ?? {};
-    case "liabilities": return liabilities.personal_debt;
-    default: return {};
-  }
-}
-
 const SUBJECTS = [...TOPICS.map(({ id, text }) => ({ id: id as string, label: text.label })), { id: "liabilities", label: "What you owe" }];
 
 function Rule({ method, stepId, label }: { method: Madhab; stepId: string; label: string }) {
   const text = getPageRule(stepId, { ...defaultFormData, madhab: method });
-  const { description, scholarly_basis } = getRuleSource(ZAKAT_PRESETS[method], stepId);
-  if (!description) return <p>{text}</p>;
+  const { description, scholarly_basis, guidance } = getRuleText(ZAKAT_PRESETS[method], stepId);
+  if (!description && !guidance) return <p>{text}</p>;
   return (
     <Why text={text} about={`${label}, ${getMethodName(method)}`}>
-      <p>{description}</p>
-      {scholarly_basis && <p><span className="font-semibold">Source:</span> {scholarly_basis}</p>}
+      {guidance && <MethodReason guidance={guidance} />}
+      {description && <p><span className="font-semibold">In detail:</span> {description}</p>}
+      {scholarly_basis && <p><span className="font-semibold">Evidence:</span> {scholarly_basis}</p>}
     </Why>
   );
 }

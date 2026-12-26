@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Reasons come from the method configs] - 2026-12-26
+
+### Changed
+- **"Why?" in the calculator**: The reason for your method's rule now comes from its ZMCS config, with links to the sources. Where we have no published source, it says that this is our reading.
+- **Methodology page**: The reason in plain words comes first, then the details and the evidence.
+
+### Added
+- **ZMCS v1.3.0**: Optional `guidance` for each section, with `why`, `sources` and `basis`. A config that calls a reason published must name a source. A new method now needs no text in the website's code. No Zakat amount changes.
+
+### Fixed
+- **AMJA's source**: The link opened a fatwa about medical care. It now opens the fatwa on 401(k) plans and shares.
+
 ## [Website: reading, sign-in and sharing pages] - 2026-12-26
 
 ### Added

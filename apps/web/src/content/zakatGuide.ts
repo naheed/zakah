@@ -24,7 +24,7 @@
  * This file centralizes all UI text content for consistency and easy updates.
  */
 
-import { ZAKAT_PRESETS, type Madhab, type ZakatMethodologyConfig } from '@zakatflow/core';
+import { ZAKAT_PRESETS, type ZakatMethodologyConfig } from '@zakatflow/core';
 
 /** The general guidance of a page, for someone who follows this method */
 export const getLearnMore = ({ learnMore }: StepContent, method: ZakatMethodologyConfig) =>
@@ -41,50 +41,8 @@ export interface StepContent {
     /** General guidance. What depends on the method is a function of it, so that people only read about their own. */
     content: string | ((method: ZakatMethodologyConfig) => string);
   };
-  /** Methodology-specific intro shown immediately below header */
-  introByMethodology?: {
-    /** For methods without a text of their own. Only what holds for all of them belongs here. */
-    balanced?: {
-      summary: string;
-      deepLink?: string;
-    };
-    bradford?: {
-      summary: string;
-      deepLink?: string;
-    };
-    hanafi?: {
-      summary: string;
-      deepLink?: string;
-    };
-    shafii?: {
-      summary: string;
-      deepLink?: string;
-    };
-    maliki?: {
-      summary: string;
-      deepLink?: string;
-    };
-    hanbali?: {
-      summary: string;
-      deepLink?: string;
-    };
-    amja?: {
-      summary: string;
-      deepLink?: string;
-    };
-    qaradawi?: {
-      summary: string;
-      deepLink?: string;
-    };
-    tahir_anwar?: {
-      summary: string;
-      deepLink?: string;
-    };
-    uk_nzf?: {
-      summary: string;
-      deepLink?: string;
-    };
-  };
+  /** Where to compare what the methods say about this page. The reasons for a method's rules are in its config. */
+  deepLink?: string;
   /** Tips shown with the question. Use 'summary' for always-visible text, 'details' for expandable content */
   tips?: Array<{
     /** Short text always visible (required) */
@@ -133,36 +91,7 @@ export const nisabContent: StepContent = {
   questionNumber: 1,
   title: "What is your Niṣāb standard?",
   subtitle: "This determines the minimum threshold for Zakat obligation.",
-  introByMethodology: {
-    balanced: {
-      summary: "We recommend silver standard to ensure no eligible Zakat is missed. This follows the precautionary principle (aḥwaṭ) used by most relief organizations.",
-      deepLink: "/methodology#nisab",
-    },
-    hanafi: {
-      summary: "The Hanafi school uses silver standard (612.36g) for cash/mixed assets and gold standard for gold holdings only. This ensures Zakat benefits more recipients.",
-      deepLink: "/methodology#nisab",
-    },
-    shafii: {
-      summary: "The Shafi'i preset defaults to the gold standard (85g) for cash and mixed assets, though you can switch to silver in Settings.",
-      deepLink: "/methodology#nisab",
-    },
-    maliki: {
-      summary: "The Maliki preset defaults to the gold standard (85g) for cash and mixed assets, though you can switch to silver in Settings.",
-      deepLink: "/methodology#nisab",
-    },
-    hanbali: {
-      summary: "Hanbali view uses silver standard (595g). Ensures the obligation is met using the more conservative threshold.",
-      deepLink: "/methodology#nisab",
-    },
-    qaradawi: {
-      summary: "Dr. Al-Qaradawi's view uses the gold standard (85g of gold), so that people with modest savings don't owe Zakat.",
-      deepLink: "/methodology#nisab",
-    },
-    uk_nzf: {
-      summary: "UK, based on NZF's published guidance: the silver standard is the default (612.36g). You can switch to gold (87.48g) in Settings.",
-      deepLink: "/methodology#nisab",
-    },
-  },
+  deepLink: "/methodology#nisab",
   learnMore: {
     title: 'What the nisab is',
     content: `The niṣāb is the least wealth on which Zakat is due. Below it, you don't owe Zakat.
@@ -230,28 +159,7 @@ export const liquidAssetsContent: StepContent = {
   questionNumber: 2,
   title: "What are your liquid assets?",
   subtitle: "Cash and money you can access immediately.",
-  introByMethodology: {
-    balanced: {
-      summary: "All cash and bank balances are fully Zakatable. Interest earned is 'impure' money—donate it separately without counting as Zakat.",
-      deepLink: "/methodology#liquid",
-    },
-    hanafi: {
-      summary: "Fiat currency takes the ruling of gold/silver. Your entire closing balance is Zakatable. Interest must be purified and donated separately.",
-      deepLink: "/methodology#liquid",
-    },
-    shafii: {
-      summary: "All liquid assets are fully Zakatable. Interest is impure and must be donated separately to charity.",
-      deepLink: "/methodology#liquid",
-    },
-    maliki: {
-      summary: "Cash and equivalents are fully Zakatable. Interest (Riba) must be purified through charitable donation.",
-      deepLink: "/methodology#liquid",
-    },
-    hanbali: {
-      summary: "All accessible cash is Zakatable. Interest earnings must be donated to charity (not as Zakat).",
-      deepLink: "/methodology#liquid",
-    },
-  },
+  deepLink: "/methodology#liquid",
   learnMore: {
     title: "Liquid Assets & The Fiat Economy",
     content: `The consensus among contemporary scholars is that **fiat currency (USD) takes the ruling of gold and silver** as a store of value. Therefore, the entire closing balance of all liquid accounts on your Zakat date is liable.
@@ -274,44 +182,7 @@ export const investmentsContent: StepContent = {
   questionNumber: 7,
   title: "What investments do you have?",
   subtitle: "Stocks, funds, and brokerage accounts.",
-  introByMethodology: {
-    bradford: {
-      summary: "Long-term investments use the 30% rule (effective 0.75% rate). Only company's liquid assets are Zakatable, not full market cap. Active traders pay on full value.",
-      deepLink: "/methodology#stocks",
-    },
-    qaradawi: {
-      summary: "Long-term investments use the 30% rule (effective 0.75% rate). Only company's liquid assets are Zakatable, not full market cap. Active traders pay on full value.",
-      deepLink: "/methodology#stocks",
-    },
-    hanafi: {
-      summary: "All investments are valued at 100% market value. Unvested RSUs and options you haven't exercised are exempt, because you don't own the shares yet.",
-      deepLink: "/methodology#stocks",
-    },
-    shafii: {
-      summary: "Zakat on 100% of market value for all investments. The company's assets are valued through your share ownership.",
-      deepLink: "/methodology#stocks",
-    },
-    maliki: {
-      summary: "All shares are Zakatable every year at 100% of market value, whether held long term or traded. You don't wait for a sale.",
-      deepLink: "/methodology#stocks",
-    },
-    hanbali: {
-      summary: "Stocks are Zakatable at 100% market value. Intent (Niyyah) is key—trade stocks vs. investment stocks.",
-      deepLink: "/methodology#stocks",
-    },
-    amja: {
-      summary: "Long-term shares are not Zakatable themselves; pay Zakat on the dividends you keep. Active traders pay on full market value.",
-      deepLink: "/methodology#stocks",
-    },
-    tahir_anwar: {
-      summary: "All shares are Zakatable at 100% of market value, whether held long term or traded.",
-      deepLink: "/methodology#stocks",
-    },
-    uk_nzf: {
-      summary: "UK, based on NZF's published guidance: long-term shares count at 25% of their market value, including those in a stocks and shares ISA. Shares you bought to resell count in full.",
-      deepLink: "/methodology#stocks",
-    },
-  },
+  deepLink: "/methodology#stocks",
   learnMore: {
     title: 'Shares, funds and bonds',
     content: ({ assets: { investments: { passive_investments: { rate } } } }) => `Whether you trade shares or keep them says what they are to you.
@@ -349,44 +220,7 @@ export const retirementContent: StepContent = {
   questionNumber: 8,
   title: "What retirement accounts do you have?",
   subtitle: "401(k), IRA, Roth, HSA, and other tax-advantaged accounts.",
-  introByMethodology: {
-    bradford: {
-      summary: "Traditional 401(k)/IRA under 59½ are exempt—early withdrawal penalties make them inaccessible wealth (māl ḍimār). Roth contributions are accessible at any age, so 30% of what you put in is Zakatable.",
-      deepLink: "/methodology#retirement",
-    },
-    hanafi: {
-      summary: "The Hanafi school views retirement accounts as Zakatable on the net accessible amount. Zakat is due on what you could withdraw today (balance minus taxes and penalties).",
-      deepLink: "/methodology#retirement",
-    },
-    shafii: {
-      summary: "Zakat is due on the net accessible amount (balance minus taxes/penalties). Ownership exists despite restrictions.",
-      deepLink: "/methodology#retirement",
-    },
-    maliki: {
-      summary: "Retirement assets are Zakatable on the net accessible amount.",
-      deepLink: "/methodology#retirement",
-    },
-    hanbali: {
-      summary: "Wealth is owned once vested. Calculate Zakat on net accessible value (after tax/penalty deductions).",
-      deepLink: "/methodology#retirement",
-    },
-    amja: {
-      summary: "Zakat is due on what you could withdraw today (balance minus taxes and penalties). Roth contributions are fully Zakatable.",
-      deepLink: "/methodology#retirement",
-    },
-    qaradawi: {
-      summary: "Zakat is due on the net accessible amount (balance minus taxes and penalties). Roth contributions are fully Zakatable.",
-      deepLink: "/methodology#retirement",
-    },
-    tahir_anwar: {
-      summary: "Your full vested balance is Zakatable, including Roth contributions.",
-      deepLink: "/methodology#retirement",
-    },
-    uk_nzf: {
-      summary: "UK, based on NZF's published guidance: pensions count at any age, on the share of the fund held in Zakatable assets. US accounts have no UK fund type, so they count at 27%, the share for an equity fund.",
-      deepLink: "/methodology#retirement",
-    },
-  },
+  deepLink: "/methodology#retirement",
   learnMore: {
     title: 'Retirement accounts and complete ownership',
     content: ({ assets: { retirement, education_savings, investments: { passive_investments: { rate } } } }) => `Zakat is due on what you fully own and can use (milk tām). Tax and penalties on early withdrawals make that hard to judge for retirement accounts.
@@ -425,44 +259,7 @@ export const preciousMetalsContent: StepContent = {
   questionNumber: 9,
   title: "What precious metals do you own?",
   subtitle: "Gold, silver, and other precious metals.",
-  introByMethodology: {
-    bradford: {
-      summary: "Investment bullion is always Zakatable at melt value. Personal jewelry follows the precautionary (Ahwat) approach—enter it separately and we'll include it to be safe.",
-      deepLink: "/methodology#metals",
-    },
-    hanafi: {
-      summary: "All gold and silver is Zakatable at melt value—both investment bullion AND personal jewelry. Gold/silver are inherently 'growing wealth' (Nāmī) regardless of form.",
-      deepLink: "/methodology#metals",
-    },
-    shafii: {
-      summary: "Investment bullion is Zakatable. Personal jewelry for permissible adornment is EXEMPT—unless excessive (beyond local custom/'urf) or held for hoarding.",
-      deepLink: "/methodology#metals",
-    },
-    maliki: {
-      summary: "Investment bullion is Zakatable. Personal jewelry for adornment is EXEMPT. 'Excessive' jewelry (Isrāf) or investment jewelry is Zakatable.",
-      deepLink: "/methodology#metals",
-    },
-    hanbali: {
-      summary: "Investment bullion is Zakatable. Personal jewelry for permissible use is EXEMPT. Jewelry held for investment or hoarding (Kanz) is Zakatable.",
-      deepLink: "/methodology#metals",
-    },
-    amja: {
-      summary: "Investment bullion is Zakatable. Personal jewelry for permissible use is EXEMPT.",
-      deepLink: "/methodology#metals",
-    },
-    qaradawi: {
-      summary: "Investment bullion is Zakatable. Personal jewelry is EXEMPT, though paying on it is recommended; hoarded or excessive jewelry is Zakatable.",
-      deepLink: "/methodology#metals",
-    },
-    tahir_anwar: {
-      summary: "All gold and silver is Zakatable at melt value, both bullion and jewelry you wear.",
-      deepLink: "/methodology#metals",
-    },
-    uk_nzf: {
-      summary: "UK, based on NZF's published guidance: all gold and silver is Zakatable, including jewelry you wear.",
-      deepLink: "/methodology#metals",
-    },
-  },
+  deepLink: "/methodology#metals",
   learnMore: {
     title: 'What counts, and at what value',
     content: ({ assets: { precious_metals: { jewelry } } }) => `Gold and silver are money by nature, so coins and bars always count.
@@ -481,44 +278,7 @@ export const cryptoContent: StepContent = {
   questionNumber: 10,
   title: "What cryptocurrency do you own?",
   subtitle: "Bitcoin, Ethereum, staking, DeFi, and digital assets.",
-  introByMethodology: {
-    bradford: {
-      summary: "Currency coins (BTC/ETH) and traded tokens are Zakatable at market value. Under Sheikh Joe Bradford, DeFi liquidity pool principal is exempt while held (Zakat is due on claimed yield or proceeds upon sale).",
-      deepLink: "/methodology#crypto",
-    },
-    hanafi: {
-      summary: "Any crypto asset with market value that can be exchanged is generally considered 'Māl' (wealth) and is Zakatable at market value.",
-      deepLink: "/methodology#crypto",
-    },
-    shafii: {
-      summary: "Crypto is analogous to currency (thaman) or trade goods. Market value on your Zakat date is fully Zakatable.",
-      deepLink: "/methodology#crypto",
-    },
-    maliki: {
-      summary: "Crypto is Zakatable every year at its full market value, whether you hold or trade it. You don't wait for a sale.",
-      deepLink: "/methodology#crypto",
-    },
-    hanbali: {
-      summary: "Crypto is treated as trade goods if held for profit. Full market value is Zakatable. Staking rewards are Zakatable when vested.",
-      deepLink: "/methodology#crypto",
-    },
-    uk_nzf: {
-      summary: "UK, based on NZF's published guidance: crypto is Zakatable at its full market value on your Zakat date.",
-      deepLink: "/methodology#crypto",
-    },
-    amja: {
-      summary: "AMJA has not ruled on crypto itself, so this method follows the general view: crypto is Zakatable at its full market value on your Zakat date, including what you hold in a liquidity pool. Staking rewards count once you can access them.",
-      deepLink: "/methodology#crypto",
-    },
-    qaradawi: {
-      summary: "By this method, crypto is Zakatable at its full market value on your Zakat date, including what you hold in a liquidity pool. Staking rewards count once you can access them.",
-      deepLink: "/methodology#crypto",
-    },
-    tahir_anwar: {
-      summary: "By this method, crypto is Zakatable at its full market value on your Zakat date, including what you hold in a liquidity pool. Staking rewards count once you can access them.",
-      deepLink: "/methodology#crypto",
-    },
-  },
+  deepLink: "/methodology#crypto",
   learnMore: {
     title: 'What counts as crypto wealth',
     content: ({ assets: { crypto } }) => `**Coins used as money:**
@@ -544,28 +304,7 @@ export const trustsContent: StepContent = {
   questionNumber: 11,
   title: "Do you have any trusts?",
   subtitle: "Revocable trusts, irrevocable trusts, and CLATs.",
-  introByMethodology: {
-    balanced: {
-      summary: "Revocable trusts are fully Zakatable (you own the assets). Irrevocable trusts are only Zakatable if you have access to the principal.",
-      deepLink: "/methodology#trusts",
-    },
-    hanafi: {
-      summary: "Ownership (Milk) is the key. If you control the trust assets, Zakat is due. If ownership is transferred completely to beneficiaries, they pay Zakat.",
-      deepLink: "/methodology#trusts",
-    },
-    shafii: {
-      summary: "Zakat follows ownership. If the trust assets are technically yours to access/revoke, Zakat is mandatory on them.",
-      deepLink: "/methodology#trusts",
-    },
-    maliki: {
-      summary: "Ownership (Milk) determines Zakat. Grantor trusts where you retain control are Zakatable.",
-      deepLink: "/methodology#trusts",
-    },
-    hanbali: {
-      summary: "Emphasis on Niyyah (intent). If you can access/dispose of trust assets, they are Zakatable.",
-      deepLink: "/methodology#trusts",
-    },
-  },
+  deepLink: "/methodology#trusts",
   learnMore: {
     title: "Trusts & The Question of Ownership",
     content: `Trusts require analyzing who holds **Milk** (ownership)—specifically **Raqabah** (legal title) and **Yad** (ability to access).
@@ -592,44 +331,7 @@ export const realEstateContent: StepContent = {
   questionNumber: 12,
   title: "Do you have investment real estate?",
   subtitle: "Property for sale or generating rental income.",
-  introByMethodology: {
-    bradford: {
-      summary: "Rental properties: Pay Zakat on net rental income, not property value. Active flipping: 100% of market value. Inactive land held for investment is exempt annually and assessed once upon sale.",
-      deepLink: "/methodology#realestate",
-    },
-    hanafi: {
-      summary: "Rental property itself is exempt (productive asset). The accumulated rental income is Zakatable. Property for sale, and land held for its price to rise, count at full market value.",
-      deepLink: "/methodology#realestate",
-    },
-    shafii: {
-      summary: "No Zakat on the value of rental property. Zakat is due on the rental income designated for savings. Property for sale, and land held for its price to rise, count at full market value.",
-      deepLink: "/methodology#realestate",
-    },
-    qaradawi: {
-      summary: "Pay 10% of net rental income, by analogy with farmland, and nothing on the property's value. Property held for sale, and land held for its price to rise, count at full market value.",
-      deepLink: "/methodology#realestate",
-    },
-    uk_nzf: {
-      summary: "UK, based on NZF's published guidance: property and land bought to resell, or for its price to rise, count at full market value. For a rental property, only the rent you still hold counts.",
-      deepLink: "/methodology#realestate",
-    },
-    maliki: {
-      summary: "No Zakat on the value of a rental property. Zakat is due on the rental income you still hold. Property for sale, and land held for its price to rise, count at full market value.",
-      deepLink: "/methodology#realestate",
-    },
-    hanbali: {
-      summary: "No Zakat on the value of a rental property. Zakat is due on the rental income you still hold. Property for sale, and land held for its price to rise, count at full market value.",
-      deepLink: "/methodology#realestate",
-    },
-    amja: {
-      summary: "No Zakat on the value of a rental property. Zakat is due on the rental income you still hold. Property for sale, and land held for its price to rise, count at full market value.",
-      deepLink: "/methodology#realestate",
-    },
-    tahir_anwar: {
-      summary: "No Zakat on the value of a rental property. Zakat is due on the rental income you still hold. Property for sale, and land held for its price to rise, count at full market value.",
-      deepLink: "/methodology#realestate",
-    },
-  },
+  deepLink: "/methodology#realestate",
   learnMore: {
     title: 'What the property is for',
     content: ({ assets: { real_estate: { land_banking, rental_property, undecided } } }) => `**A home you live in:**
@@ -655,24 +357,7 @@ export const businessContent: StepContent = {
   questionNumber: 13,
   title: "Do you own a business?",
   subtitle: "Business cash, inventory, and receivables.",
-  introByMethodology: {
-    balanced: {
-      summary: "Zakat is due on current assets (Cash + Inventory + Receivables) minus short-term liabilities. Fixed assets (machines, furniture) are exempt.",
-      deepLink: "/methodology#business",
-    },
-    hanafi: {
-      summary: "Trade goods (Urud al-Tijarah) are Zakatable at current market value. Raw materials and finished goods are included; equipment is exempt.",
-      deepLink: "/methodology#business",
-    },
-    shafii: {
-      summary: "Business assets held for trade are Zakatable: cash, inventory, and money customers owe you. Debts are not taken off.",
-      deepLink: "/methodology#business",
-    },
-    uk_nzf: {
-      summary: "UK, based on NZF's published guidance: business cash, stock, raw materials and unpaid invoices for goods count. Money owed for services does not count until it is paid, so leave it out. Fixed assets do not count.",
-      deepLink: "/methodology#business",
-    },
-  },
+  deepLink: "/methodology#business",
   learnMore: {
     title: "Business Zakat",
     content: ({ liabilities: { method } }) => `**What's Zakatable:**
@@ -698,28 +383,7 @@ export const illiquidAssetsContent: StepContent = {
   questionNumber: 14,
   title: "Do you have illiquid assets for sale?",
   subtitle: "Art, collectibles, or livestock held for sale.",
-  introByMethodology: {
-    balanced: {
-      summary: "Assets held for sale are trade goods—Zakatable at current market value. Items kept for personal enjoyment are exempt.",
-      deepLink: "/methodology#business",
-    },
-    hanafi: {
-      summary: "Trade goods (ʿurūḍ al-tijārah) are Zakatable at year-end market value. Personal collectibles are exempt.",
-      deepLink: "/methodology#business",
-    },
-    shafii: {
-      summary: "Trade goods are Zakatable annually at market value. Personal use items (qunya) are exempt.",
-      deepLink: "/methodology#business",
-    },
-    maliki: {
-      summary: "Items you hold to sell are Zakatable every year at market value. You don't wait for a sale. Items kept for personal use are exempt.",
-      deepLink: "/methodology#business",
-    },
-    hanbali: {
-      summary: "Trade goods are Zakatable at year-end market value. Intent to sell is key—changing intent to personal use breaks the cycle.",
-      deepLink: "/methodology#business",
-    },
-  },
+  deepLink: "/methodology#business",
   learnMore: {
     title: "Illiquid Assets & The Trade Goods Principle",
     content: `If you hold an asset **with the intention to sell for profit**, it's treated as trade goods and is Zakatable at market value.
@@ -744,36 +408,7 @@ export const debtOwedContent: StepContent = {
   questionNumber: 15,
   title: "Do others owe you money?",
   subtitle: "Personal loans you gave to others that you expect to collect.",
-  introByMethodology: {
-    balanced: {
-      summary: "Good debt (collectible) is Zakatable annually. Bad debt (unlikely to be collected) is only Zakatable when actually recovered—for one year only.",
-      deepLink: "/methodology#debts",
-    },
-    hanafi: {
-      summary: "Good debt is Zakatable annually. Money you may never see is not Zakatable, and nothing is due for the past years. Once it is repaid, it counts with your other wealth.",
-      deepLink: "/methodology#debts",
-    },
-    tahir_anwar: {
-      summary: "Good debt is Zakatable annually. Money you may never see is not Zakatable, and nothing is due for the past years. Once it is repaid, it counts with your other wealth.",
-      deepLink: "/methodology#debts",
-    },
-    shafii: {
-      summary: "Good debt is Zakatable annually. For a bad debt that is repaid, the stronger view in the school is Zakat for every year it was owed. Each year counts what is left after the Zakat of the year before.",
-      deepLink: "/methodology#debts",
-    },
-    maliki: {
-      summary: "A personal loan is not Zakatable while it is owed to you. When it is repaid, Zakat is due once, for one year. Money that customers owe your trading business counts every year, so enter it under business.",
-      deepLink: "/methodology#debts",
-    },
-    hanbali: {
-      summary: "Good debt is Zakatable annually. For a bad debt that is repaid, two views are reported from Imam Ahmad: nothing for the past years, or Zakat for all of them. This calculator follows the second, which [Al-Insaf calls the correct view of the school](https://shamela.ws/book/808/213). Each year counts what is left after the Zakat of the year before.",
-      deepLink: "/methodology#debts",
-    },
-    uk_nzf: {
-      summary: "UK, based on NZF's published guidance: loans you expect to get back count now. Unpaid wages, dowry and inheritance count once you receive them.",
-      deepLink: "/methodology#debts",
-    },
-  },
+  deepLink: "/methodology#debts",
   learnMore: {
     title: 'Loans you gave',
     content: `**Good debt:**
@@ -792,44 +427,7 @@ export const liabilitiesContent: StepContent = {
   questionNumber: 16,
   title: "What are your immediate expenses?",
   subtitle: "Debts and expenses that reduce your Zakatable amount.",
-  introByMethodology: {
-    bradford: {
-      summary: "Under Sheikh Joe Bradford, only currently due payments (this month's mortgage, living expenses, and student loan installment, plus credit cards and unpaid bills due now) are deductible. Future installments do not reduce your Zakatable wealth.",
-      deepLink: "/methodology#debts",
-    },
-    hanafi: {
-      summary: "Debts reduce your Zakatable wealth. Enter one month's mortgage and student loan payments, and we deduct the next 12 months of each. We deduct one month of living costs, plus cards and bills in full.",
-      deepLink: "/methodology#debts",
-    },
-    shafii: {
-      summary: "Debts do NOT reduce your Zakatable wealth. Zakat is attached to the asset itself, not your net worth.",
-      deepLink: "/methodology#debts",
-    },
-    maliki: {
-      summary: "Debts are deductible only if you own nothing else beyond your needs that could pay them. We deduct the next 12 months of mortgage and student loan payments, one month of living costs, and cards and bills in full.",
-      deepLink: "/methodology#debts",
-    },
-    hanbali: {
-      summary: "Debts reduce your Zakatable wealth. Enter one month's mortgage and student loan payments, and we deduct the next 12 months of each. We deduct one month of living costs, plus cards and bills in full.",
-      deepLink: "/methodology#debts",
-    },
-    amja: {
-      summary: "Only payments due now are deductible: this month's mortgage, living costs and student loan installment, plus cards and bills in full.",
-      deepLink: "/methodology#debts",
-    },
-    tahir_anwar: {
-      summary: "Deduct what is due now: this month's mortgage, living costs and student loan installment, plus cards and bills in full.",
-      deepLink: "/methodology#debts",
-    },
-    qaradawi: {
-      summary: "Debts due within the coming year are deductible. Enter one month's mortgage, student loan payment and living costs, and we deduct the next 12 months of each.",
-      deepLink: "/methodology#debts",
-    },
-    uk_nzf: {
-      summary: "UK, based on NZF's published guidance: enter one month's mortgage and student loan payments, without the interest, and we deduct the next 12 months of each. Leave out a debt you can comfortably repay after paying Zakat. Bills already due are deducted, but upcoming living costs are not.",
-      deepLink: "/methodology#debts",
-    },
-  },
+  deepLink: "/methodology#debts",
   learnMore: {
     title: 'What lowers your Zakat',
     content: ({ liabilities: { method, personal_debt: { types } } }) => method === 'no_deduction'
