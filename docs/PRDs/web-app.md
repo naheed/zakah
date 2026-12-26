@@ -27,7 +27,7 @@ It also serves **scholars and community leaders** who want to inspect, compare, 
 
 ### R1. Three Entry Paths (Start However You Are Comfortable)
 - **Manual Guided Entry (Quick Estimate or Detailed Wizard):** Walk step-by-step through only the asset categories relevant to your household (progressive disclosure), or enter high-level totals for a fast estimate.
-- **Statement Upload (AI-Assisted Extraction):** Upload bank or brokerage statements to extract balances automatically. Raw files are discarded immediately; users review and confirm every extracted figure before it counts.
+- **Statement Upload (AI-Assisted Extraction):** Upload bank or brokerage statements to extract balances automatically. We do not keep raw files, and Google keeps them for 55 days to detect misuse; users review and confirm every extracted figure before it counts.
 - **Bank Sync (Read-Only):** Connect financial accounts to pull current balances and holdings — read-only access, never login credentials.
 
 ### R2. Transparent Multi-Methodology Calculation & Exploration
@@ -69,7 +69,7 @@ Every major product decision on `zakatflow.org` traces directly to the **"Even O
 
 - **No donation checkout or payment rails:** Users calculate and log their obligation here and donate directly to recipients or charities they choose.
 - **No "optimize for lowest Zakat" nudges:** Methodology comparisons never highlight a cheaper obligation as better.
-- **No storing uploaded PDFs or training AI on user finances:** Statements are extracted ephemerally and discarded.
+- **No storing uploaded PDFs or training AI on user finances:** We do not keep the file. Google Gemini (paid service) keeps it for 55 days to detect misuse, and does not train on it.
 - **No paywalls, premium tiers, or charity affiliate commissions.**
 
 ---

@@ -29,7 +29,7 @@ export const landing = {
         heading: 'Three ways to add your amounts',
         items: [
             { title: 'Type them in', description: 'Answer one page of questions at a time, or enter a few totals for a quick estimate.' },
-            { title: 'Upload a statement', description: 'AI reads the amounts from a bank or investment statement. The file is not kept.' },
+            { title: 'Upload a statement', description: 'AI reads the amounts from a bank or investment statement. We don\'t keep the file.' },
             { title: 'Link a bank', description: 'Sign in, then link your account through Plaid to bring in the balance.' },
         ],
     },
