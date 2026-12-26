@@ -37,7 +37,12 @@ export async function expectZakatDue(page: Page, amount: string): Promise<void> 
     await expect(page.getByTestId('zakat-due-amount')).toHaveText(amount, { timeout: 20000 });
 }
 
+const encodeReport = (formData: Record<string, unknown>) => encodeURIComponent(Buffer.from(JSON.stringify(formData)).toString('base64'));
+
 /** A link like the ones ChatGPT and Claude give people, which opens a finished report. */
-export function reportLink(formData: Record<string, unknown>): string {
-    return `/?data=${encodeURIComponent(Buffer.from(JSON.stringify(formData)).toString('base64'))}&utm_source=chatgpt&utm_medium=widget`;
-}
+export const reportLink = (formData: Record<string, unknown>) =>
+    `/?data=${encodeReport(formData)}&utm_source=chatgpt&utm_medium=widget`;
+
+/** The same, with the amounts after the #, so that the browser doesn't send them to the website's host. */
+export const privateReportLink = (formData: Record<string, unknown>) =>
+    `/?data=1&utm_source=chatgpt&utm_medium=widget#data=${encodeReport(formData)}`;

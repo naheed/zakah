@@ -24,6 +24,7 @@ import { applyFormUpdates } from '@/lib/formUpdates';
 import { addStatements as addStatementsTo, type NewStatement } from '@/lib/statements';
 import { getActiveSteps, getNearestStepIndex, getResultsStepIndex } from '@/lib/wizardSteps';
 import type { PriceSource } from '@/lib/reportPrices';
+import { readReportLink } from '@/lib/reportLink';
 import { ZakatPersistenceContext } from './zakatPersistenceStore';
 
 const STORAGE_KEY = 'zakat-calculator-data';
@@ -61,29 +62,16 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
 
                 // 0. Intercept Deep Link (Report Mode) - Priority 1
                 // This ensures we bypass "Welcome Back" logic if a report is being loaded
-                const searchParams = new URLSearchParams(window.location.search);
-                const deepLinkData = searchParams.get('data');
-
-                if (deepLinkData) {
-                    try {
-                        console.debug('[Persistence] Deep Link detected. Attempting hydration.');
-                        const jsonString = atob(deepLinkData);
-                        const loadedData = JSON.parse(jsonString);
-
-                        // Validate/Safety check? (Basic check)
-                        if (loadedData && typeof loadedData === 'object') {
-                            const reportData = { ...defaultFormData, ...loadedData };
-                            setFormData(reportData);
-                            setStepIndex(getResultsStepIndex(reportData));
-                            setReportReady(true);
-                            setIsLoaded(true);
-                            setHasExistingSession(false); // Disable welcome back
-                            setSavedCalculationId(undefined); // Treat as new/unsaved unless we want to link it
-                            return; // SKIP Local Storage loading
-                        }
-                    } catch (e) {
-                        console.error('[Persistence] Deep link hydration failed, falling back to storage:', e);
-                    }
+                const linked = readReportLink();
+                if (linked) {
+                    const reportData = { ...defaultFormData, ...linked };
+                    setFormData(reportData);
+                    setStepIndex(getResultsStepIndex(reportData));
+                    setReportReady(true);
+                    setIsLoaded(true);
+                    setHasExistingSession(false); // Disable welcome back
+                    setSavedCalculationId(undefined); // Treat as new/unsaved unless we want to link it
+                    return; // SKIP Local Storage loading
                 }
 
                 const stored = localStorage.getItem(STORAGE_KEY);

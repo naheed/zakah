@@ -6,6 +6,8 @@ import { trackEvent, AnalyticsEvents } from '@/lib/analytics';
 import { Madhab } from '@zakatflow/core';
 import { getResultsStepIndex, getNearestStepIndex, getStepLink } from '@/lib/wizardSteps';
 import { isMethod } from '@/lib/methods';
+import { forgetReportLink, hasReportLink, readReportLink } from '@/lib/reportLink';
+import { toast } from '@/hooks/use-toast';
 
 /**
  * Validates if the provided string is a known ZMCS preset ID
@@ -21,6 +23,7 @@ function isValidPreset(id: string | null): boolean {
  * - ?methodology=preset_id (e.g. tahir_anwar)
  * - ?step=step_id (e.g. liquid-assets)
  * - ?step=index (e.g. 2)
+ * - a report link, see lib/reportLink.ts
  */
 export function useCalculatorDeepLink() {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -99,15 +102,10 @@ export function useCalculatorDeepLink() {
         }
 
         // 3. Handle Full Data Hydration (Report View)
-        const encodedData = searchParams.get('data');
-        if (encodedData) {
-            try {
-                const jsonString = atob(encodedData);
-                const loadedData = JSON.parse(jsonString);
-
-                // TODO: Add Zod schema validation here for safety
-
-                console.log(`[DeepLink] Hydrating full state from URL`);
+        if (hasReportLink()) {
+            const loadedData = readReportLink();
+            forgetReportLink();
+            if (loadedData) {
                 // Report links leave out the nisab standard when it is the form default
                 updateFormData({ nisabStandard: defaultFormData.nisabStandard, ...loadedData });
                 setDocuments([]); // They filled in the amounts that were there before
@@ -116,10 +114,12 @@ export function useCalculatorDeepLink() {
                 setStepIndex(getResultsStepIndex({ ...defaultFormData, ...loadedData }));
 
                 trackEvent('DeepLink', AnalyticsEvents.WIZARD.HYDRATE, 'success');
-                newParams.delete('data');
-                paramsChanged = true;
-            } catch (e) {
-                console.error('[DeepLink] Failed to parse data param', e);
+            } else {
+                toast({
+                    title: "This report link doesn't work",
+                    description: 'Part of it is missing or changed. Copy the whole link from your chat and open it again, or ask your assistant for a new one.',
+                    variant: 'destructive',
+                });
             }
         }
 

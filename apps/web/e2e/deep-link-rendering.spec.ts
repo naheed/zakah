@@ -1,7 +1,7 @@
 /** Links into the calculator: reports from ChatGPT and Claude, and links to a methodology or a step. */
 
 import { expect, test } from './fixtures';
-import { expectStep, expectZakatDue, reportLink } from './helpers/wizard-helpers';
+import { expectStep, expectZakatDue, privateReportLink, reportLink } from './helpers/wizard-helpers';
 
 const AHMED = {
     checkingAccounts: 100000,
@@ -49,10 +49,45 @@ test.describe('Report links', () => {
         await expectZakatDue(page, '$500');
     });
 
-    test('a damaged link opens the home page', async ({ page }) => {
-        await page.goto('/?data=not-a-report');
-        await expect(page.getByTestId('start-calculating-button')).toBeVisible();
+    for (const [kind, link] of [['after the #', privateReportLink], ['in the query', reportLink]] as const) {
+        test(`amounts ${kind} leave the address before any other script runs`, async ({ page }) => {
+            const report = { checkingAccounts: 20000, madhab: 'hanafi' };
+            const amounts = Buffer.from(JSON.stringify(report)).toString('base64').replace(/=+$/, '');
+            // The first script after the ones in the page itself
+            await page.route(/link-initialize\.js/, route => route.fulfill({
+                contentType: 'text/javascript', body: 'window.firstAddress = location.href;',
+            }));
+            const sent: string[] = [];
+            page.on('request', request => sent.push(request.url()));
+
+            await page.goto(link(report));
+            await expectZakatDue(page, '$500');
+
+            const address = await page.evaluate(() => (window as unknown as { firstAddress: string }).firstAddress);
+            expect(address).toMatch(/\/\?utm_source=chatgpt&utm_medium=widget$/);
+            expect(sent.filter(url => url.includes(amounts))).toHaveLength(link === reportLink ? 1 : 0);
+        });
+    }
+
+    test('a second link with the amounts after the # opens its own report in the same tab', async ({ page }) => {
+        await page.goto(privateReportLink({ checkingAccounts: 20000, madhab: 'hanafi' }));
+        await expectZakatDue(page, '$500');
+        await page.goto(privateReportLink({ checkingAccounts: 40000, madhab: 'hanafi' }));
+        await expectZakatDue(page, '$1,000');
+        await page.reload();
+        await expectZakatDue(page, '$1,000');
     });
+
+    for (const [problem, link] of [
+        ['a damaged link', '/?data=not-a-report'],
+        ['a link that lost the part after the #', '/?data=1&utm_source=chatgpt&utm_medium=widget'],
+    ]) {
+        test(`${problem} opens the home page and says what to do`, async ({ page }) => {
+            await page.goto(link);
+            await expect(page.getByTestId('start-calculating-button')).toBeVisible();
+            await expect(page.getByText("This report link doesn't work", { exact: true })).toBeVisible();
+        });
+    }
 });
 
 test.describe('Links to a methodology or step', () => {
