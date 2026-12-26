@@ -66,7 +66,7 @@ export function DebtOwedToYouStep(props: AssetStepProps) {
             className="h-[52px] w-24 rounded-lg bg-card px-4 text-lg"
           />
           <p id="bad-debt-years-help" className="text-muted-foreground">
-            Count full years, with this one. Zakat is due for each of them. If you leave it empty, we count one year.
+            Count full years, with this one. Zakat is due for each of them while what is left is above the nisab. If you leave it empty, we count one year.
           </p>
         </div>
       )}

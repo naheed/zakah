@@ -161,5 +161,5 @@ it('names the Zakat for the earlier years of a repaid debt', () => {
         return getZakatFormula(report, calculateZakat(report), format);
     };
     expect(formula()).toBe('2.5% of $100,000');
-    expect(formula(5)).toBe('2.5% of $100,000, plus $939 for the 4 earlier years that a repaid debt was owed to you');
+    expect(formula(5)).toBe('2.5% of $100,000, plus $939 for 4 earlier years that a repaid debt was owed to you');
 });

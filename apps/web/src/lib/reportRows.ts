@@ -80,7 +80,7 @@ export function getReportSum(result: Pick<ZakatCalculationResult, 'totalAssets' 
 export function getPastYearsNote({ pastYears }: Pick<ZakatCalculationResult, 'pastYears'>, format: (amount: number) => string) {
     if (!pastYears) return null;
     const { years, zakat } = pastYears;
-    return `This includes ${format(zakat)} for the ${years === 1 ? 'earlier year' : `${years} earlier years`} that the repaid debt was owed to you.`;
+    return `This includes ${format(zakat)} for ${years === 1 ? '1 earlier year' : `${years} earlier years`} that the repaid debt was owed to you.`;
 }
 
 const LIABILITY_FIELDS = [
@@ -256,7 +256,7 @@ export function getZakatFormula(
     const rent = rentalRate && data.hasRealEstate ? data.rentalPropertyIncome : 0;
     const rate = `${Number((zakatRate * 100).toFixed(3))}%`;
     const earlier = pastYears
-        ? `, plus ${format(pastYears.zakat)} for the ${pastYears.years === 1 ? 'earlier year' : `${pastYears.years} earlier years`} that a repaid debt was owed to you` : '';
+        ? `, plus ${format(pastYears.zakat)} for ${pastYears.years === 1 ? '1 earlier year' : `${pastYears.years} earlier years`} that a repaid debt was owed to you` : '';
     if (!rentalRate || !rent) return `${rate} of ${format(netZakatableWealth)}${earlier}`;
     return `${rate} of ${format(Math.max(0, netZakatableWealth - rent))} and ${toPercent(rentalRate)} of ${format(rent)} in rent${earlier}`;
 }

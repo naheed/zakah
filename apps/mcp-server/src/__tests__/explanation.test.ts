@@ -48,7 +48,7 @@ describe('a bad debt that is repaid', () => {
         const { rows } = await compare({ ...args, bad_debt_years: 5, methodologies: ['shafii', 'hanafi', 'maliki'] });
         expect(rows[0].zakatDue).toBeCloseTo(2500 + 250 + 243.75 + 237.65625 + 231.71484375 + 225.92197265625, 6);
         expect(rows.slice(1).map(row => row.zakatDue)).toEqual([2750, 2750]);
-        expect(rows[0].breakdown.assumptions.join()).toContain('$939.04 for the 4 earlier years');
+        expect(rows[0].breakdown.assumptions.join()).toContain('$939.04 for 4 earlier years');
         expect(rows.slice(1).flatMap(row => row.breakdown.assumptions)).toEqual([]);
     });
 
@@ -59,7 +59,10 @@ describe('a bad debt that is repaid', () => {
         };
         expect(await said({})).toContain('counted for one year');
         expect(await said({ bad_debt_years: 1 })).not.toContain('counted for one year');
-        expect(await said({ bad_debt_years: 3 })).toContain('for the 2 earlier years');
+        expect(await said({ bad_debt_years: 3 })).toContain('for 2 earlier years');
+        expect(await said({ bad_debt_years: 3 })).not.toContain('stop counting');
+        const { zakatDue: _due, nisab } = await call('calculate_zakat', { cash: 0, madhab: 'shafii' }) as { zakatDue: number; nisab: number };
+        expect(await said({ cash: 0, bad_debt_recovered: Math.ceil(nisab), bad_debt_years: 5 })).toContain('stop counting');
         expect(await said({ madhab: 'bradford' })).not.toContain('counted for one year');
     });
 });
