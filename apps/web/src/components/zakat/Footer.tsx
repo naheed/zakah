@@ -17,8 +17,6 @@
 
 import { Link } from "react-router-dom";
 
-import { footer } from "@/content/marketing";
-
 interface FooterProps {
   className?: string;
 }
@@ -27,31 +25,25 @@ export function Footer({ className = "" }: FooterProps) {
   return (
     <footer className={`py-6 px-4 border-t border-border ${className}`}>
       <div className="max-w-4xl mx-auto">
-        {/* Methodology citation + links in one row */}
-        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-muted-foreground mb-3">
-          <span className="w-full text-center sm:w-auto">{footer.methodologyDisclaimer}</span>
-          <span className="hidden sm:inline text-muted-foreground/50">•</span>
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-xs text-muted-foreground mb-3">
           <Link
             to="/methodology"
             className="text-primary hover:underline"
           >
             Methodology
           </Link>
-          <span className="text-muted-foreground/50">•</span>
           <Link
             to="/privacy"
             className="text-primary hover:underline"
           >
             Privacy
           </Link>
-          <span className="text-muted-foreground/50">•</span>
           <Link
             to="/terms"
             className="text-primary hover:underline"
           >
             Terms
           </Link>
-          <span className="text-muted-foreground/50">•</span>
           <Link
             to="/about"
             className="text-primary hover:underline"

@@ -57,6 +57,15 @@ interface SankeyLink {
   type: 'zakat' | 'retained' | 'exempt' | 'liability';
 }
 
+/** Names that fit next to the chart on a phone. */
+const SHORT_NAMES: Record<string, string> = {
+  "Cash & Savings": "Cash",
+  "Precious Metals": "Metals",
+  "Crypto & Digital": "Crypto",
+  "Debt Owed to You": "Owed to you",
+  "Illiquid Assets": "Illiquid",
+};
+
 // Helper to sanitize IDs for Nivo
 const getSafeId = (id: string) => id.replace(/[^a-zA-Z0-9]/g, '_');
 
@@ -305,7 +314,7 @@ export function ZakatSankeyChart({
   // We need tighter margins on mobile.
   const isSmallScreen = (width || 800) < 500;
   const margin = isSmallScreen
-    ? { top: 10, right: 90, bottom: 10, left: 100 } // Compact margins for mobile (increased left for labels)
+    ? { top: 10, right: 108, bottom: 10, left: 118 } // Room for the longest short label and its amount
     : { top: 20, right: 130, bottom: 20, left: 180 }; // Increased left from 130->180 to fit long labels
 
   // Adjust align based on screen size/flow
@@ -380,10 +389,8 @@ export function ZakatSankeyChart({
               if (node.id === "Retained_Wealth") return `Retained\n${val}`;
               if (node.id === "Zakat_Due") return `Zakat\n${val}`;
               if (node.id === "Exempt") return `Exempt\n${val}`;
-              // Truncate long source names
-              const fullName = node.displayName || node.id;
-              const name = fullName.length > 11 ? `${fullName.slice(0, 10).trimEnd()}…` : fullName;
-              return `${name}\n${val}`;
+              const name = node.displayName || node.id;
+              return `${SHORT_NAMES[name] ?? name}\n${val}`;
             }
             // Desktop
             // For Retained Wealth, maybe simplify label
