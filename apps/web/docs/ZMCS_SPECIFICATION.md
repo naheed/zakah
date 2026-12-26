@@ -21,8 +21,8 @@ Any institution, scholar, or community can author a ZMCS configuration to fully 
 | `amja` | AMJA (Assembly of Muslim Jurists of America) | Net-withdrawable retirement, stocks as exploited assets, jewelry exempt, currently-due debts only |
 | `tahir_anwar` | Imam Tahir Anwar (Hanafi) | Full retirement balance (strong ownership), jewelry zakatable, 100% investments, full debt deduction |
 | `qaradawi` | Dr. Al-Qaradawi (Fiqh al-Zakah) | Jewelry exempt (paying recommended), 30% proxy, **10% rental income** (agricultural analogy), net-accessible retirement, 12-month debts, gold Nisab |
-| `hanafi` | Hanafi Classical | Jewelry zakatable, full debt deduction, net-accessible retirement |
-| `shafii` | Shafi'i Classical | Jewelry exempt, NO debt deduction, net-accessible retirement |
+| `hanafi` | Hanafi Classical | Jewelry zakatable, full debt deduction, full vested retirement balance |
+| `shafii` | Shafi'i Classical | Jewelry exempt, NO debt deduction, full vested retirement balance |
 | `maliki` | Maliki Classical | Jewelry exempt, 12-month debts, commercial debt ring-fenced |
 | `hanbali` | Hanbali Classical | Jewelry exempt, full debt deduction |
 
@@ -460,7 +460,8 @@ Defines how debts are deducted from wealth.
 | **Sheikh Joe Bradford** | Exempt (<59.5); first-year net-of-tax (`v1.1.0`), then 30% proxy | $0 |
 | **AMJA** | Net accessible | $65,000 (after 25% tax + 10% penalty) |
 | **Al-Qaradawi** | Net accessible | $65,000 (accessible = zakatable) |
-| **Hanafi/Shafi'i/Maliki/Hanbali** | Net accessible | $65,000 |
+| **Maliki/Hanbali** | Net accessible | $65,000 |
+| **Hanafi/Shafi'i** | Full balance | $100,000 |
 | **Imam Tahir Anwar** | Full balance | $100,000 |
 
 ### Rental Income Treatment (v1.0.1)

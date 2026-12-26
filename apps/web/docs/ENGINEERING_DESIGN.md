@@ -192,7 +192,7 @@ All 9 presets are validated against a comprehensive compliance suite (`zmcs_comp
 - Metadata completeness
 - Jewelry rules per methodology
 - Debt deduction behavior
-- Retirement rules (Bradford exemption, Tahir Anwar full, AMJA net-accessible)
+- Retirement rules (Bradford exemption, Tahir Anwar, Hanafi and Shafi'i full, AMJA net-accessible)
 - Passive investment rates
 - Cross-methodology comparison (ensures distinct Zakat amounts)
 
