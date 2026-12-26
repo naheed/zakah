@@ -26,10 +26,10 @@ interface ReportHeaderProps {
 
 export function ReportHeader({ userName, reportDate, reportId }: ReportHeaderProps) {
     return (
-        <header className="flex flex-col sm:flex-row justify-between items-start mb-10 pb-6 border-b border-border">
+        <header className="flex flex-col sm:flex-row justify-between items-start mb-6 pb-4 sm:mb-10 sm:pb-6 border-b border-border">
             <div>
                 {/* Bismillah */}
-                <div className="font-arabic text-xl text-primary mb-4">بسم الله الرحمن الرحيم</div>
+                <div className="font-arabic text-xl text-primary mb-2 sm:mb-4">بسم الله الرحمن الرحيم</div>
 
                 <h1 className="text-3xl font-extrabold tracking-tight text-foreground leading-none mb-1">
                     {reportDate.getFullYear()} Zakat Record
@@ -39,13 +39,13 @@ export function ReportHeader({ userName, reportDate, reportId }: ReportHeaderPro
                 </p>
             </div>
 
-            <div className="text-left sm:text-right flex flex-col items-start sm:items-end mt-4 sm:mt-0">
-                <div className="mb-2">
+            <div className="text-left sm:text-right flex flex-col items-start sm:items-end mt-2 sm:mt-0">
+                <div className="mb-2 hidden sm:block">
                     <div className="font-bold text-xl text-primary tracking-tight flex items-center gap-2">
                         ZakatFlow
                     </div>
                 </div>
-                <div className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Date Generated</div>
+                <div className="hidden sm:block text-xs font-bold text-muted-foreground uppercase tracking-widest">Date Generated</div>
                 <div className="text-sm font-medium text-foreground">
                     {format(reportDate, "MMM d, yyyy")}
                 </div>

@@ -21,7 +21,7 @@ import { describe, expect, it } from "vitest";
 import { ReportHero } from "./ReportHero";
 
 const show = (madhab: string) =>
-  render(<ReportHero zakatDue={25} totalAssets={1000} totalLiabilities={0} netZakatableWealth={1000} currency="USD" isAboveNisab madhab={madhab} />);
+  render(<ReportHero zakatDue={25} assetsEntered={1000} assetsNotCounted={0} totalLiabilities={0} netZakatableWealth={1000} currency="USD" isAboveNisab madhab={madhab} />);
 
 describe("ReportHero methodology label", () => {
   it.each([

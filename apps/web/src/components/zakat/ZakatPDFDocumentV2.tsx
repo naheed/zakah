@@ -41,7 +41,7 @@ import {
     Path,
 } from "@react-pdf/renderer";
 import { DOMAIN_CONFIG } from "@/lib/domainConfig";
-import { getLiabilityRows, getReportAssets } from "@/lib/reportRows";
+import { getLiabilityRows, getReportAssets, getReportSum } from "@/lib/reportRows";
 import { EnhancedAssetBreakdown, AssetCategory, ZakatFormData, ZakatReport, Madhab, toDay } from "@zakatflow/core";
 // QR code removed for cleaner reports
 import { getAssetRuleExplanations, getMethodologyDisplayName } from "@zakatflow/core";
@@ -224,31 +224,21 @@ const styles = StyleSheet.create({
         padding: 16,
         justifyContent: "center",
     },
-    equationRow: {
+    sumRow: {
         flexDirection: "row",
         justifyContent: "space-between",
-        alignItems: "center",
-        marginBottom: 12,
+        fontSize: 9,
+        marginBottom: 4,
     },
-    equationCol: {
-        alignItems: "flex-start",
+    sumLabel: {
+        color: COLORS.textMuted,
     },
-    eqnLabel: {
-        fontSize: 6,
+    sumTotal: {
+        borderTopWidth: 1,
+        borderTopColor: COLORS.border,
+        paddingTop: 4,
+        marginBottom: 8,
         fontWeight: 700,
-        textTransform: "uppercase",
-        color: COLORS.textLight,
-        marginBottom: 2,
-        letterSpacing: 0.5,
-    },
-    eqnValue: {
-        fontSize: 14,
-        fontWeight: 700,
-        color: COLORS.text,
-    },
-    eqnOperator: {
-        fontSize: 14,
-        color: COLORS.textLight,
     },
     trustRow: {
         flexDirection: "row",
@@ -417,7 +407,8 @@ export interface ZakatPDFDataV2 {
     madhab?: string;
     madhabLabel?: string;
     zakatRate: number;
-    grossAssets: number;
+    assetsEntered: number;
+    assetsNotCounted: number;
     totalZakatableAssets: number;
     totalLiabilities: number;
     netZakatableWealth: number;
@@ -567,21 +558,21 @@ export function ZakatPDFDocumentV2({
 
                     {/* Equation Card */}
                     <View style={styles.equationCard}>
-                        <View style={styles.equationRow}>
-                            <View style={styles.equationCol}>
-                                <Text style={styles.eqnLabel}>Total Wealth</Text>
-                                <Text style={styles.eqnValue}>{formatCompactCurrency(data.grossAssets, data.currency)}</Text>
+                        {[
+                            { label: 'Assets Entered', value: formatCurrency(Math.round(data.assetsEntered), data.currency, 0) },
+                            ...(data.assetsNotCounted > 0
+                                ? [{ label: 'Not Counted', value: `(${formatCurrency(Math.round(data.assetsNotCounted), data.currency, 0)})` }]
+                                : []),
+                            { label: 'Debts Deducted', value: `(${formatCurrency(Math.round(data.totalLiabilities), data.currency, 0)})` },
+                        ].map(({ label, value }) => (
+                            <View key={label} style={styles.sumRow}>
+                                <Text style={styles.sumLabel}>{label}</Text>
+                                <Text>{value}</Text>
                             </View>
-                            <Text style={styles.eqnOperator}>—</Text>
-                            <View style={styles.equationCol}>
-                                <Text style={styles.eqnLabel}>Needs & Liabilities</Text>
-                                <Text style={[styles.eqnValue, { color: COLORS.textMuted }]}>({formatCompactCurrency(data.totalLiabilities, data.currency)})</Text>
-                            </View>
-                            <Text style={styles.eqnOperator}>=</Text>
-                            <View style={styles.equationCol}>
-                                <Text style={styles.eqnLabel}>Wealth to Purify</Text>
-                                <Text style={styles.eqnValue}>{formatCompactCurrency(data.netZakatableWealth, data.currency)}</Text>
-                            </View>
+                        ))}
+                        <View style={[styles.sumRow, styles.sumTotal]}>
+                            <Text>Zakatable Wealth</Text>
+                            <Text>{formatCurrency(Math.round(data.netZakatableWealth), data.currency, 0)}</Text>
                         </View>
 
                         <View style={styles.trustRow}>
@@ -733,6 +724,7 @@ export async function generateZakatPDFV2(
     referralStats?: { totalReferrals: number; totalZakatCalculated: number | null; thresholdMet: boolean }
 ) {
     const { input: data, output: calculations } = report;
+    const reportSum = getReportSum(calculations);
 
     // Create Document Component
     const doc = (
@@ -749,7 +741,8 @@ export async function generateZakatPDFV2(
                 calculationModeLabel: getMethodologyDisplayName(data.madhab || 'bradford'),
                 madhabLabel: getMethodologyDisplayName(data.madhab || 'bradford'),
                 zakatRate: calculations.zakatRate,
-                grossAssets: calculations.totalAssets || 0,
+                assetsEntered: reportSum.entered,
+                assetsNotCounted: reportSum.notCounted,
                 totalZakatableAssets: calculations.netZakatableWealth + calculations.totalLiabilities, // Approx
                 totalLiabilities: calculations.totalLiabilities || 0,
                 netZakatableWealth: calculations.netZakatableWealth || 0,

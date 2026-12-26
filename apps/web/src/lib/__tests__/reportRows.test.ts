@@ -34,7 +34,7 @@ vi.mock('@react-pdf/renderer', () => {
 
 import { ZakatPDFDocumentV2 } from '@/components/zakat/ZakatPDFDocumentV2';
 import { generateCSV, type MetalPricesForExport } from '../csvExport';
-import { getLiabilityRows, getReportAssets } from '../reportRows';
+import { getLiabilityRows, getReportAssets, getReportSum } from '../reportRows';
 
 const total = (values: number[]) => values.reduce((sum, value) => sum + value, 0);
 
@@ -97,9 +97,19 @@ describe.each(MADHABS.flatMap(madhab => [[madhab, false], [madhab, true]] as con
         expect(total(section(rows, 'LIABILITIES DEDUCTED').map(row => Number(row[3])))).toBeCloseTo(result.totalLiabilities, 0);
     });
 
+    it('gets from everything entered to the assets counted', async () => {
+        const { entered, notCounted } = getReportSum(result);
+        expect(entered - notCounted).toBeCloseTo(result.totalAssets);
+        const rows = await exportCsv(data);
+        const amount = (label: string) => Number(rows.find(row => row[0] === label)?.[1]);
+        expect(amount('Assets Entered')).toBeCloseTo(entered, 1);
+        expect(amount('Not Counted')).toBeCloseTo(notCounted, 1);
+        expect(amount('Assets Counted')).toBeCloseTo(result.totalAssets, 1);
+    });
+
     it('names every asset category and debt in the PDF', () => {
         const pdf = textOf(ZakatPDFDocumentV2({
-            data: { ...data, ...result, formData: data, grossAssets: result.totalAssets } as unknown as Parameters<typeof ZakatPDFDocumentV2>[0]['data'],
+            data: { ...data, ...result, formData: data, assetsEntered: 0, assetsNotCounted: 0 } as unknown as Parameters<typeof ZakatPDFDocumentV2>[0]['data'],
         }));
         for (const { cat } of getReportAssets(result.enhancedBreakdown)) expect(pdf).toContain(cat.label);
         for (const { label } of getLiabilityRows(data)) expect(pdf).toContain(label);

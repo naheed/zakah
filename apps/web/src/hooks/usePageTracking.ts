@@ -26,7 +26,13 @@ import { trackPageView } from "../lib/analytics";
 export const usePageTracking = () => {
     const location = useLocation();
 
+    // Calculator steps are counted as events, not as page views
+    const params = new URLSearchParams(location.search);
+    params.delete('step');
+    const search = params.toString();
+    const path = location.pathname + (search && `?${search}`);
+
     useEffect(() => {
-        trackPageView(location.pathname + location.search);
-    }, [location]);
+        trackPageView(path);
+    }, [path]);
 };
