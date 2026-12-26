@@ -14,7 +14,7 @@
 
 # ──────────────────────────────────────────────────────────
 # AHMED-HANAFI-01: Hanafi — Full deductions, jewelry zakatable
-# Expected: Total Assets $390k, Liabilities $32k, Net $358k, Zakat $8,950
+# Expected: Total Assets $460k, Liabilities $32k, Net $428k, Zakat $10,700
 # ──────────────────────────────────────────────────────────
 
 - description: "AHMED-HANAFI-01: Super Ahmed Hanafi Standard"
@@ -50,7 +50,7 @@
 
 # ──────────────────────────────────────────────────────────
 # AHMED-SHAFII-01: Shafi'i — No debt deduction, jewelry exempt
-# Expected: Total Assets $380k, Liabilities $0, Net $380k, Zakat $9,500
+# Expected: Total Assets $450k, Liabilities $0, Net $450k, Zakat $11,250
 # ──────────────────────────────────────────────────────────
 
 - description: "AHMED-SHAFII-01: Super Ahmed Shafi'i Standard"
