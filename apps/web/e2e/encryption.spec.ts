@@ -62,7 +62,7 @@ async function newDevice(browser: Browser, options: BrowserContextOptions, table
 
 async function addAccount(page: Page) {
     await page.goto('/assets/add');
-    await page.getByRole('button', { name: /Access from any device/ }).click();
+    await page.getByRole('radio', { name: 'In my account' }).click();
     await page.getByRole('dialog').getByRole('button', { name: /continue/i }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.getByRole('link', { name: 'Type it in' }).click();
@@ -126,9 +126,9 @@ test('a recovery phrase takes effect when it is confirmed, and then opens a new 
 
     const second = await newDevice(browser, options, tables);
     await second.page.goto('/assets');
-    await second.page.getByPlaceholder(/12 words/).fill(phrase);
+    await second.page.getByLabel('Recovery phrase').fill(phrase);
     await expect(second.page.getByText('Marigold Bank')).toHaveCount(0);
-    await second.page.getByRole('dialog').getByRole('button', { name: /unlock/i }).click();
+    await second.page.getByRole('dialog').getByRole('button', { name: 'Open my data' }).click();
     await expect(second.page.getByText('Marigold Bank').first()).toBeVisible();
     await second.close();
 });
@@ -158,7 +158,7 @@ test('a guest who signs in is asked where to keep their data before anything is 
 
     await signIn(page);
     await page.goto('/donations');
-    await expect(page.getByRole('button', { name: /Access from any device/ })).toBeVisible();
+    await expect(page.getByRole('radio', { name: 'In my account' })).toBeVisible();
     expect(Object.values(tables).flat()).toEqual([]);
 
     await addAccount(page);

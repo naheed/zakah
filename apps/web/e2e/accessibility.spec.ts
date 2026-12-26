@@ -36,7 +36,7 @@ const PAGES: [name: string, path: string, text: string | RegExp][] = [
     ['Methodology', '/methodology', 'The Ahmed Family'],
     ['ZMCS specification', '/methodology/zmcs', 'ZMCS Specification'],
     ['ZMCS contributing guide', '/methodology/zmcs/contributing', 'Contributing a New Methodology'],
-    ['Privacy', '/privacy', 'Key Privacy Highlights'],
+    ['Privacy', '/privacy', 'In short'],
     ['Terms', '/terms', /Last updated/i],
     ['Signed out', '/logout', "You're signed out"],
 ];

@@ -15,20 +15,16 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { motion, useScroll, useSpring } from "framer-motion";
+import type { ReactNode } from "react";
+import { Helmet } from "react-helmet-async";
 
-export function ReadingProgress() {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
-    restDelta: 0.001,
-  });
-
+/** A page that says one thing, such as "You're signed out" */
+export function MessagePage({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <motion.div
-      className="fixed top-0 left-0 right-0 h-1 bg-primary origin-left z-50"
-      style={{ scaleX }}
-    />
+    <main className="mx-auto max-w-2xl px-6 py-12">
+      <Helmet><title>{`${title} | ZakatFlow`}</title></Helmet>
+      <h1 className="text-xl font-semibold text-foreground">{title}</h1>
+      {children}
+    </main>
   );
 }

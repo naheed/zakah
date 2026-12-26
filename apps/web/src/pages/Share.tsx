@@ -23,9 +23,11 @@ import { ReferralWidget } from "@/components/zakat/ReferralWidget";
 export default function Share() {
   return (
     <>
-      <Helmet><title>Share ZakatFlow</title></Helmet>
+      <Helmet><title>Share | ZakatFlow</title></Helmet>
       <main className="mx-auto max-w-2xl px-6 py-12">
-        <ReferralWidget variant="full" title="Share ZakatFlow" />
+        <h1 className="text-xl font-semibold text-foreground">Share ZakatFlow</h1>
+        <p className="mb-8 mt-4 text-muted-foreground">If it helped you, send it to your family and friends.</p>
+        <ReferralWidget />
       </main>
       <Footer />
     </>

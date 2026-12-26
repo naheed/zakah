@@ -16,131 +16,41 @@
  */
 
 import { useState } from 'react';
-import { Lock, CloudCheck, ShieldCheck, X } from '@phosphor-icons/react';
-import { usePrivacyVault } from '@/hooks/usePrivacyVault';
-import { useAuth } from '@/hooks/useAuth';
-import {
-    Sheet,
-    SheetContent,
-    SheetHeader,
-    SheetTitle,
-    SheetDescription,
-    SheetTrigger,
-} from '@/components/ui/sheet';
+import { CloudCheck, Lock } from '@phosphor-icons/react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { cn } from '@/lib/utils';
-import { Separator } from '@/components/ui/separator';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { useAuth } from '@/hooks/useAuth';
+import { usePrivacyVault } from '@/hooks/usePrivacyVault';
 
+/** Says where the person's data is kept */
 export function PrivacyShield() {
     const { user } = useAuth();
-    const { persistenceMode, status } = usePrivacyVault();
+    const { persistenceMode } = usePrivacyVault();
     const [isOpen, setIsOpen] = useState(false);
 
-    // Determine state
-    const isGuest = !user;
-    const isManaged = persistenceMode === 'managed';
-    const isSovereign = persistenceMode === 'sovereign';
-    const isCloud = isManaged || isSovereign || persistenceMode === 'cloud';
-    const isLocalUser = user && (persistenceMode === 'local' || !persistenceMode);
-
-    // Icon & Color Logic
-    let Icon = Lock;
-    let colorClass = "text-muted-foreground";
-    let bgClass = "bg-muted/10";
-    let label = "On this device";
-
-    if (isGuest) {
-        Icon = Lock;
-        colorClass = "text-tertiary";
-        bgClass = "bg-tertiary/10 hover:bg-tertiary/10";
-        label = "On this device";
-    } else if (isSovereign) {
-        Icon = ShieldCheck;
-        colorClass = "text-primary";
-        bgClass = "bg-primary/10 hover:bg-primary/10";
-        label = "In your account";
-    } else if (isManaged) {
-        Icon = CloudCheck;
-        colorClass = "text-primary";
-        bgClass = "bg-primary/5 hover:bg-primary/10";
-        label = "In your account";
-    } else if (isCloud) {
-        Icon = CloudCheck;
-        colorClass = "text-success dark:text-success";
-        bgClass = "bg-success/10 hover:bg-success/20";
-        label = "In your account";
-    } else if (isLocalUser) {
-        Icon = Lock;
-        colorClass = "text-muted-foreground";
-        bgClass = "bg-muted/10 hover:bg-muted/20";
-        label = "On this device";
-    }
+    const isInAccount = !!user && !!persistenceMode && persistenceMode !== 'local';
+    const Icon = isInAccount ? CloudCheck : Lock;
 
     return (
         <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild>
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    className={cn(
-                        "h-12 gap-2 px-3 text-muted-foreground"
-                    )}
-                >
-                    <Icon className="w-4 h-4" weight="fill" />
-                    <span className="font-normal">{label}</span>
+                <Button variant="ghost" size="sm" className="h-12 gap-2 px-3 font-normal text-muted-foreground">
+                    <Icon aria-hidden className="h-4 w-4" weight="fill" />
+                    {isInAccount ? 'In your account' : 'On this device'}
                 </Button>
             </SheetTrigger>
 
-            <SheetContent side="bottom" className="z-[100] rounded-t-lg md:rounded-lg md:mx-auto md:mb-4 md:max-w-sm h-auto min-h-[40vh] border-0 ring-1 ring-border/10">
-                <SheetHeader className="text-left space-y-4">
-                    <div className="flex items-center justify-center w-12 h-12 rounded-full bg-muted/20 mx-auto mb-2">
-                        <Icon className={cn("w-6 h-6", colorClass)} weight="duotone" />
-                    </div>
-
-                    <SheetTitle className="text-center text-lg">
-                        {isGuest ? 'Your data is on this device' : (isCloud ? 'Your data is in your account' : 'Your data is on this device')}
-                    </SheetTitle>
-
-                    <SheetDescription className="text-center text-base">
-                        {isGuest && "It is encrypted in this browser. If you clear the browser's data, it is lost."}
-                        {isCloud && "It is encrypted in this browser before it is saved to your account."}
-                        {isLocalUser && "You are signed in, but chose to keep your data on this device only."}
+            <SheetContent side="bottom" className="z-[100] h-auto space-y-6 rounded-t-lg md:mx-auto md:mb-4 md:max-w-sm md:rounded-lg">
+                <SheetHeader className="text-left">
+                    <SheetTitle>{isInAccount ? 'Your data is in your account' : 'Your data is on this device'}</SheetTitle>
+                    <SheetDescription className="text-base">
+                        {isInAccount ? 'It is encrypted in this browser before it is saved to your account.'
+                            : `It is encrypted in this browser. If you clear the browser's data, it is lost.${user ? '' : ' Sign in to keep it in your account and open it on other devices.'}`}
                     </SheetDescription>
                 </SheetHeader>
-
-                <div className="py-8 space-y-6">
-                    {/* Status Grid */}
-                    <div className="grid grid-cols-2 gap-4">
-                        <div className="p-4 rounded-lg bg-muted/10 space-y-2 border border-border/5">
-                            <p className="text-sm font-semibold text-muted-foreground">Storage</p>
-                            <p className="font-semibold flex items-center gap-2">
-                                {isCloud ? <CloudCheck className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
-                                {isCloud ? 'Cloud' : 'Browser'}
-                            </p>
-                        </div>
-                        <div className="p-4 rounded-lg bg-muted/10 space-y-2 border border-border/5">
-                            <p className="text-sm font-semibold text-muted-foreground">Recovery</p>
-                            <p className="font-semibold flex items-center gap-2">
-                                {isCloud ? <ShieldCheck className="w-4 h-4 text-success" /> : <X className="w-4 h-4 text-tertiary" />}
-                                {isCloud ? 'Active' : 'None'}
-                            </p>
-                        </div>
-                    </div>
-
-                    {/* Hint */}
-                    {isGuest && (
-                        <div className="p-4 rounded-lg bg-primary/5 border border-primary/10 text-sm text-center text-primary">
-                            Sign in to keep it in your account and open it on other devices.
-                        </div>
-                    )}
-                </div>
-
-                <div className="flex justify-center">
-                    <Button variant="outline" className="w-full rounded-full" onClick={() => setIsOpen(false)}>
-                        Got it
-                    </Button>
-                </div>
+                <Button variant="outline" className="h-12 w-full" onClick={() => setIsOpen(false)}>Got it</Button>
+                <Link to="/privacy" onClick={() => setIsOpen(false)} className="block text-center text-primary underline underline-offset-4 hover:no-underline">Privacy Policy</Link>
             </SheetContent>
         </Sheet>
     );

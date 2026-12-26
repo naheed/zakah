@@ -24,13 +24,24 @@ test.describe('Methodology page', () => {
         await expect(page.locator('#stocks')).toBeInViewport({ timeout: 10000 });
     });
 
-    test('shows the Ahmed example, with both tables', async ({ page }) => {
+    test('compares two methods, and keeps them in the address', async ({ page }) => {
+        await page.goto('/methodology?methodology=hanafi&compare=shafii');
+        const rules = page.locator('#explorer');
+        await expect(rules.getByRole('combobox', { name: 'Compare with' })).toContainText("Shafi'i");
+        await rules.getByRole('button', { name: /^Why\? What you owe, Hanafi/ }).click();
+        await expect(rules.getByText('Source:').first()).toBeVisible();
+        await rules.getByRole('combobox', { name: 'Compare with' }).click();
+        await page.getByRole('option', { name: 'No other method' }).click();
+        await expect(page).toHaveURL(/\?methodology=hanafi$/);
+    });
+
+    test('shows the Ahmed example, with their Zakat by each method', async ({ page }) => {
         await page.goto('/methodology');
         const example = page.locator('#case-study');
         await expect(example.locator('h2')).toContainText('The Ahmed Family');
-        await expect(example.getByRole('row', { name: /Total Gross/ })).toContainText('$700,000');
-        await example.getByRole('tab', { name: 'Liabilities' }).click();
-        await expect(example.getByText('Liability Description')).toBeVisible();
+        await expect(example.getByRole('row', { name: /Total they own/ })).toContainText('$700,000');
+        await expect(example.getByRole('row', { name: /Total they owe/ })).toContainText('$241,000');
+        await expect(example.getByRole('table', { name: 'Their Zakat by each method' }).getByRole('row')).toHaveCount(9);
     });
 });
 
