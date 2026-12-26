@@ -6,6 +6,5 @@ export * from './dateUtils';
 export * from './formatters';
 export * from './madhahRules';
 export * from './documentTypes';
-export * from './documentParserLogic';
 export * from './calculators/utils';
 export * from './types/agent';

@@ -48,8 +48,8 @@ export const AMJA_CONFIG: ZakatMethodologyConfig = {
     meta: {
         id: 'amja-standard',
         name: 'AMJA (Assembly of Muslim Jurists of America)',
-        version: '1.0.0',
-        zmcs_version: '1.0.0',
+        version: '1.1.0',
+        zmcs_version: '1.2.0',
         author: 'ZakatFlow Official (based on AMJA fatwas)',
         description: 'AMJA collective ijtihād: net-withdrawable retirement, stocks as exploited assets (dividends only), jewelry exempt, currently-due debt deduction only.',
         ui_label: 'AMJA Standard',
@@ -126,15 +126,18 @@ export const AMJA_CONFIG: ZakatMethodologyConfig = {
                 description: 'Long-term stocks treated as EXPLOITED ASSETS (like rental property): Zakat due only on dividends/profits received, NOT on market value of the shares themselves.',
                 scholarly_basis: 'AMJA Fatwa #82475: Long-term stocks are treated as "exploited assets" (mustaghallāt) like rental property. Zakat is due on the *income/dividends* only, not the capital market value.',
             },
+            // Bonds: https://www.amjaonline.org/fatwa/en/77687/
+            // Gold funds: our reading of the full rate on investment gold
+            fund_rates: { fixed_income: 1.0, gold: 1.0 },
             reits_rate: 0.0,
             dividends: {
                 zakatable: true,
                 deduct_purification: true,
                 description: 'Dividend income is zakatable. This is the primary channel through which long-term investments generate Zakat liability.',
             },
-            description: 'Active trading: full market value (trade goods). Long-term/passive: exploited-asset view — only dividends/income zakatable.',
-            scholarly_basis: 'AMJA distinguishes between trading stocks (trade goods = market value) and long-term investment stocks (exploited assets = income only). This mirrors the classical distinction between \'urūḍ al-tijāra and al-māl al-mustaghall.',
-            tooltip: 'Long-term stocks: Exploited assets (only dividends zakatable). Active trading: Market value.',
+            description: 'Active trading: full market value (trade goods). Long-term/passive: exploited-asset view — only dividends/income zakatable. Bonds, bond funds and funds that hold gold: full value.',
+            scholarly_basis: 'AMJA distinguishes between trading stocks (trade goods = market value) and long-term investment stocks (exploited assets = income only). This mirrors the classical distinction between \'urūḍ al-tijāra and al-māl al-mustaghall. AMJA Fatwa #77687: Zakat is due on the original capital of a bond at 2.5%, not on its interest.',
+            tooltip: 'Long-term stocks: Exploited assets (only dividends zakatable). Active trading: Market value. Bonds and gold funds: Full value.',
         },
 
         // ── Retirement ──

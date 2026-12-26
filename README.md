@@ -146,13 +146,15 @@ Every methodology is a validated JSON-compatible configuration in [`packages/cor
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Sheikh Joe Bradford** *(Default)* | `bradford` | Silver (595g) | Zakatable | 30% proxy | Exempt <59½; 1st-year net-of-tax; 30% thereafter | Current due only |
 | **AMJA** | `amja` | Silver (595g) | Exempt | Dividends only (`0%`) | Net accessible | Current due only |
-| **Imam Tahir Anwar** | `tahir_anwar` | Silver (595g) | Zakatable | 100% market | Full vested balance | Full deduction *(this month's payments)* |
+| **Imam Tahir Anwar** | `tahir_anwar` | Silver (612.36g) | Zakatable | 100% market | Full vested balance | Full deduction *(this month's payments)* |
 | **Dr. Yusuf Al-Qaradawi** | `qaradawi` | Gold (85g) | Exempt *(paying recommended)* | 30% proxy *(10% on net rental income)* | Net accessible | 12-month rule |
-| **Hanafi** *(Classical)* | `hanafi` | Silver (595g) | Zakatable | 100% market | Net accessible | Full deduction |
+| **Hanafi** *(Classical)* | `hanafi` | Silver (612.36g) | Zakatable | 100% market | Net accessible | Full deduction |
 | **Shafi'i** *(Classical)* | `shafii` | Gold (85g) | Exempt | 100% market | Net accessible | No deduction |
 | **Maliki** *(Classical)* | `maliki` | Gold (85g) | Exempt | 100% market | Net accessible | 12-month rule *(commercial ring-fenced)* |
 | **Hanbali** *(Classical)* | `hanbali` | Silver (595g) | Exempt | 100% market | Net accessible | Full deduction |
 | **UK, based on NZF's published guidance** *(website only)* | `uk_nzf` | Silver (612.36g) | Zakatable | 25% proxy | Share of the fund: 15% to 100% by fund type | 12-month rule *(no upcoming living costs)* |
+
+Every methodology counts bonds, bond funds and funds that hold gold in full. The Passive Stocks column does not apply to them.
 
 `uk_nzf` is ZakatFlow's own reading of [guidance published by the National Zakat Foundation](https://nzf.org.uk/zakat-calculator/). NZF has not reviewed or endorsed it. The MCP server does not offer it yet.
 

@@ -15,6 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { listAmounts } from '@/lib/formAmounts';
 import { ReactNode, useCallback, useState, useEffect } from "react";
 import { ZakatFormData } from "@zakatflow/core";
 import { StepContent } from "@/content/steps";
@@ -169,11 +170,11 @@ export function AssetStepWrapper({
           }));
         } else {
           // Legacy fallback
-          lineItems = Object.entries(doc.extractedData)
-            .filter(([_, value]) => typeof value === 'number' && value > 0)
+          lineItems = listAmounts(doc.extractedData)
+            .filter(([, value]) => value > 0)
             .map(([field, value]) => ({
               description: field,
-              amount: value as number,
+              amount: value,
               inferredCategory: mapLegacyFieldToCategory(field),
               confidence: 0.9,
             }));
@@ -258,6 +259,7 @@ function mapLegacyFieldToCategory(field: string): string {
     // Investments
     activeInvestments: 'INVESTMENT_EQUITY',
     passiveInvestmentsValue: 'INVESTMENT_EQUITY',
+    'investmentFunds.fixed_income': 'INVESTMENT_BOND',
     dividends: 'INCOME_DIVIDEND',
     // Retirement
     rothIRAContributions: 'RETIREMENT_ROTH',

@@ -22,6 +22,7 @@ import { encryptData, decryptData, isVaultEncrypted, shouldUpgradeToVault, reEnc
 import { isSessionEncrypted, deobfuscateLegacy } from '@/lib/sessionEncryption';
 import { applyFormUpdates } from '@/lib/formUpdates';
 import { getResultsStepIndex } from '@/lib/wizardSteps';
+import type { PriceSource } from '@/lib/reportPrices';
 import { ZakatPersistenceContext } from './zakatPersistenceStore';
 
 const STORAGE_KEY = 'zakat-calculator-data';
@@ -35,6 +36,7 @@ interface PersistedData {
     uploadedDocuments: UploadedDocument[];
     reportReady?: boolean;
     savedCalculationId?: string;
+    priceSource?: PriceSource;
 }
 
 export function ZakatPersistenceProvider({ children }: { children: ReactNode }) {
@@ -47,6 +49,7 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
     const [isLoaded, setIsLoaded] = useState(false);
     const [sessionDismissed, setSessionDismissed] = useState(false);
     const [savedCalculationId, setSavedCalculationId] = useState<string | undefined>();
+    const [priceSource, setPriceSource] = useState<PriceSource | undefined>();
 
     // Load from localStorage on mount (async due to encryption)
     useEffect(() => {
@@ -113,6 +116,7 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
                     setUploadedDocuments(parsed.uploadedDocuments || []);
                     setReportReady(parsed.reportReady || false);
                     setSavedCalculationId(parsed.savedCalculationId);
+                    setPriceSource(parsed.priceSource);
                 } else {
                     // Data couldn't be decrypted (likely session key was cleared)
                     // Start fresh - this is a privacy feature
@@ -143,7 +147,8 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
                 lastUpdated: new Date().toISOString(),
                 uploadedDocuments: sanitizedDocuments,
                 reportReady,
-                savedCalculationId
+                savedCalculationId,
+                priceSource
             };
 
             try {
@@ -156,7 +161,7 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
         }
 
         saveData();
-    }, [formData, stepIndex, uploadedDocuments, isLoaded, reportReady, savedCalculationId]);
+    }, [formData, stepIndex, uploadedDocuments, isLoaded, reportReady, savedCalculationId, priceSource]);
 
     const updateFormData = useCallback((updates: Partial<ZakatFormData>) => {
         setFormData(prev => applyFormUpdates(prev, updates));
@@ -190,6 +195,7 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
         setSessionDismissed(true);
         setReportReady(false);
         setSavedCalculationId(undefined); // Clear ID to start new report
+        setPriceSource(undefined);
         localStorage.removeItem(STORAGE_KEY);
     }, []);
 
@@ -199,6 +205,7 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
         setUploadedDocuments([]);
         setReportReady(false);
         setSavedCalculationId(undefined);
+        setPriceSource(undefined);
         localStorage.removeItem(STORAGE_KEY);
     }, []);
 
@@ -303,6 +310,8 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
         markReportReady,
         savedCalculationId,
         setSavedCalculationId,
+        priceSource,
+        setPriceSource,
         loadCalculation,
         saveToLocalHistory
     };

@@ -23,6 +23,9 @@ import { useAuth } from './useAuth';
 import { useEncryptionKeys } from './useEncryptionKeys';
 import { ZakatFormData, Madhab, defaultFormData, calculateZakat } from '@zakatflow/core';
 import { useNisab } from './useNisab';
+import { useCurrency } from './useCurrency';
+import { useMetalPrices } from './useMetalPrices';
+import type { ReportPrices } from '@/lib/reportPrices';
 import { useToast } from './use-toast';
 import { encryptData as encryptHistory, decryptData as decryptHistory } from '@/lib/unifiedEncryption';
 // UUID removed in favor of crypto.randomUUID()
@@ -41,6 +44,8 @@ export interface SavedCalculation {
   updated_at: string;
   version: number;
   encryption_version?: number;
+  /** Missing in reports saved before 26 December 2026. */
+  prices?: ReportPrices;
 }
 
 // Encrypted payload structure for zero-knowledge storage
@@ -51,6 +56,7 @@ interface EncryptedPayload {
   isAboveNisab: boolean;
   yearType: 'lunar' | 'gregorian';
   yearValue: number;
+  prices?: ReportPrices;
 }
 
 // Local storage decrypted item shape (session-encrypted)
@@ -62,6 +68,7 @@ interface LocalHistoryItem {
   isAboveNisab?: boolean;
   yearType?: 'lunar' | 'gregorian';
   yearValue?: number;
+  prices?: ReportPrices;
   createdAt: string;
   updatedAt: string;
 }
@@ -77,6 +84,10 @@ export function useSavedCalculations() {
     const { silver, gold } = getMetalPrices(nisabData, formData.currency);
     return calculateZakat(formData, silver, gold);
   }, [nisabData]);
+  // Save what the report shows
+  const { goldPrice, silverPrice, lastUpdated, isLoading: pricesLoading } = useMetalPrices();
+  const currency = useCurrency();
+  const shownPrices: ReportPrices = { gold: goldPrice, silver: silverPrice, currency, asOf: lastUpdated };
   const [calculations, setCalculations] = useState<SavedCalculation[]>([]);
   const [loading, setLoading] = useState(false);
   // Whose calculations have loaded: a user ID, or 'guest'
@@ -136,7 +147,8 @@ export function useSavedCalculations() {
                 created_at: decrypted?.createdAt,
                 updated_at: decrypted?.updatedAt,
                 version: 1,
-                encryption_version: 3
+                encryption_version: 3,
+                prices: decrypted?.prices
               } as SavedCalculation;
             } catch (e) {
               console.error("Failed to decrypt local item", e);
@@ -197,6 +209,7 @@ export function useSavedCalculations() {
         let isAboveNisab: boolean;
         let yearType: 'lunar' | 'gregorian';
         let yearValue: number;
+        let prices: ReportPrices | undefined;
 
         // Check encryption version to determine decryption strategy
         if (calc.encryption_version && calc.encryption_version >= 3) {
@@ -209,6 +222,7 @@ export function useSavedCalculations() {
             isAboveNisab = decrypted.isAboveNisab;
             yearType = decrypted.yearType;
             yearValue = decrypted.yearValue;
+            prices = decrypted.prices;
           } catch (err) {
             console.error('Failed to decrypt calculation:', calc.id, err);
             return null;
@@ -263,6 +277,7 @@ export function useSavedCalculations() {
           updated_at: calc.updated_at,
           version: calc.version ?? 1,
           encryption_version: calc.encryption_version,
+          prices,
         } as SavedCalculation;
       })
     );
@@ -293,9 +308,10 @@ export function useSavedCalculations() {
     yearType: 'lunar' | 'gregorian',
     yearValue: number,
     formData: ZakatFormData,
-    existingId?: string // Optional ID for updates/local logic
+    existingId?: string, // Optional ID for updates/local logic
+    prices: ReportPrices = shownPrices
   ) => {
-    const result = calculate(formData);
+    const result = calculateZakat(formData, prices.silver, prices.gold);
 
     // 1. Guest Mode: Save to Local History
     if (!user) {
@@ -313,6 +329,7 @@ export function useSavedCalculations() {
           isAboveNisab: result.isAboveNisab,
           yearType,
           yearValue,
+          prices,
           createdAt: now,
           updatedAt: now // In a real update, we'd preserve created? Yes, but simplicity first.
         };
@@ -344,7 +361,7 @@ export function useSavedCalculations() {
         const existingIndex = cleanItems.findIndex((i) => i.id === id);
 
         if (existingIndex >= 0) {
-          cleanItems[existingIndex] = { ...cleanItems[existingIndex], ...payload };
+          cleanItems[existingIndex] = { ...payload, createdAt: cleanItems[existingIndex].createdAt };
         } else {
           cleanItems.unshift(payload);
         }
@@ -363,7 +380,8 @@ export function useSavedCalculations() {
           created_at: now,
           updated_at: now,
           version: 1,
-          encryption_version: 3
+          encryption_version: 3,
+          prices
         };
 
         localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(updatedHistory));
@@ -396,6 +414,7 @@ export function useSavedCalculations() {
       isAboveNisab: result.isAboveNisab,
       yearType,
       yearValue,
+      prices,
     };
 
     // Encrypt the entire payload
@@ -451,7 +470,8 @@ export function useSavedCalculations() {
   const updateCalculation = async (
     id: string,
     formData: ZakatFormData,
-    name?: string
+    name?: string,
+    prices?: ReportPrices
   ) => {
     // Find existing metadata to preserve
     const existing = calculations.find(c => c.id === id);
@@ -459,7 +479,7 @@ export function useSavedCalculations() {
     const calcYearType = existing?.year_type || 'gregorian';
     const calcYearValue = existing?.year_value || new Date().getFullYear();
 
-    return saveCalculation(calcName, calcYearType, calcYearValue, formData, id);
+    return saveCalculation(calcName, calcYearType, calcYearValue, formData, id, prices);
   };
 
   const deleteCalculation = async (id: string) => {
@@ -521,8 +541,10 @@ export function useSavedCalculations() {
   return {
     calculations,
     loading,
-    // Saving earlier than this can miss the account or its encryption keys, or lose a calculation's name and year
-    canSave: !authLoading && loadedFor === (user?.id ?? 'guest'),
+    // Saving earlier than this can miss the account or its encryption keys, lose a calculation's name and year,
+    // or store a total at backup prices
+    canSave: !authLoading && !pricesLoading && loadedFor === (user?.id ?? 'guest'),
+    shownPrices,
     saveCalculation,
     updateCalculation,
     deleteCalculation,

@@ -22,7 +22,8 @@ import { Button } from "@/components/ui/button";
 import { CheckCircle, WarningCircle, DownloadSimple, ArrowCounterClockwise, GearSix, SignIn, ShareNetwork, CaretDown, CaretUp, PencilSimple, EnvelopeSimple, WhatsappLogo, XLogo, FacebookLogo, Copy, Check, Heart, Sparkle, Users, Warning, FileText, Table } from "@phosphor-icons/react";
 import { SubtotalNotice } from "../SubtotalNotice";
 import { useNisab } from "@/hooks/useNisab";
-import { toDollars } from "@/lib/region";
+import { getMetalPrices, toDollars } from "@/lib/region";
+import { hasSameAnswers, priceSourceOf, type ReportPrices } from "@/lib/reportPrices";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect, useRef } from "react";
 import { CharityRecommendations } from "../CharityRecommendations";
@@ -39,6 +40,7 @@ import { useSavedCalculations } from "@/hooks/useSavedCalculations";
 import { useZakatPersistence } from "@/hooks/useZakatPersistence";
 import { useMetalPrices } from "@/hooks/useMetalPrices";
 import { BackupPricesNotice } from "../BackupPricesNotice";
+import { SavedPricesNotice } from "../SavedPricesNotice";
 import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
 import { Confetti, useConfetti } from "@/components/ui/confetti";
@@ -125,7 +127,7 @@ export function ResultsStep({
   const [breakdownOpen, setBreakdownOpen] = useState(!isMobile);
   const [disclaimerOpen, setDisclaimerOpen] = useState(false);
   const { trackCalculation } = useTrackCalculation();
-  const { calculations: savedCalculations, refreshCalculations } = useSavedCalculations();
+  const { calculations: savedCalculations, refreshCalculations, saveCalculation, updateCalculation, canSave, shownPrices } = useSavedCalculations();
   const [charityOpen, setCharityOpen] = useState(false);
   const [trendOpen, setTrendOpen] = useState(false);
   const { currency } = data;
@@ -172,14 +174,25 @@ export function ResultsStep({
     }
   }, [user, refreshCalculations]);
 
-  const { resetCalculator, markReportReady, savedCalculationId: contextSavedCalculationId, setSavedCalculationId } = useZakatPersistence();
-  const { saveCalculation, updateCalculation, canSave } = useSavedCalculations();
+  const { resetCalculator, markReportReady, savedCalculationId: contextSavedCalculationId, setSavedCalculationId, priceSource, setPriceSource } = useZakatPersistence();
   const saveAttempted = useRef(false);
   // This step stays on screen while it fades out, and must not report on the emptied form
   const isResetting = useRef(false);
 
   // Use prop if available (legacy/prop-drilling), otherwise context
   const activeSavedId = savedCalculationId || contextSavedCalculationId;
+  const savedReport = savedCalculations.find(calc => calc.id === activeSavedId);
+  const isUnchanged = !!savedReport && hasSameAnswers(savedReport.form_data, data);
+  const today = getMetalPrices(priceRow, currency);
+  const todaysPrices: ReportPrices | null = priceRow && today.isLive
+    ? { gold: today.gold, silver: today.silver, currency, asOf: priceRow.date }
+    : null;
+
+  const handleUseTodaysPrices = async (prices: ReportPrices) => {
+    if (!activeSavedId) return;
+    // If it can't be saved, the report keeps its own prices and the person can try again
+    if (await updateCalculation(activeSavedId, data, calculationName, prices)) setPriceSource(prices);
+  };
 
   // Mark report as ready and Auto-Save when viewing results
   useEffect(() => {
@@ -191,7 +204,14 @@ export function ResultsStep({
     // 2. Auto-Save Logic (Unified for Guest & User)
     const performAutoSave = async () => {
       if (!canSave || saveAttempted.current) return;
+      // A report that was open before a reload also keeps its own prices. Ones saved at backup prices get the real ones.
+      if (savedReport && !priceSource && savedReport.prices?.asOf !== null) {
+        setPriceSource(priceSourceOf(savedReport));
+        return;
+      }
       saveAttempted.current = true;
+      // Viewing a report must not change it
+      if (isUnchanged && (priceSource || shownPrices.asOf === null)) return;
 
       const yearValue = new Date().getFullYear();
       const yearType = 'gregorian';
@@ -201,13 +221,15 @@ export function ResultsStep({
         if (activeSavedId) {
           // Update existing
           console.debug('[AutoSave] Updating existing calculation:', activeSavedId);
-          await updateCalculation(activeSavedId, data, calculationName);
+          const result = await updateCalculation(activeSavedId, data, calculationName);
+          if (result && shownPrices.asOf) setPriceSource(shownPrices);
         } else {
           // Create new
           console.debug('[AutoSave] Creating new calculation');
           const result = await saveCalculation(calculationName || defaultName, yearType, yearValue, data);
           if (result?.id) {
             setSavedCalculationId(result.id);
+            if (shownPrices.asOf) setPriceSource(shownPrices);
           }
         }
       } catch (e) {
@@ -217,7 +239,7 @@ export function ResultsStep({
 
     performAutoSave();
 
-  }, [markReportReady, canSave, activeSavedId, setSavedCalculationId, saveCalculation, updateCalculation, data, calculationName]);
+  }, [markReportReady, canSave, activeSavedId, setSavedCalculationId, saveCalculation, updateCalculation, data, calculationName, savedReport, isUnchanged, priceSource, setPriceSource, shownPrices]);
 
   const handleSignIn = () => {
     navigate('/auth');
@@ -305,6 +327,14 @@ export function ResultsStep({
       <Confetti isActive={showConfetti} />
 
       <BackupPricesNotice />
+      {savedReport && priceSource && canSave && (
+        <SavedPricesNotice
+          prices={shownPrices}
+          todaysPrices={todaysPrices}
+          savedZakatDue={isUnchanged && Math.abs(savedReport.zakat_due - zakatDue) >= 0.005 ? savedReport.zakat_due : undefined}
+          onUseTodaysPrices={handleUseTodaysPrices}
+        />
+      )}
 
       {/* 1. Context Toolbar / Actions */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-muted/30 p-4 rounded-xl border border-border">

@@ -15,6 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { listAmounts } from "@/lib/formAmounts";
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -76,10 +77,7 @@ export default function Assets() {
 
     // Helper to calculate total value of a document
     const getDocumentValue = (doc: UploadedDocument) => {
-        return Object.values(doc.extractedData).reduce<number>((sum, val) => {
-            if (typeof val === 'number') return sum + val;
-            return sum;
-        }, 0);
+        return listAmounts(doc.extractedData).reduce((sum, [, value]) => sum + value, 0);
     };
 
     if (authLoading) {

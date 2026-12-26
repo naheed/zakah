@@ -15,14 +15,25 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { useContext } from 'react';
+import { parseDay } from '@zakatflow/core';
+import { ZakatPersistenceContext } from '@/context/zakatPersistenceStore';
 import { getMetalPrices } from '@/lib/region';
 import { useCurrency } from './useCurrency';
 import { useNisab } from './useNisab';
 
-/** The gold and silver prices that the calculation uses, per troy ounce, in the currency the person chose. */
+/**
+ * The gold and silver prices that the calculation uses, per troy ounce, in the currency the person chose.
+ * An open saved report keeps the prices it was calculated with. Everything else uses today's.
+ */
 export function useMetalPrices() {
     const currency = useCurrency();
-    const { data, isLoading } = useNisab();
+    const source = useContext(ZakatPersistenceContext)?.priceSource;
+    const day = source && 'day' in source ? source.day : undefined;
+    const { data, isLoading } = useNisab(day ? parseDay(day) : undefined);
+    if (source && 'gold' in source && source.currency === currency) {
+        return { goldPrice: source.gold, silverPrice: source.silver, lastUpdated: source.asOf, isLoading: false, isBackup: false };
+    }
     const { gold, silver, isLive } = getMetalPrices(data, currency);
     return {
         goldPrice: gold,
@@ -31,6 +42,6 @@ export function useMetalPrices() {
         lastUpdated: isLive ? data?.date ?? null : null,
         isLoading,
         /** The day's prices could not be loaded. False while they are still loading. */
-        isBackup: !isLive && !isLoading,
+        isBackup: !isLive && !isLoading && !day,
     };
 }

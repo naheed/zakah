@@ -16,17 +16,14 @@
  */
 
 import type { ZakatFormData } from "@zakatflow/core";
-
-type NumericField = {
-  [K in keyof ZakatFormData]-?: ZakatFormData[K] extends number ? K : never;
-}[keyof ZakatFormData];
+import { AmountField, getAmount, setAmount } from "./formAmounts";
 
 export interface SimpleModeInput {
   id: string;
   label: string;
   description?: string;
   /** The box shows the sum of these fields. Typing in it writes to the first and clears the rest. */
-  fields: readonly [NumericField, ...NumericField[]];
+  fields: readonly [AmountField, ...AmountField[]];
 }
 
 export const simpleModeInputs = {
@@ -42,7 +39,13 @@ export const simpleModeInputs = {
       id: 'passive-investments',
       label: 'Long-Term Stocks & Funds',
       description: 'Stocks, index funds and ETFs you buy and hold',
-      fields: ['passiveInvestmentsValue', 'reitsValue'],
+      fields: ['passiveInvestmentsValue', 'investmentFunds.equity', 'investmentFunds.shariah', 'investmentFunds.property', 'investmentFunds.mixed', 'reitsValue'],
+    },
+    {
+      id: 'bonds',
+      label: 'Bonds & Bond Funds',
+      description: 'At what you would get back, without the interest',
+      fields: ['investmentFunds.fixed_income'],
     },
     {
       id: 'active-investments',
@@ -65,9 +68,9 @@ export const simpleModeInputs = {
   metals: [
     {
       id: 'investment-metals',
-      label: 'Gold & Silver Bullion',
-      description: 'Bars, coins and other metal held as an investment',
-      fields: ['goldInvestmentValue', 'silverInvestmentValue'],
+      label: 'Gold & Silver Investments',
+      description: 'Bars, coins and funds that hold the metal',
+      fields: ['goldInvestmentValue', 'silverInvestmentValue', 'investmentFunds.gold'],
     },
     {
       id: 'jewelry',
@@ -86,7 +89,7 @@ export const simpleModeInputs = {
 } satisfies Record<string, SimpleModeInput[]>;
 
 export function getSimpleModeValue(data: ZakatFormData, input: SimpleModeInput): number {
-  return input.fields.reduce((sum, field) => sum + (data[field] || 0), 0);
+  return input.fields.reduce((sum, field) => sum + getAmount(data, field), 0);
 }
 
 /**
@@ -105,7 +108,7 @@ export function getMissingCategoryFlags(data: ZakatFormData): Partial<ZakatFormD
 export function getSimpleModeUpdates(data: ZakatFormData, input: SimpleModeInput, value: number): Partial<ZakatFormData> {
   const updates: Partial<ZakatFormData> = {};
   input.fields.forEach((field, index) => {
-    updates[field] = index === 0 ? value : 0;
+    Object.assign(updates, setAmount({ ...data, ...updates }, field, index === 0 ? value : 0));
   });
   return { ...updates, ...getMissingCategoryFlags({ ...data, ...updates }) };
 }
