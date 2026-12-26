@@ -61,6 +61,17 @@ describe("get-referral-stats", () => {
     expect(await (await fn.send({ sessionHash: HASH })).json()).toMatchObject({ referralCode: "mine0001" });
   });
 
+  it("answers with zeros for a person who has no code yet", async () => {
+    // Like the live database, which has no version of this function without p_referral_code
+    fn.db.rpcs.get_recursive_referral_stats = (args) => {
+      if (!("p_referral_code" in JSON.parse(JSON.stringify(args)))) throw new Error("function not found");
+      return [{ total_referrals: 0, total_zakat_calculated: 0, total_assets_calculated: 0 }];
+    };
+    const response = await fn.send({ sessionHash: HASH });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ totalReferrals: 0, thresholdMet: false });
+  });
+
   it.each([[{}], [{ referralCode: "x".repeat(21) }], [{ sessionHash: "short" }]])("refuses %j", async (body) => {
     expect((await fn.send(body)).status).toBe(400);
   });
