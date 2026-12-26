@@ -29,6 +29,7 @@ import { encryptEarlierData } from "@/lib/savedRows";
 import { VaultProvider } from "@/context/VaultContext";
 import { ZakatPersistenceProvider } from "@/context/ZakatPersistenceContext";
 import { VaultGuard } from "@/components/vault";
+import { SiteHeader } from "@/components/layout/SiteHeader";
 import ScrollToTop from "@/components/ScrollToTop";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
@@ -74,6 +75,7 @@ function AppContent() {
   return (
     <>
       <ScrollToTop />
+      <SiteHeader />
       <Routes>
         {/* Calculator - Vault optional (frictionless first experience) */}
         <Route path="/" element={

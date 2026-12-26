@@ -48,7 +48,7 @@ export function FamilyStep({ data, updateData, questionNumber }: FamilyStepProps
             <User className={`w-5 h-5 ${!isHousehold ? "text-primary" : "text-muted-foreground"}`} weight="fill" />
           </div>
           <div className="flex-1">
-            <p className="font-medium text-foreground">Just myself</p>
+            <p className="font-semibold text-foreground">Just myself</p>
             <p className="text-sm text-muted-foreground">Calculate Zakat on my assets only</p>
           </div>
           {!isHousehold && (
@@ -71,7 +71,7 @@ export function FamilyStep({ data, updateData, questionNumber }: FamilyStepProps
             <Users className={`w-5 h-5 ${isHousehold ? "text-primary" : "text-muted-foreground"}`} weight="fill" />
           </div>
           <div className="flex-1">
-            <p className="font-medium text-foreground">My household</p>
+            <p className="font-semibold text-foreground">My household</p>
             <p className="text-sm text-muted-foreground">Include my spouse's assets</p>
           </div>
           {isHousehold && (
@@ -83,7 +83,7 @@ export function FamilyStep({ data, updateData, questionNumber }: FamilyStepProps
       {isHousehold && (
         <div className="space-y-4">
           <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
-            <p className="text-sm text-foreground font-medium mb-1">Household Mode</p>
+            <p className="text-sm text-foreground font-semibold mb-1">Household Mode</p>
             <p className="text-sm text-muted-foreground">
               In the following questions, include the combined assets of you and your spouse. For example, if your spouse has $5,000 in savings and you have $10,000, enter $15,000 total.
             </p>
@@ -101,7 +101,7 @@ export function FamilyStep({ data, updateData, questionNumber }: FamilyStepProps
 
       {!isHousehold && (
         <div className="p-4 bg-accent rounded-lg">
-          <p className="text-sm text-foreground font-medium mb-1">Individual Mode</p>
+          <p className="text-sm text-foreground font-semibold mb-1">Individual Mode</p>
           <p className="text-sm text-muted-foreground">
             Enter only your personal assets. Your spouse and children would calculate their Zakat separately if applicable.
           </p>

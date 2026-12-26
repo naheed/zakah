@@ -29,7 +29,7 @@ interface SimpleModeToggleProps {
 
 export function SimpleModeToggle({ isSimpleMode, onToggle, className }: SimpleModeToggleProps) {
   return (
-    <div className={cn("flex items-center justify-between gap-4 p-4 rounded-xl bg-surface-container border border-border", className)}>
+    <div className={cn("flex items-center justify-between gap-4 p-4 rounded-lg bg-surface-container border border-border", className)}>
       <div className="flex items-center gap-3">
         <AnimatePresence mode="wait">
           {isSimpleMode ? (
@@ -56,10 +56,10 @@ export function SimpleModeToggle({ isSimpleMode, onToggle, className }: SimpleMo
         </AnimatePresence>
         
         <div className="space-y-0.5">
-          <Label htmlFor="simple-mode" className="text-sm font-medium cursor-pointer">
+          <Label htmlFor="simple-mode" className="text-sm font-semibold cursor-pointer">
             {isSimpleMode ? "Simple Mode" : "Detailed Mode"}
           </Label>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {isSimpleMode 
               ? "4 quick questions for basic calculations" 
               : "Comprehensive asset-by-asset breakdown"

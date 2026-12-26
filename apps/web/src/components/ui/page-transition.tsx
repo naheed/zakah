@@ -59,7 +59,7 @@ export function PageTransition({ children }: PageTransitionProps) {
         exit="exit"
         variants={pageVariants}
         transition={pageTransition}
-        className="min-h-screen"
+        className="min-h-[calc(100dvh-4rem)]"
       >
         {children}
       </motion.div>

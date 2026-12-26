@@ -333,7 +333,7 @@ export function ResultsStep({
       )}
 
       {/* The Report "Paper" */}
-      <div className="bg-white dark:bg-card shadow-xl shadow-muted/20 rounded-[2rem] p-6 md:p-12 border border-border relative overflow-hidden">
+      <div className="bg-card rounded-lg p-6 md:p-12 border border-border relative overflow-hidden">
         {/* Decorative Top Border */}
         <div className="absolute top-0 left-0 right-0 h-1.5 bg-primary" />
 
@@ -358,7 +358,7 @@ export function ResultsStep({
         />
 
         {metalPrices.lastUpdated && (
-          <p className="mt-6 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          <p className="mt-6 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
             <span>Gold: {formatCurrency(metalPrices.goldPrice, currency, 2)}/oz</span>
             <span>Silver: {formatCurrency(metalPrices.silverPrice, currency, 2)}/oz</span>
           </p>
@@ -370,7 +370,7 @@ export function ResultsStep({
             <DropdownMenuTrigger asChild>
               <Button
                 disabled={isGeneratingPDF}
-                className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
+                className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground"
               >
                 {isGeneratingPDF ? (
                   <ArrowCounterClockwise className="w-4 h-4 animate-spin" />
@@ -385,7 +385,7 @@ export function ResultsStep({
               <DropdownMenuItem onClick={handleDownload} disabled={isGeneratingPDF}>
                 <FileText className="w-4 h-4 mr-2" weight="duotone" />
                 PDF Report
-                <span className="ml-auto text-xs text-muted-foreground">Recommended</span>
+                <span className="ml-auto text-sm text-muted-foreground">Recommended</span>
               </DropdownMenuItem>
               <DropdownMenuItem onClick={handleDownloadCSV}>
                 <Table className="w-4 h-4 mr-2" weight="duotone" />
@@ -428,7 +428,7 @@ export function ResultsStep({
 
         <div className="my-10 flex flex-col items-center">
           <div className="w-full text-center mb-4">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Visual Flow</h3>
+            <h3 className="text-sm font-semibold text-muted-foreground">Visual Flow</h3>
           </div>
           <ZakatSankeyChart
             data={{
@@ -458,7 +458,7 @@ export function ResultsStep({
             showLabels={!isMobile}
             showFullscreenButton={true}
           />
-          <div className="mt-2 text-[10px] text-muted-foreground italic">
+          <div className="mt-2 text-sm text-muted-foreground italic">
             *Flow shows how assets are filtered by Zakat rules before final calculation
           </div>
         </div>
@@ -491,7 +491,7 @@ export function ResultsStep({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
-          className="bg-gradient-to-r from-primary/5 to-tertiary/5 rounded-2xl p-6 border border-primary/20"
+          className=" rounded-lg p-6 border border-primary/20"
         >
           <div className="flex flex-col md:flex-row items-center gap-4">
             <div className="flex-1 text-center md:text-left">
@@ -502,7 +502,7 @@ export function ResultsStep({
             </div>
             <Button
               onClick={() => navigate('/auth')}
-              className="gap-2 shadow-lg shadow-primary/20"
+              className="gap-2"
             >
               <SignIn className="w-4 h-4" />
               Sign In to Save

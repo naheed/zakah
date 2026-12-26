@@ -104,7 +104,7 @@ export function StepDocumentsDisplay({
       >
         <div className="flex items-center gap-2">
           <FileText className="w-4 h-4 text-chart-1" />
-          <span className="text-sm font-medium text-foreground">
+          <span className="text-sm font-semibold text-foreground">
             {relevantDocs.length} uploaded document{relevantDocs.length !== 1 ? "s" : ""} with relevant data
           </span>
         </div>

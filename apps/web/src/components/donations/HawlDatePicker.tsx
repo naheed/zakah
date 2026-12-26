@@ -176,7 +176,7 @@ export function HawlDatePicker({
                     Hawl: {activeCalendar === 'hijri' ? formatHijri(selectedDate) : parseDay(selectedDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                 </span>
                 {showCountdown && (
-                    <span className="text-xs text-primary font-medium">
+                    <span className="text-sm text-primary font-semibold">
                         ({daysRemaining}d left)
                     </span>
                 )}
@@ -188,8 +188,8 @@ export function HawlDatePicker({
         <div className={cn("space-y-4", className)}>
             {/* Header */}
             <div className="space-y-1">
-                <Label className="text-sm font-medium">Your Hawl Start Date</Label>
-                <p className="text-xs text-muted-foreground">
+                <Label className="text-sm font-semibold">Your Hawl Start Date</Label>
+                <p className="text-sm text-muted-foreground">
                     The date you first became eligible to pay Zakat (owned nisab for a lunar year)
                 </p>
             </div>
@@ -200,9 +200,9 @@ export function HawlDatePicker({
                     type="button"
                     onClick={() => handleCalendarToggle('gregorian')}
                     className={cn(
-                        "px-3 py-1.5 text-sm font-medium rounded-md transition-all",
+                        "px-3 py-1.5 text-sm font-semibold rounded-lg transition-all",
                         activeCalendar === 'gregorian'
-                            ? "bg-background text-foreground shadow-sm"
+                            ? "bg-background text-foreground"
                             : "text-muted-foreground hover:text-foreground"
                     )}
                 >
@@ -212,9 +212,9 @@ export function HawlDatePicker({
                     type="button"
                     onClick={() => handleCalendarToggle('hijri')}
                     className={cn(
-                        "px-3 py-1.5 text-sm font-medium rounded-md transition-all",
+                        "px-3 py-1.5 text-sm font-semibold rounded-lg transition-all",
                         activeCalendar === 'hijri'
-                            ? "bg-background text-foreground shadow-sm"
+                            ? "bg-background text-foreground"
                             : "text-muted-foreground hover:text-foreground"
                     )}
                 >
@@ -235,7 +235,7 @@ export function HawlDatePicker({
                                 className="pl-10"
                             />
                             {/* Hijri Preview */}
-                            <div className="flex items-center gap-2 text-xs text-muted-foreground mt-2">
+                            <div className="flex items-center gap-2 text-sm text-muted-foreground mt-2">
                                 <ArrowsClockwise className="w-3 h-3" />
                                 <span>≈ {formatHijri(selectedDate)}</span>
                             </div>
@@ -250,19 +250,19 @@ export function HawlDatePicker({
             {showCountdown && (
                 <div className={cn(
                     "flex items-center gap-3 p-3 rounded-lg",
-                    daysRemaining <= 30 ? "bg-amber-50 dark:bg-amber-950/20" : "bg-primary/5"
+                    daysRemaining <= 30 ? "bg-tertiary/10" : "bg-primary/5"
                 )}>
                     <div className={cn(
-                        "w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg",
+                        "w-10 h-10 rounded-full flex items-center justify-center font-semibold text-lg",
                         daysRemaining <= 30
-                            ? "bg-amber-100 dark:bg-amber-900 text-amber-700 dark:text-amber-300"
+                            ? "bg-tertiary/10 text-tertiary"
                             : "bg-primary/10 text-primary"
                     )}>
                         {daysRemaining}
                     </div>
                     <div>
-                        <p className="font-medium text-foreground text-sm">days until your next Zakat is due</p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="font-semibold text-foreground text-sm">days until your next Zakat is due</p>
+                        <p className="text-sm text-muted-foreground">
                             Hawl ends {parseDay(addYears(selectedDate, 1)).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
                         </p>
                     </div>
@@ -270,7 +270,7 @@ export function HawlDatePicker({
             )}
 
             {/* Info */}
-            <div className="flex items-start gap-2 text-xs text-muted-foreground">
+            <div className="flex items-start gap-2 text-sm text-muted-foreground">
                 <Info className="w-3 h-3 mt-0.5 shrink-0" />
                 <span>
                     {activeCalendar === 'hijri'

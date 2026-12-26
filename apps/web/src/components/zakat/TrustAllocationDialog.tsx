@@ -76,7 +76,7 @@ export function TrustAllocationDialog({
         
         <div className="space-y-4 py-4">
           <div className="p-3 bg-accent rounded-lg">
-            <p className="text-sm font-medium">{documentName}</p>
+            <p className="text-sm font-semibold">{documentName}</p>
             <p className="text-lg font-semibold text-primary">
               {formatCurrency(extractedValue, currency)}
             </p>
@@ -88,7 +88,7 @@ export function TrustAllocationDialog({
               <div className="flex items-center space-x-2 p-3 rounded-lg border border-border hover:bg-accent/50 transition-colors">
                 <RadioGroupItem value="revocable" id="revocable" />
                 <div className="flex-1">
-                  <Label htmlFor="revocable" className="cursor-pointer font-medium">
+                  <Label htmlFor="revocable" className="cursor-pointer font-semibold">
                     Revocable Trust
                   </Label>
                   <p className="text-sm text-muted-foreground">
@@ -100,7 +100,7 @@ export function TrustAllocationDialog({
               <div className="flex items-center space-x-2 p-3 rounded-lg border border-border hover:bg-accent/50 transition-colors">
                 <RadioGroupItem value="irrevocable" id="irrevocable" />
                 <div className="flex-1">
-                  <Label htmlFor="irrevocable" className="cursor-pointer font-medium">
+                  <Label htmlFor="irrevocable" className="cursor-pointer font-semibold">
                     Irrevocable Trust
                   </Label>
                   <p className="text-sm text-muted-foreground">
@@ -112,7 +112,7 @@ export function TrustAllocationDialog({
               <div className="flex items-center space-x-2 p-3 rounded-lg border border-border hover:bg-accent/50 transition-colors">
                 <RadioGroupItem value="split" id="split" />
                 <div className="flex-1">
-                  <Label htmlFor="split" className="cursor-pointer font-medium">
+                  <Label htmlFor="split" className="cursor-pointer font-semibold">
                     Split Between Both
                   </Label>
                   <p className="text-sm text-muted-foreground">

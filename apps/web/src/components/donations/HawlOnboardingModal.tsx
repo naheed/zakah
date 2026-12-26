@@ -63,10 +63,10 @@ export function HawlOnboardingModal({ open, onClose, onSave }: HawlOnboardingMod
                     initial={{ scale: 0.95, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0.95, opacity: 0 }}
-                    className="bg-card rounded-2xl shadow-xl w-full max-w-md overflow-hidden"
+                    className="bg-card rounded-lg w-full max-w-md overflow-hidden"
                 >
                     {/* Header */}
-                    <div className="relative p-6 pb-4 bg-gradient-to-br from-primary/10 to-primary/5">
+                    <div className="relative p-6 pb-4">
                         <Button
                             variant="ghost"
                             size="icon"
@@ -80,7 +80,7 @@ export function HawlOnboardingModal({ open, onClose, onSave }: HawlOnboardingMod
                             <CalendarBlank className="w-6 h-6 text-primary" weight="duotone" />
                         </div>
 
-                        <h2 className="text-xl font-bold text-foreground mb-1">
+                        <h2 className="text-lg font-semibold text-foreground mb-1">
                             When does your Zakat year start?
                         </h2>
                         <p className="text-sm text-muted-foreground">

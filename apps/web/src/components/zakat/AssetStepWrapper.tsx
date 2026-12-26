@@ -216,7 +216,7 @@ export function AssetStepWrapper({
       {isHousehold && householdReminder && (
         <div className="p-3 bg-primary/5 border border-primary/20 rounded-lg">
           <p className="text-sm text-foreground">
-            <span className="font-medium">Household Mode:</span> {householdReminder}
+            <span className="font-semibold">Household Mode:</span> {householdReminder}
           </p>
         </div>
       )}

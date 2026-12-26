@@ -52,21 +52,21 @@ export function UpdateGoalModal({
 
                 <div className="flex items-center justify-center gap-4 py-6">
                     <div className="text-center">
-                        <p className="text-xs text-muted-foreground mb-1 uppercase tracking-wider">Current Goal</p>
-                        <p className="text-xl font-bold text-muted-foreground">{formatCurrency(currentAmount, currency)}</p>
+                        <p className="text-sm text-muted-foreground mb-1">Current Goal</p>
+                        <p className="text-lg font-semibold text-muted-foreground">{formatCurrency(currentAmount, currency)}</p>
                     </div>
 
                     <ArrowRight className="w-5 h-5 text-muted-foreground" />
 
                     <div className="text-center">
-                        <p className="text-xs text-primary mb-1 uppercase tracking-wider font-bold">New Goal</p>
-                        <p className="text-2xl font-bold text-primary">{formatCurrency(newAmount, currency)}</p>
+                        <p className="text-sm text-primary mb-1 font-semibold">New Goal</p>
+                        <p className="text-xl font-semibold text-primary">{formatCurrency(newAmount, currency)}</p>
                     </div>
                 </div>
 
-                <div className="bg-amber-50 dark:bg-amber-950/20 p-3 rounded-lg flex items-start gap-3 border border-amber-100 dark:border-amber-900/30">
-                    <Warning className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-                    <p className="text-xs text-amber-800 dark:text-amber-200">
+                <div className="bg-tertiary/10 p-3 rounded-lg flex items-start gap-3 border border-tertiary/30">
+                    <Warning className="w-5 h-5 text-tertiary shrink-0 mt-0.5" />
+                    <p className="text-sm text-tertiary">
                         This will update your remaining balance. Your past donation history will be preserved.
                     </p>
                 </div>

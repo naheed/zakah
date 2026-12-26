@@ -64,19 +64,19 @@ const accountTypeIcons: Record<AccountType, React.ReactNode> = {
 
 // Badge colors for account types (subtle)
 const accountTypeBadgeColors: Record<AccountType, string> = {
-    CHECKING: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
-    SAVINGS: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
-    BROKERAGE: "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300",
-    RETIREMENT_401K: "bg-violet-50 text-violet-700 dark:bg-violet-950 dark:text-violet-300",
-    RETIREMENT_IRA: "bg-violet-50 text-violet-700 dark:bg-violet-950 dark:text-violet-300",
-    ROTH_IRA: "bg-violet-50 text-violet-700 dark:bg-violet-950 dark:text-violet-300",
-    CRYPTO_WALLET: "bg-orange-50 text-orange-700 dark:bg-orange-950 dark:text-orange-300",
-    REAL_ESTATE: "bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
-    TRUST: "bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300",
-    METALS: "bg-yellow-50 text-yellow-700 dark:bg-yellow-950 dark:text-yellow-300",
-    BUSINESS: "bg-slate-50 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
-    HSA: "bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300",
-    OTHER: "bg-gray-50 text-gray-600 dark:bg-gray-800 dark:text-gray-400",
+    CHECKING: "bg-primary/10 text-primary",
+    SAVINGS: "bg-primary/10 text-primary",
+    BROKERAGE: "bg-muted text-muted-foreground",
+    RETIREMENT_401K: "bg-muted text-muted-foreground",
+    RETIREMENT_IRA: "bg-muted text-muted-foreground",
+    ROTH_IRA: "bg-muted text-muted-foreground",
+    CRYPTO_WALLET: "bg-tertiary/10 text-tertiary",
+    REAL_ESTATE: "bg-tertiary/10 text-tertiary",
+    TRUST: "bg-muted text-muted-foreground",
+    METALS: "bg-tertiary/10 text-tertiary",
+    BUSINESS: "bg-muted text-muted-foreground",
+    HSA: "bg-primary/10 text-primary",
+    OTHER: "bg-muted text-muted-foreground",
 };
 
 // Human readable account type names - now sourced from content system
@@ -114,7 +114,7 @@ export function AccountCard({ account, latestValue, lastUpdated, onClick, compac
     if (compact) {
         return (
             <Link to={`/assets/${account.id}`}>
-                <Card className="cursor-pointer hover:shadow-md transition-all group h-full">
+                <Card className="cursor-pointer transition-all group h-full">
                     <CardContent className="p-3">
                         <div className="flex items-center gap-2 mb-2">
                             <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center overflow-hidden shrink-0 border border-border">
@@ -134,12 +134,12 @@ export function AccountCard({ account, latestValue, lastUpdated, onClick, compac
                                 </div>
                             </div>
                             <div className="min-w-0 flex-1">
-                                <h3 className="font-medium text-sm text-foreground truncate">{account.name}</h3>
-                                <p className="text-xs text-muted-foreground truncate">{displayInstitution}</p>
+                                <h3 className="font-semibold text-sm text-foreground truncate">{account.name}</h3>
+                                <p className="text-sm text-muted-foreground truncate">{displayInstitution}</p>
                             </div>
                         </div>
                         {latestValue !== undefined && (
-                            <p className="text-lg font-bold text-foreground">
+                            <p className="text-lg font-semibold text-foreground">
                                 {formatCurrency(latestValue, 'USD')}
                             </p>
                         )}
@@ -153,9 +153,9 @@ export function AccountCard({ account, latestValue, lastUpdated, onClick, compac
     return (
         <Card
             className={cn(
-                "cursor-pointer hover:shadow-lg transition-all group min-h-[140px]",
+                "cursor-pointer transition-all group min-h-[140px]",
                 isVeryStale && "border-destructive/50",
-                isStale && !isVeryStale && "border-amber-400/50"
+                isStale && !isVeryStale && "border-tertiary/30"
             )}
             onClick={onClick}
         >
@@ -181,34 +181,34 @@ export function AccountCard({ account, latestValue, lastUpdated, onClick, compac
                             </div>
                         </div>
                         {/* Institution Name */}
-                        <span className="text-sm font-medium text-muted-foreground truncate">
+                        <span className="text-sm font-semibold text-muted-foreground truncate">
                             {displayInstitution}
                         </span>
                     </div>
                     {/* Type Badge */}
-                    <Badge variant="secondary" className={cn("text-[10px] px-2 py-0.5 shrink-0", badgeColor)}>
+                    <Badge variant="secondary" className={cn("text-sm px-2 py-0.5 shrink-0", badgeColor)}>
                         {typeLabel}
                     </Badge>
                 </div>
 
                 {/* Hero: Balance (centered, prominent) */}
                 <div className="flex-1 flex items-center justify-center py-3">
-                    <p className="text-3xl font-bold text-foreground tracking-tight">
+                    <p className="text-xl font-semibold text-foreground">
                         {latestValue !== undefined ? formatCurrency(latestValue, 'USD') : '—'}
                     </p>
                 </div>
 
                 {/* Footer: Account Name + Freshness */}
                 <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm text-foreground truncate flex-1 font-medium">
+                    <p className="text-sm text-foreground truncate flex-1 font-semibold">
                         {account.name}
                     </p>
                     {/* Freshness Indicator */}
                     {daysSinceUpdate !== null && (
                         <div className={cn(
-                            "flex items-center gap-1 text-[10px] shrink-0",
+                            "flex items-center gap-1 text-sm shrink-0",
                             isFresh && "text-primary",
-                            isStale && !isVeryStale && "text-amber-600 dark:text-amber-400",
+                            isStale && !isVeryStale && "text-tertiary",
                             isVeryStale && "text-destructive"
                         )}>
                             {isFresh ? (

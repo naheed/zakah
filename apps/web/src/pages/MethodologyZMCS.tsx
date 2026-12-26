@@ -46,12 +46,12 @@ const tocItems = [
 
 // ─── Type badge config ───────────────────────────────────────────────────────
 const TYPE_STYLES: Record<string, { label: string; className: string }> = {
-    string: { label: "STRING", className: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300" },
-    "string (url)": { label: "URL", className: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300" },
-    boolean: { label: "BOOL", className: "bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300" },
-    number: { label: "NUM", className: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300" },
-    "number (0-1)": { label: "RATE", className: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300" },
-    enum: { label: "ENUM", className: "bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300" },
+    string: { label: "STRING", className: "bg-muted text-muted-foreground" },
+    "string (url)": { label: "URL", className: "bg-muted text-muted-foreground" },
+    boolean: { label: "BOOL", className: "bg-muted text-muted-foreground" },
+    number: { label: "NUM", className: "bg-tertiary/10 text-tertiary" },
+    "number (0-1)": { label: "RATE", className: "bg-tertiary/10 text-tertiary" },
+    enum: { label: "ENUM", className: "bg-primary/10 text-primary" },
 };
 
 // ─── Split a dot path into breadcrumb + leaf with anchor link ────────────────
@@ -63,12 +63,12 @@ function FieldPath({ path }: { path: string }) {
     return (
         <div id={path} className="font-mono text-sm scroll-mt-28 group">
             {breadcrumb && (
-                <span className="text-muted-foreground text-xs">
+                <span className="text-muted-foreground text-sm">
                     {breadcrumb}
                     <span className="mx-0.5">›</span>
                 </span>
             )}
-            <span className="font-semibold text-primary">{leaf}</span>
+            <span className="font-semibold text-primary break-all">{leaf}</span>
             <a href={`#${path}`} className="ml-1.5 opacity-0 group-hover:opacity-60 transition-opacity text-muted-foreground" aria-label={`Link to ${path}`}>
                 <LinkSimple className="w-3 h-3 inline" />
             </a>
@@ -87,28 +87,28 @@ function FieldRow({ field }: { field: ZMCSField }) {
 
             {/* Row 2: Type + Required + Default + Category — inline metadata */}
             <div className="flex items-center gap-2 flex-wrap">
-                <span className={cn("text-[10px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded", typeStyle.className)}>
+                <span className={cn("text-sm font-semibold px-1.5 py-0.5 rounded", typeStyle.className)}>
                     {typeStyle.label}
                 </span>
                 {field.category === 'content' && (
-                    <span className="text-[10px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
+                    <span className="text-sm font-semibold px-1.5 py-0.5 rounded bg-primary/10 text-primary">
                         UI Content
                     </span>
                 )}
                 {field.required ? (
-                    <span className="text-[10px] uppercase tracking-wider font-bold text-primary">
+                    <span className="text-sm font-semibold text-primary break-all">
                         required
                     </span>
                 ) : (
-                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                    <span className="text-sm text-muted-foreground">
                         optional
                     </span>
                 )}
                 {field.default && (
                     <>
                         <span className="text-muted-foreground/30">·</span>
-                        <span className="text-xs text-muted-foreground">
-                            Default: <code className="bg-muted px-1 py-0.5 rounded text-[11px]">{field.default}</code>
+                        <span className="text-sm text-muted-foreground">
+                            Default: <code className="bg-muted px-1 py-0.5 rounded text-sm">{field.default}</code>
                         </span>
                     </>
                 )}
@@ -122,7 +122,7 @@ function FieldRow({ field }: { field: ZMCSField }) {
             {/* Row 3b: Expandable scholarly detail */}
             {field.detail && (
                 <Collapsible>
-                    <CollapsibleTrigger className="text-xs text-primary hover:underline flex items-center gap-1 group/detail">
+                    <CollapsibleTrigger className="text-sm text-primary hover:underline flex items-center gap-1 group/detail">
                         <CaretRight className="w-3 h-3 transition-transform group-data-[state=open]/detail:rotate-90" />
                         Scholarly detail
                     </CollapsibleTrigger>
@@ -143,10 +143,10 @@ function FieldRow({ field }: { field: ZMCSField }) {
                                 i > 0 && "border-t border-border/40"
                             )}
                         >
-                            <code className="text-primary font-semibold whitespace-nowrap shrink-0 text-xs pt-0.5">
+                            <code className="text-primary font-semibold whitespace-nowrap shrink-0 text-sm pt-0.5">
                                 "{opt.value}"
                             </code>
-                            <span className="text-muted-foreground text-[13px] leading-relaxed">{opt.label}</span>
+                            <span className="text-muted-foreground text-sm leading-relaxed">{opt.label}</span>
                         </div>
                     ))}
                 </div>
@@ -154,10 +154,10 @@ function FieldRow({ field }: { field: ZMCSField }) {
 
             {/* Row 5: Help text cross-reference */}
             {field.helpText && (
-                <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+                <p className="text-sm text-muted-foreground flex items-center gap-1.5">
                     <Lightbulb className="w-3.5 h-3.5 shrink-0" weight="fill" />
                     <span className="italic">
-                        Related guidance: <code className="bg-muted px-1 py-0.5 rounded text-[10px] not-italic">{field.helpText}</code>
+                        Related guidance: <code className="bg-muted px-1 py-0.5 rounded text-sm not-italic">{field.helpText}</code>
                     </span>
                 </p>
             )}
@@ -190,14 +190,14 @@ function GroupedFields({ fields }: { fields: ZMCSField[] }) {
         <div className="mb-4 flex items-center gap-3">
             <button
                 onClick={() => setShowContentFields(!showContentFields)}
-                className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
                 {showContentFields ? <EyeSlash className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                 {showContentFields ? "Hide" : "Show"} UI content fields
-                <span className="text-[10px] text-muted-foreground">({contentFields.length})</span>
+                <span className="text-sm text-muted-foreground">({contentFields.length})</span>
             </button>
             {!showContentFields && (
-                <span className="text-[10px] text-muted-foreground italic">
+                <span className="text-sm text-muted-foreground italic">
                     ZMCS configs include UI content fields (tooltips) that drive the calculator interface.
                 </span>
             )}
@@ -226,14 +226,14 @@ function GroupedFields({ fields }: { fields: ZMCSField[] }) {
                     {/* Sub-group header */}
                     <div className="flex items-center gap-2 mb-4 pb-2 border-b border-primary/15">
                         {group.icon && (
-                            <div className="p-1.5 rounded-md bg-primary/8">
+                            <div className="p-1.5 rounded-lg bg-primary/8">
                                 <group.icon className="w-4 h-4 text-primary" weight="duotone" />
                             </div>
                         )}
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-primary">
+                        <h4 className="text-sm font-semibold text-primary break-all">
                             {group.name}
                         </h4>
-                        <span className="text-[10px] text-muted-foreground ml-auto">
+                        <span className="text-sm text-muted-foreground ml-auto">
                             {group.fields.length} {group.fields.length === 1 ? "param" : "params"}
                         </span>
                     </div>
@@ -322,7 +322,7 @@ export function MethodologyZMCS() {
                 </Button>
             </div >
             <div className="bg-muted p-4 rounded-lg text-sm text-muted-foreground">
-                <p className="font-bold text-foreground mb-1">Version Info</p>
+                <p className="font-semibold text-foreground mb-1">Version Info</p>
                 <p>ZMCS Standard: v1.2.0</p>
                 <p>Engine Build: 2.1.0</p>
             </div>
@@ -339,7 +339,7 @@ export function MethodologyZMCS() {
         >
             {/* Section 1: Introduction */}
             <section id="what-is-zmcs" className="space-y-4 scroll-mt-24">
-                <h2 className="text-2xl font-bold flex items-center gap-2">
+                <h2 className="text-xl font-semibold flex items-center gap-2">
                     <Database className="w-6 h-6 text-primary" />
                     What is ZMCS?
                 </h2>
@@ -360,7 +360,7 @@ export function MethodologyZMCS() {
 
             {/* Section 2: How It Works */}
             <section id="how-it-works" className="space-y-6 scroll-mt-24">
-                <h2 className="text-2xl font-bold flex items-center gap-2">
+                <h2 className="text-xl font-semibold flex items-center gap-2">
                     <ShareNetwork className="w-6 h-6 text-primary" />
                     How It Works
                 </h2>
@@ -385,7 +385,7 @@ export function MethodologyZMCS() {
                                 { step: "4", title: "Faithful calculation", desc: "The engine produces results faithful to that methodology's rulings. Only the numbers change — the output structure is identical regardless of which config was loaded." },
                             ].map(({ step, title, desc }) => (
                                 <div key={step} className="flex gap-3 items-start">
-                                    <div className="flex items-center justify-center w-7 h-7 rounded-full bg-primary/10 text-primary text-sm font-bold shrink-0">
+                                    <div className="flex items-center justify-center w-7 h-7 rounded-full bg-primary/10 text-primary text-sm font-semibold shrink-0">
                                         {step}
                                     </div>
                                     <div>
@@ -399,7 +399,7 @@ export function MethodologyZMCS() {
                 </Card>
 
                 <div className="p-4 bg-muted/30 rounded-lg border border-border">
-                    <h4 className="font-bold text-sm flex items-center gap-2 mb-2">
+                    <h4 className="font-semibold text-sm flex items-center gap-2 mb-2">
                         <CheckCircle weight="fill" className="w-4 h-4 text-primary" />
                         Automatic Scalability
                     </h4>
@@ -412,7 +412,7 @@ export function MethodologyZMCS() {
 
             {/* Section 2: Methodology Registry */}
             <section id="registry" className="space-y-6 scroll-mt-24">
-                <h2 className="text-2xl font-bold flex items-center gap-2">
+                <h2 className="text-xl font-semibold flex items-center gap-2">
                     <ShieldCheck className="w-6 h-6 text-primary" />
                     Methodology Registry
                 </h2>
@@ -443,10 +443,10 @@ export function MethodologyZMCS() {
                                         .sort((a, b) => (a.meta.tier === 'official' && b.meta.tier !== 'official') ? -1 : 1)
                                         .map((preset) => (
                                             <TableRow key={preset.meta.id}>
-                                                <TableCell className="font-medium">
+                                                <TableCell className="font-semibold">
                                                     <div className="flex flex-col">
                                                         <span>{preset.meta.name}</span>
-                                                        <span className="text-xs text-muted-foreground sr-only">{preset.meta.description}</span>
+                                                        <span className="text-sm text-muted-foreground sr-only">{preset.meta.description}</span>
                                                     </div>
                                                 </TableCell>
                                                 <TableCell>
@@ -463,13 +463,13 @@ export function MethodologyZMCS() {
                                                 <TableCell className="text-sm text-muted-foreground">
                                                     {preset.meta.author}
                                                     {preset.meta.reference && (
-                                                        <div className="flex items-center gap-1 mt-0.5 text-xs text-primary">
+                                                        <div className="flex items-center gap-1 mt-0.5 text-sm text-primary">
                                                             <ShieldCheck weight="fill" className="w-3 h-3" />
                                                             Scholarly Source
                                                         </div>
                                                     )}
                                                 </TableCell>
-                                                <TableCell className="text-right font-mono text-xs text-muted-foreground">
+                                                <TableCell className="text-right font-mono text-sm text-muted-foreground">
                                                     v{preset.meta.version}
                                                 </TableCell>
                                             </TableRow>
@@ -485,7 +485,7 @@ export function MethodologyZMCS() {
                         <GitBranch size={24} weight="duotone" />
                     </div>
                     <div>
-                        <h4 className="font-bold text-sm">Contribute & Verify</h4>
+                        <h4 className="font-semibold text-sm">Contribute & Verify</h4>
                         <p className="text-sm text-muted-foreground mt-1">
                             The ZMCS standard is designed to be extensible. New Madhab opinions or modern fatwas can be added as new configuration files without changing the core calculator engine code.
                             There are three ways to contribute: <strong>Web UI</strong> features, <strong>AI Agent</strong> tools (MCP), and <strong>ZMCS methodology presets</strong>.
@@ -501,7 +501,7 @@ export function MethodologyZMCS() {
 
             {/* Section 3: Configuration Reference */}
             <section id="config-reference" className="space-y-6 scroll-mt-24">
-                <h2 className="text-2xl font-bold flex items-center gap-2">
+                <h2 className="text-xl font-semibold flex items-center gap-2">
                     <Code className="w-6 h-6 text-primary" />
                     Configuration Reference
                 </h2>
@@ -516,7 +516,7 @@ export function MethodologyZMCS() {
                     <span className="text-muted-foreground">
                         Want to compare how different methodologies handle these parameters?
                         Use the{' '}
-                        <Link to="/methodology" className="text-primary hover:underline font-medium">
+                        <Link to="/methodology" className="text-primary hover:underline font-semibold">
                             Methodology Comparison
                         </Link>{' '}
                         tool for side-by-side analysis.
@@ -561,7 +561,7 @@ export function MethodologyZMCS() {
 
             {/* Section 4: Preset Explorer */}
             <section id="presets" className="space-y-6 scroll-mt-24">
-                <h2 className="text-2xl font-bold flex items-center gap-2">
+                <h2 className="text-xl font-semibold flex items-center gap-2">
                     <ShieldCheck className="w-6 h-6 text-primary" />
                     Preset Explorer
                 </h2>
@@ -578,10 +578,10 @@ export function MethodologyZMCS() {
                                 key={id}
                                 onClick={() => setSelectedPreset(id)}
                                 className={cn(
-                                    "px-3.5 py-2 rounded-lg text-sm font-medium transition-all duration-150",
+                                    "px-3.5 py-2 rounded-lg text-sm font-semibold transition-all duration-150",
                                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
                                     isSelected
-                                        ? "bg-primary text-primary-foreground shadow-sm"
+                                        ? "bg-primary text-primary-foreground"
                                         : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground border border-border/50"
                                 )}
                             >
@@ -596,14 +596,14 @@ export function MethodologyZMCS() {
                     <CardContent className="pt-5 pb-4 space-y-3">
                         <div className="flex items-start justify-between gap-3">
                             <div className="space-y-1 min-w-0">
-                                <h3 className="font-bold text-lg leading-tight">{selectedConfig.meta.name}</h3>
-                                <code className="text-xs text-muted-foreground bg-muted px-1.5 py-0.5 rounded">{selectedPreset}</code>
+                                <h3 className="font-semibold text-lg leading-tight">{selectedConfig.meta.name}</h3>
+                                <code className="text-sm text-muted-foreground bg-muted px-1.5 py-0.5 rounded">{selectedPreset}</code>
                             </div>
                             <div className="flex items-center gap-2">
                                 <Button
                                     variant="outline"
                                     size="sm"
-                                    className="h-8 gap-1.5 text-xs font-medium"
+                                    className="h-8 gap-1.5 text-sm font-semibold"
                                     onClick={handleCopy}
                                 >
                                     {copied ? <Check className="w-3.5 h-3.5" /> : <ShareNetwork className="w-3.5 h-3.5" />}
@@ -618,13 +618,13 @@ export function MethodologyZMCS() {
                             {selectedConfig.meta.description}
                         </p>
                         {selectedConfig.meta.tooltip && (
-                            <div className="flex gap-2 items-start p-2 bg-muted/40 rounded text-xs text-muted-foreground border border-border/50">
-                                <span className="shrink-0 font-bold uppercase tracking-wider text-[10px] pt-0.5 text-primary">Tooltip:</span>
+                            <div className="flex gap-2 items-start p-2 bg-muted/40 rounded text-sm text-muted-foreground border border-border/50">
+                                <span className="shrink-0 font-semibold text-sm pt-0.5 text-primary">Tooltip:</span>
                                 <span>{selectedConfig.meta.tooltip}</span>
                             </div>
                         )}
                         {/* Quick comparison stats */}
-                        <div className="pt-2 border-t border-border/40 grid grid-cols-3 gap-4 text-xs">
+                        <div className="pt-2 border-t border-border/40 grid grid-cols-3 gap-4 text-sm">
                             <div>
                                 <span className="text-muted-foreground">Jewelry</span>
                                 <p className="font-semibold mt-0.5">{selectedConfig.assets.precious_metals.jewelry.zakatable ? "Zakatable" : "Exempt"}</p>

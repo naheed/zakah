@@ -15,10 +15,11 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { PageTitle } from '@/components/layout/PageTitle';
 import { CountryPicker } from "@/components/zakat/CountryPicker";
 import { getMetalPrices } from "@/lib/region";
 import { useState } from "react";
-import { ArrowLeft, Trash, UserMinus, ShieldCheck, Calculator, CalendarBlank, FileText, House, Wallet, WarningCircle, Moon, Sun, Monitor } from "@phosphor-icons/react";
+import { Trash, UserMinus, ShieldCheck, Calculator, CalendarBlank, FileText, House, Wallet, WarningCircle, Moon, Sun, Monitor } from "@phosphor-icons/react";
 import { useTheme } from "next-themes";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -196,10 +197,6 @@ export default function Settings() {
   const goldNisab = calculateNisab(silverPrice, goldPrice, 'gold', nisabRules.gold_grams, nisabRules.silver_grams);
   const methodologyNisab = nisabRules.default_standard;
 
-  const handleBack = () => {
-    navigate(-1);
-  };
-
   return (
     <>
       <Helmet>
@@ -208,34 +205,23 @@ export default function Settings() {
         <link rel="canonical" href={getPrimaryUrl('/settings')} />
       </Helmet>
 
-      <div className="min-h-screen bg-background pb-20">
-        {/* Header */}
-        <div className="sticky top-0 z-10 bg-background/80 backdrop-blur-md border-b border-border">
-          <div className="container mx-auto px-4 h-16 max-w-2xl flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Button variant="ghost" size="icon" onClick={handleBack} className="rounded-full -ml-2" aria-label="Go back">
-                <ArrowLeft className="h-5 w-5" />
-              </Button>
-              <h1 className="text-xl font-bold tracking-tight">Settings</h1>
-            </div>
-            <PrivacyShield />
-          </div>
-        </div>
+      <div className="min-h-[calc(100dvh-4rem)] bg-background pb-20">
 
         <main className="max-w-2xl mx-auto px-4 py-8 space-y-8">
+          <PageTitle title="Settings"><PrivacyShield /></PageTitle>
 
           {/* Section: Appearance */}
           <SettingsSection title="Appearance">
             <SettingsCard>
               <div className="p-1">
                 <ToggleGroup type="single" value={theme} onValueChange={(v) => v && setTheme(v)} className="justify-stretch w-full">
-                  <ToggleGroupItem value="light" className="flex-1 data-[state=on]:bg-foreground data-[state=on]:text-background" aria-label="Light Mode">
+                  <ToggleGroupItem value="light" className="flex-1 data-[state=on]:bg-secondary data-[state=on]:font-semibold data-[state=on]:text-secondary-foreground" aria-label="Light Mode">
                     <Sun className="h-4 w-4 mr-2" /> Light
                   </ToggleGroupItem>
-                  <ToggleGroupItem value="dark" className="flex-1 data-[state=on]:bg-foreground data-[state=on]:text-background" aria-label="Dark Mode">
+                  <ToggleGroupItem value="dark" className="flex-1 data-[state=on]:bg-secondary data-[state=on]:font-semibold data-[state=on]:text-secondary-foreground" aria-label="Dark Mode">
                     <Moon className="h-4 w-4 mr-2" /> Dark
                   </ToggleGroupItem>
-                  <ToggleGroupItem value="system" className="flex-1 data-[state=on]:bg-foreground data-[state=on]:text-background" aria-label="System Mode">
+                  <ToggleGroupItem value="system" className="flex-1 data-[state=on]:bg-secondary data-[state=on]:font-semibold data-[state=on]:text-secondary-foreground" aria-label="System Mode">
                     <Monitor className="h-4 w-4 mr-2" /> Auto
                   </ToggleGroupItem>
                 </ToggleGroup>
@@ -252,14 +238,14 @@ export default function Settings() {
               <Sheet>
                 <SheetTrigger asChild>
                   <SettingsRow
-                    icon={<ShieldCheck className="w-5 h-5 text-emerald-600" />}
+                    icon={<ShieldCheck className="w-5 h-5 text-primary" />}
                     label="School of Thought"
                     value={getMadhhabDisplayName(formData.madhab)}
                     description="Methodology for calculations"
                     onClick={() => { }}
                   />
                 </SheetTrigger>
-                <SheetContent side="bottom" className="rounded-t-3xl">
+                <SheetContent side="bottom" className="rounded-t-lg">
                   <SheetHeader className="mb-6 text-left">
                     <SheetTitle>Select School (Madhab)</SheetTitle>
                     <SheetDescription>
@@ -279,7 +265,7 @@ export default function Settings() {
                     {(Object.values(MADHAB_RULES) as MadhhabRules[]).map((rule) => (
                       <div key={rule.name} className="flex items-center space-x-2">
                         <RadioGroupItem value={rule.name} id={rule.name} />
-                        <label htmlFor={rule.name} className="flex-1 cursor-pointer font-medium p-2">
+                        <label htmlFor={rule.name} className="flex-1 cursor-pointer font-semibold p-2">
                           {rule.displayName}
                         </label>
                       </div>
@@ -293,14 +279,14 @@ export default function Settings() {
               <Sheet>
                 <SheetTrigger asChild>
                   <SettingsRow
-                    icon={<Wallet className="w-5 h-5 text-amber-500" />}
+                    icon={<Wallet className="w-5 h-5 text-tertiary" />}
                     label="Niṣāb Threshold"
                     value={formData.nisabStandard === 'silver' ? `Silver (${formatCurrency(silverNisab, formData.currency)})` : `Gold (${formatCurrency(goldNisab, formData.currency)})`}
                     description="Minimum wealth to owe Zakat"
                     onClick={() => { }}
                   />
                 </SheetTrigger>
-                <SheetContent side="bottom" className="rounded-t-3xl">
+                <SheetContent side="bottom" className="rounded-t-lg">
                   <SheetHeader className="mb-6 text-left">
                     <SheetTitle>Nisab Standard</SheetTitle>
                     <SheetDescription>
@@ -308,15 +294,15 @@ export default function Settings() {
                     </SheetDescription>
                   </SheetHeader>
                   <RadioGroup value={formData.nisabStandard} onValueChange={(v) => updateFormData({ nisabStandard: v as NisabStandard })} className="gap-4">
-                    <div className="flex items-start space-x-3 p-4 rounded-xl border">
+                    <div className="flex items-start space-x-3 p-4 rounded-lg border">
                       <RadioGroupItem value="silver" id="silver" className="mt-1" />
                       <label htmlFor="silver" className="flex-1 cursor-pointer">
                         <div className="font-semibold">Silver Standard{methodologyNisab === 'silver' && ` (${getMadhhabDisplayName(formData.madhab)} default)`}</div>
                         <div className="text-sm text-muted-foreground">Threshold: {formatCurrency(silverNisab, formData.currency)}</div>
-                        <div className="text-xs text-muted-foreground mt-1">Historically the safer option to ensure Zakat is paid.</div>
+                        <div className="text-sm text-muted-foreground mt-1">Historically the safer option to ensure Zakat is paid.</div>
                       </label>
                     </div>
-                    <div className="flex items-start space-x-3 p-4 rounded-xl border">
+                    <div className="flex items-start space-x-3 p-4 rounded-lg border">
                       <RadioGroupItem value="gold" id="gold" className="mt-1" />
                       <label htmlFor="gold" className="flex-1 cursor-pointer">
                         <div className="font-semibold">Gold Standard{methodologyNisab === 'gold' && ` (${getMadhhabDisplayName(formData.madhab)} default)`}</div>
@@ -331,13 +317,13 @@ export default function Settings() {
               <Sheet>
                 <SheetTrigger asChild>
                   <SettingsRow
-                    icon={<CalendarBlank className="w-5 h-5 text-blue-500" />}
+                    icon={<CalendarBlank className="w-5 h-5 text-muted-foreground" />}
                     label="Zakat Year (Hawl)"
                     value={hawlDate ? parseDay(hawlDate).toLocaleDateString() : 'Not Set'}
                     onClick={() => { }}
                   />
                 </SheetTrigger>
-                <SheetContent side="bottom" className="rounded-t-3xl min-h-[500px]">
+                <SheetContent side="bottom" className="rounded-t-lg min-h-[500px]">
                   <SheetHeader className="mb-6 text-left">
                     <SheetTitle>Setting your Hawl Date</SheetTitle>
                   </SheetHeader>
@@ -355,7 +341,7 @@ export default function Settings() {
 
               {/* Household Mode */}
               <SettingsRow
-                icon={<House className="w-5 h-5 text-indigo-500" />}
+                icon={<House className="w-5 h-5 text-muted-foreground" />}
                 label="Household Mode"
                 value={
                   <div className="flex items-center gap-2">
@@ -363,7 +349,7 @@ export default function Settings() {
                     <Button
                       size="sm"
                       variant={formData.isHousehold ? "default" : "outline"}
-                      className="h-7 text-xs"
+                      className="h-7 text-sm"
                       onClick={() => updateFormData({ isHousehold: !formData.isHousehold })}
                     >
                       Toggle
@@ -385,7 +371,7 @@ export default function Settings() {
             <SettingsCard>
               {/* Documents */}
               <SettingsRow
-                icon={<FileText className="w-5 h-5 text-slate-500" />}
+                icon={<FileText className="w-5 h-5 text-muted-foreground" />}
                 label="Uploaded Documents"
                 value={uploadedDocuments.length > 0 ? `${uploadedDocuments.length} files` : "None"}
                 onClick={() => navigate('/assets')}
@@ -393,7 +379,7 @@ export default function Settings() {
             </SettingsCard>
 
             {/* Danger Zone */}
-            <h3 className="px-4 pt-4 text-sm font-medium text-destructive uppercase tracking-wider flex items-center gap-2">
+            <h3 className="px-4 pt-4 text-sm font-semibold text-destructive flex items-center gap-2">
               <WarningCircle className="w-4 h-4" /> Danger Zone
             </h3>
             <SettingsCard className="border-destructive/20">

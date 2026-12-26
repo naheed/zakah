@@ -64,11 +64,11 @@ export function UploadedDocumentCard({
           <div className="flex items-start gap-2 flex-1">
             <CheckCircle className="w-4 h-4 text-chart-1 mt-0.5 shrink-0" weight="fill" />
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-foreground truncate">
+              <p className="text-sm font-semibold text-foreground truncate">
                 {document.institutionName || document.fileName}
               </p>
               {(document.accountName || document.accountId) && (
-                <p className="text-xs text-muted-foreground font-medium mt-0.5">
+                <p className="text-sm text-muted-foreground font-semibold mt-0.5">
                   {[
                     document.accountName,
                     document.accountId ? `(...${document.accountId})` : null
@@ -81,7 +81,7 @@ export function UploadedDocumentCard({
                 </p>
               )}
               {document.documentDate && (
-                <p className="text-xs text-muted-foreground mt-1">
+                <p className="text-sm text-muted-foreground mt-1">
                   Statement date: {document.documentDate}
                 </p>
               )}
@@ -90,7 +90,7 @@ export function UploadedDocumentCard({
 
           <div className="flex items-center gap-2 shrink-0">
             {compact && (
-              <span className="text-sm font-medium text-chart-1">
+              <span className="text-sm font-semibold text-chart-1">
                 {symbol}{totalValue.toLocaleString()}
               </span>
             )}
@@ -121,7 +121,7 @@ export function UploadedDocumentCard({
 
         {/* Notes */}
         {!compact && document.notes && (
-          <p className="text-xs text-muted-foreground mt-2 italic">
+          <p className="text-sm text-muted-foreground mt-2 italic">
             Note: {document.notes}
           </p>
         )}
@@ -131,14 +131,14 @@ export function UploadedDocumentCard({
       {(isExpanded || !compact) && displayData.length > 0 && (
         <div className="px-4 pb-4 pt-0">
           <div className="pt-2 border-t border-chart-1/20">
-            <p className="text-xs text-muted-foreground mb-2">
+            <p className="text-sm text-muted-foreground mb-2">
               Values from this document:
             </p>
             <div className="flex flex-wrap gap-1.5">
               {displayData.map(([key, value]) => (
                 <span
                   key={key}
-                  className="text-xs bg-chart-1/20 text-chart-1 px-2 py-1 rounded"
+                  className="text-sm bg-chart-1/20 text-chart-1 px-2 py-1 rounded"
                 >
                   {fieldDisplayNames[key] || key}: {symbol}{value.toLocaleString()}
                 </span>

@@ -59,7 +59,7 @@ export function CurrencyStep({ data, updateData }: CurrencyStepProps) {
           <SelectContent>
             {currencies.map((currency) => (
               <SelectItem key={currency.code} value={currency.code}>
-                <span className="font-mono mr-2">{currency.symbol}</span>
+                <span className="tabular-nums mr-2">{currency.symbol}</span>
                 {currency.name} ({currency.code})
               </SelectItem>
             ))}

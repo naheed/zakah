@@ -15,6 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { PageTitle } from '@/components/layout/PageTitle';
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -114,7 +115,7 @@ export default function AccountDetail() {
 
     if (authLoading || loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-background">
+            <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center bg-background">
                 <Spinner className="w-8 h-8 animate-spin text-primary" />
             </div>
         );
@@ -127,9 +128,9 @@ export default function AccountDetail() {
 
     if (!account) {
         return (
-            <div className="min-h-screen bg-background p-4">
+            <div className="min-h-[calc(100dvh-4rem)] bg-background p-4">
                 <div className="max-w-2xl mx-auto pt-20 text-center">
-                    <h1 className="text-2xl font-bold mb-4">Account Not Found</h1>
+                    <h1 className="text-xl font-semibold mb-4">Account Not Found</h1>
                     <Button onClick={() => navigate('/assets')}>
                         <ArrowLeft className="w-4 h-4 mr-2" />
                         Back to Assets
@@ -142,33 +143,17 @@ export default function AccountDetail() {
     const selectedSnapshot = snapshots.find(s => s.id === selectedSnapshotId);
 
     return (
-        <div className="min-h-screen bg-background">
+        <div className="min-h-[calc(100dvh-4rem)] bg-background">
             <Helmet>
                 <title>{account.institution_name} - ZakatFlow</title>
                 <link rel="canonical" href={getPrimaryUrl(`/assets/${accountId}`)} />
             </Helmet>
 
-            {/* Header */}
-            <header className="border-b border-border bg-card">
-                <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                        <Button variant="ghost" size="icon" onClick={() => navigate('/assets')}>
-                            <ArrowLeft className="w-5 h-5" />
-                        </Button>
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-                                {accountTypeIcons[account.type]}
-                            </div>
-                            <div>
-                                <h1 className="text-xl font-bold text-foreground">{account.institution_name}</h1>
-                                <p className="text-sm text-muted-foreground">{account.name}</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-2">
+            <main className="max-w-4xl mx-auto px-4 py-8">
+                <PageTitle title={account.institution_name} description={account.name} parent={{ to: "/assets", label: "Accounts" }}>
                         <AlertDialog>
                             <AlertDialogTrigger asChild>
-                                <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive hover:bg-destructive/10" disabled={isDeleting}>
+                                <Button variant="ghost" size="icon" aria-label="Delete account" className="text-destructive hover:text-destructive hover:bg-destructive/10" disabled={isDeleting}>
                                     <Trash className="w-4 h-4" />
                                 </Button>
                             </AlertDialogTrigger>
@@ -192,15 +177,8 @@ export default function AccountDetail() {
                                 </AlertDialogFooter>
                             </AlertDialogContent>
                         </AlertDialog>
-                        <Button variant="outline" onClick={() => navigate('/assets/add')}>
-                            <Plus className="w-4 h-4 mr-2" />
-                            Upload Statement
-                        </Button>
-                    </div>
-                </div>
-            </header>
-
-            <main className="max-w-4xl mx-auto px-4 py-8">
+                    <Button variant="outline" onClick={() => navigate('/assets/add')}>Upload Statement</Button>
+                </PageTitle>
                 <div className="grid gap-6 md:grid-cols-3">
                     {/* Snapshots List */}
                     <div className="md:col-span-1">
@@ -227,7 +205,7 @@ export default function AccountDetail() {
                                                 <div>
                                                     <div className="flex items-center gap-2">
                                                         <CalendarBlank className="w-3.5 h-3.5 text-muted-foreground" />
-                                                        <span className="text-sm font-medium">
+                                                        <span className="text-sm font-semibold">
                                                             {parseDay(snapshot.statement_date).toLocaleDateString()}
                                                         </span>
                                                     </div>
@@ -276,9 +254,9 @@ export default function AccountDetail() {
                                         <table className="w-full text-sm">
                                             <thead>
                                                 <tr className="border-b">
-                                                    <th className="text-left py-2 font-medium">Description</th>
-                                                    <th className="text-left py-2 font-medium">Category</th>
-                                                    <th className="text-right py-2 font-medium">Amount</th>
+                                                    <th className="text-left py-2 font-semibold">Description</th>
+                                                    <th className="text-left py-2 font-semibold">Category</th>
+                                                    <th className="text-right py-2 font-semibold">Amount</th>
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-y divide-border">
@@ -288,11 +266,11 @@ export default function AccountDetail() {
                                                             {item.description}
                                                         </td>
                                                         <td className="py-2">
-                                                            <Badge variant="secondary" className={cn("text-xs", getCategoryColor(item.zakat_category))}>
+                                                            <Badge variant="secondary" className={cn("text-sm", getCategoryColor(item.zakat_category))}>
                                                                 {getCategoryLabel(item.zakat_category)}
                                                             </Badge>
                                                         </td>
-                                                        <td className="py-2 text-right font-medium">
+                                                        <td className="py-2 text-right font-semibold">
                                                             {formatCurrency(item.amount, item.currency || 'USD')}
                                                         </td>
                                                     </tr>

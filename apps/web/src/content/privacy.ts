@@ -243,7 +243,7 @@ export const privacySections: SectionContent[] = [
                     "Key Storage: Encryption key stored in browser sessionStorage",
                     "Automatic Clearing: Key is deleted when browser closes, making data unreadable",
                     "Session-Specific: Each browser session gets a unique encryption key",
-                    "Saved Pages: If you open Saved Calculations, Assets or Donations, your key stays in this browser until you clear its data or choose Clear Local Data in Settings, so that what you save there opens again. You can add a 12-word recovery phrase in Settings"
+                    "Saved Pages: If you open Reports, Accounts or Donations, your key stays in this browser until you clear its data or choose Clear Local Data in Settings, so that what you save there opens again. You can add a 12-word recovery phrase in Settings"
                 ]
             },
             {

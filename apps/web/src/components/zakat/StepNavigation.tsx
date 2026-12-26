@@ -40,7 +40,7 @@ export function StepNavigation({
       transition={{ type: "spring", stiffness: 400, damping: 30 }}
     >
       <div className="max-w-4xl mx-auto">
-        <div className="bg-card/95 backdrop-blur-md rounded-2xl border border-border shadow-float px-4 py-3 flex items-center justify-between">
+        <div className="bg-card/95 backdrop-blur-md rounded-lg border border-border px-4 py-3 flex items-center justify-between">
           <motion.div whileTap={{ scale: 0.95 }}>
             <Button
               variant="ghost"

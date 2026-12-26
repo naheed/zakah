@@ -87,10 +87,10 @@ export function SecuritySettings() {
         <SettingsSection title="Security & Encryption">
             <SettingsCard>
                 <SettingsRow
-                    icon={<ShieldCheck className="w-5 h-5 text-emerald-600" />}
+                    icon={<ShieldCheck className="w-5 h-5 text-primary" />}
                     label="Encryption Mode"
                     value={
-                        <Badge variant={isSovereign ? "default" : "secondary"} className="font-mono">
+                        <Badge variant={isSovereign ? "default" : "secondary"} className="tabular-nums">
                             {isSovereign ? "SOVEREIGN" : isManaged ? "MANAGED" : "THIS DEVICE"}
                         </Badge>
                     }
@@ -107,7 +107,7 @@ export function SecuritySettings() {
                 {isManaged && status === 'unlocked' && (
                     <div className="p-4 bg-muted/30 border-t border-border/50">
                         <div className="flex gap-3 items-start mb-4">
-                            <Info className="w-5 h-5 text-blue-500 shrink-0 mt-0.5" />
+                            <Info className="w-5 h-5 text-muted-foreground shrink-0 mt-0.5" />
                             <p className="text-sm text-muted-foreground">
                                 Managed mode is frictionless but custodial. Upgrade to Sovereign mode to ensure only you can ever access your data, even if our servers are compromised.
                             </p>
@@ -142,7 +142,7 @@ export function SecuritySettings() {
                 <DialogContent className="max-w-md">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <WarningOctagon className="w-6 h-6 text-amber-500" />
+                            <WarningOctagon className="w-6 h-6 text-tertiary" />
                             {isOnDevice ? 'Recovery phrase' : 'Sovereign Mode Upgrade'}
                         </DialogTitle>
                         <DialogDescription>
@@ -154,7 +154,7 @@ export function SecuritySettings() {
 
                     {phrase ? (
                         <div className="space-y-4 py-4">
-                            <div className="p-4 bg-secondary/50 rounded-lg font-mono text-sm leading-relaxed text-center break-words select-all">
+                            <div className="p-4 bg-secondary/50 rounded-lg tabular-nums text-sm leading-relaxed text-center break-words select-all">
                                 {phrase}
                             </div>
                             <Button
@@ -162,10 +162,10 @@ export function SecuritySettings() {
                                 className="w-full gap-2"
                                 onClick={copyPhrase}
                             >
-                                {hasCopied ? <Check className="text-emerald-500" /> : <Copy />}
+                                {hasCopied ? <Check className="text-primary" /> : <Copy />}
                                 {hasCopied ? "Copied!" : "Copy Recovery Phrase"}
                             </Button>
-                            <p className="text-xs text-center text-muted-foreground">
+                            <p className="text-sm text-center text-muted-foreground">
                                 Store this somewhere safe (like a password manager). If you close this window without confirming, nothing changes.
                             </p>
                         </div>
@@ -181,7 +181,7 @@ export function SecuritySettings() {
                         {!phrase ? (
                             <>
                                 <Button variant="ghost" onClick={() => setIsUpgrading(false)}>Cancel</Button>
-                                <Button onClick={handleUpgrade} className="bg-emerald-600 hover:bg-emerald-700">
+                                <Button onClick={handleUpgrade} className="bg-primary hover:bg-primary">
                                     {isOnDevice ? 'Show my recovery phrase' : 'I Understand, Generate Phrase'}
                                 </Button>
                             </>

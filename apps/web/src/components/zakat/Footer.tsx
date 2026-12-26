@@ -25,7 +25,7 @@ export function Footer({ className = "" }: FooterProps) {
   return (
     <footer className={`py-6 px-4 border-t border-border ${className}`}>
       <div className="max-w-4xl mx-auto">
-        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-xs text-muted-foreground mb-3">
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-sm text-muted-foreground mb-3">
           <Link
             to="/methodology"
             className="text-primary hover:underline"
@@ -53,10 +53,9 @@ export function Footer({ className = "" }: FooterProps) {
         </div>
 
         {/* Beta Disclaimer */}
-        <div className="text-center text-[10px] text-muted-foreground mt-2">
+        <div className="text-center text-sm text-muted-foreground mt-2">
           <span className="inline-flex items-center gap-1.5">
-            <span className="px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 rounded font-medium">EARLY ACCESS</span>
-            We're actively improving—your data may change as we evolve.
+            ZakatFlow is still changing. Keep a copy of reports you need.
           </span>
         </div>
       </div>

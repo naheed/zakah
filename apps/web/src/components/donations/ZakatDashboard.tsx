@@ -75,7 +75,7 @@ export function ZakatDashboard({
     };
 
     return (
-        <Card className="overflow-hidden border-primary/20 bg-gradient-to-br from-primary/5 to-transparent">
+        <Card className="overflow-hidden border-primary/20">
             <CardContent className="p-5">
                 {/* Header */}
                 <div className="flex items-center justify-between mb-4">
@@ -86,7 +86,7 @@ export function ZakatDashboard({
                         <h3 className="font-semibold text-foreground">{c.dashboard.zakatProgress.sectionTitle}</h3>
                     </div>
                     {hawlStart && hawlEnd && (
-                        <Badge variant="secondary" className="text-[10px] gap-1">
+                        <Badge variant="secondary" className="text-sm gap-1">
                             <CalendarBlank className="w-3 h-3" />
                             {formatDate(hawlStart)} → {formatDate(hawlEnd)}
                         </Badge>
@@ -96,10 +96,10 @@ export function ZakatDashboard({
                 {/* Progress Section */}
                 <div className="space-y-3 mb-4">
                     <div className="flex items-baseline justify-between">
-                        <span className="text-2xl font-bold text-foreground">
+                        <span className="text-xl font-semibold text-foreground">
                             {formatCurrency(remaining, currency)}
                         </span>
-                        <span className="text-xs text-muted-foreground">
+                        <span className="text-sm text-muted-foreground">
                             {c.dashboard.zakatProgress.remainingOf(formatCurrency(calculatedAmount, currency))}
                         </span>
                     </div>
@@ -115,7 +115,7 @@ export function ZakatDashboard({
                         />
                     </div>
 
-                    <div className="flex items-center justify-between text-xs">
+                    <div className="flex items-center justify-between text-sm">
                         <span className={cn(
                             "flex items-center gap-1",
                             isComplete ? "text-primary" : "text-muted-foreground"

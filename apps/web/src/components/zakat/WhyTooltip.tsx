@@ -47,7 +47,7 @@ export function WhyTooltip({ title, explanation, className }: WhyTooltipProps) {
 
   const content = (
     <div className="space-y-1.5 max-w-[280px]">
-      {title && <p className="font-medium text-foreground text-sm">{title}</p>}
+      {title && <p className="font-semibold text-foreground text-sm">{title}</p>}
       <p className="text-sm text-muted-foreground leading-relaxed">{explanation}</p>
     </div>
   );

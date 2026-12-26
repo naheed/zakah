@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Website: one look and one menu] - 2026-12-26
+
+### Changed
+- **Menu**: Every page has the same menu, with or without an account: Calculate, Reports, Donations, Accounts and Settings. On a phone it is under Menu. Saved Calculations is now called Reports, and My Assets is called Accounts.
+- **Look**: One font, five text sizes, two weights, one corner size and one green. Amber is for warnings and red for errors. Shadows, gradients and the colored progress bar are gone.
+- **Where data is kept**: The lock in the calculator says "On this device" or "In your account".
+- **Invite page**: It says what ZakatFlow does and has one button. The animated demo, which showed a method that ZakatFlow does not have, is gone.
+
+### Fixed
+- **Signed-out page**: Two lines of text no longer overlap at the bottom of a phone.
+- **Boxes**: The border of every box that people type in is dark enough to see.
+
 ## [Website: guidance matches the chosen method] - 2026-12-26
 
 ### Fixed

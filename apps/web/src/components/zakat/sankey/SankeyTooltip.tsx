@@ -27,7 +27,7 @@ interface SankeyTooltipProps {
 export const SankeyTooltip: React.FC<SankeyTooltipProps> = ({ tooltip, currency }) => {
     return (
         <div
-            className={`absolute bg-popover border border-border rounded-lg px-4 py-3 shadow-lg z-50 pointer-events-none transform -translate-x-1/2 ${tooltip.showBelow ? 'translate-y-2' : '-translate-y-full'
+            className={`absolute bg-popover border border-border rounded-lg px-4 py-3  z-50 pointer-events-none transform -translate-x-1/2 ${tooltip.showBelow ? 'translate-y-2' : '-translate-y-full'
                 }`}
             style={{
                 left: tooltip.x,
@@ -37,20 +37,20 @@ export const SankeyTooltip: React.FC<SankeyTooltipProps> = ({ tooltip, currency 
         >
             <p className="text-sm font-semibold text-foreground">{tooltip.name}</p>
             {tooltip.description && (
-                <p className="text-xs text-muted-foreground mt-1 mb-2">{tooltip.description}</p>
+                <p className="text-sm text-muted-foreground mt-1 mb-2">{tooltip.description}</p>
             )}
             {tooltip.value > 0 && (
-                <p className="text-base font-bold text-foreground">
+                <p className="text-base font-semibold text-foreground">
                     {formatCurrency(tooltip.value, currency)}
                 </p>
             )}
             {tooltip.zakatablePercent !== undefined && tooltip.zakatablePercent < 1.0 && tooltip.zakatableAmount !== undefined && (
-                <div className="text-xs text-muted-foreground mt-1 border-t border-border pt-1">
-                    <span className="font-medium">{Math.round(tooltip.zakatablePercent * 100)}%</span> zakatable = {formatCurrency(tooltip.zakatableAmount, currency)}
+                <div className="text-sm text-muted-foreground mt-1 border-t border-border pt-1">
+                    <span className="font-semibold">{Math.round(tooltip.zakatablePercent * 100)}%</span> zakatable = {formatCurrency(tooltip.zakatableAmount, currency)}
                 </div>
             )}
             {tooltip.zakatContribution !== undefined && (
-                <p className="text-xs text-primary mt-1">
+                <p className="text-sm text-primary mt-1">
                     → Zakat: {formatCurrency(tooltip.zakatContribution, currency)}
                 </p>
             )}

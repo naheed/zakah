@@ -49,7 +49,7 @@ export const CaseStudy = () => {
                         <Users size={28} weight="duotone" />
                     </div>
                     <div>
-                        <h2 className="text-3xl font-bold tracking-tight">{example.title}</h2>
+                        <h2 className="text-xl font-semibold">{example.title}</h2>
                         <p className="text-muted-foreground">{example.intro}</p>
                     </div>
                 </div>
@@ -104,10 +104,10 @@ export const CaseStudy = () => {
                                             {AHMED_ASSETS.map((item, i) => (
                                                 <TableRow key={i}>
                                                     <TableCell>
-                                                        <div className="font-medium">{item.label}</div>
-                                                        {item.note && <div className="text-xs text-muted-foreground italic">{item.note}</div>}
+                                                        <div className="font-semibold">{item.label}</div>
+                                                        {item.note && <div className="text-sm text-muted-foreground italic">{item.note}</div>}
                                                     </TableCell>
-                                                    <TableCell className="text-right font-mono">{formatCurrency(item.amount)}</TableCell>
+                                                    <TableCell className="text-right tabular-nums">{formatCurrency(item.amount)}</TableCell>
                                                 </TableRow>
                                             ))}
                                         </TableBody>
@@ -128,10 +128,10 @@ export const CaseStudy = () => {
                                             {AHMED_LIABILITIES.map((item, i) => (
                                                 <TableRow key={i}>
                                                     <TableCell>
-                                                        <div className="font-medium">{item.label}</div>
-                                                        {item.note && <div className="text-xs text-muted-foreground italic">{item.note}</div>}
+                                                        <div className="font-semibold">{item.label}</div>
+                                                        {item.note && <div className="text-sm text-muted-foreground italic">{item.note}</div>}
                                                     </TableCell>
-                                                    <TableCell className="text-right font-mono text-red-500">{formatCurrency(item.amount)}</TableCell>
+                                                    <TableCell className="text-right tabular-nums text-destructive">{formatCurrency(item.amount)}</TableCell>
                                                 </TableRow>
                                             ))}
                                         </TableBody>
@@ -146,7 +146,7 @@ export const CaseStudy = () => {
                     <CardContent className="py-4 flex items-start gap-3">
                         <Info size={20} className="text-primary mt-0.5" />
                         <p className="text-sm text-balance">
-                            <span className="font-bold">Interpretation Breakdown:</span> {summary}
+                            <span className="font-semibold">Interpretation Breakdown:</span> {summary}
                         </p>
                     </CardContent>
                 </Card>

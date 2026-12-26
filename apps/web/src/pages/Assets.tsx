@@ -15,11 +15,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { PageTitle } from '@/components/layout/PageTitle';
 import { listAmounts } from "@/lib/formAmounts";
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Plus, ArrowLeft, Wallet, Spinner, FileText, ShieldCheck, LockKey } from '@phosphor-icons/react';
+import { Plus, Wallet, Spinner, FileText, ShieldCheck, LockKey } from '@phosphor-icons/react';
 import { useAuth } from '@/hooks/useAuth';
 import { useAssetPersistence } from '@/hooks/useAssetPersistence';
 import { useZakatPersistence } from '@/hooks/useZakatPersistence'; // Added for local docs
@@ -82,40 +83,25 @@ export default function Assets() {
 
     if (authLoading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-background">
+            <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center bg-background">
                 <Spinner className="w-8 h-8 animate-spin text-primary" />
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-background pb-20">
+        <div className="min-h-[calc(100dvh-4rem)] bg-background pb-20">
             <Helmet>
-                <title>My Assets | ZakatFlow</title>
+                <title>Accounts | ZakatFlow</title>
                 <link rel="canonical" href={getPrimaryUrl('/assets')} />
             </Helmet>
 
-            {/* Header */}
-            <div className="sticky top-0 z-10 bg-background/80 backdrop-blur-md border-b border-border">
-                <div className="container mx-auto px-4 h-16 max-w-4xl flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                        <Button variant="ghost" size="icon" onClick={() => navigate('/')} className="rounded-full -ml-2">
-                            <ArrowLeft className="h-5 w-5" />
-                        </Button>
-                        <div>
-                            <h1 className="text-xl font-bold tracking-tight">My Assets</h1>
-                        </div>
-                    </div>
-                    {user && (
-                        <Button onClick={() => navigate('/assets/add')} size="sm">
-                            <Plus className="w-4 h-4 mr-2" />
-                            Add Account
-                        </Button>
-                    )}
-                </div>
-            </div>
 
             <main className="max-w-4xl mx-auto px-4 py-8 space-y-8">
+                <PageTitle title="Accounts">
+                    {user && <Button onClick={() => navigate('/assets/add')}>Add Account</Button>}
+                </PageTitle>
+
 
                 {/* Section: Local Vault Documents */}
                 {uploadedDocuments.length > 0 && (
@@ -125,7 +111,7 @@ export default function Assets() {
                                 <FileText className="w-5 h-5 text-primary" />
                                 Local Documents
                             </h2>
-                            <span className="text-xs font-medium px-2 py-1 bg-indigo-50 text-indigo-700 rounded-full dark:bg-indigo-950 dark:text-indigo-300">
+                            <span className="text-sm font-semibold px-2 py-1 bg-muted text-muted-foreground rounded-full">
                                 Stored on device
                             </span>
                         </div>
@@ -136,29 +122,29 @@ export default function Assets() {
                                 const date = new Date(doc.uploadedAt);
 
                                 return (
-                                    <Card key={doc.id} className="hover:shadow-md transition-all">
+                                    <Card key={doc.id} className="transition-all">
                                         <CardContent className="p-4">
                                             <div className="flex items-start justify-between mb-4">
-                                                <div className="w-10 h-10 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600 dark:bg-indigo-950 dark:text-indigo-400">
+                                                <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center text-muted-foreground">
                                                     <FileText className="w-6 h-6" />
                                                 </div>
-                                                <Badge variant="secondary" className="text-[10px]">
+                                                <Badge variant="secondary" className="text-sm">
                                                     {doc.fileName ? 'PDF' : 'Upload'}
                                                 </Badge>
                                             </div>
 
                                             <div className="space-y-1 mb-3">
-                                                <h3 className="font-medium text-foreground truncate" title={doc.fileName || "Uploaded Document"}>
+                                                <h3 className="font-semibold text-foreground truncate" title={doc.fileName || "Uploaded Document"}>
                                                     {doc.fileName || "Uploaded Document"}
                                                 </h3>
-                                                <p className="text-xs text-muted-foreground">
+                                                <p className="text-sm text-muted-foreground">
                                                     {date.toLocaleDateString()}
                                                 </p>
                                             </div>
 
                                             <div className="pt-3 border-t border-border flex items-center justify-between">
-                                                <span className="text-xs text-muted-foreground">Extracted Value</span>
-                                                <span className="font-bold text-sm">
+                                                <span className="text-sm text-muted-foreground">Extracted Value</span>
+                                                <span className="font-semibold text-sm">
                                                     {formatCurrency(totalValue)}
                                                 </span>
                                             </div>
@@ -174,11 +160,11 @@ export default function Assets() {
                 <div className="space-y-4">
                     <div className="flex items-center justify-between">
                         <h2 className="text-lg font-semibold flex items-center gap-2">
-                            <Wallet className="w-5 h-5 text-emerald-500" />
+                            <Wallet className="w-5 h-5 text-primary" />
                             Connected Accounts
                         </h2>
                         {user && (
-                            <span className="text-xs font-medium px-2 py-1 bg-emerald-50 text-emerald-700 rounded-full dark:bg-emerald-950 dark:text-emerald-300">
+                            <span className="text-sm font-semibold px-2 py-1 bg-primary/10 text-primary rounded-full">
                                 Synced to cloud
                             </span>
                         )}
@@ -187,7 +173,7 @@ export default function Assets() {
                     {!user ? (
                         <Card className="bg-muted/50 border-dashed">
                             <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-                                <div className="w-12 h-12 rounded-full bg-background flex items-center justify-center mb-4 shadow-sm">
+                                <div className="w-12 h-12 rounded-full bg-background flex items-center justify-center mb-4">
                                     <LockKey className="w-6 h-6 text-muted-foreground" />
                                 </div>
                                 <h3 className="text-lg font-semibold mb-2">Connect Live Accounts</h3>

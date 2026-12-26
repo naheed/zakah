@@ -58,7 +58,7 @@ export function QuestionIntroBar({ content, madhab, className }: QuestionIntroBa
     return (
         <div
             className={cn(
-                "flex items-start gap-3 p-4 rounded-xl",
+                "flex items-start gap-3 p-4 rounded-lg",
                 "bg-primary/5 border border-primary/20",
                 className
             )}
@@ -71,7 +71,7 @@ export function QuestionIntroBar({ content, madhab, className }: QuestionIntroBa
                 {deepLinkWithMethodology && (
                     <Link
                         to={deepLinkWithMethodology}
-                        className="inline-flex items-center gap-1 mt-2 text-xs font-medium text-primary hover:underline"
+                        className="inline-flex items-center gap-1 mt-2 text-sm font-semibold text-primary hover:underline"
                     >
                         Learn more about this ruling
                         <ArrowRight className="w-3 h-3" />

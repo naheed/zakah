@@ -76,7 +76,7 @@ export function CryptoStep({ data, updateData, uploadedDocuments, onDocumentAdde
 
       <div className="space-y-3 pt-4 border-t border-border">
         <div className="flex items-center gap-2">
-          <h3 className="font-medium text-foreground">Staking & DeFi</h3>
+          <h3 className="font-semibold text-foreground">Staking & DeFi</h3>
           <WhyTooltip {...fiqhExplanations.stakedAssets} />
         </div>
         <CurrencyInput

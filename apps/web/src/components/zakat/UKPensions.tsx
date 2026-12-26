@@ -69,15 +69,15 @@ export function UKPensions({ data, updateData, config }: UKPensionsProps) {
   return (
     <div className="space-y-6">
       {!rates && (
-        <div className="flex items-start gap-3 p-4 rounded-lg bg-amber-500/10 border border-amber-500/20">
-          <Info className="w-5 h-5 shrink-0 mt-0.5 text-amber-700 dark:text-amber-400" />
+        <div className="flex items-start gap-3 p-4 rounded-lg bg-tertiary/10 border border-tertiary/30">
+          <Info className="w-5 h-5 shrink-0 mt-0.5 text-tertiary" />
           <p className="text-sm text-foreground">
             Your pensions will be left out, and your result will be shown as a subtotal.
           </p>
         </div>
       )}
       <div>
-        <h3 className="font-medium text-foreground">Workplace and personal pensions</h3>
+        <h3 className="font-semibold text-foreground">Workplace and personal pensions</h3>
         <p className="text-sm text-muted-foreground">
           Include SIPPs. Your pension statement or app shows the fund type. Not sure? Choose Shares.
         </p>
@@ -112,7 +112,7 @@ export function UKPensions({ data, updateData, config }: UKPensionsProps) {
             {value > 0 && rate !== undefined && (
               <div className="p-3 bg-accent rounded-lg text-sm">
                 <span className="text-muted-foreground">Zakatable amount: </span>
-                <span className="font-medium text-primary">{formatCurrency(value * rate, data.currency)} ({Math.round(rate * 100)}% of the value)</span>
+                <span className="font-semibold text-primary">{formatCurrency(value * rate, data.currency)} ({Math.round(rate * 100)}% of the value)</span>
               </div>
             )}
           </div>
@@ -124,7 +124,7 @@ export function UKPensions({ data, updateData, config }: UKPensionsProps) {
         </Button>
       )}
       <div className="p-4 bg-muted/50 rounded-lg space-y-1">
-        <p className="text-sm font-medium text-foreground">Leave these out</p>
+        <p className="text-sm font-semibold text-foreground">Leave these out</p>
         <p className="text-sm text-muted-foreground">
           Final salary (defined benefit) pensions and the State Pension count only once they are paid to you.
         </p>

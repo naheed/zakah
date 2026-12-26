@@ -24,7 +24,6 @@ import {
   Lock,
   Calculator,
   Heart,
-  GearSix,
   FolderOpen,
   Trash,
   CheckCircle,
@@ -33,7 +32,6 @@ import {
   FileText,
   Table,
 } from "@phosphor-icons/react";
-import { Logo } from "../Logo";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useUsageMetrics } from "@/hooks/useUsageMetrics";
@@ -45,7 +43,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { MetricsDisplay } from "../MetricsDisplay";
 import { ReferralWidget } from "../ReferralWidget";
 import { RecentCalculations } from "../RecentCalculations";
-import { UserMenu } from "../UserMenu";
 import { SavedCalculation } from "@/hooks/useSavedCalculations";
 import { LandingPage } from "../landing/LandingPage";
 
@@ -63,7 +60,6 @@ import { formatCurrency, calculateZakat } from "@zakatflow/core";
 import { useReferral } from "@/hooks/useReferral";
 import { MiniReportWidget } from "../dashboard/MiniReportWidget";
 import { ZakatDashboard } from "@/components/donations/ZakatDashboard";
-import { PrivacyShield } from "@/components/vault/PrivacyShield";
 
 interface WelcomeStepProps {
   onNext: () => void;
@@ -212,23 +208,6 @@ export function WelcomeStep({ onNext, onLoadCalculation, onStartOver, onViewResu
   if (user || hasLocalSession || reportReady || latestCalculation || showLoadingForUser) {
     return (
       <div className="min-h-[85vh] flex flex-col">
-        {/* Header - Minimal */}
-        <div className="flex items-center justify-between px-6 py-4">
-          <Logo size="md" />
-          <div className="flex items-center gap-2">
-            <PrivacyShield />
-            {!user && (
-              <Link to="/settings">
-                <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground hover:text-foreground">
-                  <GearSix className="h-5 w-5" weight="bold" />
-                  <span className="sr-only">Settings</span>
-                </Button>
-              </Link>
-            )}
-            {user && <UserMenu />}
-          </div>
-        </div>
-
         <div className="flex-1 px-4 md:px-6 py-8 md:py-12 overflow-y-auto">
           <div className="w-full max-w-3xl mx-auto space-y-12">
 
@@ -239,7 +218,7 @@ export function WelcomeStep({ onNext, onLoadCalculation, onStartOver, onViewResu
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
               >
-                <h1 className="text-5xl md:text-7xl font-black tracking-tighter text-foreground mb-4">
+                <h1 className="text-xl font-semibold text-foreground">
                   {hasNothingYet ? c.wizard.welcome.headlineNew : c.wizard.welcome.headlineReturning(firstName)}
                 </h1>
               </motion.div>
@@ -266,16 +245,16 @@ export function WelcomeStep({ onNext, onLoadCalculation, onStartOver, onViewResu
                 >
                   <div>
                     <div className="flex items-center justify-between mb-4 px-1">
-                      <h2 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">{c.common.labels.inProgress}</h2>
+                      <h2 className="text-sm font-semibold text-muted-foreground">{c.common.labels.inProgress}</h2>
                     </div>
-                    <Card className="border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors cursor-pointer group shadow-lg shadow-primary/5" onClick={onNext}>
+                    <Card className="border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors cursor-pointer group" onClick={onNext}>
                       <CardContent className="p-6 md:p-8 flex items-center justify-between">
                         <div className="flex items-center gap-4">
                           <div className="w-12 h-12 rounded-full bg-primary/20 text-primary flex items-center justify-center shrink-0">
                             <Play weight="fill" className="w-6 h-6 ml-0.5" />
                           </div>
                           <div>
-                            <p className="text-lg font-bold text-foreground group-hover:text-primary transition-colors">{c.wizard.welcome.continueCard.title}</p>
+                            <p className="text-lg font-semibold text-foreground group-hover:text-primary transition-colors">{c.wizard.welcome.continueCard.title}</p>
                             <p className="text-muted-foreground">Step {stepIndex + 1} • Saved {getRelativeTime()}</p>
                           </div>
                         </div>
@@ -283,7 +262,7 @@ export function WelcomeStep({ onNext, onLoadCalculation, onStartOver, onViewResu
                       </CardContent>
                     </Card>
                     <div className="text-center mt-3">
-                      <Button variant="link" size="sm" onClick={() => { startFresh(); onStartOver?.(); onNext(); }} className="text-muted-foreground hover:text-destructive text-xs">
+                      <Button variant="link" size="sm" onClick={() => { startFresh(); onStartOver?.(); onNext(); }} className="text-muted-foreground hover:text-destructive text-sm">
                         {c.wizard.welcome.discardPrompt}
                       </Button>
                     </div>
@@ -293,8 +272,8 @@ export function WelcomeStep({ onNext, onLoadCalculation, onStartOver, onViewResu
                   {latestCalculation && !savedLoading && (
                     <div className="pt-2 border-t border-dashed border-border/50">
                       <div className="flex items-center justify-between mb-3 px-1 mt-4">
-                        <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{c.common.labels.pastReports}</h2>
-                        <Link to="/calculations" className="text-xs text-primary hover:underline">{c.common.buttons.viewAll}</Link>
+                        <h2 className="text-sm font-semibold text-muted-foreground">{c.common.labels.pastReports}</h2>
+                        <Link to="/calculations" className="text-sm text-primary hover:underline">{c.common.buttons.viewAll}</Link>
                       </div>
                       <MiniReportWidget calculation={latestCalculation} onLoad={handleLoadCalculation} />
                     </div>
@@ -310,17 +289,17 @@ export function WelcomeStep({ onNext, onLoadCalculation, onStartOver, onViewResu
                   transition={{ delay: 0.2 }}
                 >
                   <div className="flex items-center justify-between mb-4 px-1">
-                    <h2 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Latest Report</h2>
-                    <Link to="/calculations" className="text-xs font-medium text-primary hover:underline">
+                    <h2 className="text-sm font-semibold text-muted-foreground">Latest Report</h2>
+                    <Link to="/calculations" className="text-sm font-semibold text-primary hover:underline">
                       View all history →
                     </Link>
                   </div>
 
                   {savedLoading ? (
-                    <Skeleton className="h-[200px] w-full rounded-xl" />
+                    <Skeleton className="h-[200px] w-full rounded-lg" />
                   ) : (
                     <Card
-                      className="border-0 ring-1 ring-border/50 bg-gradient-to-br from-card to-muted/20 hover:to-muted/40 transition-all cursor-pointer group relative overflow-hidden shadow-xl shadow-primary/5"
+                      className="border-0 ring-1 ring-border/50 transition-all cursor-pointer group relative overflow-hidden"
                       onClick={() => !reportReady && latestCalculation ? handleLoadCalculation(latestCalculation) : handleViewLocalReport()}
                     >
                       <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
@@ -329,17 +308,17 @@ export function WelcomeStep({ onNext, onLoadCalculation, onStartOver, onViewResu
 
                       <CardContent className="p-8 md:p-10 flex flex-col md:flex-row gap-8 items-start md:items-center justify-between relative z-10">
                         <div>
-                          <div className="flex items-center gap-2 mb-2 text-primary font-medium text-sm">
+                          <div className="flex items-center gap-2 mb-2 text-primary font-semibold text-sm">
                             <CheckCircle weight="fill" />
                             <span>Calculated {getRelativeTime() || 'recently'}</span>
                           </div>
-                          <h3 className="text-3xl md:text-4xl font-bold text-foreground mb-1">
+                          <h3 className="text-xl md:text-xl font-semibold text-foreground mb-1">
                             {formatCurrency(displayZakatDue || 0, localResult ? formData.currency : latestCalculation?.form_data?.currency)}
                           </h3>
-                          <p className="text-muted-foreground font-medium">Zakat Due</p>
+                          <p className="text-muted-foreground font-semibold">Zakat Due</p>
                         </div>
 
-                        <Button size="lg" className="shrink-0 gap-2 rounded-full px-6 h-12 shadow-lg shadow-primary/20">
+                        <Button size="lg" className="shrink-0 gap-2 rounded-full px-6 h-12">
                           View Full Report
                           <ArrowRight weight="bold" />
                         </Button>
@@ -393,11 +372,11 @@ export function WelcomeStep({ onNext, onLoadCalculation, onStartOver, onViewResu
               <div className="max-w-md mx-auto pt-8">
                 <Card className="border-dashed border-2 bg-muted/30">
                   <CardContent className="p-6 flex flex-col items-center text-center space-y-4">
-                    <div className="w-10 h-10 rounded-full bg-background flex items-center justify-center shadow-sm">
+                    <div className="w-10 h-10 rounded-full bg-background flex items-center justify-center">
                       <Lock className="w-5 h-5 text-muted-foreground" weight="duotone" />
                     </div>
                     <div>
-                      <p className="font-bold text-foreground">Sign in to save your progress</p>
+                      <p className="font-semibold text-foreground">Sign in to save your progress</p>
                       <p className="text-sm text-muted-foreground mt-1">Sync across devices and verify your history.</p>
                     </div>
                     <Button variant="default" onClick={() => signInWithGoogle()} className="w-full gap-2">
@@ -414,11 +393,11 @@ export function WelcomeStep({ onNext, onLoadCalculation, onStartOver, onViewResu
               <div className="pt-8 border-t border-border/50">
                 {/* Header */}
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-bold text-muted-foreground flex items-center gap-2">
+                  <h3 className="font-semibold text-muted-foreground flex items-center gap-2">
                     <FolderOpen className="w-4 h-4" />
                     Assets
                   </h3>
-                  <Link to="/assets" className="text-xs text-primary hover:underline">Manage All</Link>
+                  <Link to="/assets" className="text-sm text-primary hover:underline">Manage All</Link>
                 </div>
 
                 {accountsLoading ? (
@@ -430,8 +409,8 @@ export function WelcomeStep({ onNext, onLoadCalculation, onStartOver, onViewResu
                   <div className="space-y-4">
                     {/* Total Value Header */}
                     <div className="p-4 bg-muted/30 rounded-lg">
-                      <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Total Value</p>
-                      <p className="text-2xl font-bold text-foreground">
+                      <p className="text-sm text-muted-foreground mb-1">Total Value</p>
+                      <p className="text-xl font-semibold text-foreground">
                         {formatCurrency(accounts.reduce((sum, acc) => sum + (acc.balance || 0), 0))}
                       </p>
                     </div>
@@ -445,10 +424,10 @@ export function WelcomeStep({ onNext, onLoadCalculation, onStartOver, onViewResu
                           className="flex items-center justify-between p-3 rounded-lg hover:bg-muted/50 transition-colors border border-border/50 group"
                         >
                           <div className="flex-1 min-w-0">
-                            <p className="font-medium text-foreground truncate group-hover:text-primary transition-colors">
+                            <p className="font-semibold text-foreground truncate group-hover:text-primary transition-colors">
                               {acc.name || 'Unnamed Account'}
                             </p>
-                            <p className="text-xs text-muted-foreground flex items-center gap-2">
+                            <p className="text-sm text-muted-foreground flex items-center gap-2">
                               <span>{acc.institution_name}</span>
                               <span className="text-muted-foreground/50">•</span>
                               <span>Added {new Date(acc.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
@@ -460,7 +439,7 @@ export function WelcomeStep({ onNext, onLoadCalculation, onStartOver, onViewResu
                         </Link>
                       ))}
                       {accounts.length > 4 && (
-                        <p className="text-xs text-muted-foreground text-center py-2">
+                        <p className="text-sm text-muted-foreground text-center py-2">
                           +{accounts.length - 4} more accounts
                         </p>
                       )}

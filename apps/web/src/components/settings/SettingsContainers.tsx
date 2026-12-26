@@ -29,7 +29,7 @@ export function SettingsSection({ title, children, className }: SettingsSectionP
     return (
         <div className={cn("space-y-3", className)}>
             {title && (
-                <h2 className="px-4 text-sm font-medium text-muted-foreground uppercase tracking-wider">
+                <h2 className="px-4 text-sm font-semibold text-muted-foreground">
                     {title}
                 </h2>
             )}
@@ -45,7 +45,7 @@ interface SettingsCardProps {
 
 export function SettingsCard({ children, className }: SettingsCardProps) {
     return (
-        <div className={cn("bg-card border border-border rounded-xl overflow-hidden", className)}>
+        <div className={cn("bg-card border border-border rounded-lg overflow-hidden", className)}>
             {children}
         </div>
     );

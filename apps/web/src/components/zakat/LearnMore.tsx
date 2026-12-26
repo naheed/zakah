@@ -62,7 +62,7 @@ export function LearnMore({
             weight="duotone"
           />
           <span className={cn(
-            "text-sm font-medium flex-1",
+            "text-sm font-semibold flex-1",
             variant === "tip" ? "text-tertiary" : "text-foreground"
           )}>
             {title}

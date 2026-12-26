@@ -72,7 +72,7 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
     >
       <div className="space-y-3">
         <div className="flex items-center gap-2">
-          <h3 className="font-medium text-foreground">Active Investments (Trading)</h3>
+          <h3 className="font-semibold text-foreground">Active Investments (Trading)</h3>
           <WhyTooltip {...fiqhExplanations.activeInvestments} />
         </div>
         <CurrencyInput
@@ -87,9 +87,9 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
         />
 
         {/* RSU/Stock Options Clarification */}
-        <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
-          <p className="text-sm text-foreground font-medium mb-1">Have RSUs or Stock Options?</p>
-          <p className="text-xs text-muted-foreground">
+        <div className="p-3 rounded-lg bg-tertiary/10 border border-tertiary/30">
+          <p className="text-sm text-foreground font-semibold mb-1">Have RSUs or Stock Options?</p>
+          <p className="text-sm text-muted-foreground">
             <strong>Unvested RSUs/options:</strong> Not zakatable — you don't own them yet.<br />
             <strong>Vested RSUs:</strong> Include the current market value above.<br />
             <strong>Exercised options:</strong> Include shares owned in your totals.
@@ -99,7 +99,7 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
 
       <div className="space-y-3">
         <div className="flex items-center gap-2">
-          <h3 className="font-medium text-foreground">Passive Investments (Long-Term)</h3>
+          <h3 className="font-semibold text-foreground">Passive Investments (Long-Term)</h3>
           <WhyTooltip {...fiqhExplanations.passiveInvestments} />
         </div>
         <CurrencyInput
@@ -118,7 +118,7 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
             <p className="text-sm text-muted-foreground mb-1">
               Zakatable Amount ({Math.round(passiveRate * 100)}% rule)
             </p>
-            <p className="text-xl font-semibold text-primary">
+            <p className="text-lg font-semibold text-primary">
               {formatCurrency(passiveZakatable, data.currency)}
             </p>
           </div>
@@ -142,7 +142,7 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
               {value > 0 && (
                 <div className="p-3 bg-accent rounded-lg text-sm">
                   <span className="text-muted-foreground">Zakatable amount: </span>
-                  <span className="font-medium text-primary">{formatCurrency(value * rate, data.currency)} ({Math.round(rate * 100)}% of the value)</span>
+                  <span className="font-semibold text-primary">{formatCurrency(value * rate, data.currency)} ({Math.round(rate * 100)}% of the value)</span>
                 </div>
               )}
             </div>
@@ -169,8 +169,8 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
         />
 
         {data.reitsValue > 0 && (
-          <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
-            <p className="text-xs text-muted-foreground">
+          <div className="p-3 rounded-lg bg-tertiary/10 border border-tertiary/30">
+            <p className="text-sm text-muted-foreground">
               <strong>⚠️ Shariah Note:</strong> Ensure your REITs are Equity REITs (property ownership).
               Mortgage REITs are interest-based and should be avoided.
             </p>
@@ -179,7 +179,7 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
       </div>
 
       <div className="space-y-3 pt-4 border-t border-border">
-        <h3 className="font-medium text-foreground">Dividends & Purification</h3>
+        <h3 className="font-semibold text-foreground">Dividends & Purification</h3>
 
         <CurrencyInput
           label="Dividends Received"
@@ -204,13 +204,13 @@ export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumen
             onChange={(e) => updateData({ dividendPurificationPercent: Math.min(100, Math.max(0, parseFloat(e.target.value) || 0)) })}
             className="max-w-24"
           />
-          <p className="text-xs text-muted-foreground">% from impermissible sources (interest, alcohol, etc.)</p>
+          <p className="text-sm text-muted-foreground">% from impermissible sources (interest, alcohol, etc.)</p>
         </div>
 
         {purificationAmount > 0 && (
           <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-lg">
             <p className="text-sm text-muted-foreground mb-1">Amount to Purify</p>
-            <p className="text-xl font-semibold text-destructive">
+            <p className="text-lg font-semibold text-destructive">
               {formatCurrency(purificationAmount, data.currency)}
             </p>
           </div>

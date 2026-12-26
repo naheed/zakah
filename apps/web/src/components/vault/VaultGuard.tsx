@@ -94,7 +94,7 @@ export function VaultGuard({
     // Loading state
     if (status === 'loading' || (opensOnDevice && !initError)) {
         return loadingFallback || (
-            <div className="min-h-screen flex items-center justify-center bg-background">
+            <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center bg-background">
                 <Spinner className="w-8 h-8 animate-spin text-primary" />
             </div>
         );

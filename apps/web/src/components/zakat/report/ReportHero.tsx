@@ -58,7 +58,7 @@ export function ReportHero({
         <section className="grid gap-8 md:grid-cols-2 md:gap-12">
             <div>
                 <h2 className="text-base font-semibold text-foreground">Zakat due</h2>
-                <div className="mt-1 text-5xl font-extrabold text-foreground tracking-tight break-words" data-testid="zakat-due-amount">
+                <div className="mt-1 text-2xl font-semibold text-foreground break-words" data-testid="zakat-due-amount">
                     <AnimatedNumber value={zakatDue} format={money} />
                 </div>
                 <p className="mt-3 text-sm text-muted-foreground">

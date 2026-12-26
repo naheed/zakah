@@ -72,7 +72,7 @@ export function ActiveMethodologyIndicator({
                     variant="outline"
                     size="sm"
                     className={cn(
-                        "h-8 min-w-0 max-w-full rounded-full gap-1.5 px-3 text-xs font-medium border-dashed border-muted-foreground/30 hover:border-primary/50 hover:bg-muted/50 transition-all",
+                        "h-8 min-w-0 max-w-full rounded-full gap-1.5 px-3 text-sm font-semibold border-dashed border-muted-foreground/30 hover:border-primary/50 hover:bg-muted/50 transition-all",
                         open && "bg-muted border-primary/50",
                         className
                     )}
@@ -86,7 +86,7 @@ export function ActiveMethodologyIndicator({
             <PopoverContent className="w-[300px] p-0" align="end">
                 <Command>
                     <div className="px-3 py-2 border-b">
-                        <h4 className="font-semibold text-xs text-muted-foreground uppercase tracking-wider">Select Methodology</h4>
+                        <h4 className="font-semibold text-sm text-muted-foreground">Select Methodology</h4>
                     </div>
                     <CommandList>
                         <CommandGroup>
@@ -107,10 +107,10 @@ export function ActiveMethodologyIndicator({
                                         {activeKey === option.id && <Check className="w-2.5 h-2.5" weight="bold" />}
                                     </div>
                                     <div className="flex flex-col gap-0.5">
-                                        <span className={cn("font-medium", activeKey === option.id ? "text-primary" : "text-foreground")}>
+                                        <span className={cn("font-semibold", activeKey === option.id ? "text-primary" : "text-foreground")}>
                                             {option.label}
                                         </span>
-                                        <span className="text-xs text-muted-foreground line-clamp-2 leading-snug">
+                                        <span className="text-sm text-muted-foreground line-clamp-2 leading-snug">
                                             {option.description}
                                         </span>
                                     </div>

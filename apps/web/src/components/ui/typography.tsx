@@ -31,7 +31,7 @@ export const Text: React.FC<TextProps> = ({ children, className, variant = 'defa
     const variants = {
         default: "text-base text-muted-foreground leading-relaxed",
         muted: "text-sm text-muted-foreground",
-        small: "text-xs text-muted-foreground",
+        small: "text-sm text-muted-foreground",
         lead: "text-lg text-muted-foreground mb-6"
     };
 
@@ -50,10 +50,10 @@ interface HeadingProps extends React.HTMLAttributes<HTMLHeadingElement> {
 
 export const Heading: React.FC<HeadingProps> = ({ children, className, level = 2, ...props }) => {
     const styles = {
-        1: "text-3xl md:text-4xl font-bold text-foreground mb-4 font-serif",
-        2: "text-2xl font-bold text-foreground mt-8 mb-4 font-serif",
-        3: "text-lg font-medium text-foreground mt-6 mb-2",
-        4: "font-medium text-foreground mt-4 mb-2"
+        1: "text-xl md:text-xl font-semibold text-foreground mb-4",
+        2: "text-xl font-semibold text-foreground mt-8 mb-4",
+        3: "text-lg font-semibold text-foreground mt-6 mb-2",
+        4: "font-semibold text-foreground mt-4 mb-2"
     };
 
     const Tag = `h${level}` as 'h1' | 'h2' | 'h3' | 'h4';

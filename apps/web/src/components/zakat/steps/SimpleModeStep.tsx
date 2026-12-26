@@ -104,11 +104,11 @@ export function SimpleModeStep({ data, updateData, questionNumber }: SimpleModeS
       {/* Header */}
       <div className="space-y-3">
         {questionNumber && (
-          <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-primary/10 text-primary text-sm font-medium">
+          <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-primary/10 text-primary text-sm font-semibold">
             {questionNumber}
           </span>
         )}
-        <h2 className="text-2xl font-serif font-semibold text-foreground">
+        <h2 className="text-xl font-semibold text-foreground">
           Quick Zakat Calculation
         </h2>
         <p className="text-muted-foreground">
@@ -128,7 +128,7 @@ export function SimpleModeStep({ data, updateData, questionNumber }: SimpleModeS
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1 }}
               className={cn(
-                "p-4 rounded-xl border transition-colors",
+                "p-4 rounded-lg border transition-colors",
                 section.isLiability
                   ? "bg-destructive/5 border-destructive/20"
                   : "bg-card border-border"
@@ -148,7 +148,7 @@ export function SimpleModeStep({ data, updateData, questionNumber }: SimpleModeS
                   />
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-medium text-foreground">{section.title}</h3>
+                  <h3 className="font-semibold text-foreground">{section.title}</h3>
                   <p className="text-sm text-muted-foreground">{section.description}</p>
                 </div>
               </div>
@@ -186,10 +186,10 @@ export function SimpleModeStep({ data, updateData, questionNumber }: SimpleModeS
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.4 }}
-        className="p-4 rounded-xl bg-surface-container-low border border-border"
+        className="p-4 rounded-lg bg-surface-container-low border border-border"
       >
         <p className="text-sm text-muted-foreground mb-2">Estimated Net Zakatable Wealth</p>
-        <p className="text-2xl font-semibold text-foreground">
+        <p className="text-xl font-semibold text-foreground">
           {formatCurrency(netZakatableWealth, data.currency)}
         </p>
       </motion.div>

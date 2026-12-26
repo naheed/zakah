@@ -55,12 +55,12 @@ export function QuestionLayout({ content, questionNumber, madhab = 'bradford', c
       <div className="mb-4">
         {displayQuestionNumber && (
           <div className="inline-flex items-center gap-2 mb-3">
-            <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-1 rounded-full">
+            <span className="text-sm font-semibold text-primary bg-primary/10 px-2 py-1 rounded-full">
               Question {displayQuestionNumber}
             </span>
           </div>
         )}
-        <h1 className="text-2xl md:text-3xl font-semibold text-foreground mb-2 tracking-tight">
+        <h1 className="text-xl md:text-xl font-semibold text-foreground mb-2">
           {content.title}
         </h1>
         <p className="text-base text-muted-foreground leading-relaxed">

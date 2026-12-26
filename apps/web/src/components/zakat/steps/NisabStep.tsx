@@ -40,7 +40,7 @@ export function NisabStep({ data, updateData, questionNumber }: NisabStepProps) 
     <QuestionLayout content={nisabContent} questionNumber={questionNumber} madhab={data.madhab}>
       {/* Nisab Standard Selection */}
       <div className="space-y-3">
-        <h3 className="font-medium text-foreground">Niṣāb Standard</h3>
+        <h3 className="font-semibold text-foreground">Niṣāb Standard</h3>
         <RadioGroup
           value={data.nisabStandard}
           onValueChange={(value) => updateData({ nisabStandard: value as NisabStandard })}
@@ -54,8 +54,8 @@ export function NisabStep({ data, updateData, questionNumber }: NisabStepProps) 
           >
             <RadioGroupItem value="silver" id="silver" />
             <div className="flex-1">
-              <span className="font-medium text-foreground">Silver Standard</span>
-              <span className="ml-2 text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">Recommended</span>
+              <span className="font-semibold text-foreground">Silver Standard</span>
+              <span className="ml-2 text-sm bg-primary/10 text-primary px-2 py-0.5 rounded-full">Recommended</span>
               <p className="text-sm text-muted-foreground mt-1">
                 {silver_grams} grams of silver ≈ {formatCurrency(silverNisab, data.currency)}
               </p>
@@ -70,7 +70,7 @@ export function NisabStep({ data, updateData, questionNumber }: NisabStepProps) 
           >
             <RadioGroupItem value="gold" id="gold" />
             <div className="flex-1">
-              <span className="font-medium text-foreground">Gold Standard</span>
+              <span className="font-semibold text-foreground">Gold Standard</span>
               <p className="text-sm text-muted-foreground mt-1">
                 {gold_grams} grams of gold ≈ {formatCurrency(goldNisab, data.currency)}
               </p>
@@ -82,22 +82,22 @@ export function NisabStep({ data, updateData, questionNumber }: NisabStepProps) 
 
 
       {/* Current Nisab Display */}
-      <div className="text-center p-6 bg-card border border-border rounded-xl relative overflow-hidden">
+      <div className="text-center p-6 bg-card border border-border rounded-lg relative overflow-hidden">
         {isLoading && (
           <div className="absolute inset-0 bg-background/50 flex items-center justify-center backdrop-blur-sm">
             <Spinner className="animate-spin w-6 h-6 text-primary" />
           </div>
         )}
         <p className="text-sm text-muted-foreground mb-1">Your Niṣāb Threshold</p>
-        <p className="text-4xl font-bold text-primary">
+        <p className="text-xl font-semibold text-primary">
           {formatCurrency(currentNisab, data.currency)}
         </p>
-        <p className="text-xs text-muted-foreground mt-2">
+        <p className="text-sm text-muted-foreground mt-2">
           Based on {lastUpdated ? 'live' : 'standard'} {data.nisabStandard} prices
           {lastUpdated && ` (${formatCurrency(data.nisabStandard === 'gold' ? goldPrice : silverPrice, data.currency, 2)}/oz)`}
         </p>
         {lastUpdated && (
-          <p className="text-[10px] text-muted-foreground mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             Updated: {lastUpdated}
           </p>
         )}

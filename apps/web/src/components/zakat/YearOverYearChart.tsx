@@ -78,7 +78,7 @@ export function YearOverYearChart({
 
   if (chartData.length < 2) {
     return (
-      <div className={cn("p-6 text-center bg-muted/30 rounded-xl border border-border", className)}>
+      <div className={cn("p-6 text-center bg-muted/30 rounded-lg border border-border", className)}>
         <TrendUp weight="duotone" className="w-8 h-8 mx-auto mb-3 text-muted-foreground" />
         <p className="text-sm text-muted-foreground">
           Save calculations across multiple years to see your Zakat trend over time.
@@ -97,7 +97,7 @@ export function YearOverYearChart({
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             className={cn(
-              "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-sm font-medium",
+              "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-sm font-semibold",
               trend.direction === "up" && "bg-tertiary/15 text-tertiary",
               trend.direction === "down" && "bg-destructive/15 text-destructive",
               trend.direction === "stable" && "bg-muted text-muted-foreground"
@@ -172,7 +172,7 @@ export function YearOverYearChart({
         </ResponsiveContainer>
       </div>
       
-      <p className="text-xs text-muted-foreground text-center">
+      <p className="text-sm text-muted-foreground text-center">
         Based on {chartData.length} saved calculations
       </p>
     </div>

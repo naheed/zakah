@@ -15,6 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { PageTitle } from '@/components/layout/PageTitle';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -24,7 +25,7 @@ import { useSharedCalculations } from '@/hooks/useCalculationShares';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatCurrency } from '@zakatflow/core';
-import { ArrowLeft, Plus, Trash, Calendar, CheckCircle, XCircle, Spinner, Users, Calculator } from '@phosphor-icons/react';
+import { Plus, Trash, Calendar, CheckCircle, XCircle, Spinner, Users, Calculator } from '@phosphor-icons/react';
 import { Footer } from '@/components/zakat/Footer';
 import { useZakatPersistence } from '@/hooks/useZakatPersistence';
 import { getPrimaryUrl } from '@/lib/domainConfig';
@@ -63,37 +64,23 @@ export default function SavedCalculations() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center bg-background">
         <Spinner className="w-8 h-8 animate-spin text-primary" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-[calc(100dvh-4rem)] bg-background">
       <Helmet>
-        <title>Saved Calculations - ZakatFlow</title>
+        <title>Reports | ZakatFlow</title>
         <link rel="canonical" href={getPrimaryUrl('/saved')} />
         <meta property="og:url" content={getPrimaryUrl('/saved')} />
       </Helmet>
 
-      {/* Header */}
-      <header className="border-b border-border bg-card">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon" onClick={() => navigate('/')}>
-              <ArrowLeft className="w-5 h-5" />
-            </Button>
-            <div>
-              <h1 className="text-xl font-bold text-foreground">Saved Calculations</h1>
-              <p className="text-sm text-muted-foreground">View and manage your Zakat records</p>
-            </div>
-          </div>
-        </div>
-      </header>
-
       {/* Content */}
       <main className="max-w-4xl mx-auto px-4 py-8">
+        <PageTitle title="Reports" />
         <Tabs defaultValue="my-calculations" className="w-full">
           <TabsList className="grid w-full grid-cols-2 mb-6">
             <TabsTrigger value="my-calculations">My Calculations</TabsTrigger>
@@ -101,7 +88,7 @@ export default function SavedCalculations() {
               <Users className="w-4 h-4" />
               Shared with Me
               {sharedCalculations.length > 0 && (
-                <span className="ml-1 text-xs bg-primary text-primary-foreground rounded-full px-2">
+                <span className="ml-1 text-sm bg-primary text-primary-foreground rounded-full px-2">
                   {sharedCalculations.length}
                 </span>
               )}
@@ -117,7 +104,7 @@ export default function SavedCalculations() {
               <Card className="text-center py-12">
                 <CardContent>
                   <Calendar className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-                  <h2 className="text-xl font-semibold mb-2">No Saved Calculations</h2>
+                  <h2 className="text-lg font-semibold mb-2">No reports yet</h2>
                   <p className="text-muted-foreground mb-6">
                     {user
                       ? "Start a new Zakat calculation and save it to view it here."
@@ -161,7 +148,7 @@ export default function SavedCalculations() {
               <Card className="text-center py-12">
                 <CardContent>
                   <Users className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-                  <h2 className="text-xl font-semibold mb-2">Sign In Required</h2>
+                  <h2 className="text-lg font-semibold mb-2">Sign In Required</h2>
                   <p className="text-muted-foreground mb-6">
                     Please sign in to view calculations shared with you.
                   </p>
@@ -178,7 +165,7 @@ export default function SavedCalculations() {
               <Card className="text-center py-12">
                 <CardContent>
                   <Users className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-                  <h2 className="text-xl font-semibold mb-2">No Shared Calculations</h2>
+                  <h2 className="text-lg font-semibold mb-2">No Shared Calculations</h2>
                   <p className="text-muted-foreground">
                     When someone shares a Zakat calculation with you, it will appear here.
                   </p>
@@ -219,7 +206,7 @@ interface CalculationCardProps {
 function CalculationCard({ calc, onLoad, onDelete, deletingId, isOwner, isShared }: CalculationCardProps) {
   return (
     <Card
-      className="hover:shadow-md transition-shadow cursor-pointer"
+      className="transition-shadow cursor-pointer"
       onClick={() => onLoad(calc)}
     >
       <CardHeader className="pb-3">
@@ -228,7 +215,7 @@ function CalculationCard({ calc, onLoad, onDelete, deletingId, isOwner, isShared
             <CardTitle className="text-lg flex items-center gap-2">
               {calc.name}
               {isShared && (
-                <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">
+                <span className="text-sm bg-primary/10 text-primary px-2 py-0.5 rounded-full">
                   Shared
                 </span>
               )}
@@ -241,8 +228,8 @@ function CalculationCard({ calc, onLoad, onDelete, deletingId, isOwner, isShared
             <CardDescription className="flex items-center gap-2 mt-1">
               <Calendar className="w-3 h-3" />
               {generateYearName(calc.year_type, calc.year_value)}
-              <span className="text-xs">•</span>
-              <span className="text-xs">
+              <span className="text-sm">•</span>
+              <span className="text-sm">
                 Updated {new Date(calc.updated_at).toLocaleDateString()}
               </span>
             </CardDescription>
@@ -289,7 +276,7 @@ function CalculationCard({ calc, onLoad, onDelete, deletingId, isOwner, isShared
           <div className="text-sm text-muted-foreground">
             {calc.is_above_nisab ? 'Zakat Due' : 'Below Nisab'}
           </div>
-          <div className={`text-xl font-bold ${calc.is_above_nisab ? 'text-primary' : 'text-muted-foreground'}`}>
+          <div className={`text-lg font-semibold ${calc.is_above_nisab ? 'text-primary' : 'text-muted-foreground'}`}>
             {calc.is_above_nisab
               ? formatCurrency(calc.zakat_due, calc.form_data.currency)
               : 'No Zakat Due'}

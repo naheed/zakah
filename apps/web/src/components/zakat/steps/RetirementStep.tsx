@@ -77,14 +77,14 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
       {showUKPensions && <UKPensions data={data} updateData={updateData} config={effectiveConfig} />}
 
       {showUSAccounts && (<>
-      {uk && <h3 className="font-medium text-foreground pt-4 border-t border-border">US retirement accounts</h3>}
+      {uk && <h3 className="font-semibold text-foreground pt-4 border-t border-border">US retirement accounts</h3>}
       {/* Bradford Mode Callout */}
       {isBradfordMode && (
         <div className="flex items-start gap-3 p-4 bg-tertiary/10 border border-tertiary/20 rounded-lg">
           <ShieldCheck weight="duotone" className="w-5 h-5 text-tertiary shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <p className="text-sm font-medium text-foreground">Sheikh Joe Bradford Exclusion Rule Active</p>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm font-semibold text-foreground">Sheikh Joe Bradford Exclusion Rule Active</p>
+            <p className="text-sm text-muted-foreground">
               Traditional 401(k)/IRA accounts are {isUnder59Half ? (
                 <strong className="text-tertiary">fully exempt</strong>
               ) : (
@@ -135,7 +135,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <Label className="text-foreground">Estimated income tax rate</Label>
-                    <span className="text-sm font-mono bg-background px-2 py-0.5 rounded border">
+                    <span className="text-sm tabular-nums bg-background px-2 py-0.5 rounded border">
                       {Math.round(data.estimatedTaxRate * 100)}%
                     </span>
                   </div>
@@ -146,7 +146,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
                     step={1}
                     aria-label="Estimated income tax rate"
                   />
-                  <p className="text-xs text-muted-foreground mt-1.5">
+                  <p className="text-sm text-muted-foreground mt-1.5">
                     Federal and state tax if you withdrew the full balance. Roth earnings are counted without tax.
                   </p>
                 </div>
@@ -172,7 +172,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
             <div className="pt-2 animate-in fade-in slide-in-from-top-2">
               <div className="flex items-center justify-between mb-2">
                 <Label className="text-foreground">Withdrawal Limit</Label>
-                <span className="text-sm font-mono bg-background px-2 py-0.5 rounded border">
+                <span className="text-sm tabular-nums bg-background px-2 py-0.5 rounded border">
                   {Math.round((data.retirementWithdrawalLimit ?? 1) * 100)}%
                 </span>
               </div>
@@ -186,7 +186,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
                   className="flex-1"
                 />
               </div>
-              <p className="text-xs text-muted-foreground mt-1.5">
+              <p className="text-sm text-muted-foreground mt-1.5">
                 Percentage of vested balance you can access today
               </p>
             </div>
@@ -196,10 +196,10 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
 
       <div className="space-y-3">
         <div className="flex items-center gap-2">
-          <h3 className="font-medium text-foreground">401(k) / 403(b)</h3>
+          <h3 className="font-semibold text-foreground">401(k) / 403(b)</h3>
           <WhyTooltip {...(showBradfordExempt ? fiqhExplanations.bradfordExclusion : fiqhExplanations.retirementAccounts)} />
           {showBradfordExempt && (
-            <Badge variant="secondary" className="text-xs bg-tertiary/15 text-amber-800 dark:text-amber-400 border-0">
+            <Badge variant="secondary" className="text-sm bg-tertiary/15 text-tertiary border-0">
               Exempt
             </Badge>
           )}
@@ -217,9 +217,9 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
           <div className="p-3 bg-accent rounded-lg text-sm">
             <span className="text-muted-foreground">Zakatable amount: </span>
             {showBradfordExempt ? (
-              <span className="font-medium text-amber-800 dark:text-amber-400">{currencySymbol(data.currency)}0.00 (Exempt)</span>
+              <span className="font-semibold text-tertiary">{currencySymbol(data.currency)}0.00 (Exempt)</span>
             ) : (
-              <span className="font-medium text-primary">{formatCurrency(accessible401k, data.currency)} {amountNote}</span>
+              <span className="font-semibold text-primary">{formatCurrency(accessible401k, data.currency)} {amountNote}</span>
             )}
           </div>
         )}
@@ -227,9 +227,9 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
 
       <div className="space-y-3">
         <div className="flex items-center gap-2">
-          <h3 className="font-medium text-foreground">Traditional IRA</h3>
+          <h3 className="font-semibold text-foreground">Traditional IRA</h3>
           {showBradfordExempt && (
-            <Badge variant="secondary" className="text-xs bg-tertiary/15 text-amber-800 dark:text-amber-400 border-0">
+            <Badge variant="secondary" className="text-sm bg-tertiary/15 text-tertiary border-0">
               Exempt
             </Badge>
           )}
@@ -247,9 +247,9 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
           <div className="p-3 bg-accent rounded-lg text-sm">
             <span className="text-muted-foreground">Zakatable amount: </span>
             {showBradfordExempt ? (
-              <span className="font-medium text-amber-800 dark:text-amber-400">{currencySymbol(data.currency)}0.00 (Exempt)</span>
+              <span className="font-semibold text-tertiary">{currencySymbol(data.currency)}0.00 (Exempt)</span>
             ) : (
-              <span className="font-medium text-primary">{formatCurrency(accessibleIRA, data.currency)} {amountNote}</span>
+              <span className="font-semibold text-primary">{formatCurrency(accessibleIRA, data.currency)} {amountNote}</span>
             )}
           </div>
         )}
@@ -257,7 +257,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
 
       <div className="space-y-3 pt-4 border-t border-border">
         <div className="flex items-center gap-2">
-          <h3 className="font-medium text-foreground">Roth IRA</h3>
+          <h3 className="font-semibold text-foreground">Roth IRA</h3>
           <WhyTooltip {...fiqhExplanations.rothIRA} />
         </div>
         <CurrencyInput
@@ -283,14 +283,14 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
         {data.rothIRAEarnings > 0 && showBradfordExempt && (
           <div className="p-3 bg-accent rounded-lg text-sm">
             <span className="text-muted-foreground">Roth earnings: </span>
-            <span className="font-medium text-tertiary">{currencySymbol(data.currency)}0.00 (Exempt under Sheikh Joe Bradford rule)</span>
+            <span className="font-semibold text-tertiary">{currencySymbol(data.currency)}0.00 (Exempt under Sheikh Joe Bradford rule)</span>
           </div>
         )}
       </div>
 
       <div className="space-y-3 pt-4 border-t border-border">
         <div className="flex items-center gap-2">
-          <h3 className="font-medium text-foreground">HSA (Health Savings Account)</h3>
+          <h3 className="font-semibold text-foreground">HSA (Health Savings Account)</h3>
           <WhyTooltip {...fiqhExplanations.hsaAccount} />
         </div>
         <CurrencyInput

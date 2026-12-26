@@ -118,19 +118,19 @@ export function ExtractionReview({ initialData, onConfirm, onCancel, isSaving = 
 
     return (
         <TooltipProvider>
-            <Card className="w-full border-2 border-primary/20 shadow-lg animate-in fade-in zoom-in-95 duration-200">
+            <Card className="w-full border-2 border-primary/20 animate-in fade-in zoom-in-95 duration-200">
                 <CardHeader className="bg-muted/30 pb-4">
                     <div className="flex items-center justify-between">
                         <div>
-                            <CardTitle className="text-xl flex items-center gap-2">
-                                <Check className="w-5 h-5 text-green-600" weight="bold" />
+                            <CardTitle className="text-lg flex items-center gap-2">
+                                <Check className="w-5 h-5 text-primary" weight="bold" />
                                 Review Extracted Data
                             </CardTitle>
                             <CardDescription>
                                 Please verify the details below match your statement.
                             </CardDescription>
                         </div>
-                        <Badge variant="outline" className="text-base px-3 py-1 font-mono">
+                        <Badge variant="outline" className="text-base px-3 py-1 tabular-nums">
                             Total: {symbol}{totalValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                         </Badge>
                     </div>
@@ -161,7 +161,7 @@ export function ExtractionReview({ initialData, onConfirm, onCancel, isSaving = 
                                 </SelectContent>
                             </Select>
                             {isRetirementType && (
-                                <p className="text-xs text-primary">All holdings will map to the {ACCOUNT_TYPE_OPTIONS.find(o => o.value === accountType)?.label} field for Zakat.</p>
+                                <p className="text-sm text-primary">All holdings will map to the {ACCOUNT_TYPE_OPTIONS.find(o => o.value === accountType)?.label} field for Zakat.</p>
                             )}
                         </div>
                         <div className="space-y-2">
@@ -176,8 +176,8 @@ export function ExtractionReview({ initialData, onConfirm, onCancel, isSaving = 
                     </div>
 
                     {/* Line Items Table */}
-                    <div className="rounded-md border bg-background">
-                        <div className="grid grid-cols-[2fr,2.5fr,1.5fr,auto] gap-3 p-3 font-medium text-sm text-muted-foreground bg-muted/50 border-b">
+                    <div className="rounded-lg border bg-background">
+                        <div className="grid grid-cols-[2fr,2.5fr,1.5fr,auto] gap-3 p-3 font-semibold text-sm text-muted-foreground bg-muted/50 border-b">
                             <div>Description</div>
                             <div className="flex items-center gap-1">
                                 Category
@@ -186,7 +186,7 @@ export function ExtractionReview({ initialData, onConfirm, onCancel, isSaving = 
                                         <Info className="w-3.5 h-3.5 text-muted-foreground/60 cursor-help" />
                                     </TooltipTrigger>
                                     <TooltipContent side="top" className="max-w-[200px]">
-                                        <p className="text-xs">Select the type of asset. This helps calculate Zakat accurately.</p>
+                                        <p className="text-sm">Select the type of asset. This helps calculate Zakat accurately.</p>
                                     </TooltipContent>
                                 </Tooltip>
                             </div>
@@ -205,7 +205,7 @@ export function ExtractionReview({ initialData, onConfirm, onCancel, isSaving = 
                                             key={index}
                                         className={cn(
                                             "grid grid-cols-[2fr,2.5fr,1.5fr,auto] gap-3 p-3 items-center hover:bg-muted/20 transition-colors",
-                                                isLowConfidence && "bg-yellow-50/50 dark:bg-yellow-900/10"
+                                                isLowConfidence && "bg-tertiary/10"
                                             )}
                                         >
                                             {/* Description Input */}
@@ -213,10 +213,10 @@ export function ExtractionReview({ initialData, onConfirm, onCancel, isSaving = 
                                                 {isLowConfidence && (
                                                     <Tooltip>
                                                         <TooltipTrigger asChild>
-                                                            <WarningCircle className="w-4 h-4 text-yellow-600 shrink-0" weight="fill" />
+                                                            <WarningCircle className="w-4 h-4 text-tertiary shrink-0" weight="fill" />
                                                         </TooltipTrigger>
                                                         <TooltipContent>
-                                                            <p className="text-xs">Low AI confidence - please verify</p>
+                                                            <p className="text-sm">Low AI confidence - please verify</p>
                                                         </TooltipContent>
                                                     </Tooltip>
                                                 )}
@@ -232,13 +232,13 @@ export function ExtractionReview({ initialData, onConfirm, onCancel, isSaving = 
                                                 value={item.inferredCategory}
                                                 onValueChange={(val) => handleUpdateItem(index, { inferredCategory: val })}
                                             >
-                                                <SelectTrigger className={cn("h-8 text-xs font-medium border-0", getCategoryColor(item.inferredCategory))}>
+                                                <SelectTrigger className={cn("h-8 text-sm font-semibold border-0", getCategoryColor(item.inferredCategory))}>
                                                     <SelectValue>{getCategoryLabel(item.inferredCategory)}</SelectValue>
                                                 </SelectTrigger>
                                                 <SelectContent position="popper" sideOffset={5} className="z-50 max-h-[300px]">
                                                     {Object.entries(groupedCategories).map(([groupLabel, categories]) => (
                                                         <SelectGroup key={groupLabel}>
-                                                            <SelectLabel className="text-xs font-semibold text-muted-foreground px-2 py-1.5">
+                                                            <SelectLabel className="text-sm font-semibold text-muted-foreground px-2 py-1.5">
                                                                 {groupLabel}
                                                             </SelectLabel>
                                                             {categories.map((cat) => (
@@ -251,7 +251,7 @@ export function ExtractionReview({ initialData, onConfirm, onCancel, isSaving = 
                                                                                     <Info className="w-3 h-3 text-muted-foreground/50 ml-2" />
                                                                                 </TooltipTrigger>
                                                                                 <TooltipContent side="right" className="max-w-[180px]">
-                                                                                    <p className="text-xs">{cat.description}</p>
+                                                                                    <p className="text-sm">{cat.description}</p>
                                                                                 </TooltipContent>
                                                                             </Tooltip>
                                                                         )}
@@ -268,7 +268,7 @@ export function ExtractionReview({ initialData, onConfirm, onCancel, isSaving = 
                                                 type="number"
                                                 value={item.amount}
                                                 onChange={(e) => handleUpdateItem(index, { amount: parseFloat(e.target.value) || 0 })}
-                                                className="h-8 text-right font-mono text-sm"
+                                                className="h-8 text-right tabular-nums text-sm"
                                             />
 
                                             {/* Delete Action */}
@@ -309,7 +309,7 @@ export function ExtractionReview({ initialData, onConfirm, onCancel, isSaving = 
                         <Button
                             onClick={handleConfirm}
                             disabled={isSaving || !institutionName.trim()}
-                            className="bg-green-600 hover:bg-green-700 text-white min-w-[140px]"
+                            className="bg-primary hover:bg-primary text-primary-foreground min-w-[140px]"
                         >
                             {isSaving ? (
                                 <>

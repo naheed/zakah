@@ -84,7 +84,7 @@ export function FloatingToc({ items, className }: FloatingTocProps) {
             <Button
               size="icon"
               variant="default"
-              className="h-12 w-12 md:h-14 md:w-14 rounded-full shadow-lg"
+              className="h-12 w-12 md:h-14 md:w-14 rounded-full"
               onClick={() => setIsOpen(!isOpen)}
               aria-label="Table of contents"
               aria-expanded={isOpen}
@@ -137,10 +137,10 @@ export function FloatingToc({ items, className }: FloatingTocProps) {
               exit={isMobile ? { opacity: 0, y: 100 } : { opacity: 0, y: 20, scale: 0.95 }}
               transition={{ type: "spring", stiffness: 300, damping: 25 }}
               className={cn(
-                "fixed z-50 bg-surface-container border border-border shadow-xl overflow-hidden",
+                "fixed z-50 bg-surface-container border border-border overflow-hidden",
                 isMobile 
-                  ? "bottom-0 left-0 right-0 rounded-t-2xl max-h-[50vh]" 
-                  : "bottom-24 right-6 w-72 max-h-[60vh] rounded-2xl"
+                  ? "bottom-0 left-0 right-0 rounded-t-lg max-h-[50vh]" 
+                  : "bottom-24 right-6 w-72 max-h-[60vh] rounded-lg"
               )}
             >
               {/* Drag indicator for mobile */}
@@ -166,14 +166,14 @@ export function FloatingToc({ items, className }: FloatingTocProps) {
                         "w-full text-left px-3 py-2.5 rounded-lg text-sm transition-colors",
                         "flex items-center gap-2 min-h-[44px]",
                         activeId === item.id
-                          ? "bg-primary/10 text-primary font-medium"
+                          ? "bg-primary/10 text-primary font-semibold"
                           : "text-muted-foreground hover:text-foreground hover:bg-muted/50 active:bg-muted"
                       )}
                     >
                       {item.number !== undefined && (
                         <span
                           className={cn(
-                            "w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium shrink-0",
+                            "w-6 h-6 rounded-full flex items-center justify-center text-sm font-semibold shrink-0",
                             activeId === item.id
                               ? "bg-primary text-primary-foreground"
                               : "bg-muted text-muted-foreground"

@@ -174,7 +174,7 @@ export function CurrencyInput({
       <motion.div
         onClick={handleContainerClick}
         className={cn(
-          "relative bg-surface-container-high rounded-xl overflow-hidden cursor-text transition-all duration-200",
+          "relative bg-surface-container-high rounded-lg overflow-hidden cursor-text transition-all duration-200",
           error
             ? "ring-2 ring-destructive bg-destructive/5"
             : isFocused
@@ -189,7 +189,7 @@ export function CurrencyInput({
         <label
           htmlFor={typeof label === 'string' ? label : undefined}
           className={cn(
-            "absolute left-5 top-2 text-xs font-medium pointer-events-none z-10 transition-colors duration-200",
+            "absolute left-5 top-2 text-sm font-semibold pointer-events-none z-10 transition-colors duration-200",
             isFocused ? "text-primary" : "text-muted-foreground"
           )}
         >
@@ -200,7 +200,7 @@ export function CurrencyInput({
         <div className="flex items-baseline pt-8 pb-3 px-5">
           {/* Currency Symbol */}
           <span className={cn(
-            "shrink-0 text-lg font-mono transition-colors mr-2",
+            "shrink-0 text-lg tabular-nums transition-colors mr-2",
             isFocused ? "text-primary" : "text-muted-foreground"
           )}>
             {currency}
@@ -221,7 +221,7 @@ export function CurrencyInput({
             aria-invalid={!!error}
             autoComplete="off"
             className={cn(
-              "flex-1 font-mono tabular-nums tracking-wide text-lg",
+              "flex-1 tabular-nums tabular-nums text-lg",
               "h-auto p-0 bg-transparent border-none rounded-none shadow-none focus-visible:ring-0 focus-visible:ring-offset-0",
               className
             )}
@@ -237,7 +237,7 @@ export function CurrencyInput({
             initial={{ opacity: 0, y: -5 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -5 }}
-            className="text-xs text-destructive font-medium ml-1"
+            className="text-sm text-destructive font-semibold ml-1"
           >
             {error}
           </motion.p>
@@ -246,7 +246,7 @@ export function CurrencyInput({
 
       {hasContributions && (
         <Collapsible open={showBreakdown} onOpenChange={setShowBreakdown}>
-          <CollapsibleTrigger className="flex items-center gap-1.5 text-xs text-primary hover:underline w-full">
+          <CollapsibleTrigger className="flex items-center gap-1.5 text-sm text-primary hover:underline w-full">
             <FileDoc className="w-3 h-3" weight="fill" />
             <span>
               Includes {currency}{totalFromDocs.toLocaleString()} from {documentContributions.length} document{documentContributions.length > 1 ? 's' : ''}
@@ -266,14 +266,14 @@ export function CurrencyInput({
                   <span className="text-muted-foreground truncate mr-2">
                     {contribution.institutionName || contribution.documentName}
                   </span>
-                  <span className="font-medium text-foreground shrink-0">
+                  <span className="font-semibold text-foreground shrink-0">
                     {currency}{contribution.amount.toLocaleString()}
                   </span>
                 </div>
               ))}
               <div className="flex items-center justify-between text-sm pt-2 border-t border-border">
                 <span className="text-muted-foreground">Total from documents</span>
-                <span className="font-medium text-foreground">
+                <span className="font-semibold text-foreground">
                   {currency}{totalFromDocs.toLocaleString()}
                 </span>
               </div>

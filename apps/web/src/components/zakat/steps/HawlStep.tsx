@@ -44,7 +44,7 @@ export function HawlStep({ data, updateData, questionNumber }: HawlStepProps) {
         >
           <RadioGroupItem value="lunar" id="lunar" />
           <div className="flex-1">
-            <span className="font-medium text-foreground">Lunar Year (Islamic)</span>
+            <span className="font-semibold text-foreground">Lunar Year (Islamic)</span>
             <p className="text-sm text-muted-foreground mt-1">
               354 days • 2.5% Zakat rate
             </p>
@@ -60,7 +60,7 @@ export function HawlStep({ data, updateData, questionNumber }: HawlStepProps) {
         >
           <RadioGroupItem value="solar" id="solar" />
           <div className="flex-1">
-            <span className="font-medium text-foreground">Solar Year (Gregorian)</span>
+            <span className="font-semibold text-foreground">Solar Year (Gregorian)</span>
             <p className="text-sm text-muted-foreground mt-1">
               365 days • 2.577% Zakat rate (adjusted)
             </p>
@@ -69,12 +69,12 @@ export function HawlStep({ data, updateData, questionNumber }: HawlStepProps) {
       </RadioGroup>
       
       {/* Selected Rate Display */}
-      <div className="text-center p-6 bg-card border border-border rounded-xl">
+      <div className="text-center p-6 bg-card border border-border rounded-lg">
         <p className="text-sm text-muted-foreground mb-1">Your Zakat Rate</p>
-        <p className="text-4xl font-bold text-primary">
+        <p className="text-xl font-semibold text-primary">
           {data.calendarType === 'lunar' ? '2.5%' : '2.577%'}
         </p>
-        <p className="text-xs text-muted-foreground mt-2">
+        <p className="text-sm text-muted-foreground mt-2">
           {data.calendarType === 'lunar' ? 'Traditional Islamic calendar' : 'Adjusted for longer year'}
         </p>
       </div>

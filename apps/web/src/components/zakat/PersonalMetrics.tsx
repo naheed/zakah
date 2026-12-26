@@ -61,12 +61,12 @@ export function PersonalMetrics({
 
     if (variant === 'compact') {
         return (
-            <div className={cn("p-4 rounded-xl bg-muted/30 border border-border", className)}>
+            <div className={cn("p-4 rounded-lg bg-muted/30 border border-border", className)}>
                 <div className="flex items-center gap-2 mb-3">
                     <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center">
                         <Heart className="w-3 h-3 text-primary" />
                     </div>
-                    <span className="text-sm font-medium text-foreground">Your Impact</span>
+                    <span className="text-sm font-semibold text-foreground">Your Impact</span>
                 </div>
 
                 {hasReferrals ? (
@@ -105,7 +105,7 @@ export function PersonalMetrics({
                                 )}
                             </motion.div>
                         ) : (
-                            <p className="text-xs text-muted-foreground italic">
+                            <p className="text-sm text-muted-foreground italic">
                                 Aggregated numbers will be shared once privacy threshold is met.
                             </p>
                         )}
@@ -116,7 +116,7 @@ export function PersonalMetrics({
                         {onShareClick && (
                             <button
                                 onClick={onShareClick}
-                                className="flex items-center gap-1.5 text-primary hover:underline text-xs"
+                                className="flex items-center gap-1.5 text-primary hover:underline text-sm"
                             >
                                 <ShareNetwork className="w-3 h-3" />
                                 Share your link
@@ -130,8 +130,8 @@ export function PersonalMetrics({
 
     // Full variant - for standalone use
     return (
-        <div className={cn("p-5 rounded-xl bg-muted/30 border border-border", className)}>
-            <p className="text-xs text-muted-foreground uppercase tracking-wide mb-4">
+        <div className={cn("p-5 rounded-lg bg-muted/30 border border-border", className)}>
+            <p className="text-sm text-muted-foreground mb-4">
                 Your Impact
             </p>
 
@@ -143,10 +143,10 @@ export function PersonalMetrics({
                             <Users className="w-5 h-5 text-primary" />
                         </div>
                         <div>
-                            <p className="text-2xl font-mono font-semibold text-foreground">
+                            <p className="text-xl tabular-nums font-semibold text-foreground">
                                 {totalReferrals}
                             </p>
-                            <p className="text-xs text-muted-foreground">
+                            <p className="text-sm text-muted-foreground">
                                 {totalReferrals === 1 ? 'person' : 'people'} calculated
                             </p>
                         </div>
@@ -166,10 +166,10 @@ export function PersonalMetrics({
                                         <TrendUp className="w-4 h-4 text-success" />
                                     </div>
                                     <div className="text-left">
-                                        <p className="text-lg font-mono font-semibold text-foreground">
+                                        <p className="text-lg tabular-nums font-semibold text-foreground">
                                             {formatCurrency(totalZakatCalculated, currency)}
                                         </p>
-                                        <p className="text-xs text-muted-foreground">Zakat calculated</p>
+                                        <p className="text-sm text-muted-foreground">Zakat calculated</p>
                                     </div>
                                 </div>
                             )}

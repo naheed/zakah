@@ -81,7 +81,7 @@ export function RecoveryPhraseInputModal({
                     <div className="mx-auto mb-4 w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
                         <Key weight="duotone" className="w-6 h-6 text-primary" />
                     </div>
-                    <DialogTitle className="text-center text-xl">Enter Recovery Phrase</DialogTitle>
+                    <DialogTitle className="text-center text-lg">Enter Recovery Phrase</DialogTitle>
                     <DialogDescription className="text-center">
                         Enter your 12-word recovery phrase to unlock your encrypted data.
                     </DialogDescription>
@@ -101,12 +101,12 @@ export function RecoveryPhraseInputModal({
                     />
 
                     {/* Word Count */}
-                    <div className="flex justify-between items-center text-xs">
-                        <span className={wordCount === 12 ? "text-green-500" : "text-muted-foreground"}>
+                    <div className="flex justify-between items-center text-sm">
+                        <span className={wordCount === 12 ? "text-primary" : "text-muted-foreground"}>
                             {wordCount}/12 words
                         </span>
                         {wordCount > 0 && wordCount !== 12 && (
-                            <span className="text-amber-500">
+                            <span className="text-tertiary">
                                 {12 - wordCount} more words needed
                             </span>
                         )}
@@ -122,7 +122,7 @@ export function RecoveryPhraseInputModal({
                 )}
 
                 {/* Info */}
-                <div className="text-xs text-muted-foreground bg-muted/50 p-3 rounded-lg">
+                <div className="text-sm text-muted-foreground bg-muted/50 p-3 rounded-lg">
                     This is the phrase you saved when it was shown to you in ZakatFlow.
                 </div>
 

@@ -66,7 +66,7 @@ const RuleCard = ({ title, icon: Icon, config, type, className, viewMode, calcul
         const rule = config.assets.precious_metals.jewelry;
         // Theory
         status = rule.zakatable ? "Zakatable" : "Exempt";
-        statusColor = rule.zakatable ? "text-amber-700 bg-amber-50 border-amber-200" : "text-emerald-700 bg-emerald-50 border-emerald-200";
+        statusColor = rule.zakatable ? "text-tertiary bg-tertiary/10 border-tertiary/30" : "text-primary bg-primary/10 border-primary/30";
         description = rule.description || "";
         basis = rule.scholarly_basis || "";
 
@@ -85,14 +85,14 @@ const RuleCard = ({ title, icon: Icon, config, type, className, viewMode, calcul
         // Theory
         if (rule.zakatability === 'exempt' || rule.zakatability === 'deferred_upon_access') {
             status = "Exempt / Deferred";
-            statusColor = "text-emerald-700 bg-emerald-50 border-emerald-200";
+            statusColor = "text-primary bg-primary/10 border-primary/30";
         } else if (rule.zakatability === 'conditional_age') {
             status = `Exempt Under ${rule.exemption_age ?? 59.5}`;
-            statusColor = "text-emerald-700 bg-emerald-50 border-emerald-200";
+            statusColor = "text-primary bg-primary/10 border-primary/30";
         } else {
             status = rule.zakatability === 'full' ? "100% Zakatable"
                 : rule.zakatability === 'underlying_assets' ? "Share of the Fund" : "Net Accessible";
-            statusColor = "text-amber-700 bg-amber-50 border-amber-200";
+            statusColor = "text-tertiary bg-tertiary/10 border-tertiary/30";
         }
         description = rule.description || "";
         basis = rule.scholarly_basis || "";
@@ -120,13 +120,13 @@ const RuleCard = ({ title, icon: Icon, config, type, className, viewMode, calcul
         // Theory
         if (rule.treatment === 'market_value') {
             status = "100% Market Value";
-            statusColor = "text-amber-700 bg-amber-50 border-amber-200";
+            statusColor = "text-tertiary bg-tertiary/10 border-tertiary/30";
         } else if (rule.treatment === 'income_only') {
             status = "Dividends Only";
-            statusColor = "text-emerald-700 bg-emerald-50 border-emerald-200";
+            statusColor = "text-primary bg-primary/10 border-primary/30";
         } else {
             status = `${(rule.rate * 100).toFixed(0)}% of Market Value`;
-            statusColor = "text-blue-600 bg-blue-50 border-blue-200";
+            statusColor = "text-muted-foreground bg-muted border-border";
         }
         description = rule.description || "";
         basis = rule.scholarly_basis || "";
@@ -147,16 +147,16 @@ const RuleCard = ({ title, icon: Icon, config, type, className, viewMode, calcul
     }
 
     return (
-        <Card className={cn("h-full overflow-hidden transition-all duration-300", className, viewMode === 'practice' ? "ring-2 ring-primary/5 border-primary/20 bg-primary/5 shadow-md" : "")}>
+        <Card className={cn("h-full overflow-hidden transition-all duration-300", className, viewMode === 'practice' ? "ring-2 ring-primary/5 border-primary/20 bg-primary/5" : "")}>
             <CardHeader className="pb-3 px-4 pt-4">
                 <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2">
-                        <div className={cn("p-1.5 rounded-md shrink-0 transition-colors", viewMode === 'practice' ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary")}>
+                        <div className={cn("p-1.5 rounded-lg shrink-0 transition-colors", viewMode === 'practice' ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary")}>
                             {viewMode === 'practice' ? <Calculator size={18} weight="fill" /> : <Icon size={18} weight="duotone" />}
                         </div>
-                        <span className="text-sm font-bold leading-tight">{title}</span>
+                        <span className="text-sm font-semibold leading-tight">{title}</span>
                     </div>
-                    <Badge variant="outline" className={cn("font-semibold text-[10px] px-1.5 h-5 whitespace-nowrap transition-colors", statusColor)}>
+                    <Badge variant="outline" className={cn("font-semibold text-sm px-1.5 h-5 whitespace-nowrap transition-colors", statusColor)}>
                         {status}
                     </Badge>
                 </div>
@@ -172,12 +172,12 @@ const RuleCard = ({ title, icon: Icon, config, type, className, viewMode, calcul
                             className="p-3 rounded-lg bg-muted/30 border border-border/50 h-full flex flex-col justify-between"
                         >
                             <div>
-                                <p className="text-xs text-foreground mb-3 leading-relaxed">{description}</p>
+                                <p className="text-sm text-foreground mb-3 leading-relaxed">{description}</p>
                             </div>
                             {basis && (
                                 <div className="pt-2 border-t border-border/40 mt-auto">
-                                    <p className="text-[10px] font-bold text-muted-foreground mb-0.5 uppercase tracking-wide">Scholarly Basis</p>
-                                    <p className="text-[10px] italic text-muted-foreground leading-tight">"{basis}"</p>
+                                    <p className="text-sm font-semibold text-muted-foreground mb-0.5">Scholarly Basis</p>
+                                    <p className="text-sm italic text-muted-foreground leading-tight">"{basis}"</p>
                                 </div>
                             )}
                         </motion.div>
@@ -187,18 +187,18 @@ const RuleCard = ({ title, icon: Icon, config, type, className, viewMode, calcul
                             initial={{ opacity: 0, y: 5 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -5 }}
-                            className="p-3 rounded-lg bg-background border border-border/50 h-full flex flex-col justify-between shadow-sm relative overflow-hidden"
+                            className="p-3 rounded-lg bg-background border border-border/50 h-full flex flex-col justify-between relative overflow-hidden"
                         >
                             <div className="absolute top-0 right-0 p-2 opacity-10">
                                 <Icon size={64} weight="duotone" />
                             </div>
                             <div className="relative z-10">
-                                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">{practiceLabel}</p>
+                                <p className="text-sm font-semibold text-muted-foreground mb-1">{practiceLabel}</p>
                                 <div className="flex items-baseline gap-2 mb-2">
-                                    <span className="text-2xl font-black text-foreground tracking-tighter">{practiceValue}</span>
-                                    <span className="text-[10px] text-muted-foreground font-medium uppercase">Zakatable</span>
+                                    <span className="text-xl font-semibold text-foreground">{practiceValue}</span>
+                                    <span className="text-sm text-muted-foreground font-semibold">Zakatable</span>
                                 </div>
-                                <p className="text-xs text-muted-foreground leading-relaxed">{practiceExplanation}</p>
+                                <p className="text-sm text-muted-foreground leading-relaxed">{practiceExplanation}</p>
                             </div>
                         </motion.div>
                     )}
@@ -227,12 +227,12 @@ export const MethodologyExplorer = ({ initialMode = 'bradford' }: MethodologyExp
     return (
         <div className="max-w-6xl mx-auto space-y-8">
             {/* Control Bar */}
-            <div className="sticky top-20 z-40 bg-background/95 backdrop-blur p-4 rounded-xl border border-border shadow-sm mb-8 space-y-6">
+            <div className="sticky top-20 z-40 bg-background/95 backdrop-blur p-4 rounded-lg border border-border mb-8 space-y-6">
 
                 {/* Method Selectors */}
                 <div className="flex flex-col md:flex-row items-center gap-4 md:gap-8 justify-center">
                     <div className="w-full md:w-64 space-y-1.5">
-                        <Label className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">Methodology A</Label>
+                        <Label className="text-sm text-muted-foreground font-semibold">Methodology A</Label>
                         <Select value={modeA} onValueChange={setModeA}>
                             <SelectTrigger aria-label="Methodology A" className="bg-background">
                                 <SelectValue placeholder="Select Methodology" />
@@ -254,7 +254,7 @@ export const MethodologyExplorer = ({ initialMode = 'bradford' }: MethodologyExp
                     </div>
 
                     <div className="w-full md:w-64 space-y-1.5">
-                        <Label className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">Methodology B</Label>
+                        <Label className="text-sm text-muted-foreground font-semibold">Methodology B</Label>
                         <Select value={modeB} onValueChange={setModeB}>
                             <SelectTrigger aria-label="Methodology B" className="bg-background">
                                 <SelectValue placeholder="Select Methodology" />
@@ -276,9 +276,9 @@ export const MethodologyExplorer = ({ initialMode = 'bradford' }: MethodologyExp
                         <button
                             onClick={() => setViewMode('theory')}
                             className={cn(
-                                "flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all",
+                                "flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all",
                                 viewMode === 'theory'
-                                    ? "bg-background text-foreground shadow-sm ring-1 ring-border"
+                                    ? "bg-background text-foreground ring-1 ring-border"
                                     : "text-muted-foreground hover:text-foreground"
                             )}
                         >
@@ -288,9 +288,9 @@ export const MethodologyExplorer = ({ initialMode = 'bradford' }: MethodologyExp
                         <button
                             onClick={() => setViewMode('practice')}
                             className={cn(
-                                "flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all",
+                                "flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all",
                                 viewMode === 'practice'
-                                    ? "bg-primary text-primary-foreground shadow-sm"
+                                    ? "bg-primary text-primary-foreground"
                                     : "text-muted-foreground hover:text-foreground"
                             )}
                         >
@@ -305,17 +305,17 @@ export const MethodologyExplorer = ({ initialMode = 'bradford' }: MethodologyExp
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {/* HEADERS */}
                 <div className="hidden md:block text-center pb-2 border-b-2 border-primary/20">
-                    <h3 className="font-bold text-lg text-primary">{configA.meta.ui_label}</h3>
-                    {viewMode === 'practice' && <p className="text-xs text-primary/70 font-mono mt-1">Total Zakat: {formatCurrency(resultsA.zakatDue)}</p>}
+                    <h3 className="font-semibold text-lg text-primary">{configA.meta.ui_label}</h3>
+                    {viewMode === 'practice' && <p className="text-sm text-primary/70 tabular-nums mt-1">Total Zakat: {formatCurrency(resultsA.zakatDue)}</p>}
                 </div>
                 <div className="hidden md:block text-center pb-2 border-b-2 border-muted">
-                    <h3 className="font-bold text-lg text-foreground">{configB.meta.ui_label}</h3>
-                    {viewMode === 'practice' && <p className="text-xs text-muted-foreground font-mono mt-1">Total Zakat: {formatCurrency(resultsB.zakatDue)}</p>}
+                    <h3 className="font-semibold text-lg text-foreground">{configB.meta.ui_label}</h3>
+                    {viewMode === 'practice' && <p className="text-sm text-muted-foreground tabular-nums mt-1">Total Zakat: {formatCurrency(resultsB.zakatDue)}</p>}
                 </div>
 
                 {/* OVERVIEW SECTION */}
                 <div className="md:col-span-2 text-center pt-4 pb-2">
-                    <h4 className="text-sm font-black uppercase tracking-widest text-muted-foreground flex items-center justify-center gap-2">
+                    <h4 className="text-sm font-semibold text-muted-foreground flex items-center justify-center gap-2">
                         <Info size={16} /> Overview
                     </h4>
                 </div>
@@ -327,18 +327,18 @@ export const MethodologyExplorer = ({ initialMode = 'bradford' }: MethodologyExp
                     </CardHeader>
                     <CardContent className="pt-6">
                         <p className="text-sm text-foreground mb-4 min-h-[3rem]">{configA.meta.description}</p>
-                        <div className="grid grid-cols-3 gap-2 text-center text-xs">
+                        <div className="grid grid-cols-3 gap-2 text-center text-sm">
                             <div className="min-w-0 p-2 bg-background rounded border">
-                                <span className="block text-muted-foreground text-[10px] uppercase">Nisab</span>
-                                <span className="font-bold">{configA.thresholds.nisab.default_standard}</span>
+                                <span className="block text-muted-foreground text-sm">Nisab</span>
+                                <span className="font-semibold">{configA.thresholds.nisab.default_standard}</span>
                             </div>
                             <div className="min-w-0 p-2 bg-background rounded border">
-                                <span className="block text-muted-foreground text-[10px] uppercase">Debt</span>
-                                <span className="font-bold capitalize">{configA.liabilities.method.replace(/_/g, " ")}</span>
+                                <span className="block text-muted-foreground text-sm">Debt</span>
+                                <span className="font-semibold capitalize">{configA.liabilities.method.replace(/_/g, " ")}</span>
                             </div>
                             <div className="min-w-0 p-2 bg-background rounded border">
-                                <span className="block text-muted-foreground text-[10px] uppercase">Total Due</span>
-                                <span className={cn("block font-bold truncate", viewMode === 'practice' ? "text-primary" : "")}>
+                                <span className="block text-muted-foreground text-sm">Total Due</span>
+                                <span className={cn("block font-semibold truncate", viewMode === 'practice' ? "text-primary" : "")}>
                                     {viewMode === 'practice' ? formatCurrency(resultsA.zakatDue) : "---"}
                                 </span>
                             </div>
@@ -353,18 +353,18 @@ export const MethodologyExplorer = ({ initialMode = 'bradford' }: MethodologyExp
                     </CardHeader>
                     <CardContent className="pt-6">
                         <p className="text-sm text-foreground mb-4 min-h-[3rem]">{configB.meta.description}</p>
-                        <div className="grid grid-cols-3 gap-2 text-center text-xs">
+                        <div className="grid grid-cols-3 gap-2 text-center text-sm">
                             <div className="min-w-0 p-2 bg-muted/30 rounded border">
-                                <span className="block text-muted-foreground text-[10px] uppercase">Nisab</span>
-                                <span className="font-bold">{configB.thresholds.nisab.default_standard}</span>
+                                <span className="block text-muted-foreground text-sm">Nisab</span>
+                                <span className="font-semibold">{configB.thresholds.nisab.default_standard}</span>
                             </div>
                             <div className="min-w-0 p-2 bg-muted/30 rounded border">
-                                <span className="block text-muted-foreground text-[10px] uppercase">Debt</span>
-                                <span className="font-bold capitalize">{configB.liabilities.method.replace(/_/g, " ")}</span>
+                                <span className="block text-muted-foreground text-sm">Debt</span>
+                                <span className="font-semibold capitalize">{configB.liabilities.method.replace(/_/g, " ")}</span>
                             </div>
                             <div className="min-w-0 p-2 bg-muted/30 rounded border">
-                                <span className="block text-muted-foreground text-[10px] uppercase">Ref</span>
-                                <span className="block font-bold truncate" title={configB.meta.reference?.authority || configB.meta.author}>
+                                <span className="block text-muted-foreground text-sm">Ref</span>
+                                <span className="block font-semibold truncate" title={configB.meta.reference?.authority || configB.meta.author}>
                                     {configB.meta.reference?.authority || "ZakatFlow"}
                                 </span>
                             </div>
@@ -374,7 +374,7 @@ export const MethodologyExplorer = ({ initialMode = 'bradford' }: MethodologyExp
 
                 {/* JEWELRY SECTION */}
                 <div className="md:col-span-2 text-center pt-8 pb-2">
-                    <h4 className="text-sm font-black uppercase tracking-widest text-muted-foreground flex items-center justify-center gap-2">
+                    <h4 className="text-sm font-semibold text-muted-foreground flex items-center justify-center gap-2">
                         <Coins size={16} /> Gold & Silver Jewelry
                     </h4>
                 </div>
@@ -383,7 +383,7 @@ export const MethodologyExplorer = ({ initialMode = 'bradford' }: MethodologyExp
 
                 {/* RETIREMENT SECTION */}
                 <div className="md:col-span-2 text-center pt-8 pb-2">
-                    <h4 className="text-sm font-black uppercase tracking-widest text-muted-foreground flex items-center justify-center gap-2">
+                    <h4 className="text-sm font-semibold text-muted-foreground flex items-center justify-center gap-2">
                         <ShieldCheck size={16} /> Retirement Accounts
                     </h4>
                 </div>
@@ -392,7 +392,7 @@ export const MethodologyExplorer = ({ initialMode = 'bradford' }: MethodologyExp
 
                 {/* STOCKS SECTION */}
                 <div className="md:col-span-2 text-center pt-8 pb-2">
-                    <h4 className="text-sm font-black uppercase tracking-widest text-muted-foreground flex items-center justify-center gap-2">
+                    <h4 className="text-sm font-semibold text-muted-foreground flex items-center justify-center gap-2">
                         <TrendUp size={16} /> Stocks & Investments
                     </h4>
                 </div>

@@ -48,33 +48,33 @@ export function PrivacyShield() {
     let Icon = Lock;
     let colorClass = "text-muted-foreground";
     let bgClass = "bg-muted/10";
-    let label = "Local Vault";
+    let label = "On this device";
 
     if (isGuest) {
         Icon = Lock;
         colorClass = "text-tertiary";
-        bgClass = "bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/30";
-        label = "Device Only";
+        bgClass = "bg-tertiary/10 hover:bg-tertiary/10";
+        label = "On this device";
     } else if (isSovereign) {
         Icon = ShieldCheck;
-        colorClass = "text-emerald-500";
-        bgClass = "bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/30";
-        label = "Sovereign Vault";
+        colorClass = "text-primary";
+        bgClass = "bg-primary/10 hover:bg-primary/10";
+        label = "In your account";
     } else if (isManaged) {
         Icon = CloudCheck;
         colorClass = "text-primary";
         bgClass = "bg-primary/5 hover:bg-primary/10";
-        label = "Encrypted Sync";
+        label = "In your account";
     } else if (isCloud) {
         Icon = CloudCheck;
         colorClass = "text-success dark:text-success";
         bgClass = "bg-success/10 hover:bg-success/20";
-        label = "Encrypted Backup";
+        label = "In your account";
     } else if (isLocalUser) {
         Icon = Lock;
         colorClass = "text-muted-foreground";
         bgClass = "bg-muted/10 hover:bg-muted/20";
-        label = "Local Profile";
+        label = "On this device";
     }
 
     return (
@@ -90,40 +90,40 @@ export function PrivacyShield() {
                     )}
                 >
                     <Icon className="w-4 h-4" weight="fill" />
-                    <span className="text-xs font-semibold sr-only md:not-sr-only">{label}</span>
+                    <span className="text-sm font-semibold sr-only md:not-sr-only">{label}</span>
                 </Button>
             </SheetTrigger>
 
-            <SheetContent side="bottom" className="z-[100] rounded-t-3xl md:rounded-3xl md:mx-auto md:mb-4 md:max-w-sm h-auto min-h-[40vh] border-0 shadow-2xl ring-1 ring-border/10">
+            <SheetContent side="bottom" className="z-[100] rounded-t-lg md:rounded-lg md:mx-auto md:mb-4 md:max-w-sm h-auto min-h-[40vh] border-0 ring-1 ring-border/10">
                 <SheetHeader className="text-left space-y-4">
                     <div className="flex items-center justify-center w-12 h-12 rounded-full bg-muted/20 mx-auto mb-2">
                         <Icon className={cn("w-6 h-6", colorClass)} weight="duotone" />
                     </div>
 
-                    <SheetTitle className="text-center text-xl">
-                        {isGuest ? 'Your data is on this device' : (isCloud ? 'Your data is backed up' : 'Your data is local')}
+                    <SheetTitle className="text-center text-lg">
+                        {isGuest ? 'Your data is on this device' : (isCloud ? 'Your data is in your account' : 'Your data is on this device')}
                     </SheetTitle>
 
                     <SheetDescription className="text-center text-base">
-                        {isGuest && "You are using a temporary Guest Vault. If you clear your browser history, your data will be lost."}
-                        {isCloud && "Your Zakat calculation is end-to-end encrypted and safely synced to the cloud."}
-                        {isLocalUser && "You are logged in, but you've chosen to keep Zakat data on this device only."}
+                        {isGuest && "It is encrypted in this browser. If you clear the browser's data, it is lost."}
+                        {isCloud && "It is encrypted in this browser before it is saved to your account."}
+                        {isLocalUser && "You are signed in, but chose to keep your data on this device only."}
                     </SheetDescription>
                 </SheetHeader>
 
                 <div className="py-8 space-y-6">
                     {/* Status Grid */}
                     <div className="grid grid-cols-2 gap-4">
-                        <div className="p-4 rounded-2xl bg-muted/10 space-y-2 border border-border/5">
-                            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Storage</p>
-                            <p className="font-medium flex items-center gap-2">
+                        <div className="p-4 rounded-lg bg-muted/10 space-y-2 border border-border/5">
+                            <p className="text-sm font-semibold text-muted-foreground">Storage</p>
+                            <p className="font-semibold flex items-center gap-2">
                                 {isCloud ? <CloudCheck className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
                                 {isCloud ? 'Cloud' : 'Browser'}
                             </p>
                         </div>
-                        <div className="p-4 rounded-2xl bg-muted/10 space-y-2 border border-border/5">
-                            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Recovery</p>
-                            <p className="font-medium flex items-center gap-2">
+                        <div className="p-4 rounded-lg bg-muted/10 space-y-2 border border-border/5">
+                            <p className="text-sm font-semibold text-muted-foreground">Recovery</p>
+                            <p className="font-semibold flex items-center gap-2">
                                 {isCloud ? <ShieldCheck className="w-4 h-4 text-success" /> : <X className="w-4 h-4 text-tertiary" />}
                                 {isCloud ? 'Active' : 'None'}
                             </p>
@@ -132,8 +132,8 @@ export function PrivacyShield() {
 
                     {/* Hint */}
                     {isGuest && (
-                        <div className="p-4 rounded-2xl bg-primary/5 border border-primary/10 text-xs text-center text-primary">
-                            💡 <strong>Tip:</strong> Sign in to enable cloud backup and sync across devices.
+                        <div className="p-4 rounded-lg bg-primary/5 border border-primary/10 text-sm text-center text-primary">
+                            Sign in to keep it in your account and open it on other devices.
                         </div>
                     )}
                 </div>
