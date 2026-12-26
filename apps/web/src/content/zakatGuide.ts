@@ -43,7 +43,12 @@ export interface StepContent {
   };
   /** Methodology-specific intro shown immediately below header */
   introByMethodology?: {
+    /** For methods without a text of their own. Only what holds for all of them belongs here. */
     balanced?: {
+      summary: string;
+      deepLink?: string;
+    };
+    bradford?: {
       summary: string;
       deepLink?: string;
     };
@@ -112,12 +117,12 @@ export const nisabReasons = {
   gold: "Gold is the higher amount today, so people with modest savings don't owe Zakat.",
 } as const;
 
-/** What happens when wealth drops below the nisab for part of the year. ZAKAT_JURISPRUDENCE.md, section 2.3, has the rule of each method. */
-export function getDipRule(madhab: Madhab): string {
-  if (madhab === 'hanafi' || madhab === 'tahir_anwar') {
+/** What happens when wealth drops below the nisab for part of the year. Without a rule in the config, scholars' views are left open. */
+export function getDipRule({ thresholds }: ZakatMethodologyConfig): string {
+  if (thresholds.nisab.year_rule === 'start_and_end') {
     return "**If you drop below the niṣāb during the year:** only the start and the end of the year matter. [A dip in between is ignored](https://nzf.org.uk/knowledge/are-the-fluctuations-in-net-wealth-throughout-the-year-taken-into-consideration-for-zakat-payment/), unless you were left with nothing.";
   }
-  if (madhab === 'bradford' || madhab === 'uk_nzf') {
+  if (!thresholds.nisab.year_rule) {
     return "**If you drop below the niṣāb during the year:** scholars differ on whether the year starts again. If this happened to you, ask a scholar.";
   }
   return "**If you drop below the niṣāb during the year:** the year ends. A new one starts when you reach the niṣāb again. The calculator can't see your balances, so check this yourself.";
@@ -270,7 +275,11 @@ export const investmentsContent: StepContent = {
   title: "What investments do you have?",
   subtitle: "Stocks, funds, and brokerage accounts.",
   introByMethodology: {
-    balanced: {
+    bradford: {
+      summary: "Long-term investments use the 30% rule (effective 0.75% rate). Only company's liquid assets are Zakatable, not full market cap. Active traders pay on full value.",
+      deepLink: "/methodology#stocks",
+    },
+    qaradawi: {
       summary: "Long-term investments use the 30% rule (effective 0.75% rate). Only company's liquid assets are Zakatable, not full market cap. Active traders pay on full value.",
       deepLink: "/methodology#stocks",
     },
@@ -334,7 +343,7 @@ export const retirementContent: StepContent = {
   title: "What retirement accounts do you have?",
   subtitle: "401(k), IRA, Roth, HSA, and other tax-advantaged accounts.",
   introByMethodology: {
-    balanced: {
+    bradford: {
       summary: "Traditional 401(k)/IRA under 59½ are exempt—early withdrawal penalties make them inaccessible wealth (māl ḍimār). Roth contributions are accessible at any age, so 30% of what you put in is Zakatable.",
       deepLink: "/methodology#retirement",
     },
@@ -410,7 +419,7 @@ export const preciousMetalsContent: StepContent = {
   title: "What precious metals do you own?",
   subtitle: "Gold, silver, and other precious metals.",
   introByMethodology: {
-    balanced: {
+    bradford: {
       summary: "Investment bullion is always Zakatable at melt value. Personal jewelry follows the precautionary (Ahwat) approach—enter it separately and we'll include it to be safe.",
       deepLink: "/methodology#metals",
     },
@@ -466,7 +475,7 @@ export const cryptoContent: StepContent = {
   title: "What cryptocurrency do you own?",
   subtitle: "Bitcoin, Ethereum, staking, DeFi, and digital assets.",
   introByMethodology: {
-    balanced: {
+    bradford: {
       summary: "Currency coins (BTC/ETH) and traded tokens are Zakatable at market value. Under Sheikh Joe Bradford, DeFi liquidity pool principal is exempt while held (Zakat is due on claimed yield or proceeds upon sale).",
       deepLink: "/methodology#crypto",
     },
@@ -577,7 +586,7 @@ export const realEstateContent: StepContent = {
   title: "Do you have investment real estate?",
   subtitle: "Property for sale or generating rental income.",
   introByMethodology: {
-    balanced: {
+    bradford: {
       summary: "Rental properties: Pay Zakat on net rental income, not property value. Active flipping: 100% of market value. Inactive land held for investment is exempt annually and assessed once upon sale.",
       deepLink: "/methodology#realestate",
     },
@@ -616,7 +625,7 @@ export const realEstateContent: StepContent = {
   },
   learnMore: {
     title: 'What the property is for',
-    content: ({ meta, assets: { real_estate: { land_banking, rental_property } } }) => `**A home you live in:**
+    content: ({ assets: { real_estate: { land_banking, rental_property, undecided } } }) => `**A home you live in:**
 It is for personal use (qunya) and doesn't count.
 
 **A property you rent out:**
@@ -629,7 +638,7 @@ It is goods for sale (ʿurūḍ al-tijārah), so its full value counts every yea
 ${land_banking.zakatable ? 'Your method counts its full value every year.' : 'Your method leaves it out while you keep it (Simple Zakat Guide, p. 64). Zakat is due once, on what you sell it for.'}
 
 **Property you haven't decided about:**
-${meta.id === 'amja-standard' ? 'It counts every year, unless you bought it to live in ([AMJA fatwa 76477](https://www.amjaonline.org/fatwa/en/76477/paying-zakat-on-land-when-i-am-unsure-what-i-intend-to-do-with-it)).' : "Zakat may not be due until you firmly intend to sell. This is the view of [Shaykh Ibn 'Uthaymin](https://islamqa.info/en/answers/117711)."}
+${undecided?.zakatable ? `It counts every year, unless you bought it to live in ([${undecided.reference.authority}](${undecided.reference.url})).` : "Zakat may not be due until you firmly intend to sell. This is the view of [Shaykh Ibn 'Uthaymin](https://islamqa.info/en/answers/117711)."}
 
 **Cars:**
 Your own car doesn't count, also if you drive it for Uber or Lyft. What you earned with it is cash.`,
@@ -777,7 +786,7 @@ export const liabilitiesContent: StepContent = {
   title: "What are your immediate expenses?",
   subtitle: "Debts and expenses that reduce your Zakatable amount.",
   introByMethodology: {
-    balanced: {
+    bradford: {
       summary: "Under Sheikh Joe Bradford, only currently due payments (this month's mortgage, living expenses, and student loan installment, plus credit cards and unpaid bills due now) are deductible. Future installments do not reduce your Zakatable wealth.",
       deepLink: "/methodology#debts",
     },

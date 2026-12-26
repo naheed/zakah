@@ -51,6 +51,7 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
         author: 'ZakatFlow Official',
         description: 'Classical Hanafi: jewelry zakatable, full debt deduction, net accessible retirement, 100% investments.',
         ui_label: 'Hanafi',
+        ui_summary: 'Jewelry counts. 12 months of mortgage and student loan payments are taken off.',
         tier: 'official',
         tooltip: 'Classical Hanafi: jewelry zakatable, full debt deduction, net accessible retirement, 100% investments.',
         reference: {
@@ -64,6 +65,7 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
             // nzf.org.uk/?p=7530 and islamqa.org/?p=2324 (Askimam)
             gold_grams: 87.48,
             silver_grams: 612.36,
+            year_rule: 'start_and_end', // ZAKAT_JURISPRUDENCE.md, section 2.3
             description: 'Hanafi Nisab: 87.48g gold (20 Mithqal) or 612.36g silver (200 Dirhams). Hanafi scholars convert the classical units to slightly heavier modern weights than the 85g and 595g used by other schools.',
             tooltip: 'Hanafi Nisab: 87.48g gold (20 Mithqal) or 612.36g silver (200 Dirhams).',
         },

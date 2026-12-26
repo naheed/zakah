@@ -23,7 +23,6 @@ import { ZAKAT_PRESETS, defaultFormData, type Madhab, type ZakatFormData } from 
 import type { AssetStepProps } from '@/hooks/useDocumentExtraction';
 import * as guide from '@/content/zakatGuide';
 import { getFiqhExplanations, type FiqhExplanations } from '@/content/fiqhExplanations';
-import { METHOD_SUMMARIES } from '@/content/methodSummaries';
 import { getMethodName } from '../MethodPicker';
 import { ALL_CATEGORIES_ON } from '../../../../../../packages/core/src/__tests__/methodologyRulebook';
 import { BusinessStep } from './BusinessStep';
@@ -143,7 +142,7 @@ describe('the first page', () => {
         for (const content of [guide.hawlContent, guide.familyContent]) {
             for (const line of linesOf(guide.getLearnMore(content, ZAKAT_PRESETS.bradford))) expect(text).toContain(line);
         }
-        for (const summary of Object.values(METHOD_SUMMARIES)) expect(text).toContain(summary);
+        for (const summary of Object.values(ZAKAT_PRESETS).map(({ meta }) => meta.ui_summary)) expect(text).toContain(summary);
     });
 
     it.each([

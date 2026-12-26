@@ -57,9 +57,14 @@ export function RetirementStep(props: AssetStepProps) {
   const rules = config.assets.retirement;
   const why = getFiqhExplanations(config);
   const isOver59Half = getRetirementAge(data) >= 59.5;
-  const isBradford = data.madhab === "bradford";
+  const waitsForAge = rules.zakatability === "conditional_age";
+  const laterRate = `${Math.round((rules.post_threshold_rate ?? 1) * 100)}%`;
+  const longTermRate = config.assets.investments.passive_investments.rate;
   const rothPercent = Math.round((rules.roth_contributions_rate ?? 1) * 100);
   const isFirstAccess = isFirstAccessAssessment(data, config);
+
+  // Tax-free from 59½, in the methods that take tax off the other accounts
+  const isRothUntaxed = isFirstAccess || (isOver59Half && rules.zakatability === "net_accessible");
 
   // Only questions whose answer changes the result with this method and the other answers
   const sample = { fourOhOneKVestedBalance: 100_000, traditionalIRABalance: 100_000, rothIRAEarnings: 100_000 };
@@ -70,7 +75,7 @@ export function RetirementStep(props: AssetStepProps) {
   const describeCounted = (counted: string, value: number) =>
     rules.zakatability === "underlying_assets" ? `${counted} counts (${Math.round((rules.unspecified_fund_rate ?? 1) * 100)}% of the balance)`
       : isFirstAccess ? `${counted} counts. One time, after tax.`
-        : isBradford ? `${counted} counts (30% of market value)`
+        : waitsForAge && rules.post_threshold_method === "proxy_rate" ? `${counted} counts (${laterRate} of market value)`
           : `${counted} of ${formatCurrency(value, data.currency)} counts, after tax and penalties`;
 
   // Amounts for the other country stay visible, because they still count after a change of country
@@ -111,7 +116,7 @@ export function RetirementStep(props: AssetStepProps) {
               {isOver59Half && !!rules.first_access_method && (
                 <YesNoRow
                   label="Is this your first Zakat since then?"
-                  help="Usually the year you turn 59½. Zakat is due once on the full balance after tax. In later years, turn this off and 30% counts."
+                  help={`Usually the year you turn 59½. Zakat is due once on the full balance after tax. In later years, turn this off and ${laterRate} counts.`}
                   checked={!!data.isFirstRetirementAccessYear}
                   onChange={(checked) => updateData({ isFirstRetirementAccessYear: checked })}
                 />
@@ -158,7 +163,7 @@ export function RetirementStep(props: AssetStepProps) {
                 field: "fourOhOneKVestedBalance",
                 label: "401(k) or 403(b)",
                 help: "Your vested balance. Leave out employer money that hasn't vested.",
-                why: isBradford && !isOver59Half ? why.bradfordExclusion : why.retirementAccounts,
+                why: waitsForAge && !isOver59Half ? why.bradfordExclusion : why.retirementAccounts,
                 describeCounted,
                 testId: "401k-input",
               },
@@ -171,11 +176,17 @@ export function RetirementStep(props: AssetStepProps) {
                   : `You can take it out at any time. ${rothPercent}% of what you put in counts.`,
                 why: why.rothIRA,
               },
-              { field: "rothIRAEarnings", label: "Roth IRA: growth", help: "The balance, minus what you put in.", why: why.rothEarnings, describeCounted },
+              {
+                field: "rothIRAEarnings",
+                label: "Roth IRA: growth",
+                help: `The balance, minus what you put in.${isRothUntaxed ? " No tax or penalty is deducted, if your first Roth IRA is at least 5 years old." : ""}`,
+                why: why.rothEarnings,
+                describeCounted: isRothUntaxed ? (counted) => `${counted} counts` : describeCounted,
+              },
               {
                 field: "hsaBalance",
                 label: "Health savings account (HSA)",
-                help: `Leave out FSAs and HRAs, which belong to your employer.${isBradford ? " Enter HSA money you invested long term under investments, where 30% counts." : ""}`,
+                help: `Leave out FSAs and HRAs, which belong to your employer.${longTermRate < 1 ? ` Enter HSA money you invested long term under investments, where ${longTermRate ? `${Math.round(longTermRate * 100)}% counts` : "only the dividends count"}.` : ""}`,
                 why: why.hsaAccount,
               },
             ]}

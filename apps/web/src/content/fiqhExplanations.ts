@@ -163,7 +163,7 @@ const staticExplanations = {
         explanation: "HSA funds carry permanent ownership and penalty-free medical access (milk tām): cash balances are 100% zakatable, while invested portions follow this methodology's rule for investments. FSAs, HRAs, and commuter accounts are employer-controlled and exempt.",
     },
     bradfordExclusion: {
-        title: "Bradford Exclusion Rule",
+        title: "Why nothing counts before 59½",
         explanation: "Traditional 401(k)/IRA under 59½ lack milk tām and qudrah 'ala al-tasarruf. The 10% penalty plus taxes create a barrier similar to māl ḍimār.",
     },
 

@@ -34,7 +34,7 @@ export function getPageRule(stepId: string, data: ZakatFormData): string {
             return `Shares you trade count in full. Shares you keep long term count at ${percent(rate)}.`;
         }
         case 'retirement': {
-            const { zakatability, unspecified_fund_rate, roth_contributions_rate } = assets.retirement;
+            const { zakatability, unspecified_fund_rate, roth_contributions_rate, first_access_method, post_threshold_rate } = assets.retirement;
             if (isUK(data)) {
                 return zakatability === 'underlying_assets'
                     ? 'A pension counts at any age. How much depends on the type of fund.'
@@ -43,7 +43,7 @@ export function getPageRule(stepId: string, data: ZakatFormData): string {
             if (zakatability === 'conditional_age') {
                 return getRetirementAge(data) < 59.5
                     ? `Until you are 59½, a 401(k) and a traditional IRA don't count. ${percent(roth_contributions_rate ?? 1)} of what you put into a Roth IRA does.`
-                    : 'Once you are 59½, your accounts count: in full after tax the first year, and at 30% in later years.';
+                    : `Once you are 59½, your accounts count${first_access_method ? ': in full after tax the first year, and' : ''} at ${percent(post_threshold_rate ?? 1)}${first_access_method ? ' in later years' : ''}.`;
             }
             if (zakatability === 'full') return 'Your full vested balance counts, at any age.';
             if (zakatability === 'underlying_assets') return `${percent(unspecified_fund_rate ?? 1)} of the balance counts, at any age.`;
@@ -58,7 +58,7 @@ export function getPageRule(stepId: string, data: ZakatFormData): string {
                 ? "All of it counts at today's value."
                 : "All of it counts at today's value, except what you hold in a liquidity pool.";
         case 'real-estate': {
-            const rent = data.madhab === 'qaradawi' ? 'For a rental, you pay 10% of the net rent.' : 'For a rental, only the rent you still have counts.';
+            const rent = assets.real_estate.rental_property.income_rate ? `For a rental, you pay ${percent(assets.real_estate.rental_property.income_rate)} of the net rent.` : 'For a rental, only the rent you still have counts.';
             return `Property you plan to sell counts at its full value. ${rent}`;
         }
         case 'business':
