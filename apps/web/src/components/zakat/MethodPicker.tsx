@@ -17,7 +17,6 @@
 
 import { useId } from "react";
 import { type Madhab, ZAKAT_PRESETS } from "@zakatflow/core";
-import { METHOD_SUMMARIES } from "@/content/methodSummaries";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -26,8 +25,12 @@ interface MethodPickerProps {
   onChange: (method: Madhab) => void;
 }
 
-const METHODS = Object.keys(METHOD_SUMMARIES) as Madhab[];
+const METHODS = Object.keys(ZAKAT_PRESETS) as Madhab[];
 export const getMethodName = (method: Madhab) => (ZAKAT_PRESETS[method] ?? ZAKAT_PRESETS.bradford).meta.ui_label;
+export const getMethodSummary = (method: Madhab) => {
+  const { ui_summary, description } = ZAKAT_PRESETS[method].meta;
+  return ui_summary ?? description;
+};
 
 /** Every method, with what sets it apart */
 export function MethodPicker({ value, onChange }: MethodPickerProps) {
@@ -44,7 +47,7 @@ export function MethodPicker({ value, onChange }: MethodPickerProps) {
             <RadioGroupItem value={method} id={method} className="mt-1 shrink-0" aria-labelledby={`${method}-name`} aria-describedby={`${method}-summary`} />
             <span>
               <span id={`${method}-name`} className="block text-foreground">{getMethodName(method)}</span>
-              <span id={`${method}-summary`} className="block text-sm text-muted-foreground">{METHOD_SUMMARIES[method]}</span>
+              <span id={`${method}-summary`} className="block text-sm text-muted-foreground">{getMethodSummary(method)}</span>
             </span>
           </label>
         ))}

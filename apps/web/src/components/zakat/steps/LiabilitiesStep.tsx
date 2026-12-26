@@ -46,7 +46,7 @@ export function LiabilitiesStep(props: AssetStepProps) {
       uploadLabel="Choose a card, mortgage or loan statement"
       householdReminder="Include expenses and debts that you and your spouse are responsible for, such as household bills. Leave out debts in a child's name."
     >
-      {props.data.madhab === "maliki" && (
+      {config.liabilities.personal_debt.surplus_assets_first && (
         <p className="text-muted-foreground">
           Do you own things beyond your needs, such as a second home or car? Set their value against your debts first, and enter only what is left.
         </p>

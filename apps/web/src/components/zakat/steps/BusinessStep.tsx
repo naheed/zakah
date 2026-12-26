@@ -15,6 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { ZAKAT_PRESETS } from "@zakatflow/core";
 import { businessContent } from "@/content/steps";
 import type { AssetStepProps } from "@/hooks/useDocumentExtraction";
 import { AmountFields } from "../AmountFields";
@@ -24,6 +25,8 @@ import { YesNoRow } from "../YesNoRow";
 export function BusinessStep(props: AssetStepProps) {
   const { data, updateData } = props;
   const { isServiceBusiness } = data;
+  const { service_receivables_rate, cash_receivables_rate } = (ZAKAT_PRESETS[data.madhab] ?? ZAKAT_PRESETS.bradford).assets.business;
+  const leavesOutServiceInvoices = (service_receivables_rate ?? cash_receivables_rate) === 0;
 
   return (
     <AssetStepWrapper
@@ -45,7 +48,7 @@ export function BusinessStep(props: AssetStepProps) {
           {
             field: "businessCashAndReceivables",
             label: isServiceBusiness ? "Business cash, unpaid invoices and profits you kept" : "Business cash and unpaid invoices",
-            help: data.madhab === "uk_nzf"
+            help: leavesOutServiceInvoices
               ? "Leave out money you are owed for services until it is paid."
               : isServiceBusiness ? "Count the net profit still in your accounts." : "What the business has today, and what customers owe it.",
             why: isServiceBusiness ? {

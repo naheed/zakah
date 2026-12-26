@@ -69,6 +69,7 @@ export const UK_NZF_CONFIG: ZakatMethodologyConfig = {
         author: 'ZakatFlow (based on the National Zakat Foundation\'s published guidance, not reviewed or endorsed by NZF)',
         description: 'For Zakat in the UK, based on guidance published by the National Zakat Foundation (NZF). Jewelry is counted, long-term shares count at 25%, pensions count by fund type, and up to 12 months of debt repayments are deducted. NZF has not reviewed or endorsed this version.',
         ui_label: 'UK (NZF guidance)',
+        ui_summary: 'Based on NZF\'s published guidance. 25% of long-term shares, pensions by type of fund. Jewelry counts.',
         tier: 'official',
         tooltip: 'Based on NZF\'s published guidance: jewelry counted, 25% of long-term shares, pensions by fund type, 12 months of debt repayments.',
         scholar_url: 'https://nzf.org.uk/zakat-calculator/',

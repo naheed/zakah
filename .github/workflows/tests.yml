@@ -7,12 +7,34 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: tests-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Detect changed areas
+    runs-on: ubuntu-latest
+    outputs:
+      web: ${{ steps.filter.outputs.web }}
+    steps:
+      - id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "web=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          FILES=$(gh api --paginate "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files" --jq '.[].filename')
+          if echo "$FILES" | grep -qE '^(apps/web/|packages/core/|package\.json$|package-lock\.json$|\.github/workflows/tests\.yml$)'; then
+            echo "web=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "web=false" >> "$GITHUB_OUTPUT"
+          fi
+
   unit:
     name: Unit tests, types and builds
     runs-on: ubuntu-latest
@@ -46,8 +68,12 @@ jobs:
 
   browser:
     name: Browser and accessibility tests
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      PLAYWRIGHT_PR: ${{ github.event_name == 'pull_request' && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -56,8 +82,22 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build --workspace=packages/core
-      - run: npx playwright install --with-deps chromium webkit
+      - id: pw-version
+        run: echo "version=$(node -p "require('./node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: pw-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw-version.outputs.version }}-${{ env.PLAYWRIGHT_PR == '1' && 'chromium' || 'all' }}
+      - name: Install Playwright browsers and system dependencies
         working-directory: apps/web
+        run: |
+          BROWSERS=$([ "$PLAYWRIGHT_PR" = "1" ] && echo "chromium" || echo "chromium webkit")
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
+            npx playwright install-deps $BROWSERS
+          else
+            npx playwright install --with-deps $BROWSERS
+          fi
       - run: npx playwright test
         working-directory: apps/web
       - uses: actions/upload-artifact@v4

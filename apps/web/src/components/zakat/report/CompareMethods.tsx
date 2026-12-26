@@ -17,11 +17,10 @@
 
 import { useMemo } from "react";
 import { type Madhab, type ZakatFormData } from "@zakatflow/core";
-import { METHOD_SUMMARIES } from "@/content/methodSummaries";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useMetalPrices } from "@/hooks/useMetalPrices";
 import { compareMethods, isMissingAmounts } from "@/lib/compareMethods";
-import { getMethodName } from "../MethodPicker";
+import { getMethodName, getMethodSummary } from "../MethodPicker";
 
 interface CompareMethodsProps {
   data: ZakatFormData;
@@ -52,7 +51,7 @@ export function CompareMethods({ data, onChange, format }: CompareMethodsProps) 
             <RadioGroupItem value={method} id={`compare-${method}`} className="mt-1 shrink-0" aria-labelledby={`compare-${method}-name compare-${method}-due`} aria-describedby={`compare-${method}-summary`} />
             <span className="flex-1">
               <span id={`compare-${method}-name`} className="block text-foreground">{getMethodName(method)}</span>
-              <span id={`compare-${method}-summary`} className="block text-sm text-muted-foreground">{METHOD_SUMMARIES[method]}</span>
+              <span id={`compare-${method}-summary`} className="block text-sm text-muted-foreground">{getMethodSummary(method)}</span>
             </span>
             <span id={`compare-${method}-due`} className="tabular-nums text-foreground">{format(zakatDue)}</span>
           </label>
