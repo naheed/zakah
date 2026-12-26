@@ -69,10 +69,10 @@ export async function sha256(text: string): Promise<string> {
 
 /**
  * Stands for this browser in the count of one invite, so that opening the link again doesn't add a person.
- * It differs for each invite, and from the code of the usage records, so none of them can be connected.
+ * It gives access to nothing. It differs for each invite, and from the code of the usage records, so none of them can be connected.
  */
 export async function getInviteVisitor(code: string): Promise<string> {
-  const secret = localStorage.getItem(VISITOR_KEY) ?? randomHex();
-  localStorage.setItem(VISITOR_KEY, secret);
-  return sha256(`${secret}:${code}`);
+  const visitorId = localStorage.getItem(VISITOR_KEY) ?? randomHex();
+  localStorage.setItem(VISITOR_KEY, visitorId);
+  return sha256(`${visitorId}:${code}`);
 }
