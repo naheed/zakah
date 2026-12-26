@@ -1,5 +1,6 @@
 import { createContext, type Dispatch, type SetStateAction } from 'react';
 import type { ZakatFormData, UploadedDocument } from '@zakatflow/core';
+import type { NewStatement } from '@/lib/statements';
 import type { PriceSource } from '@/lib/reportPrices';
 
 export interface ZakatPersistenceContextType {
@@ -10,6 +11,8 @@ export interface ZakatPersistenceContextType {
     updateFormData: (updates: Partial<ZakatFormData>) => void;
     setStepIndex: Dispatch<SetStateAction<number>>;
     uploadedDocuments: UploadedDocument[];
+    /** Adds statements and their amounts to the calculation as it is now, and returns how many earlier ones they replace. */
+    addStatements: (statements: NewStatement[]) => number;
     /** Changes only the list. The calculator also changes the amounts, see lib/statements.ts. */
     setDocuments: (docs: UploadedDocument[]) => void;
     hasExistingSession: boolean;

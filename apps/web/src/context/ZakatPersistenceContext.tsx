@@ -15,12 +15,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import React, { useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import React, { useContext, useState, useEffect, useLayoutEffect, useCallback, useRef, ReactNode } from 'react';
 import { ZakatFormData, defaultFormData } from '@zakatflow/core';
 import { UploadedDocument, sanitizeDocumentForStorage } from '@zakatflow/core';
 import { encryptData, decryptData, isVaultEncrypted, shouldUpgradeToVault, reEncryptWithVault } from '@/lib/unifiedEncryption';
 import { isSessionEncrypted, deobfuscateLegacy } from '@/lib/sessionEncryption';
 import { applyFormUpdates } from '@/lib/formUpdates';
+import { addStatements as addStatementsTo, type NewStatement } from '@/lib/statements';
 import { getActiveSteps, getNearestStepIndex, getResultsStepIndex } from '@/lib/wizardSteps';
 import type { PriceSource } from '@/lib/reportPrices';
 import { ZakatPersistenceContext } from './zakatPersistenceStore';
@@ -174,6 +175,25 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
         setFormData(prev => applyFormUpdates(prev, updates));
     }, []);
 
+    // A bank can answer after the person has changed amounts or gone to another page, so this always
+    // starts from the latest state instead of the state that a page had when it asked.
+    const latest = useRef({ formData, uploadedDocuments, stepIndex });
+    useLayoutEffect(() => { latest.current = { formData, uploadedDocuments, stepIndex }; }, [formData, uploadedDocuments, stepIndex]);
+
+    const addStatements = useCallback((statements: NewStatement[]) => {
+        const { formData, uploadedDocuments, stepIndex } = latest.current;
+        const added = addStatementsTo(formData, uploadedDocuments, statements);
+        const next = applyFormUpdates(formData, added.updates);
+        // Turning on a topic moves the pages after it, so stay on the page that is open
+        const openStep = getActiveSteps(formData)[stepIndex]?.id;
+        const index = getActiveSteps(next).findIndex(step => step.id === openStep);
+        latest.current = { formData: next, uploadedDocuments: added.documents, stepIndex: index >= 0 ? index : stepIndex };
+        setFormData(next);
+        setUploadedDocuments(added.documents);
+        setStepIndex(latest.current.stepIndex);
+        return added.replaced;
+    }, []);
+
     const openFormData = useCallback((data: ZakatFormData) => {
         setFormData(data);
         setUploadedDocuments([]);
@@ -296,6 +316,7 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
         updateFormData,
         setStepIndex,
         uploadedDocuments,
+        addStatements,
         setDocuments: setUploadedDocuments,
         hasExistingSession: showSessionDialog,
         lastUpdated,

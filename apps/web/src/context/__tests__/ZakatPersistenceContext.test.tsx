@@ -14,6 +14,7 @@ vi.mock('@/lib/sessionEncryption', () => ({
     deobfuscateLegacy: () => null,
 }));
 
+import { getActiveSteps } from '@/lib/wizardSteps';
 import { ZakatPersistenceProvider, useZakatPersistence } from '../ZakatPersistenceContext';
 
 // A second URL reproduces the separate module instances seen during a live update.
@@ -45,5 +46,25 @@ describe('calculator context identity', () => {
         await waitFor(() => expect(result.current.isLoaded).toBe(true));
         act(() => result.current.setStepIndex(2));
         expect(result.current.stepIndex).toBe(2);
+    });
+
+    it('adds a late answer from a bank to what the person changed meanwhile, and stays on their page', async () => {
+        const { result } = renderHook(() => useZakatPersistence(), { wrapper: ZakatPersistenceProvider });
+        await waitFor(() => expect(result.current.isLoaded).toBe(true));
+        const statement = (institutionName: string, extractedData: object) => ({ institutionName, accountName: 'A', accountId: '1', fileName: '', summary: '', mimeType: '', extractedData });
+        act(() => { result.current.addStatements([statement('Old', { checkingAccounts: 100 })]); });
+        const { addStatements } = result.current; // What a page holds when it asks the bank
+
+        act(() => {
+            result.current.updateFormData({ checkingAccounts: 700, hasCrypto: true });
+            result.current.setDocuments([]);
+        });
+        const page = () => getActiveSteps(result.current.formData)[result.current.stepIndex].id;
+        act(() => result.current.setStepIndex(getActiveSteps(result.current.formData).findIndex(({ id }) => id === 'crypto')));
+
+        act(() => { addStatements([statement('Bank', { savingsAccounts: 50, passiveInvestmentsValue: 5 })]); });
+        expect(result.current.formData).toMatchObject({ checkingAccounts: 700, savingsAccounts: 50, passiveInvestmentsValue: 5 });
+        expect(result.current.uploadedDocuments.map(({ institutionName }) => institutionName)).toEqual(['Bank']);
+        expect(page()).toBe('crypto');
     });
 });

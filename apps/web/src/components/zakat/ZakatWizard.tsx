@@ -51,7 +51,7 @@ import { priceSourceOf } from "@/lib/reportPrices";
 import { getActiveSteps, getResultsStepIndex } from "@/lib/wizardSteps";
 import { applyFormUpdates } from "@/lib/formUpdates";
 import { subtractAmounts } from "@/lib/formAmounts";
-import { type NewStatement, addStatements, dropClearedAmounts } from "@/lib/statements";
+import { dropClearedAmounts } from "@/lib/statements";
 import { type Topic, getTopic } from "@/lib/topics";
 import { useCalculatorDeepLink } from "@/hooks/useCalculatorDeepLink";
 import { useStepHistory } from "@/hooks/useStepHistory";
@@ -68,6 +68,7 @@ export function ZakatWizard() {
     setStepIndex: setCurrentStepIndex,
     updateFormData,
     uploadedDocuments,
+    addStatements,
     setDocuments,
     hasExistingSession,
     lastUpdated,
@@ -218,13 +219,6 @@ export function ZakatWizard() {
     }
   }, [currentStep, formData.madhab, formData.isSimpleMode, formData.calendarType, formData.nisabStandard, calculations.zakatDue]);
 
-  const handleStatementsAdded = (docs: NewStatement[]) => {
-    const added = addStatements(formData, uploadedDocuments, docs);
-    updateData(added.updates);
-    setDocuments(added.documents);
-    return added.replaced;
-  };
-
   const handleRemoveDocument = (id: string) => {
     const removed = uploadedDocuments.find(doc => doc.id === id);
     if (removed) updateData(subtractAmounts(formData, removed.extractedData));
@@ -306,7 +300,7 @@ export function ZakatWizard() {
       data: formData,
       updateData,
       uploadedDocuments,
-      onStatementsAdded: handleStatementsAdded,
+      onStatementsAdded: addStatements,
       onRemoveDocument: handleRemoveDocument,
     };
 
