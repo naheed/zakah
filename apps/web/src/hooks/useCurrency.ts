@@ -17,7 +17,7 @@
 
 
 import { useContext } from 'react';
-import { ZakatPersistenceContext } from '@/context/ZakatPersistenceContext';
+import { ZakatPersistenceContext } from '@/context/zakatPersistenceStore';
 
 /** The currency the person chose. Dollars where there is no calculation around, such as in a single component's test. */
 export const useCurrency = () => useContext(ZakatPersistenceContext)?.formData?.currency || 'USD';

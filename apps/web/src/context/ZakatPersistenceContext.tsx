@@ -15,13 +15,14 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import React, { useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { ZakatFormData, defaultFormData } from '@zakatflow/core';
 import { UploadedDocument, generateDocumentId, sanitizeDocumentForStorage } from '@zakatflow/core';
 import { encryptData, decryptData, isVaultEncrypted, shouldUpgradeToVault, reEncryptWithVault } from '@/lib/unifiedEncryption';
 import { isSessionEncrypted, deobfuscateLegacy } from '@/lib/sessionEncryption';
 import { applyFormUpdates } from '@/lib/formUpdates';
 import { getResultsStepIndex } from '@/lib/wizardSteps';
+import { ZakatPersistenceContext } from './zakatPersistenceStore';
 
 const STORAGE_KEY = 'zakat-calculator-data';
 const HISTORY_STORAGE_KEY = 'zakat-guest-history';
@@ -35,31 +36,6 @@ interface PersistedData {
     reportReady?: boolean;
     savedCalculationId?: string;
 }
-
-interface ZakatPersistenceContextType {
-    formData: ZakatFormData;
-    setFormData: React.Dispatch<React.SetStateAction<ZakatFormData>>;
-    stepIndex: number;
-    updateFormData: (updates: Partial<ZakatFormData>) => void;
-    setStepIndex: React.Dispatch<React.SetStateAction<number>>;
-    uploadedDocuments: UploadedDocument[];
-    addDocument: (doc: Omit<UploadedDocument, 'id' | 'uploadedAt'>) => UploadedDocument;
-    removeDocument: (docId: string) => void;
-    hasExistingSession: boolean;
-    lastUpdated: Date | null;
-    continueSession: () => void;
-    startFresh: () => void;
-    resetCalculator: () => void;
-    isLoaded: boolean;
-    reportReady: boolean;
-    markReportReady: () => void;
-    savedCalculationId?: string;
-    setSavedCalculationId: React.Dispatch<React.SetStateAction<string | undefined>>;
-    loadCalculation: (data: ZakatFormData, id: string) => void;
-    saveToLocalHistory: (currentFormData: ZakatFormData, currentId?: string) => Promise<string>;
-}
-
-export const ZakatPersistenceContext = createContext<ZakatPersistenceContextType | null>(null);
 
 export function ZakatPersistenceProvider({ children }: { children: ReactNode }) {
     const [formData, setFormData] = useState<ZakatFormData>(defaultFormData);
