@@ -43,7 +43,7 @@ export function MiniReportWidget({ calculation, onLoad }: MiniReportWidgetProps)
 
     return (
         <Card
-            className="border-0 ring-1 ring-border/50 bg-card hover:bg-muted/30 transition-all cursor-pointer group shadow-sm"
+            className="border-0 ring-1 ring-border/50 bg-card hover:bg-muted/30 transition-all cursor-pointer group"
             onClick={() => onLoad(calculation)}
         >
             <CardContent className="p-5 flex items-center justify-between gap-4">
@@ -52,12 +52,12 @@ export function MiniReportWidget({ calculation, onLoad }: MiniReportWidgetProps)
                         <CheckCircle weight="fill" className="w-5 h-5" />
                     </div>
                     <div>
-                        <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-0.5">
+                        <div className="text-sm font-semibold text-muted-foreground mb-0.5">
                             Report Ready
                         </div>
-                        <div className="font-bold text-foreground flex items-baseline gap-2">
+                        <div className="font-semibold text-foreground flex items-baseline gap-2">
                             <span>{formatCurrency(calculation.zakat_due || 0, calculation.form_data?.currency)}</span>
-                            <span className="text-xs font-normal text-muted-foreground hidden sm:inline">
+                            <span className="text-sm font-normal text-muted-foreground hidden sm:inline">
                                 • {getRelativeTime(calculation.updated_at)}
                             </span>
                         </div>

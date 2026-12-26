@@ -18,7 +18,6 @@
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 import { CheckCircle, ArrowRight } from '@phosphor-icons/react';
-import { Logo } from '@/components/zakat/Logo';
 import { ReferralWidget } from '@/components/zakat/ReferralWidget';
 import { ImpactStats } from '@/components/zakat/ImpactStats';
 import { Button } from '@/components/ui/button';
@@ -30,13 +29,10 @@ export default function LogoutSuccess() {
     const { signInWithGoogle } = useAuth();
 
     return (
-        <div className="min-h-screen bg-[#FDFCF8] dark:bg-background flex flex-col items-center justify-center p-6 relative overflow-hidden">
+        <div className="min-h-[calc(100dvh-4rem)] bg-background flex flex-col items-center justify-center p-6 relative overflow-hidden">
             <Helmet>
                 <title>Signed Out - ZakatFlow</title>
             </Helmet>
-
-            {/* Background Decorations */}
-            <div className="absolute top-0 inset-x-0 h-64 bg-gradient-to-b from-primary/5 to-transparent pointer-events-none" />
 
             <div className="w-full max-w-md space-y-10 relative z-10">
 
@@ -47,15 +43,11 @@ export default function LogoutSuccess() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                 >
-                    <div className="scale-125">
-                        <Logo size="lg" />
-                    </div>
-
                     <div className="space-y-2">
                         <div className="w-12 h-12 rounded-full bg-success-container flex items-center justify-center mx-auto mb-4">
                             <CheckCircle className="w-6 h-6 text-success-on-container" strokeWidth={2.5} />
                         </div>
-                        <h1 className="text-3xl font-bold tracking-tight text-foreground font-work-sans">
+                        <h1 className="text-xl font-semibold text-foreground">
                             You're signed out
                         </h1>
                         <p className="text-base text-muted-foreground max-w-xs mx-auto">
@@ -99,7 +91,7 @@ export default function LogoutSuccess() {
                     <Button
                         variant="link"
                         size="lg"
-                        className="text-base font-medium text-muted-foreground hover:text-foreground gap-2 transition-colors"
+                        className="text-base font-semibold text-muted-foreground hover:text-foreground gap-2 transition-colors"
                         onClick={() => signInWithGoogle(true)}
                     >
                         Sign back in
@@ -109,10 +101,6 @@ export default function LogoutSuccess() {
 
             </div>
 
-            {/* Footer Info */}
-            <div className="absolute bottom-6 left-0 right-0 text-center">
-                <p className="text-xs text-muted-foreground/30 font-medium tracking-widest uppercase">ZakatFlow • Secure Calculation</p>
-            </div>
         </div>
     );
 }

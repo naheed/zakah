@@ -61,7 +61,7 @@ function ChoiceCards<T extends string>({ title, value, onChange, choices }: Choi
                             <Label
                                 htmlFor={`${id}-${choice}`}
                                 className={cn(
-                                    "flex h-full flex-col p-4 rounded-xl border-2 transition-all cursor-pointer hover:border-primary/50 font-normal leading-normal",
+                                    "flex h-full flex-col p-4 rounded-lg border-2 transition-all cursor-pointer hover:border-primary/50 font-normal leading-normal",
                                     "peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2",
                                     isSelected ? "border-primary bg-primary/5" : "border-border bg-card"
                                 )}
@@ -77,7 +77,7 @@ function ChoiceCards<T extends string>({ title, value, onChange, choices }: Choi
                                         </span>
                                     )}
                                 </span>
-                                <span id={`${id}-${choice}-name`} className={cn("text-base font-bold mb-1", isSelected ? "text-primary" : "text-foreground")}>{name}</span>
+                                <span id={`${id}-${choice}-name`} className={cn("text-base font-semibold mb-1", isSelected ? "text-primary" : "text-foreground")}>{name}</span>
                                 <span id={`${id}-${choice}-description`} className="text-sm text-muted-foreground">{description}</span>
                             </Label>
                         </div>
@@ -149,8 +149,8 @@ export function SetupStep() {
                     >
                         <BookOpen className="w-5 h-5 text-primary group-hover:scale-110 transition-transform" weight="duotone" />
                         <div className="flex-1">
-                            <p className="font-medium text-foreground text-sm">Learn about our methodology</p>
-                            <p className="text-xs text-muted-foreground">Supports Sheikh Joe Bradford (Default), AMJA & classical opinions</p>
+                            <p className="font-semibold text-foreground text-sm">Learn about our methodology</p>
+                            <p className="text-sm text-muted-foreground">Supports Sheikh Joe Bradford (Default), AMJA & classical opinions</p>
                         </div>
                     </Link>
 
@@ -172,7 +172,7 @@ export function SetupStep() {
                                     <Label
                                         htmlFor={rule.name}
                                         className={cn(
-                                            "flex items-center p-3 rounded-xl border-2 cursor-pointer transition-all hover:bg-muted/50",
+                                            "flex items-center p-3 rounded-lg border-2 cursor-pointer transition-all hover:bg-muted/50",
                                             "peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2",
                                             isSelected
                                                 ? "border-primary bg-primary/5"
@@ -180,11 +180,11 @@ export function SetupStep() {
                                         )}
                                     >
                                         <div className="flex-1">
-                                            <div className={cn("font-medium", isSelected && "text-primary")}>
+                                            <div className={cn("font-semibold", isSelected && "text-primary")}>
                                                 {rule.displayName}
                                             </div>
                                             {rule.name === 'school_1' && (
-                                                <span className="text-xs text-muted-foreground">Standard</span>
+                                                <span className="text-sm text-muted-foreground">Standard</span>
                                             )}
                                         </div>
                                         {isSelected && (

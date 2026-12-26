@@ -29,31 +29,31 @@ export function ReportHeader({ userName, reportDate, reportId }: ReportHeaderPro
         <header className="flex flex-col sm:flex-row justify-between items-start mb-6 pb-4 sm:mb-10 sm:pb-6 border-b border-border">
             <div>
                 {/* Bismillah */}
-                <div className="font-arabic text-xl text-primary mb-2 sm:mb-4">بسم الله الرحمن الرحيم</div>
+                <div className="font-arabic text-lg text-primary mb-2 sm:mb-4">بسم الله الرحمن الرحيم</div>
 
-                <h1 className="text-3xl font-extrabold tracking-tight text-foreground leading-none mb-1">
+                <h1 className="text-xl font-semibold text-foreground leading-none mb-1">
                     {reportDate.getFullYear()} Zakat Record
                 </h1>
-                <p className="text-sm text-muted-foreground font-medium">
-                    Prepared for <span className="text-foreground font-bold">{userName || "Servant of Allah"}</span>
+                <p className="text-sm text-muted-foreground font-semibold">
+                    Prepared for <span className="text-foreground font-semibold">{userName || "Servant of Allah"}</span>
                 </p>
             </div>
 
             <div className="text-left sm:text-right flex flex-col items-start sm:items-end mt-2 sm:mt-0">
                 <div className="mb-2 hidden sm:block">
-                    <div className="font-bold text-xl text-primary tracking-tight flex items-center gap-2">
+                    <div className="font-semibold text-lg text-primary flex items-center gap-2">
                         ZakatFlow
                     </div>
                 </div>
-                <div className="hidden sm:block text-xs font-bold text-muted-foreground uppercase tracking-widest">Date Generated</div>
-                <div className="text-sm font-medium text-foreground">
+                <div className="hidden sm:block text-sm font-semibold text-muted-foreground">Date Generated</div>
+                <div className="text-sm font-semibold text-foreground">
                     {format(reportDate, "MMM d, yyyy")}
                 </div>
-                <div className="text-xs text-muted-foreground">
+                <div className="text-sm text-muted-foreground">
                     {formatHijri(reportDate)}
                 </div>
                 {reportId && (
-                    <div className="text-[10px] text-muted-foreground/40 font-mono mt-1">Ref: {reportId}</div>
+                    <div className="text-sm text-muted-foreground/40 tabular-nums mt-1">Ref: {reportId}</div>
                 )}
             </div>
         </header>

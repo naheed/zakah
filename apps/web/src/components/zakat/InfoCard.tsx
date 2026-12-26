@@ -74,7 +74,7 @@ export function InfoCard({ title, children, variant = 'info', className }: InfoC
         <Icon weight={styles.weight} className={cn("h-5 w-5 shrink-0 mt-0.5", styles.iconColor)} />
         <div className="space-y-1">
           {title && (
-            <h4 className="font-medium text-foreground">{title}</h4>
+            <h4 className="font-semibold text-foreground">{title}</h4>
           )}
           <div className="text-sm text-foreground/80">{children}</div>
         </div>

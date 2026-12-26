@@ -65,10 +65,11 @@ export const ArticleLayout: React.FC<ArticleLayoutProps> = ({
             <ReadingProgress />
             {tocItems && <FloatingToc items={tocItems} />}
 
-            <div className="min-h-screen bg-background">
+            <div className="min-h-[calc(100dvh-4rem)] bg-background">
                 <div className="max-w-4xl mx-auto px-4 py-8">
                     {/* Back Button */}
-                    {showBackButton && (
+                    {/* The menu already leads home */}
+                    {showBackButton && backLink !== "/" && (
                         <ScrollReveal>
                             <Button
                                 variant="ghost"
@@ -85,7 +86,7 @@ export const ArticleLayout: React.FC<ArticleLayoutProps> = ({
                     <ScrollReveal delay={0.1}>
                         <header className="mb-12">
                             {!hideTitle && (
-                                <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-4 font-serif">
+                                <h1 className="text-xl md:text-xl font-semibold text-foreground mb-4">
                                     {title}
                                 </h1>
                             )}

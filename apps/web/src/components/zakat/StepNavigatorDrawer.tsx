@@ -95,7 +95,7 @@ export function StepNavigatorDrawer({
               <div key={section} className="mb-4">
                 <div className="flex items-center gap-2 mb-2">
                   <div className={cn("w-2 h-2 rounded-full", sectionColors[section])} />
-                  <span className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+                  <span className="text-sm font-semibold text-muted-foreground">
                     {sectionLabels[section]}
                   </span>
                 </div>
@@ -119,7 +119,7 @@ export function StepNavigatorDrawer({
                         <div className="flex items-center gap-3">
                           <div
                             className={cn(
-                              "w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium",
+                              "w-6 h-6 rounded-full flex items-center justify-center text-sm font-semibold",
                               isCurrent
                                 ? "bg-primary text-primary-foreground"
                                 : isCompleted
@@ -136,14 +136,14 @@ export function StepNavigatorDrawer({
                           <span
                             className={cn(
                               "text-sm",
-                              isCurrent ? "font-medium text-foreground" : "text-muted-foreground"
+                              isCurrent ? "font-semibold text-foreground" : "text-muted-foreground"
                             )}
                           >
                             {step.title}
                           </span>
                         </div>
                         {isCurrent && (
-                          <span className="text-xs bg-primary/20 text-primary px-2 py-0.5 rounded-full">
+                          <span className="text-sm bg-primary/20 text-primary px-2 py-0.5 rounded-full">
                             Current
                           </span>
                         )}

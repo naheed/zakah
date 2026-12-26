@@ -15,12 +15,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { PageTitle } from '@/components/layout/PageTitle';
 import { useCurrency } from "@/hooks/useCurrency";
 import { getMetalPrices, isUK } from "@/lib/region";
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { ArrowLeft, Plus, HandHeart, CalendarBlank, Spinner, CheckCircle, Warning, Clock, PencilSimple, SignIn } from '@phosphor-icons/react';
+import { Plus, HandHeart, CalendarBlank, Spinner, CheckCircle, Warning, Clock, PencilSimple, SignIn } from '@phosphor-icons/react';
 import { useAuth } from '@/hooks/useAuth';
 import { useDonationPersistence } from '@/hooks/useDonationPersistence';
 import { useZakatPersistence } from '@/hooks/useZakatPersistence';
@@ -136,40 +137,24 @@ export default function Donations() {
 
     if (authLoading || loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-background">
+            <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center bg-background">
                 <Spinner className="w-8 h-8 animate-spin text-primary" />
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-background">
+        <div className="min-h-[calc(100dvh-4rem)] bg-background">
             <Helmet>
                 <title>Donations - ZakatFlow</title>
                 <link rel="canonical" href={getPrimaryUrl('/donations')} />
             </Helmet>
 
-            {/* Header */}
-            <header className="border-b border-border bg-card">
-                <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                        <Button variant="ghost" size="icon" onClick={() => navigate('/')}>
-                            <ArrowLeft className="w-5 h-5" />
-                        </Button>
-                        <div>
-                            <h1 className="text-xl font-bold text-foreground">Zakat Donations</h1>
-                            <p className="text-sm text-muted-foreground">Track your Zakat fulfillment</p>
-                        </div>
-                    </div>
-                    <Button onClick={() => setShowAddModal(true)}>
-                        <Plus className="w-4 h-4 mr-2" />
-                        Add Donation
-                    </Button>
-                </div>
-            </header>
-
             {/* Content */}
             <main className="max-w-4xl mx-auto px-4 py-8 space-y-6">
+                <PageTitle title="Donations">
+                    <Button onClick={() => setShowAddModal(true)}>Add Donation</Button>
+                </PageTitle>
                 {loading ? (
                     <div className="flex items-center justify-center py-20">
                         <Spinner className="w-8 h-8 animate-spin text-primary" />
@@ -179,7 +164,7 @@ export default function Donations() {
                     <Card className="text-center py-12">
                         <CardContent>
                             <HandHeart className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-                            <h2 className="text-xl font-semibold mb-2">No Zakat Calculated Yet</h2>
+                            <h2 className="text-lg font-semibold mb-2">No Zakat Calculated Yet</h2>
                             <p className="text-muted-foreground mb-6 max-w-md mx-auto">
                                 Calculate your Zakat first to start tracking donations.
                             </p>
@@ -196,7 +181,7 @@ export default function Donations() {
                                 {/* Hawl Period */}
                                 <div className="flex items-center justify-between mb-4">
                                     <div className="flex flex-col gap-1">
-                                        <div className="flex items-center gap-2 text-sm text-foreground font-medium">
+                                        <div className="flex items-center gap-2 text-sm text-foreground font-semibold">
                                             <CalendarBlank className="w-4 h-4 text-primary" weight="duotone" />
                                             <span>
                                                 Hawl: {hawlSettings?.calendar_type === 'hijri'
@@ -213,7 +198,7 @@ export default function Donations() {
                                             </button>
                                         </div>
                                         {/* Subtle hint of the other calendar */}
-                                        <div className="text-[10px] text-muted-foreground pl-6">
+                                        <div className="text-sm text-muted-foreground pl-6">
                                             {hawlSettings?.calendar_type === 'hijri'
                                                 ? `(${formatDate(summary.zakatYear.hawl_start)} → ${formatDate(summary.zakatYear.hawl_end)})`
                                                 : `(${formatHijri(summary.zakatYear.hawl_start)} → ${formatHijri(summary.zakatYear.hawl_end)})`
@@ -221,7 +206,7 @@ export default function Donations() {
                                         </div>
                                     </div>
 
-                                    <Badge variant={summary.daysRemaining < 0 ? "destructive" : "secondary"} className="text-xs shrink-0 ml-2">
+                                    <Badge variant={summary.daysRemaining < 0 ? "destructive" : "secondary"} className="text-sm shrink-0 ml-2">
                                         <Clock className="w-3 h-3 mr-1" />
                                         {summary.daysRemaining < 0
                                             ? `${Math.abs(summary.daysRemaining)} days overdue`
@@ -233,11 +218,11 @@ export default function Donations() {
                                 <div className="space-y-3">
                                     <div className="flex items-baseline justify-between">
                                         <div className="flex flex-col">
-                                            <span className="text-3xl font-bold text-foreground">
+                                            <span className="text-xl font-semibold text-foreground">
                                                 {formatCurrency(summary.remaining, formData.currency)}
                                             </span>
                                             {summary.totalDonated > summary.zakatYear.calculated_amount && (
-                                                <span className="text-xs text-emerald-600 font-medium mt-1">
+                                                <span className="text-sm text-primary font-semibold mt-1">
                                                     + {formatCurrency(summary.totalDonated - summary.zakatYear.calculated_amount, formData.currency)} surplus
                                                 </span>
                                             )}
@@ -261,7 +246,7 @@ export default function Donations() {
                                     <p className="text-sm text-muted-foreground">
                                         {summary.percentComplete >= 100 ? (
                                             <div className="flex flex-col gap-3 mt-2">
-                                                <span className="text-primary flex items-center gap-1 font-medium">
+                                                <span className="text-primary flex items-center gap-1 font-semibold">
                                                     <CheckCircle weight="fill" className="w-5 h-5" />
                                                     Zakat fully distributed!
                                                 </span>
@@ -323,8 +308,8 @@ export default function Donations() {
                                             <SignIn className="w-5 h-5 text-primary" />
                                         </div>
                                         <div className="flex-1">
-                                            <p className="font-medium text-foreground text-sm">Sign in to sync across devices</p>
-                                            <p className="text-xs text-muted-foreground">Your data is stored locally. Sign in to backup and access from anywhere.</p>
+                                            <p className="font-semibold text-foreground text-sm">Sign in to sync across devices</p>
+                                            <p className="text-sm text-muted-foreground">Your data is stored locally. Sign in to backup and access from anywhere.</p>
                                         </div>
                                         <Button size="sm" onClick={() => signInWithGoogle()}>
                                             Sign In
@@ -384,15 +369,15 @@ function DonationCard({ donation }: { donation: Donation }) {
     const category = ZAKAT_RECIPIENT_CATEGORIES[donation.recipient_category];
 
     return (
-        <Card className="hover:shadow-md transition-shadow cursor-pointer group">
+        <Card className="transition-shadow cursor-pointer group">
             <CardContent className="p-4">
                 <div className="flex items-start justify-between gap-4">
                     <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
-                            <h3 className="font-medium text-foreground truncate">
+                            <h3 className="font-semibold text-foreground truncate">
                                 {donation.recipient_name}
                             </h3>
-                            <Badge variant="secondary" className="text-[10px] shrink-0">
+                            <Badge variant="secondary" className="text-sm shrink-0">
                                 {category?.english || donation.recipient_category}
                             </Badge>
                         </div>
@@ -405,15 +390,15 @@ function DonationCard({ donation }: { donation: Donation }) {
                             {donation.notes && ` • ${donation.notes}`}
                         </p>
                         {donation.receipt_url && (
-                            <p className="text-xs text-primary mt-1">📎 Receipt attached</p>
+                            <p className="text-sm text-primary mt-1">📎 Receipt attached</p>
                         )}
                     </div>
                     <div className="text-right shrink-0">
-                        <p className="text-lg font-bold text-foreground">
+                        <p className="text-lg font-semibold text-foreground">
                             {formatCurrency(donation.amount, currency)}
                         </p>
                         <div className="opacity-0 group-hover:opacity-100 transition-opacity">
-                            <Button variant="ghost" size="sm" className="text-xs h-6 px-2">
+                            <Button variant="ghost" size="sm" className="text-sm h-6 px-2">
                                 Edit
                             </Button>
                         </div>

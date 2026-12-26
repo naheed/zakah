@@ -186,7 +186,7 @@ export function AddDonationModal({ open, onClose, onSave, zakatYearId }: AddDona
                     initial={{ scale: 0.95, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0.95, opacity: 0 }}
-                    className="bg-card rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto"
+                    className="bg-card rounded-lg w-full max-w-md max-h-[90vh] overflow-y-auto"
                 >
                     {/* Header */}
                     <div className="flex items-center justify-between p-4 border-b border-border">
@@ -211,7 +211,7 @@ export function AddDonationModal({ open, onClose, onSave, zakatYearId }: AddDona
                                 onClick={() => fileInputRef.current?.click()}
                                 disabled={isExtracting}
                                 className={cn(
-                                    "w-full border-2 border-dashed rounded-xl p-6 text-center transition-all",
+                                    "w-full border-2 border-dashed rounded-lg p-6 text-center transition-all",
                                     "hover:border-primary hover:bg-primary/5",
                                     isExtracting && "pointer-events-none bg-primary/5 border-primary",
                                     extractedViaAI && "border-primary bg-primary/5"
@@ -225,23 +225,23 @@ export function AddDonationModal({ open, onClose, onSave, zakatYearId }: AddDona
                                 ) : extractedViaAI ? (
                                     <div className="flex flex-col items-center gap-2">
                                         <Check className="w-8 h-8 text-primary" weight="bold" />
-                                        <p className="text-sm text-primary font-medium">Receipt scanned successfully</p>
-                                        <p className="text-xs text-muted-foreground">Review the details below</p>
+                                        <p className="text-sm text-primary font-semibold">Receipt scanned successfully</p>
+                                        <p className="text-sm text-muted-foreground">Review the details below</p>
                                     </div>
                                 ) : (
                                     <div className="flex flex-col items-center gap-2">
                                         <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
                                             <Receipt className="w-6 h-6 text-primary" weight="duotone" />
                                         </div>
-                                        <p className="font-medium text-foreground">Upload Receipt</p>
-                                        <p className="text-xs text-muted-foreground">AI extracts amount, recipient & date</p>
+                                        <p className="font-semibold text-foreground">Upload Receipt</p>
+                                        <p className="text-sm text-muted-foreground">AI extracts amount, recipient & date</p>
                                     </div>
                                 )}
                             </button>
                         </div>
 
                         {/* Divider */}
-                        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                        <div className="flex items-center gap-3 text-sm text-muted-foreground">
                             <div className="flex-1 border-t border-dashed border-border" />
                             <span>or fill manually</span>
                             <div className="flex-1 border-t border-dashed border-border" />
@@ -287,7 +287,7 @@ export function AddDonationModal({ open, onClose, onSave, zakatYearId }: AddDona
                                         {Object.entries(ZAKAT_RECIPIENT_CATEGORIES).map(([key, value]) => (
                                             <SelectItem key={key} value={key}>
                                                 <span className="flex items-center gap-2">
-                                                    <span className="text-muted-foreground text-xs">{value.arabic}</span>
+                                                    <span className="text-muted-foreground text-sm">{value.arabic}</span>
                                                     <span>{value.english}</span>
                                                 </span>
                                             </SelectItem>

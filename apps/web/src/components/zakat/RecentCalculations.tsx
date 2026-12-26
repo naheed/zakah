@@ -51,7 +51,7 @@ export function RecentCalculations({
     return (
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-medium text-muted-foreground">Recent Calculations</h3>
+          <h3 className="text-sm font-semibold text-muted-foreground">Recent Calculations</h3>
         </div>
         {[1, 2].map((i) => (
           <Card key={i} className="bg-card/50">
@@ -72,14 +72,14 @@ export function RecentCalculations({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-medium text-muted-foreground flex items-center gap-1.5">
+        <h3 className="text-sm font-semibold text-muted-foreground flex items-center gap-1.5">
           <Clock className="w-3.5 h-3.5" />
           Recent Calculations
         </h3>
         {calculations.length > limit && (
           <Link
             to="/calculations"
-            className="text-xs text-primary hover:underline flex items-center gap-0.5"
+            className="text-sm text-primary hover:underline flex items-center gap-0.5"
           >
             View all
             <CaretRight className="w-3 h-3" />
@@ -100,8 +100,8 @@ export function RecentCalculations({
                   <Calculator className="w-4 h-4 text-primary" />
                 </div>
                 <div className="min-w-0">
-                  <p className="font-medium text-foreground truncate">{calc.name}</p>
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <p className="font-semibold text-foreground truncate">{calc.name}</p>
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <span>
                       {formatDistanceToNow(new Date(calc.updated_at), { addSuffix: true })}
                     </span>

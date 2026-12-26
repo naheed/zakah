@@ -17,12 +17,13 @@
 
 // Using wordmark from public folder for better caching
 const zakatflowLogo = "/ZF_WordMark_2848_1500.png";
+import type { MouseEventHandler } from "react";
 import { Link } from "react-router-dom";
 
 interface LogoProps {
   className?: string;
   size?: "sm" | "md" | "lg";
-  onClick?: () => void;
+  onClick?: MouseEventHandler;
 }
 
 const sizeClasses = {

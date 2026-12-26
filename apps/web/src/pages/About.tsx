@@ -24,7 +24,7 @@ export default function About() {
     <StaggerContainer className="text-center" staggerDelay={0.15}>
       {/* Headline */}
       <StaggerItem variant="slide-up">
-        <h1 className="text-2xl md:text-3xl lg:text-4xl font-serif text-foreground leading-relaxed">
+        <h1 className="text-xl md:text-xl lg:text-xl text-foreground leading-relaxed">
           Zakat is worship.
           <br />
           It deserves the same care you bring to your salah.
@@ -33,7 +33,7 @@ export default function About() {
 
       {/* Trust Signals */}
       <StaggerItem variant="slide-up">
-        <p className="text-lg md:text-xl text-muted-foreground mt-4 leading-relaxed">
+        <p className="text-lg md:text-lg text-muted-foreground mt-4 leading-relaxed">
           Eight scholarly methodologies. Open source code you can audit.
           <br />
           Built for the Ummah, by one of your own.
@@ -56,7 +56,7 @@ export default function About() {
                 href="https://www.vora.dev"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-foreground underline decoration-primary/50 hover:decoration-primary transition-colors font-medium"
+                className="text-foreground underline decoration-primary/50 hover:decoration-primary transition-colors font-semibold"
               >
                 Naheed
               </a>
@@ -80,14 +80,14 @@ export default function About() {
       {/* FAQ Section */}
       <StaggerContainer className="w-full" staggerDelay={0.1}>
         <StaggerItem variant="fade">
-          <h2 className="text-2xl font-serif font-medium mb-8 text-center">Frequently Asked Questions</h2>
+          <h2 className="text-xl font-semibold mb-8 text-center">Frequently Asked Questions</h2>
         </StaggerItem>
 
         <StaggerItem variant="slide-up">
-          <div className="bg-card border rounded-xl overflow-hidden divide-y">
+          <div className="bg-card border rounded-lg overflow-hidden divide-y">
             {/* Q1 — Cost / Trust */}
             <details className="group p-6 cursor-pointer">
-              <summary className="flex items-center justify-between font-medium text-lg list-none outline-none focus-visible:ring-2 ring-primary/20 rounded">
+              <summary className="flex items-center justify-between font-semibold text-lg list-none outline-none focus-visible:ring-2 ring-primary/20 rounded">
                 Is ZakatFlow free?
                 <span className="transition-transform group-open:rotate-180 text-muted-foreground" aria-hidden="true">↓</span>
               </summary>
@@ -97,9 +97,9 @@ export default function About() {
                 </p>
                 <p>
                   The entire codebase is open-sourced under the{" "}
-                  <a href="https://www.gnu.org/licenses/agpl-3.0" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">AGPL-3.0</a>{" "}
+                  <a href="https://www.gnu.org/licenses/agpl-3.0" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-semibold">AGPL-3.0</a>{" "}
                   license. You can audit every line of code at{" "}
-                  <a href="https://www.github.com/naheed/zakah" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">github.com/naheed/zakah</a>.
+                  <a href="https://www.github.com/naheed/zakah" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-semibold">github.com/naheed/zakah</a>.
                   Naheed's sole intention is to spread good.
                 </p>
               </div>
@@ -107,7 +107,7 @@ export default function About() {
 
             {/* Q2 — Accuracy / Trust */}
             <details className="group p-6 cursor-pointer">
-              <summary className="flex items-center justify-between font-medium text-lg list-none outline-none focus-visible:ring-2 ring-primary/20 rounded">
+              <summary className="flex items-center justify-between font-semibold text-lg list-none outline-none focus-visible:ring-2 ring-primary/20 rounded">
                 How do I know the calculations are accurate?
                 <span className="transition-transform group-open:rotate-180 text-muted-foreground" aria-hidden="true">↓</span>
               </summary>
@@ -117,12 +117,12 @@ export default function About() {
                 </p>
                 <p>
                   We maintain a comprehensive{" "}
-                  <Link to="/methodology" className="text-primary hover:underline font-medium">Methodology Page</Link>{" "}
+                  <Link to="/methodology" className="text-primary hover:underline font-semibold">Methodology Page</Link>{" "}
                   that documents the scholarly sources behind every rule, including modern financial instruments like 401(k)s, crypto, stocks, and REITs.
                 </p>
                 <p>
                   The calculation engine itself is open source and built on the{" "}
-                  <a href="https://zakatflow.org/methodology/zmcs" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">ZMCS standard</a>{" "}
+                  <a href="https://zakatflow.org/methodology/zmcs" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-semibold">ZMCS standard</a>{" "}
                   — a schema-driven specification that anyone can audit and verify.
                 </p>
               </div>
@@ -130,7 +130,7 @@ export default function About() {
 
             {/* Q3 — Privacy */}
             <details className="group p-6 cursor-pointer">
-              <summary className="flex items-center justify-between font-medium text-lg list-none outline-none focus-visible:ring-2 ring-primary/20 rounded">
+              <summary className="flex items-center justify-between font-semibold text-lg list-none outline-none focus-visible:ring-2 ring-primary/20 rounded">
                 Is my financial data safe?
                 <span className="transition-transform group-open:rotate-180 text-muted-foreground" aria-hidden="true">↓</span>
               </summary>
@@ -149,13 +149,13 @@ export default function About() {
 
             {/* Q4 — Origin */}
             <details className="group p-6 cursor-pointer">
-              <summary className="flex items-center justify-between font-medium text-lg list-none outline-none focus-visible:ring-2 ring-primary/20 rounded">
+              <summary className="flex items-center justify-between font-semibold text-lg list-none outline-none focus-visible:ring-2 ring-primary/20 rounded">
                 Who built this, and why?
                 <span className="transition-transform group-open:rotate-180 text-muted-foreground" aria-hidden="true">↓</span>
               </summary>
               <div className="mt-4 text-muted-foreground leading-relaxed space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
                 <p>
-                  ZakatFlow was created by <span className="font-medium text-foreground">Naheed</span>, who serves on the Board of Trustees at West Valley Muslim Association in Los Gatos, California, where he previously served as Treasurer for four years. Outside of community work, Naheed is a Product Lead at Google.
+                  ZakatFlow was created by <span className="font-semibold text-foreground">Naheed</span>, who serves on the Board of Trustees at West Valley Muslim Association in Los Gatos, California, where he previously served as Treasurer for four years. Outside of community work, Naheed is a Product Lead at Google.
                 </p>
                 <p>
                   He built it because his own portfolio had become too complex for basic spreadsheets — 401(k)s, RSUs, crypto, and rental income all demanded different scholarly treatments. After consulting published jurisprudence and sharing an early version with friends, their response was clear: this problem is not unique.
@@ -168,35 +168,35 @@ export default function About() {
 
             {/* Q5 — Contribute */}
             <details className="group p-6 cursor-pointer">
-              <summary className="flex items-center justify-between font-medium text-lg list-none outline-none focus-visible:ring-2 ring-primary/20 rounded">
+              <summary className="flex items-center justify-between font-semibold text-lg list-none outline-none focus-visible:ring-2 ring-primary/20 rounded">
                 How can I help?
                 <span className="transition-transform group-open:rotate-180 text-muted-foreground" aria-hidden="true">↓</span>
               </summary>
               <div className="mt-4 text-muted-foreground leading-relaxed space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
                 <p>
-                  Honestly? The simplest way is to <span className="font-medium text-foreground">use it and share it</span>. Tell a friend, mention it at your masjid, or forward it to someone who struggles with Zakat calculations every year. That alone makes a difference.
+                  Honestly? The simplest way is to <span className="font-semibold text-foreground">use it and share it</span>. Tell a friend, mention it at your masjid, or forward it to someone who struggles with Zakat calculations every year. That alone makes a difference.
                 </p>
                 <p>
                   If you find something that could be better — a confusing label, a missing asset type, a calculation that does not feel right — please{" "}
-                  <a href="https://github.com/naheed/zakah/issues" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">open an issue on GitHub</a>.
+                  <a href="https://github.com/naheed/zakah/issues" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-semibold">open an issue on GitHub</a>.
                   No coding required. A clear description is enough.
                 </p>
                 <p>
                   If you are a developer, there are three tracks to contribute:
                 </p>
                 <ul className="list-disc list-inside space-y-1 ml-1">
-                  <li><span className="font-medium text-foreground">Web UI</span> — improve the interface, accessibility, or performance</li>
-                  <li><span className="font-medium text-foreground">AI Agents (MCP)</span> — build tools that let ChatGPT or Claude talk to the Zakat engine</li>
-                  <li><span className="font-medium text-foreground">Methodology Presets (ZMCS)</span> — define scholarly rulesets as auditable, schema-driven configurations</li>
+                  <li><span className="font-semibold text-foreground">Web UI</span> — improve the interface, accessibility, or performance</li>
+                  <li><span className="font-semibold text-foreground">AI Agents (MCP)</span> — build tools that let ChatGPT or Claude talk to the Zakat engine</li>
+                  <li><span className="font-semibold text-foreground">Methodology Presets (ZMCS)</span> — define scholarly rulesets as auditable, schema-driven configurations</li>
                 </ul>
                 <p>
-                  And if you are a <span className="font-medium text-foreground">scholar or student of knowledge</span>, we especially need your help verifying and auditing the methodology presets. Your expertise ensures that what we build actually serves the Ummah with integrity.
+                  And if you are a <span className="font-semibold text-foreground">scholar or student of knowledge</span>, we especially need your help verifying and auditing the methodology presets. Your expertise ensures that what we build actually serves the Ummah with integrity.
                 </p>
                 <p>
                   Start with the{" "}
-                  <a href="https://github.com/naheed/zakah/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">Contributing Guide</a>,
+                  <a href="https://github.com/naheed/zakah/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-semibold">Contributing Guide</a>,
                   or reach out directly to{" "}
-                  <a href="mailto:naheed@vora.dev" className="text-primary hover:underline font-medium">naheed@vora.dev</a>.
+                  <a href="mailto:naheed@vora.dev" className="text-primary hover:underline font-semibold">naheed@vora.dev</a>.
                 </p>
               </div>
             </details>
@@ -207,18 +207,18 @@ export default function About() {
       {/* What's New Section */}
       <StaggerContainer className="w-full" staggerDelay={0.1}>
         <StaggerItem variant="fade">
-          <h2 className="text-2xl font-serif font-medium mb-8 text-center">What's New</h2>
+          <h2 className="text-xl font-semibold mb-8 text-center">What's New</h2>
         </StaggerItem>
 
         <StaggerItem variant="slide-up">
-          <div className="space-y-8 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px before:h-full before:w-0.5 before:bg-gradient-to-b before:from-border before:to-transparent text-left">
+          <div className="space-y-8 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px before:h-full before:w-px before:bg-border text-left">
 
             {/* Item - ZMCS v1.1.0 & Bradford Audit */}
             <div className="relative flex items-start group">
               <div className="absolute left-0 ml-5 -translate-x-1/2 mt-1.5 w-3 h-3 bg-primary rounded-full border-2 border-background ring-4 ring-background" />
               <div className="ml-12">
-                <span className="text-xs font-mono text-primary uppercase tracking-wider mb-1 block">Dec 2026</span>
-                <h3 className="text-lg font-medium">ZMCS v1.1.0 &amp; Bradford Methodology Audit</h3>
+                <span className="text-sm tabular-nums text-primary mb-1 block">Dec 2026</span>
+                <h3 className="text-lg font-semibold">ZMCS v1.1.0 &amp; Bradford Methodology Audit</h3>
                 <p className="text-muted-foreground mt-1 text-sm">Audited the Sheikh Joe Bradford preset against Simple Zakat Guide (3rd Ed.): aligned debt deduction to currently due payments, exempted inactive land banking annually (paid once upon sale), exempted DeFi liquidity pool principal while held, added one-time net-of-tax first-access retirement assessment, and bumped the ZMCS standard to v1.1.0 with full 1.0.x backward compatibility.</p>
               </div>
             </div>
@@ -227,8 +227,8 @@ export default function About() {
             <div className="relative flex items-start group">
               <div className="absolute left-0 ml-5 -translate-x-1/2 mt-1.5 w-3 h-3 bg-primary rounded-full border-2 border-background ring-4 ring-background" />
               <div className="ml-12">
-                <span className="text-xs font-mono text-primary uppercase tracking-wider mb-1 block">Dec 2026</span>
-                <h3 className="text-lg font-medium">ZakatFlow in Claude & ChatGPT</h3>
+                <span className="text-sm tabular-nums text-primary mb-1 block">Dec 2026</span>
+                <h3 className="text-lg font-semibold">ZakatFlow in Claude & ChatGPT</h3>
                 <p className="text-muted-foreground mt-1 text-sm">Our MCP server is now live at mcp.zakatflow.org. Calculate your Zakat, compare methodologies, and open your full report on ZakatFlow, right from your AI assistant.</p>
               </div>
             </div>
@@ -237,8 +237,8 @@ export default function About() {
             <div className="relative flex items-start group">
               <div className="absolute left-0 ml-5 -translate-x-1/2 mt-1.5 w-3 h-3 bg-primary rounded-full border-2 border-background ring-4 ring-background" />
               <div className="ml-12">
-                <span className="text-xs font-mono text-primary uppercase tracking-wider mb-1 block">Dec 2026</span>
-                <h3 className="text-lg font-medium">Document Extraction on Gemini Helium</h3>
+                <span className="text-sm tabular-nums text-primary mb-1 block">Dec 2026</span>
+                <h3 className="text-lg font-semibold">Document Extraction on Gemini Helium</h3>
                 <p className="text-muted-foreground mt-1 text-sm">Google's Gemini Helium model now reads the statements and receipts you upload.</p>
               </div>
             </div>
@@ -247,8 +247,8 @@ export default function About() {
             <div className="relative flex items-start group">
               <div className="absolute left-0 ml-5 -translate-x-1/2 mt-1.5 w-3 h-3 bg-primary rounded-full border-2 border-background ring-4 ring-background" />
               <div className="ml-12">
-                <span className="text-xs font-mono text-primary uppercase tracking-wider mb-1 block">Dec 2026</span>
-                <h3 className="text-lg font-medium">Nisab & Report Fixes</h3>
+                <span className="text-sm tabular-nums text-primary mb-1 block">Dec 2026</span>
+                <h3 className="text-lg font-semibold">Nisab & Report Fixes</h3>
                 <p className="text-muted-foreground mt-1 text-sm">Gold and silver prices refresh daily again, and Nisab now follows your chosen methodology. Recovered debts now count toward your total, report links open the full report every time, and reports save automatically when you are signed in.</p>
               </div>
             </div>
@@ -257,8 +257,8 @@ export default function About() {
             <div className="relative flex items-start group">
               <div className="absolute left-0 ml-5 -translate-x-1/2 mt-1.5 w-3 h-3 bg-primary rounded-full border-2 border-background ring-4 ring-background" />
               <div className="ml-12">
-                <span className="text-xs font-mono text-primary uppercase tracking-wider mb-1 block">Feb 2026</span>
-                <h3 className="text-lg font-medium">Open Source Community Launch</h3>
+                <span className="text-sm tabular-nums text-primary mb-1 block">Feb 2026</span>
+                <h3 className="text-lg font-semibold">Open Source Community Launch</h3>
                 <p className="text-muted-foreground mt-1 text-sm">Repository is now public with comprehensive contributor guides. Three ways to contribute: Web UI, AI Agents (MCP), and scholarly methodology presets (ZMCS). Actively seeking scholars to audit and verify presets.</p>
               </div>
             </div>
@@ -267,8 +267,8 @@ export default function About() {
             <div className="relative flex items-start group">
               <div className="absolute left-0 ml-5 -translate-x-1/2 mt-1.5 w-3 h-3 bg-primary rounded-full border-2 border-background ring-4 ring-background" />
               <div className="ml-12">
-                <span className="text-xs font-mono text-primary uppercase tracking-wider mb-1 block">Feb 2026</span>
-                <h3 className="text-lg font-medium">AI Companion (MCP)</h3>
+                <span className="text-sm tabular-nums text-primary mb-1 block">Feb 2026</span>
+                <h3 className="text-lg font-semibold">AI Companion (MCP)</h3>
                 <p className="text-muted-foreground mt-1 text-sm">Connect ZakatFlow to ChatGPT or Claude. Ask your AI about Zakat rulings and it calls the real calculation engine for accurate, methodology-aware answers.</p>
               </div>
             </div>
@@ -277,8 +277,8 @@ export default function About() {
             <div className="relative flex items-start group">
               <div className="absolute left-0 ml-5 -translate-x-1/2 mt-1.5 w-3 h-3 bg-primary rounded-full border-2 border-background ring-4 ring-background" />
               <div className="ml-12">
-                <span className="text-xs font-mono text-primary uppercase tracking-wider mb-1 block">Feb 2026</span>
-                <h3 className="text-lg font-medium">Real-Time Methodology Engine</h3>
+                <span className="text-sm tabular-nums text-primary mb-1 block">Feb 2026</span>
+                <h3 className="text-lg font-semibold">Real-Time Methodology Engine</h3>
                 <p className="text-muted-foreground mt-1 text-sm">Interactive "Theory vs Practice" comparisons. See exactly how different rules impact the same portfolio with real-time calculations.</p>
               </div>
             </div>
@@ -287,8 +287,8 @@ export default function About() {
             <div className="relative flex items-start group">
               <div className="absolute left-0 ml-5 -translate-x-1/2 mt-1.5 w-3 h-3 bg-primary rounded-full border-2 border-background ring-4 ring-background" />
               <div className="ml-12">
-                <span className="text-xs font-mono text-primary uppercase tracking-wider mb-1 block">Feb 2026</span>
-                <h3 className="text-lg font-medium">Visual & UX Polish</h3>
+                <span className="text-sm tabular-nums text-primary mb-1 block">Feb 2026</span>
+                <h3 className="text-lg font-semibold">Visual & UX Polish</h3>
                 <p className="text-muted-foreground mt-1 text-sm">A redesigned "Financial Statement" hero card, consistent scroll cues, and a unified icon system (Phosphor) for a cleaner, professional experience.</p>
               </div>
             </div>
@@ -297,8 +297,8 @@ export default function About() {
             <div className="relative flex items-start group">
               <div className="absolute left-0 ml-5 -translate-x-1/2 mt-1.5 w-3 h-3 bg-muted rounded-full border-2 border-background" />
               <div className="ml-12">
-                <span className="text-xs font-mono text-primary uppercase tracking-wider mb-1 block">Feb 2026</span>
-                <h3 className="text-lg font-medium">Security & Classification Overhaul</h3>
+                <span className="text-sm tabular-nums text-primary mb-1 block">Feb 2026</span>
+                <h3 className="text-lg font-semibold">Security & Classification Overhaul</h3>
                 <p className="text-muted-foreground mt-1 text-sm">Two-tier encryption, Plaid user-key encryption, improved upload and bank account classification, and AGPL-3.0 open source licensing.</p>
               </div>
             </div>
@@ -307,8 +307,8 @@ export default function About() {
             <div className="relative flex items-start group">
               <div className="absolute left-0 ml-5 -translate-x-1/2 mt-1.5 w-3 h-3 bg-primary rounded-full border-2 border-background ring-4 ring-background" />
               <div className="ml-12">
-                <span className="text-xs font-mono text-primary uppercase tracking-wider mb-1 block">Feb 2026</span>
-                <h3 className="text-lg font-medium">Methodology Engine (ZMCS)</h3>
+                <span className="text-sm tabular-nums text-primary mb-1 block">Feb 2026</span>
+                <h3 className="text-lg font-semibold">Methodology Engine (ZMCS)</h3>
                 <p className="text-muted-foreground mt-1 text-sm">A new open standard for Zakat calculation. Live Nisab fetching, schema-driven rules, and total transparency.</p>
               </div>
             </div>
@@ -317,8 +317,8 @@ export default function About() {
             <div className="relative flex items-start group">
               <div className="absolute left-0 ml-5 -translate-x-1/2 mt-1.5 w-3 h-3 bg-muted rounded-full border-2 border-background" />
               <div className="ml-12">
-                <span className="text-xs font-mono text-primary uppercase tracking-wider mb-1 block">Feb 2026</span>
-                <h3 className="text-lg font-medium">Extended Asset Support</h3>
+                <span className="text-sm tabular-nums text-primary mb-1 block">Feb 2026</span>
+                <h3 className="text-lg font-semibold">Extended Asset Support</h3>
                 <p className="text-muted-foreground mt-1 text-sm">Service businesses, land banking, and REITs now included with guidance specific to each asset type.</p>
               </div>
             </div>
@@ -327,8 +327,8 @@ export default function About() {
             <div className="relative flex items-start group">
               <div className="absolute left-0 ml-5 -translate-x-1/2 mt-1.5 w-3 h-3 bg-muted rounded-full border-2 border-background" />
               <div className="ml-12">
-                <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1 block">Jan 2026</span>
-                <h3 className="text-lg font-medium">Interactive Demo & Bank Sync</h3>
+                <span className="text-sm tabular-nums text-muted-foreground mb-1 block">Jan 2026</span>
+                <h3 className="text-lg font-semibold">Interactive Demo & Bank Sync</h3>
                 <p className="text-muted-foreground mt-1 text-sm">See how ZakatFlow handles complex portfolios. Connect banks securely via Plaid.</p>
               </div>
             </div>
@@ -337,8 +337,8 @@ export default function About() {
             <div className="relative flex items-start group">
               <div className="absolute left-0 ml-5 -translate-x-1/2 mt-1.5 w-3 h-3 bg-muted rounded-full border-2 border-background" />
               <div className="ml-12">
-                <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1 block">Jan 2026</span>
-                <h3 className="text-lg font-medium">8 Methodologies</h3>
+                <span className="text-sm tabular-nums text-muted-foreground mb-1 block">Jan 2026</span>
+                <h3 className="text-lg font-semibold">8 Methodologies</h3>
                 <p className="text-muted-foreground mt-1 text-sm">Choose from Hanafi, Shafi'i, Maliki, Hanbali, Bradford, AMJA, Tahir Anwar, or Al-Qaradawi.</p>
               </div>
             </div>
@@ -347,8 +347,8 @@ export default function About() {
             <div className="relative flex items-start group">
               <div className="absolute left-0 ml-5 -translate-x-1/2 mt-1.5 w-3 h-3 bg-muted rounded-full border-2 border-background" />
               <div className="ml-12">
-                <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1 block">Jan 2026</span>
-                <h3 className="text-lg font-medium">Donation Tracking</h3>
+                <span className="text-sm tabular-nums text-muted-foreground mb-1 block">Jan 2026</span>
+                <h3 className="text-lg font-semibold">Donation Tracking</h3>
                 <p className="text-muted-foreground mt-1 text-sm">Scan receipts and track charitable giving throughout the year.</p>
               </div>
             </div>
@@ -357,8 +357,8 @@ export default function About() {
             <div className="relative flex items-start group">
               <div className="absolute left-0 ml-5 -translate-x-1/2 mt-1.5 w-3 h-3 bg-muted rounded-full border-2 border-background" />
               <div className="ml-12">
-                <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1 block">Dec 2025</span>
-                <h3 className="text-lg font-medium">AI Document Extraction</h3>
+                <span className="text-sm tabular-nums text-muted-foreground mb-1 block">Dec 2025</span>
+                <h3 className="text-lg font-semibold">AI Document Extraction</h3>
                 <p className="text-muted-foreground mt-1 text-sm">Upload statements. We extract the numbers automatically.</p>
               </div>
             </div>

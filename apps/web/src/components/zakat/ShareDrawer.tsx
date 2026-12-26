@@ -134,11 +134,11 @@ export function ShareDrawer({ formData, zakatDue, calculationId, children }: Sha
             </DrawerDescription>
           </DrawerHeader>
           <div className="px-4 pb-8 space-y-6">
-            <div className="bg-muted/50 border border-border rounded-xl p-4 space-y-3">
+            <div className="bg-muted/50 border border-border rounded-lg p-4 space-y-3">
               <div className="flex items-start gap-3">
                 <WarningCircle className="w-5 h-5 text-primary mt-0.5" />
                 <div>
-                  <p className="font-medium text-foreground">Account Required</p>
+                  <p className="font-semibold text-foreground">Account Required</p>
                   <p className="text-sm text-muted-foreground mt-1">
                     Sharing is end-to-end encrypted: both you and your spouse sign in with Google. Only they can decrypt the shared calculation.
                   </p>
@@ -147,7 +147,7 @@ export function ShareDrawer({ formData, zakatDue, calculationId, children }: Sha
             </div>
 
             <div className="space-y-2">
-              <h4 className="font-medium text-sm">How secure sharing works:</h4>
+              <h4 className="font-semibold text-sm">How secure sharing works:</h4>
               <ul className="text-sm text-muted-foreground space-y-2">
                 <li className="flex items-start gap-2">
                   <Lock className="w-4 h-4 text-primary mt-0.5 shrink-0" />
@@ -192,7 +192,7 @@ export function ShareDrawer({ formData, zakatDue, calculationId, children }: Sha
             </DrawerDescription>
           </DrawerHeader>
           <div className="px-4 pb-8">
-            <div className="bg-muted/50 border border-border rounded-xl p-4 text-center">
+            <div className="bg-muted/50 border border-border rounded-lg p-4 text-center">
               <WarningCircle className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
               <p className="text-sm text-muted-foreground">
                 You need to save your calculation before you can share it with your spouse.
@@ -224,7 +224,7 @@ export function ShareDrawer({ formData, zakatDue, calculationId, children }: Sha
           {/* Existing shares */}
           {shares.length > 0 && (
             <div className="space-y-2">
-              <p className="text-sm font-medium text-foreground">Shared with:</p>
+              <p className="text-sm font-semibold text-foreground">Shared with:</p>
               <div className="space-y-2">
                 {shares.map((share) => (
                   <div
@@ -233,13 +233,13 @@ export function ShareDrawer({ formData, zakatDue, calculationId, children }: Sha
                   >
                     <div className="flex items-center gap-2">
                       {share.accepted_at ? (
-                        <CheckCircle className="w-4 h-4 text-green-500" />
+                        <CheckCircle className="w-4 h-4 text-primary" />
                       ) : (
                         <Clock className="w-4 h-4 text-muted-foreground" />
                       )}
                       <div>
-                        <p className="text-sm font-medium">{share.shared_with_email}</p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-sm font-semibold">{share.shared_with_email}</p>
+                        <p className="text-sm text-muted-foreground">
                           {share.accepted_at
                             ? share.encrypted_form_data
                               ? "Encrypted access granted"
@@ -263,7 +263,7 @@ export function ShareDrawer({ formData, zakatDue, calculationId, children }: Sha
 
           {/* Add new share */}
           <div className="space-y-2">
-            <p className="text-sm font-medium text-foreground">
+            <p className="text-sm font-semibold text-foreground">
               {shares.length > 0 ? "Invite another person:" : "Enter spouse's email:"}
             </p>
             <div className="flex gap-2">
@@ -276,7 +276,7 @@ export function ShareDrawer({ formData, zakatDue, calculationId, children }: Sha
                   className={emailError ? "border-destructive" : ""}
                 />
                 {emailError && (
-                  <p className="text-xs text-destructive mt-1">{emailError}</p>
+                  <p className="text-sm text-destructive mt-1">{emailError}</p>
                 )}
               </div>
               <Button
@@ -298,12 +298,12 @@ export function ShareDrawer({ formData, zakatDue, calculationId, children }: Sha
           <div className="bg-muted/30 border border-border rounded-lg p-3 space-y-2">
             <div className="flex items-start gap-2">
               <Lock className="w-4 h-4 text-primary mt-0.5 shrink-0" />
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 <strong>End-to-end encrypted:</strong> Your data is encrypted in your browser
                 and re-encrypted for your spouse. Only they can decrypt it.
               </p>
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               <strong>How it works:</strong> Your spouse signs in with Google using the email
               you specify. Their unique encryption keys will be used to secure the shared data.
             </p>

@@ -152,7 +152,7 @@ const Methodology = () => {
         </Badge>
       </div>
 
-      <Card className="bg-card border-border shadow-sm mt-4">
+      <Card className="bg-card border-border mt-4">
         <CardContent className="p-4 pt-4">
           <p className="text-sm text-muted-foreground">
             <strong className="text-foreground">Primary Influences:</strong> {header.primaryInfluences}
@@ -183,7 +183,7 @@ const Methodology = () => {
             <Card key={idx} className="border-primary/10">
               <CardHeader className="pb-2">
                 <CardTitle className="text-base flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-full bg-primary/10 text-primary text-xs flex items-center justify-center font-bold">
+                  <span className="w-6 h-6 rounded-full bg-primary/10 text-primary text-sm flex items-center justify-center font-semibold">
                     {condition.number}
                   </span>
                   {condition.title}
@@ -194,7 +194,7 @@ const Methodology = () => {
                   {condition.description}
                 </p>
                 {condition.example && (
-                  <p className="mt-3 text-xs italic text-primary">
+                  <p className="mt-3 text-sm italic text-primary">
                     {condition.example}
                   </p>
                 )}
@@ -217,26 +217,26 @@ const Methodology = () => {
             {nisab.historical.items.map((item: any, idx: number) => (
               <Card key={idx} className={cn(
                 "overflow-hidden border-border/50",
-                idx === 0 ? "bg-amber-50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900" : "bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800"
+                idx === 0 ? "bg-tertiary/10 border-tertiary/30" : "bg-muted border-border"
               )}>
                 <CardHeader>
                   <div className="flex items-center gap-3 mb-2">
                     <div className={cn(
                       "p-2 rounded-lg",
-                      idx === 0 ? "bg-amber-500/20 text-amber-700 dark:text-amber-300" : "bg-slate-500/20 text-slate-600 dark:text-slate-300"
+                      idx === 0 ? "bg-tertiary/10 text-tertiary" : "bg-muted text-muted-foreground"
                     )}>
                       {idx === 0 ? <Coins size={24} weight="duotone" /> : <CurrencyCircleDollar size={24} weight="duotone" />}
                     </div>
-                    <CardTitle className="text-xl">{item.label}</CardTitle>
+                    <CardTitle className="text-lg">{item.label}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <p className="text-sm leading-relaxed">{item.text}</p>
                   <div className="p-4 rounded-lg bg-background border border-border text-center">
-                    <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider mb-1">Modern Standard</p>
+                    <p className="text-sm text-muted-foreground font-semibold mb-1">Modern Standard</p>
                     <p className={cn(
-                      "text-2xl font-black",
-                      idx === 0 ? "text-amber-700 dark:text-amber-300" : "text-slate-700 dark:text-slate-300"
+                      "text-xl font-semibold",
+                      idx === 0 ? "text-tertiary" : "text-muted-foreground"
                     )}>{idx === 0 ? "85 grams Gold" : "595 grams Silver"}</p>
                   </div>
                 </CardContent>
@@ -244,8 +244,8 @@ const Methodology = () => {
             ))}
           </div>
 
-          <div className="p-6 rounded-xl bg-primary/5 border border-primary/10">
-            <h4 className="font-bold flex items-center gap-2 mb-2">
+          <div className="p-6 rounded-lg bg-primary/5 border border-primary/10">
+            <h4 className="font-semibold flex items-center gap-2 mb-2">
               <Scales className="text-primary" />
               Guidelines for Selection
             </h4>
@@ -298,7 +298,7 @@ const Methodology = () => {
             <CardContent className="space-y-4">
               <Text className="text-sm">{hawl.rateAdjustment.text}</Text>
               <div className="p-4 rounded bg-background border border-border text-center">
-                <code className="text-primary font-mono text-sm">{hawl.rateAdjustment.formula}</code>
+                <code className="text-primary tabular-nums text-sm">{hawl.rateAdjustment.formula}</code>
               </div>
             </CardContent>
           </Card>
@@ -310,33 +310,33 @@ const Methodology = () => {
         <SectionHeader icon={liquid.icon} number={liquid.number} title={liquid.title} intro={liquid.intro} />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="space-y-4">
-            <Heading level={4} className="text-base text-muted-foreground uppercase tracking-wider">Common Assets</Heading>
+            <Heading level={4} className="text-base text-muted-foreground">Common Assets</Heading>
             <div className="grid gap-3">
               {liquid.assets.list.map((item: any, i: number) => (
                 <div key={i} className="flex items-center gap-3 p-3 border rounded-lg bg-card text-sm">
                   <Check size={16} className="text-primary" />
-                  <span className="font-medium">{item.label}:</span>
+                  <span className="font-semibold">{item.label}:</span>
                   <span className="text-muted-foreground">{item.text}</span>
                 </div>
               ))}
             </div>
           </div>
           <div className="space-y-4">
-            <Heading level={4} className="text-base text-muted-foreground uppercase tracking-wider">Integrity of Wealth</Heading>
-            <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/10 text-sm">
-              <p className="font-bold text-destructive mb-1">{liquid.interest.title}</p>
+            <Heading level={4} className="text-base text-muted-foreground">Integrity of Wealth</Heading>
+            <div className="p-4 rounded-lg bg-destructive/5 border border-destructive/10 text-sm">
+              <p className="font-semibold text-destructive mb-1">{liquid.interest.title}</p>
               <p className="text-muted-foreground italic mb-2">"{liquid.interest.text1}"</p>
-              <p className="text-xs font-semibold">{liquid.interest.text2}</p>
+              <p className="text-sm font-semibold">{liquid.interest.text2}</p>
             </div>
-            <Card className="border-amber-200 bg-amber-50/50 dark:bg-amber-950/10">
+            <Card className="border-tertiary/30 bg-tertiary/10">
               <CardHeader className="py-3 px-4">
                 <CardTitle className="text-sm flex items-center gap-2">
-                  <WarningCircle size={18} className="text-amber-600" />
+                  <WarningCircle size={18} className="text-tertiary" />
                   Special Case: Mal Dimar
                 </CardTitle>
               </CardHeader>
               <CardContent className="px-4 pb-4">
-                <p className="text-xs leading-relaxed text-muted-foreground">
+                <p className="text-sm leading-relaxed text-muted-foreground">
                   {principles.malDimar.description} {principles.malDimar.modern}
                 </p>
               </CardContent>
@@ -349,12 +349,12 @@ const Methodology = () => {
       <section id={metals.id} className="pt-20">
         <SectionHeader icon={metals.icon} number={metals.number} title={metals.title} intro={metals.intro} />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <Card className="border-amber-200 bg-amber-50/30 dark:bg-amber-950/10">
-            <CardHeader><CardTitle className="text-base text-amber-800 dark:text-amber-300">{metals.alwaysZakatable.title}</CardTitle></CardHeader>
+          <Card className="border-tertiary/30 bg-tertiary/10">
+            <CardHeader><CardTitle className="text-base text-tertiary">{metals.alwaysZakatable.title}</CardTitle></CardHeader>
             <CardContent>
               <ul className="space-y-3">
                 {metals.alwaysZakatable.list.map((m: any, i: number) => (
-                  <li key={i} className="text-sm"><span className="font-bold">{m.label}:</span> <span className="text-muted-foreground">{m.text}</span></li>
+                  <li key={i} className="text-sm"><span className="font-semibold">{m.label}:</span> <span className="text-muted-foreground">{m.text}</span></li>
                 ))}
               </ul>
             </CardContent>
@@ -366,7 +366,7 @@ const Methodology = () => {
               <div className="grid gap-2">
                 {metals.jewelry.views.map((v: any, i: number) => (
                   <div key={i} className="p-3 rounded border text-sm">
-                    <span className="font-bold block text-primary mb-1">{v.title}</span>
+                    <span className="font-semibold block text-primary mb-1">{v.title}</span>
                     <span className="text-muted-foreground italic">"{v.text}"</span>
                   </div>
                 ))}
@@ -386,7 +386,7 @@ const Methodology = () => {
             </CardHeader>
             <CardContent className="text-sm text-muted-foreground">
               {stocks.mudir.text}
-              <div className="mt-4 p-2 bg-primary/5 border-l-2 border-primary text-foreground font-medium">
+              <div className="mt-4 p-2 bg-primary/5 border-l-2 border-primary text-foreground font-semibold">
                 {stocks.mudir.calculation}
               </div>
             </CardContent>
@@ -407,7 +407,7 @@ const Methodology = () => {
               <p className="text-sm">{stocks.rule30.description}</p>
               <div className="flex items-center gap-4">
                 <code className="bg-background px-3 py-1 rounded border text-sm">{stocks.rule30.formula}</code>
-                <span className="text-xs font-bold text-primary">{stocks.rule30.effectiveRate}</span>
+                <span className="text-sm font-semibold text-primary">{stocks.rule30.effectiveRate}</span>
               </div>
             </CardContent>
           </Card>
@@ -430,13 +430,13 @@ const Methodology = () => {
                 <p>{approach.description}</p>
                 <div className="grid md:grid-cols-2 gap-4 pt-4 border-t">
                   <div>
-                    <p className="font-bold mb-2 text-xs uppercase text-muted-foreground">Process</p>
+                    <p className="font-semibold mb-2 text-sm text-muted-foreground">Process</p>
                     <ul className="space-y-1 list-disc pl-4 text-muted-foreground">
                       {approach.steps.map((s: string, j: number) => <li key={j}>{s}</li>)}
                     </ul>
                   </div>
                   <div>
-                    <p className="font-bold mb-2 text-xs uppercase text-muted-foreground">Jurisprudence</p>
+                    <p className="font-semibold mb-2 text-sm text-muted-foreground">Jurisprudence</p>
                     <p className="italic text-muted-foreground">{approach.basis}</p>
                   </div>
                 </div>
@@ -453,26 +453,26 @@ const Methodology = () => {
           <CardContent className="pt-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               <div>
-                <h4 className="font-black text-xs uppercase tracking-widest text-muted-foreground mb-4">{crypto.classification.title}</h4>
+                <h4 className="font-semibold text-sm text-muted-foreground mb-4">{crypto.classification.title}</h4>
                 <ul className="space-y-3">
                   {crypto.classification.types.map((t: any, i: number) => (
-                    <li key={i} className="text-sm"><span className="font-bold">{t.label}:</span> <span className="text-muted-foreground">{t.text}</span></li>
+                    <li key={i} className="text-sm"><span className="font-semibold">{t.label}:</span> <span className="text-muted-foreground">{t.text}</span></li>
                   ))}
                 </ul>
               </div>
               <div>
-                <h4 className="font-black text-xs uppercase tracking-widest text-muted-foreground mb-4">{crypto.staking.title}</h4>
+                <h4 className="font-semibold text-sm text-muted-foreground mb-4">{crypto.staking.title}</h4>
                 <ul className="space-y-3">
                   {crypto.staking.types.map((t: any, i: number) => (
-                    <li key={i} className="text-sm"><span className="font-bold">{t.label}:</span> <span className="text-muted-foreground">{t.text}</span></li>
+                    <li key={i} className="text-sm"><span className="font-semibold">{t.label}:</span> <span className="text-muted-foreground">{t.text}</span></li>
                   ))}
                 </ul>
               </div>
               <div>
-                <h4 className="font-black text-xs uppercase tracking-widest text-muted-foreground mb-4">{crypto.nfts.title}</h4>
+                <h4 className="font-semibold text-sm text-muted-foreground mb-4">{crypto.nfts.title}</h4>
                 <ul className="space-y-3">
                   {crypto.nfts.types.map((t: any, i: number) => (
-                    <li key={i} className="text-sm"><span className="font-bold">{t.label}:</span> <span className="text-muted-foreground">{t.text}</span></li>
+                    <li key={i} className="text-sm"><span className="font-semibold">{t.label}:</span> <span className="text-muted-foreground">{t.text}</span></li>
                   ))}
                 </ul>
               </div>
@@ -503,26 +503,26 @@ const Methodology = () => {
       <section id={business.id} className="pt-20">
         <SectionHeader icon={business.icon} number={business.number} title={business.title} intro={business.intro} />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <Card className="border-emerald-100 bg-emerald-50/20 dark:border-emerald-900 dark:bg-emerald-950/20">
-            <CardHeader><CardTitle className="text-base text-emerald-700 dark:text-emerald-300">Include (Zakatable)</CardTitle></CardHeader>
+          <Card className="border-primary/30 bg-primary/10">
+            <CardHeader><CardTitle className="text-base text-primary">Include (Zakatable)</CardTitle></CardHeader>
             <CardContent>
               <ul className="space-y-2">
                 {business.zakatable.list.map((item: any, i: number) => (
                   <li key={i} className="text-sm flex gap-2">
-                    <Check size={14} className="text-emerald-500 mt-1 shrink-0" />
+                    <Check size={14} className="text-primary mt-1 shrink-0" />
                     <span className="text-muted-foreground"><strong className="text-foreground">{item.label}:</strong> {item.text}</span>
                   </li>
                 ))}
               </ul>
             </CardContent>
           </Card>
-          <Card className="border-slate-200">
+          <Card className="border-border">
             <CardHeader><CardTitle className="text-base text-muted-foreground">Exclude (Exempt)</CardTitle></CardHeader>
             <CardContent>
               <ul className="space-y-2">
                 {business.notZakatable.list.map((item: any, i: number) => (
                   <li key={i} className="text-sm flex gap-2">
-                    <ArrowsLeftRight size={14} className="text-slate-400 mt-1 shrink-0" rotate={90} />
+                    <ArrowsLeftRight size={14} className="text-muted-foreground mt-1 shrink-0" rotate={90} />
                     <span className="text-muted-foreground"><strong className="text-foreground">{item.label}:</strong> {item.text}</span>
                   </li>
                 ))}
@@ -538,13 +538,13 @@ const Methodology = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="space-y-6">
             <Heading level={4} className="text-base">Receivables (Owed to You)</Heading>
-            <div className="p-5 rounded-xl border border-emerald-100 bg-emerald-50/50 dark:border-emerald-900 dark:bg-emerald-950/20 space-y-2">
-              <p className="font-bold text-sm text-emerald-800 dark:text-emerald-300">{debts.receivables.good.title}</p>
-              <p className="text-xs text-muted-foreground">{debts.receivables.good.text}</p>
+            <div className="p-5 rounded-lg border border-primary/30 bg-primary/10 space-y-2">
+              <p className="font-semibold text-sm text-primary">{debts.receivables.good.title}</p>
+              <p className="text-sm text-muted-foreground">{debts.receivables.good.text}</p>
             </div>
-            <div className="p-5 rounded-xl border bg-muted/50 space-y-2">
-              <p className="font-bold text-sm text-foreground">{debts.receivables.bad.title}</p>
-              <p className="text-xs text-muted-foreground">{debts.receivables.bad.text}</p>
+            <div className="p-5 rounded-lg border bg-muted/50 space-y-2">
+              <p className="font-semibold text-sm text-foreground">{debts.receivables.bad.title}</p>
+              <p className="text-sm text-muted-foreground">{debts.receivables.bad.text}</p>
             </div>
           </div>
           <div className="space-y-6">
@@ -557,18 +557,18 @@ const Methodology = () => {
             </Card>
             <Accordion type="single" collapsible className="w-full">
               <AccordionItem value="deductions">
-                <AccordionTrigger className="text-sm font-bold">List of Common Deductions</AccordionTrigger>
+                <AccordionTrigger className="text-sm font-semibold">List of Common Deductions</AccordionTrigger>
                 <AccordionContent>
                   <div className="grid grid-cols-2 gap-4 pt-2">
                     <div>
-                      <p className="text-[10px] font-black uppercase text-emerald-700 dark:text-emerald-300 mb-2 tracking-widest">Deductible</p>
-                      <ul className="text-xs space-y-1 text-muted-foreground list-disc pl-4">
+                      <p className="text-sm font-semibold text-primary mb-2">Deductible</p>
+                      <ul className="text-sm space-y-1 text-muted-foreground list-disc pl-4">
                         {debts.deductible.list.map((l: string, i: number) => <li key={i}>{l}</li>)}
                       </ul>
                     </div>
                     <div>
-                      <p className="text-[10px] font-black uppercase text-rose-600 mb-2 tracking-widest">Non-Deductible</p>
-                      <ul className="text-xs space-y-1 text-muted-foreground list-disc pl-4">
+                      <p className="text-sm font-semibold text-destructive mb-2">Non-Deductible</p>
+                      <ul className="text-sm space-y-1 text-muted-foreground list-disc pl-4">
                         {debts.notDeductible.list.map((l: string, i: number) => <li key={i}>{l}</li>)}
                       </ul>
                     </div>
@@ -584,19 +584,19 @@ const Methodology = () => {
       <section id={trusts.id} className="pt-20">
         <SectionHeader icon={trusts.icon} number={trusts.number} title={trusts.title} intro={trusts.intro} />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <Card className="border-emerald-100">
+          <Card className="border-primary/30">
             <CardHeader><CardTitle className="text-base">{trusts.revocable.title}</CardTitle></CardHeader>
             <CardContent className="space-y-4">
-              <Badge className="bg-emerald-700 text-white hover:bg-emerald-800">{trusts.revocable.ruling}</Badge>
-              <p className="text-xs text-muted-foreground leading-relaxed">{trusts.revocable.text}</p>
+              <Badge className="bg-primary text-primary-foreground hover:bg-primary">{trusts.revocable.ruling}</Badge>
+              <p className="text-sm text-muted-foreground leading-relaxed">{trusts.revocable.text}</p>
             </CardContent>
           </Card>
           <Card className="md:col-span-2">
             <CardHeader><CardTitle className="text-base">{trusts.irrevocable.title}</CardTitle></CardHeader>
             <CardContent className="grid md:grid-cols-2 gap-4">
               {trusts.irrevocable.list.map((item: any, i: number) => (
-                <div key={i} className="p-3 rounded border border-border/50 text-xs">
-                  <p className="font-bold mb-1 text-primary">{item.label}</p>
+                <div key={i} className="p-3 rounded border border-border/50 text-sm">
+                  <p className="font-semibold mb-1 text-primary">{item.label}</p>
                   <p className="text-muted-foreground leading-relaxed">{item.text}</p>
                 </div>
               ))}
@@ -612,7 +612,7 @@ const Methodology = () => {
         <ScrollReveal>
           <div className="text-center mb-12">
             <Badge className="mb-4">Live Tool</Badge>
-            <h2 className="text-3xl font-bold mb-4 tracking-tight">Methodology Comparison Tool</h2>
+            <h2 className="text-xl font-semibold mb-4">Methodology Comparison Tool</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
               Select two methodologies below to compare their rulings on key assets side-by-side.
             </p>
@@ -631,14 +631,14 @@ const Methodology = () => {
       {/* 15. Glossary */}
       <section id="glossary">
         <ScrollReveal>
-          <Card className="border-primary/20 shadow-lg">
+          <Card className="border-primary/20">
             <CardHeader className="bg-primary/5 border-b border-primary/10">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-primary text-primary-foreground rounded-lg shadow-sm">
+                <div className="p-2 bg-primary text-primary-foreground rounded-lg">
                   <BookOpen size={24} weight="duotone" />
                 </div>
                 <div>
-                  <CardTitle className="text-2xl font-black">Unified Glossary</CardTitle>
+                  <CardTitle className="text-xl font-semibold">Unified Glossary</CardTitle>
                   <CardDescription>Essential terminology derived from Zakat jurisprudence.</CardDescription>
                 </div>
               </div>
@@ -649,15 +649,15 @@ const Methodology = () => {
                   .filter(([key]) => !['nisab', 'hawl', 'mal_dimar'].includes(key))
                   .sort(([, a], [, b]) => a.term.localeCompare(b.term))
                   .map(([, term]) => (
-                    <div key={term.term} className="p-5 rounded-2xl bg-muted/20 border border-border/50 hover:border-primary/30 transition-all group flex flex-col h-full">
+                    <div key={term.term} className="p-5 rounded-lg bg-muted/20 border border-border/50 hover:border-primary/30 transition-all group flex flex-col h-full">
                       <div className="flex items-baseline justify-between mb-3">
-                        <h4 className="font-bold text-lg text-foreground group-hover:text-primary transition-colors">{term.term}</h4>
-                        {term.phonetic && <span className="text-xs font-mono text-muted-foreground italic">{term.phonetic}</span>}
+                        <h4 className="font-semibold text-lg text-foreground group-hover:text-primary transition-colors">{term.term}</h4>
+                        {term.phonetic && <span className="text-sm tabular-nums text-muted-foreground italic">{term.phonetic}</span>}
                       </div>
                       <p className="text-sm text-balance leading-relaxed text-muted-foreground mb-4 flex-grow">{term.definition}</p>
                       {term.scholarly_note && (
                         <div className="mt-auto pt-3 border-t border-border/30">
-                          <p className="text-[10px] leading-tight italic text-primary">{term.scholarly_note}</p>
+                          <p className="text-sm leading-tight italic text-primary">{term.scholarly_note}</p>
                         </div>
                       )}
                     </div>
@@ -678,15 +678,15 @@ const Methodology = () => {
             <CardContent>
               <div className="grid md:grid-cols-2 gap-12 pt-4">
                 <div className="space-y-6">
-                  <h4 className="font-bold text-primary flex items-center gap-2">
+                  <h4 className="font-semibold text-primary flex items-center gap-2">
                     <Check /> Contemporary Sources
                   </h4>
                   <ul className="space-y-4">
                     <li className="flex gap-4">
                       <div className="mt-1 w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
                       <div className="space-y-1">
-                        <p className="text-sm font-bold text-foreground leading-none">Sheikh Joe Bradford</p>
-                        <p className="text-xs text-muted-foreground italic">
+                        <p className="text-sm font-semibold text-foreground leading-none">Sheikh Joe Bradford</p>
+                        <p className="text-sm text-muted-foreground italic">
                           &ldquo;Simple Zakat Guide&rdquo; (3rd Ed.) &mdash; Modern synthesis of classical fiqh for Western financial assets (
                           <a href="https://simplezakatguide.com/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline not-italic">simplezakatguide.com</a>
                           ).
@@ -696,28 +696,22 @@ const Methodology = () => {
                     <li className="flex gap-4">
                       <div className="mt-1 w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
                       <div className="space-y-1">
-                        <p className="text-sm font-bold text-foreground leading-none">Dr. Yusuf al-Qaradawi</p>
-                        <p className="text-xs text-muted-foreground italic">"Fiqh al-Zakah" - The definitive contemporary work on Zakat jurisprudence.</p>
+                        <p className="text-sm font-semibold text-foreground leading-none">Dr. Yusuf al-Qaradawi</p>
+                        <p className="text-sm text-muted-foreground italic">"Fiqh al-Zakah" - The definitive contemporary work on Zakat jurisprudence.</p>
                       </div>
                     </li>
                   </ul>
                 </div>
                 <div className="space-y-6">
-                  <h4 className="font-bold text-primary flex items-center gap-2">
+                  <h4 className="font-semibold text-primary flex items-center gap-2">
                     <BookOpen /> Classical Foundations
                   </h4>
-                  <Text className="text-xs text-muted-foreground leading-relaxed">
+                  <Text className="text-sm text-muted-foreground leading-relaxed">
                     ZakatFlow cross-references rules against major classical texts including Al-Mughni (Hanbali), Minhaj al-Talibin (Shafi'i), Fath al-Qadir (Hanafi), and Bidayat al-Mujtahid (Maliki).
                   </Text>
-                  <div className="mt-8 p-6 rounded-2xl bg-slate-900 text-slate-100 border border-slate-800 shadow-xl overflow-hidden relative">
-                    <div className="absolute top-0 right-0 p-4 opacity-10 rotate-12">
-                      <Warning size={64} />
-                    </div>
-                    <h5 className="font-bold text-amber-400 mb-2 flex items-center gap-2">
-                      <WarningCircle size={20} />
-                      Jurisprudential Disclaimer
-                    </h5>
-                    <p className="text-xs leading-relaxed text-slate-300">
+                  <div className="mt-8 rounded-lg bg-muted p-6">
+                    <h5 className="mb-2 font-semibold text-foreground">Ask a scholar about your own case</h5>
+                    <p className="text-muted-foreground">
                       Zakat is a religious obligation. While ZakatFlow aims for scholarly accuracy, users are encouraged to consult with their local Imam or scholar for specific complex cases.
                     </p>
                   </div>

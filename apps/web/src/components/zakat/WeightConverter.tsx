@@ -159,9 +159,9 @@ export function WeightConverter({
   return (
     <div className={cn("space-y-3", className)}>
       <div className="flex items-center gap-2">
-        <Label className="text-sm font-medium text-foreground">{label}</Label>
+        <Label className="text-sm font-semibold text-foreground">{label}</Label>
         {isHousehold && (
-          <span className="text-xs text-muted-foreground">(combined household)</span>
+          <span className="text-sm text-muted-foreground">(combined household)</span>
         )}
       </div>
       
@@ -188,7 +188,7 @@ export function WeightConverter({
             placeholder="Enter weight"
             className={cn(
               "pr-2 h-12 text-lg bg-transparent border-0 focus-visible:ring-0 focus-visible:ring-offset-0",
-              "font-mono tabular-nums"
+              "tabular-nums tabular-nums"
             )}
           />
         </motion.div>
@@ -213,7 +213,7 @@ export function WeightConverter({
         </span>
         {value > 0 && (
           <motion.span 
-            className="font-medium text-primary"
+            className="font-semibold text-primary"
             initial={{ opacity: 0, y: -5 }}
             animate={{ opacity: 1, y: 0 }}
           >

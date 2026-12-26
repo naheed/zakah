@@ -125,7 +125,7 @@ export function HouseholdMemberInput({
               >
                 <UserCircle className="w-4 h-4" weight="fill" />
                 <span>{member.name}</span>
-                <span className="text-xs opacity-70">({relationshipLabels[member.relationship]})</span>
+                <span className="text-sm opacity-70">({relationshipLabels[member.relationship]})</span>
                 {member.relationship !== 'self' && (
                   <button
                     onClick={() => handleRemoveMember(member.id)}
@@ -202,7 +202,7 @@ export function HouseholdMemberInput({
         )}
       </AnimatePresence>
       
-      <p className="text-xs text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         Track which assets belong to which household members for better organization.
       </p>
     </div>

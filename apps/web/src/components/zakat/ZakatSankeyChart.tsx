@@ -351,28 +351,28 @@ export function ZakatSankeyChart({
 
           // --- TOOLTIPS ---
           nodeTooltip={({ node }: { node: SankeyNode }) => (
-            <div className="bg-popover text-popover-foreground px-3 py-2 rounded-lg shadow-xl border border-border text-xs z-50 min-w-[160px]">
-              <div className="font-bold mb-1 border-b border-border/50 pb-1">{node.displayName || node.id}</div>
-              <div className="font-mono font-bold text-primary">
+            <div className="bg-popover text-popover-foreground px-3 py-2 rounded-lg border border-border text-sm z-50 min-w-[160px]">
+              <div className="font-semibold mb-1 border-b border-border/50 pb-1">{node.displayName || node.id}</div>
+              <div className="tabular-nums font-semibold text-primary">
                 {formatCurrency(node.value || 0, currency)}
               </div>
-              {node.isZakat && <div className="text-[10px] text-muted-foreground mt-1">Total Zakat Due</div>}
-              {node.isRetained && <div className="text-[10px] text-muted-foreground mt-1">Wealth retained after Zakat & deductions</div>}
-              {node.isExempt && <div className="text-[10px] text-muted-foreground mt-1">Assets exempt from Zakat rules</div>}
-              {node.isLiability && <div className="text-[10px] text-muted-foreground mt-1">Deducted liabilities (debts & expenses)</div>}
-              {node.isSource && <div className="text-[10px] text-muted-foreground mt-1">Gross Asset Value</div>}
+              {node.isZakat && <div className="text-sm text-muted-foreground mt-1">Total Zakat Due</div>}
+              {node.isRetained && <div className="text-sm text-muted-foreground mt-1">Wealth retained after Zakat & deductions</div>}
+              {node.isExempt && <div className="text-sm text-muted-foreground mt-1">Assets exempt from Zakat rules</div>}
+              {node.isLiability && <div className="text-sm text-muted-foreground mt-1">Deducted liabilities (debts & expenses)</div>}
+              {node.isSource && <div className="text-sm text-muted-foreground mt-1">Gross Asset Value</div>}
             </div>
           )}
 
           linkTooltip={({ link }: { link: any }) => (
-            <div className="bg-popover text-popover-foreground px-3 py-2 rounded-lg shadow-xl border border-border text-xs z-50 min-w-[180px]">
+            <div className="bg-popover text-popover-foreground px-3 py-2 rounded-lg border border-border text-sm z-50 min-w-[180px]">
               <div className="text-muted-foreground mb-1">
                 {link.assetName} → {link.target.displayName || link.target.id}
               </div>
-              <div className="font-mono font-bold text-base text-primary">
+              <div className="tabular-nums font-semibold text-base text-primary">
                 {formatCurrency(link.value, currency)}
               </div>
-              <div className="text-[10px] text-muted-foreground mt-1 italic">
+              <div className="text-sm text-muted-foreground mt-1 italic">
                 {link.type === 'zakat' && "Zakat"}
                 {link.type === 'retained' && "Retained Wealth"}
                 {link.type === 'exempt' && "Exempt Amount"}

@@ -120,7 +120,7 @@ export function PreciousMetalsStep({ data, updateData, uploadedDocuments, onDocu
             </div>
           </div>
 
-          <p className="text-xs text-muted-foreground bg-muted/30 p-3 rounded-lg">
+          <p className="text-sm text-muted-foreground bg-muted/30 p-3 rounded-lg">
             <strong>Note on Jewelry:</strong> Enter the full weight/value. If your selected methodology (e.g. Shafi'i) exempts jewelry, the calculator will automatically exclude it from your Zakat total.
           </p>
         </TabsContent>

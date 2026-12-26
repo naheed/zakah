@@ -81,13 +81,13 @@ export function MethodologySelector({
         <TooltipProvider>
             <div className={cn("space-y-3", className)}>
                 <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium text-muted-foreground">Methodology</span>
+                    <span className="text-sm font-semibold text-muted-foreground">Methodology</span>
                     <Tooltip>
                         <TooltipTrigger asChild>
                             <Info className="w-3.5 h-3.5 text-muted-foreground/60 cursor-help" />
                         </TooltipTrigger>
                         <TooltipContent side="top" className="max-w-[250px]">
-                            <p className="text-xs">
+                            <p className="text-sm">
                                 Select a specific methodology now for tailored guidance. You can compare outputs from other scholars in the final report.
                             </p>
                         </TooltipContent>
@@ -108,7 +108,7 @@ export function MethodologySelector({
                                         className={cn(
                                             // Base styles - Material 3 Expressive
                                             "relative flex items-center gap-2 px-4 py-2 rounded-full border-2 transition-all",
-                                            "text-sm font-medium",
+                                            "text-sm font-semibold",
 
                                             // Default state
                                             !isSelected && "border-border bg-card text-muted-foreground hover:bg-muted/50 hover:border-primary/30",
@@ -127,7 +127,7 @@ export function MethodologySelector({
                                     </button>
                                 </TooltipTrigger>
                                 <TooltipContent side="bottom" className="max-w-[200px]">
-                                    <p className="text-xs">{getMethodologyDescription(mode)}</p>
+                                    <p className="text-sm">{getMethodologyDescription(mode)}</p>
                                 </TooltipContent>
                             </Tooltip>
                         );
@@ -135,7 +135,7 @@ export function MethodologySelector({
                 </div>
 
                 {/* Description of selected mode */}
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                     {getMethodologyDescription(value)}
                 </p>
             </div>

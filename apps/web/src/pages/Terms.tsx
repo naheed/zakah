@@ -51,7 +51,7 @@ const TermRenderer = ({ section }: { section: TermSection }) => {
     <section id={section.id} className="scroll-mt-24">
       <ScrollReveal>
         <div className="flex items-center gap-3 mb-4">
-          <span className="flex items-center justify-center w-8 h-8 rounded-full bg-muted text-muted-foreground font-bold text-sm">
+          <span className="flex items-center justify-center w-8 h-8 rounded-full bg-muted text-muted-foreground font-semibold text-sm">
             {section.number}
           </span>
           <Heading level={2} className="mt-0 mb-0">{section.title}</Heading>

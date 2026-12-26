@@ -105,10 +105,10 @@ export function CharityRecommendations({ zakatDue, currency, className }: Charit
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.05 }}
               className={cn(
-                "group border rounded-xl transition-all overflow-hidden",
+                "group border rounded-lg transition-all overflow-hidden",
                 isExpanded 
-                  ? "border-primary/30 bg-gradient-to-br from-primary/5 to-transparent shadow-sm" 
-                  : "border-border bg-card hover:border-primary/20 hover:shadow-sm"
+                  ? "border-primary/30" 
+                  : "border-border bg-card hover:border-primary/20"
               )}
             >
               <button
@@ -117,7 +117,7 @@ export function CharityRecommendations({ zakatDue, currency, className }: Charit
                 className="w-full p-4 flex items-center gap-3 text-left"
               >
                 <div 
-                  className="p-2.5 rounded-xl shrink-0 transition-all"
+                  className="p-2.5 rounded-lg shrink-0 transition-all"
                   style={{ 
                     backgroundColor: isExpanded ? `${charity.accentColor}20` : 'hsl(var(--muted))',
                   }}
@@ -130,7 +130,7 @@ export function CharityRecommendations({ zakatDue, currency, className }: Charit
                 </div>
                 
                 <div className="flex-1 min-w-0">
-                  <span className="font-medium text-foreground">{charity.name}</span>
+                  <span className="font-semibold text-foreground">{charity.name}</span>
                   <p className="text-sm text-muted-foreground">{charity.category}</p>
                 </div>
 
@@ -195,7 +195,7 @@ export function CharityRecommendations({ zakatDue, currency, className }: Charit
         })}
       </div>
       
-      <p className="text-xs text-muted-foreground text-center pt-2">
+      <p className="text-sm text-muted-foreground text-center pt-2">
         Always verify that your Zakat reaches eligible recipients (the eight categories in Surah At-Tawbah 9:60).
       </p>
     </div>

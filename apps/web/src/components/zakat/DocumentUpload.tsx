@@ -314,9 +314,9 @@ export function DocumentUpload({
       {(existingAccounts.length > 0 || allAccounts.length > 0) && (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-medium text-muted-foreground">Use an existing account:</p>
+            <p className="text-sm font-semibold text-muted-foreground">Use an existing account:</p>
             {allAccounts.length > existingAccounts.length && (
-              <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+              <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer">
                 <input
                   type="checkbox"
                   checked={showAllAccounts}
@@ -379,12 +379,12 @@ export function DocumentUpload({
                 )}
               </>
             ) : (
-              <p className="text-xs text-muted-foreground italic">No matching accounts found. Try "Show all" or upload a new document.</p>
+              <p className="text-sm text-muted-foreground italic">No matching accounts found. Try "Show all" or upload a new document.</p>
             );
           })()}
 
           {/* Divider */}
-          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+          <div className="flex items-center gap-3 text-sm text-muted-foreground">
             <div className="flex-1 border-t border-dashed border-border" />
             <span>or upload new</span>
             <div className="flex-1 border-t border-dashed border-border" />
@@ -399,7 +399,7 @@ export function DocumentUpload({
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={cn(
-          "border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors relative overflow-hidden",
+          "border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors relative overflow-hidden",
           status === "idle" || status === "success"
             ? "border-border hover:border-primary hover:bg-primary/5"
             : "",
@@ -432,7 +432,7 @@ export function DocumentUpload({
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1.5, opacity: 0 }}
                 transition={{ duration: 0.8 }}
-                className="absolute inset-0 bg-tertiary/20 rounded-xl"
+                className="absolute inset-0 bg-tertiary/20 rounded-lg"
               />
               <div className="absolute inset-0 flex items-center justify-center">
                 <motion.div
@@ -467,7 +467,7 @@ export function DocumentUpload({
 
           <div>
             <motion.p
-              className="font-medium text-foreground"
+              className="font-semibold text-foreground"
               animate={{ y: isDragging ? -2 : 0 }}
             >
               {isDragging ? "Drop to upload" : getStatusText()}
@@ -475,7 +475,7 @@ export function DocumentUpload({
             <p className="text-sm text-muted-foreground mt-1">{description}</p>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-muted-foreground mt-2">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground mt-2">
             <FileDoc className="w-3 h-3" weight="fill" />
             <span>PDF</span>
             <span className="text-border">•</span>
@@ -483,7 +483,7 @@ export function DocumentUpload({
             <span>PNG, JPG, WebP</span>
           </div>
 
-          <p className="text-xs text-muted-foreground mt-3 max-w-xs mx-auto">
+          <p className="text-sm text-muted-foreground mt-3 max-w-xs mx-auto">
             You'll review extracted values before adding to your calculation.
           </p>
         </div>

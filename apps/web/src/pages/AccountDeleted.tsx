@@ -26,13 +26,13 @@ const AccountDeleted = () => {
     const navigate = useNavigate();
 
     return (
-        <div className="min-h-screen bg-background flex items-center justify-center p-4">
-            <Card className="w-full max-w-md shadow-lg border-2">
+        <div className="min-h-[calc(100dvh-4rem)] bg-background flex items-center justify-center p-4">
+            <Card className="w-full max-w-md border-2">
                 <CardHeader className="text-center space-y-4 pt-8">
-                    <div className="mx-auto w-16 h-16 bg-green-100 dark:bg-green-900/20 rounded-full flex items-center justify-center mb-2">
-                        <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-500" weight="fill" />
+                    <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-2">
+                        <CheckCircle className="w-8 h-8 text-primary" weight="fill" />
                     </div>
-                    <CardTitle className="text-2xl font-bold tracking-tight">Account Deleted</CardTitle>
+                    <CardTitle className="text-xl font-semibold">Account Deleted</CardTitle>
                     <CardDescription className="text-lg">
                         We're sorry to see you go.
                     </CardDescription>
@@ -52,7 +52,7 @@ const AccountDeleted = () => {
                         </p>
                         <a
                             href="mailto:naheed@vora.dev?subject=Zakah Calculator Feedback - Account Deletion"
-                            className="text-sm font-medium text-primary hover:underline inline-flex items-center gap-1"
+                            className="text-sm font-semibold text-primary hover:underline inline-flex items-center gap-1"
                         >
                             Send feedback to naheed@vora.dev
                             <ArrowRight className="w-3 h-3" />

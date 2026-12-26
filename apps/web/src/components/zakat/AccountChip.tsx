@@ -67,7 +67,7 @@ export const AccountChip = forwardRef<HTMLButtonElement, AccountChipProps>(
                 onClick={onClick}
                 className={cn(
                     // Base styles - Material 3 Expressive
-                    "relative flex flex-col items-start gap-1 p-3 rounded-2xl border-2 transition-all",
+                    "relative flex flex-col items-start gap-1 p-3 rounded-lg border-2 transition-all",
                     "min-w-[140px] max-w-[180px] text-left shrink-0",
 
                     // Default state
@@ -96,19 +96,19 @@ export const AccountChip = forwardRef<HTMLButtonElement, AccountChipProps>(
 
                 {/* Institution subtitle */}
                 {institutionName && (
-                    <p className="text-xs text-muted-foreground truncate w-full">
+                    <p className="text-sm text-muted-foreground truncate w-full">
                         {institutionName}
                     </p>
                 )}
 
                 {/* Balance */}
-                <p className="font-bold text-base text-foreground">
+                <p className="font-semibold text-base text-foreground">
                     {formatCurrency(balance)}
                 </p>
 
                 {/* Recency badge */}
                 <div className={cn(
-                    "flex items-center gap-1 text-[10px]",
+                    "flex items-center gap-1 text-sm",
                     isRecent ? "text-primary" : "text-muted-foreground"
                 )}>
                     <Clock weight="fill" className="w-3 h-3" />

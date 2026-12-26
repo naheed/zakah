@@ -76,7 +76,7 @@ export const SettingsRow = forwardRef<HTMLButtonElement | HTMLDivElement, Settin
                     <div className="flex flex-col gap-0.5 min-w-0">
                         <span
                             className={cn(
-                                "text-base font-medium",
+                                "text-base font-semibold",
                                 destructive ? "text-[var(--text-destructive)]" : "text-foreground"
                             )}
                         >
@@ -93,7 +93,7 @@ export const SettingsRow = forwardRef<HTMLButtonElement | HTMLDivElement, Settin
                 {/* Right Side: Value + Action/Chevron */}
                 <div className="flex items-center gap-3 pl-4 shrink-0 max-w-[50%]">
                     {value && (
-                        <span className="text-sm text-muted-foreground font-medium text-right">
+                        <span className="text-sm text-muted-foreground font-semibold text-right">
                             {value}
                         </span>
                     )}

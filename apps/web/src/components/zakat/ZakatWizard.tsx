@@ -47,7 +47,6 @@ import { SimpleModeToggle } from "./SimpleModeToggle";
 import { ProgressBar } from "./ProgressBar";
 import { StepNavigation } from "./StepNavigation";
 import { StepNavigatorDrawer } from "./StepNavigatorDrawer";
-import { UserMenu } from "./UserMenu";
 import { PresenceIndicator } from "./PresenceIndicator";
 import { PrivacyShield } from "@/components/vault/PrivacyShield";
 import { List, GearSix, Sun, Moon } from "@phosphor-icons/react";
@@ -56,7 +55,6 @@ import { UploadedDocument } from "@zakatflow/core";
 import { SavedCalculation } from "@/hooks/useSavedCalculations";
 import { priceSourceOf } from "@/lib/reportPrices";
 import { ActiveMethodologyIndicator } from "./ActiveMethodologyIndicator";
-import { Logo } from "./Logo";
 
 // Animation variants for step transitions
 const stepVariants = {
@@ -277,7 +275,7 @@ export function ZakatWizard() {
   // Don't render until we've loaded persisted data
   if (!isLoaded) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-[calc(100dvh-4rem)] bg-background flex items-center justify-center">
         <div className="animate-pulse text-muted-foreground">Loading...</div>
       </div>
     );
@@ -395,17 +393,12 @@ export function ZakatWizard() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-[calc(100dvh-4rem)] bg-background">
 
-
-      {/* Header with Progress - hidden on welcome page */}
       {!isWelcomePage && (
-        <div className="sticky top-0 z-10 bg-card border-b border-border">
-          <div className="max-w-4xl mx-auto px-4 py-3">
-            <div className="flex items-center gap-2 mb-2">
-              {/* Logo — home link */}
-              <Logo size="sm" className="shrink-0" onClick={() => setCurrentStepIndex(0)} />
-
+        <div className="sticky top-0 z-10 bg-background border-b border-border">
+          <div className="max-w-4xl mx-auto px-4 py-1">
+            <div className="flex items-center gap-2">
               {/* Step Navigator Button */}
               <StepNavigatorDrawer
                 steps={activeSteps.filter(s => s.id !== 'welcome')}
@@ -430,23 +423,17 @@ export function ZakatWizard() {
               </div>
 
               {/* Presence Indicator - shows other users editing */}
-
-              {/* Presence Indicator - shows other users editing */}
               {presentUsers.length > 0 && (
                 <PresenceIndicator users={presentUsers} />
               )}
 
-              {/* Header Actions */}
-              <div className="flex shrink-0 items-center sm:gap-2">
-                <PrivacyShield />
-                <UserMenu onHome={() => setCurrentStepIndex(0)} />
-              </div>
+              <PrivacyShield />
             </div>
           </div>
         </div>
       )}
 
-      <main className={`${isWelcomePage ? 'w-full' : 'max-w-4xl mx-auto px-4 py-6 pb-32'}`}>
+      <main className={`overflow-x-clip ${isWelcomePage ? 'w-full' : 'max-w-4xl mx-auto px-4 py-6 pb-32'}`}>
 
         {/* Progress Bar - In Content Flow (User Feedback) */}
         {!isWelcomePage && (
@@ -454,7 +441,6 @@ export function ZakatWizard() {
             <ProgressBar
               currentStep={progressStepIndex}
               totalSteps={progressSteps.length}
-              section={currentStep.section}
             />
           </div>
         )}

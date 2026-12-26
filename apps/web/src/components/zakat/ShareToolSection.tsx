@@ -122,11 +122,11 @@ export function ShareToolSection({ currency }: ShareToolSectionProps) {
   const shouldAnimate = stats && stats.totalReferrals > 2;
 
   return (
-    <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-transparent">
+    <Card className="border-primary/20">
       <CardHeader className="text-center pb-4">
         <div className="flex items-center justify-center gap-2 mb-2">
           <Heart className="w-5 h-5 text-primary" weight="fill" />
-          <CardTitle className="text-xl">Share & Earn Hasanat</CardTitle>
+          <CardTitle className="text-lg">Share & Earn Hasanat</CardTitle>
         </div>
         
         {/* Hadith Quote with Arabic */}
@@ -137,7 +137,7 @@ export function ShareToolSection({ currency }: ShareToolSectionProps) {
           <p className="text-sm text-muted-foreground/80 leading-relaxed font-arabic" dir="rtl">
             مَنْ دَعَا إِلَى هُدًى كَانَ لَهُ مِنَ الأَجْرِ مِثْلُ أُجُورِ مَنْ تَبِعَهُ لاَ يَنْقُصُ ذَلِكَ مِنْ أُجُورِهِمْ شَيْئًا
           </p>
-          <p className="text-xs text-muted-foreground font-medium">
+          <p className="text-sm text-muted-foreground font-semibold">
             — Prophet Muhammad ﷺ (Ṣaḥīḥ Muslim 2674)
           </p>
         </div>
@@ -217,7 +217,7 @@ export function ShareToolSection({ currency }: ShareToolSectionProps) {
               <Input
                 readOnly
                 value={inviteUrl}
-                className="font-mono text-sm bg-muted/50"
+                className="tabular-nums text-sm bg-muted/50"
               />
             )}
             <Button
@@ -252,7 +252,7 @@ export function ShareToolSection({ currency }: ShareToolSectionProps) {
                 transition={{ duration: 0.5, ease: "easeInOut" }}
               >
                 <Sparkle className="w-4 h-4 text-primary" />
-                <p className="text-sm font-medium text-foreground">
+                <p className="text-sm font-semibold text-foreground">
                   Through your shares
                 </p>
               </motion.div>
@@ -289,7 +289,7 @@ export function ShareToolSection({ currency }: ShareToolSectionProps) {
                     <span className="text-muted-foreground">Zakat calculated</span>
                   </motion.div>
                 ) : (
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-sm text-muted-foreground">
                     Refer {5 - stats.totalReferrals} more to see Zakat impact
                   </p>
                 )}

@@ -59,16 +59,16 @@ export function ReportAssetTable({ enhancedBreakdown, currency, formData }: Repo
     return (
         <section className="flex-grow mt-8">
             <div className="flex items-end justify-between mb-4">
-                <h3 className="text-sm font-bold text-foreground uppercase tracking-widest">
+                <h3 className="text-sm font-semibold text-foreground">
                     Portfolio Composition
                 </h3>
-                <span className="text-xs text-muted-foreground">Values rounded for clarity</span>
+                <span className="text-sm text-muted-foreground">Values rounded for clarity</span>
             </div>
 
             {/* Desktop Table View */}
-            <div className="hidden md:block text-sm border border-border rounded-xl overflow-hidden bg-white dark:bg-card">
+            <div className="hidden md:block text-sm border border-border rounded-lg overflow-hidden bg-white dark:bg-card">
                 <table className="w-full">
-                    <thead className="bg-muted/30 text-[10px] text-muted-foreground uppercase font-bold tracking-wider border-b border-border">
+                    <thead className="bg-muted/30 text-sm text-muted-foreground font-semibold border-b border-border">
                         <tr>
                             <th className="px-4 py-3 text-left w-5/12 font-semibold">Asset Class</th>
                             <th className="px-4 py-3 text-right w-2/12 font-semibold">Gross Value</th>
@@ -87,26 +87,26 @@ export function ReportAssetTable({ enhancedBreakdown, currency, formData }: Repo
                                                     <Icon weight="duotone" className="text-lg" />
                                                 </div>
                                                 <div>
-                                                    <div className="font-bold text-foreground">{item.name}</div>
-                                                    <div className="text-[11px] text-muted-foreground mt-0.5">
+                                                    <div className="font-semibold text-foreground">{item.name}</div>
+                                                    <div className="text-sm text-muted-foreground mt-0.5">
                                                         {item.zakatablePercent === 1 ? 'Fully Zakatable' : item.zakatablePercent === 0 ? 'Exempt' : `${formatPercent(item.zakatablePercent ?? 0)} Zakatable`}
                                                     </div>
                                                 </div>
                                             </div>
                                         </td>
-                                        <td className="px-4 py-3.5 text-right font-mono text-muted-foreground">
+                                        <td className="px-4 py-3.5 text-right tabular-nums text-muted-foreground">
                                             {formatCurrency(item.value ?? 0, currency, 0)}
                                         </td>
                                         <td className="px-2 py-3.5 text-center">
                                             {item.zakatablePercent === 1 ? (
-                                                <span className="font-bold text-muted-foreground text-xs">100%</span>
+                                                <span className="font-semibold text-muted-foreground text-sm">100%</span>
                                             ) : (
-                                                <span className="px-2 py-0.5 bg-primary/10 text-primary rounded text-[10px] font-bold">
+                                                <span className="px-2 py-0.5 bg-primary/10 text-primary rounded text-sm font-semibold">
                                                     {formatPercent(item.zakatablePercent ?? 0)}
                                                 </span>
                                             )}
                                         </td>
-                                        <td className="px-4 py-3.5 text-right font-bold text-foreground">
+                                        <td className="px-4 py-3.5 text-right font-semibold text-foreground">
                                             {formatCurrency(item.zakatableAmount ?? 0, currency, 0)}
                                         </td>
                                     </tr>
@@ -121,24 +121,24 @@ export function ReportAssetTable({ enhancedBreakdown, currency, formData }: Repo
                                                 <Icon weight="duotone" className="text-lg" />
                                             </div>
                                             <div>
-                                                <div className="font-bold text-foreground">{cat.label}</div>
-                                                <div className="text-[11px] text-muted-foreground mt-0.5">{ruling}</div>
+                                                <div className="font-semibold text-foreground">{cat.label}</div>
+                                                <div className="text-sm text-muted-foreground mt-0.5">{ruling}</div>
                                             </div>
                                         </div>
                                     </td>
-                                    <td className="px-4 py-3.5 text-right font-mono text-muted-foreground">
+                                    <td className="px-4 py-3.5 text-right tabular-nums text-muted-foreground">
                                         {formatCurrency(cat.total, currency, 0)}
                                     </td>
                                     <td className="px-2 py-3.5 text-center">
                                         {cat.zakatablePercent === 1 ? (
-                                            <span className="font-bold text-muted-foreground text-xs">100%</span>
+                                            <span className="font-semibold text-muted-foreground text-sm">100%</span>
                                         ) : (
-                                            <span className="px-2 py-0.5 bg-primary/10 text-primary rounded text-[10px] font-bold">
+                                            <span className="px-2 py-0.5 bg-primary/10 text-primary rounded text-sm font-semibold">
                                                 {formatPercent(cat.zakatablePercent)}
                                             </span>
                                         )}
                                     </td>
-                                    <td className="px-4 py-3.5 text-right font-bold text-foreground">
+                                    <td className="px-4 py-3.5 text-right font-semibold text-foreground">
                                         {formatCurrency(cat.zakatableAmount ?? 0, currency, 0)}
                                     </td>
                                 </tr>
@@ -153,15 +153,15 @@ export function ReportAssetTable({ enhancedBreakdown, currency, formData }: Repo
                 {rows.flatMap(({ key, cat, Icon, ruling }) => {
                     if (key === 'preciousMetals' && cat.items && cat.items.length > 0) {
                         return cat.items.map((item, idx) => (
-                            <div key={`${key}-${idx}`} className="bg-card border border-border rounded-xl p-4 flex flex-col gap-4 shadow-sm">
+                            <div key={`${key}-${idx}`} className="bg-card border border-border rounded-lg p-4 flex flex-col gap-4">
                                 {/* Header */}
                                 <div className="flex items-center gap-3 border-b border-border/50 pb-3">
                                     <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-muted text-muted-foreground">
-                                        <Icon weight="duotone" className="text-xl" />
+                                        <Icon weight="duotone" className="text-lg" />
                                     </div>
                                     <div>
-                                        <div className="font-bold text-foreground text-base">{item.name}</div>
-                                        <div className="text-xs text-muted-foreground">
+                                        <div className="font-semibold text-foreground text-base">{item.name}</div>
+                                        <div className="text-sm text-muted-foreground">
                                             {item.zakatablePercent === 1 ? 'Fully Zakatable' : item.zakatablePercent === 0 ? 'Exempt' : `${formatPercent(item.zakatablePercent ?? 0)} Zakatable`}
                                         </div>
                                     </div>
@@ -169,15 +169,15 @@ export function ReportAssetTable({ enhancedBreakdown, currency, formData }: Repo
 
                                 {/* Stats Grid */}
                                 <div className="grid grid-cols-2 gap-y-2 text-sm">
-                                    <div className="text-muted-foreground text-xs uppercase font-bold tracking-wider">Gross</div>
-                                    <div className="text-right font-mono text-muted-foreground">{formatCurrency(item.value ?? 0, currency, 0)}</div>
+                                    <div className="text-muted-foreground text-sm font-semibold">Gross</div>
+                                    <div className="text-right tabular-nums text-muted-foreground">{formatCurrency(item.value ?? 0, currency, 0)}</div>
 
-                                    <div className="text-muted-foreground text-xs uppercase font-bold tracking-wider">Weight</div>
+                                    <div className="text-muted-foreground text-sm font-semibold">Weight</div>
                                     <div className="text-right">
                                         {item.zakatablePercent === 1 ? (
-                                            <span className="font-bold text-muted-foreground text-xs">100%</span>
+                                            <span className="font-semibold text-muted-foreground text-sm">100%</span>
                                         ) : (
-                                            <span className="px-2 py-0.5 bg-primary/10 text-primary rounded text-[10px] font-bold">
+                                            <span className="px-2 py-0.5 bg-primary/10 text-primary rounded text-sm font-semibold">
                                                 {formatPercent(item.zakatablePercent ?? 0)}
                                             </span>
                                         )}
@@ -185,7 +185,7 @@ export function ReportAssetTable({ enhancedBreakdown, currency, formData }: Repo
 
                                     <div className="col-span-2 border-t border-border/50 my-1"></div>
 
-                                    <div className="text-right font-bold text-primary text-base">
+                                    <div className="text-right font-semibold text-primary text-base">
                                         {formatCurrency(item.zakatableAmount ?? 0, currency, 0)}
                                     </div>
                                 </div>
@@ -194,29 +194,29 @@ export function ReportAssetTable({ enhancedBreakdown, currency, formData }: Repo
                     }
 
                     return (
-                        <div key={key} className="bg-card border border-border rounded-xl p-4 flex flex-col gap-4 shadow-sm">
+                        <div key={key} className="bg-card border border-border rounded-lg p-4 flex flex-col gap-4">
                             {/* Header */}
                             <div className="flex items-center gap-3 border-b border-border/50 pb-3">
                                 <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-muted text-muted-foreground">
-                                    <Icon weight="duotone" className="text-xl" />
+                                    <Icon weight="duotone" className="text-lg" />
                                 </div>
                                 <div>
-                                    <div className="font-bold text-foreground text-base">{cat.label}</div>
-                                    <div className="text-xs text-muted-foreground">{ruling}</div>
+                                    <div className="font-semibold text-foreground text-base">{cat.label}</div>
+                                    <div className="text-sm text-muted-foreground">{ruling}</div>
                                 </div>
                             </div>
 
                             {/* Stats Grid */}
                             <div className="grid grid-cols-2 gap-y-2 text-sm">
-                                <div className="text-muted-foreground text-xs uppercase font-bold tracking-wider">Gross</div>
-                                <div className="text-right font-mono text-muted-foreground">{formatCurrency(cat.total, currency, 0)}</div>
+                                <div className="text-muted-foreground text-sm font-semibold">Gross</div>
+                                <div className="text-right tabular-nums text-muted-foreground">{formatCurrency(cat.total, currency, 0)}</div>
 
-                                <div className="text-muted-foreground text-xs uppercase font-bold tracking-wider">Weight</div>
+                                <div className="text-muted-foreground text-sm font-semibold">Weight</div>
                                 <div className="text-right">
                                     {cat.zakatablePercent === 1 ? (
-                                        <span className="font-bold text-muted-foreground text-xs">100%</span>
+                                        <span className="font-semibold text-muted-foreground text-sm">100%</span>
                                     ) : (
-                                        <span className="px-2 py-0.5 bg-primary/10 text-primary rounded text-[10px] font-bold">
+                                        <span className="px-2 py-0.5 bg-primary/10 text-primary rounded text-sm font-semibold">
                                             {formatPercent(cat.zakatablePercent)}
                                         </span>
                                     )}
@@ -224,8 +224,8 @@ export function ReportAssetTable({ enhancedBreakdown, currency, formData }: Repo
 
                                 <div className="col-span-2 border-t border-border/50 my-1"></div>
 
-                                <div className="text-foreground font-bold">Zakatable Portion</div>
-                                <div className="text-right font-bold text-primary text-base">
+                                <div className="text-foreground font-semibold">Zakatable Portion</div>
+                                <div className="text-right font-semibold text-primary text-base">
                                     {formatCurrency(cat.zakatableAmount ?? 0, currency, 0)}
                                 </div>
                             </div>
@@ -235,7 +235,7 @@ export function ReportAssetTable({ enhancedBreakdown, currency, formData }: Repo
             </div>
 
             {rows.length === 0 && (
-                <div className="p-8 text-center text-muted-foreground border border-dashed border-border rounded-xl">
+                <div className="p-8 text-center text-muted-foreground border border-dashed border-border rounded-lg">
                     No assets added.
                 </div>
             )}

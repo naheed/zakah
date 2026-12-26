@@ -70,11 +70,11 @@ export function CategorySelectionStep({ data, updateData, questionNumber }: Cate
         {/* Header */}
         <div className="space-y-3">
           {questionNumber && (
-            <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-primary/10 text-primary text-sm font-medium">
+            <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-primary/10 text-primary text-sm font-semibold">
               {questionNumber}
             </span>
           )}
-          <h2 className="text-2xl font-serif font-semibold text-foreground">
+          <h2 className="text-xl font-semibold text-foreground">
             {categoriesContent.title}
           </h2>
           <p className="text-muted-foreground">
@@ -84,10 +84,10 @@ export function CategorySelectionStep({ data, updateData, questionNumber }: Cate
 
         {/* Assist Chips - Always Included (Muted) */}
         <div className="space-y-3">
-          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+          <p className="text-sm font-semibold text-muted-foreground">
             We'll always ask about
           </p>
-          <div className="flex flex-wrap gap-2 p-3 rounded-xl bg-surface-container-low">
+          <div className="flex flex-wrap gap-2 p-3 rounded-lg bg-surface-container-low">
             {defaultCategories.map((category) => (
               <div
                 key={category.label}
@@ -104,7 +104,7 @@ export function CategorySelectionStep({ data, updateData, questionNumber }: Cate
         {/* Filter Chips - Optional Categories */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+            <p className="text-sm font-semibold text-muted-foreground">
               Do any of these apply?
             </p>
             <AnimatePresence>
@@ -114,7 +114,7 @@ export function CategorySelectionStep({ data, updateData, questionNumber }: Cate
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.8 }}
                   transition={springConfig}
-                  className="text-xs font-medium bg-tertiary/15 text-tertiary px-2.5 py-1 rounded-full"
+                  className="text-sm font-semibold bg-tertiary/15 text-tertiary px-2.5 py-1 rounded-full"
                 >
                   {selectedCount} selected
                 </motion.span>
@@ -137,7 +137,7 @@ export function CategorySelectionStep({ data, updateData, questionNumber }: Cate
                   whileTap={{ scale: 0.99 }}
                   onClick={() => updateData({ [category.id]: !isSelected })}
                   className={cn(
-                    "relative flex items-start gap-4 p-4 rounded-xl border-2 text-left transition-all",
+                    "relative flex items-start gap-4 p-4 rounded-lg border-2 text-left transition-all",
                     "min-h-[80px] touch-manipulation",
                     "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                     isSelected
@@ -162,12 +162,12 @@ export function CategorySelectionStep({ data, updateData, questionNumber }: Cate
                   {/* Content */}
                   <div className="flex-1 min-w-0">
                     <div className={cn(
-                      "font-medium text-sm",
+                      "font-semibold text-sm",
                       isSelected ? "text-primary" : "text-foreground"
                     )}>
                       {category.label}
                     </div>
-                    <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                    <p className="text-sm text-muted-foreground mt-0.5 leading-relaxed">
                       {category.description}
                     </p>
                   </div>

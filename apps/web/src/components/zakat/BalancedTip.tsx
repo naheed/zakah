@@ -58,22 +58,22 @@ export function BalancedTip({
 
     const colorClasses = {
         tip: {
-            bg: "bg-amber-50 dark:bg-amber-950/30",
-            border: "border-amber-200 dark:border-amber-800",
-            icon: "text-amber-600 dark:text-amber-400",
-            accent: "border-l-amber-400",
+            bg: "bg-tertiary/10",
+            border: "border-tertiary/30",
+            icon: "text-tertiary",
+            accent: "border-l-tertiary/30",
         },
         info: {
-            bg: "bg-blue-50 dark:bg-blue-950/30",
-            border: "border-blue-200 dark:border-blue-800",
-            icon: "text-blue-600 dark:text-blue-400",
-            accent: "border-l-blue-400",
+            bg: "bg-muted",
+            border: "border-border",
+            icon: "text-muted-foreground",
+            accent: "border-l-border",
         },
         warning: {
-            bg: "bg-orange-50 dark:bg-orange-950/30",
-            border: "border-orange-200 dark:border-orange-800",
-            icon: "text-orange-600 dark:text-orange-400",
-            accent: "border-l-orange-400",
+            bg: "bg-tertiary/10",
+            border: "border-tertiary/30",
+            icon: "text-tertiary",
+            accent: "border-l-tertiary/30",
         },
     };
 
@@ -144,7 +144,7 @@ export function BalancedTip({
                                     </p>
                                 )}
                                 {source && (
-                                    <p className="text-xs text-muted-foreground/70 italic">
+                                    <p className="text-sm text-muted-foreground/70 italic">
                                         Source: {source}
                                     </p>
                                 )}

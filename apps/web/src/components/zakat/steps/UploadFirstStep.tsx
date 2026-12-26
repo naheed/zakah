@@ -46,7 +46,7 @@ export function UploadFirstStep({ onNext }: UploadFirstStepProps) {
                 emoji={<UploadSimple className="w-8 h-8 text-primary" weight="duotone" />}
             />
 
-            <div className="bg-card border rounded-xl p-6 shadow-sm">
+            <div className="bg-card border rounded-lg p-6">
                 <BatchUploadDropzone onUploadComplete={handleUploadComplete} />
             </div>
 

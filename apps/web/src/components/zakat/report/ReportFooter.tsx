@@ -49,16 +49,16 @@ export function ReportFooter({ interestToPurify, dividendsToPurify, currency, za
 
             {/* Purification (Gentle) */}
             {totalPurification > 0 && (
-                <div className="bg-amber-50 dark:bg-amber-950/20 rounded-xl p-5 border border-amber-100 dark:border-amber-900/30">
-                    <div className="flex items-center gap-2 mb-2 text-amber-700 dark:text-amber-500">
+                <div className="bg-tertiary/10 rounded-lg p-5 border border-tertiary/30">
+                    <div className="flex items-center gap-2 mb-2 text-tertiary">
                         <Sparkle weight="fill" className="w-4 h-4" />
-                        <span className="text-xs font-bold uppercase tracking-wider">Cleansing Your Portfolio</span>
+                        <span className="text-sm font-semibold">Cleansing Your Portfolio</span>
                     </div>
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <p className="text-sm text-amber-900 dark:text-amber-200 leading-relaxed max-w-2xl">
-                            Your investments generated <span className="font-bold">{formatCurrency(totalPurification, currency)}</span> in incidental earnings (interest/dividends). Re-channeling this amount to charity purifies your remaining wealth.
+                        <p className="text-sm text-tertiary leading-relaxed max-w-2xl">
+                            Your investments generated <span className="font-semibold">{formatCurrency(totalPurification, currency)}</span> in incidental earnings (interest/dividends). Re-channeling this amount to charity purifies your remaining wealth.
                         </p>
-                        <div className="text-[10px] text-amber-700 dark:text-amber-500 font-medium opacity-75 shrink-0 bg-amber-100/50 dark:bg-amber-900/40 px-3 py-1.5 rounded-full">
+                        <div className="text-sm text-tertiary font-semibold opacity-75 shrink-0 bg-tertiary/10 px-3 py-1.5 rounded-full">
                             *Recommended: Give to general relief (Sadaqah)
                         </div>
                     </div>
@@ -68,7 +68,7 @@ export function ReportFooter({ interestToPurify, dividendsToPurify, currency, za
             {/* Track Donations CTA */}
             <Link
                 to={donationsUrl}
-                className="block bg-primary/5 hover:bg-primary/10 border border-primary/20 rounded-xl p-5 transition-colors group"
+                className="block bg-primary/5 hover:bg-primary/10 border border-primary/20 rounded-lg p-5 transition-colors group"
             >
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -85,28 +85,28 @@ export function ReportFooter({ interestToPurify, dividendsToPurify, currency, za
             </Link>
 
             {/* Feedback Loop */}
-            <div className="bg-muted/50 rounded-xl p-6 text-center border border-border/50">
+            <div className="bg-muted/50 rounded-lg p-6 text-center border border-border/50">
                 {!feedbackSent ? (
                     <>
-                        <p className="text-sm font-medium text-foreground mb-4">How was your experience?</p>
+                        <p className="text-sm font-semibold text-foreground mb-4">How was your experience?</p>
                         <div className="flex items-center justify-center gap-4 mb-4">
                             <button
                                 onClick={() => handleFeedback('love')}
-                                className="text-2xl hover:scale-110 transition-transform cursor-pointer focus:outline-none"
+                                className="text-xl hover:scale-110 transition-transform cursor-pointer focus:outline-none"
                                 aria-label="Love it"
                             >
                                 😍
                             </button>
                             <button
                                 onClick={() => handleFeedback('good')}
-                                className="text-2xl hover:scale-110 transition-transform cursor-pointer focus:outline-none"
+                                className="text-xl hover:scale-110 transition-transform cursor-pointer focus:outline-none"
                                 aria-label="Good"
                             >
                                 🙂
                             </button>
                             <button
                                 onClick={() => handleFeedback('okay')}
-                                className="text-2xl hover:scale-110 transition-transform cursor-pointer focus:outline-none"
+                                className="text-xl hover:scale-110 transition-transform cursor-pointer focus:outline-none"
                                 aria-label="Okay"
                             >
                                 😐
@@ -114,7 +114,7 @@ export function ReportFooter({ interestToPurify, dividendsToPurify, currency, za
                         </div>
                     </>
                 ) : (
-                    <p className="text-sm font-medium text-primary mb-4 p-2 bg-primary/10 rounded-lg inline-block">
+                    <p className="text-sm font-semibold text-primary mb-4 p-2 bg-primary/10 rounded-lg inline-block">
                         Thank you for your feedback!
                     </p>
                 )}
@@ -126,7 +126,7 @@ export function ReportFooter({ interestToPurify, dividendsToPurify, currency, za
                     className="inline-block"
                     onClick={() => trackEvent('Feedback', AnalyticsEvents.FEEDBACK.SURVEY_CLICK)}
                 >
-                    <p className="text-xs text-primary hover:underline flex items-center justify-center gap-1">
+                    <p className="text-sm text-primary hover:underline flex items-center justify-center gap-1">
                         Take our 3-5 min survey <ArrowRight className="w-3 h-3" />
                     </p>
                 </Link>
@@ -139,7 +139,7 @@ export function ReportFooter({ interestToPurify, dividendsToPurify, currency, za
 
             <div className="text-center mt-4 border-t border-border/50 pt-8">
                 <p className="text-sm font-arabic text-muted-foreground mb-1">تقبل الله منا ومنكم صالح الأعمال</p>
-                <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-widest">Empowering your spiritual journey • ZakatFlow 2026</p>
+                <p className="text-sm text-muted-foreground font-semibold">Empowering your spiritual journey • ZakatFlow 2026</p>
             </div>
         </footer>
     );

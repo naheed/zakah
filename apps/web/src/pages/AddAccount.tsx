@@ -15,12 +15,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { PageTitle } from '@/components/layout/PageTitle';
 import { useState, useEffect } from 'react';
 import { toDay } from '@zakatflow/core';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
-    ArrowLeft,
     UploadSimple,
     PencilSimple,
     Link,
@@ -125,7 +125,7 @@ export default function AddAccount() {
 
     if (authLoading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-background">
+            <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center bg-background">
                 <Spinner className="w-8 h-8 animate-spin text-primary" />
             </div>
         );
@@ -133,34 +133,22 @@ export default function AddAccount() {
 
     if (!user) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-background">
+            <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center bg-background">
                 <Spinner className="w-8 h-8 animate-spin text-primary" />
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-background">
+        <div className="min-h-[calc(100dvh-4rem)] bg-background">
             <Helmet>
                 <title>Add Account - ZakatFlow</title>
                 <link rel="canonical" href={getPrimaryUrl('/assets/add')} />
             </Helmet>
 
-            {/* Header */}
-            <header className="border-b border-border bg-card">
-                <div className="max-w-2xl mx-auto px-4 py-4 flex items-center gap-4">
-                    <Button variant="ghost" size="icon" onClick={() => navigate('/assets')}>
-                        <ArrowLeft className="w-5 h-5" />
-                    </Button>
-                    <div>
-                        <h1 className="text-xl font-bold text-foreground">Add Account</h1>
-                        <p className="text-sm text-muted-foreground">Connect a new financial account</p>
-                    </div>
-                </div>
-            </header>
-
             {/* Content */}
             <main className="max-w-2xl mx-auto px-4 py-8">
+                <PageTitle title="Add an account" parent={{ to: "/assets", label: "Accounts" }} />
                 {method === 'select' && (
                     <div className="space-y-4">
                         <MethodCard
@@ -206,7 +194,7 @@ export default function AddAccount() {
                                     <label htmlFor="file-upload" className="cursor-pointer">
                                         <div className="space-y-2">
                                             <FileText className="w-8 h-8 mx-auto text-muted-foreground" />
-                                            <p className="font-medium">Click to upload</p>
+                                            <p className="font-semibold">Click to upload</p>
                                             <p className="text-sm text-muted-foreground">PDF, PNG, JPG, WebP up to 10MB</p>
                                         </div>
                                     </label>
@@ -235,16 +223,16 @@ export default function AddAccount() {
                             )}
 
                             {extractionFlow.isSuccess && (
-                                <div className="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg text-center">
-                                    <p className="font-medium text-green-800 dark:text-green-200">
+                                <div className="p-4 bg-primary/10 border border-primary/30 rounded-lg text-center">
+                                    <p className="font-semibold text-primary">
                                         ✓ Account saved successfully!
                                     </p>
                                 </div>
                             )}
 
                             {extractionFlow.isError && (
-                                <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
-                                    <p className="font-medium text-red-800 dark:text-red-200">
+                                <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-lg">
+                                    <p className="font-semibold text-destructive">
                                         Error: {extractionFlow.error}
                                     </p>
                                     <Button variant="outline" size="sm" className="mt-2" onClick={extractionFlow.reset}>

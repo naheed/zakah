@@ -33,8 +33,8 @@ export function HistoricalNisabLookup() {
     const goldNisab = nisabData ? calculateNisab(nisabData.silver_price, nisabData.gold_price, 'gold') : 0;
 
     return (
-        <div className="p-6 border rounded-xl space-y-4 bg-card">
-            <h3 className="text-lg font-medium">Historical Niṣāb Lookup</h3>
+        <div className="p-6 border rounded-lg space-y-4 bg-card">
+            <h3 className="text-lg font-semibold">Historical Niṣāb Lookup</h3>
             <div className="flex flex-col gap-2">
                 <label className="text-sm text-muted-foreground">Select a Date</label>
                 <Popover>
@@ -71,13 +71,13 @@ export function HistoricalNisabLookup() {
                     <div className="grid gap-4 md:grid-cols-2">
                         <div className="p-4 rounded-lg bg-secondary/10 border border-secondary/20">
                             <p className="text-sm text-muted-foreground">Silver Standard (Recommended)</p>
-                            <p className="text-2xl font-bold text-foreground">{formatCurrency(silverNisab)}</p>
-                            <p className="text-xs text-muted-foreground mt-1">Price: {formatCurrency(nisabData.silver_price, 'USD', 2)}/oz</p>
+                            <p className="text-xl font-semibold text-foreground">{formatCurrency(silverNisab)}</p>
+                            <p className="text-sm text-muted-foreground mt-1">Price: {formatCurrency(nisabData.silver_price, 'USD', 2)}/oz</p>
                         </div>
                         <div className="p-4 rounded-lg bg-primary/10 border border-primary/20">
                             <p className="text-sm text-muted-foreground">Gold Standard</p>
-                            <p className="text-2xl font-bold text-primary">{formatCurrency(goldNisab)}</p>
-                            <p className="text-xs text-muted-foreground mt-1">Price: {formatCurrency(nisabData.gold_price, 'USD', 2)}/oz</p>
+                            <p className="text-xl font-semibold text-primary">{formatCurrency(goldNisab)}</p>
+                            <p className="text-sm text-muted-foreground mt-1">Price: {formatCurrency(nisabData.gold_price, 'USD', 2)}/oz</p>
                         </div>
                     </div>
                 ) : (

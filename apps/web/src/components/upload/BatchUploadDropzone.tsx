@@ -79,7 +79,7 @@ export function BatchUploadDropzone({ onUploadComplete }: BatchUploadDropzonePro
             <div
                 {...getRootProps()}
                 className={cn(
-                    "border-2 border-dashed rounded-xl p-8 text-center transition-all cursor-pointer",
+                    "border-2 border-dashed rounded-lg p-8 text-center transition-all cursor-pointer",
                     isDragActive ? "border-primary bg-primary/5" : "border-border hover:border-primary/50",
                     (isUploading || isSuccess) && "pointer-events-none opacity-50"
                 )}
@@ -89,7 +89,7 @@ export function BatchUploadDropzone({ onUploadComplete }: BatchUploadDropzonePro
                 <div className="flex flex-col items-center gap-4">
                     <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center">
                         {isSuccess ? (
-                            <CheckCircle className="w-8 h-8 text-green-500" weight="fill" />
+                            <CheckCircle className="w-8 h-8 text-primary" weight="fill" />
                         ) : isUploading ? (
                             <Spinner className="w-8 h-8 text-primary animate-spin" />
                         ) : (
@@ -111,7 +111,7 @@ export function BatchUploadDropzone({ onUploadComplete }: BatchUploadDropzonePro
             {/* Progress Bar */}
             {isUploading && (
                 <div className="space-y-2">
-                    <div className="flex justify-between text-xs text-muted-foreground">
+                    <div className="flex justify-between text-sm text-muted-foreground">
                         <span>Analyzing...</span>
                         <span>{Math.round(progress)}%</span>
                     </div>
@@ -122,17 +122,17 @@ export function BatchUploadDropzone({ onUploadComplete }: BatchUploadDropzonePro
             {/* File List */}
             {files.length > 0 && (
                 <div className="space-y-3">
-                    <h4 className="text-sm font-medium text-muted-foreground">Files ({files.length})</h4>
+                    <h4 className="text-sm font-semibold text-muted-foreground">Files ({files.length})</h4>
                     <div className="space-y-2">
                         {files.map((file, idx) => (
-                            <div key={idx} className="flex items-center justify-between p-3 bg-card border rounded-lg shadow-sm">
+                            <div key={idx} className="flex items-center justify-between p-3 bg-card border rounded-lg">
                                 <div className="flex items-center gap-3">
-                                    <div className="p-2 bg-muted rounded-md">
+                                    <div className="p-2 bg-muted rounded-lg">
                                         <FilePdf className="w-5 h-5 text-primary" weight="duotone" />
                                     </div>
                                     <div>
-                                        <p className="text-sm font-medium truncate max-w-[200px]">{file.name}</p>
-                                        <p className="text-xs text-muted-foreground">{(file.size / 1024).toFixed(0)} KB</p>
+                                        <p className="text-sm font-semibold truncate max-w-[200px]">{file.name}</p>
+                                        <p className="text-sm text-muted-foreground">{(file.size / 1024).toFixed(0)} KB</p>
                                     </div>
                                 </div>
                                 {!isUploading && !isSuccess && (

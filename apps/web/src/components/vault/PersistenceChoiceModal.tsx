@@ -53,7 +53,7 @@ export function PersistenceChoiceModal({ open, onSelect, onDismiss, isInitializi
                     <div className="mx-auto mb-4 w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
                         <Shield weight="duotone" className="w-6 h-6 text-primary" />
                     </div>
-                    <DialogTitle className="text-center text-xl">Secure Your Data</DialogTitle>
+                    <DialogTitle className="text-center text-lg">Secure Your Data</DialogTitle>
                     <DialogDescription className="text-center">
                         Choose how you want to save your Zakat calculations and donations.
                     </DialogDescription>
@@ -80,7 +80,7 @@ export function PersistenceChoiceModal({ open, onSelect, onDismiss, isInitializi
                                 <DeviceMobile weight="duotone" className="w-5 h-5 text-primary" />
                             </div>
                             <div>
-                                <h3 className="font-medium text-foreground">This Device Only</h3>
+                                <h3 className="font-semibold text-foreground">This Device Only</h3>
                                 <p className="text-sm text-muted-foreground mt-1">
                                     Data stays on this browser. Private by default.
                                 </p>
@@ -108,7 +108,7 @@ export function PersistenceChoiceModal({ open, onSelect, onDismiss, isInitializi
                                 <Cloud weight="duotone" className="w-5 h-5 text-primary" />
                             </div>
                             <div>
-                                <h3 className="font-medium text-foreground">Sync Across Devices</h3>
+                                <h3 className="font-semibold text-foreground">Sync Across Devices</h3>
                                 <p className="text-sm text-muted-foreground mt-1">
                                     Access from any device. Requires sign-in.
                                 </p>
@@ -118,7 +118,7 @@ export function PersistenceChoiceModal({ open, onSelect, onDismiss, isInitializi
                 </div>
 
                 {/* Security Note */}
-                <div className="text-xs text-muted-foreground text-center bg-muted/50 p-3 rounded-lg">
+                <div className="text-sm text-muted-foreground text-center bg-muted/50 p-3 rounded-lg">
                     <Shield weight="fill" className="w-4 h-4 inline mr-1 text-primary" />
                     Your data is <strong>encrypted before it leaves this browser</strong>. With sync, the key is kept in your account. You can lock it with a recovery phrase in Settings.
                 </div>

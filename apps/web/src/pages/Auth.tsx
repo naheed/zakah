@@ -23,7 +23,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { Spinner, Shield, Lock, Eye } from '@phosphor-icons/react';
-import { Logo } from '@/components/zakat/Logo';
 import { getPrimaryUrl } from '@/lib/domainConfig';
 
 export default function Auth() {
@@ -51,14 +50,14 @@ export default function Auth() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center bg-background">
         <Spinner className="w-8 h-8 animate-spin text-primary" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
+    <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center bg-background p-4">
       <Helmet>
         <title>Sign In | ZakatFlow</title>
         <meta name="description" content="Sign in securely to save and access your Zakat calculations. Your data is encrypted in your browser before storage." />
@@ -67,21 +66,19 @@ export default function Auth() {
       </Helmet>
       <Card className="w-full max-w-md">
         <CardHeader className="text-center space-y-3">
-          <div className="flex justify-center">
-            <Logo size="lg" />
-          </div>
+          <h1 className="text-xl font-semibold">Sign in</h1>
           <p className="text-sm text-muted-foreground">
             Sign in securely to save and access your Zakat calculations.
           </p>
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Security features */}
-          <div className="bg-muted/50 border border-border rounded-xl p-4 space-y-3">
+          <div className="bg-muted/50 border border-border rounded-lg p-4 space-y-3">
             <div className="flex items-start gap-3">
               <Lock className="w-5 h-5 text-primary mt-0.5" />
               <div>
-                <p className="font-medium text-sm text-foreground">Encrypted before storage</p>
-                <p className="text-xs text-muted-foreground">
+                <p className="font-semibold text-sm text-foreground">Encrypted before storage</p>
+                <p className="text-sm text-muted-foreground">
                   Saved calculations, assets, donations and bank connection details are encrypted in your browser before storage. We only store encrypted data.
                 </p>
               </div>
@@ -89,8 +86,8 @@ export default function Auth() {
             <div className="flex items-start gap-3">
               <Eye className="w-5 h-5 text-primary mt-0.5" />
               <div>
-                <p className="font-medium text-sm text-foreground">Privacy first</p>
-                <p className="text-xs text-muted-foreground">
+                <p className="font-semibold text-sm text-foreground">Privacy first</p>
+                <p className="text-sm text-muted-foreground">
                   We don&apos;t have access to your decrypted data. Only your account can decrypt it.
                 </p>
               </div>
@@ -98,8 +95,8 @@ export default function Auth() {
             <div className="flex items-start gap-3">
               <Shield className="w-5 h-5 text-primary mt-0.5" />
               <div>
-                <p className="font-medium text-sm text-foreground">Secure sharing</p>
-                <p className="text-xs text-muted-foreground">
+                <p className="font-semibold text-sm text-foreground">Secure sharing</p>
+                <p className="text-sm text-muted-foreground">
                   Share with your spouse using encrypted key exchange — only they can decrypt.
                 </p>
               </div>
@@ -140,7 +137,7 @@ export default function Auth() {
             </a>
           </p>
 
-          <p className="text-center text-xs text-muted-foreground">
+          <p className="text-center text-sm text-muted-foreground">
             By signing in, you agree to our{' '}
             <Link to="/privacy" className="hover:text-primary underline">Privacy Policy</Link>.
             Your data is encrypted in your browser before it is stored.

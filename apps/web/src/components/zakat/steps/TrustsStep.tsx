@@ -124,7 +124,7 @@ export function TrustsStep({ data, updateData, uploadedDocuments, onDocumentAdde
 
         <div className="space-y-3 pt-4 border-t border-border">
           <div className="flex items-center gap-2">
-            <h3 className="font-medium text-foreground">Irrevocable Trust</h3>
+            <h3 className="font-semibold text-foreground">Irrevocable Trust</h3>
             <WhyTooltip {...fiqhExplanations.irrevocableTrust} />
           </div>
 
@@ -162,7 +162,7 @@ export function TrustsStep({ data, updateData, uploadedDocuments, onDocumentAdde
 
         <div className="space-y-3 pt-4 border-t border-border">
           <div className="flex items-center gap-2">
-            <h3 className="font-medium text-foreground">CLAT (Charitable Lead Annuity Trust)</h3>
+            <h3 className="font-semibold text-foreground">CLAT (Charitable Lead Annuity Trust)</h3>
             <WhyTooltip {...fiqhExplanations.clatTrust} />
           </div>
           <CurrencyInput
