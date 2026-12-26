@@ -22,6 +22,6 @@ export default defineConfig(({ mode }) => ({
   },
   test: {
     // Each package runs with its own test settings
-    projects: ["packages/core", "apps/web", "apps/mcp-server", "apps/chatgpt-widget"],
+    projects: ["packages/core", "apps/web", "apps/mcp-server", "apps/chatgpt-widget", { test: { name: "scripts", include: ["scripts/**/*.test.mjs"] } }],
   },
 }));

@@ -104,7 +104,7 @@ Describes the configuration file itself. Required for versioning, attribution, a
 | `author` | string | Yes | Scholar, organization, or author name. |
 | `description` | string | Yes | Brief summary of the methodology's approach. |
 | `ui_label` | string | No | Short label for UI dropdowns. |
-| `ui_summary` | string | No | One line for the list of methodologies: what sets this one apart. Falls back to `description`. |
+| `ui_summary` | string | No | **v1.3.0**: One line for the list of methodologies: what sets this one apart. Falls back to `description`. |
 | `scholar_url` | string (URL) | No | Link to the scholar's website. |
 | `country` | string | No | **v1.3.0**: ISO 3166-1 alpha-2 code of the country the methodology is written for (e.g., `GB`). The calculator suggests it to people there. |
 | `reference.authority` | string | No | Name of the scholar, body, or text being referenced. |
@@ -121,7 +121,7 @@ Defines the baseline numbers for Zakat liability.
 | `nisab.default_standard` | `"gold"` \| `"silver"` | Yes | Default metal standard. Silver has the lower threshold (about $800 at December 2026 prices), so more people give. Gold (about $10,000) exempts more people. |
 | `nisab.gold_grams` | number | Yes | Nisab in grams of gold. Classical: 85g (20 Mithqal). Hanafi: 87.48g. |
 | `nisab.silver_grams` | number | Yes | Nisab in grams of silver. Classical: 595g (200 Dirhams). Hanafi: 612.36g. |
-| `nisab.year_rule` | `"start_and_end"` \| `"continuous"` | No | What a drop below the Nisab during the year does: nothing, or it ends the year. The calculator explains this rule, because it can't see earlier balances. Omit it if the methodology has no published position. |
+| `nisab.year_rule` | `"start_and_end"` \| `"continuous"` | No | **v1.3.0**: What a drop below the Nisab during the year does: nothing, or it ends the year. The calculator explains this rule, because it can't see earlier balances. Omit it if the methodology has no published position. |
 | `nisab.description` | string | No | Methodology-specific notes. |
 | `zakat_rate.lunar` | number (0-1) | Yes | Rate for Hijri year. Standard: 0.025 (2.5%). |
 | `zakat_rate.solar` | number (0-1) | Yes | Rate for Gregorian year. Standard: 0.02577 (2.577%). |
@@ -256,7 +256,7 @@ Optional. It covers plans such as a US 529 plan. The calculator doesn't ask for 
 | `for_sale.rate` | number (0-1) | Yes | Rate on for-sale property. |
 | `land_banking.zakatable` | boolean | Yes | Inactive/undeveloped land held for appreciation. Usually `true` (Bradford: `false` — exempt annually, paid once upon sale). |
 | `land_banking.rate` | number (0-1) | Yes | Rate on land banking (`1.0` in majority views; `0.0` in Bradford). |
-| `undecided.zakatable` | boolean | No | Whether property counts while the owner has not decided about it. The calculator explains this rule, because it has no box for it. Omit `undecided` to leave it out until there is a firm intention to sell. |
+| `undecided.zakatable` | boolean | No | **v1.3.0**: Whether property counts while the owner has not decided about it. The calculator explains this rule, because it has no box for it. Omit `undecided` to leave it out until there is a firm intention to sell. |
 | `undecided.reference` | object | With `undecided` | `authority` and `url` of the ruling. |
 
 #### 3.7 Business (`assets.business`)
@@ -276,7 +276,7 @@ Optional. It covers plans such as a US 529 plan. The calculator doesn't ask for 
 | `bad_debt_rate` | number (0-1) | Yes | Rate on doubtful debts. Usually `0.0`. |
 | `bad_debt_on_recovery` | boolean | Yes | Whether bad debt is only zakatable upon recovery. |
 | `bad_debt_recovery_rate` | number (0-1) | No | **v1.3.0**: Share of a recovered bad debt that counts, when `bad_debt_on_recovery` is `true`. Defaults to `1.0`. |
-| `bad_debt_past_years` | boolean | No | Whether a recovered bad debt is due for every year it was owed (Shafi'i, Hanbali). Each year counts what is left after the Zakat of the year before. Defaults to `false`. |
+| `bad_debt_past_years` | boolean | No | **v1.3.0**: Whether a recovered bad debt is due for every year it was owed (Shafi'i, Hanbali). Each year counts what is left after the Zakat of the year before. Defaults to `false`. |
 
 #### 3.9 Optional Sections
 
@@ -303,9 +303,9 @@ Defines how debts are deducted from wealth.
 | `commercial_debt` | enum | Yes | `"fully_deductible"` / `"deductible_from_business_assets"` / `"none"`. |
 | `personal_debt.deductible` | boolean | Yes | Master switch for personal debt deduction. |
 | `personal_debt.cap` | `"none"` \| `"total_assets"` \| `"total_cash"` | No | Cap on total deduction. Every debt shrinks by the same share. |
-| `personal_debt.surplus_assets_first` | boolean | No | Whether debts are first set against belongings beyond the owner's needs (Maliki). The calculator asks for this before the amounts. Defaults to `false`. |
-| `personal_debt.loans_only_in_hardship` | boolean | No | Whether loan payments are deducted only if paying Zakat would make them hard to afford (UK, NZF guidance). Results that deduct them say so. Defaults to `false`. |
-| `personal_debt.exclude_loan_interest` | boolean | No | Whether the interest in a loan payment must be left out. The calculator asks for the payment without it. Defaults to `false`, which means that the method states no rule. |
+| `personal_debt.surplus_assets_first` | boolean | No | **v1.3.0**: Whether debts are first set against belongings beyond the owner's needs (Maliki). The calculator asks for this before the amounts. Defaults to `false`. |
+| `personal_debt.loans_only_in_hardship` | boolean | No | **v1.3.0**: Whether loan payments are deducted only if paying Zakat would make them hard to afford (UK, NZF guidance). Results that deduct them say so. Defaults to `false`. |
+| `personal_debt.exclude_loan_interest` | boolean | No | **v1.3.0**: Whether the interest in a loan payment must be left out. The calculator asks for the payment without it. Defaults to `false`, which means that the method states no rule. |
 | `personal_debt.types.housing` | `"full"` \| `"12_months"` \| `"current_due"` \| `"none"` | No | Mortgage deduction rule. |
 | `personal_debt.types.student_loans` | `"full"` \| `"12_months"` \| `"current_due"` \| `"none"` | No | Student loan deduction. |
 | `personal_debt.types.credit_cards` | `"full"` \| `"none"` | No | Credit card deduction. |
@@ -569,7 +569,7 @@ ZMCS follows Semantic Versioning (`MAJOR.MINOR.PATCH`). All `1.x` configs (`1.0.
 
 | Version | Date | Changes | Impact on Existing Configs |
 |---------|------|---------|----------------------------|
-| **v1.3.0** | December 26, 2026 | Added optional fields for every rule the calculators used to hold themselves: ages, the flat tax rate, and rates for withdrawals, HSAs, dividends, recovered debts, unvested matches and trusts. Added `retirement.separation_age`, `education_savings`, `meta.country` and `income_rate_after_debts`, and `guidance` with the reason for a rule. `personal_debt.cap` is now enforced. | **None** for built-in presets. A config that sets `cap`, or leaves out `personal_debt.types`, now follows its own rule: the cap applies, and student loans follow `method`. |
+| **v1.3.0** | December 26, 2026 | Added optional fields for every rule the calculators used to hold themselves, and for the reason behind a rule. Each one is marked **v1.3.0** in the schema reference. `personal_debt.cap` is now enforced. | **None** for built-in presets. A config that sets `cap`, or leaves out `personal_debt.types`, now follows its own rule: the cap applies, and student loans follow `method`. |
 | **v1.2.0** | December 25, 2026 | Added the `underlying_assets` retirement method with `fund_rates` and `unspecified_fund_rate`, and optional `assets.investments.fund_rates` and `assets.business.service_receivables_rate`. | **None** — every new field is optional, and existing presets calculate the same amounts. |
 | **v1.1.0** | December 24, 2026 | Added optional `assets.retirement.first_access_method` (`"net_of_tax"`) and optional `assets.crypto.liquidity_pool_rate` (defaults to `trading_rate`). Aligned `bradford` preset (`v1.1.0`) with *Simple Zakat Guide* (3rd Ed.). | **None** — both fields are optional with safe defaults; all `1.0.0` presets remain untouched and valid. |
 | **v1.0.1** | February 17, 2026 | Added optional `assets.real_estate.rental_property.income_rate` for multi-rate Zakat calculation (Al-Qaradawi 10% agricultural analogy). | **None** — omitted field uses global rate. |
