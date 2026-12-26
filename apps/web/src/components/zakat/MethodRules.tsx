@@ -23,9 +23,9 @@ import { TOPICS } from "@/lib/topics";
 import { getMethodName, MethodSelect } from "./MethodPicker";
 import { MethodReason } from "./MethodReason";
 import { Why } from "./Why";
+import { METHODS } from "@/lib/methods";
 
 const NONE = "none";
-const METHODS = Object.keys(ZAKAT_PRESETS) as Madhab[];
 
 const SUBJECTS = [...TOPICS.map(({ id, text }) => ({ id: id as string, label: text.label })), { id: "liabilities", label: "What you owe" }];
 

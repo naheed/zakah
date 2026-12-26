@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZAKAT_PRESETS } from "@zakatflow/core";
+import { DEFAULT_CONFIG, ZAKAT_PRESETS } from "@zakatflow/core";
 import { realEstateContent } from "@/content/steps";
 import { isFieldUsed } from "@/lib/countedAmounts";
 import type { AssetStepProps } from "@/hooks/useDocumentExtraction";
@@ -24,7 +24,7 @@ import { AssetStepWrapper } from "../AssetStepWrapper";
 
 export function RealEstateStep(props: AssetStepProps) {
   const landCounts = isFieldUsed(props.data, "landBankingValue");
-  const { income_rate: rentRate } = (ZAKAT_PRESETS[props.data.madhab] ?? ZAKAT_PRESETS.bradford).assets.real_estate.rental_property;
+  const { income_rate: rentRate } = (ZAKAT_PRESETS[props.data.madhab] ?? DEFAULT_CONFIG).assets.real_estate.rental_property;
 
   return (
     <AssetStepWrapper

@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZAKAT_PRESETS } from "@zakatflow/core";
+import { ZAKAT_PRESETS, DEFAULT_CONFIG } from "@zakatflow/core";
 import { cryptoContent } from "@/content/steps";
 import { getFiqhExplanations } from "@/content/fiqhExplanations";
 import type { AssetStepProps } from "@/hooks/useDocumentExtraction";
@@ -23,7 +23,7 @@ import { AmountFields } from "../AmountFields";
 import { AssetStepWrapper } from "../AssetStepWrapper";
 
 export function CryptoStep(props: AssetStepProps) {
-  const why = getFiqhExplanations(ZAKAT_PRESETS[props.data.madhab] ?? ZAKAT_PRESETS.bradford);
+  const why = getFiqhExplanations(ZAKAT_PRESETS[props.data.madhab] ?? DEFAULT_CONFIG);
 
   return (
     <AssetStepWrapper

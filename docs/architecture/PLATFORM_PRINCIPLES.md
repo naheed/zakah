@@ -42,11 +42,13 @@ Text in a config is plain. It has no page names, layout or HTML, so the website,
 
 ## Not there yet
 
-Today only method files exist, as TypeScript in `packages/core/src/config/presets/`. Until the rest is built:
+Methods are JSON files in `packages/core/src/config/methods/`, and `releases.json` next to that folder says which product offers them. Country and language files don't exist yet. Until they do:
 
 - Legal ages and penalty rates stay in the method configs (`penalty_free_age`, `separation_age`, `penalty_rate`).
 - Saved reports don't record a config version.
+- The interview scripts in `packages/core/src/config/agent/` repeat some rules by hand.
+- A product's tool descriptions in `apps/mcp-server` name some methods, because the app stores review that text.
 
-Guidance is in the config. Next come methods as data files, country files, a trial with one new method and one new country, then languages. Data files and country files change no Zakat amount.
+Next come country files, a trial with one new method and one new country, then languages. Country files change no Zakat amount.
 
 See [ZMCS architecture](ZMCS.md) for how the engine reads a method.

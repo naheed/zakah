@@ -18,6 +18,7 @@
 import { NisabStandard, ZakatFormData, ZakatCalculationResult, ZakatReport } from '../zakatTypes';
 import { evaluateArithmetic } from './arithmetic';
 import { DEFAULT_CONFIG } from '../config/defaults';
+import { DEFAULT_METHOD } from '../config/presets';
 
 export function createZakatReport(data: ZakatFormData, calculations: ZakatCalculationResult, referralCode?: string): ZakatReport {
     return {
@@ -50,7 +51,7 @@ export const defaultFormData: ZakatFormData = {
     currency: 'USD',
     calendarType: 'lunar',
     nisabStandard: DEFAULT_CONFIG.thresholds.nisab.default_standard,
-    madhab: 'bradford',
+    madhab: DEFAULT_METHOD,
     entryMethod: 'manual',
     isHousehold: false,
     isSimpleMode: false,

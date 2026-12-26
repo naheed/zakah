@@ -17,7 +17,7 @@
 
 import { ArticleLayout } from "@/components/layout/ArticleLayout";
 import { Bullets, Code, CodeBlock, Facts, Section, TextLink } from "@/components/layout/ArticleParts";
-import { ZAKAT_PRESETS } from "@zakatflow/core";
+import { DEFAULT_CONFIG } from "@zakatflow/core";
 
 const SECTIONS = [
     { id: "define", title: "1. Define the configuration" },
@@ -40,24 +40,17 @@ export function MethodologyContributing() {
             sections={SECTIONS}
         >
             <Section {...define}>
-                <p>Create a TypeScript file in <Code>packages/core/src/config/presets/</Code>, such as <Code>my_methodology.ts</Code>:</p>
-                <CodeBlock label="The type of a configuration">{`import { ZakatMethodologyConfig } from '@zakatflow/core';
-export const MY_CONFIG: ZakatMethodologyConfig = { ... };`}</CodeBlock>
+                <p>Create a JSON file in <Code>packages/core/src/config/methods/</Code>. Its name is the identifier of the method, such as <Code>my_method.json</Code>.</p>
                 <Bullets items={[
-                    <>Start from a copy of an existing preset, such as <Code>hanafi.ts</Code>.</>,
-                    <>In <Code>meta</Code>, give it a unique ID, a name, the <Code>zmcs_version</Code> (<Code>{ZAKAT_PRESETS.bradford.meta.zmcs_version}</Code>) and the source in <Code>reference</Code>.</>,
+                    <>Start from a copy of an existing method, such as <Code>hanafi.json</Code>.</>,
+                    <>In <Code>meta</Code>, give it a unique ID, a name, the <Code>zmcs_version</Code> (<Code>{DEFAULT_CONFIG.meta.zmcs_version}</Code>) and the source in <Code>reference</Code>.</>,
                     <>Set the rules in <Code>assets</Code>, <Code>liabilities</Code> and <Code>thresholds</Code>.</>,
                 ]} />
             </Section>
 
             <Section {...register}>
-                <p>Add your config to <Code>packages/core/src/config/presets/index.ts</Code>, then rebuild <Code>@zakatflow/core</Code>:</p>
-                <CodeBlock label="Registering a preset">{`import { MY_METHODOLOGY_CONFIG } from './my_methodology';
-
-export const ZAKAT_PRESETS = {
-  // ...existing presets
-  'my-methodology': MY_METHODOLOGY_CONFIG,
-};`}</CodeBlock>
+                <p>Add the identifier to the products that offer the method in <Code>packages/core/src/config/releases.json</Code>. A method that no product lists is tested, but nobody can choose it.</p>
+                <p>Then build the core package. No code changes.</p>
             </Section>
 
             <Section {...verify}>

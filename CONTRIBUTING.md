@@ -96,9 +96,9 @@ To prevent documentation bloat and ensure precise AI Agent orchestration, all te
 
 ## Contributing a Methodology Preset (ZMCS)
 
-1. **Copy an existing preset** from `packages/core/src/config/presets/`.
+1. **Copy an existing method** from `packages/core/src/config/methods/`. It is a JSON file.
 2. **Customize all fields** citing authoritative sources (e.g. fatwas, institutions).
-3. **Register the preset** in `packages/core/src/config/presets/index.ts` and rebuild `@zakatflow/core` (`npm --workspace=packages/core run build`).
+3. **Add it to the release list** in `packages/core/src/config/releases.json` and rebuild `@zakatflow/core` (`npm --workspace=packages/core run build`).
 4. **Run the compliance test suite:** `npm --workspace=apps/web run test -- src/lib/__tests__/zmcs_compliance.test.ts`
 5. **Submit a pull request** with the tag `fiqh: add [methodology-name] preset`.
 

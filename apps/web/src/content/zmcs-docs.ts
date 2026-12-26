@@ -118,6 +118,12 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 required: false,
             },
             {
+                path: "meta.notes",
+                type: "string[]",
+                description: "For the people who maintain the config: further sources, limits and open questions (v1.3.0). No product shows them.",
+                required: false,
+            },
+            {
                 path: "meta.tier",
                 type: "enum",
                 description: "Maintenance tier of this preset.",

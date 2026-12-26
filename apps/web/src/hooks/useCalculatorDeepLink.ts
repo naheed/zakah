@@ -5,12 +5,13 @@ import { ZAKAT_PRESETS, defaultFormData } from '@zakatflow/core';
 import { trackEvent, AnalyticsEvents } from '@/lib/analytics';
 import { Madhab } from '@zakatflow/core';
 import { getResultsStepIndex, getNearestStepIndex, getStepLink } from '@/lib/wizardSteps';
+import { isMethod } from '@/lib/methods';
 
 /**
  * Validates if the provided string is a known ZMCS preset ID
  */
 function isValidPreset(id: string | null): boolean {
-    return !!(id && ZAKAT_PRESETS[id]);
+    return isMethod(id);
 }
 
 /**

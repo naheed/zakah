@@ -16,10 +16,10 @@
  */
 
 import { ZakatMethodologyConfig } from './types';
-import { bradford } from './presets/bradford';
+import { DEFAULT_METHOD, ZAKAT_PRESETS } from './presets';
 
-/** Used when a methodology is missing or fails validation. It is the Bradford preset itself, so the two can't drift apart. */
-export const DEFAULT_CONFIG: ZakatMethodologyConfig = bradford;
+/** Used when a methodology is missing or fails validation. config/releases.json names the method. */
+export const DEFAULT_CONFIG: ZakatMethodologyConfig = ZAKAT_PRESETS[DEFAULT_METHOD];
 
 /**
  * What an optional ZMCS field means when a methodology leaves it out.

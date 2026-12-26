@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZAKAT_PRESETS, type ZakatFormData, calculateNisab, formatCurrency } from "@zakatflow/core";
+import { ZAKAT_PRESETS, type ZakatFormData, calculateNisab, formatCurrency, DEFAULT_CONFIG } from "@zakatflow/core";
 import { getMethodGuidance } from "@/content/methodGuidance";
 import { getDipRule, getLearnMore, hawlContent, nisabContent, nisabReasons } from "@/content/steps";
 import { useMetalPrices } from "@/hooks/useMetalPrices";
@@ -26,7 +26,7 @@ import { Why } from "./Why";
 /** Who owes Zakat, and on which day to count. Many people start without knowing either. */
 export function NisabNote({ data }: { data: ZakatFormData }) {
   const { goldPrice, silverPrice } = useMetalPrices();
-  const method = ZAKAT_PRESETS[data.madhab] ?? ZAKAT_PRESETS.bradford;
+  const method = ZAKAT_PRESETS[data.madhab] ?? DEFAULT_CONFIG;
   const { gold_grams, silver_grams } = method.thresholds.nisab;
   const nisab = (standard: "gold" | "silver") =>
     formatCurrency(calculateNisab(silverPrice, goldPrice, standard, gold_grams, silver_grams), data.currency);

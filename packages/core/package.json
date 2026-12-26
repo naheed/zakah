@@ -12,7 +12,8 @@
         }
     },
     "scripts": {
-        "build": "tsup src/index.ts --format esm,cjs --dts",
+        "methods": "node scripts/register-methods.mjs",
+        "build": "node scripts/register-methods.mjs && tsup src/index.ts --format esm,cjs --dts",
         "dev": "tsup src/index.ts --format esm,cjs --watch --dts",
         "test": "vitest run"
     },

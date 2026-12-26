@@ -15,14 +15,14 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZAKAT_PRESETS, calculateZakat, type Madhab, type ZakatFormData } from '@zakatflow/core';
+import { calculateZakat, type Madhab, type ZakatFormData } from '@zakatflow/core';
+import { METHODS } from '@/lib/methods';
 import { getFieldsForStep } from '@/hooks/useDocumentExtraction';
 import { getAmount } from './formAmounts';
 import { applyFormUpdates } from './formUpdates';
 import { isFieldUsed } from './countedAmounts';
 import { TOPICS, getTopicFields, isTopicOn } from './topics';
 
-const METHODS = Object.keys(ZAKAT_PRESETS) as Madhab[];
 
 /** The Zakat due with every method, on the same amounts. Picking a method on the result gives the same figure. */
 export function compareMethods(data: ZakatFormData, silverPrice: number, goldPrice: number): { method: Madhab; zakatDue: number }[] {

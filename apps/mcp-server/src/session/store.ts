@@ -1,4 +1,5 @@
 // AGPL-3.0-or-later
+import { DEFAULT_METHOD } from "@zakatflow/core";
 import { v4 as uuidv4 } from 'uuid';
 import type { MetalPrices } from '../prices.js';
 import type { DetailField } from './coverage.js';
@@ -47,7 +48,7 @@ function pruneExpired(now = Date.now()): void {
 }
 
 export const SessionStore = {
-    create: (madhab: Method = 'bradford'): ZakatSessionState => {
+    create: (madhab: Method = DEFAULT_METHOD): ZakatSessionState => {
         const now = Date.now();
         pruneExpired(now);
         while (sessions.size >= MAX_SESSIONS) sessions.delete(sessions.keys().next().value!);
