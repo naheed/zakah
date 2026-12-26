@@ -30,7 +30,8 @@ describe('what is sent', () => {
         await countEstimate(estimate);
         expect(invoke.mock.calls[0][0]).toBe('track-zakat-calculation');
         expect(sent()).toEqual([{ sessionHash: expect.stringMatching(/^[0-9a-f]{64}$/), totalAssets: 12_000, zakatDue: 300, source: 'claude' }]);
-        expect(JSON.stringify(sent())).not.toMatch(/12345|308/);
+        // The code is random, so it can contain any digits by chance
+        expect(JSON.stringify(sent().map(({ sessionHash: _, ...rest }) => rest))).not.toMatch(/12345|308/);
     });
 
     it.each([[12_345, 1000, 12_000], [12_500, 1000, 13_000], [350, 100, 400], [0, 100, 0]])('rounds %d to the nearest %d', (value, step, rounded) => {
