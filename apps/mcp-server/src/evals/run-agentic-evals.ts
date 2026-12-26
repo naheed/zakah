@@ -129,7 +129,7 @@ const MASTER_MATRIX = [
             hasRealEstate: true
         },
         expected: {
-            zakatDue: 7650
+            zakatDue: 8475
         }
     }
 ];
@@ -184,7 +184,7 @@ const mcpToolSchema = {
             monthly_mortgage: { type: "number", description: "Monthly primary residence mortgage payment (annualized for deduction)." },
             student_loans: { type: "number", description: "Monthly student loan payment." },
             property_tax: { type: "number", description: "Annual property tax." },
-            living_expenses: { type: "number", description: "Monthly living expenses (one month; annualized only for Qaradawi)." },
+            living_expenses: { type: "number", description: "Monthly living expenses (one month)." },
             madhab: {
                 type: "string",
                 enum: ['bradford', 'hanafi', 'shafii', 'maliki', 'hanbali', 'amja', 'qaradawi', 'tahir_anwar'],

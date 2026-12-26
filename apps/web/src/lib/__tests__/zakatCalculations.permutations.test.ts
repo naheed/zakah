@@ -107,7 +107,7 @@ describe('Ahmed Benchmark - Madhab Comparisons', () => {
         expect(result.zakatDue).toBeGreaterThan(2000); // Should be ~$2,450
     });
 
-    it('Ahmed - Qaradawi: Net Access Ret (65k) + 30% Stocks (15k) - 12mo Liab (38k)', () => {
+    it('Ahmed - Qaradawi: Net Access Ret (65k) + 30% Stocks (15k) - 12mo Liab (27k)', () => {
         const formData: ZakatFormData = {
             ...defaultFormData,
             ...ahmedBase,
@@ -126,14 +126,12 @@ describe('Ahmed Benchmark - Madhab Comparisons', () => {
         // Liabilities Breakdown (12-Month Rule):
         // CC: 2k (Full)
         // Mortgage: 2k * 12 = 24k
-        // Living: 1k * 12 = 12k
-        // Total Liabilities: 38k
+        // Living: 1k (one month)
+        // Total Liabilities: 27k
 
-        // Net Zakatable Wealth: 90k - 38k = 52k
-        // Wait! Maliki living expenses are now "current_due" (1 month), but Qardawi is "12_months" in config?
-        // Let's verify via test execution. If config says '12_months', then 12k is correct.
-        expect(result.netZakatableWealth).toBe(52000);
-        expect(result.zakatDue).toBe(1300); // 52k * 0.025
+        // Net Zakatable Wealth: 90k - 27k = 63k
+        expect(result.netZakatableWealth).toBe(63000);
+        expect(result.zakatDue).toBe(1575); // 63k * 0.025
     });
 });
 

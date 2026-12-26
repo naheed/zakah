@@ -152,9 +152,9 @@ export const MASTER_MATRIX: AhmedMatrixCase[] = [
         },
         expected: {
             totalAssets: 299000,
-            totalLiabilities: 65000,
-            netZakatableWealth: 234000,
-            zakatDue: 7650
+            totalLiabilities: 32000,
+            netZakatableWealth: 267000,
+            zakatDue: 8475
         }
     }
 ];

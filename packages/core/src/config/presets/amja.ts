@@ -58,7 +58,7 @@ export const AMJA_CONFIG: ZakatMethodologyConfig = {
         tier: 'official',
         reference: {
             authority: 'AMJA Resident Fatwa Committee',
-            url: 'https://www.amjaonline.org/fatwa/en/87747/zakat-on-401k',
+            url: 'https://www.amjaonline.org/fatwa/en/82475/zakat-on-401k-shares',
         },
     },
 
