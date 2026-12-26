@@ -15,103 +15,73 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
-import { Button } from '@/components/ui/button';
-import { ScrollReveal } from '@/components/ui/scroll-reveal';
-import { Footer } from '@/components/zakat/Footer';
-import { ReadingProgress } from '@/components/ui/reading-progress';
-import { FloatingToc } from '@/components/ui/floating-toc';
-import { getPrimaryUrl } from '@/lib/domainConfig';
-import { ArrowLeft } from '@phosphor-icons/react';
+import { type ReactNode, useEffect } from "react";
+import { Helmet } from "react-helmet-async";
+import { Link, useLocation } from "react-router-dom";
+import { CaretDown } from "@phosphor-icons/react";
+import { Button } from "@/components/ui/button";
+import { Footer } from "@/components/zakat/Footer";
+import { getPrimaryUrl } from "@/lib/domainConfig";
+import { cn } from "@/lib/utils";
 
 interface ArticleLayoutProps {
-    title: string;
-    description: string;
-    urlPath: string;
-    tocItems?: { id: string; label: string; number?: number }[];
-    children: React.ReactNode;
-    headerContent?: React.ReactNode;
-    showBackButton?: boolean;
-    backLink?: string;
-    backLabel?: string;
-    hideTitle?: boolean;
+  title: string;
+  /** The heading, where it says more than the title of the window */
+  heading?: string;
+  description: string;
+  urlPath: string;
+  /** The most important things, before the sections */
+  summary?: ReactNode;
+  /** The sections, for the list at the top */
+  sections?: { id: string; title: string }[];
+  /** For pages with tables */
+  wide?: boolean;
+  children: ReactNode;
 }
 
-export const ArticleLayout: React.FC<ArticleLayoutProps> = ({
-    title,
-    description,
-    urlPath,
-    tocItems,
-    children,
-    headerContent,
-    showBackButton = true,
-    backLink = "/",
-    backLabel = "Back to Calculator",
-    hideTitle = false,
-}) => {
-    const navigate = useNavigate();
+/** A page to read: a title, a summary, a list of its sections, and the sections. */
+export function ArticleLayout({ title, heading = title, description, urlPath, summary, sections, wide, children }: ArticleLayoutProps) {
+  const { hash } = useLocation();
 
-    return (
-        <>
-            <Helmet>
-                <title>{title} | ZakatFlow</title>
-                <meta name="description" content={description} />
-                <link rel="canonical" href={getPrimaryUrl(urlPath)} />
-                <meta property="og:url" content={getPrimaryUrl(urlPath)} />
-            </Helmet>
+  useEffect(() => {
+    // The page may still be loading when a link to one of its sections opens it
+    const timer = hash && setTimeout(() => document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView(), 100);
+    return () => clearTimeout(timer || undefined);
+  }, [hash]);
 
-            <ReadingProgress />
-            {tocItems && <FloatingToc items={tocItems} />}
+  return (
+    <>
+      <Helmet>
+        <title>{`${title} | ZakatFlow`}</title>
+        <meta name="description" content={description} />
+        <link rel="canonical" href={getPrimaryUrl(urlPath)} />
+        <meta property="og:url" content={getPrimaryUrl(urlPath)} />
+      </Helmet>
 
-            <div className="min-h-[calc(100dvh-4rem)] bg-background">
-                <div className="max-w-4xl mx-auto px-4 py-8">
-                    {/* Back Button */}
-                    {/* The menu already leads home */}
-                    {showBackButton && backLink !== "/" && (
-                        <ScrollReveal>
-                            <Button
-                                variant="ghost"
-                                onClick={() => navigate(backLink)}
-                                className="mb-8 gap-2"
-                            >
-                                <ArrowLeft className="w-4 h-4" weight="bold" />
-                                {backLabel}
-                            </Button>
-                        </ScrollReveal>
-                    )}
-
-                    {/* Header */}
-                    <ScrollReveal delay={0.1}>
-                        <header className="mb-12">
-                            {!hideTitle && (
-                                <h1 className="text-xl md:text-xl font-semibold text-foreground mb-4">
-                                    {title}
-                                </h1>
-                            )}
-                            {headerContent}
-                        </header>
-                    </ScrollReveal>
-
-                    {/* Main Content */}
-                    <main className="space-y-12">
-                        {children}
-                    </main>
-
-                    {/* CTA Footer in Content */}
-                    <ScrollReveal>
-                        <div className="mt-16 pt-8 border-t border-border text-center">
-                            <Button onClick={() => navigate('/')} className="gap-2">
-                                Start Calculating Your Zakat
-                                <ArrowLeft className="w-4 h-4 rotate-180" weight="bold" />
-                            </Button>
-                        </div>
-                    </ScrollReveal>
-                </div>
-
-                <Footer />
-            </div>
-        </>
-    );
-};
+      <main className={cn("mx-auto px-6 py-12", wide ? "max-w-4xl" : "max-w-2xl")}>
+        <h1 className="text-xl font-semibold text-foreground">{heading}</h1>
+        {summary && <div className="mt-4 space-y-4 text-muted-foreground">{summary}</div>}
+        {sections && (
+          <details className="group mt-8 border-y border-border">
+            <summary className="flex min-h-14 cursor-pointer items-center justify-between font-semibold text-foreground">
+              On this page
+              <CaretDown aria-hidden className="h-4 w-4 text-muted-foreground group-open:rotate-180" />
+            </summary>
+            <ol className="pb-4">
+              {sections.map(({ id, title }) => (
+                <li key={id}>
+                  <a href={`#${id}`} className="flex min-h-11 items-center text-primary underline underline-offset-4 hover:no-underline">{title}</a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        )}
+        <div className="mt-12 space-y-12">{children}</div>
+        <Button asChild className="mt-12">
+          <Link to="/?start=1">Start calculating</Link>
+        </Button>
+      </main>
+      <Footer />
+    </>
+  );
+}

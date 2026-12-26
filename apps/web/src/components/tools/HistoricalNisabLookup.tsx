@@ -16,76 +16,51 @@
  */
 
 import { useState } from "react";
-import { useNisab } from "@/hooks/useNisab";
-import { formatCurrency, calculateNisab, NisabStandard } from "@zakatflow/core";
+import { type NisabStandard, calculateNisab, formatCurrency } from "@zakatflow/core";
+import { Calendar as CalendarIcon } from "@phosphor-icons/react";
+import { format } from "date-fns";
+import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Button } from "@/components/ui/button";
-import { Calendar as CalendarIcon, Spinner } from "@phosphor-icons/react";
-import { format } from "date-fns";
-import { cn } from "@/lib/utils";
+import { useNisab } from "@/hooks/useNisab";
 
+/** The nisab on a day in the past, for people who pay for earlier years */
 export function HistoricalNisabLookup() {
-    const [date, setDate] = useState<Date | undefined>(new Date());
-    const { data: nisabData, isLoading } = useNisab(date);
+  const [date, setDate] = useState<Date>(new Date());
+  const [isOpen, setIsOpen] = useState(false);
+  const { data: prices, isLoading } = useNisab(date);
+  const row = (label: string, standard: NisabStandard, ounce: number) => (
+    <div className="flex items-baseline justify-between gap-4 border-b border-border py-3">
+      <dt>
+        {label}
+        <span className="block text-sm">{formatCurrency(ounce, "USD", 2)} an ounce</span>
+      </dt>
+      <dd className="tabular-nums text-foreground">{formatCurrency(calculateNisab(prices!.silver_price, prices!.gold_price, standard))}</dd>
+    </div>
+  );
 
-    const silverNisab = nisabData ? calculateNisab(nisabData.silver_price, nisabData.gold_price, 'silver') : 0;
-    const goldNisab = nisabData ? calculateNisab(nisabData.silver_price, nisabData.gold_price, 'gold') : 0;
-
-    return (
-        <div className="p-6 border rounded-lg space-y-4 bg-card">
-            <h3 className="text-lg font-semibold">Historical Niṣāb Lookup</h3>
-            <div className="flex flex-col gap-2">
-                <label className="text-sm text-muted-foreground">Select a Date</label>
-                <Popover>
-                    <PopoverTrigger asChild>
-                        <Button
-                            variant={"outline"}
-                            className={cn(
-                                "w-[240px] justify-start text-left font-normal",
-                                !date && "text-muted-foreground"
-                            )}
-                        >
-                            <CalendarIcon className="mr-2 h-4 w-4" />
-                            {date ? format(date, "PPP") : <span>Pick a date</span>}
-                        </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                        <Calendar
-                            mode="single"
-                            selected={date}
-                            onSelect={setDate}
-                            initialFocus
-                            disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
-                        />
-                    </PopoverContent>
-                </Popover>
-            </div>
-
-            <div className="mt-6 space-y-4">
-                {isLoading ? (
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                        <Spinner className="animate-spin" /> Loading data...
-                    </div>
-                ) : nisabData ? (
-                    <div className="grid gap-4 md:grid-cols-2">
-                        <div className="p-4 rounded-lg bg-secondary/10 border border-secondary/20">
-                            <p className="text-sm text-muted-foreground">Silver Standard (Recommended)</p>
-                            <p className="text-xl font-semibold text-foreground">{formatCurrency(silverNisab)}</p>
-                            <p className="text-sm text-muted-foreground mt-1">Price: {formatCurrency(nisabData.silver_price, 'USD', 2)}/oz</p>
-                        </div>
-                        <div className="p-4 rounded-lg bg-primary/10 border border-primary/20">
-                            <p className="text-sm text-muted-foreground">Gold Standard</p>
-                            <p className="text-xl font-semibold text-primary">{formatCurrency(goldNisab)}</p>
-                            <p className="text-sm text-muted-foreground mt-1">Price: {formatCurrency(nisabData.gold_price, 'USD', 2)}/oz</p>
-                        </div>
-                    </div>
-                ) : (
-                    <div className="p-4 rounded-lg border border-dashed text-center text-muted-foreground">
-                        No data available for this date.
-                    </div>
-                )}
-            </div>
-        </div>
-    );
+  return (
+    <div className="space-y-2">
+      <Popover open={isOpen} onOpenChange={setIsOpen}>
+        <PopoverTrigger asChild>
+          <Button variant="outline" aria-label={`Date: ${format(date, "PPP")}`} className="gap-2 font-normal">
+            <CalendarIcon aria-hidden className="h-4 w-4" />
+            {format(date, "PPP")}
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-auto p-0" align="start">
+          <Calendar
+            mode="single"
+            selected={date}
+            onSelect={(next) => { if (next) setDate(next); setIsOpen(false); }}
+            initialFocus
+            disabled={(day) => day > new Date() || day < new Date("1900-01-01")}
+          />
+        </PopoverContent>
+      </Popover>
+      {isLoading ? <p>Loading the prices of that day…</p>
+        : prices ? <dl>{row("By silver, 595 grams", "silver", prices.silver_price)}{row("By gold, 85 grams", "gold", prices.gold_price)}</dl>
+          : <p>We have no prices for this day.</p>}
+    </div>
+  );
 }

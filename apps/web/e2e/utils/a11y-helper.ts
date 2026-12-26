@@ -13,7 +13,11 @@ export async function checkA11y(
     options: { exclude?: string[] } = {}
 ) {
     const builder = new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']);
+        .options({
+            runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+            // Best practices that wcag tags leave out: one main landmark, one h1, no skipped heading levels
+            rules: Object.fromEntries(['heading-order', 'landmark-one-main', 'page-has-heading-one', 'region'].map(id => [id, { enabled: true }])),
+        });
 
     if (options.exclude) {
         builder.exclude(options.exclude);

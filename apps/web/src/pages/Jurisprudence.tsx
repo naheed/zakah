@@ -15,206 +15,103 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { ArticleLayout } from "@/components/layout/ArticleLayout";
-import { Text } from "@/components/ui/typography";
+import { Bullets, Labelled, Part, Section, TextLink } from "@/components/layout/ArticleParts";
 
-const tocItems = [
-    { id: "intro", number: 1, label: "Introduction" },
-    { id: "hanafi", number: 2, label: "The Hanafi School" },
-    { id: "maliki", number: 3, label: "The Maliki School" },
-    { id: "shafii", number: 4, label: "The Shafi'i School" },
-    { id: "contemporary", number: 5, label: "Contemporary Applications" },
+const SECTIONS = [
+    { id: "intro", title: "The four schools" },
+    { id: "hanafi", title: "The Hanafi school" },
+    { id: "maliki", title: "The Maliki school" },
+    { id: "shafii", title: "The Shafi'i school" },
+    { id: "contemporary", title: "Today's assets" },
+];
+
+const TEXTS = [
+    ["Hanafi", "Al-Hidayah", "Al-Marghinani", "d. 1197 CE"],
+    ["Maliki", "Mukhtasar Khalil", "Khalil ibn Ishaq", "d. 1374 CE"],
+    ["Shafi'i", "Al-Majmu'", "Al-Nawawi", "d. 1277 CE"],
+    ["Hanbali", "Al-Mughni", "Ibn Qudamah", "d. 1223 CE"],
 ];
 
 export default function Jurisprudence() {
-    const headerContent = (
-        <Text variant="lead">
-            A diachronic and synchronic analysis of Zakat methodologies across the four canonical Sunni schools.
-        </Text>
-    );
-
     return (
         <ArticleLayout
             title="The Jurisprudence of Zakat"
-            description="Comprehensive analysis of Zakat rulings across four Sunni schools (Hanafi, Shafi'i, Maliki, Hanbali) with contemporary applications for 401(k), crypto, and stocks."
+            description="How the four Sunni schools (Hanafi, Shafi'i, Maliki, Hanbali) treat Zakat, and how scholars apply it to 401(k)s, crypto and stocks today."
             urlPath="/jurisprudence"
-            tocItems={tocItems}
-            headerContent={headerContent}
+            summary={<p>Why the schools of law reach different amounts from the same wealth. To see what each method does, open the <TextLink href="/methodology">Methodology page</TextLink>.</p>}
+            sections={SECTIONS}
         >
-            {/* 1. Introduction */}
-            <ScrollReveal>
-                <section id="intro" className="space-y-6 scroll-mt-24">
-                    <h2 className="text-xl font-semibold">1. Introduction: The Framework</h2>
-                    <p className="leading-relaxed text-muted-foreground">
-                        The study of Zakat (obligatory almsgiving) represents a sophisticated intersection of theology, law, sociology, and economics. Unlike voluntary charity (Sadaqah), Zakat is a codified fiscal obligation characterized by precise thresholds (Nisab) and defined cycles (Hawl).
-                    </p>
-                    <p className="leading-relaxed text-muted-foreground">
-                        This reference provides an analysis anchored in the primary texts of the four canonical Sunni schools:
-                    </p>
-
-                    <div className="rounded-lg border overflow-x-auto">
-                        <table className="w-full text-sm">
-                            <thead className="bg-muted/50">
-                                <tr>
-                                    <th className="px-4 py-3 text-left font-semibold">School</th>
-                                    <th className="px-4 py-3 text-left font-semibold">Primary Text</th>
-                                    <th className="px-4 py-3 text-left font-semibold">Author</th>
-                                    <th className="px-4 py-3 text-left font-semibold">Era</th>
+            <Section id="intro" title="The four schools">
+                <p>Unlike voluntary charity (sadaqah), Zakat is an obligation with a precise threshold (nisab) and a yearly cycle (hawl). Each school has a primary text:</p>
+                <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="The primary text of each school">
+                    <table className="w-full text-left">
+                        <thead>
+                            <tr className="border-b border-border text-foreground">
+                                {["School", "Primary text", "Author", "Era"].map((name) => <th key={name} scope="col" className="py-3 pr-4 font-semibold">{name}</th>)}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {TEXTS.map(([school, ...cells]) => (
+                                <tr key={school} className="border-b border-border">
+                                    <th scope="row" className="py-3 pr-4 font-semibold text-foreground">{school}</th>
+                                    {cells.map((cell) => <td key={cell} className="py-3 pr-4">{cell}</td>)}
                                 </tr>
-                            </thead>
-                            <tbody className="divide-y">
-                                <tr>
-                                    <td className="px-4 py-3 font-semibold">Hanafi</td>
-                                    <td className="px-4 py-3 text-muted-foreground">Al-Hidayah</td>
-                                    <td className="px-4 py-3 text-muted-foreground">Al-Marghinani</td>
-                                    <td className="px-4 py-3 text-muted-foreground">d. 1197 CE</td>
-                                </tr>
-                                <tr>
-                                    <td className="px-4 py-3 font-semibold">Maliki</td>
-                                    <td className="px-4 py-3 text-muted-foreground">Mukhtasar Khalil</td>
-                                    <td className="px-4 py-3 text-muted-foreground">Khalil ibn Ishaq</td>
-                                    <td className="px-4 py-3 text-muted-foreground">d. 1374 CE</td>
-                                </tr>
-                                <tr>
-                                    <td className="px-4 py-3 font-semibold">Shafi'i</td>
-                                    <td className="px-4 py-3 text-muted-foreground">Al-Majmu'</td>
-                                    <td className="px-4 py-3 text-muted-foreground">Al-Nawawi</td>
-                                    <td className="px-4 py-3 text-muted-foreground">d. 1277 CE</td>
-                                </tr>
-                                <tr>
-                                    <td className="px-4 py-3 font-semibold">Hanbali</td>
-                                    <td className="px-4 py-3 text-muted-foreground">Al-Mughni</td>
-                                    <td className="px-4 py-3 text-muted-foreground">Ibn Qudamah</td>
-                                    <td className="px-4 py-3 text-muted-foreground">d. 1223 CE</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-            </ScrollReveal>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            </Section>
 
-            {/* 2. Hanafi School */}
-            <ScrollReveal>
-                <section id="hanafi" className="space-y-6 scroll-mt-24">
-                    <div className="flex items-center gap-3">
-                        <h2 className="text-xl font-semibold">2. The Hanafi School</h2>
-                        <span className="px-2 py-0.5 rounded text-sm font-semibold bg-success-container text-on-success-container">Rationalism</span>
-                    </div>
+            <Section id="hanafi" title="The Hanafi school">
+                <Part title="Debt">
+                    <p>&quot;Dayn yamna&apos; wujub al-Zakat&quot;: debt prevents the obligation of Zakat.</p>
+                    <p>The school began in the trade center of Kufa and sees Zakat as due on surplus wealth. If you owe money, your ownership is considered defective, because the creditor has a right to it.</p>
+                    <p>Applied to today&apos;s mortgages, the classical rule would exempt millionaires. Contemporary scholars (AAOIFI, Mufti Taqi Usmani) therefore deduct only the payments due within the coming lunar year.</p>
+                </Part>
+                <Part title="Jewelry">
+                    <p>Gold and silver jewelry counts, whether or not it is worn. The metal matters, not its form.</p>
+                </Part>
+            </Section>
 
-                    <div className="space-y-4">
-                        <h3 className="text-lg font-semibold text-foreground">Debt Logic</h3>
-                        <div className="p-4 bg-muted/30 rounded-lg border-l-4 border-success">
-                            <p className="italic text-muted-foreground mb-2">"Dayn yamna' wujub al-Zakat"</p>
-                            <p className="font-semibold">Debt prevents the obligation of Zakat.</p>
-                        </div>
-                        <p className="text-muted-foreground leading-relaxed">
-                            Originating in Kufa's trade centers, the Hanafi school views Zakat as a tax on "surplus" wealth. If you owe money, your ownership is considered "defective" because creditor rights are attached to it.
-                        </p>
-                        <p className="text-muted-foreground leading-relaxed">
-                            <strong>Modern Application (12-Month Rule):</strong> Classical application would exempt millionaires with large mortgages. Contemporary scholars (AAOIFI, Mufti Taqi Usmani) restrict this deduction to payments due within the coming lunar year only.
-                        </p>
-                    </div>
+            <Section id="maliki" title="The Maliki school">
+                <Part title="Two kinds of trader">
+                    <p>Only this school treats traders by how often they trade:</p>
+                    <Bullets items={[
+                        "Mudir (active trader): Buys and sells continuously, such as a shop or a day trader. The goods are valued every year.",
+                        "Muhtakir (speculator): Holds goods until their price rises, such as a real estate investor. Zakat is paid only upon sale, for one year, so that nobody has to sell in distress.",
+                    ].map((text) => <Labelled key={text} text={text} />)} />
+                    <p>ZakatFlow does not wait for a sale. Its Maliki method counts long-term shares, crypto, land and goods held for sale at their full market value every year.</p>
+                </Part>
+            </Section>
 
-                    <div className="space-y-4">
-                        <h3 className="text-lg font-semibold text-foreground">Jewelry</h3>
-                        <p className="text-muted-foreground leading-relaxed">
-                            The Hanafi position is that gold/silver jewelry is <strong>zakatable</strong> regardless of use. This pragmatically taxes the substance (gold) rather than the form, preventing hoarding loopholes.
-                        </p>
-                    </div>
-                </section>
-            </ScrollReveal>
+            <Section id="shafii" title="The Shafi'i school">
+                <Part title="Debt">
+                    <p>Debt does not prevent Zakat. Zakat is a claim on the wealth itself, not on the person. Just as a mortgage doesn&apos;t prevent prayer, debt doesn&apos;t prevent Zakat.</p>
+                </Part>
+            </Section>
 
-            {/* 3. Maliki School */}
-            <ScrollReveal>
-                <section id="maliki" className="space-y-6 scroll-mt-24">
-                    <div className="flex items-center gap-3">
-                        <h2 className="text-xl font-semibold">3. The Maliki School</h2>
-                        <span className="px-2 py-0.5 rounded text-sm font-semibold bg-primary-container text-on-primary-container">Economic Velocity</span>
-                    </div>
-
-                    <div className="space-y-4">
-                        <h3 className="text-lg font-semibold text-foreground">Mudir vs. Muhtakir (Unique to Maliki)</h3>
-                        <p className="text-muted-foreground leading-relaxed">
-                            This school distinguishes traders based on the velocity of their transactions:
-                        </p>
-                        <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
-                            <li>
-                                <strong className="text-foreground">Mudir (Active Trader):</strong> Buys and sells continuously (retailers, day traders). Valued annually.
-                            </li>
-                            <li>
-                                <strong className="text-foreground">Muhtakir (Speculator):</strong> Holds goods for appreciation (real estate investors). Zakat is paid <strong>only upon sale</strong> for one year, preventing distress sales for illiquid assets.
-                            </li>
-                        </ul>
-                        <p className="text-muted-foreground leading-relaxed">
-                            ZakatFlow does not wait for a sale. Its Maliki method counts long-term shares, crypto, land and goods held for sale at their full market value every year.
-                        </p>
-                    </div>
-                </section>
-            </ScrollReveal>
-
-            {/* 4. Shafi'i School */}
-            <ScrollReveal>
-                <section id="shafii" className="space-y-6 scroll-mt-24">
-                    <div className="flex items-center gap-3">
-                        <h2 className="text-xl font-semibold">4. The Shafi'i School</h2>
-                        <span className="px-2 py-0.5 rounded text-sm font-semibold bg-tertiary-container text-on-tertiary-container">Systematic Theology</span>
-                    </div>
-
-                    <div className="space-y-4">
-                        <h3 className="text-lg font-semibold text-foreground">Absolute Liability</h3>
-                        <div className="p-4 bg-muted/30 rounded-lg border-l-4 border-tertiary">
-                            <p className="font-semibold">Debt does NOT prevent Zakat.</p>
-                        </div>
-                        <p className="text-muted-foreground leading-relaxed">
-                            Zakat is viewed as a claim on the wealth itself, not the person. Just as a mortgage doesn't prevent prayer, debt doesn't prevent Zakat. This represents the "Gross Asset" tax model.
-                        </p>
-                    </div>
-                </section>
-            </ScrollReveal>
-
-            {/* 5. Contemporary Applications */}
-            <ScrollReveal>
-                <section id="contemporary" className="space-y-6 scroll-mt-24">
-                    <h2 className="text-xl font-semibold">5. Contemporary Applications</h2>
-
-                    <div className="space-y-6">
-                        {/* Retirement */}
-                        <div className="space-y-3">
-                            <h3 className="text-lg font-semibold text-foreground">Retirement Accounts (401k/IRA)</h3>
-                            <p className="text-muted-foreground leading-relaxed">
-                                Retirement funds represent wealth that is technically owned but subject to early-access barriers. ZakatFlow supports each scholar&apos;s approach: <strong>Sheikh Joe Bradford</strong> exempts traditional accounts under age 59½ (applying a one-time net-of-tax assessment on first penalty-free access, and a 30% proxy in later years); <strong>AMJA</strong> (Fatwa #77832), <strong>Al-Qaradawi</strong>, and the classical schools assess the <strong>Net Accessible Value</strong>; and <strong>Imam Tahir Anwar</strong> assesses the full vested balance.
-                            </p>
-                            <div className="p-4 bg-muted text-sm tabular-nums rounded">
-                                Net Accessible = Vested Balance × (1 - Tax Rate - 10% Penalty)
-                            </div>
-                        </div>
-
-                        {/* Crypto */}
-                        <div className="space-y-3">
-                            <h3 className="text-lg font-semibold text-foreground">Cryptocurrency &amp; DeFi</h3>
-                            <p className="text-muted-foreground leading-relaxed">
-                                <strong>Payment Tokens (BTC/ETH):</strong> Treated as currency. Fully zakatable at market value.
-                                <br />
-                                <strong>DeFi Liquidity Pools:</strong> Majority views assess redeemable value, while Sheikh Joe Bradford exempts locked LP token principal while held (Zakat is due on yield received or gross proceeds upon sale).
-                                <br />
-                                <strong>Utility NFTs:</strong> Generally exempt if used for access/membership, not speculation.
-                            </p>
-                        </div>
-
-                        {/* Passive Investments */}
-                        <div className="space-y-3">
-                            <h3 className="text-lg font-semibold text-foreground">Passive Investments (The 30% Rule)</h3>
-                            <p className="text-muted-foreground leading-relaxed">
-                                For passive investors in ETFs/Index Funds where calculating specific zakatable assets (cash/receivables) inside the companies is impractical, AAOIFI Shariah Standard No. 35 allows using a <strong>30% proxy</strong> (used by Sheikh Joe Bradford and Dr. Al-Qaradawi).
-                            </p>
-                            <p className="text-sm text-muted-foreground italic">
-                                Note: Traditional madhabs generally require 100% market valuation when specific financial data is unavailable, while AMJA assesses only dividends received on passive holdings.
-                            </p>
-                        </div>
-                    </div>
-                </section>
-            </ScrollReveal>
+            <Section id="contemporary" title="Today's assets">
+                <Part title="Retirement accounts (401(k), IRA)">
+                    <p>You own this money, but taking it out early costs you. The methods differ:</p>
+                    <Bullets items={[
+                        "Sheikh Joe Bradford: Traditional accounts are exempt under age 59½. On first penalty-free access they are assessed once, net of tax, and at 30% in later years.",
+                        "AMJA (Fatwa #77832), Al-Qaradawi and the classical schools: The amount you could take out today counts, which is the vested balance × (1 - tax rate - 10% penalty).",
+                        "Imam Tahir Anwar: The full vested balance counts.",
+                    ].map((text) => <Labelled key={text} text={text} />)} />
+                </Part>
+                <Part title="Crypto">
+                    <Bullets items={[
+                        "Payment tokens (BTC, ETH): Treated as currency, and count at their full market value.",
+                        "Liquidity pools: Most views count what you could redeem. Sheikh Joe Bradford exempts the locked principal while you hold it. Zakat is due on the yield you receive, or on the gross proceeds when you sell.",
+                        "Utility NFTs: Generally exempt if they give access or membership and are not held to resell.",
+                    ].map((text) => <Labelled key={text} text={text} />)} />
+                </Part>
+                <Part title="Long-term investments (the 30% rule)">
+                    <p>With ETFs and index funds, it is impractical to work out the cash and receivables inside each company. AAOIFI Shariah Standard No. 35 allows counting 30% instead, which Sheikh Joe Bradford and Dr. Al-Qaradawi do.</p>
+                    <p>The traditional schools generally count the full market value when the companies&apos; figures are not available. AMJA counts only the dividends received.</p>
+                </Part>
+            </Section>
         </ArticleLayout>
     );
 }

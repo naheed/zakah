@@ -359,7 +359,7 @@ export function ZakatSankeyChart({
               {node.isZakat && <div className="text-sm text-muted-foreground mt-1">Total Zakat Due</div>}
               {node.isRetained && <div className="text-sm text-muted-foreground mt-1">Wealth retained after Zakat & deductions</div>}
               {node.isExempt && <div className="text-sm text-muted-foreground mt-1">Assets exempt from Zakat rules</div>}
-              {node.isLiability && <div className="text-sm text-muted-foreground mt-1">Deducted liabilities (debts & expenses)</div>}
+              {node.isLiability && <div className="text-sm text-muted-foreground mt-1">Deducted debts and expenses</div>}
               {node.isSource && <div className="text-sm text-muted-foreground mt-1">Gross Asset Value</div>}
             </div>
           )}
@@ -376,7 +376,7 @@ export function ZakatSankeyChart({
                 {link.type === 'zakat' && "Zakat"}
                 {link.type === 'retained' && "Retained Wealth"}
                 {link.type === 'exempt' && "Exempt Amount"}
-                {link.type === 'liability' && "Liability Deduction"}
+                {link.type === 'liability' && "Deducted debts"}
               </div>
             </div>
           )}

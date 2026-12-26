@@ -3,6 +3,7 @@
 import type { Browser, BrowserContextOptions, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { signIn, USER_ID } from './helpers/sign-in';
+import { checkA11y } from './utils/a11y-helper';
 
 type Row = Record<string, unknown>;
 type Tables = Record<string, Row[]>;
@@ -62,9 +63,10 @@ async function newDevice(browser: Browser, options: BrowserContextOptions, table
 
 async function addAccount(page: Page) {
     await page.goto('/assets/add');
-    await page.getByRole('button', { name: /Access from any device/ }).click();
+    await page.getByRole('radio', { name: 'In my account' }).click();
     await page.getByRole('dialog').getByRole('button', { name: /continue/i }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
+    await checkA11y(page, 'Add an account');
     await page.getByRole('link', { name: 'Type it in' }).click();
     await page.getByLabel('Bank or company').fill('Marigold Bank');
     await page.getByLabel('Name (optional)').fill('Rainy day');
@@ -126,9 +128,9 @@ test('a recovery phrase takes effect when it is confirmed, and then opens a new 
 
     const second = await newDevice(browser, options, tables);
     await second.page.goto('/assets');
-    await second.page.getByPlaceholder(/12 words/).fill(phrase);
+    await second.page.getByRole('textbox', { name: 'Recovery phrase' }).fill(phrase);
     await expect(second.page.getByText('Marigold Bank')).toHaveCount(0);
-    await second.page.getByRole('dialog').getByRole('button', { name: /unlock/i }).click();
+    await second.page.getByRole('dialog').getByRole('button', { name: 'Open my data' }).click();
     await expect(second.page.getByText('Marigold Bank').first()).toBeVisible();
     await second.close();
 });
@@ -158,7 +160,8 @@ test('a guest who signs in is asked where to keep their data before anything is 
 
     await signIn(page);
     await page.goto('/donations');
-    await expect(page.getByRole('button', { name: /Access from any device/ })).toBeVisible();
+    await expect(page.getByRole('radio', { name: 'In my account' })).toBeVisible();
+    await checkA11y(page, 'Where to keep your data');
     expect(Object.values(tables).flat()).toEqual([]);
 
     await addAccount(page);

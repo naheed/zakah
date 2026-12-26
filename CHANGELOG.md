@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Website: reading, sign-in and sharing pages] - 2026-12-26
+
+### Added
+- **What each method does**: The Methodology page starts with your method in plain words, for each kind of asset and for debts. "Why?" gives the reason and the source. You can compare it with a second method, and the address keeps your choice. All of it is read from the ZMCS configs.
+- **The example family by every method**: The Methodology page lists the Zakat of the same family by each of the nine methods.
+
+### Changed
+- **One layout for every page to read**: Methodology, Jurisprudence, ZMCS, Privacy, Terms, About and What's new share one narrow column, one list of sections and plain text without decoration.
+- **About**: Shorter, and it names every method.
+- **Sign in, signed out, deleted account and unknown address**: One message and one main button each.
+- **Where your data is kept**: The questions about it use the same words as Settings: "We keep the key for you" or "Only you hold the key".
+- **Share**: Your link comes first, then the ways to send it.
+
+### Fixed
+- **Claims about encryption**: Some texts said that nobody but you can ever read what you save. That is only true if you hold the key yourself, and the texts now say so.
+- **Accessibility**: Every page has one main area, one title and headings in order, and the checks now test it.
+- **Caps on debts in the report**: If a method limits what debts take off, the rows now add up to the total.
+
 ## [Sourced rulings for repaid debts, leaving a job at 55 and 529 plans] - 2026-12-26
 
 ### Changed

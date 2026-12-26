@@ -15,61 +15,18 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { Link } from "react-router-dom";
+import { MessagePage } from "@/components/layout/MessagePage";
+import { Button } from "@/components/ui/button";
 
-import React from 'react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Envelope, CheckCircle, ArrowRight } from '@phosphor-icons/react';
-import { useNavigate } from 'react-router-dom';
-
-const AccountDeleted = () => {
-    const navigate = useNavigate();
-
-    return (
-        <div className="min-h-[calc(100dvh-4rem)] bg-background flex items-center justify-center p-4">
-            <Card className="w-full max-w-md border-2">
-                <CardHeader className="text-center space-y-4 pt-8">
-                    <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-2">
-                        <CheckCircle className="w-8 h-8 text-primary" weight="fill" />
-                    </div>
-                    <CardTitle className="text-xl font-semibold">Account Deleted</CardTitle>
-                    <CardDescription className="text-lg">
-                        We're sorry to see you go.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-8 pb-8">
-                    <div className="text-center text-muted-foreground">
-                        <p>Your account and all associated data have been permanently removed from our systems.</p>
-                    </div>
-
-                    <div className="bg-muted p-6 rounded-lg space-y-3">
-                        <h3 className="font-semibold flex items-center gap-2 text-foreground">
-                            <Envelope className="w-4 h-4" />
-                            Before you leave...
-                        </h3>
-                        <p className="text-sm text-muted-foreground">
-                            We'd love to know why you decided to delete your account. Your feedback helps us build a better product for everyone.
-                        </p>
-                        <a
-                            href="mailto:naheed@vora.dev?subject=Zakah Calculator Feedback - Account Deletion"
-                            className="text-sm font-semibold text-primary hover:underline inline-flex items-center gap-1"
-                        >
-                            Send feedback to naheed@vora.dev
-                            <ArrowRight className="w-3 h-3" />
-                        </a>
-                    </div>
-
-                    <Button
-                        className="w-full"
-                        size="lg"
-                        onClick={() => navigate('/')}
-                    >
-                        Return to Home Page
-                    </Button>
-                </CardContent>
-            </Card>
-        </div>
-    );
-};
-
-export default AccountDeleted;
+export default function AccountDeleted() {
+  return (
+    <MessagePage title="Your account is deleted">
+      <p className="mt-4 text-muted-foreground">
+        Your account and everything you saved in it are gone. Would you tell us why you left?{" "}
+        <a href="mailto:naheed@vora.dev?subject=Why I deleted my ZakatFlow account" className="text-primary underline underline-offset-4 hover:no-underline">Write to naheed@vora.dev</a>
+      </p>
+      <Button asChild className="mt-8"><Link to="/">Go to the home page</Link></Button>
+    </MessagePage>
+  );
+}

@@ -108,7 +108,7 @@ export function SiteHeader() {
                     {user ? (
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" aria-label="Your account">
+                                <Button variant="ghost" size="icon" aria-label={`${initials}, your account`}>
                                     <Avatar className="h-8 w-8">
                                         <AvatarImage src={user.user_metadata?.avatar_url} alt="" />
                                         <AvatarFallback className="text-sm">{initials}</AvatarFallback>

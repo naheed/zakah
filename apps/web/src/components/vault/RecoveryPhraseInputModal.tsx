@@ -15,60 +15,38 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/**
- * RecoveryPhraseInputModal
- * 
- * Prompts user to enter their 12-word recovery phrase to unlock the vault.
- * Used when accessing from a new device or after clearing browser data.
- */
-
-import { useState } from 'react';
-import { Key, Warning, ArrowRight, Spinner } from '@phosphor-icons/react';
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogDescription,
-} from '@/components/ui/dialog';
+import { type FormEvent, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { validateRecoveryPhrase } from '@/lib/CryptoService';
 
-interface RecoveryPhraseInputModalProps {
-    open: boolean;
-    onSubmit: (phrase: string) => Promise<void>;
-    onCancel?: () => void;
-}
+const WORDS = 12;
 
-export function RecoveryPhraseInputModal({
-    open,
-    onSubmit,
-    onCancel
-}: RecoveryPhraseInputModalProps) {
+/** Asks for the recovery phrase, on a new device or after the browser's data was cleared */
+export function RecoveryPhraseInputModal({ open, onSubmit }: { open: boolean; onSubmit: (phrase: string) => Promise<void> }) {
     const [phrase, setPhrase] = useState('');
     const [error, setError] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
 
-    const wordCount = phrase.trim().split(/\s+/).filter(w => w).length;
-    const isValidFormat = wordCount === 12;
+    const count = phrase.trim().split(/\s+/).filter(Boolean).length;
 
-    const handleSubmit = async () => {
+    const handleSubmit = async (event: FormEvent) => {
+        event.preventDefault();
         setError(null);
 
-        // Validate format
         const cleanPhrase = phrase.trim().toLowerCase();
         if (!validateRecoveryPhrase(cleanPhrase)) {
-            setError('Invalid recovery phrase. Please check your words and try again.');
+            setError('One of the words is misspelled or out of order. Please check them.');
             return;
         }
 
         setIsLoading(true);
         try {
             await onSubmit(cleanPhrase);
-        } catch (err) {
-            setError('Incorrect recovery phrase. Please try again.');
+        } catch {
+            setError('This phrase does not open your data. Please try again.');
         } finally {
             setIsLoading(false);
         }
@@ -76,86 +54,32 @@ export function RecoveryPhraseInputModal({
 
     return (
         <Dialog open={open}>
-            <DialogContent className="sm:max-w-md" hideCloseButton={!onCancel}>
+            <DialogContent className="sm:max-w-md" hideCloseButton>
                 <DialogHeader>
-                    <div className="mx-auto mb-4 w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                        <Key weight="duotone" className="w-6 h-6 text-primary" />
-                    </div>
-                    <DialogTitle className="text-center text-lg">Enter Recovery Phrase</DialogTitle>
-                    <DialogDescription className="text-center">
-                        Enter your 12-word recovery phrase to unlock your encrypted data.
-                    </DialogDescription>
+                    <DialogTitle>Enter your recovery phrase</DialogTitle>
+                    <DialogDescription>These are the {WORDS} words you saved in Settings. They open your data on this device.</DialogDescription>
                 </DialogHeader>
-
-                {/* Input Area */}
-                <div className="space-y-3 my-4">
-                    <Textarea
-                        placeholder="Enter your 12 words separated by spaces..."
-                        value={phrase}
-                        onChange={(e) => {
-                            setPhrase(e.target.value);
-                            setError(null);
-                        }}
-                        className="min-h-[100px] font-mono text-sm"
-                        disabled={isLoading}
-                    />
-
-                    {/* Word Count */}
-                    <div className="flex justify-between items-center text-sm">
-                        <span className={wordCount === 12 ? "text-primary" : "text-muted-foreground"}>
-                            {wordCount}/12 words
-                        </span>
-                        {wordCount > 0 && wordCount !== 12 && (
-                            <span className="text-tertiary">
-                                {12 - wordCount} more words needed
-                            </span>
-                        )}
-                    </div>
-                </div>
-
-                {/* Error */}
-                {error && (
-                    <Alert variant="destructive">
-                        <Warning weight="fill" className="w-4 h-4" />
-                        <AlertDescription>{error}</AlertDescription>
-                    </Alert>
-                )}
-
-                {/* Info */}
-                <div className="text-sm text-muted-foreground bg-muted/50 p-3 rounded-lg">
-                    This is the phrase you saved when it was shown to you in ZakatFlow.
-                </div>
-
-                <div className="flex gap-2 mt-4">
-                    {onCancel && (
-                        <Button
-                            variant="outline"
-                            onClick={onCancel}
+                <form onSubmit={handleSubmit} className="space-y-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="recovery-phrase">Recovery phrase</Label>
+                        <Textarea
+                            id="recovery-phrase"
+                            value={phrase}
+                            onChange={(event) => { setPhrase(event.target.value); setError(null); }}
+                            aria-describedby="recovery-phrase-count"
+                            autoCapitalize="none"
+                            autoComplete="off"
+                            spellCheck={false}
+                            className="min-h-24 font-mono"
                             disabled={isLoading}
-                            className="flex-1"
-                        >
-                            Cancel
-                        </Button>
-                    )}
-                    <Button
-                        onClick={handleSubmit}
-                        disabled={!isValidFormat || isLoading}
-                        className="flex-1"
-                        size="lg"
-                    >
-                        {isLoading ? (
-                            <>
-                                <Spinner className="w-4 h-4 mr-2 animate-spin" />
-                                Unlocking...
-                            </>
-                        ) : (
-                            <>
-                                Unlock
-                                <ArrowRight className="w-4 h-4 ml-2" />
-                            </>
-                        )}
+                        />
+                        <p id="recovery-phrase-count" className="text-sm text-muted-foreground">{count} of {WORDS} words</p>
+                    </div>
+                    {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+                    <Button type="submit" disabled={count !== WORDS || isLoading} className="h-12 w-full">
+                        {isLoading ? 'Opening…' : 'Open my data'}
                     </Button>
-                </div>
+                </form>
             </DialogContent>
         </Dialog>
     );

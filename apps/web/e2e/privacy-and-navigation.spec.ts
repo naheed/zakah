@@ -15,13 +15,13 @@ test('a link followed from far down a page opens the next page at the top', asyn
     await link.scrollIntoViewIfNeeded();
     expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
     await link.click();
-    await expect(page.getByText('Key Privacy Highlights')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Privacy Policy' })).toBeVisible();
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
 
 test('an unknown address shows the not-found page', async ({ page }) => {
     await page.goto('/calculator');
-    await expect(page.getByText('404')).toBeVisible();
+    await expect(page.getByRole('heading', { name: "This page doesn't exist" })).toBeVisible();
 });
 
 test.describe('without JavaScript', () => {
@@ -35,7 +35,7 @@ test.describe('without JavaScript', () => {
         test(`${path} shows its full text`, async ({ page }) => {
             await page.goto(path);
             await expect(page).toHaveTitle(`${title} | ZakatFlow`);
-            await expect(page.getByText(text).first()).toBeVisible();
+            await expect(page.getByText(text).filter({ visible: true }).first()).toBeVisible();
             expect(await page.content()).not.toMatch(/opacity:\s*0[;"]/);
             await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://zakatflow.org${path}`);
         });
@@ -59,5 +59,5 @@ test('a link to a section opens at that section', async ({ page }) => {
 test('the .html address of a prerendered page opens the page', async ({ page }) => {
     await page.goto('/privacy.html');
     await expect(page).toHaveURL(/\/privacy$/);
-    await expect(page.getByText('Key Privacy Highlights')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Privacy Policy' })).toBeVisible();
 });

@@ -21,7 +21,7 @@ import { ZAKAT_PRESETS, type ZakatMethodologyConfig } from "@zakatflow/core";
 
 export const header = {
     title: "Methodology & References",
-    intro: "Zakat rules are derived from both classical jurisprudence (Madhabs) and contemporary scholarly research. ZakatFlow empowers you to select the methodology that best aligns with your conviction, backed by clear evidence.",
+    intro: "What each method counts, why it rules that way, and the sources behind it. The methods follow classical schools of law (madhabs) and contemporary scholars.",
     primaryInfluences: "Influenced by classical texts, AAOIFI Shariah Standards, and contemporary scholarship from Dr. Yusuf Al-Qaradawi and Sheikh Joe Bradford.",
     scholarsNote: ""
 };

@@ -24,13 +24,24 @@ test.describe('Methodology page', () => {
         await expect(page.locator('#stocks')).toBeInViewport({ timeout: 10000 });
     });
 
-    test('shows the Ahmed example, with both tables', async ({ page }) => {
+    test('compares two methods, and keeps them in the address', async ({ page }) => {
+        await page.goto('/methodology?methodology=hanafi&compare=shafii');
+        const rules = page.locator('#explorer');
+        await expect(rules.getByRole('combobox', { name: 'Compare with' })).toContainText("Shafi'i");
+        await rules.getByRole('button', { name: /^Why\? What you owe, Hanafi/ }).click();
+        await expect(rules.getByText('Source:').first()).toBeVisible();
+        await rules.getByRole('combobox', { name: 'Compare with' }).click();
+        await page.getByRole('option', { name: 'No other method' }).click();
+        await expect(page).toHaveURL(/\?methodology=hanafi$/);
+    });
+
+    test('shows the Ahmed example, with their Zakat by each method', async ({ page }) => {
         await page.goto('/methodology');
         const example = page.locator('#case-study');
         await expect(example.locator('h2')).toContainText('The Ahmed Family');
-        await expect(example.getByRole('row', { name: /Total Gross/ })).toContainText('$700,000');
-        await example.getByRole('tab', { name: 'Liabilities' }).click();
-        await expect(example.getByText('Liability Description')).toBeVisible();
+        await expect(example.getByRole('row', { name: /Total they own/ })).toContainText('$700,000');
+        await expect(example.getByRole('row', { name: /Total they owe/ })).toContainText('$241,000');
+        await expect(example.getByRole('table', { name: 'Their Zakat by each method' }).getByRole('row')).toHaveCount(9);
     });
 });
 
@@ -41,4 +52,18 @@ test('ZMCS page lists every methodology and switches schema tabs', async ({ page
     }
     await page.getByRole('tab', { name: 'Thresholds' }).click();
     await expect(page.getByRole('heading', { name: /Thresholds/ }).first()).toBeVisible();
+});
+
+test('a link to a ZMCS field opens its tab at the field, and another tab can be chosen after it', async ({ page }) => {
+    await page.goto('/methodology/zmcs#thresholds.nisab.gold_grams');
+    await expect(page.getByRole('tab', { name: 'Thresholds' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('[id="thresholds.nisab.gold_grams"]')).toBeInViewport();
+    await expect(page).toHaveURL(/#thresholds\.nisab\.gold_grams$/);
+    await page.getByRole('tab', { name: 'Liabilities' }).click();
+    await expect(page.getByRole('tab', { name: 'Liabilities' })).toHaveAttribute('aria-selected', 'true');
+});
+
+test('an unknown method in the address falls back to the first one', async ({ page }) => {
+    await page.goto('/methodology?methodology=constructor&compare=toString');
+    await expect(page.locator('#explorer').getByRole('combobox', { name: 'Compare with' })).toContainText('No other method');
 });

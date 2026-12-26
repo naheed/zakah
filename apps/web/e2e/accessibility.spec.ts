@@ -36,8 +36,13 @@ const PAGES: [name: string, path: string, text: string | RegExp][] = [
     ['Methodology', '/methodology', 'The Ahmed Family'],
     ['ZMCS specification', '/methodology/zmcs', 'ZMCS Specification'],
     ['ZMCS contributing guide', '/methodology/zmcs/contributing', 'Contributing a New Methodology'],
-    ['Privacy', '/privacy', 'Key Privacy Highlights'],
+    ['Privacy', '/privacy', 'In short'],
     ['Terms', '/terms', /Last updated/i],
+    ["What's new", '/changelog', /Version \d/],
+    ['Jurisprudence', '/jurisprudence', 'The Maliki school'],
+    ['Invite', '/invite/ABC123', 'Someone invited you'],
+    ['Account deleted', '/account-deleted', 'Your account is deleted'],
+    ['Not found', '/no-such-page', "This page doesn't exist"],
     ['Signed out', '/logout', "You're signed out"],
 ];
 

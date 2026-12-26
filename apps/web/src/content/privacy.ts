@@ -15,14 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ElementType } from "react";
-import { Shield, Lock, Eye, Clock, Warning, UserCircle, FileText, Robot, LockKey, UsersThree, Gavel, Buildings, Prohibit, ArrowsClockwise, Eraser, Files, AddressBook, ChatCircleDots } from "@phosphor-icons/react";
-
-export interface HighlightItem {
-    icon: ElementType;
-    text: string;
-}
-
 export interface SectionContent {
     id: string;
     title: string;
@@ -35,32 +27,16 @@ export interface SectionContent {
     }[];
     listItems?: string[];
     warning?: string;
-    recommendation?: string;
     note?: string;
 }
 
 
-export const privacyHighlights: HighlightItem[] = [
-    {
-        icon: Lock,
-        text: "Session data is encrypted with AES-256-GCM using a key stored only in your browser session"
-    },
-    {
-        icon: Eye,
-        text: "Saved data is encrypted — choose between seamless Managed mode or private Sovereign zero-knowledge"
-    },
-    {
-        icon: Clock,
-        text: "Closing your browser clears the session encryption key, making session data unreadable"
-    },
-    {
-        icon: Warning,
-        text: "Uploaded documents are processed by AI and immediately discarded — only extracted values are kept"
-    },
-    {
-        icon: ChatCircleDots,
-        text: "Calculations made through ChatGPT, Claude or another AI assistant are processed in memory and never saved to a database. Step-by-step sessions expire after 30 minutes without a change. Only anonymized, rounded totals may be stored for aggregate metrics"
-    }
+export const privacyHighlights: string[] = [
+    "What you enter is encrypted in your browser, with a key that stays there",
+    "What you save to your account is encrypted before it leaves your browser. We keep the key for you, unless you choose to hold it yourself",
+    "Without an account, closing your browser clears the key, so an unfinished calculation can no longer be read",
+    "AI reads the documents you upload. The file is not kept, only the amounts",
+    "Calculations made through ChatGPT, Claude or another AI assistant are never saved to a database. We may keep anonymized, rounded totals",
 ];
 
 export const privacySections: SectionContent[] = [
@@ -84,7 +60,7 @@ export const privacySections: SectionContent[] = [
             },
             {
                 title: "2.2 Financial Data You Enter",
-                content: "When you use the calculator, you provide financial information including asset values, liabilities, and other data needed to calculate Zakat. This data is encrypted using one of our two encryption tiers (Managed or Sovereign). See Section 5 for details."
+                content: "When you use the calculator, you provide financial information including asset values, liabilities, and other data needed to calculate Zakat. This data is encrypted in your browser, with a key that we keep for you or that only you hold. See Section 5 for details."
             },
             {
                 title: "2.3 Uploaded Documents (AI Parsing)",
@@ -103,7 +79,7 @@ export const privacySections: SectionContent[] = [
                     "We use Plaid Inc. (\"Plaid\") to gather data from your financial institutions",
                     "By connecting your account, you grant Plaid the right, power, and authority to act on your behalf to access and transmit your personal and financial information",
                     "You agree to your personal and financial information being transferred, stored, and processed by Plaid in accordance with the Plaid Privacy Policy",
-                    "We store Plaid account and holding data (account names, balances, security details) encrypted in your browser before we store it. In Managed Mode, the default, we also store the key, so that you can open your data on every device. If you choose Sovereign Mode, we cannot read this data. See Section 5.2."
+                    "We store Plaid account and holding data (account names, balances, security details) encrypted in your browser before we store it. By default we also keep the key for you, so that you can open your data on every device. If you choose to hold the key yourself, we cannot read this data. See Section 5.2."
                 ]
             },
             {
@@ -114,7 +90,7 @@ export const privacySections: SectionContent[] = [
                 content: "While you use the calculator, your current session data (form values and extracted document values) is stored in your browser's localStorage. This data is:",
                 listItems: [
                     "Local Storage: Data stays on your device during your session.",
-                    "Encrypted: We use zero-knowledge encryption so we cannot read your session data.",
+                    "Encrypted: The key stays in your browser, so we cannot read your session data.",
                     "Temporary: See Section 5.1 (Session Data Encryption) for details on how keys are cleared to ensure privacy."
                 ],
                 note: "Note: On shared or public computers, closing the browser ensures your session data cannot be recovered. For maximum privacy, you can also clear your browser data manually."
@@ -247,19 +223,18 @@ export const privacySections: SectionContent[] = [
                 ]
             },
             {
-                title: "5.2 Encryption Tiers (Managed vs. Sovereign)",
-                content: "We offer two ways to secure your saved Zakat data, giving you control over the balance between convenience and absolute privacy:",
+                title: "5.2 Who Holds the Key",
+                content: "What you save to your account is encrypted. You choose in Settings who holds the key:",
                 listItems: [
-                    "Managed Mode (Default): Your encryption key is stored in our database, protected by strict Row-Level Security (RLS). Only your authenticated session can access it. This mode is frictionless as you don't need a recovery phrase.",
-                    "Sovereign Mode (Opt-in): Your encryption key is wrapped using a 12-word recovery phrase that only you know. Our servers never see the unencrypted key. This is a true zero-knowledge, zero-friction-protection model.",
-                    "Encryption Standard: All saved data uses AES-256-GCM symmetric encryption, regardless of mode.",
+                    "We keep the key for you (default): Your encryption key is stored in our database, protected by strict Row-Level Security (RLS), and it opens your data when you sign in. You don't need a recovery phrase.",
+                    "Only you hold the key: Your encryption key is locked with a 12-word recovery phrase that only you know. Our servers never see the unlocked key, so we cannot read your data.",
+                    "Encryption Standard: All saved data uses AES-256-GCM symmetric encryption, whoever holds the key.",
                     "What's Encrypted: Calculation names, asset values, Zakat amounts, saved accounts and statements, bank connection data, donations, and your Zakat year dates. Record ids, the times when records were saved, the currency, the calendar type, and how an account was added are not encrypted.",
                     "Device-Specific Keys: Keys are generated client-side and handled in memory for maximum security."
                 ]
             }
         ],
-        warning: "Important: Access Recovery\nIn Managed Mode, we can assist in restoring account access, but your encryption keys are tied to your identity. In Sovereign Mode, if you lose your recovery phrase, your data is permanently lost. We cannot reset your phrase or recover data in Sovereign Mode.",
-        recommendation: "Recommendation\nMost users should use Managed Mode for convenience. Choose Sovereign Mode only if you are comfortable managing your own recovery phrases (e.g., using a password manager)."
+        warning: "Losing access: If we keep the key for you, we can help you get back into your account. If only you hold the key and you lose your recovery phrase, your data is permanently lost. We cannot reset the phrase or recover the data. Most people should let us keep the key. Hold it yourself only if you can store the phrase safely, for example in a password manager.",
     },
     {
         id: "sharing",
@@ -318,8 +293,8 @@ export const privacySections: SectionContent[] = [
                 title: "7.3 How to Exercise Your Rights",
                 content: "You can exercise most of your privacy rights directly within the app:",
                 listItems: [
-                    "Delete All Data: Go to Settings → Danger Zone → \"Delete All Data\" to remove all saved calculations while keeping your account",
-                    "Delete Account: Go to Settings → Danger Zone → \"Delete Account\" to permanently delete your account and all associated data"
+                    "Delete All Data: Go to Settings, Your data, \"Delete all data\" to remove everything you saved while keeping your account",
+                    "Delete Account: Go to Settings, Your data, \"Delete account\" to permanently delete your account and all associated data"
                 ],
                 note: "For other requests or if you prefer, contact us at naheed@vora.dev. We will respond to verifiable requests within 45 days. If we need more time (up to 90 days total), we will notify you."
             },
@@ -340,7 +315,7 @@ export const privacySections: SectionContent[] = [
         listItems: [
             "Session Data: Encrypted in browser localStorage; effectively deleted when you close your browser (encryption key is cleared from sessionStorage)",
             "Account Information: Retained while your account is active; deleted immediately upon account deletion",
-            "Saved Calculations: End-to-end encrypted and retained until you delete them or delete your account",
+            "Saved Calculations: Encrypted, and retained until you delete them or delete your account",
             "Uploaded Documents: Processed in memory only; not retained after extraction (typically seconds). Only anonymized log entries remain (see Section 2.3)",
             "Document Metadata: Shown during session only; not persisted to storage",
             "AI Assistant Calculations: Single calculations are discarded as soon as the response is sent. Step-by-step sessions expire 30 minutes after the last change (see Section 4a.2)",
@@ -359,7 +334,7 @@ export const privacySections: SectionContent[] = [
             },
             {
                 title: "8.2 Bank Connection Privacy (Plaid)",
-                content: "Bank connection data is stored with strong encryption: the access token we need to refresh your connection is encrypted with a server key, and account names, balances, and holding details are encrypted in your browser with your account's key. We store that key in Managed Mode, and cannot read the data in Sovereign Mode (see Section 5.2). If you disconnect a bank account (unlink it), we immediately revoke the connection with Plaid and delete the tokens and associated account/holding data for that institution. We retain the *results* of your past Zakat calculations (the final report) as part of your record, so you always have a history of your obligations."
+                content: "Bank connection data is stored with strong encryption: the access token we need to refresh your connection is encrypted with a server key, and account names, balances, and holding details are encrypted in your browser with your account's key. We keep that key for you by default, and cannot read the data if only you hold the key (see Section 5.2). If you disconnect a bank account (unlink it), we immediately revoke the connection with Plaid and delete the tokens and associated account/holding data for that institution. We retain the results of your past Zakat calculations (the final report) as part of your record, so you always have a history of your obligations."
             }
         ]
     },

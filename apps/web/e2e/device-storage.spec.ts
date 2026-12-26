@@ -63,7 +63,7 @@ test('a phrase made in Settings opens the data when the browser has lost the key
     await page.goto('/donations');
     const ask = page.getByRole('dialog');
     await ask.getByRole('textbox').first().fill(phrase);
-    await ask.getByRole('button', { name: /unlock/i }).click();
+    await ask.getByRole('button', { name: 'Open my data' }).click();
     await expect(ask).toHaveCount(0);
     expect(await keys(page)).toContain('zakat-vault-dek');
 });
