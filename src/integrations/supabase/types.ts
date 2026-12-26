@@ -844,6 +844,7 @@ export type Database = {
           encrypted_form_data: string | null
           encrypted_symmetric_key: string | null
           id: string
+          owner_email: string | null
           owner_id: string
           shared_with_email: string
           shared_with_user_id: string | null
@@ -856,6 +857,7 @@ export type Database = {
           encrypted_form_data?: string | null
           encrypted_symmetric_key?: string | null
           id?: string
+          owner_email?: string | null
           owner_id: string
           shared_with_email: string
           shared_with_user_id?: string | null
@@ -867,6 +869,7 @@ export type Database = {
           encrypted_form_data?: string | null
           encrypted_symmetric_key?: string | null
           id?: string
+          owner_email?: string | null
           owner_id?: string
           shared_with_email?: string
           shared_with_user_id?: string | null
@@ -1038,7 +1041,6 @@ export type Database = {
         }
         Returns: undefined
       }
-      is_share_recipient: { Args: { share_id: string }; Returns: boolean }
     }
     Enums: {
       calendar_type: "gregorian" | "hijri"
