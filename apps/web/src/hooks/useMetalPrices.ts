@@ -17,7 +17,7 @@
 
 import { useContext } from 'react';
 import { parseDay } from '@zakatflow/core';
-import { ZakatPersistenceContext } from '@/context/ZakatPersistenceContext';
+import { ZakatPersistenceContext } from '@/context/zakatPersistenceStore';
 import { getMetalPrices } from '@/lib/region';
 import { useCurrency } from './useCurrency';
 import { useNisab } from './useNisab';
