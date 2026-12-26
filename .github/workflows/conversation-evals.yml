@@ -24,6 +24,9 @@ on:
       attempts:
         description: Attempts per conversation
         default: '3'
+      parallel:
+        description: Concurrent attempts (lower if the provider rate-limits)
+        default: '8'
 permissions:
   contents: read
 jobs:
@@ -37,6 +40,7 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 22
+          cache: npm
       - run: npm ci --ignore-scripts --no-fund --no-audit
       - run: npm run build -w packages/core
       - name: Install the Claude CLI
@@ -50,6 +54,7 @@ jobs:
           MODEL: ${{ inputs.model }}
           INSTRUCTIONS: ${{ inputs.instructions }}
           ATTEMPTS: ${{ inputs.attempts }}
+          PARALLEL: ${{ inputs.parallel }}
           CASES: ${{ inputs.cases }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -59,7 +64,7 @@ jobs:
           # The conversations are synthetic, so the log can show their wording. The record never holds it.
           only=()
           for id in $CASES; do only+=(--case "$id"); done
-          npm run -s eval:conversations -- run --model "$MODEL" --instructions "$INSTRUCTIONS" --attempts "$ATTEMPTS" "${only[@]}" $THROUGH --show-text | tee -a "$GITHUB_STEP_SUMMARY"
+          npm run -s eval:conversations -- run --model "$MODEL" --instructions "$INSTRUCTIONS" --attempts "$ATTEMPTS" --parallel "$PARALLEL" "${only[@]}" $THROUGH --show-text | tee -a "$GITHUB_STEP_SUMMARY"
           echo "::group::Record"; jq -c . "$(ls -t evals/conversations/runs/*.json | head -1)"; echo "::endgroup::"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
