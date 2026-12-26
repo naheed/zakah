@@ -165,6 +165,26 @@ export function calculateZakat(
     }
   }
 
+  // A bad debt that was repaid can also be due for the earlier years it was owed. This year's Zakat on
+  // it is already counted above. Each year's Zakat reduces what the next year counts, and a year is due
+  // only if the wealth left is still above nisab. Past wealth is unknown, so today's stands in for it.
+  const badDebtYears = Math.floor(data.badDebtYears ?? 1);
+  let pastYears: ZakatCalculationResult['pastYears'];
+  if (isAboveNisab && effectiveConfig.assets.debts_owed_to_user.bad_debt_past_years
+    && data.hasDebtOwedToYou && data.badDebtRecovered > 0 && badDebtYears > 1) {
+    let paid = data.badDebtRecovered * zakatRate;
+    let years = 0;
+    let zakat = 0;
+    while (years < badDebtYears - 1 && netZakatableWealth - paid >= nisab) {
+      const yearly = (data.badDebtRecovered - paid) * zakatRate;
+      zakat += yearly;
+      paid += yearly;
+      years++;
+    }
+    if (years > 0) pastYears = { years, zakat };
+    zakatDue += zakat;
+  }
+
   // ═══════════════════════════════════════════════════════════════════════
   // 5. Purification Amounts (interest and haram dividend income)
   // ═══════════════════════════════════════════════════════════════════════
@@ -190,6 +210,7 @@ export function calculateZakat(
     dividendsToPurify,
     assetBreakdown,
     enhancedBreakdown,
+    ...(pastYears && { pastYears }),
     ...(unassessedAssets.length > 0 && { unassessedAssets }),
   };
 }

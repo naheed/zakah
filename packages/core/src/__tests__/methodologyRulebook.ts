@@ -88,7 +88,7 @@ export const LIABILITY_MULTIPLIERS = {
     //                     bradford hanafi shafii maliki hanbali amja tahir qaradawi
     monthlyLivingExpenses: row(1, 1, 0, 1, 1, 1, 1, 12),
     monthlyMortgage: row(1, 12, 0, 12, 12, 1, 1, 12),
-    studentLoansDue: row(1, 12, 0, 1, 12, 1, 1, 1),
+    studentLoansDue: row(1, 12, 0, 12, 12, 1, 1, 12),
     insuranceExpenses: DEDUCTED_ONCE,
     creditCardBalance: DEDUCTED_ONCE,
     unpaidBills: DEDUCTED_ONCE,

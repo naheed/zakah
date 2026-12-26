@@ -87,6 +87,7 @@ export const financialFields = {
     // ─── Debt Owed TO You ────────────────────────────────────
     good_debt_owed: z.number().nonnegative().optional().describe("Money owed TO the user that is collectible (borrower is willing and able to repay). Most methodologies count it every year. Maliki counts a loan once, when it is repaid."),
     bad_debt_recovered: z.number().nonnegative().optional().describe("Bad debt that was recovered this year. Zakatable in the year of recovery."),
+    bad_debt_years: z.number().int().min(1).max(100).optional().describe("How many full years bad_debt_recovered was owed, counting this one. The Shafi'i method counts each of them. Other methods count one year. Omit it if unknown. One year is then counted, and the result says so."),
 
     // ─── Liabilities (Deductions) ────────────────────────────
     loans: z.number().nonnegative().optional().describe("Optional: not needed when the user mentioned no debts. ONLY include immediate debts due NOW (credit cards, bills past due). DO NOT include long-term mortgage/student loan balances. A loan balance alone does not show how much is due now. Only the user knows."),
@@ -224,6 +225,7 @@ export function toFormData(
         // Debt Owed To You
         goodDebtOwedToYou: input.good_debt_owed || 0,
         badDebtRecovered: input.bad_debt_recovered || 0,
+        ...(input.bad_debt_years && { badDebtYears: input.bad_debt_years }),
         hasDebtOwedToYou: !!(input.good_debt_owed || input.bad_debt_recovered),
 
         // Liabilities

@@ -21,7 +21,7 @@ import { z } from "zod";
 import { calculateZakat, ZAKAT_PRESETS } from "@zakatflow/core";
 import { nisabDetails, nisabDetailsSchema } from './nisab_details.js';
 import { describePrices, getMetalPrices } from "../prices.js";
-import { breakdownSchema, differenceSchema, explainDifferences, explainResult } from './explanation.js';
+import { breakdownSchema, differenceSchema, explainDifferences, explainResult, pastYearsNote } from './explanation.js';
 import { describeAdjustments, describeInputs, reviewInputs, reviewSchema } from './review.js';
 import { WIDGET_URI } from "../widget/template.js";
 import { countEstimate, COUNTING_NOTICE } from "../analytics.js";
@@ -105,6 +105,7 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
 
             const prices = await getMetalPrices();
 
+            const pastYears: string[] = [];
             const comparisons = methodologies.map((madhabId) => {
                 const preset = ZAKAT_PRESETS[madhabId];
                 if (!preset) {
@@ -117,6 +118,8 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
 
                 const formData = toFormData(input, prices, madhabId);
                 const result = calculateZakat(formData, prices.silver, prices.gold);
+                const pastYearsText = pastYearsNote(input, formData, result);
+                if (pastYearsText) pastYears.push(pastYearsText);
 
                 return {
                     methodologyId: madhabId,
@@ -158,6 +161,7 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
             const notes = [
                 ...treatmentNotes(input, comparisons.map((c) => c.keyRules?.passiveInvestmentRate ?? 1)),
                 ...(accessNote ? [accessNote] : []),
+                ...pastYears,
             ];
 
             // A comparison counts as one estimate, with the totals of its first method
