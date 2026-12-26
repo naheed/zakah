@@ -66,13 +66,16 @@ Methods and countries are JSON files. Language files don't exist yet. These part
 
 - Statement reading, linked banks and saved accounts know US account types.
 - The chat apps' tools name US accounts, and the Methodology page describes them.
-- Some methods explain a rule with the name of a US account.
+- Some methods explain a rule with the name or the age of a US account, also to people elsewhere.
+- A country's law has one age for everyone. In Australia, super opens at 60 only for people who retire, so a note on the page explains it.
 - The question about 401(k) loans and the boxes for withdrawals are the same everywhere.
 - Only one country can have accounts counted by fund type.
 - Saved reports don't record a config version.
 - The interview scripts in `packages/core/src/config/agent/` repeat some rules by hand.
 - A product's tool descriptions in `apps/mcp-server` name some methods, because the app stores review that text.
 
-Next come a trial with one new method and one real new country, then languages.
+Australia was the first country and method added with files. The engine needed no change. The website needed one: its texts about debts assumed that every method that deducts debts also deducts mortgage payments. They now follow the rule for each kind of debt.
+
+Languages come next.
 
 See [ZMCS architecture](ZMCS.md) for how the engine reads a method.

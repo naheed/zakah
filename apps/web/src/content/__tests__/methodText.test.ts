@@ -27,6 +27,7 @@ describe.each(MADHABS)('short texts for %s match what the calculator does', (mad
     const rule = (step: string, data = {}) => getPageRule(step, { ...defaultFormData, madhab, ...data });
     const shares = ASSET_SHARES.passiveInvestmentsValue[0][madhab];
     const jewelryCounts = ASSET_SHARES.goldJewelryValue[0][madhab] > 0;
+    const takesOffDebts = LIABILITY_MULTIPLIERS.creditCardBalance[madhab] > 0;
     const months = LIABILITY_MULTIPLIERS.monthlyMortgage[madhab];
 
     it('the line in the list of methods', () => {
@@ -34,7 +35,7 @@ describe.each(MADHABS)('short texts for %s match what the calculator does', (mad
         else expect.unreachable('says nothing about jewelry');
         expect(summary.match(/(\d+)% of long-term shares/)?.[1]).toBe(shares > 0 && shares < 1 ? String(shares * 100) : undefined);
         expect(/Long-term shares .*left out/.test(summary)).toBe(shares === 0);
-        expect(summary.includes('Debts are not taken off')).toBe(months === 0);
+        expect(summary.includes('Debts are not taken off')).toBe(!takesOffDebts);
         if (summary.includes('12 months of mortgage')) expect(months).toBe(12);
         if (summary.includes('student loan payments')) expect(LIABILITY_MULTIPLIERS.studentLoansDue[madhab]).toBe(12);
         expect(summary.includes('10% of rent')).toBe(RENTAL_RATE[madhab] === 0.1);
@@ -45,10 +46,10 @@ describe.each(MADHABS)('short texts for %s match what the calculator does', (mad
         expect(rule('precious-metals').includes("jewelry you wear doesn't")).toBe(!jewelryCounts);
         expect(rule('crypto').includes('except what you hold in a liquidity pool')).toBe(ASSET_SHARES.liquidityPoolValue[0][madhab] === 0);
         expect(rule('real-estate').includes('10% of the net rent')).toBe(RENTAL_RATE[madhab] === 0.1);
-        expect(rule('liabilities')).toMatch(months === 0 ? /don't lower/ : months === 12 ? /next 12 months of mortgage/ : /Only what is due now/);
+        expect(rule('liabilities')).toMatch(!takesOffDebts ? /Debts don't lower/ : months === 0 ? /A mortgage doesn't/ : months === 12 ? /next 12 months of mortgage/ : /Only what is due now/);
         expect(rule('debt-owed-to-you').includes('counts once, when it is repaid')).toBe(ASSET_SHARES.goodDebtOwedToYou[0][madhab] === 0);
         expect(rule('tax').includes("don't lower")).toBe(LIABILITY_MULTIPLIERS.propertyTax[madhab] === 0);
-        expect(rule('retirement').includes('Until you are 59½')).toBe(madhab === 'bradford');
+        expect(rule('retirement').includes('Until you are 59½')).toBe(ASSET_SHARES.traditionalIRABalance[0][madhab] === 0);
     });
 
     it('the share of Roth contributions', () => {
@@ -72,11 +73,13 @@ it('the guidance of a new method follows from its config alone', () => {
             real_estate: { ...real_estate, rental_property: { ...real_estate.rental_property, income_rate: 0.05 } },
             retirement: { ...retirement, zakatability: 'conditional_age', post_threshold_method: 'proxy_rate', post_threshold_rate: 0.4 },
         },
+        liabilities: { ...hanafi.liabilities, personal_debt: { ...hanafi.liabilities.personal_debt, types: { ...hanafi.liabilities.personal_debt.types!, housing: 'none' } } },
     };
     try {
         const data = { ...defaultFormData, madhab: 'new_method' as Madhab, isOver59Half: true };
         expect(getPageRule('real-estate', data)).toContain('5% of the net rent');
         expect(getPageRule('retirement', data)).toBe('Once you are 59½, your accounts count at 40%.');
+        expect(getPageRule('liabilities', data)).toContain("A mortgage doesn't");
         expect(getDipRule(hanafi)).toContain('A dip in between is ignored');
         expect(getDipRule(ZAKAT_PRESETS.new_method)).toContain('scholars differ');
     } finally {

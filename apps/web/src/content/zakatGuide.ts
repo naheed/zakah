@@ -25,6 +25,7 @@
  */
 
 import { type Country, type CountryAccount, type ZakatMethodologyConfig, DEFAULT_COUNTRY, applyLaw, getAccounts } from '@zakatflow/core';
+import { getMonthlyDebtTreatment } from './fiqhExplanations';
 import { formatAge } from '@/lib/region';
 
 /** The general guidance of a page, for someone who follows this method and has the accounts of this country */
@@ -434,14 +435,17 @@ export const liabilitiesContent: StepContent = {
   deepLink: "/methodology#debts",
   learnMore: {
     title: 'What lowers your Zakat',
-    content: ({ liabilities: { method, personal_debt: { types } } }) => method === 'no_deduction'
+    content: ({ liabilities }) => liabilities.method === 'no_deduction'
       ? "Zakat is a right that attaches to the wealth itself, not to your balance after debts. So debts don't lower it."
       : `**What counts as a debt here:**
-• Credit card balances and unpaid bills
-• ${types?.housing === 'current_due' ? "This month's mortgage payment. Later payments aren't due yet" : 'The next 12 months of mortgage and student loan payments. The rest of the loan isn\'t due yet'}
+• Credit card balances and unpaid bills${{
+        none: '',
+        current: "\n• This month's mortgage payment. Later payments aren't due yet",
+        annual: "\n• The next 12 months of mortgage and student loan payments. The rest of the loan isn't due yet",
+      }[getMonthlyDebtTreatment({ liabilities }, liabilities.personal_debt.types?.housing)]}
 
 **What doesn't:**
-• The full balance of a mortgage or student loan
+• ${getMonthlyDebtTreatment({ liabilities }, liabilities.personal_debt.types?.housing) === 'none' ? 'A mortgage, neither its payments nor its balance' : 'The full balance of a mortgage or student loan'}
 • A 401(k) loan. You owe it to yourself
 
 Without this limit, a long loan could cancel Zakat for someone who has plenty.`,

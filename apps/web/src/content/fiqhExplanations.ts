@@ -213,7 +213,7 @@ const staticExplanations = {
 } as const satisfies Record<string, FiqhExplanation>;
 
 /** How a monthly payment is deducted. The rule for each kind of debt wins over the general method. */
-function getMonthlyDebtTreatment(config: ZakatMethodologyConfig, rule: string | undefined): 'annual' | 'current' | 'none' {
+export function getMonthlyDebtTreatment(config: Pick<ZakatMethodologyConfig, 'liabilities'>, rule: string | undefined): 'annual' | 'current' | 'none' {
     const { method, personal_debt: personalDebt } = config.liabilities;
     if (method === 'no_deduction' || !personalDebt.deductible || rule === 'none') return 'none';
     if (rule) return rule === 'current_due' ? 'current' : 'annual';
@@ -375,7 +375,9 @@ export function getFiqhExplanations(methodology: ZakatMethodologyConfig, country
                     ? "Debts that are due reduce zakatable wealth. For a mortgage or student loan, that is the payments and not the full balance."
                     : liabMethod === 'no_deduction'
                         ? "Debts do not reduce your zakatable wealth under this methodology. Zakat is calculated on gross assets."
-                        : "Only debts currently due (this month's payments) are deductible. Future obligations do not reduce current wealth.",
+                        : mortgage === 'none'
+                            ? "Debts that are due now are deductible, such as bills and credit cards. Mortgage payments are not."
+                            : "Only debts currently due (this month's payments) are deductible. Future obligations do not reduce current wealth.",
         },
         monthlyLiving: {
             title: { annual: "Annualized automatically (×12)", current: "Current month only", none: "Not deductible" }[living],

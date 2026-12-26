@@ -1,9 +1,9 @@
 {
   "default": "bradford",
-  "website": ["bradford", "amja", "tahir_anwar", "qaradawi", "hanafi", "shafii", "maliki", "hanbali", "uk_nzf"],
+  "website": ["bradford", "amja", "tahir_anwar", "qaradawi", "hanafi", "shafii", "maliki", "hanbali", "uk_nzf", "nzf_australia"],
   "chat_apps": ["bradford", "hanafi", "shafii", "maliki", "hanbali", "amja", "qaradawi", "tahir_anwar"],
   "countries": {
     "default": "us",
-    "website": ["us", "gb"]
+    "website": ["us", "gb", "au"]
   }
 }
