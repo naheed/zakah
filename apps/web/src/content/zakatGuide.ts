@@ -147,7 +147,7 @@ export const nisabContent: StepContent = {
     content: `The niṣāb acts as the "poverty line in reverse"—it is the threshold of sufficiency. Wealth below this limit is exempt, while wealth above it triggers the Zakat obligation.
 
 **Historical Basis:**
-The Prophet Muhammad (ﷺ) set the niṣāb for gold at 20 mithqals (≈85 grams) and for silver at 200 dirhams (≈595 grams). Hanafi scholars convert these to 87.48 and 612.36 grams, which our Hanafi and UK methods use.
+The Prophet Muhammad (ﷺ) set the niṣāb for gold at 20 mithqals (≈85 grams) and for silver at 200 dirhams (≈595 grams). Hanafi scholars convert these to 87.48 and 612.36 grams, which our Hanafi, Imam Tahir Anwar and UK methods use.
 
 **The Modern Divergence:**
 • **Gold Standard** (85g) ≈ $6,500–$7,000 USD — exempts more people
@@ -415,6 +415,9 @@ If shares are held for appreciation and dividends (buy and hold), Zakat shifts t
 Calculating precise Net Current Assets for hundreds of companies is impractical. AAOIFI's research shows the liquid/zakatable assets of Shariah-compliant companies average ~30% of market cap.
 
 This proxy gives an effective rate of **0.75% of market value** (30% × 2.5%).
+
+**Bonds and Gold Funds:**
+The 30% proxy covers shares only. A bond is money owed to you, so its principal counts in full, and the interest is given away. A fund that holds physical gold counts in full, like gold. A fund of mining companies holds ordinary shares.
 
 **Dividend Purification:**
 If a company derives <5% revenue from impermissible sources (interest, alcohol, gambling), that portion of dividends must be donated to charity—separate from Zakat.`,
@@ -815,7 +818,7 @@ export const debtOwedContent: StepContent = {
       deepLink: "/methodology#debts",
     },
     maliki: {
-      summary: "Maliki view: Good debt is Zakatable annually. Bad debt is Zakatable when recovered, for one year only—same as Shafi'i.",
+      summary: "Maliki view: A personal loan is not Zakatable while it is owed to you. When it is repaid, Zakat is due once, for one year. Money that customers owe your trading business counts every year, so enter it under business.",
       deepLink: "/methodology#debts",
     },
     hanbali: {
@@ -830,7 +833,7 @@ export const debtOwedContent: StepContent = {
   learnMore: {
     title: "Receivables: Good Debt vs Bad Debt",
     content: `**Good Debt (Dayn Qawiyy):**
-If the borrower is willing and able to pay, and you can collect at will, this debt is **like cash in your pocket**. Fully Zakatable annually.
+If the borrower is willing and able to pay, and you can collect at will, this debt is **like cash in your pocket**. Most methodologies count it in full every year. In the Maliki school, a personal loan counts once, for one year, when it is repaid.
 
 **Bad Debt (Dayn Da'if):**
 If the borrower is delinquent, bankrupt, or denying the debt, Zakat is NOT due until the money is actually received.

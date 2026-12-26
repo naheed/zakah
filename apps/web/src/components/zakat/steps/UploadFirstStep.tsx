@@ -28,10 +28,12 @@ interface UploadFirstStepProps {
 }
 
 export function UploadFirstStep({ onNext }: UploadFirstStepProps) {
-    const { updateFormData } = useZakatPersistence();
+    const { formData, updateFormData } = useZakatPersistence();
 
     const handleUploadComplete = (data: Partial<ZakatFormData>) => {
-        updateFormData({ ...data, ...getCategoryFlags(data) });
+        // A gold fund entered earlier stays when the statements hold only bonds
+        const funds = data.investmentFunds && { investmentFunds: { ...formData.investmentFunds, ...data.investmentFunds } };
+        updateFormData({ ...data, ...funds, ...getCategoryFlags(data) });
 
         // Continue to category selection for review
         onNext();

@@ -40,6 +40,7 @@ const ASSET_IDS = new Map<string, keyof FinancialInput>([
     ['Trading Altcoins', 'crypto_trading'], ['Staked Assets', 'staked_assets'],
     ['Staking Rewards', 'staked_rewards'], ['Liquidity Pools', 'liquidity_pool'],
     ['Active Investments', 'active_trading'], ['Passive Investments', 'stocks'],
+    ['Bond Funds', 'bonds'],
     ['Dividends', 'dividends'], ['REITs (Equity)', 'reits'],
     ['Roth IRA Contributions', 'roth_ira_contributions'], ['Roth IRA Earnings', 'roth_ira_earnings'],
     ['401(k) Vested', 'four_oh_one_k'], ['Traditional IRA', 'traditional_ira'],
@@ -53,7 +54,7 @@ const ASSET_IDS = new Map<string, keyof FinancialInput>([
 ]);
 const LABELS: Partial<Record<keyof FinancialInput, string>> = {
     cash: 'Cash', stocks: 'Passive stocks', gold_jewelry: 'Gold jewelry', silver_jewelry: 'Silver jewelry',
-    crypto: 'Cryptocurrency', retirement_total: 'Retirement balance', active_trading: 'Active trading',
+    crypto: 'Cryptocurrency', retirement_total: 'Retirement balance', active_trading: 'Active trading', bonds: 'Bonds and bond funds',
     loans: 'Debts due now', unpaid_bills: 'Unpaid bills', monthly_mortgage: 'Mortgage payment',
     student_loans: 'Student loan payments', property_tax: 'Property tax', living_expenses: 'Living expenses',
 };

@@ -1,4 +1,4 @@
-import type { Madhab, ZakatFormData } from '../zakatTypes';
+import type { FundType, Madhab, ZakatFormData } from '../zakatTypes';
 
 /**
  * What each methodology does with each form field, written out by hand.
@@ -20,6 +20,8 @@ const everyone = (value: number) => row(value, value, value, value, value, value
 //                          bradford hanafi shafii maliki hanbali amja tahir qaradawi uk_nzf
 const JEWELRY = row(1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0);
 const LONG_TERM_STOCK = row(0.3, 1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 0.3, 0.25);
+// Maliki: one year's Zakat, once the loan is repaid
+const LOANS_OWED_TO_YOU = row(1.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0);
 // Bradford: zakat once, when the land is sold
 const LAND_BANKING = row(0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0);
 // Bradford: only what the pool pays out, or its sale proceeds
@@ -65,9 +67,19 @@ export const ASSET_SHARES = {
     businessInventory: [everyone(1), everyone(1)],
     illiquidAssetsValue: [everyone(1), everyone(1)],
     livestockValue: [everyone(1), everyone(1)],
-    goodDebtOwedToYou: [everyone(1), everyone(1)],
+    goodDebtOwedToYou: [LOANS_OWED_TO_YOU, LOANS_OWED_TO_YOU],
     badDebtRecovered: [everyone(1), everyone(1)],
 } satisfies Partial<Record<NumericKeys, [PerMadhab, PerMadhab]>>;
+
+/** Share of each long-term fund that counts. Bonds are a debt owed to you, and a gold fund is gold. */
+export const FUND_SHARES: Record<FundType, PerMadhab> = {
+    equity: LONG_TERM_STOCK,
+    shariah: LONG_TERM_STOCK,
+    property: LONG_TERM_STOCK,
+    mixed: LONG_TERM_STOCK,
+    fixed_income: everyone(1),
+    gold: everyone(1),
+};
 
 /** How many times the entered amount is deducted. Monthly costs can count 12 times. */
 const DEDUCTED_ONCE = row(1, 1, 0, 1, 1, 1, 1, 1, 1);
@@ -107,7 +119,7 @@ export const DEFAULT_NISAB: Record<Madhab, 'gold' | 'silver'> = {
 /** Nisab weights in grams, as [gold, silver]. Hanafi scholars convert 20 mithqal and 200 dirhams to heavier modern weights. */
 export const NISAB_GRAMS: Record<Madhab, readonly [gold: number, silver: number]> = {
     bradford: [85, 595], hanafi: [87.48, 612.36], shafii: [85, 595], maliki: [85, 595],
-    hanbali: [85, 595], amja: [85, 595], tahir_anwar: [85, 595], qaradawi: [85, 595],
+    hanbali: [85, 595], amja: [85, 595], tahir_anwar: [87.48, 612.36], qaradawi: [85, 595],
     // NZF publishes the same weights as the Hanafi ones
     uk_nzf: [87.48, 612.36],
 };

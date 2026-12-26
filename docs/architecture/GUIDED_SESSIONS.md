@@ -46,6 +46,7 @@ How each amount that `calculate_zakat` accepts is entered in a guided session (`
 | `staked_rewards` | Detail | |
 | `liquidity_pool` | Detail | |
 | `stocks` | Basic: `stocks` | |
+| `bonds` | Detail | May already be inside `stocks` |
 | `active_trading` | Detail | May already be inside `stocks` |
 | `reits` | Detail | May already be inside `stocks` |
 | `dividends` | Detail | May already be inside `cash` |

@@ -10,7 +10,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { GRAMS_PER_OUNCE, ZAKAT_PRESETS, calculateZakat } from '@zakatflow/core';
 import { MADHAB_IDS } from '../tools/financial_input.js';
-import { RENTAL_RATE, expectedZakat, type AssetField, type LiabilityField } from '../../../../packages/core/src/__tests__/methodologyRulebook.js';
+import { ASSET_SHARES, FUND_SHARES, RENTAL_RATE, expectedZakat, type AssetField, type LiabilityField } from '../../../../packages/core/src/__tests__/methodologyRulebook.js';
 import * as gateway from '../gateway.js';
 import { registerDeleteData } from '../tools/delete_data.js';
 import { connectClient, openReportLink, type ToolArgs } from './helpers/client.js';
@@ -72,7 +72,7 @@ describe('calculate_zakat', () => {
         const { tools } = await mcp.client.listTools();
         const properties = tools.find(tool => tool.name === 'calculate_zakat')!.inputSchema.properties as Record<string, { type?: string }>;
         const amounts = Object.keys(properties).filter(field => properties[field].type === 'number' && field !== 'gold_karat');
-        expect(amounts.sort()).toEqual([...Object.keys(FIELDS), ...WEIGHTS].sort());
+        expect(amounts.sort()).toEqual([...Object.keys(FIELDS), 'bonds', ...WEIGHTS].sort());
     });
 
     describe.each(MADHAB_IDS)('%s', (madhab) => {
@@ -88,8 +88,15 @@ describe('calculate_zakat', () => {
             }
         });
 
+        it('counts bonds in full, and only the usual share of stocks', async () => {
+            const result = await calculate({ cash: CASH, bonds: 10000, stocks: 10000, madhab });
+            const share = FUND_SHARES.fixed_income[madhab] + ASSET_SHARES.passiveInvestmentsValue[0][madhab];
+            expect(result.totalAssets).toBeCloseTo(CASH + 10000 * share, 2);
+            expect(result.breakdown.items).toContainEqual({ id: 'bonds', label: 'Bonds and bond funds', gross: 10000, counted: 10000 });
+        });
+
         it('opens a report that shows the same Zakat', async () => {
-            const everything = Object.fromEntries(Object.keys(FIELDS)
+            const everything = Object.fromEntries([...Object.keys(FIELDS), 'bonds']
                 .filter(field => field !== 'retirement_total').map((field, i) => [field, 1000 + 37 * i]));
             const result = await calculate({ ...everything, cash: 500000, over_59_half: true, madhab });
             const { gold, silver } = result.metalPrices;
@@ -177,10 +184,15 @@ describe('create_report_link', () => {
         expect(calculateZakat(openReportLink(structuredContent.reportLink)).zakatDue).toBeCloseTo(expectedZakat('hanafi', amounts).zakatDue, 2);
     });
 
+    it('keeps bonds apart from stocks', async () => {
+        const { structuredContent } = await mcp.call('create_report_link', { cash: CASH, stocks: 10000, bonds: 10000, madhab: 'bradford' });
+        expect(calculateZakat(openReportLink(structuredContent.reportLink)).totalAssets).toBeCloseTo(CASH + 13000, 2);
+    });
+
     it('takes every field its tool accepts', async () => {
         const { tools } = await mcp.client.listTools();
         expect(Object.keys(tools.find(tool => tool.name === 'create_report_link')!.inputSchema.properties!).sort())
-            .toEqual(['cash', 'first_retirement_access_year', 'gold_value', 'loans', 'madhab', 'over_59_half', 'retirement', 'silver_value', 'stocks']);
+            .toEqual(['bonds', 'cash', 'first_retirement_access_year', 'gold_value', 'loans', 'madhab', 'over_59_half', 'retirement', 'silver_value', 'stocks']);
     });
 });
 

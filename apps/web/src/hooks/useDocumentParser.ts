@@ -19,7 +19,7 @@ import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/runtimeClient';
 import { ZakatFormData } from '@zakatflow/core';
 import { toast } from 'sonner';
-import { aggregateResults } from '@zakatflow/core';
+import { addAmounts } from '@/lib/formAmounts';
 import { extractionNotice, mapExtractionToFormData } from '@/lib/accountImportMapper';
 
 interface ParseResult {
@@ -94,7 +94,7 @@ export const useDocumentParser = () => {
             }
 
             // 4. Aggregate results
-            const totalData = aggregateResults(results);
+            const totalData = results.reduce((total, result) => ({ ...total, ...addAmounts(total, result) }), {});
 
             setIsUploading(false);
             return totalData;

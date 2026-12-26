@@ -48,6 +48,8 @@ import { ZakatMethodologyConfig } from '../types';
 //   - A pension with no fund type counts at 27%, the equity fund share. US accounts
 //     (401(k), IRA, Roth) have no fund type, so they count at 27% too.
 //   - Equity REITs count at 25%, like other long-term shares.
+//   - Bonds and bond funds held outside a pension count in full, like bond pensions. Funds
+//     that hold gold count in full, like gold.
 //   - Trusts, staking and liquidity pools follow ZakatFlow's usual treatment.
 //   - The solar rate is ZakatFlow's usual one.
 //
@@ -139,13 +141,15 @@ export const UK_NZF_CONFIG: ZakatMethodologyConfig = {
                 description: 'Shares held for the long term count at 25% of their market value. This is NZF\'s shortcut for the zakatable assets of the companies. It also covers stocks and shares ISAs.',
                 scholarly_basis: 'NZF, Calculating your Zakat, p. 4, and its page on stocks and shares.',
             },
+            // NZF counts gold in any form, and its calculator counts all of a bond pension
+            fund_rates: { fixed_income: 1.0, gold: 1.0 },
             reits_rate: 0.25,
             dividends: {
                 zakatable: true,
                 deduct_purification: true,
                 description: 'Dividends you still hold count as cash, after any impermissible part is given away.',
             },
-            description: 'Shares bought to resell count in full. Long-term shares count at 25%. NZF gives no separate rule for REITs, so they are treated like long-term shares.',
+            description: 'Shares bought to resell count in full. Long-term shares count at 25%. NZF gives no rule for bonds outside a pension or for gold funds, so they count in full, like bond pensions and gold. It gives no separate rule for REITs, so they are treated like long-term shares.',
             scholarly_basis: 'NZF, Zakat on Stocks and Shares.',
             tooltip: 'Shares bought to resell: 100%. Long-term shares: 25%.',
         },
