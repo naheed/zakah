@@ -104,7 +104,6 @@ export const privacySections: SectionContent[] = [
         listItems: [
             "Calculate your Zakat obligation based on the data you provide",
             "Enable you to save and retrieve your encrypted calculations",
-            "Allow you to share calculations with designated recipients (e.g., spouse)",
             "Extract financial values from uploaded documents",
             "Collect anonymous aggregate statistics for social proof (see 3.1)",
             "Improve and maintain the Service"
@@ -257,15 +256,7 @@ export const privacySections: SectionContent[] = [
         subsections: [
             {
                 title: "6.1 Shared Calculations",
-                content: "When you share a calculation with another person (e.g., your spouse):",
-                listItems: [
-                    "You invite them by email address",
-                    "When they sign in, their browser generates a unique public/private key pair",
-                    "The shared data is then encrypted specifically for them using RSA-4096 key exchange",
-                    "Only the designated recipient can decrypt the shared data with their private key",
-                    "Your original calculation remains encrypted with your own keys"
-                ],
-                note: "Note: The share is created when you invite someone, but the data is encrypted for them once they log in and their encryption keys are generated. Until then, they can see that a share exists but cannot access the encrypted financial details."
+                content: "You can't share a saved report with another person's account at the moment. If you shared one before, we keep the email address you entered until you delete your data or your account."
             },
             {
                 title: "6.2 Service Providers",
