@@ -57,9 +57,9 @@ export function MethodologyContributing() {
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <p>Create a new TypeScript file in <code className="text-sm bg-muted px-1.5 py-0.5 rounded">packages/core/src/config/presets/</code> (e.g., <code className="text-sm bg-muted px-1.5 py-0.5 rounded">my_methodology.ts</code>).</p>
-                        <div className="p-3 bg-muted/40 rounded-md border border-border/50 text-sm">
-                            <p className="font-semibold mb-1 text-xs uppercase tracking-wide text-muted-foreground">Type Contract</p>
-                            <code className="block font-mono text-xs">
+                        <div className="p-3 bg-muted/40 rounded-lg border border-border/50 text-sm">
+                            <p className="font-semibold mb-1 text-sm text-muted-foreground">Type Contract</p>
+                            <code className="block font-mono text-sm">
                                 import &#123; ZakatMethodologyConfig &#125; from '@zakatflow/core';
                                 <br />
                                 export const MY_CONFIG: ZakatMethodologyConfig = &#123; ... &#125;;
@@ -70,7 +70,7 @@ export function MethodologyContributing() {
                             <li><strong className="text-foreground">Metadata:</strong> Define the <code className="text-sm bg-muted px-1.5 py-0.5 rounded">meta</code> section with a unique ID, name, <code className="text-sm bg-muted px-1.5 py-0.5 rounded">zmcs_version</code> (<code className="text-sm bg-muted px-1.5 py-0.5 rounded">1.1.0</code>), and <code className="text-sm bg-muted px-1.5 py-0.5 rounded">reference</code> source attribution.</li>
                             <li><strong className="text-foreground">Rules:</strong> Adjust <code className="text-sm bg-muted px-1.5 py-0.5 rounded">assets</code>, <code className="text-sm bg-muted px-1.5 py-0.5 rounded">liabilities</code>, and <code className="text-sm bg-muted px-1.5 py-0.5 rounded">thresholds</code> sections.</li>
                         </ul>
-                        <p className="text-xs text-muted-foreground italic">
+                        <p className="text-sm text-muted-foreground italic">
                             Tip: Consult the <strong>ZMCS Specification</strong> page for valid enum values and optional <code className="bg-muted px-1 py-0.5 rounded">v1.1.0</code> fields.
                         </p>
                     </CardContent>
@@ -88,7 +88,7 @@ export function MethodologyContributing() {
                     </CardHeader>
                     <CardContent>
                         <p>Add your config to <code className="text-sm bg-muted px-1.5 py-0.5 rounded">packages/core/src/config/presets/index.ts</code> (then rebuild <code className="text-sm bg-muted px-1.5 py-0.5 rounded">@zakatflow/core</code>):</p>
-                        <pre tabIndex={0} className="mt-3 p-4 bg-muted/50 rounded-lg text-xs font-mono overflow-x-auto">
+                        <pre tabIndex={0} className="mt-3 p-4 bg-muted/50 rounded-lg text-sm font-mono overflow-x-auto">
                             {`import { MY_METHODOLOGY_CONFIG } from './my_methodology';
 
 export const ZAKAT_PRESETS = {
@@ -111,12 +111,12 @@ export const ZAKAT_PRESETS = {
                     </CardHeader>
                     <CardContent className="space-y-3">
                         <p>Build the core package and run the compliance test suite to ensure your methodology meets system standards:</p>
-                        <pre tabIndex={0} className="p-4 bg-muted/50 rounded-lg text-xs font-mono overflow-x-auto">
+                        <pre tabIndex={0} className="p-4 bg-muted/50 rounded-lg text-sm font-mono overflow-x-auto">
                             {`npm --workspace=packages/core run build
 npm --workspace=apps/web run test -- src/lib/__tests__/zmcs_compliance.test.ts`}
                         </pre>
                         <p className="text-sm text-muted-foreground">This ensures the config is structurally valid, produces a calculation &gt; 0 for the canonical test case, and does not crash the calculator.</p>
-                        <p className="text-xs text-muted-foreground italic mt-2">
+                        <p className="text-sm text-muted-foreground italic mt-2">
                             Tip: Run <code className="bg-muted px-1 py-0.5 rounded">npm run dev</code> to launch the app locally. Your new preset will appear in the dropdown immediately.
                         </p>
                     </CardContent>
@@ -184,7 +184,7 @@ npm --workspace=apps/web run test -- src/lib/__tests__/zmcs_compliance.test.ts`}
                     <CardContent className="space-y-4">
                         <p>Ready to share your methodology with the community?</p>
                         <ol className="list-decimal pl-6 space-y-2 text-sm text-foreground/80">
-                            <li><strong>Fork</strong> the repository and create a new branch: <code className="bg-background px-1.5 py-0.5 rounded text-xs">feat/add-my-methodology</code></li>
+                            <li><strong>Fork</strong> the repository and create a new branch: <code className="bg-background px-1.5 py-0.5 rounded text-sm">feat/add-my-methodology</code></li>
                             <li><strong>Commit</strong> your changes (config file, registry update, and verification proof).</li>
                             <li><strong>Open a Pull Request</strong> on GitHub.</li>
                         </ol>

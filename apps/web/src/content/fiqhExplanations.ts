@@ -19,9 +19,9 @@
 // Fiqh Explanations — User-Facing Scholarly Content
 // =============================================================================
 //
-// This module centralizes all inline fiqh explanations displayed via WhyTooltip
+// This module centralizes all inline fiqh explanations displayed behind "Why?"
 // throughout the calculator. Content is separated from the visualization layer
-// (WhyTooltip.tsx) to maintain a clean content/component boundary.
+// (Why.tsx) to maintain a clean content/component boundary.
 //
 // ARCHITECTURE:
 //   - `staticExplanations`: Content that is universally true across all
@@ -52,7 +52,7 @@ import { ZakatMethodologyConfig } from '@zakatflow/core';
 // Types
 // =============================================================================
 
-/** A single fiqh explanation entry displayed in a WhyTooltip. */
+/** A single fiqh explanation entry displayed behind "Why?". */
 export interface FiqhExplanation {
     title: string;
     explanation: string;
@@ -154,16 +154,16 @@ const staticExplanations = {
     },
     passiveInvestments: {
         title: "Muḥtakir (Long-Term Investor)",
-        explanation: "One who holds for appreciation/dividends. Zakat shifts to the company's zakatable assets—approximately 30% of market value (AAOIFI Standard 35).",
+        explanation: "One who holds for appreciation/dividends. Zakat shifts to the company's zakatable assets—estimated as a share of the market value.",
     },
 
     // ── Retirement (static entries) ──
     hsaAccount: {
         title: "Why is HSA zakatable?",
-        explanation: "HSA funds carry permanent ownership and penalty-free medical access (milk tām): cash balances are 100% zakatable, while invested stock/fund portions follow your methodology's investment rule (e.g., 30% proxy under Bradford). FSAs, HRAs, and commuter accounts are employer-controlled and exempt.",
+        explanation: "HSA funds carry permanent ownership and penalty-free medical access (milk tām): cash balances are 100% zakatable, while invested portions follow this methodology's rule for investments. FSAs, HRAs, and commuter accounts are employer-controlled and exempt.",
     },
     bradfordExclusion: {
-        title: "Bradford Exclusion Rule",
+        title: "Why nothing counts before 59½",
         explanation: "Traditional 401(k)/IRA under 59½ lack milk tām and qudrah 'ala al-tasarruf. The 10% penalty plus taxes create a barrier similar to māl ḍimār.",
     },
 
@@ -267,7 +267,9 @@ function getMonthlyDebtTreatment(config: ZakatMethodologyConfig, rule: string | 
  */
 export function getFiqhExplanations(config: ZakatMethodologyConfig): FiqhExplanations {
     const liabMethod = config.liabilities.method;
-    const passiveRate = config.assets.investments.passive_investments.rate;
+    const passive = config.assets.investments.passive_investments;
+    const passiveRate = passive.rate;
+    const isOtherProxy = passive.treatment === 'underlying_assets' && passiveRate !== 0.3;
     const passivePercent = Math.round(passiveRate * 100);
     const jewelryZakatable = config.assets.precious_metals.jewelry.zakatable;
     const retirementMethod = config.assets.retirement.zakatability;
@@ -297,7 +299,8 @@ export function getFiqhExplanations(config: ZakatMethodologyConfig): FiqhExplana
         // ── Investments (dynamic) ──
         thirtyPercentRule: {
             title: `The ${passivePercent}% Rule Derivation`,
-            explanation: `Research on Shariah-compliant indices shows ~${passivePercent}% of market cap consists of liquid/zakatable assets. This proxy gives an effective rate of ${(passiveRate * 2.5).toFixed(2)}%.`,
+            // The research below is about the 30% proxy, so other proxies use their own description
+            explanation: isOtherProxy && passive.description ? passive.description : `A [market survey](https://joebradford.net/zakat-on-stocks-and-investments-a-complete-guide-for-brokerage-accounts/) puts a public company's zakatable assets at 25% to 30% of its market value. This methodology uses ${passivePercent}%, which gives an effective rate of ${(passiveRate * 2.5).toFixed(2)}%.`,
         },
 
         // ── Retirement (dynamic) ──
@@ -326,7 +329,7 @@ export function getFiqhExplanations(config: ZakatMethodologyConfig): FiqhExplana
         rothEarnings: {
             title: "Roth Earnings (Growth)",
             explanation: config.assets.retirement.roth_earnings_follow_traditional
-                ? "Investment gains are subject to 10% penalty plus taxes if withdrawn before 59½. Under this methodology, earnings follow the same treatment as traditional retirement accounts."
+                ? "Investment gains are subject to 10% penalty plus taxes if withdrawn before 59½. From 59½, neither applies if your first Roth IRA is at least 5 years old. Under this methodology, earnings follow the same treatment as traditional retirement accounts."
                 : "Investment gains in a Roth IRA are always fully zakatable under this methodology, regardless of age.",
         },
         traditional401k: {
@@ -362,7 +365,7 @@ export function getFiqhExplanations(config: ZakatMethodologyConfig): FiqhExplana
             explanation: liabMethod === '12_month_rule'
                 ? "Only immediate debts reduce zakatable wealth: current bills, credit cards, and 12 months of installments. This avoids the extremes of full deduction or no deduction."
                 : liabMethod === 'full_deduction'
-                    ? "All outstanding debts are fully deductible from zakatable wealth. This includes mortgages, student loans, and all other obligations."
+                    ? "Debts that are due reduce zakatable wealth. For a mortgage or student loan, that is the payments and not the full balance."
                     : liabMethod === 'no_deduction'
                         ? "Debts do not reduce your zakatable wealth under this methodology. Zakat is calculated on gross assets."
                         : "Only debts currently due (this month's payments) are deductible. Future obligations do not reduce current wealth.",

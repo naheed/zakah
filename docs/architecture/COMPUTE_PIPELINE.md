@@ -26,7 +26,7 @@ export interface AllMethodologyResults {
 ```
 
 ### Execution Flow
-1. **Single-Pass Evaluation:** Iterates over all 8 registered ZMCS presets (`ZAKAT_PRESETS`) and executes `calculateZakat()` against the same normalized `ZakatFormData` and daily metal prices (`O(M)` across `M = 8` presets, completing in `< 5ms`).
+1. **Single-Pass Evaluation:** Iterates over all 9 registered ZMCS presets (`ZAKAT_PRESETS`) and executes `calculateZakat()` against the same normalized `ZakatFormData` and daily metal prices (`O(M)` across `M = 9` presets, completing in `< 5ms`).
 2. **Zero Code Duplication:** Both `apps/web` and `apps/mcp-server` import `@zakatflow/core` directly — no duplicated calculator modules exist in downstream apps.
 3. **Presentation Filtering:** The UI plucks `results[activeMadhab]` for single-methodology views or reads multiple keys simultaneously for side-by-side comparisons (Methodology Explorer, Ahmed Family case study, and MCP `compare_madhabs`).
 

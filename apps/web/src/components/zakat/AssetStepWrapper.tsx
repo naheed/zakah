@@ -15,28 +15,26 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { getAmount, listAmounts } from '@/lib/formAmounts';
 import { ReactNode, useCallback, useState, useEffect } from "react";
-import { Madhab, ZakatFormData } from "@zakatflow/core";
+import { ZakatFormData } from "@zakatflow/core";
 import { StepContent } from "@/content/steps";
 import { QuestionLayout } from "./QuestionLayout";
 import { DocumentUpload, AccountWithLineItems } from "./DocumentUpload";
 import { StepDocumentsDisplay } from "./DocumentsManager";
+import { isUK } from "@/lib/region";
 import { UploadedDocument } from "@zakatflow/core";
 import { useDocumentExtraction } from "@/hooks/useDocumentExtraction";
 import { useAssetPersistence, inferAccountTypeFromStep } from "@/hooks/useAssetPersistence";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
-import { ProTip } from "./ProTip";
+import { Button } from "@/components/ui/button";
+import { getTopic, getTopicFields, getTopicText, TOPICS } from "@/lib/topics";
 import { QuestionContext, filterRelevantAccounts, mergeAccountIntoFormData, savedAccountNotice } from "@/lib/accountImportMapper";
-import { latestLineItems } from "@/lib/savedAccounts";
 
 interface AssetStepWrapperProps {
   content: StepContent;
-  /** Methodology whose intro text to show. Without it, the Bradford text is shown. */
-  introMadhab?: Madhab;
   stepId: string;
-  /** Dynamic question number from wizard */
-  questionNumber?: number;
   data: ZakatFormData;
   updateData: (updates: Partial<ZakatFormData>) => void;
   uploadedDocuments: UploadedDocument[];
@@ -44,32 +42,31 @@ interface AssetStepWrapperProps {
   onRemoveDocument: (id: string) => void;
   showUpload?: boolean;
   uploadLabel?: string;
-  uploadDescription?: string;
   householdReminder?: string;
   children: ReactNode;
 }
 
 export function AssetStepWrapper({
   content,
-  introMadhab,
   stepId,
-  questionNumber,
   data,
   updateData,
   uploadedDocuments,
   onDocumentAdded,
   onRemoveDocument,
   showUpload = true,
-  uploadLabel = "Upload Statement",
-  uploadDescription = "Auto-fill from your financial statement",
+  uploadLabel = "Choose a statement",
   householdReminder,
   children,
 }: AssetStepWrapperProps) {
-  const { handleDataExtracted } = useDocumentExtraction(stepId, data, updateData);
-  const { persistExtraction, fetchAccounts } = useAssetPersistence();
+  const { handleDataExtracted, amountsElsewhere } = useDocumentExtraction(stepId, data, updateData);
+  const [isUploadOpen, setIsUploadOpen] = useState(false);
+  const topic = getTopic(stepId === 'debt-owed' ? 'debt-owed-to-you' : stepId);
+  const { persistExtraction, fetchAccountsWithItems } = useAssetPersistence();
   const { user } = useAuth();
   const { toast } = useToast();
-  const isHousehold = data.isHousehold;
+  // Saved accounts are in dollars, so they are neither offered nor added to for the UK
+  const usesSavedAccounts = !!user && !isUK(data);
 
   // State for existing accounts
   const [existingAccounts, setExistingAccounts] = useState<AccountWithLineItems[]>([]);
@@ -93,19 +90,15 @@ export function AssetStepWrapper({
 
   // Fetch and filter accounts for this step
   useEffect(() => {
-    if (!user) {
+    if (!usesSavedAccounts) {
       setExistingAccounts([]);
+      setAllAccounts([]);
       return;
     }
 
     const loadAccounts = async () => {
       try {
-        const accounts = await fetchAccounts();
-
-        // For each account, fetch line items
-        const accountsWithItems = await Promise.all(
-          accounts.map(async (account): Promise<AccountWithLineItems> => ({ ...account, lineItems: await latestLineItems(account) }))
-        );
+        const accountsWithItems = await fetchAccountsWithItems();
 
         // Filter by context and recency (6 months)
         const context = getContextForStep(stepId);
@@ -128,7 +121,7 @@ export function AssetStepWrapper({
     };
 
     loadAccounts();
-  }, [user, stepId, fetchAccounts]);
+  }, [usesSavedAccounts, stepId, fetchAccountsWithItems]);
 
   // Handle account selection - merge line items into form data
   const handleAccountSelected = useCallback((account: AccountWithLineItems) => {
@@ -160,7 +153,7 @@ export function AssetStepWrapper({
     onDocumentAdded(doc);
 
     // If user is logged in, persist to V2 tables
-    if (user && doc.institutionName) {
+    if (usesSavedAccounts && doc.institutionName) {
       try {
         // Use granular line items if available (from Review UI), otherwise fallback to legacy conversion
         let lineItems: { description: string; amount: number; inferredCategory: string; confidence: number }[] = [];
@@ -174,11 +167,11 @@ export function AssetStepWrapper({
           }));
         } else {
           // Legacy fallback
-          lineItems = Object.entries(doc.extractedData)
-            .filter(([_, value]) => typeof value === 'number' && value > 0)
+          lineItems = listAmounts(doc.extractedData)
+            .filter(([, value]) => value > 0)
             .map(([field, value]) => ({
               description: field,
-              amount: value as number,
+              amount: value,
               inferredCategory: mapLegacyFieldToCategory(field),
               confidence: 0.9,
             }));
@@ -207,35 +200,30 @@ export function AssetStepWrapper({
         // Don't show error to user - V2 persistence is silent enhancement
       }
     }
-  }, [onDocumentAdded, user, persistExtraction, stepId, toast]);
+  }, [onDocumentAdded, usesSavedAccounts, persistExtraction, stepId, toast]);
+
+  const otherPages = TOPICS
+    .filter(other => other !== topic && getTopicFields(other).some(field => getAmount(amountsElsewhere, field) > 0))
+    .map(other => getTopicText(other, data).label);
 
   return (
-    <QuestionLayout content={content} questionNumber={questionNumber} madhab={introMadhab}>
-      {/* Pro tip for math in inputs */}
-      <ProTip tipKey="math-inputs">
-        <strong>Pro tip:</strong> You can do math in any field below, e.g. type "1000 + 500" and it will calculate automatically.
-      </ProTip>
-
-      {/* Household mode reminder */}
-      {isHousehold && householdReminder && (
-        <div className="p-3 bg-primary/5 border border-primary/20 rounded-lg">
-          <p className="text-sm text-foreground">
-            <span className="font-medium">Household Mode:</span> {householdReminder}
-          </p>
-        </div>
-      )}
-
-      {/* Show previously uploaded documents with relevant data */}
-      <StepDocumentsDisplay
-        documents={uploadedDocuments}
-        stepId={stepId}
-        onRemoveDocument={onRemoveDocument}
-      />
+    <QuestionLayout title={topic ? getTopicText(topic, data).label : "What you owe"} stepId={topic?.id ?? stepId} content={content} data={data} updateData={updateData}>
+      {data.isHousehold && householdReminder && <p>{householdReminder}</p>}
 
       {children}
 
-      {/* Document upload with existing accounts selection */}
-      {showUpload && (
+      <StepDocumentsDisplay documents={uploadedDocuments} stepId={stepId} onRemoveDocument={onRemoveDocument} />
+
+      {otherPages.length > 0 && (
+        <p role="status">Your statement also had amounts for {otherPages.join(" and ")}. We added them there.</p>
+      )}
+
+      {showUpload && !isUploadOpen && (
+        <Button variant="link" className="h-auto p-0 font-normal underline" onClick={() => setIsUploadOpen(true)}>
+          {allAccounts.length > 0 ? "Read these from a statement or a saved account" : "Read these from a statement"}
+        </Button>
+      )}
+      {showUpload && isUploadOpen && (
         <DocumentUpload
           onDataExtracted={handleDataExtracted}
           onDocumentAdded={handleDocumentAddedWithPersistence}
@@ -243,7 +231,6 @@ export function AssetStepWrapper({
           allAccounts={allAccounts}
           onAccountSelected={handleAccountSelected}
           label={uploadLabel}
-          description={uploadDescription}
         />
       )}
     </QuestionLayout>
@@ -263,6 +250,7 @@ function mapLegacyFieldToCategory(field: string): string {
     // Investments
     activeInvestments: 'INVESTMENT_EQUITY',
     passiveInvestmentsValue: 'INVESTMENT_EQUITY',
+    'investmentFunds.fixed_income': 'INVESTMENT_BOND',
     dividends: 'INCOME_DIVIDEND',
     // Retirement
     rothIRAContributions: 'RETIREMENT_ROTH',

@@ -51,7 +51,8 @@ serve(async (req) => {
     const { data: stats, error: statsError } = await supabase.rpc(
       'get_recursive_referral_stats',
       {
-        p_referral_code: referralCode,
+        // null, not undefined: an undefined value is left out of the request, and the database function requires this one
+        p_referral_code: referralCode || null,
         p_session_hash: sessionHash
       }
     );

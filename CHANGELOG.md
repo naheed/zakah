@@ -2,9 +2,186 @@
 
 All notable changes to this project will be documented in this file.
 
+## [A clearer logo] - 2026-12-26
+
+### Changed
+- **Logo**: The ZF is redrawn in the site's green with solid colors, next to the name in Work Sans. It replaces the green-to-blue version on the website, tab and phone icons, PDF report, demo video, and the ChatGPT and Claude listing images. On a dark page it has its own colors.
+- **Header**: The name is large enough to read. Where a page's button needs the room, the header shows only the ZF.
+
+### Fixed
+- **Link previews**: Links to zakatflow.org show a picture again. The address in the page led to a missing file.
+
+## [Website: home, reports, donations, accounts and settings] - 2026-12-26
+
+### Added
+- **Change or delete a donation**: Click it in the list. The Edit button did nothing before.
+- **Total of your accounts** at the top of Accounts.
+
+### Changed
+- **Home**: It starts with what is left to give, then your reports, donations and accounts. A new calculation is always one click away.
+- **Donations**: One button adds a donation. The page says when the Zakat is due. A newer calculation is offered as a line on the page instead of a pop-up.
+- **Reports**: What others shared with you is on the same page as your own reports, instead of behind a tab.
+- **Add an account**: Linking a bank comes first. Each way has its own address, so Back returns to the choice.
+- **Checking a statement**: Each amount has its own block that fits a phone, and is marked if AI was not sure.
+- **Settings**: Four groups in plain words. Your method, your nisab and your spouse are set on the page itself.
+
+### Fixed
+- **First visit to Donations**: It could start the Zakat year on two different dates. It is now one year that ends today, because the Zakat is due once you have worked it out.
+- **Zakat year in Settings**: The date you chose was not saved.
+- **Hijri dates**: A Zakat year that you count in the Hijri calendar now ends after a Hijri year, not a Gregorian one.
+- **Starting the next year**: It no longer brings back the amount you just finished giving.
+- **Receipts**: If AI can't read a receipt, the page says so. It no longer guesses which group a donation is for from the name of the organization.
+
+## [Website: a shorter result and report] - 2026-12-26
+
+### Added
+- **Compare methods on the result**: One tap shows what each method would give for the same amounts. Choosing another method changes the report.
+- **What to do next**: The result says how much to give, when to count again and where the report is kept.
+- **Share page**: Sharing ZakatFlow has its own page instead of a panel on the result.
+
+### Changed
+- **One list from amounts to Zakat**: Every amount and debt has one row with how much of it counted and why. It replaces the tables, the summary and the separate notes.
+- **PDF**: The same list on white paper, usually one page, and less than a tenth of the earlier file size.
+- **Give feedback** is in the footer of every page instead of a survey on the result.
+
+### Fixed
+- **Reports on a phone**: Debts no longer overlap in the table, and every amount has a label.
+- **Rounding**: The amount could be $1 lower on the page than in the PDF.
+
+## [Website: a shorter calculator that explains itself] - 2026-12-26
+
+### Changed
+- **Start**: The first page asks what you have, and only those pages follow. Someone with only cash gets to the result in 4 taps. Country, method, and whether you count for yourself or with your spouse are on the same page, under Change.
+- **Guidance**: Each page says in one sentence what your method does. "Why?" next to a sentence or a box opens the ruling of your method and what is true for every method. The other methods are one link away.
+- **Running total**: The bar at the bottom shows what counts so far. An amount that counts in part shows how much of it counts.
+- **Amounts your method ignores**: The calculator no longer asks for them. You can still enter them to compare methods.
+- **Before the result**: The last page lists what you did not tick, so that nothing is forgotten.
+- **Statements**: Each page can read a statement and puts the amounts on the pages they belong to. Statements are read one at a time. The separate page that took several at once is gone.
+- **Moving around**: "2 of 5" opens the list of pages. Swiping no longer changes the page, because it was easy to do by accident.
+
+### Fixed
+- **Sources of rulings**: The calculator said one thing and its longer text another about an old debt that is repaid. It now shows what your method says, and that the calculator counts one year. A quotation that we could not find in Dr. Al-Qaradawi's work and a wrong book reference are gone. The 30% share of long-term investments names its real source.
+- **Nisab during the year**: The guidance now says what your method rules when your wealth drops below the nisab for a while.
+- **Rent with the Al-Qaradawi method**: The page told people to leave out rent they had entered as cash, which takes 2.5% instead of the 10% of this method. It now says to enter the rent there and take it out of the cash.
+- **Rulings that follow the documents**: Where the calculator, the Methodology page and our documents differed, the text now follows the documents. This covers Maliki debts, the debts of a business, 529 plans, tokens you only use, and property you haven't decided about. The Methodology page now also covers a dip below the nisab, repaid bad debts, and the retirement rules of Imam Tahir Anwar and NZF.
+- **Rulings come from the ZMCS config**: The guidance in the calculator no longer checks which method you chose. It reads the method's config, which can now also say what a drop below the nisab does, whether undecided property counts, whether debts are first set against surplus belongings, and what the list of methods says.
+- **iPhone**: After choosing a page from the list of pages, the calculator scrolls again.
+- **Landing page menu**: It no longer runs off the side of narrow phones and tablets.
+
+## [Every rule in the methodology config] - 2026-12-26
+
+### Changed
+- **ZMCS v1.3.0**: Rules that the calculation code held itself are now optional fields of a methodology, such as the age when the early withdrawal penalty ends. No built-in method calculates a different amount.
+- **One Bradford config**: The fallback methodology is now the Sheikh Joe Bradford preset itself, not a second copy of it.
+
+### Fixed
+- **Report**: Some categories said "100%" where the method leaves part of them out: liquidity pools and undeveloped land for Sheikh Joe Bradford, loans not yet repaid for Maliki, and unpaid invoices for services for the UK method. The amounts were right.
+- **Methodology page**: The nisab weights include the heavier ones that the Hanafi, Imam Tahir Anwar and UK methods use.
+- **Custom configs**: A cap on debts is now applied. Student loans follow the general debt rule when a config has no rule for each debt.
+
+## [Roth earnings after 59½] - 2026-12-26
+
+### Fixed
+- **Roth IRA earnings**: From 59½, the Hanafi, Shafi'i, Maliki, Hanbali, AMJA and Al-Qaradawi methods count them in full. They used to deduct 25% for income tax, but these withdrawals are tax-free. The calculator assumes that the first Roth IRA is at least 5 years old, and says so. Under 59½ nothing changes.
+
+## [Website: one look and one menu] - 2026-12-26
+
+### Changed
+- **Menu**: Every page has the same menu, with or without an account: Calculate, Reports, Donations, Accounts and Settings. On a phone it is under Menu. Saved Calculations is now called Reports, and My Assets is called Accounts.
+- **Look**: One font, five text sizes, two weights, one corner size and one green. Amber is for warnings and red for errors. Shadows, gradients and the colored progress bar are gone.
+- **Where data is kept**: The lock in the calculator says "On this device" or "In your account".
+- **Invite page**: It says what ZakatFlow does and has one button. The animated demo, which showed a method that ZakatFlow does not have, is gone.
+
+### Fixed
+- **Signed-out page**: Two lines of text no longer overlap at the bottom of a phone.
+- **Boxes**: The border of every box that people type in is dark enough to see.
+
+## [Website: guidance matches the chosen method] - 2026-12-26
+
+### Fixed
+- **Land held as an investment**: The Maliki, Hanbali, AMJA and Imam Tahir Anwar methods showed Sheikh Joe Bradford's rule, that it is exempt each year. These methods count it, and the guidance now says so. It also says so for Hanafi, Shafi'i and Al-Qaradawi, where it was left out.
+- **Crypto**: The AMJA, Al-Qaradawi and Imam Tahir Anwar methods showed Sheikh Joe Bradford's rule for liquidity pools. They count these in full.
+- **Maliki method**: The guidance said that Zakat on long-term shares, crypto and goods held for sale may wait until a sale. It is due in full every year, as the calculator already counted.
+
+## [Website: start from a new account] - 2026-12-26
+
+### Fixed
+- **New accounts could not start a calculation**: Someone who signed in before calculating saw a home page with no way to calculate. It now has a "Start Calculating" button. Sharing and community totals come after the person's own reports and accounts.
+
+## [Website: no recovery phrase needed on one device] - 2026-12-26
+
+### Added
+- **Optional recovery phrase**: People whose data stays on their device can make a 12-word phrase in Settings. It opens the data if the browser loses its key. It can't bring back data after the browser is cleared.
+
+### Changed
+- **Saved pages without an account**: Saved Calculations, Assets and Donations open right away and keep data on this device. Nobody has to choose storage or write down 12 words first.
+- **After signing in**: People still choose between this device and their account. "This Device Only" no longer asks for a phrase and keeps what is already saved there. Nothing is sent to the account before the choice.
+- **Privacy policy**: It says that the key stays in the browser once a saved page has been opened.
+
+### Fixed
+- **Calculation lost on reload**: Reloading the page erased the calculation of anyone who had set up storage.
+
+## [MCP server 1.5.0] - 2026-12-26
+
+These corrections apply to the website too.
+
+### Added
+- **Years a repaid debt was owed**: `calculate_zakat` and `compare_madhabs` accept `bad_debt_years`. Without it, one year is counted and the result says so for the Shafi'i method.
+
+### Fixed
+- **Student loans, Maliki and Al-Qaradawi**: The next 12 monthly payments are deducted, as both methods do for other installments. Before, only one was.
+- **A repaid bad debt, Shafi'i**: Zakat is due for every year the debt was owed, in the stronger view of the school. Each year counts what is left after the Zakat of the year before, and only while the wealth is above the nisab. Before, only one year counted.
+
+## [Website: simpler landing page] - 2026-12-26
+
+### Changed
+- **Landing page**: It says in plain words what the calculator does, how to add amounts, which methods and assets it covers, and where amounts are kept. Decoration, repeated buttons and repeated totals are gone.
+- **Example**: The chart shows the Ahmed family from the methodology page, calculated by the same engine as every report, instead of made-up numbers.
+
+### Fixed
+- **Claims that were not true for everyone**: The page promised "Zero-Knowledge Encryption", which only applies with a recovery phrase, and listed eight methods instead of nine.
+- **Chart on phones**: The flow chart was squeezed to a bar on the landing page, and its labels were cut off in the report.
+
+## [Website: simpler results and navigation] - 2026-12-26
+
+### Added
+- **Back and Forward buttons**: Each calculator step has its own address, so the browser's Back button returns to the previous step instead of leaving the calculator. Reloading stays on the same step. The amounts are never in the address.
+- **Keyboard access**: The entry method and calculation mode on the first step can be chosen with the keyboard and are announced by screen readers.
+
+### Changed
+- **Results page**: The Zakat amount comes first and nothing covers it. Download Report, Edit amounts and Start over are together below it. "Edit amounts" opens the first page of amounts.
+- **One sum in the report**: The page and the PDF go from the assets entered, minus what the method does not count and the debts deducted, to the zakatable wealth. The CSV has the same amounts.
+
+### Removed
+- **"Save your progress?" pop-up**: The results page still offers to save the calculation by signing in.
+
+### Fixed
+- **CSV total**: "Total Gross Assets" was described as all assets before exemptions, but left out exempt amounts. It is now three rows: Assets Entered, Not Counted and Assets Counted.
+
+## [MCP server 1.4.0] - 2026-12-26
+
+Some Zakat amounts change. The example amounts assume enough other wealth to be above nisab.
+
+### Added
+- **Bonds**: `bonds` takes the principal of bonds, Treasuries and bond funds in `calculate_zakat`, `compare_madhabs`, `create_report_link` and step-by-step sessions. The website asks for bonds and for funds that hold gold in their own boxes.
+
+### Fixed
+- **Bonds and gold funds**: The Bradford, AMJA and Al-Qaradawi methods count them in full. As stocks, they counted at 30%, 0% and 30%. Zakat on a $10,000 bond is $250 instead of $75, $0 and $75.
+- **Imported bonds**: Bonds from a statement or a linked account count as bonds instead of stocks. Bond, gold and silver funds in a linked account are recognized by name.
+- **Maliki loans owed to you**: A personal loan counts for one year when it is repaid, instead of every year. Zakat on a $10,000 loan that you still expect to get back is $0 instead of $250. Money that customers owe a business still counts every year.
+- **Imam Tahir Anwar nisab**: This method uses the Hanafi weights of 87.48 g of gold or 612.36 g of silver instead of 85 g and 595 g.
+
+## [Website: UK method] - 2026-12-25
+
+### Added
+- **A ninth method, for the UK**: "UK (based on NZF's published guidance)" counts pensions by fund type, 25% of long-term shares and all jewelry, and deducts up to 12 months of debt repayments. The National Zakat Foundation has not reviewed or endorsed it. The other eight methods give the same amounts as before. The new method is on the website only: the MCP server still offers eight. Questions about UK pensions by fund type, and amounts in pounds, are not on the website yet.
+
+### Fixed
+- **Step introductions**: Each step explains the rule of the method you chose. Every step except retirement showed Sheikh Joe Bradford's rule.
+
 ## [ZMCS 1.2.0] - 2026-12-25
 
-For people who write methodologies. No built-in methodology uses the new fields, so no Zakat amount changes.
+For people who write methodologies. No existing Zakat amount changes.
 
 ### Added
 - **Pensions by fund type**: the `underlying_assets` retirement method counts the zakatable share of what a pension fund holds, using `fund_rates` and `unspecified_fund_rate`.

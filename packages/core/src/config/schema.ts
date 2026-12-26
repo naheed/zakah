@@ -18,7 +18,7 @@
 import { z } from 'zod';
 
 // =============================================================================
-// ZMCS: Zakat Methodology Configuration Standard — Schema Definition v1.2.0
+// ZMCS: Zakat Methodology Configuration Standard — Schema Definition v1.3.0
 // =============================================================================
 //
 // PURPOSE:
@@ -45,7 +45,11 @@ import { z } from 'zod';
 //   v1.2.0 adds the 'underlying_assets' retirement method and optional fields
 //   (`assets.retirement.fund_rates`, `assets.retirement.unspecified_fund_rate`,
 //   `assets.investments.fund_rates`, `assets.business.service_receivables_rate`).
-//   Every v1.x config stays valid and calculates the same amounts.
+//   v1.3.0 adds optional fields for rules that the calculators used to hold themselves
+//   (ages, flat tax rate, and rates for withdrawals, HSAs, dividends, recovered debts,
+//   unvested matches and trusts), and `meta.country`.
+//   Every v1.x config stays valid and calculates the same amounts. What a field means
+//   when it is left out is in RULE_DEFAULTS (config/defaults.ts).
 //
 // =============================================================================
 
@@ -67,7 +71,7 @@ export const MetaSchema = z.object({
 
     /** ZMCS schema version this config targets. Enables forward-compatibility checking. */
     zmcs_version: z.string().default('1.0.0')
-        .describe("ZMCS schema version this configuration targets (e.g., '1.2.0'; earlier v1.x configs remain fully compatible)."),
+        .describe("ZMCS schema version this configuration targets (e.g., '1.3.0'; earlier v1.x configs remain fully compatible)."),
 
     /** Author or organization responsible for this configuration. */
     author: z.string()
@@ -80,6 +84,10 @@ export const MetaSchema = z.object({
     /** Short one-liner for UI dropdowns / methodology selectors. */
     ui_label: z.string().optional()
         .describe("Short display label for methodology selector dropdowns (e.g., 'AMJA Compliant')."),
+
+    /** What sets this methodology apart, in one line, for the list where people choose one. */
+    ui_summary: z.string().optional()
+        .describe("One line for the list of methodologies: what sets this one apart. Falls back to `description`."),
 
     /** URL to the scholar's or institution's official website or fatwa page. */
     scholar_url: z.string().url().optional()
@@ -98,6 +106,10 @@ export const MetaSchema = z.object({
             .describe("URL to the fatwa, paper, or official source document."),
     }).optional()
         .describe("Optional reference information linking to authoritative sources."),
+
+    /** Country whose accounts and rules this methodology is written for, as an ISO 3166-1 alpha-2 code (v1.3.0). */
+    country: z.string().regex(/^[A-Z]{2}$/).optional()
+        .describe("Optional ISO 3166-1 alpha-2 code of the country this methodology is written for, e.g. 'GB' (v1.3.0). The calculator suggests it to people there. Omit if it isn't tied to a country."),
 
     /** Trust tier for the methodology. */
     tier: z.enum(['official', 'community']).default('community')
@@ -126,6 +138,14 @@ export const ThresholdsSchema = z.object({
         /** Nisab threshold in grams of silver. Classical: 595g (200 dirhams). Some use 612.36g. */
         silver_grams: z.number().min(0)
             .describe("Nisab threshold in grams of silver. Classical consensus: 595g (200 Dirhams). Some scholars use 612.36g."),
+
+        /**
+         * What happens when wealth drops below the Nisab during the year. The calculator can't see earlier balances, so it explains this rule.
+         * - 'start_and_end': Only the start and the end of the year matter.
+         * - 'continuous': The year ends, and a new one starts at the next time the Nisab is reached.
+         */
+        year_rule: z.enum(['start_and_end', 'continuous']).optional()
+            .describe("What a drop below the Nisab during the year does. 'start_and_end' = nothing, only the start and end of the year matter. 'continuous' = the year ends. Omit if the methodology has no published position."),
 
         /** Methodology-specific notes on Nisab determination. */
         description: z.string().optional()
@@ -296,6 +316,9 @@ export const AssetsSchema = z.object({
             /** Whether dividend income is zakatable. */
             zakatable: z.boolean()
                 .describe("Whether dividend income received is zakatable."),
+            /** Share of dividend income that counts. Defaults to 1.0. */
+            rate: z.number().min(0).max(1).optional()
+                .describe("Optional share of dividend income that counts, after any purification (v1.3.0). Defaults to 1.0."),
             /** Whether to deduct haram purification percentage before Zakat. */
             deduct_purification: z.boolean()
                 .describe("If true, the haram purification percentage is deducted from dividends before Zakat calculation."),
@@ -372,9 +395,17 @@ export const AssetsSchema = z.object({
         penalty_rate: z.number().min(0).max(1).optional()
             .describe("Early withdrawal penalty rate for retirement accounts. US standard: 0.10 (10%)."),
 
+        /** Age from which the early withdrawal penalty no longer applies. US law: 59.5. */
+        penalty_free_age: z.number().min(0).optional()
+            .describe("Age from which penalty_rate no longer applies (v1.3.0). Defaults to 59.5, the US rule."),
+
         /** How to determine the tax deduction for net-accessible calculations. */
         tax_rate_source: z.enum(['user_input', 'flat_rate']).optional()
-            .describe("Source for tax rate in net-accessible calculations. 'user_input' = user provides their rate. 'flat_rate' = use a standard flat rate (30%)."),
+            .describe("Source for tax rate in net-accessible calculations. 'user_input' = user provides their rate. 'flat_rate' = use flat_tax_rate."),
+
+        /** Tax rate for tax_rate_source 'flat_rate'. */
+        flat_tax_rate: z.number().min(0).max(1).optional()
+            .describe("Tax rate used when tax_rate_source is 'flat_rate' (v1.3.0). Defaults to 0.30."),
 
         /**
          * Rate applied to Roth IRA contributions (principal).
@@ -388,10 +419,18 @@ export const AssetsSchema = z.object({
         /**
          * Whether Roth IRA earnings follow the same rules as Traditional/401k retirement.
          * - true: Roth earnings use the same zakatability method (subject to age, penalties, etc.)
-         * - false: Roth earnings are always fully zakatable (treated as accessible wealth)
+         * - false: Roth earnings count at roth_earnings_rate (treated as accessible wealth)
          */
         roth_earnings_follow_traditional: z.boolean()
-            .describe("If true, Roth earnings follow the same rules as Traditional retirement. If false, Roth earnings are always fully zakatable."),
+            .describe("If true, Roth earnings follow the same rules as Traditional retirement. If false, they count at roth_earnings_rate."),
+
+        /** Share of Roth earnings that counts when they do not follow the traditional rules. */
+        roth_earnings_rate: z.number().min(0).max(1).optional()
+            .describe("Share of Roth earnings that counts when roth_earnings_follow_traditional is false (v1.3.0). Defaults to 1.0."),
+
+        /** Age from which no income tax is deducted from Roth earnings. US law: 59.5. */
+        roth_earnings_tax_free_age: z.number().min(0).optional()
+            .describe("Age from which no income tax is deducted from Roth earnings (v1.3.0). Defaults to 59.5, the US rule for a Roth IRA that is at least 5 years old."),
 
         /**
          * Whether already-withdrawn distributions are always zakatable regardless of retirement method.
@@ -399,6 +438,18 @@ export const AssetsSchema = z.object({
          */
         distributions_always_zakatable: z.boolean()
             .describe("Whether retirement distributions already taken are always zakatable (universally true: cash in hand is zakatable)."),
+
+        /** Share of withdrawals that counts, when they are zakatable. */
+        distributions_rate: z.number().min(0).max(1).optional()
+            .describe("Share of money already withdrawn from retirement and education accounts that counts, when distributions_always_zakatable is true (v1.3.0). Defaults to 1.0."),
+
+        /** Share of a Health Savings Account balance that counts. Defaults to the rule for distributions. */
+        hsa_rate: z.number().min(0).max(1).optional()
+            .describe("Share of a Health Savings Account balance that counts (v1.3.0). Omit to treat it like distributions."),
+
+        /** Share of an employer match that has not vested yet. */
+        unvested_match_rate: z.number().min(0).max(1).optional()
+            .describe("Share of an unvested employer match that counts (v1.3.0). Defaults to 0.0, because it is not owned yet."),
 
         /** Description of retirement treatment. */
         description: z.string().optional()
@@ -435,6 +486,9 @@ export const AssetsSchema = z.object({
              */
             income_rate: z.number().min(0).max(1).optional()
                 .describe("Override Zakat rate for rental income. If set, rental income is taxed at this rate instead of the global 2.5%. Al-Qaradawi: 0.10 (10% agricultural analogy). Omit for standard 2.5%."),
+            /** Whether debts larger than the person's other wealth also reduce the rent taxed at income_rate. */
+            income_rate_after_debts: z.boolean().optional()
+                .describe("If true, debts larger than the person's other wealth also reduce the rental income taxed at income_rate (v1.3.0). Defaults to false: income_rate applies to all of the net rent."),
             description: z.string().optional().describe("Notes on rental property treatment."),
         }),
         /** Property held for sale / flipping. */
@@ -449,6 +503,15 @@ export const AssetsSchema = z.object({
             rate: z.number().min(0).max(1).describe("Rate on land banking value."),
             description: z.string().optional().describe("Notes on land banking treatment."),
         }),
+        /** Property the owner has not decided about. The calculator has no box for it, so it explains this rule. */
+        undecided: z.object({
+            zakatable: z.boolean().describe("Whether property counts while the owner has not decided what to do with it."),
+            reference: z.object({
+                authority: z.string().describe("Name of the ruling."),
+                url: z.string().url().describe("URL of the ruling."),
+            }).describe("Source of the ruling."),
+        }).optional()
+            .describe("Optional rule for property the owner has not decided about. Omit to leave it out until there is a firm intention to sell."),
         /** Section-level description. */
         description: z.string().optional()
             .describe("General notes on real estate Zakat treatment."),
@@ -493,6 +556,9 @@ export const AssetsSchema = z.object({
         /** Whether bad debt is only zakatable upon actual recovery. */
         bad_debt_on_recovery: z.boolean()
             .describe("If true, bad debt only becomes zakatable when actually recovered (pay Zakat on recovery year)."),
+        /** Share of a recovered bad debt that counts in the year of recovery. */
+        bad_debt_recovery_rate: z.number().min(0).max(1).optional()
+            .describe("Share of a recovered bad debt that counts when bad_debt_on_recovery is true (v1.3.0). Defaults to 1.0."),
         /** Whether a recovered bad debt is also due for the earlier years it was owed. */
         bad_debt_past_years: z.boolean().optional()
             .describe("If true, a recovered bad debt is due for every year it was owed, not only the year of recovery. Each earlier year's Zakat reduces the amount the next year counts. Defaults to false."),
@@ -529,6 +595,12 @@ export const AssetsSchema = z.object({
         /** Rate on irrevocable trusts (grantor has relinquished control). Usually 1.0 if accessible. */
         irrevocable_rate: z.number().min(0).max(1).default(1.0)
             .describe("Zakat rate on accessible irrevocable trusts. Usually 1.0 if beneficiary has access."),
+        /** Rate on irrevocable trusts the person can't take money from. */
+        inaccessible_irrevocable_rate: z.number().min(0).max(1).optional()
+            .describe("Zakat rate on irrevocable trusts the person can't take money from (v1.3.0). Defaults to 0.0."),
+        /** Rate on charitable lead annuity trusts. */
+        clat_rate: z.number().min(0).max(1).optional()
+            .describe("Zakat rate on a charitable lead annuity trust (CLAT) while the charity is paid (v1.3.0). Defaults to 0.0."),
         /** Description. */
         description: z.string().optional()
             .describe("Notes on trust Zakat treatment."),
@@ -572,6 +644,10 @@ export const LiabilitiesSchema = z.object({
          */
         cap: z.enum(['none', 'total_assets', 'total_cash']).optional()
             .describe("Optional cap on total deductible debt amount."),
+
+        /** Whether debts are first set against belongings beyond the owner's needs. */
+        surplus_assets_first: z.boolean().optional()
+            .describe("If true, debts are first set against belongings beyond the owner's needs, such as a second home, and only the rest is deducted. The calculator asks the user to do this before entering debts. Defaults to false."),
 
         /** Per-category debt deduction rules. */
         types: z.object({

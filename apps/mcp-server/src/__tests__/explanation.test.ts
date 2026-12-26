@@ -2,10 +2,10 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { calculateZakat, ZAKAT_PRESETS } from '@zakatflow/core';
+import { calculateZakat } from '@zakatflow/core';
 import { createMcpServer } from '../app.js';
-import { breakdownSchema, differenceSchema, explainResult } from '../tools/explanation.js';
-import { financialFields, toFormData } from '../tools/financial_input.js';
+import { breakdownSchema, differenceSchema, explainDifferences, explainResult } from '../tools/explanation.js';
+import { financialFields, MADHAB_IDS, toFormData } from '../tools/financial_input.js';
 
 const prices = { silver: 42, gold: 3600, asOf: '2026-12-24' };
 vi.mock('../prices.js', async importOriginal => ({
@@ -136,7 +136,41 @@ describe('calculation explanations', () => {
         result.enhancedBreakdown.liquidAssets.items[0].zakatableAmount = 1;
         expect(explainResult(input, data, result)).toMatchObject({ reconciled: false, items: [] });
     });
-    it.each(Object.keys(ZAKAT_PRESETS))('reconciles every exposed balance independently for %s', (method) => {
+    it('withholds the items when one of them is not known', () => {
+        const input = { cash: 45000 };
+        const data = toFormData(input, prices, 'bradford');
+        const result = calculateZakat(data, prices.silver, prices.gold);
+        // It counts for nothing, so only the unknown name can show that something is missing.
+        result.enhancedBreakdown.exempt.items.push({ ...result.enhancedBreakdown.liquidAssets.items[0], name: 'Something new' });
+        expect(explainResult(input, data, result)).toMatchObject({ reconciled: false, items: [] });
+    });
+    it('names no single cause unless both estimates list the same holdings', () => {
+        const row = (methodologyId: string, items: { id: 'cash' | 'stocks'; gross: number; counted: number }[], reconciled = true) => {
+            const net = items.reduce((sum, item) => sum + item.counted, 0);
+            return { methodologyId, netZakatableWealth: net, zakatDue: net * 0.025, isAboveNisab: true, breakdown: {
+                reconciled, items: items.map(item => ({ ...item, label: item.id })), deductions: 0, rate: 0.025, assumptions: [],
+            } };
+        };
+        const cash = { id: 'cash' as const, gross: 20000, counted: 20000 };
+        const stocks = (gross: number, counted: number) => ({ id: 'stocks' as const, gross, counted });
+        const full = row('a', [cash, stocks(10000, 10000)]);
+        const pair = (other: ReturnType<typeof row>) => explainDifferences([full, other])[0];
+        expect(pair(row('b', [cash, stocks(10000, 3000)]))).toMatchObject({ kind: 'assets', itemIds: ['stocks'], netChange: -7000, zakatChange: -175 });
+        for (const other of [
+            row('b', [cash, stocks(10000, 3000)], false),
+            row('b', [cash, stocks(9000, 3000)]),
+            row('b', [{ ...cash, counted: 13000 }]),
+        ]) expect(pair(other)).toMatchObject({ kind: 'combined', itemIds: [] });
+    });
+    it.each(['netZakatableWealth', 'zakatDue', 'breakdown'] as const)('skips an estimate without its %s', missing => {
+        const row = (methodologyId: string, net: number) => ({ methodologyId, netZakatableWealth: net, zakatDue: net / 40, isAboveNisab: true,
+            breakdown: { reconciled: true, items: [], deductions: 0, rate: 0.025, assumptions: [] } });
+        const partial = { ...row('a', 100), [missing]: undefined };
+        expect(explainDifferences([partial, row('b', 200)])).toEqual([]);
+        expect(explainDifferences([row('b', 200), partial])).toEqual([]);
+        expect(explainDifferences([row('a', 100), row('b', 200)])).toHaveLength(1);
+    });
+    it.each(MADHAB_IDS)('reconciles every exposed balance independently for %s', (method) => {
         const fields = Object.keys(financialFields).filter(field => !['over_59_half', 'first_retirement_access_year', 'gold_karat', 'bad_debt_years'].includes(field));
         expect(fields.length).toBeGreaterThan(30);
         for (const field of fields) {

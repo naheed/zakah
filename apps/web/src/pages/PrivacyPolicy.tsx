@@ -41,7 +41,7 @@ const SectionRenderer: React.FC<{ section: SectionContent; index: number }> = ({
   <section id={section.id} className="scroll-mt-24">
     <ScrollReveal>
       <div className="flex items-center gap-3 mb-4">
-        <span className="flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary font-bold text-sm">
+        <span className="flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary font-semibold text-sm">
           {index + 1}
         </span>
         <Heading level={2} className="mt-0 mb-0">{section.title}</Heading>
@@ -123,7 +123,7 @@ const PrivacyPolicy = () => {
     <div>
       <Text className="text-sm">Last updated: {header.lastUpdated}</Text>
       <ScrollReveal delay={0.2}>
-        <div className="mt-8 p-6 rounded-2xl bg-muted/30 border border-border">
+        <div className="mt-8 p-6 rounded-lg bg-muted/30 border border-border">
           <div className="flex items-center gap-2 mb-4">
             <header.icon className="w-5 h-5 text-primary" weight="duotone" />
             <h2 className="font-semibold text-foreground">Key Privacy Highlights</h2>

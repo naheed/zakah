@@ -15,87 +15,54 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZakatFormData } from "@zakatflow/core";
+import { ZAKAT_PRESETS } from "@zakatflow/core";
 import { businessContent } from "@/content/steps";
+import type { AssetStepProps } from "@/hooks/useDocumentExtraction";
+import { AmountFields } from "../AmountFields";
 import { AssetStepWrapper } from "../AssetStepWrapper";
-import { CurrencyInput } from "../CurrencyInput";
-import { UploadedDocument } from "@zakatflow/core";
-import { AssetStepProps, getDocumentContributionsForField } from "@/hooks/useDocumentExtraction";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { Lightbulb } from "@phosphor-icons/react";
+import { YesNoRow } from "../YesNoRow";
 
-export function BusinessStep({ data, updateData, uploadedDocuments, onDocumentAdded, onRemoveDocument, questionNumber }: AssetStepProps) {
-  const isHousehold = data.isHousehold;
-  const isServiceBusiness = data.isServiceBusiness;
+export function BusinessStep(props: AssetStepProps) {
+  const { data, updateData } = props;
+  const { isServiceBusiness } = data;
+  const { service_receivables_rate, cash_receivables_rate } = (ZAKAT_PRESETS[data.madhab] ?? ZAKAT_PRESETS.bradford).assets.business;
+  const leavesOutServiceInvoices = (service_receivables_rate ?? cash_receivables_rate) === 0;
 
   return (
     <AssetStepWrapper
+      {...props}
       content={businessContent}
       stepId="business"
-      questionNumber={questionNumber}
-      data={data}
-      updateData={updateData}
-      uploadedDocuments={uploadedDocuments}
-      onDocumentAdded={onDocumentAdded}
-      onRemoveDocument={onRemoveDocument}
       showUpload={false}
-      householdReminder="Include business assets owned by yourself, spouse, and children."
+      householdReminder="Include business assets owned by you and your spouse. Leave out children's assets."
     >
-      {/* Service Business Toggle */}
-      <div className="flex items-center justify-between p-4 bg-accent rounded-lg mb-4">
-        <div>
-          <Label className="text-foreground font-medium">Service Business?</Label>
-          <p className="text-sm text-muted-foreground">Consultants, freelancers, SaaS — no physical inventory</p>
-        </div>
-        <Switch
-          aria-label="Service business"
-          checked={isServiceBusiness}
-          onCheckedChange={(checked) => updateData({ isServiceBusiness: checked })}
-        />
-      </div>
-
-      {/* Service Business Tip */}
-      {isServiceBusiness && (
-        <div className="flex gap-3 p-4 bg-primary/5 border border-primary/20 rounded-lg mb-4">
-          <Lightbulb className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" weight="fill" />
-          <div className="text-sm">
-            <p className="font-medium text-primary mb-1">Service Income Guidance</p>
-            <p className="text-muted-foreground">
-              Include <strong>net profits</strong> held in your accounts. No inventory field needed.
-            </p>
-            <p className="text-muted-foreground/80 text-xs mt-2 italic">
-              "Service income is like agricultural produce—taxed on the yield, not the land." — Dr. Yusuf Al-Qaradawi
-            </p>
-          </div>
-        </div>
-      )}
-
-      <CurrencyInput
-        label={isServiceBusiness ? "Cash, Receivables & Net Profits" : "Cash & Receivables"}
-        description={isServiceBusiness
-          ? "Business cash + accounts receivable + accumulated net profits"
-          : "Business cash + accounts receivable"
-        }
-        householdDescription="Combined business cash for all family members"
-        isHousehold={isHousehold}
-        value={data.businessCashAndReceivables}
-        onChange={(value) => updateData({ businessCashAndReceivables: value })}
-        documentContributions={getDocumentContributionsForField(uploadedDocuments, 'businessCashAndReceivables')}
+      <YesNoRow
+        label="Do you only sell services?"
+        help="For example consulting, freelancing or software"
+        checked={isServiceBusiness}
+        onChange={(checked) => updateData({ isServiceBusiness: checked })}
       />
-
-      {/* Only show inventory for non-service businesses */}
-      {!isServiceBusiness && (
-        <CurrencyInput
-          label="Inventory"
-          description="Goods for sale at current selling price"
-          householdDescription="Combined inventory for all family members"
-          isHousehold={isHousehold}
-          value={data.businessInventory}
-          onChange={(value) => updateData({ businessInventory: value })}
-          documentContributions={getDocumentContributionsForField(uploadedDocuments, 'businessInventory')}
-        />
-      )}
+      <AmountFields
+        {...props}
+        fields={[
+          {
+            field: "businessCashAndReceivables",
+            label: isServiceBusiness ? "Business cash, unpaid invoices and profits you kept" : "Business cash and unpaid invoices",
+            help: leavesOutServiceInvoices
+              ? "Leave out money you are owed for services until it is paid."
+              : isServiceBusiness ? "Count the net profit still in your accounts." : "What the business has today, and what customers owe it.",
+            why: isServiceBusiness ? {
+              title: "Income from services",
+              explanation: "A service business has little to sell, so Zakat falls on its cash and the profit you kept, not on its equipment. This follows Dr. Yusuf Al-Qaradawi.",
+            } : undefined,
+          },
+          ...(isServiceBusiness ? [] : [{
+            field: "businessInventory" as const,
+            label: "Goods for sale",
+            help: "At today's selling price, not what you paid. Include raw materials you will sell.",
+          }]),
+        ]}
+      />
     </AssetStepWrapper>
   );
 }

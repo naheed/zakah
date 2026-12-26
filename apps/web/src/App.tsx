@@ -22,10 +22,14 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { ThemeProvider } from "next-themes";
-import { AuthProvider } from "@/hooks/useAuth";
+import { useEffect } from "react";
+import { AuthProvider, useAuth } from "@/hooks/useAuth";
+import { useAccountKeyVersion } from "@/lib/accountKey";
+import { encryptEarlierData } from "@/lib/savedRows";
 import { VaultProvider } from "@/context/VaultContext";
 import { ZakatPersistenceProvider } from "@/context/ZakatPersistenceContext";
 import { VaultGuard } from "@/components/vault";
+import { SiteHeader } from "@/components/layout/SiteHeader";
 import ScrollToTop from "@/components/ScrollToTop";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
@@ -34,11 +38,11 @@ import Methodology from "./pages/Methodology";
 import { MethodologyZMCS } from "./pages/MethodologyZMCS";
 import Settings from "./pages/Settings";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
+import Share from "./pages/Share";
 import Terms from "./pages/Terms";
 import Invite from "./pages/Invite";
 import About from "./pages/About";
 import NotFound from "./pages/NotFound";
-import ZakatAdapterTest from "./components/debug/ZakatAdapterTest";
 import ExtractionTest from "./pages/ExtractionTest";
 import Assets from "./pages/Assets";
 import AddAccount from "./pages/AddAccount";
@@ -62,10 +66,17 @@ const queryClient = new QueryClient();
 
 function AppContent() {
   usePageTracking();
+  const { user } = useAuth();
+  const keyVersion = useAccountKeyVersion();
+  // Also after a person enters their phrase, because nothing can be encrypted before
+  useEffect(() => {
+    if (user) void encryptEarlierData(user.id);
+  }, [user, keyVersion]);
 
   return (
     <>
       <ScrollToTop />
+      <SiteHeader />
       <Routes>
         {/* Calculator - Vault optional (frictionless first experience) */}
         <Route path="/" element={
@@ -123,6 +134,7 @@ function AppContent() {
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/about" element={<About />} />
+        <Route path="/share" element={<Share />} />
         <Route path="/invite/:code" element={<Invite />} />
         <Route path="/logout" element={<LogoutSuccess />} />
         <Route path="/account-deleted" element={<AccountDeleted />} />
@@ -131,7 +143,6 @@ function AppContent() {
         {import.meta.env.DEV && (
           <>
             <Route path="/dev" element={<DevTools />} />
-            <Route path="/debug-adapter" element={<ZakatAdapterTest />} />
             <Route path="/extraction-test" element={<ExtractionTest />} />
             <Route path="/sankey-test" element={<SankeyTest />} />
           </>

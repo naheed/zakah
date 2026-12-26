@@ -106,3 +106,9 @@ it('does not present invalid dates as current or accept inherited dictionary key
     expect(result.isError).toBe(true);
     expect(getMetalPrices).not.toHaveBeenCalled();
 });
+
+it('refuses a methodology it does not know, and names the ones it does', async () => {
+    const response = await client.callTool({ name: 'get_nisab_info', arguments: { methodology_id: 'balanced' } });
+    expect(response.isError).toBe(true);
+    expect(JSON.stringify(response.content)).toMatch(/Unknown methodology ID: balanced.*bradford.*hanafi/);
+});

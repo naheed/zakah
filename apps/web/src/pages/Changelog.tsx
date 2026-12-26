@@ -52,6 +52,8 @@ const RELEASES: Release[] = [
             "Quick Estimate: Gold, long-term stocks, crypto, retirement, and jewelry each follow the rule of your methodology",
             "Retirement: The over 59½ switch now changes the total, and the breakdown shows Roth contributions at the rate the total uses",
             "Uploads & Exports: Uploaded statements no longer drop stocks, credit cards, metals, or property tax. PDF and CSV reports include trusts and illiquid assets",
+            "Bonds and Gold Funds: The Bradford, AMJA and Al-Qaradawi methods count them in full instead of by their rule for stocks, also when they come from a statement or a linked account",
+            "Maliki and Imam Tahir Anwar: Under the Maliki method, a personal loan you are owed counts once, when it is repaid. Imam Tahir Anwar's method uses the Hanafi Nisab weights",
             "Saved Reports: Reports save automatically when you are signed in"
         ]
     },
@@ -225,27 +227,27 @@ export default function Changelog() {
                     <ScrollReveal key={release.version}>
                         <div className="relative flex items-start gap-4">
                             {/* Timeline dot */}
-                            <div className="flex items-center justify-center w-10 h-10 rounded-full border bg-background shadow-sm shrink-0 mt-1">
+                            <div className="flex items-center justify-center w-10 h-10 rounded-full border bg-background shrink-0 mt-1">
                                 <div className="w-3 h-3 bg-primary rounded-full" />
                             </div>
 
                             {/* Content Card */}
-                            <div className="bg-card border rounded-xl shadow-sm p-6 flex-1 min-w-0">
+                            <div className="bg-card border rounded-lg p-6 flex-1 min-w-0">
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                                     <div>
-                                        <span className="font-mono text-sm text-primary font-medium">v{release.version}</span>
+                                        <span className="tabular-nums text-sm text-primary font-semibold">v{release.version}</span>
                                         {release.title && (
-                                            <h3 className="text-lg font-serif font-medium mt-1">{release.title}</h3>
+                                            <h3 className="text-lg font-semibold mt-1">{release.title}</h3>
                                         )}
                                     </div>
-                                    <time className="text-sm text-muted-foreground font-mono">{release.date}</time>
+                                    <time className="text-sm text-muted-foreground tabular-nums">{release.date}</time>
                                 </div>
 
                                 <div className="space-y-4 text-sm">
                                     {release.added && (
                                         <div>
-                                            <h4 className="font-medium mb-2 flex items-center gap-2">
-                                                <span className="bg-success-container text-on-success-container rounded px-1.5 py-0.5 text-xs">Added</span>
+                                            <h4 className="font-semibold mb-2 flex items-center gap-2">
+                                                <span className="bg-success-container text-on-success-container rounded px-1.5 py-0.5 text-sm">Added</span>
                                             </h4>
                                             <ul className="list-disc pl-4 space-y-1 text-muted-foreground marker:text-success">
                                                 {release.added.map((item, i) => (
@@ -257,8 +259,8 @@ export default function Changelog() {
 
                                     {release.changed && (
                                         <div>
-                                            <h4 className="font-medium mb-2 flex items-center gap-2">
-                                                <span className="bg-primary-container text-on-primary-container rounded px-1.5 py-0.5 text-xs">Changed</span>
+                                            <h4 className="font-semibold mb-2 flex items-center gap-2">
+                                                <span className="bg-primary-container text-on-primary-container rounded px-1.5 py-0.5 text-sm">Changed</span>
                                             </h4>
                                             <ul className="list-disc pl-4 space-y-1 text-muted-foreground marker:text-primary">
                                                 {release.changed.map((item, i) => (
@@ -270,8 +272,8 @@ export default function Changelog() {
 
                                     {release.fixed && (
                                         <div>
-                                            <h4 className="font-medium mb-2 flex items-center gap-2">
-                                                <span className="bg-destructive/10 text-destructive rounded px-1.5 py-0.5 text-xs">Fixed</span>
+                                            <h4 className="font-semibold mb-2 flex items-center gap-2">
+                                                <span className="bg-destructive/10 text-destructive rounded px-1.5 py-0.5 text-sm">Fixed</span>
                                             </h4>
                                             <ul className="list-disc pl-4 space-y-1 text-muted-foreground marker:text-destructive">
                                                 {release.fixed.map((item, i) => (

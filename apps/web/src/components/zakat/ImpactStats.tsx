@@ -77,7 +77,7 @@ export function ImpactStats({
         return (
             <Wrapper
                 className={cn(
-                    "bg-tertiary/5 border border-tertiary/10 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-center gap-3 text-sm text-muted-foreground",
+                    "bg-tertiary/5 border border-tertiary/10 rounded-lg p-4 flex flex-col sm:flex-row items-center justify-center gap-3 text-sm text-muted-foreground",
                     className
                 )}
                 initial={{ opacity: 0, y: 10 }}
@@ -104,9 +104,9 @@ export function ImpactStats({
     }
 
     const wrapperClasses = (variant === 'card')
-        ? "bg-tertiary/5 dark:bg-tertiary/10 border border-tertiary/20 dark:border-tertiary/20 rounded-3xl p-8"
+        ? "bg-tertiary/5 dark:bg-tertiary/10 border border-tertiary/20 dark:border-tertiary/20 rounded-lg p-8"
         : (isCommunity)
-            ? "bg-card/50 backdrop-blur-sm border border-border/50 rounded-3xl p-8 md:p-10 shadow-sm"
+            ? "bg-card/50 backdrop-blur-sm border border-border/50 rounded-lg p-8 md:p-10"
             : "";
 
     return (
@@ -117,7 +117,7 @@ export function ImpactStats({
             transition={{ duration: 0.5 }}
         >
             <div className="space-y-1">
-                <h3 className="text-xs font-bold tracking-widest text-tertiary uppercase">
+                <h3 className="text-sm font-semibold text-tertiary">
                     {title}
                 </h3>
             </div>
@@ -126,11 +126,11 @@ export function ImpactStats({
             {!isCommunity && (
                 <div className="flex flex-col items-center">
                     <div className="flex items-baseline justify-center gap-1">
-                        <span className="text-6xl font-black tracking-tight text-tertiary-foreground dark:text-tertiary">
+                        <span className="text-2xl font-semibold text-tertiary-foreground dark:text-tertiary">
                             <AnimatedNumber value={totalReferrals} />
                         </span>
                     </div>
-                    <p className="text-sm font-medium text-tertiary/60 dark:text-tertiary/80">
+                    <p className="text-sm font-semibold text-tertiary/60 dark:text-tertiary/80">
                         {totalReferrals === 1 ? 'person' : 'people'} calculated
                     </p>
                 </div>
@@ -144,10 +144,10 @@ export function ImpactStats({
                         <div className="w-10 h-10 mx-auto rounded-full bg-tertiary/10 flex items-center justify-center mb-3">
                             <Wallet className="w-5 h-5 text-tertiary" weight="fill" />
                         </div>
-                        <span className="block text-3xl md:text-4xl font-bold tracking-tight text-foreground font-serif">
+                        <span className="block text-xl md:text-xl font-semibold text-foreground">
                             <AnimatedNumber value={totalAssetsCalculated || 0} format={formatLargeNumber} />
                         </span>
-                        <p className="text-[10px] md:text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                        <p className="text-sm md:text-sm font-semibold text-muted-foreground">
                             Assets Evaluated
                         </p>
                     </div>
@@ -157,10 +157,10 @@ export function ImpactStats({
                         <div className="w-10 h-10 mx-auto rounded-full bg-primary/10 flex items-center justify-center mb-3">
                             <Sparkle className="w-5 h-5 text-primary" weight="fill" />
                         </div>
-                        <span className="block text-3xl md:text-4xl font-bold tracking-tight text-foreground font-serif">
+                        <span className="block text-xl md:text-xl font-semibold text-foreground">
                             <AnimatedNumber value={totalZakatCalculated || 0} format={formatLargeNumber} />
                         </span>
-                        <p className="text-[10px] md:text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                        <p className="text-sm md:text-sm font-semibold text-muted-foreground">
                             Zakat Calculated
                         </p>
                     </div>
@@ -175,13 +175,13 @@ export function ImpactStats({
                         <div className="flex items-center justify-center gap-1.5 text-tertiary/70 mb-1">
                             <Wallet className="w-3.5 h-3.5" />
                         </div>
-                        <p className="text-lg font-bold text-foreground">
+                        <p className="text-lg font-semibold text-foreground">
                             <AnimatedNumber
                                 value={totalAssetsCalculated || 0}
                                 format={formatLargeNumber}
                             />
                         </p>
-                        <p className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
+                        <p className="text-sm font-semibold text-muted-foreground">
                             Assets
                         </p>
                     </div>
@@ -191,10 +191,10 @@ export function ImpactStats({
                         <div className="flex items-center justify-center gap-1.5 text-primary/70 mb-1">
                             <Sparkle className="w-3.5 h-3.5" />
                         </div>
-                        <p className="text-lg font-bold text-primary">
+                        <p className="text-lg font-semibold text-primary">
                             {formatLargeNumber(totalZakatCalculated || 0)}
                         </p>
-                        <p className="text-[10px] uppercase font-bold tracking-wider text-primary/60">
+                        <p className="text-sm font-semibold text-primary/60">
                             Zakat
                         </p>
                     </div>
@@ -207,7 +207,7 @@ export function ImpactStats({
                 </div>
             ) : !meetsThreshold && totalReferrals > 0 && (
                 <div className="pt-2">
-                    <p className="text-xs text-muted-foreground italic">
+                    <p className="text-sm text-muted-foreground italic">
                         Help {5 - totalReferrals} more people to see aggregated community impact
                     </p>
                 </div>
@@ -218,7 +218,7 @@ export function ImpactStats({
 
 function ImpactStatsSkeleton({ variant, className }: { variant: 'card' | 'flat' | 'compact' | 'community', className?: string }) {
     if (variant === 'compact') {
-        return <Skeleton className={cn("h-14 w-full rounded-2xl", className)} />
+        return <Skeleton className={cn("h-14 w-full rounded-lg", className)} />
     }
     if (variant === 'flat') {
         return (
@@ -230,7 +230,7 @@ function ImpactStatsSkeleton({ variant, className }: { variant: 'card' | 'flat' 
         )
     }
     return (
-        <div className={cn("bg-muted/20 rounded-3xl p-8 space-y-6", className)}>
+        <div className={cn("bg-muted/20 rounded-lg p-8 space-y-6", className)}>
             <Skeleton className="h-4 w-24 mx-auto" />
             <div className="space-y-2">
                 <Skeleton className="h-16 w-32 mx-auto" />

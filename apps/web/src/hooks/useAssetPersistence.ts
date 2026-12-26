@@ -16,8 +16,14 @@
  */
 
 import { useState, useCallback } from 'react';
+import { toDay } from '@zakatflow/core';
 import { supabase } from '@/integrations/supabase/runtimeClient';
 import { useAuth } from '@/hooks/useAuth';
+import { LockedError, getAccountKey, useAccountKeyVersion } from '@/lib/accountKey';
+import { getPersistenceMode } from '@/lib/CryptoService';
+import { readRows } from '@/lib/savedRows';
+import { LINKED_DEBT_CATEGORY } from '@/lib/accountImportMapper';
+import { sealRow } from '../../supabase/functions/_shared/savedData';
 import {
     AssetPortfolio,
     AssetAccount,
@@ -107,6 +113,9 @@ export function inferAccountTypeFromStep(stepId: string): AccountType {
     }
 }
 
+/** Shown to a person who chose "This Device Only". */
+export const DEVICE_ONLY = 'You chose to keep your data on this device only, so accounts are not saved. To save them, change this in Settings.';
+
 interface PersistResult {
     success: boolean;
     accountId?: string;
@@ -115,112 +124,79 @@ interface PersistResult {
     error?: string;
 }
 
+/** Encrypts a statement's items, so that every way of adding an account stores them the same way. */
+export async function insertLineItems(
+    snapshotId: string, items: { description: string; amount: number; inferredCategory: string }[], key: CryptoKey,
+) {
+    const rows = await Promise.all(items.map(item => sealRow('asset_line_items', {
+        snapshot_id: snapshotId,
+        description: item.description || 'Unknown Asset',
+        amount: item.amount || 0,
+        currency: 'USD', // Defaulting to USD for snapshot insertion, handled by core engine
+        raw_category: item.inferredCategory || 'OTHER',
+        inferred_category: item.inferredCategory || 'OTHER',
+        zakat_category: mapToAssetCategory(item.inferredCategory),
+    }, key)));
+    return supabase.from('asset_line_items').insert(rows);
+}
+
+/** Dates are encrypted, so the browser sorts. */
+const newestFirst = <T extends { statement_date: string }>(snapshots: T[]) =>
+    [...snapshots].sort((a, b) => b.statement_date.localeCompare(a.statement_date));
+
+export type AccountWithItems = AssetAccount & { lineItems: AssetLineItem[] };
+
+/** The person's portfolios, oldest first. Many people have more than one, because the site used to add them by mistake. */
+async function portfolioIds(userId: string): Promise<string[]> {
+    const { data, error } = await supabase.from('portfolios').select('id').eq('user_id', userId).order('created_at');
+    // Not the same as having none: that would add another portfolio
+    if (error) throw new Error(error.message);
+    return data.map(portfolio => portfolio.id);
+}
+
+/** The portfolio that new accounts go into. */
+export async function getOrCreatePortfolio(userId: string): Promise<string> {
+    const [oldest] = await portfolioIds(userId);
+    if (oldest) return oldest;
+    const { data, error } = await supabase.from('portfolios').insert({ user_id: userId, currency: 'USD' }).select('id').single();
+    if (error) throw new Error(error.message);
+    return data.id;
+}
+
+/** The accounts in all of the person's portfolios, last changed first. */
+async function readAccounts(userId: string) {
+    const accounts = await readRows('asset_accounts', 'portfolio_id', await portfolioIds(userId), userId);
+    return accounts.sort((a, b) => (b.updated_at ?? '').localeCompare(a.updated_at ?? ''));
+}
+
 export function useAssetPersistence() {
     const { user } = useAuth();
+    // Gives the functions below a new identity once the data can be opened, so that pages load it again
+    const keyVersion = useAccountKeyVersion();
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    // Get or create the user's portfolio
-    const getOrCreatePortfolio = useCallback(async (): Promise<string | null> => {
-        if (!user) return null;
-
-        const { data: existing, error: fetchError } = await supabase
-            .from('portfolios')
-            .select('id')
-            .eq('user_id', user.id)
-            .single();
-
-        if (existing) return existing.id;
-
-        const { data: created, error: createError } = await supabase
-            .from('portfolios')
-            .insert({ user_id: user.id, currency: 'USD' })
-            .select('id')
-            .single();
-
-        if (createError) {
-            console.error('Error creating portfolio:', createError);
-            return null;
-        }
-
-        return created?.id || null;
-    }, [user]);
-
     // Find account by institution AND account name/mask
     const findAccount = useCallback(async (
-        portfolioId: string,
+        userId: string,
         institutionName: string,
         accountName?: string,
         mask?: string
-    ): Promise<AssetAccount | null> => {
-        console.log(`[findAccount] Search: Inst="${institutionName}", Name="${accountName}", Mask="${mask}"`);
-        const normalizedInstitution = institutionName.toLowerCase().trim();
+    ): Promise<string | null> => {
+        const normalize = (text?: string | null) => (text || '').toLowerCase().trim();
 
-        const { data, error } = await supabase
-            .from('asset_accounts')
-            .select('*')
-            .eq('portfolio_id', portfolioId);
-
-        if (error || !data) {
-            console.log('[findAccount] DB Error or no data', error);
-            return null;
-        }
-
-        const candidates = data.filter(account => {
-            const existingInstitution = account.institution_name.toLowerCase().trim();
-            return existingInstitution.includes(normalizedInstitution) ||
-                normalizedInstitution.includes(existingInstitution) ||
-                existingInstitution === normalizedInstitution;
+        const institution = normalize(institutionName);
+        const candidates = (await readAccounts(userId)).filter(account => {
+            const existing = normalize(account.institution_name);
+            return existing.includes(institution) || institution.includes(existing);
         });
 
-        console.log(`[findAccount] Candidates for "${institutionName}": ${candidates.length}`, candidates.map(c => ({ id: c.id, name: c.name, mask: c.mask })));
-
-        if (candidates.length === 0) return null;
-
-        // 1. Exact Mask Match (Highest Priority)
-        if (mask) {
-            const maskMatch = candidates.find(a => a.mask === mask);
-            if (maskMatch) {
-                console.log(`[findAccount] MATCH: Exact mask match found: ${maskMatch.id}`);
-                return {
-                    ...maskMatch,
-                    type: maskMatch.type as AccountType,
-                    mask: maskMatch.mask || '',
-                } as AssetAccount;
-            } else {
-                console.log(`[findAccount] Mask provided ("${mask}") but no candidate matched it.`);
-            }
-        }
-
-        // 2. Exact Name Match (High Priority)
-        // Two accounts can share a name, such as "Checking". Different numbers mean different accounts.
-        if (accountName) {
-            const normalizedAccountName = accountName.toLowerCase().trim();
-            const nameMatch = candidates.find(a =>
-                (a.name || '').toLowerCase().trim() === normalizedAccountName && !(mask && a.mask));
-            if (nameMatch) {
-                console.log(`[findAccount] MATCH: Exact name match found: ${nameMatch.id}`);
-                return {
-                    ...nameMatch,
-                    type: nameMatch.type as AccountType,
-                    mask: nameMatch.mask || '',
-                } as AssetAccount;
-            }
-        }
-
-        // 3. Strict Fallback
-        if (mask) {
-            console.log(`[findAccount] NO MATCH: Mask was provided but not found. Treating as NEW account.`);
-            return null;
-        }
-
-        if (candidates.length === 1) {
-            const candidate = candidates[0];
-            console.log(`[findAccount] Single candidate found (${candidate.name}) but no Name/ID match provided. SKIPPING fallback to prevent merge.`);
-        }
-
-        console.log(`[findAccount] NO MATCH: Multiple candidates or no specific match criteria. Creating NEW.`);
-        return null;
+        // The number decides. Two accounts can share a name, such as "Checking", so a name counts only
+        // when one of the two has no number. Anything less certain becomes a new account.
+        const match = (mask && candidates.find(account => account.mask === mask))
+            || (accountName && candidates.find(account =>
+                normalize(account.name) === normalize(accountName) && !(mask && account.mask)));
+        return match ? match.id : null;
     }, []);
 
     // Create a new account
@@ -228,19 +204,19 @@ export function useAssetPersistence() {
         portfolioId: string,
         institutionName: string,
         accountType: AccountType,
+        key: CryptoKey,
         name?: string,
         mask?: string
     ): Promise<string | null> => {
-        console.log(`[createAccount] Creating new account: "${name}" (${mask || 'no-mask'})`);
         const { data, error } = await supabase
             .from('asset_accounts')
-            .insert({
+            .insert(await sealRow('asset_accounts', {
                 portfolio_id: portfolioId,
                 institution_name: institutionName,
-                type: accountType,
+                type: accountType as string,
                 name: name || `${institutionName} Account`,
                 mask: mask || null,
-            })
+            }, key))
             .select('id')
             .single();
 
@@ -248,27 +224,12 @@ export function useAssetPersistence() {
             console.error('Error creating account:', error);
             return null;
         }
-
-        console.log(`[createAccount] Created successfully: ${data?.id}`);
         return data?.id || null;
     }, []);
 
-    // Check if snapshot exists for this date (duplicate check)
-    const isDuplicateSnapshot = useCallback(async (
-        accountId: string,
-        statementDate: string
-    ): Promise<boolean> => {
-        console.log(`[isDuplicateSnapshot] Checking for existing snapshot. Account="${accountId}", Date="${statementDate}"`);
-        const { data, error } = await supabase
-            .from('asset_snapshots')
-            .select('id')
-            .eq('account_id', accountId)
-            .eq('statement_date', statementDate)
-            .single();
-
-        const exists = !!data && !error;
-        console.log(`[isDuplicateSnapshot] Result: ${exists ? 'Duplicate found' : 'No duplicate'}`);
-        return exists;
+    /** The snapshots of these accounts, newest first. */
+    const loadSnapshots = useCallback(async (userId: string, accountIds: string[]) => {
+        return newestFirst(await readRows('asset_snapshots', 'account_id', accountIds, userId));
     }, []);
 
     // Create snapshot with line items
@@ -276,21 +237,18 @@ export function useAssetPersistence() {
         accountId: string,
         statementDate: string,
         lineItems: ExtractionLineItem[],
+        key: CryptoKey,
         method: 'MANUAL' | 'PDF_PARSE' | 'PLAID_API' = 'PDF_PARSE'
     ): Promise<string | null> => {
-        console.log(`[createSnapshot] Creating snapshot. Account="${accountId}", Items=${lineItems.length}`);
-
-        const totalValue = lineItems.reduce((sum, item) => sum + item.amount, 0);
-
         const { data: snapshot, error: snapshotError } = await supabase
             .from('asset_snapshots')
-            .insert({
+            .insert(await sealRow('asset_snapshots', {
                 account_id: accountId,
                 statement_date: statementDate,
-                total_value: totalValue,
+                total_value: lineItems.reduce((sum, item) => sum + item.amount, 0),
                 method: method,
                 status: 'CONFIRMED',
-            })
+            }, key))
             .select('id')
             .single();
 
@@ -299,29 +257,8 @@ export function useAssetPersistence() {
             return null;
         }
 
-        console.log(`[createSnapshot] Snapshot created: ${snapshot.id}. Inserting ${lineItems.length} line items.`);
-
-        const lineItemsToInsert = lineItems.map(lineItem => {
-            const mappedAssetCategory = mapToAssetCategory(lineItem.inferredCategory);
-
-            return {
-                snapshot_id: snapshot.id,
-                description: lineItem.description || 'Unknown Asset',
-                amount: lineItem.amount || 0,
-                currency: 'USD', // Defaulting to USD for snapshot insertion, handled by core engine
-                raw_category: lineItem.inferredCategory || 'OTHER',
-                inferred_category: lineItem.inferredCategory || 'OTHER',
-                zakat_category: mappedAssetCategory,
-            };
-        });
-
-        const { error: lineItemsError } = await supabase
-            .from('asset_line_items')
-            .insert(lineItemsToInsert);
-
-        if (lineItemsError) {
-            console.error('Error creating line items:', lineItemsError);
-        }
+        const { error: lineItemsError } = await insertLineItems(snapshot.id, lineItems, key);
+        if (lineItemsError) console.error('Error creating line items:', lineItemsError);
 
         return snapshot.id;
     }, []);
@@ -336,7 +273,6 @@ export function useAssetPersistence() {
         accountId?: string,
         confirmedAccountType?: string
     ): Promise<PersistResult> => {
-        console.log(`[persistExtraction] Called with: Inst="${institutionName}", Name="${accountName}", ID="${accountId}"`);
         if (!user) {
             return { success: false, error: 'User not authenticated' };
         }
@@ -345,28 +281,24 @@ export function useAssetPersistence() {
         setError(null);
 
         try {
-            const portfolioId = await getOrCreatePortfolio();
-            if (!portfolioId) {
-                throw new Error('Failed to get/create portfolio');
-            }
+            if (await getPersistenceMode() === 'local') throw new Error(DEVICE_ONLY);
+            // Before anything is stored, so that nothing is saved in readable form when the key can't be reached
+            const key = await getAccountKey(user.id);
+            const portfolioId = await getOrCreatePortfolio(user.id);
 
-            let account = await findAccount(portfolioId, institutionName, accountName, accountId);
-            let dbAccountId: string;
-
-            if (account) {
-                dbAccountId = account.id;
-            } else {
+            let dbAccountId = await findAccount(user.id, institutionName, accountName, accountId);
+            if (!dbAccountId) {
                 const accountType = (confirmedAccountType as AccountType) || (stepId ? inferAccountTypeFromStep(stepId) : 'OTHER');
                 const displayName = accountName || `${institutionName} Account`;
-                const newAccountId = await createAccount(portfolioId, institutionName, accountType, displayName, accountId);
+                const newAccountId = await createAccount(portfolioId, institutionName, accountType, key, displayName, accountId);
                 if (!newAccountId) {
                     throw new Error('Failed to create account');
                 }
                 dbAccountId = newAccountId;
             }
 
-            const date = statementDate || new Date().toISOString().split('T')[0];
-            const isDuplicate = await isDuplicateSnapshot(dbAccountId, date);
+            const date = statementDate || toDay();
+            const isDuplicate = (await loadSnapshots(user.id, [dbAccountId])).some(snapshot => snapshot.statement_date === date);
 
             if (isDuplicate) {
                 setLoading(false);
@@ -377,7 +309,7 @@ export function useAssetPersistence() {
                 };
             }
 
-            const snapshotId = await createSnapshot(dbAccountId, date, lineItems);
+            const snapshotId = await createSnapshot(dbAccountId, date, lineItems, key);
             if (!snapshotId) {
                 throw new Error('Failed to create snapshot');
             }
@@ -396,85 +328,64 @@ export function useAssetPersistence() {
             setLoading(false);
             return { success: false, error: errorMessage };
         }
-    }, [user, getOrCreatePortfolio, findAccount, createAccount, isDuplicateSnapshot, createSnapshot]);
+    }, [user, findAccount, createAccount, loadSnapshots, createSnapshot]);
 
-    // Fetch all accounts for current user with computed balances
-    const fetchAccounts = useCallback(async (): Promise<AssetAccount[]> => {
+    /** The person's accounts, each with its newest snapshot. */
+    const loadAccounts = useCallback(async (userId: string) => {
+        const accounts = await readAccounts(userId);
+        const snapshots = await loadSnapshots(userId, accounts.map(account => account.id));
+        return accounts.map(account => {
+            const latest = snapshots.find(snapshot => snapshot.account_id === account.id);
+            return {
+                account: { ...account, type: account.type as AccountType, mask: account.mask || '', balance: latest?.total_value || 0, statement_date: latest?.statement_date } as AssetAccount,
+                snapshotId: latest?.id,
+            };
+        });
+    }, [loadSnapshots]);
+
+    const loadLineItems = useCallback(async (userId: string, snapshotIds: string[]) => {
+        return (await readRows('asset_line_items', 'snapshot_id', snapshotIds, userId))
+            .map(item => ({ ...item, zakat_category: item.zakat_category as ZakatCategory })) as AssetLineItem[];
+    }, []);
+
+    /** Loads for the signed-in person. While the data is locked, the page asks for the phrase, so there is no error to report. */
+    const load = useCallback(async <T,>(what: string, read: (userId: string) => Promise<T[]>): Promise<T[]> => {
+        void keyVersion;
         if (!user) return [];
-
-        const portfolioId = await getOrCreatePortfolio();
-        if (!portfolioId) return [];
-
-        const { data: accounts, error } = await supabase
-            .from('asset_accounts')
-            .select('*')
-            .eq('portfolio_id', portfolioId)
-            .order('updated_at', { ascending: false });
-
-        if (error) {
-            console.error('Error fetching accounts:', error);
+        try {
+            return await read(user.id);
+        } catch (error) {
+            if (!(error instanceof LockedError)) console.error(`Error fetching ${what}:`, error);
+            setError(error instanceof Error ? error.message : `Could not load ${what}`);
             return [];
         }
+    }, [user, keyVersion]);
 
-        const accountsWithBalances = await Promise.all(
-            (accounts || []).map(async (account) => {
-                const { data: latestSnapshot } = await supabase
-                    .from('asset_snapshots')
-                    .select('total_value')
-                    .eq('account_id', account.id)
-                    .order('statement_date', { ascending: false })
-                    .limit(1)
-                    .single();
+    const fetchAccounts = useCallback(
+        () => load('accounts', async userId => (await loadAccounts(userId)).map(({ account }) => account)),
+        [load, loadAccounts]);
 
-                return {
-                    ...account,
-                    type: account.type as AccountType,
-                    mask: account.mask || '',
-                    balance: latestSnapshot?.total_value || 0,
-                } as AssetAccount;
-            })
-        );
+    /** Accounts with the items of their newest statement. */
+    const fetchAccountsWithItems = useCallback(() => load<AccountWithItems>('accounts', async userId => {
+        const accounts = await loadAccounts(userId);
+        const items = await loadLineItems(userId, accounts.flatMap(({ snapshotId }) => snapshotId ?? []));
+        // Linked credit cards and loans used to be saved as OTHER, which counts as cash
+        const unclear = accounts.flatMap(({ account }) => account.type === 'OTHER' ? account.id : []);
+        const linked = await readRows('plaid_accounts', 'asset_account_id', unclear, userId);
+        return accounts.map(({ account, snapshotId }) => {
+            const debt = LINKED_DEBT_CATEGORY[linked.find(row => row.asset_account_id === account.id)?.type ?? ''] as ZakatCategory | undefined;
+            const lineItems = items.filter(item => item.snapshot_id === snapshotId);
+            return { ...account, lineItems: debt ? lineItems.map(item => ({ ...item, inferred_category: debt, zakat_category: debt })) : lineItems };
+        });
+    }), [load, loadAccounts, loadLineItems]);
 
-        return accountsWithBalances;
-    }, [user, getOrCreatePortfolio]);
+    const fetchSnapshots = useCallback(
+        (accountId: string) => load<AssetSnapshot>('snapshots', async userId => await loadSnapshots(userId, [accountId]) as AssetSnapshot[]),
+        [load, loadSnapshots]);
 
-    // Fetch snapshots for an account
-    const fetchSnapshots = useCallback(async (accountId: string): Promise<AssetSnapshot[]> => {
-        const { data, error } = await supabase
-            .from('asset_snapshots')
-            .select('*')
-            .eq('account_id', accountId)
-            .order('statement_date', { ascending: false });
-
-        if (error) {
-            console.error('Error fetching snapshots:', error);
-            return [];
-        }
-
-        return (data || []).map(snapshot => ({
-            ...snapshot,
-            method: snapshot.method as AssetSnapshot['method'],
-            status: snapshot.status as 'DRAFT' | 'CONFIRMED',
-        })) as AssetSnapshot[];
-    }, []);
-
-    // Fetch line items for a snapshot
-    const fetchLineItems = useCallback(async (snapshotId: string): Promise<AssetLineItem[]> => {
-        const { data, error } = await supabase
-            .from('asset_line_items')
-            .select('*')
-            .eq('snapshot_id', snapshotId);
-
-        if (error) {
-            console.error('Error fetching line items:', error);
-            return [];
-        }
-
-        return (data || []).map(item => ({
-            ...item,
-            zakat_category: item.zakat_category as ZakatCategory,
-        })) as AssetLineItem[];
-    }, []);
+    const fetchLineItems = useCallback(
+        (snapshotId: string) => load('line items', userId => loadLineItems(userId, [snapshotId])),
+        [load, loadLineItems]);
 
     // Delete an account
     const deleteAccount = useCallback(async (accountId: string): Promise<boolean> => {
@@ -495,6 +406,7 @@ export function useAssetPersistence() {
         error,
         persistExtraction,
         fetchAccounts,
+        fetchAccountsWithItems,
         fetchSnapshots,
         fetchLineItems,
         deleteAccount,

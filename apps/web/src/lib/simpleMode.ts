@@ -16,38 +16,42 @@
  */
 
 import type { ZakatFormData } from "@zakatflow/core";
-
-type NumericField = {
-  [K in keyof ZakatFormData]-?: ZakatFormData[K] extends number ? K : never;
-}[keyof ZakatFormData];
+import { AmountField, getAmount, setAmount } from "./formAmounts";
 
 export interface SimpleModeInput {
   id: string;
   label: string;
   description?: string;
   /** The box shows the sum of these fields. Typing in it writes to the first and clears the rest. */
-  fields: readonly [NumericField, ...NumericField[]];
+  fields: readonly [AmountField, ...AmountField[]];
 }
 
 export const simpleModeInputs = {
   cash: [
     {
       id: 'cash',
-      label: 'Total Cash & Savings',
+      label: 'All your cash and savings',
+      description: 'Bank accounts, cash at home, payment apps',
       fields: ['checkingAccounts', 'savingsAccounts', 'cashOnHand', 'digitalWallets', 'foreignCurrency'],
     },
   ],
   investments: [
     {
       id: 'passive-investments',
-      label: 'Long-Term Stocks & Funds',
-      description: 'Stocks, index funds and ETFs you buy and hold',
-      fields: ['passiveInvestmentsValue', 'reitsValue'],
+      label: 'Shares and funds you keep long term',
+      description: 'Stocks, index funds and ETFs',
+      fields: ['passiveInvestmentsValue', 'investmentFunds.equity', 'investmentFunds.shariah', 'investmentFunds.property', 'investmentFunds.mixed', 'reitsValue'],
+    },
+    {
+      id: 'bonds',
+      label: 'Bonds and bond funds',
+      description: 'At what you would get back, without the interest',
+      fields: ['investmentFunds.fixed_income'],
     },
     {
       id: 'active-investments',
-      label: 'Active Trading',
-      description: 'Stocks you hold short-term to sell for a gain',
+      label: 'Shares you trade',
+      description: 'Held for a short time to sell for a gain',
       fields: ['activeInvestments'],
     },
     {
@@ -57,7 +61,7 @@ export const simpleModeInputs = {
     },
     {
       id: 'retirement',
-      label: 'Retirement Accounts',
+      label: 'Retirement accounts',
       description: 'Vested 401(k) and IRA balances',
       fields: ['fourOhOneKVestedBalance', 'traditionalIRABalance', 'rothIRAContributions', 'rothIRAEarnings'],
     },
@@ -65,28 +69,29 @@ export const simpleModeInputs = {
   metals: [
     {
       id: 'investment-metals',
-      label: 'Gold & Silver Bullion',
-      description: 'Bars, coins and other metal held as an investment',
-      fields: ['goldInvestmentValue', 'silverInvestmentValue'],
+      label: 'Gold and silver coins and bars',
+      description: 'Also funds that hold the metal',
+      fields: ['goldInvestmentValue', 'silverInvestmentValue', 'investmentFunds.gold'],
     },
     {
       id: 'jewelry',
-      label: 'Gold & Silver Jewelry',
-      description: 'Jewelry you wear, at melt value. Some methodologies exempt it.',
+      label: 'Gold and silver jewelry',
+      description: 'The value of the metal only. Some methods leave out jewelry you wear.',
       fields: ['goldJewelryValue', 'silverJewelryValue'],
     },
   ],
   debts: [
     {
       id: 'debts',
-      label: 'Total Debts Due Now',
+      label: 'All debts due now',
+      description: 'Credit cards, bills, this month\'s loan payments',
       fields: ['creditCardBalance', 'unpaidBills', 'monthlyLivingExpenses'],
     },
   ],
 } satisfies Record<string, SimpleModeInput[]>;
 
 export function getSimpleModeValue(data: ZakatFormData, input: SimpleModeInput): number {
-  return input.fields.reduce((sum, field) => sum + (data[field] || 0), 0);
+  return input.fields.reduce((sum, field) => sum + getAmount(data, field), 0);
 }
 
 /**
@@ -105,7 +110,7 @@ export function getMissingCategoryFlags(data: ZakatFormData): Partial<ZakatFormD
 export function getSimpleModeUpdates(data: ZakatFormData, input: SimpleModeInput, value: number): Partial<ZakatFormData> {
   const updates: Partial<ZakatFormData> = {};
   input.fields.forEach((field, index) => {
-    updates[field] = index === 0 ? value : 0;
+    Object.assign(updates, setAmount({ ...data, ...updates }, field, index === 0 ? value : 0));
   });
   return { ...updates, ...getMissingCategoryFlags({ ...data, ...updates }) };
 }

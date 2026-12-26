@@ -5,11 +5,11 @@ import { defaultFormData } from '@zakatflow/core';
 import { FakeDatabase, SERVICE_KEY, createClient } from '../../../tests/edge-functions/fakes/supabase';
 import { runtime } from '../../../tests/edge-functions/fakes/runtime';
 
-const state = vi.hoisted(() => ({ keys: {} as Record<string, unknown>, user: { id: 'user-me' }, toast: vi.fn() }));
+const state = vi.hoisted(() => ({ keys: {} as Record<string, unknown>, user: { id: 'user-me' }, toast: vi.fn(), prices: {} as Record<string, unknown> }));
 vi.mock('../useAuth', () => ({ useAuth: () => ({ user: state.user, loading: false }) }));
 vi.mock('../use-toast', () => ({ useToast: () => ({ toast: state.toast }) }));
 vi.mock('../useEncryptionKeys', () => ({ useEncryptionKeys: () => state.keys }));
-vi.mock('../useNisab', () => ({ useNisab: () => ({ data: { silver_price: 30, gold_price: 3000 } }) }));
+vi.mock('../useNisab', () => ({ useNisab: () => state.prices }));
 vi.mock('@/integrations/supabase/runtimeClient', () => ({
     supabase: { from: (table: string) => createClient('', SERVICE_KEY).from(table) },
 }));
@@ -22,6 +22,7 @@ let db: FakeDatabase;
 
 beforeEach(async () => {
     db = runtime.database = new FakeDatabase();
+    state.prices = { data: { silver_price: 30, gold_price: 3000 }, isLoading: false };
     const key = await generateSymmetricKey();
     state.keys = { isReady: true, encrypt: (data: unknown) => encryptData(data, key), decrypt: (text: string) => decryptData(text, key) };
     vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -51,6 +52,29 @@ it('the server gets no name, year, amount or method that it can read', async () 
     const empty = await open();
     await act(async () => { await empty.current.saveCalculation('Empty', 'gregorian', 2026, defaultFormData); });
     expect(db.rows('zakat_calculations')[1].is_above_nisab).toBe(row.is_above_nisab);
+});
+
+it('keeps the prices a report was calculated with, and recalculates only with the prices it is given', async () => {
+    const hook = await open();
+    await act(async () => { await hook.current.saveCalculation('Mine', 'gregorian', 2026, form, 'report-1', { gold: 2000, silver: 20, currency: 'USD', asOf: '2026-03-01' }); });
+    const [saved] = (await open()).current.calculations;
+    expect(saved.prices).toEqual({ gold: 2000, silver: 20, currency: 'USD', asOf: '2026-03-01' });
+
+    // The Hanafi nisab is 612.36 g of silver: $393.76 at $20 an ounce, and $590.64 at today's $30
+    const later = await open();
+    const cash = { ...form, checkingAccounts: 500 };
+    await act(async () => { await later.current.updateCalculation('report-1', cash, undefined, saved.prices); });
+    expect((await open()).current.calculations[0]).toMatchObject({ name: 'Mine', zakat_due: 12.5, prices: saved.prices });
+    await act(async () => { await later.current.updateCalculation('report-1', cash); });
+    expect((await open()).current.calculations[0]).toMatchObject({ zakat_due: 0, prices: { gold: 3000, silver: 30 } });
+});
+
+it('does not save while the prices are still loading', async () => {
+    state.prices = { data: undefined, isLoading: true };
+    const { result } = renderHook(() => useSavedCalculations());
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 50)); });
+    expect(result.current.loading).toBe(false);
+    expect(result.current.canSave).toBe(false);
 });
 
 it('leaves out a report that this device has no key for, and keeps the others', async () => {

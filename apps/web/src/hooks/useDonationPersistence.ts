@@ -20,16 +20,22 @@
  * 
  * Provides encrypted storage for donation tracking:
  * - Guest users: localStorage with session encryption
- * - Logged-in users: Supabase with E2E encryption
+ * - Logged-in users: Supabase, encrypted in the browser with the account's key (see lib/accountKey)
  * 
  * Follows same privacy patterns as ZakatPersistenceContext.
  */
 
 import { useState, useEffect, useCallback } from 'react';
+import { parseDay, toDay } from '@zakatflow/core';
+import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
+import { LockedError, getAccountKey, useAccountKeyVersion } from '@/lib/accountKey';
+import { openRows, readRows } from '@/lib/savedRows';
+import { openRow, sealRow } from '../../supabase/functions/_shared/savedData';
 import { usePrivacyVault } from '@/hooks/usePrivacyVault';
 import { encryptData, decryptData, isVaultEncrypted } from '@/lib/unifiedEncryption';
 import { isSessionEncrypted } from '@/lib/sessionEncryption';
+import { addZakatYears } from '@/lib/zakatYear';
 import { Donation, ZakatYear, HawlSettings, DonationSummary, CalendarType } from '@/types/donations';
 import { supabase } from '@/integrations/supabase/runtimeClient';
 // UUID removed in favor of crypto.randomUUID()
@@ -57,7 +63,8 @@ interface UseDonationPersistenceReturn {
     updateDonation: (id: string, updates: Partial<Donation>) => Promise<void>;
     deleteDonation: (id: string) => Promise<void>;
     setHawlSettings: (date: string, calendarType: CalendarType) => Promise<void>;
-    setCalculatedAmount: (amount: number, calculationId?: string) => Promise<void>;
+    /** The calendar is used only when this creates the first year. */
+    setCalculatedAmount: (amount: number, calendarType?: CalendarType) => Promise<void>;
     startNewYear: () => Promise<void>;
     refreshData: () => Promise<void>;
 }
@@ -69,7 +76,7 @@ interface UseDonationPersistenceReturn {
  * Calculate days remaining until Hawl end
  */
 function calculateDaysRemaining(hawlEndStr: string): number {
-    const hawlEnd = new Date(hawlEndStr);
+    const hawlEnd = parseDay(hawlEndStr);
     const now = new Date(); // local time
     // Do not auto-advance. Respect the DB's hawl_end.
     const diffMs = hawlEnd.getTime() - now.getTime();
@@ -83,11 +90,55 @@ function generateLocalId(): string {
     return `local-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 }
 
+type Saved = { error: { message: string } | null };
+
+/** Saves to the account. The page already shows the change, so a failure must be said. */
+async function save(userId: string, write: (key: CryptoKey) => Promise<Saved>): Promise<boolean> {
+    try {
+        const { error } = await write(await getAccountKey(userId));
+        if (error) throw new Error(error.message);
+        return true;
+    } catch (error) {
+        console.error('[DonationPersistence] Could not save:', error);
+        toast.error(error instanceof LockedError ? error.message : 'Your last change was not saved. Check your connection, then reload the page.');
+        return false;
+    }
+}
+
+const saveHawl = async (key: CryptoKey, row: { user_id: string; hawl_start_date: string; calendar_type: CalendarType }) =>
+    supabase.from('hawl_settings').upsert(
+        await sealRow('hawl_settings', { ...row, updated_at: new Date().toISOString() }, key), { onConflict: 'user_id' });
+
+const saveYear = async (key: CryptoKey, year: Pick<ZakatYear, 'id' | 'user_id' | 'hawl_start' | 'hawl_end' | 'calculated_amount' | 'calculation_id' | 'is_current'>) =>
+    supabase.from('zakat_years').upsert(await sealRow('zakat_years', {
+        id: year.id, // Updates the year if it exists
+        user_id: year.user_id,
+        hawl_start: year.hawl_start,
+        hawl_end: year.hawl_end,
+        calculated_amount: year.calculated_amount,
+        calculation_id: year.calculation_id,
+        is_current: year.is_current,
+        updated_at: new Date().toISOString(),
+    }, key));
+
+const donationRow = (userId: string, yearId: string | undefined, donation: Omit<Donation, 'id' | 'user_id' | 'zakat_year_id' | 'created_at' | 'updated_at'>) => ({
+    user_id: userId,
+    zakat_year_id: yearId, // Important: link to real DB ID
+    amount: donation.amount,
+    recipient_name: donation.recipient_name,
+    recipient_category: donation.recipient_category as string,
+    donation_date: donation.donation_date,
+    notes: donation.notes,
+    receipt_url: donation.receipt_url,
+    extracted_via_ai: donation.extracted_via_ai,
+});
+
 export function useDonationPersistence(): UseDonationPersistenceReturn {
     const { user: account } = useAuth();
     const { status: vaultStatus, persistenceMode } = usePrivacyVault();
     // A person who chose "This Device Only" is treated as a guest here, even while signed in
     const user = persistenceMode === 'local' ? null : account;
+    const keyVersion = useAccountKeyVersion();
     const [donations, setDonations] = useState<Donation[]>([]);
     const [hawlSettings, setHawlSettingsState] = useState<HawlSettings | null>(null);
     const [currentZakatYear, setCurrentZakatYear] = useState<ZakatYear | null>(null);
@@ -102,64 +153,41 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
             if (!user) return;
             const userId = user.id;
 
-            // 1. Load Hawl Settings
-            const { data: hawlData, error: hawlError } = await supabase
-                .from('hawl_settings')
-                .select('*')
-                .eq('user_id', userId)
-                .single();
+            const [hawl, years, donationsData] = await Promise.all([
+                supabase.from('hawl_settings').select('*').eq('user_id', userId),
+                supabase.from('zakat_years').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
+                readRows('donations', 'user_id', [userId], userId) as unknown as Promise<Donation[]>,
+            ]);
+            // An answer that is missing is not an empty one. Going on could save a second year.
+            const failure = hawl.error ?? years.error;
+            if (failure) throw new Error(failure.message);
 
-            if (hawlError && hawlError.code !== 'PGRST116') { // PGRST116 = no rows found
-                console.error('[DonationPersistence] Error loading hawl settings:', hawlError);
-            }
+            const hawlData = (await openRows('hawl_settings', hawl.data, userId))[0];
+            const yearsData = await openRows('zakat_years', years.data, userId) as unknown as ZakatYear[];
 
-            // 2. Load Zakat Years
-            const { data: yearsData, error: yearsError } = await supabase
-                .from('zakat_years')
-                .select('*')
-                .eq('user_id', userId)
-                .order('created_at', { ascending: false });
-
-            if (yearsError) console.error('[DonationPersistence] Error loading zakat years:', yearsError);
-
-            // 3. Load Donations
-            const { data: donationsData, error: donationsError } = await supabase
-                .from('donations')
-                .select('*')
-                .eq('user_id', userId)
-                .order('donation_date', { ascending: false });
-
-            if (donationsError) console.error('[DonationPersistence] Error loading donations:', donationsError);
-
-            // Set State
-            if (hawlData) {
-                setHawlSettingsState(hawlData as unknown as HawlSettings);
-            }
-
-            // Find current year
-            const years = (yearsData || []) as unknown as ZakatYear[];
-            const current = years.find(y => y.is_current) || years[0] || null;
+            if (hawlData) setHawlSettingsState(hawlData as unknown as HawlSettings);
+            const current = yearsData.find(y => y.is_current) || yearsData[0] || null;
             setCurrentZakatYear(current);
-
-            setDonations((donationsData || []) as unknown as Donation[]);
+            // The dates are encrypted, so the browser sorts
+            setDonations(donationsData.sort((a, b) => b.donation_date.localeCompare(a.donation_date)));
 
             // --- MIGRATION LOGIC (Guest -> Cloud) ---
             // If local data exists, migrate it to Supabase
             const localRaw = localStorage.getItem(DONATIONS_STORAGE_KEY);
-            if (localRaw) {
+            // Not before the person has chosen where to keep their data
+            if (localRaw && vaultStatus === 'unlocked') {
                 try {
                     const localData = await decryptData<LocalDonationData>(localRaw);
                     const localYear = localData?.zakatYears?.find(y => y.is_current);
                     if (localData && (localData.donations.length > 0 || localData.hawlSettings || localYear)) {
                         console.log('[DonationPersistence] Migrating local data to cloud...');
 
+                        const key = await getAccountKey(userId);
+
                         // 1. Migrate Hawl Settings (if not already on server)
                         if (!hawlData && localData.hawlSettings) {
-                            const { error } = await supabase.from('hawl_settings').upsert({
-                                user_id: userId,
-                                hawl_start_date: localData.hawlSettings.hawl_start_date,
-                                calendar_type: localData.hawlSettings.calendar_type,
-                            }, { onConflict: 'user_id' });
+                            const { hawl_start_date, calendar_type } = localData.hawlSettings;
+                            const { error } = await saveHawl(key, { user_id: userId, hawl_start_date, calendar_type });
                             if (error) throw error;
                         }
 
@@ -167,30 +195,15 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
                         let yearId = current?.id;
                         if (!yearId && localYear) {
                             yearId = crypto.randomUUID(); // Local IDs are not UUIDs
-                            const { error } = await supabase.from('zakat_years').insert({
-                                id: yearId,
-                                user_id: userId,
-                                hawl_start: localYear.hawl_start,
-                                hawl_end: localYear.hawl_end,
-                                calculated_amount: localYear.calculated_amount,
-                                is_current: true,
-                            });
+                            // Calculations saved on this device are not in the account, so there is no link to keep
+                            const { error } = await saveYear(key, { ...localYear, id: yearId, user_id: userId, calculation_id: undefined });
                             if (error) throw error;
                         }
 
                         // 3. Migrate Donations
                         if (localData.donations.length > 0) {
-                            const { error } = await supabase.from('donations').insert(localData.donations.map(d => ({
-                                user_id: userId,
-                                zakat_year_id: yearId, // Link to cloud year ID
-                                amount: d.amount,
-                                recipient_name: d.recipient_name,
-                                recipient_category: d.recipient_category,
-                                donation_date: d.donation_date,
-                                notes: d.notes,
-                                receipt_url: d.receipt_url,
-                                extracted_via_ai: d.extracted_via_ai
-                            })));
+                            const { error } = await supabase.from('donations').insert(await Promise.all(
+                                localData.donations.map(d => sealRow('donations', donationRow(userId, yearId, d), key))));
                             if (error) throw error;
                         }
 
@@ -204,9 +217,13 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
             }
 
         } catch (error) {
+            // While the data is locked, the page asks for the phrase. Unlocking loads again.
+            if (error instanceof LockedError) return;
             console.error('[DonationPersistence] Error loading from Supabase:', error);
+            toast.error('Your saved donations could not be loaded. Check your connection, then reload the page.');
         }
-    }, [user]);
+        void keyVersion;
+    }, [user, keyVersion, vaultStatus]);
 
     /**
      * Load from encrypted localStorage
@@ -241,6 +258,8 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
 
         // Until the vault knows where this person keeps their data, loading could move it to the cloud
         if (account && vaultStatus === 'loading') return;
+        // Without the choice, a person who keeps data on this device could have it moved to the account
+        if (account && vaultStatus === 'unavailable') return setLoading(false);
 
         try {
             if (user) {
@@ -319,36 +338,8 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
         setDonations(updatedDonations);
 
         if (user) {
-            // Persist to Supabase
-            // Note: omitting ID to let DB generate it, or usage of UUID v4 works too.
-            // Let's use the ID we generated if it's a valid UUID, otherwise let DB gen it.
-            // Ideally we insert exactly what we have.
-
-            const { data, error } = await supabase
-                .from('donations')
-                .insert({
-                    user_id: userId,
-                    zakat_year_id: currentZakatYear?.id, // Important: link to real DB ID
-                    amount: donation.amount,
-                    recipient_name: donation.recipient_name,
-                    recipient_category: donation.recipient_category,
-                    donation_date: donation.donation_date,
-                    notes: donation.notes,
-                    receipt_url: donation.receipt_url,
-                    extracted_via_ai: donation.extracted_via_ai
-                })
-                .select()
-                .single();
-
-            if (error) {
-                console.error("Supabase insert error", error);
-                // Revert state? Or show toast.
-                // For MVP, we assume success or user refreshes.
-            } else if (data) {
-                // Update the local item with the real ID from server
-                setDonations(prev => prev.map(d => d.id === tempId ? (data as unknown as Donation) : d));
-                return data as unknown as Donation;
-            }
+            await save(user.id, async key => supabase.from('donations').insert(
+                await sealRow('donations', { id: tempId, ...donationRow(user.id, currentZakatYear?.id, donation) }, key)));
         } else {
             // Persist to Local Storage
             await saveToLocalStorage(updatedDonations, hawlSettings, currentZakatYear);
@@ -372,15 +363,14 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
         setDonations(updatedDonations);
 
         if (user) {
-            const { error } = await supabase
-                .from('donations')
-                .update({
-                    ...updates,
-                    updated_at: now
-                })
-                .eq('id', id);
-
-            if (error) console.error("Supabase update error", error);
+            await save(user.id, async key => {
+                // The values are encrypted together, so a change to one needs the others as they are stored now
+                const { data, error } = await supabase.from('donations').select('*').eq('id', id).single();
+                if (error) return { error };
+                const stored = await openRow('donations', data, key);
+                const { created_at: _created, ...changed } = { ...stored, ...updates, id: data.id, user_id: data.user_id, updated_at: now };
+                return supabase.from('donations').update(await sealRow('donations', changed, key)).eq('id', id);
+            });
         } else {
             await saveToLocalStorage(updatedDonations, hawlSettings, currentZakatYear);
         }
@@ -394,12 +384,12 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
         setDonations(updatedDonations);
 
         if (user) {
-            const { error } = await supabase
-                .from('donations')
-                .delete()
-                .eq('id', id);
-
-            if (error) console.error("Supabase delete error", error);
+            // Needs no key
+            const { error } = await supabase.from('donations').delete().eq('id', id);
+            if (error) {
+                console.error('Supabase delete error', error);
+                toast.error('This donation was not deleted. Check your connection, then reload the page.');
+            }
         } else {
             await saveToLocalStorage(updatedDonations, hawlSettings, currentZakatYear);
         }
@@ -423,14 +413,11 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
         };
 
         // Create or update Zakat Year
-        const hawlEnd = new Date(date);
-        hawlEnd.setFullYear(hawlEnd.getFullYear() + 1);
-
         const newZakatYear: ZakatYear = {
             id: currentZakatYear?.id || (user ? crypto.randomUUID() : generateLocalId()),
             user_id: userId,
             hawl_start: date,
-            hawl_end: hawlEnd.toISOString().split('T')[0],
+            hawl_end: addZakatYears(date, 1, calendarType),
             calculated_amount: currentZakatYear?.calculated_amount || 0,
             calculation_id: currentZakatYear?.calculation_id,
             is_current: true,
@@ -443,35 +430,8 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
         setCurrentZakatYear(newZakatYear);
 
         if (user) {
-            // Upsert Hawl Settings
-            const { error: hawlError } = await supabase
-                .from('hawl_settings')
-                .upsert({
-                    user_id: userId,
-                    hawl_start_date: date,
-                    calendar_type: calendarType,
-                    updated_at: now
-                }, { onConflict: 'user_id' });
-
-            if (hawlError) console.error("Hawl settings save error", hawlError);
-
-            // Upsert Zakat Year
-            // Note: If no ID exists for year, we insert. If ID exists, we update.
-            // Since we generated ID client side or used existing:
-            const { error: yearError } = await supabase
-                .from('zakat_years')
-                .upsert({
-                    id: newZakatYear.id, // Important if updating existing year
-                    user_id: userId,
-                    hawl_start: newZakatYear.hawl_start,
-                    hawl_end: newZakatYear.hawl_end,
-                    calculated_amount: newZakatYear.calculated_amount,
-                    is_current: true,
-                    updated_at: now
-                });
-
-            if (yearError) console.error("Zakat year save error", yearError);
-
+            const saved = await save(user.id, key => saveHawl(key, { user_id: user.id, hawl_start_date: date, calendar_type: calendarType }));
+            if (saved) await save(user.id, key => saveYear(key, newZakatYear));
         } else {
             await saveToLocalStorage(donations, newHawlSettings, newZakatYear);
         }
@@ -480,66 +440,40 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
     /**
      * Set calculated Zakat amount for current year
      */
-    const setCalculatedAmount = useCallback(async (amount: number, calculationId?: string) => {
-        if (!currentZakatYear) {
-            // Create a default Zakat Year if none exists
-            const now = new Date();
-            const hawlStart = now.toISOString().split('T')[0];
-            await setHawlSettings(hawlStart, 'gregorian');
-            // after await, currentZakatYear should be set?
-            // actually logic continues below, so we need to fetch the *new* year or assume it's created.
-            // Recursive call might be safer but risk of loop. 
-            // Better to just inline logic or rely on state update (which is async).
-            // For now, let's just proceed with creating objects.
-        }
+    const setCalculatedAmount = useCallback(async (amount: number, calendarType: CalendarType = 'gregorian') => {
+        const now = new Date().toISOString();
+        const today = toDay();
 
-        // Grab potentially updated state? No, closure stale.
-        // We construct the updated year object manually.
-
-        const targetYearId = currentZakatYear?.id || (user ? crypto.randomUUID() : generateLocalId());
-
-        const updatedYear: ZakatYear = currentZakatYear ? {
-            ...currentZakatYear,
-            calculated_amount: amount,
-            calculation_id: calculationId,
-            updated_at: new Date().toISOString(),
-        } : {
-            // Fallback if year didn't exist (edge case)
-            // DEFAULT: Retrospective (Tax Model). 
-            // If creating now, we assume it's for the year ending NOW.
-            id: targetYearId,
-            user_id: user?.id || 'guest',
-            hawl_start: new Date(new Date().setFullYear(new Date().getFullYear() - 1)).toISOString().split('T')[0],
-            hawl_end: new Date().toISOString().split('T')[0],
-            calculated_amount: amount,
-            calculation_id: calculationId,
-            is_current: true,
-            is_superseded: false,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString()
+        // The person has worked out their Zakat, so the first year ends today and the Zakat is due now.
+        const firstYear = (): { hawl: HawlSettings; year: ZakatYear } => {
+            const shared = { user_id: user?.id || 'guest', created_at: now, updated_at: now };
+            const hawl_start = addZakatYears(today, -1, calendarType);
+            return {
+                hawl: { ...shared, id: user ? crypto.randomUUID() : generateLocalId(), hawl_start_date: hawl_start, calendar_type: calendarType },
+                year: {
+                    ...shared, id: user ? crypto.randomUUID() : generateLocalId(),
+                    hawl_start, hawl_end: today, calculated_amount: amount, is_current: true, is_superseded: false,
+                },
+            };
         };
+        const first = currentZakatYear ? null : firstYear();
+        // Someone can have saved a date without a year. That date stays.
+        const newHawlSettings = hawlSettings ?? first?.hawl ?? null;
+        const updatedYear = first?.year ?? { ...currentZakatYear!, calculated_amount: amount, updated_at: now };
 
+        setHawlSettingsState(newHawlSettings);
         setCurrentZakatYear(updatedYear);
 
         if (user) {
-            const { error } = await supabase
-                .from('zakat_years')
-                .upsert({
-                    id: updatedYear.id,
-                    user_id: user.id,
-                    calculated_amount: amount,
-                    calculation_id: calculationId,
-                    hawl_start: updatedYear.hawl_start, // Ensure required fields
-                    hawl_end: updatedYear.hawl_end,
-                    is_current: true,
-                    updated_at: new Date().toISOString()
-                });
-
-            if (error) console.error("Set calculated amount error", error);
+            const isNew = newHawlSettings && !hawlSettings;
+            const saved = !isNew || await save(user.id, key => saveHawl(key, {
+                user_id: user.id, hawl_start_date: newHawlSettings.hawl_start_date, calendar_type: newHawlSettings.calendar_type,
+            }));
+            if (saved) await save(user.id, key => saveYear(key, updatedYear));
         } else {
-            await saveToLocalStorage(donations, hawlSettings, updatedYear);
+            await saveToLocalStorage(donations, newHawlSettings, updatedYear);
         }
-    }, [donations, hawlSettings, currentZakatYear, user, setHawlSettings]);
+    }, [donations, hawlSettings, currentZakatYear, user]);
 
     /**
      * Archive current year and start new one
@@ -557,16 +491,7 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
             updated_at: now
         };
 
-        // 2. Create new year
-        // Start = Old End. End = Old End + 1 Year (Gregorian approximation or simple +1)
-        // Since we are retrospective, the "New Year" is the one starting NOW (or rather, just started accumulating).
-        // Wait, if we use Retrospective logic, the "Active" year is the one "Just Ended".
-        // If we "Start New Year", we are effectively waiting for the NEXT one to end.
-        // So we are in "Accumulation Mode".
-        // Let's set Start = Old End. End = Old End + 1 Year.
-        // And reset Amount to 0.    
-        const nextEnd = new Date(oldEnd);
-        nextEnd.setFullYear(nextEnd.getFullYear() + 1);
+        // 2. Create the year that starts where the last one ended. Nothing is due yet.
 
         const newYearId = user ? crypto.randomUUID() : generateLocalId();
 
@@ -574,7 +499,7 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
             id: newYearId,
             user_id: user?.id || 'guest',
             hawl_start: oldEnd,
-            hawl_end: nextEnd.toISOString().split('T')[0],
+            hawl_end: addZakatYears(oldEnd, 1, hawlSettings?.calendar_type ?? 'gregorian'),
             calculated_amount: 0, // Reset
             is_current: true,
             is_superseded: false,
@@ -594,14 +519,14 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
         if (updatedHawlSettings) setHawlSettingsState(updatedHawlSettings);
 
         if (user) {
-            // Archive old
-            await supabase.from('zakat_years').upsert(archivedYear);
-            // Create new
-            await supabase.from('zakat_years').upsert(newYear);
-            // Update settings
-            if (updatedHawlSettings) {
-                await supabase.from('hawl_settings').upsert(updatedHawlSettings, { onConflict: 'user_id' });
-            }
+            await save(user.id, async key => {
+                // The new year first. If the second step fails, no year is lost.
+                const added = await saveYear(key, newYear);
+                if (added.error) return added;
+                const archived = await saveYear(key, archivedYear);
+                if (archived.error || !updatedHawlSettings) return archived;
+                return saveHawl(key, { user_id: user.id, hawl_start_date: oldEnd, calendar_type: updatedHawlSettings.calendar_type });
+            });
         } else {
             // Local Storage: update list of years
             // Need to load full list first? 
@@ -630,14 +555,7 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
      * Calculate summary
      */
     const summary: DonationSummary | null = currentZakatYear ? (() => {
-        // Filter donations relevant to this Hawl year
-        // strictly those on or after the start date + associated with this year ID
         const hawlStart = new Date(currentZakatYear.hawl_start);
-        const hawlEnd = new Date(currentZakatYear.hawl_end);
-
-        // Extend the window slightly? No, keep strictly to logic. 
-        // If user changed Hawl to Start now, they imply previous donations are history.
-
         const relevantDonations = donations.filter(d =>
             d.zakat_year_id === currentZakatYear.id &&
             new Date(d.donation_date) >= hawlStart
@@ -655,23 +573,7 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
             totalDonated,
             remaining,
             percentComplete,
-            donations: relevantDonations, // Only show relevant ones in the summary list? 
-            // Wait, "Donation History" UI (in Donations.tsx) uses summary.donations.
-            // If we filter here, they disappear from the list!
-            // Maybe we WANT them to disappear from the "Current Year" list?
-            // Yes. They are part of history but not *this* year's tracking.
-            // But if they disappear, the user might panic "Where did my donations go?".
-            // The Donation History should probably show ALL donations but indicate which ones counted?
-            // Or just show strictly what's in the year.
-            // Given the user wants to "take into account the new target" (progress bar), filtering is correct for progress.
-            // For the list, maybe we should show all?
-            // "summary.donations" is presumably used for the list in Donations.tsx.
-            // Let's verify Donation.tsx usage.
-            // It maps `summary.donations`. 
-            // So if I filter here, they vanish from the page.
-            // This is arguably correct behavior for "Hawl Summary Page".
-            // If I want to see *all* history, I might need a "View All History" button later.
-            // For now, removing them from the calculation AND the list ensures consistency.
+            donations: relevantDonations,
             daysRemaining: calculateDaysRemaining(currentZakatYear.hawl_end),
         };
     })() : null;

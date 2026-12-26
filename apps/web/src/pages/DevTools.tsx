@@ -41,26 +41,19 @@ export default function DevTools() {
             description: "Test 10-category Sankey with mode toggle",
             icon: <Database className="h-6 w-6" weight="duotone" />,
             path: "/sankey-test",
-            color: "text-emerald-500",
+            color: "text-primary",
         },
         {
             title: "Extraction Test",
             description: "Test AI document extraction with V2 line-item parsing",
             icon: <FileCode className="h-6 w-6" weight="duotone" />,
             path: "/extraction-test",
-            color: "text-blue-500",
-        },
-        {
-            title: "Adapter Test",
-            description: "Debug V2 → Legacy form adapter mapping",
-            icon: <Database className="h-6 w-6" weight="duotone" />,
-            path: "/debug-adapter",
-            color: "text-purple-500",
+            color: "text-muted-foreground",
         },
     ];
 
     return (
-        <div className="min-h-screen bg-background">
+        <div className="min-h-[calc(100dvh-4rem)] bg-background">
             <Helmet>
                 <title>DevTools | ZakatFlow</title>
                 <meta name="robots" content="noindex, nofollow" />
@@ -76,7 +69,7 @@ export default function DevTools() {
                             </Button>
                         </Link>
                         <div className="flex items-center gap-2">
-                            <Flask className="h-5 w-5 text-amber-500" weight="duotone" />
+                            <Flask className="h-5 w-5 text-tertiary" weight="duotone" />
                             <h1 className="text-lg font-semibold text-foreground">Developer Tools</h1>
                         </div>
                     </div>
@@ -85,10 +78,10 @@ export default function DevTools() {
 
             <main className="max-w-4xl mx-auto px-4 py-8">
                 {/* Warning Banner */}
-                <div className="mb-6 p-4 rounded-lg bg-amber-500/10 border border-amber-500/30">
-                    <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
+                <div className="mb-6 p-4 rounded-lg bg-tertiary/10 border border-tertiary/30">
+                    <div className="flex items-center gap-2 text-tertiary">
                         <Bug className="h-5 w-5" weight="duotone" />
-                        <p className="text-sm font-medium">
+                        <p className="text-sm font-semibold">
                             Internal testing tools. These pages are not visible to regular users.
                         </p>
                     </div>
@@ -98,7 +91,7 @@ export default function DevTools() {
                 <div className="grid gap-4 md:grid-cols-2">
                     {tools.map((tool) => (
                         <Link key={tool.path} to={tool.path}>
-                            <Card className="h-full hover:shadow-lg transition-shadow cursor-pointer group">
+                            <Card className="h-full transition-shadow cursor-pointer group">
                                 <CardHeader>
                                     <div className={`w-12 h-12 rounded-lg bg-muted flex items-center justify-center mb-2 ${tool.color} group-hover:scale-110 transition-transform`}>
                                         {tool.icon}

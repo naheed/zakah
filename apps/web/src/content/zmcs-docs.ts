@@ -19,7 +19,7 @@
 import { Coins, Bank, Gavel, Scales, Calculator, Scroll, Buildings, Wallet, UserMinus, Icon, CurrencyBtc, HouseLine, Briefcase, ChartLineUp, PiggyBank, HandCoins } from "@phosphor-icons/react";
 
 // =============================================================================
-// ZMCS UI Documentation Content (v1.2.0)
+// ZMCS UI Documentation Content (v1.3.0)
 // =============================================================================
 //
 // This file defines the structured content for the ZMCS specification page
@@ -42,7 +42,7 @@ export interface ZMCSField {
     required: boolean;
     group?: string;
     groupIcon?: Icon;
-    /** Key in fiqhExplanations linking this config field to its user-facing WhyTooltip. */
+    /** Key in fiqhExplanations linking this config field to its user-facing Why?. */
     helpText?: string;
     /** Field category: 'calculation' (default), 'content' (UI-facing text like tooltips), or 'metadata'. */
     category?: 'calculation' | 'content' | 'metadata';
@@ -87,7 +87,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "meta.zmcs_version",
                 type: "string",
-                description: "ZMCS schema version this config targets (e.g., '1.2.0'; earlier '1.x' configs remain fully compatible).",
+                description: "ZMCS schema version this config targets (e.g., '1.3.0'; earlier '1.x' configs remain fully compatible).",
                 default: "1.0.0",
                 required: true,
             },
@@ -110,6 +110,12 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 required: false,
             },
             {
+                path: "meta.ui_summary",
+                type: "string",
+                description: "One line for the list of methodologies: what sets this one apart. Falls back to the description.",
+                required: false,
+            },
+            {
                 path: "meta.tier",
                 type: "enum",
                 description: "Maintenance tier of this preset.",
@@ -126,6 +132,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 type: "string (url)",
                 description: "Link to the scholar's website or institution's official page.",
                 required: false,
+            },
+            {
+                path: "meta.country",
+                type: "string",
+                description: "Country this methodology is written for, as an ISO 3166-1 alpha-2 code such as GB (v1.3.0). The calculator suggests it to people there.",
+                required: false,
+                group: "Cash",
             },
             {
                 path: "meta.reference.authority",
@@ -198,6 +211,16 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 description: "Nisab threshold in grams of silver. Classical consensus: 595g (200 Dirhams). Some scholars use 612.36g.",
                 default: "595.0",
                 required: true,
+            },
+            {
+                path: "thresholds.nisab.year_rule",
+                type: "enum",
+                description: "What a drop below the Nisab during the year does. Omit it if the methodology has no published position.",
+                options: [
+                    { value: "start_and_end", label: "Only the start and the end of the year matter." },
+                    { value: "continuous", label: "The year ends, and a new one starts when the Nisab is reached again." },
+                ],
+                required: false,
             },
             {
                 path: "thresholds.nisab.description",
@@ -464,6 +487,14 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 group: "Investments",
             },
             {
+                path: "assets.investments.dividends.rate",
+                type: "number (0-1)",
+                description: "Share of dividends that counts, after any purification (v1.3.0).",
+                default: "1.0",
+                required: false,
+                group: "Investments",
+            },
+            {
                 path: "assets.investments.fund_rates",
                 type: "object",
                 description: "Optional zakatable share of long-term holdings by fund type (v1.2.0). Types: equity, shariah, property, mixed, fixed_income and gold. A type left out follows passive_investments.",
@@ -573,6 +604,14 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 group: "Retirement",
             },
             {
+                path: "assets.retirement.penalty_free_age",
+                type: "number",
+                description: "Age from which penalty_rate no longer applies (v1.3.0).",
+                default: "59.5",
+                required: false,
+                group: "Retirement",
+            },
+            {
                 path: "assets.retirement.tax_rate_source",
                 type: "enum",
                 description: "How the tax rate for net-accessible calculation is determined.",
@@ -580,6 +619,14 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                     { value: "user_input", label: "User Input — User enters their marginal tax rate." },
                     { value: "flat_rate", label: "Flat Rate — Config specifies a fixed tax rate." },
                 ],
+                required: false,
+                group: "Retirement",
+            },
+            {
+                path: "assets.retirement.flat_tax_rate",
+                type: "number (0-1)",
+                description: "Tax rate used when tax_rate_source is 'flat_rate' (v1.3.0).",
+                default: "0.30",
                 required: false,
                 group: "Retirement",
             },
@@ -600,11 +647,50 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 helpText: "rothEarnings",
             },
             {
+                path: "assets.retirement.roth_earnings_rate",
+                type: "number (0-1)",
+                description: "Share of Roth earnings that counts when they do not follow the traditional rules (v1.3.0).",
+                default: "1.0",
+                required: false,
+                group: "Retirement",
+            },
+            {
+                path: "assets.retirement.roth_earnings_tax_free_age",
+                type: "number",
+                description: "Age from which no income tax is deducted from Roth earnings (v1.3.0).",
+                default: "59.5",
+                required: false,
+                group: "Retirement",
+            },
+            {
                 path: "assets.retirement.distributions_always_zakatable",
                 type: "boolean",
                 description: "Whether retirement distributions already taken (cash in hand) are always zakatable. Universally true.",
                 default: "true",
                 required: true,
+                group: "Retirement",
+            },
+            {
+                path: "assets.retirement.distributions_rate",
+                type: "number (0-1)",
+                description: "Share of withdrawn money that counts, when distributions are zakatable (v1.3.0).",
+                default: "1.0",
+                required: false,
+                group: "Retirement",
+            },
+            {
+                path: "assets.retirement.hsa_rate",
+                type: "number (0-1)",
+                description: "Share of a Health Savings Account that counts (v1.3.0). Omit to treat it like distributions.",
+                required: false,
+                group: "Retirement",
+            },
+            {
+                path: "assets.retirement.unvested_match_rate",
+                type: "number (0-1)",
+                description: "Share of an unvested employer match that counts (v1.3.0).",
+                default: "0.0",
+                required: false,
                 group: "Retirement",
             },
             {
@@ -650,6 +736,14 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 group: "Real Estate",
             },
             {
+                path: "assets.real_estate.rental_property.income_rate_after_debts",
+                type: "boolean",
+                description: "If true, debts larger than the person's other wealth also reduce the rent taxed at income_rate (v1.3.0).",
+                default: "false",
+                required: false,
+                group: "Real Estate",
+            },
+            {
                 path: "assets.real_estate.for_sale.zakatable",
                 type: "boolean",
                 description: "Whether property listed for sale is zakatable (trade goods).",
@@ -677,6 +771,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 description: "Zakat rate on land held for appreciation. Typically 1.0 (full market value) in majority views; 0.0 in Bradford.",
                 default: "1.0",
                 required: true,
+                group: "Real Estate",
+            },
+            {
+                path: "assets.real_estate.undecided",
+                type: "object",
+                description: "Whether property counts while the owner has not decided what to do with it, with the ruling it comes from. Omit it to leave the property out until there is a firm intention to sell.",
+                required: false,
                 group: "Real Estate",
             },
             {
@@ -758,6 +859,22 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 group: "Debts Owed",
             },
             {
+                path: "assets.debts_owed_to_user.bad_debt_recovery_rate",
+                type: "number (0-1)",
+                description: "Share of a recovered bad debt that counts when bad_debt_on_recovery is true (v1.3.0).",
+                default: "1.0",
+                required: false,
+                group: "Debts Owed",
+            },
+            {
+                path: "assets.debts_owed_to_user.bad_debt_past_years",
+                type: "boolean",
+                description: "If true, a recovered bad debt is due for every year it was owed, not only the year of recovery. Each earlier year's Zakat reduces the amount the next year counts.",
+                default: "false",
+                required: false,
+                group: "Debts Owed",
+            },
+            {
                 path: "assets.debts_owed_to_user.tooltip",
                 type: "string",
                 description: "User-facing guidance text displayed in the calculator UI for the Debts Owed section. Config authors should write clear, concise summaries that help end-users understand the ruling.",
@@ -796,6 +913,22 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 required: false,
                 group: "Trusts",
                 helpText: "irrevocableTrust",
+            },
+            {
+                path: "assets.trusts.inaccessible_irrevocable_rate",
+                type: "number (0-1)",
+                description: "Rate on irrevocable trusts the person can't take money from (v1.3.0).",
+                default: "0.0",
+                required: false,
+                group: "Trusts",
+            },
+            {
+                path: "assets.trusts.clat_rate",
+                type: "number (0-1)",
+                description: "Rate on a charitable lead annuity trust (CLAT) while the charity is paid (v1.3.0).",
+                default: "0.0",
+                required: false,
+                group: "Trusts",
             },
             {
                 path: "assets.trusts.tooltip",
@@ -853,6 +986,14 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 required: true,
                 group: "Personal Debt",
                 groupIcon: Bank,
+            },
+            {
+                path: "liabilities.personal_debt.surplus_assets_first",
+                type: "boolean",
+                description: "If true, debts are first set against belongings beyond the owner's needs, such as a second home, and only the rest is deducted.",
+                default: "false",
+                required: false,
+                group: "Personal Debt",
             },
             {
                 path: "liabilities.personal_debt.cap",

@@ -18,10 +18,11 @@
 import { useState, type ComponentType } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { calculateZakat, defaultFormData, type ZakatFormData } from '@zakatflow/core';
-import { ALL_CATEGORIES_ON, ASSET_FIELDS, LIABILITY_FIELDS, LIABILITY_MULTIPLIERS, ASSET_SHARES } from '../../../../../../packages/core/src/__tests__/methodologyRulebook';
+import { calculateZakat, defaultFormData, type FundType, type ZakatFormData } from '@zakatflow/core';
+import { ALL_CATEGORIES_ON, ASSET_FIELDS, LIABILITY_FIELDS, LIABILITY_MULTIPLIERS, ASSET_SHARES, FUND_SHARES } from '../../../../../../packages/core/src/__tests__/methodologyRulebook';
 import type { AssetStepProps } from '@/hooks/useDocumentExtraction';
 import { getFieldsForStep } from '@/hooks/useDocumentExtraction';
+import { getAmount, listAmounts, type AmountField } from '@/lib/formAmounts';
 import { BusinessStep } from './BusinessStep';
 import { CryptoStep } from './CryptoStep';
 import { DebtOwedToYouStep } from './DebtOwedToYouStep';
@@ -40,7 +41,6 @@ vi.mock('../AssetStepWrapper', () => ({
     AssetStepWrapper: ({ children, stepId }: { children: React.ReactNode; stepId: string }) => { stepIds.push(stepId); return <div>{children}</div>; },
 }));
 vi.mock('@/hooks/useNisab', () => ({ useNisab: () => ({ data: { gold_price: 3110.35, silver_price: 31.1035 } }) }));
-vi.mock('../WhyTooltip', () => ({ WhyTooltip: () => null }));
 vi.mock('@/components/ui/slider', () => ({ Slider: () => null }));
 
 const STEPS: Record<string, ComponentType<AssetStepProps>> = {
@@ -49,10 +49,10 @@ const STEPS: Record<string, ComponentType<AssetStepProps>> = {
 };
 
 /** Boxes that are meant to leave the total alone. */
-const INFORMATIONAL: (keyof ZakatFormData)[] = ['interestEarned', 'fourOhOneKUnvestedMatch', 'clatValue'];
+const INFORMATIONAL: AmountField[] = ['interestEarned', 'fourOhOneKUnvestedMatch', 'clatValue'];
 /** Counted when sent by an AI assistant. On the website, withdrawn money is entered as cash. */
-const NOT_ON_WEBSITE: (keyof ZakatFormData)[] = ['iraWithdrawals', 'esaWithdrawals', 'fiveTwentyNineWithdrawals'];
-const COUNTED = [...ASSET_FIELDS, ...LIABILITY_FIELDS] as (keyof ZakatFormData)[];
+const NOT_ON_WEBSITE: AmountField[] = ['iraWithdrawals', 'esaWithdrawals', 'fiveTwentyNineWithdrawals'];
+const COUNTED: AmountField[] = [...ASSET_FIELDS, ...LIABILITY_FIELDS, 'investmentFunds.fixed_income', 'investmentFunds.gold'];
 
 const BASE: ZakatFormData = { ...defaultFormData, ...ALL_CATEGORIES_ON, madhab: 'hanafi', checkingAccounts: 100_000_000, isOver59Half: true };
 let latest: ZakatFormData;
@@ -64,19 +64,19 @@ function Harness({ Step }: { Step: ComponentType<AssetStepProps> }) {
 }
 
 /** Types into every box of a step and returns the field each one changed. */
-function fillStep(Step: ComponentType<AssetStepProps>): Partial<Record<keyof ZakatFormData, number>> {
+function fillStep(Step: ComponentType<AssetStepProps>): Partial<Record<AmountField, number>> {
     render(<Harness Step={Step} />);
-    const valueTab = screen.queryByRole('tab', { name: /usd value/i });
+    const valueTab = screen.queryByRole('tab', { name: /by value/i });
     if (valueTab) fireEvent.mouseDown(valueTab);
     const boxes = screen.getAllByRole('textbox');
-    const changed: Partial<Record<keyof ZakatFormData, number>> = {};
+    const changed: Partial<Record<AmountField, number>> = {};
     boxes.forEach((box, i) => {
         const before = latest;
         const amount = 200_000 + i;
         fireEvent.change(box, { target: { value: String(amount) } });
-        const fields = (Object.keys(latest) as (keyof ZakatFormData)[]).filter(field => latest[field] !== before[field]);
+        const fields = listAmounts(latest).map(([field]) => field).filter(field => getAmount(latest, field) !== getAmount(before, field));
         expect(fields, `box ${i + 1} should change one field`).toHaveLength(1);
-        expect(latest[fields[0]]).toBe(amount);
+        expect(getAmount(latest, fields[0])).toBe(amount);
         changed[fields[0]] = calculateZakat(latest).zakatDue - calculateZakat(before).zakatDue;
     });
     return changed;
@@ -87,20 +87,21 @@ afterEach(cleanup);
 describe('typing in a wizard step', () => {
     it.each(Object.entries(STEPS))('%s: every box changes the Zakat total by the right amount', (_, Step) => {
         const changed = fillStep(Step);
-        for (const [field, difference] of Object.entries(changed)) {
-            const amount = Number(latest[field as keyof ZakatFormData]);
-            const before = BASE[field as keyof ZakatFormData] as number;
-            const share = field in ASSET_SHARES
+        for (const [field, difference] of Object.entries(changed) as [AmountField, number][]) {
+            const amount = getAmount(latest, field);
+            const before = getAmount(BASE, field);
+            const [group, fund] = field.split('.');
+            const share = group === 'investmentFunds' ? FUND_SHARES[fund as FundType].hanafi : field in ASSET_SHARES
                 ? ASSET_SHARES[field as keyof typeof ASSET_SHARES][1].hanafi
                 : -(LIABILITY_MULTIPLIERS[field as keyof typeof LIABILITY_MULTIPLIERS]?.hanafi ?? 0);
-            if (INFORMATIONAL.includes(field as keyof ZakatFormData)) expect(difference, field).toBe(0);
+            if (INFORMATIONAL.includes(field)) expect(difference, field).toBe(0);
             else expect(difference, field).toBeCloseTo((amount - before) * share * 0.025);
         }
     });
 
     it('there is a box for everything the engine counts', () => {
         const reachable = Object.values(STEPS).flatMap(Step => {
-            const fields = Object.keys(fillStep(Step));
+            const fields = Object.keys(fillStep(Step)) as AmountField[];
             cleanup();
             return fields;
         });
@@ -108,7 +109,7 @@ describe('typing in a wizard step', () => {
     });
 
     it.each(Object.entries(STEPS))('%s accepts uploaded amounts for each of its boxes', (_, Step) => {
-        const boxes = Object.keys(fillStep(Step)).filter(field => !INFORMATIONAL.includes(field as keyof ZakatFormData));
+        const boxes = (Object.keys(fillStep(Step)) as AmountField[]).filter(field => !INFORMATIONAL.includes(field));
         expect(getFieldsForStep(stepIds.at(-1)!)).toEqual(expect.arrayContaining(boxes));
     });
 });
@@ -124,4 +125,25 @@ it('values metal entered by weight at today\'s price, the same one the nisab use
     expect(latest.goldJewelryValue).toBeCloseTo(2000);
     expect(latest.silverInvestmentValue).toBeCloseTo(100);
     expect(latest.silverJewelryValue).toBeCloseTo(200);
+});
+
+it.each([['5', 5], ['150', 100], ['-20', 0], ['', 0]])('takes a purification share of "%s" as %d%%', (typed, share) => {
+    render(<Harness Step={InvestmentsStep} />);
+    fireEvent.change(screen.getByLabelText(/Share of dividends/), { target: { value: '7' } });
+    fireEvent.change(screen.getByLabelText(/Share of dividends/), { target: { value: typed } });
+    expect(latest.dividendPurificationPercent).toBe(share);
+});
+
+it('asks how many years a repaid debt was owed only where earlier years count', () => {
+    const show = (data: Partial<ZakatFormData>) => {
+        const updateData = vi.fn();
+        cleanup();
+        render(<DebtOwedToYouStep data={{ ...defaultFormData, hasDebtOwedToYou: true, badDebtRecovered: 1000, ...data }} updateData={updateData} uploadedDocuments={[]} onDocumentAdded={vi.fn()} onRemoveDocument={vi.fn()} />);
+        return { updateData, years: screen.queryByLabelText('How many years was it owed to you?') };
+    };
+    expect(show({ madhab: 'hanafi' }).years).toBeNull();
+    expect(show({ madhab: 'shafii', badDebtRecovered: 0 }).years).toBeNull();
+    const { years, updateData } = show({ madhab: 'shafii' });
+    fireEvent.change(years!, { target: { value: '5' } });
+    expect(updateData).toHaveBeenLastCalledWith({ badDebtYears: 5 });
 });

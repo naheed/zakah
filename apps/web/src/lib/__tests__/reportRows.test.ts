@@ -16,7 +16,7 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { calculateZakat, createZakatReport, defaultFormData, type ZakatFormData } from '@zakatflow/core';
+import { ZAKAT_PRESETS, calculateZakat, createZakatReport, defaultFormData, formatCurrency, type ZakatFormData } from '@zakatflow/core';
 import { ALL_CATEGORIES_ON, ASSET_FIELDS, LIABILITY_FIELDS, MADHABS } from '../../../../../packages/core/src/__tests__/methodologyRulebook';
 
 const { saveAs } = vi.hoisted(() => ({ saveAs: vi.fn() }));
@@ -33,9 +33,10 @@ vi.mock('@react-pdf/renderer', () => {
 });
 
 import { ZakatPDFDocumentV2 } from '@/components/zakat/ZakatPDFDocumentV2';
-import { generateCSV } from '../csvExport';
-import { getLiabilityRows, getReportAssets } from '../reportRows';
+import { generateCSV, type MetalPricesForExport } from '../csvExport';
+import { getDebtRows, getGiveAway, getLiabilityRows, getReportAssets, getReportRows, getReportSum, getZakatFormula } from '../reportRows';
 
+const format = (amount: number) => formatCurrency(amount, 'USD', 0);
 const total = (values: number[]) => values.reduce((sum, value) => sum + value, 0);
 
 /** A different amount in every field, so a missing row can't be hidden by another one. */
@@ -51,12 +52,13 @@ function everything(madhab: ZakatFormData['madhab'], over59Half = false): ZakatF
 function textOf(node: unknown): string {
     if (Array.isArray(node)) return node.map(textOf).join(' ');
     if (typeof node === 'string' || typeof node === 'number') return String(node);
+    if (node && typeof node === 'object' && 'type' in node && typeof node.type === 'function') return textOf(node.type((node as unknown as { props: unknown }).props));
     if (node && typeof node === 'object' && 'props' in node) return textOf((node as { props: { children?: unknown } }).props.children);
     return '';
 }
 
-async function exportCsv(data: ZakatFormData): Promise<string[][]> {
-    generateCSV(createZakatReport(data, calculateZakat(data)));
+async function exportCsv(data: ZakatFormData, prices?: MetalPricesForExport): Promise<string[][]> {
+    generateCSV(createZakatReport(data, calculateZakat(data)), undefined, prices);
     const blob = saveAs.mock.calls[0][0] as Blob;
     const text = await new Promise<string>(resolve => {
         const reader = new FileReader();
@@ -69,6 +71,15 @@ const section = (rows: string[][], title: string) => {
     const start = rows.findIndex(([cell]) => cell === title) + 2;
     return rows.slice(start, rows.findIndex((row, i) => i >= start && row.length === 0));
 };
+
+it.each([
+    ['2026-12-25', '2026-12-25'],
+    [null, 'Approximate: current prices could not be loaded'],
+])('the CSV lists the metal prices it was given, dated %s', async (lastUpdated, label) => {
+    saveAs.mockClear();
+    const rows = await exportCsv(defaultFormData, { goldPrice: 3000, silverPrice: 30.5, lastUpdated });
+    expect(section(rows, 'MARKET PRICES USED')).toEqual([['Gold', '3000.00', label], ['Silver', '30.50', label]]);
+});
 
 describe.each(MADHABS.flatMap(madhab => [[madhab, false], [madhab, true]] as const))('%s report (over 59½: %s)', (madhab, over) => {
     beforeEach(() => saveAs.mockClear());
@@ -88,16 +99,75 @@ describe.each(MADHABS.flatMap(madhab => [[madhab, false], [madhab, true]] as con
         expect(total(section(rows, 'LIABILITIES DEDUCTED').map(row => Number(row[3])))).toBeCloseTo(result.totalLiabilities, 0);
     });
 
-    it('names every asset category and debt in the PDF', () => {
-        const pdf = textOf(ZakatPDFDocumentV2({
-            data: { ...data, ...result, formData: data, grossAssets: result.totalAssets } as unknown as Parameters<typeof ZakatPDFDocumentV2>[0]['data'],
-        }));
-        for (const { cat } of getReportAssets(result.enhancedBreakdown)) expect(pdf).toContain(cat.label);
-        for (const { label } of getLiabilityRows(data)) expect(pdf).toContain(label);
+    it('gets from everything entered to the assets counted', async () => {
+        const { entered, notCounted } = getReportSum(result);
+        expect(entered - notCounted).toBeCloseTo(result.totalAssets);
+        const rows = await exportCsv(data);
+        const amount = (label: string) => Number(rows.find(row => row[0] === label)?.[1]);
+        expect(amount('Assets Entered')).toBeCloseTo(entered, 1);
+        expect(amount('Not Counted')).toBeCloseTo(notCounted, 1);
+        expect(amount('Assets Counted')).toBeCloseTo(result.totalAssets, 1);
+    });
+
+    it('shows every amount and debt with a reason, and the shown rows add up', () => {
+        const rows = getReportRows(data, result, format);
+        const debts = getDebtRows(data, format);
+        expect(total(rows.map(row => row.entered))).toBeCloseTo(getReportSum(result).entered);
+        expect(total(rows.map(row => row.counted))).toBeCloseTo(result.totalAssets);
+        expect(total(debts.map(row => row.deduction))).toBeCloseTo(result.totalLiabilities);
+        for (const { counted, entered, reason } of rows) {
+            // An amount that counts in full needs no explanation. Any other one gets one.
+            if (counted === entered) expect(reason).toMatch(/^All of /);
+            else expect(reason).toMatch(/^(None|[\d.]+%) of \$[\d,]+\. .+\.$/);
+        }
+    });
+
+    it('puts the same rows and prices in the PDF', () => {
+        const metalPrices = { goldPrice: 3000, silverPrice: 30.5, lastUpdated: '2026-12-25' };
+        const pdf = textOf(ZakatPDFDocumentV2({ report: createZakatReport(data, { ...result, interestToPurify: 40 }), metalPrices, userName: 'Aisha' }));
+        for (const { label, reason } of [...getReportRows(data, result, format), ...getDebtRows(data, format)]) {
+            expect(pdf).toContain(label);
+            expect(pdf).toContain(reason);
+        }
+        for (const text of [format(result.zakatDue), getZakatFormula(data, result, format), 'Aisha', '$3,000.00', '$30.50', 'Dec 25, 2026']) expect(pdf).toContain(text);
+        expect(pdf).toContain('Give $40 to charity as well');
+        expect(pdf).not.toMatch(/undefined|NaN|\[object/);
     });
 });
 
 it('leaves out taxes while their category is switched off, as the total does', () => {
     const data = { ...everything('hanafi'), hasTaxPayments: false };
     expect(total(getLiabilityRows(data).map(row => row.deduction))).toBeCloseTo(calculateZakat(data).totalLiabilities);
+});
+
+it.each([
+    [40, 0, 'Give $40 to charity as well', /^It is the interest you earned\./],
+    [0, 25, 'Give $25 to charity as well', /^It is the part of your dividends that isn't halal\./],
+    [40, 25, 'Give $65 to charity as well', /^It is \$40 of interest and \$25 of dividends/],
+])('says what to give away next to the Zakat: %d of interest and %d of dividends', (interestToPurify, dividendsToPurify, title, text) => {
+    const giveAway = getGiveAway({ interestToPurify, dividendsToPurify }, format)!;
+    expect(giveAway.title).toBe(title);
+    expect(giveAway.text).toMatch(text);
+});
+
+it('says nothing about giving away when there is nothing', () => {
+    expect(getGiveAway({ interestToPurify: 0, dividendsToPurify: 0 }, format)).toBeNull();
+});
+
+it('names the Zakat for the earlier years of a repaid debt', () => {
+    const data = { ...defaultFormData, madhab: 'shafii' as const, cashOnHand: 90000, hasDebtOwedToYou: true, badDebtRecovered: 10000 };
+    const formula = (badDebtYears?: number) => {
+        const report = { ...data, badDebtYears };
+        return getZakatFormula(report, calculateZakat(report), format);
+    };
+    expect(formula()).toBe('2.5% of $100,000');
+    expect(formula(5)).toBe('2.5% of $100,000, plus $939 for 4 earlier years that a repaid debt was owed to you');
+});
+
+it('shares a cap on debts between them, so that the rows add up to the total', () => {
+    const data = { ...defaultFormData, madhab: 'hanafi' as const, checkingAccounts: 6_000, creditCardBalance: 8_000, unpaidBills: 4_000 };
+    const { liabilities } = ZAKAT_PRESETS.hanafi;
+    const config = { ...ZAKAT_PRESETS.hanafi, liabilities: { ...liabilities, personal_debt: { ...liabilities.personal_debt, cap: 'total_assets' as const } } };
+    expect(getLiabilityRows(data, config).map(({ deduction }) => deduction)).toEqual([4_000, 2_000]);
+    expect(getDebtRows(data, String, config)[0].reason).toMatch(/limits what debts take off/);
 });

@@ -3,7 +3,7 @@ import { startWizard } from './helpers/wizard-helpers';
 
 test('the calculator says where data is kept', async ({ page }) => {
     await startWizard(page);
-    await page.getByRole('button', { name: /Device Only|Local Vault/i }).filter({ visible: true }).first().click();
+    await page.getByRole('button', { name: 'On this device' }).filter({ visible: true }).first().click();
     await expect(page.getByText('Your data is on this device')).toBeVisible();
     await page.getByRole('button', { name: /Got it/i }).click();
     await expect(page.getByText('Your data is on this device')).toHaveCount(0);
@@ -46,7 +46,7 @@ test('a prerendered page still works as part of the app', async ({ page }) => {
     await page.goto('/privacy');
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('meta[name="description"]')).toHaveCount(1);
-    await page.getByRole('button', { name: 'Back to Calculator' }).click();
+    await page.locator('header').getByRole('link', { name: 'ZakatFlow' }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.locator('h1').first()).toBeVisible();
 });

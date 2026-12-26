@@ -15,299 +15,145 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
-import { ArrowLeft, Plus, CalendarBlank, Spinner, CaretRight, Trash } from '@phosphor-icons/react';
-import { useAuth } from '@/hooks/useAuth';
-import { useAssetPersistence } from '@/hooks/useAssetPersistence';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Footer } from '@/components/zakat/Footer';
-import { getPrimaryUrl } from '@/lib/domainConfig';
-import { formatCurrency } from '@zakatflow/core';
-import { AssetAccount, AssetSnapshot, AssetLineItem, AccountType } from '@/types/assets';
-import { accountTypeLabels, accountTypeIcons } from '@/components/assets/AccountCard';
-import { cn } from '@/lib/utils';
-import { toast } from 'sonner';
-import { getCategoryLabel, getCategoryColor } from '@zakatflow/core';
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
+import { useEffect, useState } from "react";
+import { Helmet } from "react-helmet-async";
+import { useNavigate, useParams } from "react-router-dom";
+import { Spinner } from "@phosphor-icons/react";
+import { toast } from "sonner";
+import { formatCurrency, getCategoryLabel, parseDay } from "@zakatflow/core";
+import { content } from "@/content";
+import { useAssetPersistence } from "@/hooks/useAssetPersistence";
+import { useAuth } from "@/hooks/useAuth";
+import { getPrimaryUrl } from "@/lib/domainConfig";
+import { getInstitutionDisplayName } from "@/lib/institutionLogos";
+import type { AssetAccount, AssetLineItem, AssetSnapshot } from "@/types/assets";
+import { getAccountName } from "@/components/assets/AccountRow";
+import { PageTitle } from "@/components/layout/PageTitle";
+import { Button } from "@/components/ui/button";
+import { Confirm } from "@/components/ui/confirm";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Footer } from "@/components/zakat/Footer";
 
+const ACCOUNTS = { to: "/assets", label: "Accounts" };
+/** An account that was typed in has its own type as the kind of its one amount. */
+const getKind = (category: string) => (content.assets.accountTypeLabels as Record<string, string>)[category] ?? getCategoryLabel(category);
+const formatDate = (day: string) => parseDay(day).toLocaleDateString("en-US", { dateStyle: "long" });
+
+/** One account: what it held on the day of a statement. */
 export default function AccountDetail() {
-    const navigate = useNavigate();
-    const { accountId } = useParams<{ accountId: string }>();
-    const { user, loading: authLoading } = useAuth();
-    const { fetchAccounts, fetchSnapshots, fetchLineItems, deleteAccount } = useAssetPersistence();
+  const navigate = useNavigate();
+  const { accountId } = useParams<{ accountId: string }>();
+  const { user, loading: authLoading } = useAuth();
+  const { fetchAccounts, fetchSnapshots, fetchLineItems, deleteAccount } = useAssetPersistence();
+  const [account, setAccount] = useState<AssetAccount | null>(null);
+  const [statements, setStatements] = useState<AssetSnapshot[]>([]);
+  const [statementId, setStatementId] = useState<string | null>(null);
+  const [items, setItems] = useState<AssetLineItem[] | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isDeleting, setIsDeleting] = useState(false);
 
-    const [account, setAccount] = useState<AssetAccount | null>(null);
-    const [snapshots, setSnapshots] = useState<AssetSnapshot[]>([]);
-    const [selectedSnapshotId, setSelectedSnapshotId] = useState<string | null>(null);
-    const [lineItems, setLineItems] = useState<AssetLineItem[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [loadingLineItems, setLoadingLineItems] = useState(false);
-    const [isDeleting, setIsDeleting] = useState(false);
+  useEffect(() => {
+    if (!authLoading && !user) navigate("/auth", { state: { returnTo: `/assets/${accountId}` } });
+  }, [authLoading, user, accountId, navigate]);
 
-    const handleDeleteAccount = async () => {
-        if (!accountId) return;
+  useEffect(() => {
+    if (!user || !accountId) return;
+    void (async () => {
+      setIsLoading(true);
+      const found = (await fetchAccounts()).find(({ id }) => id === accountId) ?? null;
+      const saved = found ? await fetchSnapshots(accountId) : [];
+      setAccount(found);
+      setStatements(saved);
+      setStatementId(saved[0]?.id ?? null);
+      setIsLoading(false);
+    })();
+  }, [user, accountId, fetchAccounts, fetchSnapshots]);
 
-        setIsDeleting(true);
-        const success = await deleteAccount(accountId);
-        setIsDeleting(false);
+  useEffect(() => {
+    if (!statementId) return;
+    let isCurrent = true;
+    setItems(null);
+    void fetchLineItems(statementId).then(found => { if (isCurrent) setItems(found); });
+    return () => { isCurrent = false; };
+  }, [statementId, fetchLineItems]);
 
-        if (success) {
-            toast.success('Account deleted successfully');
-            navigate('/assets');
-        } else {
-            toast.error('Failed to delete account');
-        }
-    };
+  const remove = async () => {
+    if (!accountId) return;
+    setIsDeleting(true);
+    const isDeleted = await deleteAccount(accountId);
+    setIsDeleting(false);
+    if (!isDeleted) return toast.error("The account was not deleted. Please try again.");
+    toast.success("Account deleted");
+    navigate("/assets");
+  };
 
-    // Load account and snapshots
-    useEffect(() => {
-        async function loadData() {
-            if (!user || !accountId) return;
-
-            setLoading(true);
-            const accounts = await fetchAccounts();
-            const foundAccount = accounts.find(a => a.id === accountId);
-
-            if (foundAccount) {
-                setAccount(foundAccount);
-                const snapshotList = await fetchSnapshots(accountId);
-                setSnapshots(snapshotList);
-
-                // Auto-select first snapshot
-                if (snapshotList.length > 0) {
-                    setSelectedSnapshotId(snapshotList[0].id);
-                }
-            }
-            setLoading(false);
-        }
-
-        loadData();
-    }, [user, accountId, fetchAccounts, fetchSnapshots]);
-
-    // Load line items when snapshot changes
-    useEffect(() => {
-        async function loadLineItems() {
-            if (!selectedSnapshotId) return;
-
-            setLoadingLineItems(true);
-            const items = await fetchLineItems(selectedSnapshotId);
-            setLineItems(items);
-            setLoadingLineItems(false);
-        }
-
-        loadLineItems();
-    }, [selectedSnapshotId, fetchLineItems]);
-
-    if (authLoading || loading) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-background">
-                <Spinner className="w-8 h-8 animate-spin text-primary" />
-            </div>
-        );
-    }
-
-    if (!user) {
-        navigate('/auth');
-        return null;
-    }
-
-    if (!account) {
-        return (
-            <div className="min-h-screen bg-background p-4">
-                <div className="max-w-2xl mx-auto pt-20 text-center">
-                    <h1 className="text-2xl font-bold mb-4">Account Not Found</h1>
-                    <Button onClick={() => navigate('/assets')}>
-                        <ArrowLeft className="w-4 h-4 mr-2" />
-                        Back to Assets
-                    </Button>
-                </div>
-            </div>
-        );
-    }
-
-    const selectedSnapshot = snapshots.find(s => s.id === selectedSnapshotId);
-
+  if (authLoading || isLoading || !user) {
     return (
-        <div className="min-h-screen bg-background">
-            <Helmet>
-                <title>{account.institution_name} - ZakatFlow</title>
-                <link rel="canonical" href={getPrimaryUrl(`/assets/${accountId}`)} />
-            </Helmet>
-
-            {/* Header */}
-            <header className="border-b border-border bg-card">
-                <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                        <Button variant="ghost" size="icon" onClick={() => navigate('/assets')}>
-                            <ArrowLeft className="w-5 h-5" />
-                        </Button>
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-                                {accountTypeIcons[account.type]}
-                            </div>
-                            <div>
-                                <h1 className="text-xl font-bold text-foreground">{account.institution_name}</h1>
-                                <p className="text-sm text-muted-foreground">{account.name}</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                                <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive hover:bg-destructive/10" disabled={isDeleting}>
-                                    <Trash className="w-4 h-4" />
-                                </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                                <AlertDialogHeader>
-                                    <AlertDialogTitle>Delete this account?</AlertDialogTitle>
-                                    <AlertDialogDescription>
-                                        This will permanently delete {account.institution_name} ({account.name}),
-                                        including all {snapshots.length} statement{snapshots.length !== 1 ? 's' : ''} and their line items.
-                                        This action cannot be undone.
-                                    </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                    <AlertDialogAction
-                                        onClick={handleDeleteAccount}
-                                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                                    >
-                                        {isDeleting ? 'Deleting...' : 'Delete Account'}
-                                    </AlertDialogAction>
-                                </AlertDialogFooter>
-                            </AlertDialogContent>
-                        </AlertDialog>
-                        <Button variant="outline" onClick={() => navigate('/assets/add')}>
-                            <Plus className="w-4 h-4 mr-2" />
-                            Upload Statement
-                        </Button>
-                    </div>
-                </div>
-            </header>
-
-            <main className="max-w-4xl mx-auto px-4 py-8">
-                <div className="grid gap-6 md:grid-cols-3">
-                    {/* Snapshots List */}
-                    <div className="md:col-span-1">
-                        <Card>
-                            <CardHeader>
-                                <CardTitle className="text-base">Statement History</CardTitle>
-                            </CardHeader>
-                            <CardContent className="p-0">
-                                {snapshots.length === 0 ? (
-                                    <div className="p-4 text-center text-muted-foreground text-sm">
-                                        No statements uploaded yet
-                                    </div>
-                                ) : (
-                                    <div className="divide-y divide-border">
-                                        {snapshots.map(snapshot => (
-                                            <button
-                                                key={snapshot.id}
-                                                className={cn(
-                                                    "w-full p-3 text-left hover:bg-muted/50 transition-colors flex items-center justify-between",
-                                                    selectedSnapshotId === snapshot.id && "bg-muted"
-                                                )}
-                                                onClick={() => setSelectedSnapshotId(snapshot.id)}
-                                            >
-                                                <div>
-                                                    <div className="flex items-center gap-2">
-                                                        <CalendarBlank className="w-3.5 h-3.5 text-muted-foreground" />
-                                                        <span className="text-sm font-medium">
-                                                            {new Date(snapshot.statement_date).toLocaleDateString()}
-                                                        </span>
-                                                    </div>
-                                                    <p className="text-sm text-muted-foreground mt-0.5">
-                                                        {formatCurrency(snapshot.total_value, 'USD')}
-                                                    </p>
-                                                </div>
-                                                <CaretRight className="w-4 h-4 text-muted-foreground" />
-                                            </button>
-                                        ))}
-                                    </div>
-                                )}
-                            </CardContent>
-                        </Card>
-                    </div>
-
-                    {/* Line Items */}
-                    <div className="md:col-span-2">
-                        <Card>
-                            <CardHeader className="flex flex-row items-center justify-between">
-                                <div>
-                                    <CardTitle className="text-base">
-                                        {selectedSnapshot
-                                            ? `Statement from ${new Date(selectedSnapshot.statement_date).toLocaleDateString()}`
-                                            : 'Line Items'
-                                        }
-                                    </CardTitle>
-                                    {selectedSnapshot && (
-                                        <p className="text-sm text-muted-foreground mt-1">
-                                            Total: {formatCurrency(selectedSnapshot.total_value, 'USD')}
-                                        </p>
-                                    )}
-                                </div>
-                            </CardHeader>
-                            <CardContent>
-                                {loadingLineItems ? (
-                                    <div className="flex items-center justify-center py-12">
-                                        <Spinner className="w-6 h-6 animate-spin text-primary" />
-                                    </div>
-                                ) : lineItems.length === 0 ? (
-                                    <div className="text-center py-12 text-muted-foreground">
-                                        {selectedSnapshot ? 'No line items found' : 'Select a statement to view details'}
-                                    </div>
-                                ) : (
-                                    <div className="overflow-x-auto">
-                                        <table className="w-full text-sm">
-                                            <thead>
-                                                <tr className="border-b">
-                                                    <th className="text-left py-2 font-medium">Description</th>
-                                                    <th className="text-left py-2 font-medium">Category</th>
-                                                    <th className="text-right py-2 font-medium">Amount</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-border">
-                                                {lineItems.map(item => (
-                                                    <tr key={item.id} className="hover:bg-muted/30">
-                                                        <td className="py-2 max-w-[200px] truncate" title={item.description}>
-                                                            {item.description}
-                                                        </td>
-                                                        <td className="py-2">
-                                                            <Badge variant="secondary" className={cn("text-xs", getCategoryColor(item.zakat_category))}>
-                                                                {getCategoryLabel(item.zakat_category)}
-                                                            </Badge>
-                                                        </td>
-                                                        <td className="py-2 text-right font-medium">
-                                                            {formatCurrency(item.amount, item.currency || 'USD')}
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                )}
-                            </CardContent>
-                        </Card>
-                    </div>
-                </div>
-            </main>
-
-            <Footer />
-        </div>
+      <div className="flex min-h-[calc(100dvh-4rem)] items-center justify-center">
+        <Spinner className="h-8 w-8 animate-spin text-primary" />
+      </div>
     );
+  }
+
+  if (!account) {
+    return (
+      <main className="mx-auto min-h-[calc(100dvh-4rem)] max-w-2xl px-6 py-12">
+        <PageTitle title="This account was not found" description="It may have been deleted." parent={ACCOUNTS} />
+      </main>
+    );
+  }
+
+  const institution = getInstitutionDisplayName(account.institution_name);
+  const statement = statements.find(({ id }) => id === statementId);
+
+  return (
+    <div className="min-h-[calc(100dvh-4rem)]">
+      <Helmet>
+        <title>{`${institution} | ZakatFlow`}</title>
+        <link rel="canonical" href={getPrimaryUrl(`/assets/${accountId}`)} />
+      </Helmet>
+      <main className="mx-auto max-w-2xl px-6 py-12">
+        <PageTitle title={institution} description={getAccountName(account)} parent={ACCOUNTS}>
+          <Button onClick={() => navigate("/assets/add?by=statement")}>Upload a statement</Button>
+        </PageTitle>
+
+        <div className="space-y-12">
+          {!statement ? <p className="text-muted-foreground">No statements yet.</p> : (
+            <section>
+              {statements.length > 1 ? (
+                <Select value={statement.id} onValueChange={setStatementId}>
+                  <SelectTrigger aria-label="Statement" className="mb-4 h-12 max-w-xs"><SelectValue /></SelectTrigger>
+                  <SelectContent>{statements.map(({ id, statement_date }) => <SelectItem key={id} value={id}>{formatDate(statement_date)}</SelectItem>)}</SelectContent>
+                </Select>
+              ) : <h2 className="text-lg font-semibold text-foreground">{formatDate(statement.statement_date)}</h2>}
+              <p className="break-words text-2xl font-semibold tabular-nums text-foreground">{formatCurrency(statement.total_value, "USD")}</p>
+              {!items ? <Spinner className="mx-auto mt-6 h-6 w-6 animate-spin text-primary" /> : (
+                <ul className="mt-6">
+                  {items.map(item => (
+                    <li key={item.id} className="flex min-h-14 items-center justify-between gap-4 border-b border-border py-3">
+                      <span className="min-w-0">
+                        <span className="block break-words text-foreground">{item.description}</span>
+                        <span className="block text-sm text-muted-foreground">{getKind(item.zakat_category)}</span>
+                      </span>
+                      <span className="tabular-nums text-foreground">{formatCurrency(item.amount, item.currency || "USD")}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+
+          <Confirm
+            title="Delete this account?"
+            action="Delete account"
+            onConfirm={remove}
+            trigger={<Button variant="link" className="h-auto p-0 font-normal text-destructive underline" disabled={isDeleting}>Delete this account</Button>}
+          >
+            This deletes {institution} and {statements.length === 1 ? "its statement" : `its ${statements.length} statements`} for good.
+          </Confirm>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
 }

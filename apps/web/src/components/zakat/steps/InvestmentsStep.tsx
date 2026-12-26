@@ -15,165 +15,106 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZakatFormData, formatCurrency } from "@zakatflow/core";
-import { MADHAB_RULES } from "@zakatflow/core";
+import { ZAKAT_PRESETS, formatCurrency } from "@zakatflow/core";
 import { investmentsContent } from "@/content/steps";
-import { AssetStepWrapper } from "../AssetStepWrapper";
-import { CurrencyInput } from "../CurrencyInput";
-import { WhyTooltip } from "../WhyTooltip";
 import { getFiqhExplanations } from "@/content/fiqhExplanations";
-import { ZAKAT_PRESETS } from "@zakatflow/core";
-import { UploadedDocument } from "@zakatflow/core";
-import { AssetStepProps, getDocumentContributionsForField } from "@/hooks/useDocumentExtraction";
+import { isUK } from "@/lib/region";
+import type { AssetStepProps } from "@/hooks/useDocumentExtraction";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { AmountFields } from "../AmountFields";
+import { AssetStepWrapper } from "../AssetStepWrapper";
 
-export function InvestmentsStep({ data, updateData, uploadedDocuments, onDocumentAdded, onRemoveDocument, questionNumber }: AssetStepProps) {
-  // Use MADHAB_RULES for passive investment rate
-  // Balanced: 30% (underlying zakatable assets proxy)
-  // Hanafi/Maliki/Shafii/Hanbali: 100% (full market value)
-  const passiveRate = MADHAB_RULES[data.madhab].passiveInvestmentRate;
-  const passiveZakatable = data.passiveInvestmentsValue * passiveRate;
-
-  const purificationAmount = data.dividends * (data.dividendPurificationPercent / 100);
-  const isHousehold = data.isHousehold;
-  const config = ZAKAT_PRESETS[data.madhab] || ZAKAT_PRESETS['bradford'];
-  const fiqhExplanations = getFiqhExplanations(config);
+export function InvestmentsStep(props: AssetStepProps) {
+  const { data, updateData } = props;
+  const uk = isUK(data);
+  const config = ZAKAT_PRESETS[data.madhab] ?? ZAKAT_PRESETS.bradford;
+  const why = getFiqhExplanations(config);
+  const { rate } = config.assets.investments.passive_investments;
+  // The first explanation is about 30%. Methods that count all or none explain it under the title.
+  const sharesWhy = rate === 0.3
+    ? { title: why.passiveInvestments.title, explanation: `${why.passiveInvestments.explanation} ${why.thirtyPercentRule.explanation}` }
+    : rate > 0 && rate < 1 ? why.thirtyPercentRule : undefined;
+  const amountToGiveAway = data.dividends * (data.dividendPurificationPercent / 100);
 
   return (
     <AssetStepWrapper
+      {...props}
       content={investmentsContent}
       stepId="investments"
-      questionNumber={questionNumber}
-      data={data}
-      updateData={updateData}
-      uploadedDocuments={uploadedDocuments}
-      onDocumentAdded={onDocumentAdded}
-      onRemoveDocument={onRemoveDocument}
-      uploadLabel="Upload Brokerage Statement"
-      uploadDescription="Auto-fill from your investment statement"
-      householdReminder="Include investment accounts for yourself, spouse, and children."
+      uploadLabel="Choose an investment statement"
+      householdReminder="Include investment accounts for you and your spouse. Leave out children's accounts."
     >
-      <div className="space-y-3">
-        <div className="flex items-center gap-2">
-          <h3 className="font-medium text-foreground">Active Investments (Trading)</h3>
-          <WhyTooltip {...fiqhExplanations.activeInvestments} />
-        </div>
-        <CurrencyInput
-          label="Stocks held for trading"
-          description="Short-term holdings (<365 days) for capital gain. Include brokerage cash."
-          householdDescription="Combined short-term holdings for all family members"
-          isHousehold={isHousehold}
-          value={data.activeInvestments}
-          onChange={(value) => updateData({ activeInvestments: value })}
-          documentContributions={getDocumentContributionsForField(uploadedDocuments, 'activeInvestments')}
-          testId="active-investments-input"
-        />
+      <AmountFields
+        {...props}
+        fields={[
+          {
+            field: "passiveInvestmentsValue",
+            label: "Shares and funds you keep long term",
+            help: uk ? "More than a year. Include stocks and shares ISAs. Cash ISAs go under cash." : "Held for more than a year. Bonds and gold funds have their own boxes below.",
+            why: sharesWhy,
+            testId: "passive-investments-value-input",
+          },
+          {
+            field: "activeInvestments",
+            label: uk ? "Shares you bought to resell" : "Shares you trade",
+            help: "Held for less than a year to sell for a gain. Include cash in your brokerage account.",
+            why: why.activeInvestments,
+            testId: "active-investments-input",
+          },
+          {
+            field: "investmentFunds.fixed_income",
+            label: "Bonds and bond funds",
+            help: "They count in full. Enter the principal, and give any interest away.",
+            testId: "fund-fixed_income-input",
+          },
+          {
+            field: "investmentFunds.gold",
+            label: "Funds that hold gold",
+            help: "They count in full, like gold. Shares in mining companies go with the other shares.",
+            testId: "fund-gold-input",
+          },
+          {
+            field: "reitsValue",
+            label: "Property funds (REITs)",
+            help: "Only funds that own property. Funds that lend money for mortgages (mortgage REITs) earn interest and should be avoided.",
+            why: { title: "REITs", explanation: "Equity REITs are zakatable like stocks. Avoid Mortgage REITs (interest-based)." },
+          },
+          {
+            field: "dividends",
+            label: "Dividends you still have",
+            help: `From this year. Leave them out if they are already in your ${uk ? "current or savings" : "checking or savings"} account.`,
+            testId: "dividends-input",
+          },
+        ]}
+      />
 
-        {/* RSU/Stock Options Clarification */}
-        <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
-          <p className="text-sm text-foreground font-medium mb-1">Have RSUs or Stock Options?</p>
-          <p className="text-xs text-muted-foreground">
-            <strong>Unvested RSUs/options:</strong> Not zakatable — you don't own them yet.<br />
-            <strong>Vested RSUs:</strong> Include the current market value above.<br />
-            <strong>Exercised options:</strong> Include shares owned in your totals.
-          </p>
-        </div>
+      <div className="space-y-1">
+        <p className="font-semibold">Do you get shares or options from work?</p>
+        <p className="text-muted-foreground">
+          Leave out what hasn't vested, because you don't own it yet. Add vested shares, and shares from options you exercised, at today's value.
+        </p>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-2">
+        <label htmlFor="dividend-purification" className="block font-semibold text-foreground">Share of dividends that isn't halal</label>
         <div className="flex items-center gap-2">
-          <h3 className="font-medium text-foreground">Passive Investments (Long-Term)</h3>
-          <WhyTooltip {...fiqhExplanations.passiveInvestments} />
-        </div>
-        <CurrencyInput
-          label="Stocks held long-term"
-          description="Buy-and-hold investments (>365 days)"
-          householdDescription="Combined long-term investments for all family members"
-          isHousehold={isHousehold}
-          value={data.passiveInvestmentsValue}
-          onChange={(value) => updateData({ passiveInvestmentsValue: value })}
-          documentContributions={getDocumentContributionsForField(uploadedDocuments, 'passiveInvestmentsValue')}
-          testId="passive-investments-value-input"
-        />
-
-        {data.passiveInvestmentsValue > 0 && (
-          <div className="p-4 bg-accent rounded-lg">
-            <p className="text-sm text-muted-foreground mb-1">
-              Zakatable Amount ({Math.round(passiveRate * 100)}% rule)
-            </p>
-            <p className="text-xl font-semibold text-primary">
-              {formatCurrency(passiveZakatable, data.currency)}
-            </p>
-          </div>
-        )}
-
-        {/* REITs Section */}
-        <CurrencyInput
-          label={
-            <span className="flex items-center gap-2">
-              REITs (Real Estate Investment Trusts)
-              <WhyTooltip
-                title="REITs"
-                explanation="Equity REITs are zakatable like stocks. Avoid Mortgage REITs (interest-based)."
-              />
-            </span>
-          }
-          description="Market value of Equity REIT shares only"
-          householdDescription="Combined REITs for all family members"
-          isHousehold={isHousehold}
-          value={data.reitsValue}
-          onChange={(value) => updateData({ reitsValue: value })}
-          documentContributions={getDocumentContributionsForField(uploadedDocuments, 'reitsValue')}
-        />
-
-        {data.reitsValue > 0 && (
-          <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
-            <p className="text-xs text-muted-foreground">
-              <strong>⚠️ Shariah Note:</strong> Ensure your REITs are Equity REITs (property ownership).
-              Mortgage REITs are interest-based and should be avoided.
-            </p>
-          </div>
-        )}
-      </div>
-
-      <div className="space-y-3 pt-4 border-t border-border">
-        <h3 className="font-medium text-foreground">Dividends & Purification</h3>
-
-        <CurrencyInput
-          label="Dividends Received"
-          description="Total dividends this year (don't double-count if in checking/savings)"
-          householdDescription="Combined dividends for all family members"
-          isHousehold={isHousehold}
-          value={data.dividends}
-          onChange={(value) => updateData({ dividends: value })}
-          documentContributions={getDocumentContributionsForField(uploadedDocuments, 'dividends')}
-          testId="dividends-input"
-        />
-
-        <div className="space-y-2">
-          <Label htmlFor="dividend-purification" className="text-sm text-foreground">Purification % (Non-Halal Income)</Label>
           <Input
             id="dividend-purification"
             type="number"
             min={0}
             max={100}
             step={0.1}
-            value={data.dividendPurificationPercent || 0}
-            onChange={(e) => updateData({ dividendPurificationPercent: parseFloat(e.target.value) || 0 })}
-            className="max-w-24"
+            value={data.dividendPurificationPercent || ""}
+            onChange={(e) => updateData({ dividendPurificationPercent: Math.min(100, Math.max(0, parseFloat(e.target.value) || 0)) })}
+            aria-describedby="dividend-purification-help"
+            className="h-[52px] w-24 rounded-lg bg-card px-4 text-lg"
           />
-          <p className="text-xs text-muted-foreground">% from impermissible sources (interest, alcohol, etc.)</p>
+          <span className="text-lg text-muted-foreground">%</span>
         </div>
-
-        {purificationAmount > 0 && (
-          <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-lg">
-            <p className="text-sm text-muted-foreground mb-1">Amount to Purify</p>
-            <p className="text-xl font-semibold text-destructive">
-              {formatCurrency(purificationAmount, data.currency)}
-            </p>
-          </div>
-        )}
+        <p id="dividend-purification-help" className="text-muted-foreground">
+          The part a company earned from interest, alcohol or gambling. Give it to charity, separately from your Zakat. Leave it empty if you don't know.
+        </p>
+        {amountToGiveAway > 0 && <p>{formatCurrency(amountToGiveAway, data.currency)} to give away</p>}
       </div>
     </AssetStepWrapper>
   );

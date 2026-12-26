@@ -15,102 +15,65 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZakatFormData } from "@zakatflow/core";
+import { ZAKAT_PRESETS } from "@zakatflow/core";
 import { liquidAssetsContent } from "@/content/steps";
+import { getFiqhExplanations } from "@/content/fiqhExplanations";
+import { isUK } from "@/lib/region";
+import type { AssetStepProps } from "@/hooks/useDocumentExtraction";
+import { AmountFields } from "../AmountFields";
 import { AssetStepWrapper } from "../AssetStepWrapper";
-import { CurrencyInput } from "../CurrencyInput";
-import { UploadedDocument } from "@zakatflow/core";
-import { AssetStepProps, getDocumentContributionsForField } from "@/hooks/useDocumentExtraction";
 
-export function LiquidAssetsStep({
-  data,
-  updateData,
-  uploadedDocuments,
-  onDocumentAdded,
-  onRemoveDocument,
-  questionNumber,
-}: AssetStepProps) {
-  const isHousehold = data.isHousehold;
+export function LiquidAssetsStep(props: AssetStepProps) {
+  const uk = isUK(props.data);
+  const why = getFiqhExplanations(ZAKAT_PRESETS[props.data.madhab] ?? ZAKAT_PRESETS.bradford);
 
   return (
     <AssetStepWrapper
+      {...props}
       content={liquidAssetsContent}
       stepId="liquid-assets"
-      questionNumber={questionNumber}
-      data={data}
-      updateData={updateData}
-      uploadedDocuments={uploadedDocuments}
-      onDocumentAdded={onDocumentAdded}
-      onRemoveDocument={onRemoveDocument}
-      uploadLabel="Upload Bank Statement"
-      uploadDescription="Auto-fill from your bank statement"
-      householdReminder="Include accounts for yourself, spouse, and children."
+      uploadLabel="Choose a bank statement"
+      householdReminder="Include accounts for you and your spouse. Leave out children's accounts. Children are encouraged to work out their own Zakat separately."
     >
-      <CurrencyInput
-        label="Checking Accounts"
-        description="Total balance across all checking accounts"
-        householdDescription="Combined checking accounts for all family members"
-        isHousehold={isHousehold}
-        value={data.checkingAccounts}
-        onChange={(value) => updateData({ checkingAccounts: value })}
-        documentContributions={getDocumentContributionsForField(uploadedDocuments, 'checkingAccounts')}
-        testId="checking-accounts-input"
+      <AmountFields
+        {...props}
+        fields={[
+          {
+            field: "checkingAccounts",
+            label: uk ? "Current accounts" : "Checking accounts",
+            help: "All of them together. You can type a sum, such as 1000 + 500.",
+            why: why.checkingAccounts,
+            testId: "checking-accounts-input",
+          },
+          {
+            field: "savingsAccounts",
+            label: "Savings accounts",
+            help: uk ? "Include cash ISAs. Leave out interest you earned." : "Leave out interest you earned.",
+            testId: "savings-accounts-input",
+          },
+          { field: "cashOnHand", label: "Cash at home or in your wallet", testId: "cash-on-hand-input" },
+          {
+            field: "digitalWallets",
+            label: "Payment apps",
+            help: uk ? "PayPal, Revolut and similar" : "PayPal, Venmo, Cash App, Zelle",
+            testId: "digital-wallets-input",
+          },
+          {
+            field: "foreignCurrency",
+            label: "Foreign currency",
+            help: `In ${uk ? "pounds" : "dollars"}, at today's rate`,
+            testId: "foreign-currency-input",
+          },
+          {
+            field: "interestEarned",
+            label: "Interest you earned this year",
+            help: "Zakat isn't due on it. Give it to charity, separately from your Zakat. We'll remind you.",
+            why: why.interestEarned,
+            isReminder: true,
+            testId: "interest-earned-input",
+          },
+        ]}
       />
-
-      <CurrencyInput
-        label="Savings Accounts"
-        description="Total balance (exclude interest earned)"
-        householdDescription="Combined savings for all family members (exclude interest)"
-        isHousehold={isHousehold}
-        value={data.savingsAccounts}
-        onChange={(value) => updateData({ savingsAccounts: value })}
-        documentContributions={getDocumentContributionsForField(uploadedDocuments, 'savingsAccounts')}
-        testId="savings-accounts-input"
-      />
-
-      <CurrencyInput
-        label="Cash on Hand"
-        description="Physical cash in wallet or home"
-        householdDescription="Cash held by all family members"
-        isHousehold={isHousehold}
-        value={data.cashOnHand}
-        onChange={(value) => updateData({ cashOnHand: value })}
-        documentContributions={getDocumentContributionsForField(uploadedDocuments, 'cashOnHand')}
-        testId="cash-on-hand-input"
-      />
-
-      <CurrencyInput
-        label="Digital Wallets"
-        description="PayPal, Venmo, CashApp, Zelle"
-        householdDescription="Combined digital wallet balances for all family members"
-        isHousehold={isHousehold}
-        value={data.digitalWallets}
-        onChange={(value) => updateData({ digitalWallets: value })}
-        documentContributions={getDocumentContributionsForField(uploadedDocuments, 'digitalWallets')}
-        testId="digital-wallets-input"
-      />
-
-      <CurrencyInput
-        label="Foreign Currency"
-        description="Converted to USD at today's rate"
-        householdDescription="Foreign currency held by all family members (in USD)"
-        isHousehold={isHousehold}
-        value={data.foreignCurrency}
-        onChange={(value) => updateData({ foreignCurrency: value })}
-        documentContributions={getDocumentContributionsForField(uploadedDocuments, 'foreignCurrency')}
-        testId="foreign-currency-input"
-      />
-
-      <div className="pt-4 border-t border-border">
-        <CurrencyInput
-          label="⚠️ Interest Earned (For Purification)"
-          description="Not Zakatable—must be donated to charity separately"
-          value={data.interestEarned}
-          onChange={(value) => updateData({ interestEarned: value })}
-          documentContributions={getDocumentContributionsForField(uploadedDocuments, 'interestEarned')}
-          testId="interest-earned-input"
-        />
-      </div>
     </AssetStepWrapper>
   );
 }

@@ -1,13 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { ZAKAT_PRESETS } from '@zakatflow/core';
 import { createMcpServer } from '../app.js';
+import { MADHAB_IDS } from '../tools/financial_input.js';
 
 type Args = Record<string, unknown>;
 type ToolResult = { isError?: boolean; content: { text: string }[]; structuredContent: Record<string, never> };
 
-const METHODOLOGIES = Object.keys(ZAKAT_PRESETS);
+const METHODOLOGIES = MADHAB_IDS;
 
 let client: Client;
 

@@ -8,8 +8,7 @@ describe('retirement text matches the config', () => {
         const config = ZAKAT_PRESETS[madhab];
         const percent = config.assets.retirement.roth_contributions_rate * 100;
         const intros = retirementContent.introByMethodology as Record<string, { summary: string }>;
-        // Only Bradford may fall back to the default ("balanced") intro
-        const intro = intros[madhab] ?? (madhab === 'bradford' ? intros.balanced : undefined);
+        const intro = intros[madhab];
         expect(intro).toBeDefined();
         const tooltip = getFiqhExplanations(config).rothContributions.explanation;
         if (percent === 100) {

@@ -148,17 +148,17 @@ export const ReferralWidget = forwardRef<HTMLDivElement, ReferralWidgetProps>(fu
 
   if (variant === 'compact') {
     return (
-      <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-transparent">
+      <Card className="border-primary/20">
         <CardContent className="p-4 space-y-3">
           <div className="flex items-center gap-2">
             <ShareNetwork className="w-4 h-4 text-primary" />
-            <span className="text-sm font-medium">Share & earn hasanat</span>
+            <span className="text-sm font-semibold">Share & earn hasanat</span>
           </div>
 
           {/* Compact Hadith */}
-          <div className="text-xs text-muted-foreground italic border-l-2 border-primary/30 pl-2">
+          <div className="text-sm text-muted-foreground italic border-l-2 border-primary/30 pl-2">
             "Whoever calls to guidance will have a reward similar to those who follow him..."
-            <span className="block text-[10px] mt-0.5 not-italic">— Ṣaḥīḥ Muslim 2674</span>
+            <span className="block text-sm mt-0.5 not-italic">— Ṣaḥīḥ Muslim 2674</span>
           </div>
 
           {/* Stats summary with animation */}
@@ -229,7 +229,7 @@ export const ReferralWidget = forwardRef<HTMLDivElement, ReferralWidgetProps>(fu
               <Input
                 readOnly
                 value={inviteUrl}
-                className="font-mono text-xs bg-muted/50 h-9"
+                className="tabular-nums text-sm bg-muted/50 h-9"
                 placeholder="Generating link..."
               />
             )}
@@ -285,7 +285,7 @@ export const ReferralWidget = forwardRef<HTMLDivElement, ReferralWidgetProps>(fu
 
   // Full variant
   return (
-    <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-transparent">
+    <Card className="border-primary/20">
       <CardContent className="p-6 space-y-4">
         <div className="flex items-center justify-center gap-2">
           <Heart className="w-5 h-5 text-primary" />
@@ -300,7 +300,7 @@ export const ReferralWidget = forwardRef<HTMLDivElement, ReferralWidgetProps>(fu
           <p className="text-sm text-muted-foreground/80 leading-relaxed text-center font-arabic" dir="rtl">
             مَنْ دَعَا إِلَى هُدًى كَانَ لَهُ مِنَ الأَجْرِ مِثْلُ أُجُورِ مَنْ تَبِعَهُ لاَ يَنْقُصُ ذَلِكَ مِنْ أُجُورِهِمْ شَيْئًا
           </p>
-          <p className="text-xs text-muted-foreground font-medium text-center">
+          <p className="text-sm text-muted-foreground font-semibold text-center">
             — Prophet Muhammad ﷺ (Ṣaḥīḥ Muslim 2674)
           </p>
         </div>
@@ -362,7 +362,7 @@ export const ReferralWidget = forwardRef<HTMLDivElement, ReferralWidgetProps>(fu
               <Input
                 readOnly
                 value={inviteUrl}
-                className="font-mono text-sm bg-muted/50"
+                className="tabular-nums text-sm bg-muted/50"
               />
             )}
             {!generationFailed && (
@@ -399,7 +399,7 @@ export const ReferralWidget = forwardRef<HTMLDivElement, ReferralWidgetProps>(fu
                 transition={{ duration: 0.5, ease: "easeInOut" }}
               >
                 <Sparkle className="w-4 h-4 text-primary" />
-                <p className="text-sm font-medium text-foreground">
+                <p className="text-sm font-semibold text-foreground">
                   Through your shares
                 </p>
               </motion.div>
@@ -434,11 +434,11 @@ export const ReferralWidget = forwardRef<HTMLDivElement, ReferralWidgetProps>(fu
                       variant="referral"
                       assets={stats.totalAssetsCalculated || 0}
                       zakat={stats.totalZakatCalculated}
-                      className="text-xs"
+                      className="text-sm"
                     />
                   </motion.div>
                 ) : (
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-sm text-muted-foreground">
                     Refer {5 - stats.totalReferrals} more to see Zakat impact
                   </p>
                 )}

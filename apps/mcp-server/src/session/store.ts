@@ -1,8 +1,10 @@
 // AGPL-3.0-or-later
-import { defaultFormData, type ZakatFormData } from '@zakatflow/core';
 import { v4 as uuidv4 } from 'uuid';
 import type { MetalPrices } from '../prices.js';
 import type { DetailField } from './coverage.js';
+import type { MADHAB_IDS } from '../tools/financial_input.js';
+
+type Method = (typeof MADHAB_IDS)[number];
 
 export const SESSION_ASSET_ORDER = ['cash', 'gold', 'silver', 'stocks', 'retirement', 'loans'] as const;
 export type SessionAssetType = typeof SESSION_ASSET_ORDER[number];
@@ -11,7 +13,7 @@ export interface ZakatSessionState {
     id: string;
     revision: number;
     lastUpdated: number;
-    madhab: ZakatFormData['madhab'];
+    madhab: Method;
     balances: Record<SessionAssetType, number>;
     review: Partial<Record<SessionAssetType, 'reviewed' | 'skipped'>>;
     over_59_half?: boolean;
@@ -45,7 +47,7 @@ function pruneExpired(now = Date.now()): void {
 }
 
 export const SessionStore = {
-    create: (madhab = defaultFormData.madhab): ZakatSessionState => {
+    create: (madhab: Method = 'bradford'): ZakatSessionState => {
         const now = Date.now();
         pruneExpired(now);
         while (sessions.size >= MAX_SESSIONS) sessions.delete(sessions.keys().next().value!);

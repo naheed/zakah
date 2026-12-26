@@ -19,18 +19,18 @@
  * VaultGuard
  * 
  * Orchestrates the Privacy Vault flow:
- * 1. If vault needs setup → Show persistence choice → Show recovery phrase
+ * 1. If vault needs setup → Guests: keep data on this device. Signed in: show persistence choice
  * 2. If vault needs phrase → Show recovery input
  * 3. If vault unlocked → Render children
  * 
  * Can be used to wrap protected routes/components.
  */
 
-import { useState, useCallback, ReactNode } from 'react';
+import { Fragment, useEffect, useState, useCallback, ReactNode } from 'react';
 import { Spinner } from '@phosphor-icons/react';
+import { useAuth } from '@/hooks/useAuth';
 import { usePrivacyVault } from '@/hooks/usePrivacyVault';
 import { PersistenceChoiceModal } from './PersistenceChoiceModal';
-import { RecoveryPhraseDisplayModal } from './RecoveryPhraseDisplayModal';
 import { RecoveryPhraseInputModal } from './RecoveryPhraseInputModal';
 import type { PersistenceMode } from '@/lib/CryptoService';
 
@@ -48,8 +48,6 @@ interface VaultGuardProps {
     optional?: boolean;
 }
 
-type SetupStep = 'idle' | 'choice' | 'phrase' | 'complete';
-
 export function VaultGuard({
     children,
     loadingFallback,
@@ -61,28 +59,20 @@ export function VaultGuard({
         unlockVault
     } = usePrivacyVault();
 
-    // Setup flow state - tracks the multi-step setup independently from vault status
-    const [setupStep, setSetupStep] = useState<SetupStep>('idle');
-    const [generatedPhrase, setGeneratedPhrase] = useState<string>('');
+    const { user } = useAuth();
     const [isInitializing, setIsInitializing] = useState(false);
     const [initError, setInitError] = useState<string | null>(null);
     const [setupDismissed, setSetupDismissed] = useState(false);
 
-    // Determine if we should show the setup flow
-    const needsSetup = status === 'needs_setup';
-    const showSetupFlow = !setupDismissed && (needsSetup || (setupStep !== 'idle' && setupStep !== 'complete'));
+    const needsSetup = !optional && status === 'needs_setup';
+    const opensOnDevice = needsSetup && !user;
 
-    // Handle persistence mode selection
     const handlePersistenceChoice = useCallback(async (mode: PersistenceMode) => {
         setIsInitializing(true);
         setInitError(null);
 
         try {
-            console.log('[VaultGuard] Initializing vault with mode:', mode);
-            const result = await initializeVault(mode);
-            console.log('[VaultGuard] Vault initialized, showing phrase');
-            setGeneratedPhrase(result.phrase ?? '');
-            setSetupStep('phrase');
+            await initializeVault(mode);
         } catch (error) {
             console.error('[VaultGuard] Initialization failed:', error);
             setInitError(error instanceof Error ? error.message : 'Failed to initialize vault');
@@ -91,17 +81,10 @@ export function VaultGuard({
         }
     }, [initializeVault]);
 
-    const handleDismissSetup = useCallback(() => {
-        setSetupDismissed(true);
-        setSetupStep('idle');
-    }, []);
-
-    // Handle phrase confirmation
-    const handlePhraseConfirm = useCallback(() => {
-        console.log('[VaultGuard] Phrase confirmed, completing setup');
-        setGeneratedPhrase(''); // Clear from memory immediately
-        setSetupStep('complete');
-    }, []);
+    // Without an account there is only this device, so there is nothing to ask
+    useEffect(() => {
+        if (opensOnDevice) void handlePersistenceChoice('local');
+    }, [opensOnDevice, handlePersistenceChoice]);
 
     // Handle recovery phrase submission
     const handleRecoverySubmit = useCallback(async (phrase: string) => {
@@ -109,46 +92,45 @@ export function VaultGuard({
     }, [unlockVault]);
 
     // Loading state
-    if (status === 'loading') {
+    if (status === 'loading' || (opensOnDevice && !initError)) {
         return loadingFallback || (
-            <div className="min-h-screen flex items-center justify-center bg-background">
+            <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center bg-background">
                 <Spinner className="w-8 h-8 animate-spin text-primary" />
             </div>
         );
     }
 
-    // Optional mode: allow children without vault if no setup has been started or if dismissed
-    if (optional && needsSetup && (setupStep === 'idle' || setupDismissed)) {
-        return <>{children}</>;
-    }
-
-    // Setup flow: Show modals on top of children
-    if (showSetupFlow && setupStep !== 'complete') {
-        // Start the setup flow if needed
-        if (needsSetup && setupStep === 'idle') {
-            // Auto-trigger setup flow
-            setSetupStep('choice');
-        }
-
+    if (needsSetup) {
         return (
             <>
+                {opensOnDevice && (
+                    <p role="alert" className="bg-destructive/10 px-4 py-3 text-center text-sm text-foreground">
+                        This browser can&apos;t keep saved data. What you add here may be lost when you close it.
+                    </p>
+                )}
+                {/* The page reads its data again once the person has chosen where it is kept */}
+                <Fragment key="setup">{children}</Fragment>
+                {!opensOnDevice && (
+                    <PersistenceChoiceModal
+                        open={!setupDismissed}
+                        onSelect={handlePersistenceChoice}
+                        onDismiss={() => setSetupDismissed(true)}
+                        isInitializing={isInitializing}
+                        error={initError}
+                    />
+                )}
+            </>
+        );
+    }
+
+    // Never offer setup here: the account may already have a key
+    if (status === 'unavailable') {
+        return (
+            <>
+                <p role="alert" className="bg-destructive/10 px-4 py-3 text-center text-sm text-foreground">
+                    Your saved data can&apos;t be opened right now. Check your connection, then reload the page.
+                </p>
                 {children}
-
-                {/* Step 1: Choose persistence mode */}
-                <PersistenceChoiceModal
-                    open={setupStep === 'choice'}
-                    onSelect={handlePersistenceChoice}
-                    onDismiss={handleDismissSetup}
-                    isInitializing={isInitializing}
-                    error={initError}
-                />
-
-                {/* Step 2: Display and confirm recovery phrase */}
-                <RecoveryPhraseDisplayModal
-                    open={setupStep === 'phrase'}
-                    phrase={generatedPhrase}
-                    onConfirm={handlePhraseConfirm}
-                />
             </>
         );
     }

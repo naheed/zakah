@@ -101,14 +101,13 @@ describe('ZMCS Metadata Completeness', () => {
 
             it('has compatible ZMCS 1.x version', () => {
                 expect(config.meta.zmcs_version).toMatch(/^1\.\d+\.\d+$/);
-                // The other presets use no later optional fields and remain 1.0.0-compatible
-                const later: Record<string, string> = { bradford: '1.2.0', amja: '1.2.0', qaradawi: '1.2.0' };
-                expect(config.meta.zmcs_version).toEqual(later[id] ?? '1.0.0');
+                // Imam Tahir Anwar's preset uses no later optional field and remains 1.0.0-compatible
+                expect(config.meta.zmcs_version).toEqual(id === 'tahir_anwar' ? '1.0.0' : '1.3.0');
             });
 
             it('has standard thresholds', () => {
                 expect(config.thresholds.zakat_rate.lunar).toBe(0.025);
-                const usesHeavierWeights = ['hanafi', 'tahir_anwar'].includes(id);
+                const usesHeavierWeights = ['hanafi', 'tahir_anwar', 'uk_nzf'].includes(id);
                 expect(config.thresholds.nisab.gold_grams).toBe(usesHeavierWeights ? 87.48 : 85.0);
                 expect(config.thresholds.nisab.silver_grams).toBe(usesHeavierWeights ? 612.36 : 595.0);
             });
@@ -505,7 +504,7 @@ describe('ZMCS Documentation Completeness', () => {
 // 13. Cross-Methodology Comparison — Canonical Ahmed produces different results
 // =============================================================================
 describe('ZMCS Cross-Methodology Comparison', () => {
-    it('all 8 methodologies produce distinct Zakat amounts for Canonical Ahmed', () => {
+    it('the methodologies produce distinct Zakat amounts for Canonical Ahmed', () => {
         const results: Record<string, number> = {};
 
         Object.entries(ZAKAT_PRESETS).forEach(([id, config]) => {

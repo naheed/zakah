@@ -5,7 +5,7 @@
  */
 
 import type { Page } from '@playwright/test';
-import { test, expect } from './fixtures';
+import { test, expect, PRICES } from './fixtures';
 import { signIn, USER_ID } from './helpers/sign-in';
 
 const REPORT = `/?data=${Buffer.from(JSON.stringify({ checkingAccounts: 50000, madhab: 'bradford' })).toString('base64')}`;
@@ -73,10 +73,72 @@ test.describe('Auto-save for signed-in users', () => {
         await expect(page.getByText('Could not save calculation.', { exact: true })).toHaveCount(0);
         expect(rows).toHaveLength(1);
 
-        // Opening it again updates the same calculation
-        const before = saves.length;
+        // Opening it again, unchanged, saves nothing
+        const before = structuredClone(rows);
+        const savesBefore = saves.length;
         await page.reload();
-        await expect.poll(() => saves.length, { timeout: 20000 }).toBeGreaterThan(before);
-        expect(rows).toHaveLength(1);
+        await expect(page.getByTestId('zakat-due-amount')).toHaveText('$1,250', { timeout: 20000 });
+        await page.waitForTimeout(3000);
+        expect(saves).toHaveLength(savesBefore);
+        expect(rows).toEqual(before);
     });
+
+    test("keeps a report's own prices when updating them can't be saved", async ({ page }) => {
+        const { rows, saves } = await mockSupabase(page);
+        const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+        const now = new Date().toISOString();
+        let { silver_price } = PRICES;
+        await page.route(/nisab_values/, route => route.fulfill({
+            status: 200, headers, json: [{ date: now.slice(0, 10), currency: 'USD', updated_at: now, ...PRICES, silver_price }],
+        }));
+        await page.goto('/about');
+        await signIn(page);
+        await page.goto(REPORT);
+        await expect.poll(() => saves.length, { timeout: 20000 }).toBeGreaterThan(0);
+        await page.waitForTimeout(500); // the session, with the report's prices, is written just after
+        const before = structuredClone(rows);
+
+        silver_price = 40;
+        let isOffline = true;
+        await page.route(/rest\/v1\/zakat_calculations/, route => isOffline && route.request().method() === 'POST'
+            ? route.fulfill({ status: 500, headers, json: { message: 'failed' } })
+            : route.fallback());
+        await page.reload();
+        const update = page.getByRole('button', { name: "Update to today's prices" });
+        await update.click({ timeout: 20000 });
+        await expect(page.getByText('Could not save calculation.', { exact: true })).toBeVisible();
+        await expect(update).toBeVisible();
+        await expect(page.getByTestId('prices')).toContainText('silver $30.00');
+        expect(rows).toEqual(before);
+
+        isOffline = false;
+        await update.click();
+        await expect(page.getByTestId('prices')).toContainText('silver $40.00');
+        await expect(update).toHaveCount(0);
+        expect(rows).not.toEqual(before);
+    });
+});
+
+test('a new account can start a calculation from its home page', async ({ page }) => {
+    await mockSupabase(page);
+    await page.goto('/about');
+    await signIn(page);
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Start Calculating' }).click();
+    await expect(page).toHaveURL(/step=setup/);
+    await expect(page.getByRole('button', { name: 'Continue', exact: true })).toBeVisible();
+});
+
+test('an account with a saved report opens it from home, without a second start button', async ({ page }) => {
+    const { rows } = await mockSupabase(page);
+    await page.goto('/about');
+    await signIn(page);
+    await page.goto(REPORT);
+    await expect(page.getByTestId('zakat-due-amount')).toHaveText('$1,250', { timeout: 20000 });
+    await expect.poll(() => rows.length).toBe(1);
+    // The report was saved to the account. A new visit has nothing open in the browser.
+    await page.addInitScript(() => localStorage.removeItem('zakat-calculator-data'));
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: 'New calculation' })).toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole('button', { name: 'Start Calculating' })).toHaveCount(0);
 });

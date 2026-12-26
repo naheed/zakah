@@ -16,175 +16,78 @@
  */
 
 import { useState } from "react";
-import { ZakatFormData, GOLD_PRICE_PER_OUNCE, SILVER_PRICE_PER_OUNCE } from "@zakatflow/core";
-import { preciousMetalsContent } from "@/content/steps";
-import { AssetStepWrapper } from "../AssetStepWrapper";
-import { CurrencyInput } from "../CurrencyInput";
-import { WeightConverter } from "../WeightConverter";
-import { WhyTooltip } from "../WhyTooltip";
-import { getFiqhExplanations } from "@/content/fiqhExplanations";
 import { ZAKAT_PRESETS } from "@zakatflow/core";
-import { UploadedDocument } from "@zakatflow/core";
-import { useNisab } from "@/hooks/useNisab";
-import { AssetStepProps, getDocumentContributionsForField } from "@/hooks/useDocumentExtraction";
+import { excessiveJewelry, preciousMetalsContent } from "@/content/steps";
+import { getFiqhExplanations } from "@/content/fiqhExplanations";
+import { useMetalPrices } from "@/hooks/useMetalPrices";
+import type { AssetStepProps } from "@/hooks/useDocumentExtraction";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
-import { Scales, CurrencyDollar, Info } from "@phosphor-icons/react";
-import { motion, AnimatePresence } from "framer-motion";
-import { cn } from "@/lib/utils";
+import { AmountFields, type AmountFieldSpec } from "../AmountFields";
+import { AssetStepWrapper } from "../AssetStepWrapper";
+import { BackupPricesNotice } from "../BackupPricesNotice";
+import { WeightConverter } from "../WeightConverter";
 
-export function PreciousMetalsStep({ data, updateData, uploadedDocuments, onDocumentAdded, onRemoveDocument, questionNumber }: AssetStepProps) {
-  const isHousehold = data.isHousehold;
-  const { data: prices } = useNisab();
-  const goldPrice = prices?.gold_price ?? GOLD_PRICE_PER_OUNCE;
-  const silverPrice = prices?.silver_price ?? SILVER_PRICE_PER_OUNCE;
-  const [inputMode, setInputMode] = useState<'weight' | 'value'>('weight');
-  const config = ZAKAT_PRESETS[data.madhab] || ZAKAT_PRESETS['bradford'];
-  const fiqhExplanations = getFiqhExplanations(config);
+export function PreciousMetalsStep(props: AssetStepProps) {
+  const { goldPrice, silverPrice } = useMetalPrices();
+  const [isByWeight, setIsByWeight] = useState(true);
+  const config = ZAKAT_PRESETS[props.data.madhab] ?? ZAKAT_PRESETS.bradford;
+  const why = getFiqhExplanations(config);
+  const jewelryCounts = config.assets.precious_metals.jewelry.zakatable;
+
+  const fields: (AmountFieldSpec & { price: number })[] = [
+    {
+      field: "goldInvestmentValue",
+      label: "Gold coins and bars",
+      help: jewelryCounts ? undefined : "Also add gold jewelry you bought as an investment, or have more of than is customary. Only the gold counts, not stones or craftsmanship.",
+      why: jewelryCounts ? undefined : excessiveJewelry,
+      price: goldPrice,
+      testId: "gold-investment-input",
+    },
+    {
+      field: "goldJewelryValue",
+      label: "Gold jewelry",
+      help: "Only the gold counts, not stones or craftsmanship.",
+      why: why.goldSilver,
+      price: goldPrice,
+      testId: "gold-jewelry-input",
+    },
+    {
+      field: "silverInvestmentValue",
+      label: "Silver coins and bars",
+      help: jewelryCounts ? undefined : "Also add silver jewelry you bought as an investment, or have more of than is customary.",
+      price: silverPrice,
+      testId: "silver-investment-input",
+    },
+    { field: "silverJewelryValue", label: "Silver jewelry", help: "Only the silver counts.", why: why.jewelryExemption, price: silverPrice, testId: "silver-jewelry-input" },
+  ];
 
   return (
     <AssetStepWrapper
+      {...props}
       content={preciousMetalsContent}
       stepId="precious-metals"
-      questionNumber={questionNumber}
-      data={data}
-      updateData={updateData}
-      uploadedDocuments={uploadedDocuments}
-      onDocumentAdded={onDocumentAdded}
-      onRemoveDocument={onRemoveDocument}
       showUpload={false}
-      householdReminder="Include gold and silver owned by yourself, spouse, and children."
+      householdReminder="Include gold and silver owned by you and your spouse. Leave out children's gold and silver."
     >
-      {/* Input Mode Toggle */}
-      <Tabs value={inputMode} onValueChange={(v) => setInputMode(v as 'weight' | 'value')} className="mb-6">
-        <TabsList className="grid w-full grid-cols-2 h-12">
-          <TabsTrigger value="weight" className="gap-2 h-10 min-h-[40px] touch-manipulation">
-            <Scales weight="duotone" className="w-4 h-4" />
-            Enter by Weight
-          </TabsTrigger>
-          <TabsTrigger value="value" className="gap-2 h-10 min-h-[40px] touch-manipulation">
-            <CurrencyDollar weight="duotone" className="w-4 h-4" />
-            Enter USD Value
-          </TabsTrigger>
+      <Tabs value={isByWeight ? "weight" : "value"} onValueChange={(mode) => setIsByWeight(mode === "weight")}>
+        <TabsList className="grid h-12 w-full grid-cols-2">
+          <TabsTrigger value="weight" className="h-10">By weight</TabsTrigger>
+          <TabsTrigger value="value" className="h-10">By value</TabsTrigger>
         </TabsList>
-
-        <TabsContent value="weight" className="mt-8 space-y-8">
-          {/* Gold Section */}
-          <div className="space-y-4">
-            <div className="flex items-center gap-2 border-b border-border pb-2">
-              <span className="text-base font-semibold text-foreground">Gold</span>
-              <WhyTooltip {...fiqhExplanations.goldSilver} />
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-6">
-              <WeightConverter
-                label="Investment Gold (Coins/Bars)"
-                pricePerOunce={goldPrice}
-                value={data.goldInvestmentValue}
-                onChange={(value) => updateData({ goldInvestmentValue: value })}
-                isHousehold={isHousehold}
-              />
-              <WeightConverter
-                label="Gold Jewelry (Wearable)"
-                pricePerOunce={goldPrice}
-                value={data.goldJewelryValue}
-                onChange={(value) => updateData({ goldJewelryValue: value })}
-                isHousehold={isHousehold}
-              />
-            </div>
-          </div>
-
-          {/* Silver Section */}
-          <div className="space-y-4">
-            <div className="flex items-center gap-2 border-b border-border pb-2">
-              <span className="text-base font-semibold text-foreground">Silver</span>
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-6">
-              <WeightConverter
-                label="Investment Silver"
-                pricePerOunce={silverPrice}
-                value={data.silverInvestmentValue}
-                onChange={(value) => updateData({ silverInvestmentValue: value })}
-                isHousehold={isHousehold}
-              />
-              <WeightConverter
-                label="Silver Jewelry"
-                pricePerOunce={silverPrice}
-                value={data.silverJewelryValue}
-                onChange={(value) => updateData({ silverJewelryValue: value })}
-                isHousehold={isHousehold}
-              />
-            </div>
-          </div>
-
-          <p className="text-xs text-muted-foreground bg-muted/30 p-3 rounded-lg">
-            <strong>Note on Jewelry:</strong> Enter the full weight/value. If your selected methodology (e.g. Shafi'i) exempts jewelry, the calculator will automatically exclude it from your Zakat total.
-          </p>
+        <TabsContent value="weight" className="mt-6 space-y-6">
+          <BackupPricesNotice />
+          <AmountFields
+            {...props}
+            fields={fields.map(({ price, ...spec }) => ({
+              ...spec,
+              render: (value, onChange) => (
+                <WeightConverter label={spec.label} help={spec.help} why={spec.why} pricePerOunce={price} value={value} onChange={onChange} />
+              ),
+            }))}
+          />
         </TabsContent>
-
-        <TabsContent value="value" className="mt-8 space-y-8">
-          {/* Gold Section */}
-          <div className="space-y-4">
-            <div className="flex items-center gap-2 border-b border-border pb-2">
-              <span className="text-base font-semibold text-foreground">Gold Value</span>
-              <WhyTooltip {...fiqhExplanations.goldSilver} />
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-6">
-              <CurrencyInput
-                label="Investment Gold"
-                description="Bullion, coins, bars"
-                householdDescription="Combined investment gold"
-                isHousehold={isHousehold}
-                value={data.goldInvestmentValue}
-                onChange={(value) => updateData({ goldInvestmentValue: value })}
-                documentContributions={getDocumentContributionsForField(uploadedDocuments, 'goldInvestmentValue')}
-                testId="gold-investment-input"
-              />
-              <CurrencyInput
-                label="Gold Jewelry"
-                description="Melt value of wearable items"
-                householdDescription="Combined gold jewelry"
-                isHousehold={isHousehold}
-                value={data.goldJewelryValue}
-                onChange={(value) => updateData({ goldJewelryValue: value })}
-                documentContributions={getDocumentContributionsForField(uploadedDocuments, 'goldJewelryValue')}
-                testId="gold-jewelry-input"
-              />
-            </div>
-          </div>
-
-          {/* Silver Section */}
-          <div className="space-y-4">
-            <div className="flex items-center gap-2 border-b border-border pb-2">
-              <span className="text-base font-semibold text-foreground">Silver Value</span>
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-6">
-              <CurrencyInput
-                label="Investment Silver"
-                description="Bullion, coins, bars"
-                householdDescription="Combined investment silver"
-                isHousehold={isHousehold}
-                value={data.silverInvestmentValue}
-                onChange={(value) => updateData({ silverInvestmentValue: value })}
-                documentContributions={getDocumentContributionsForField(uploadedDocuments, 'silverInvestmentValue')}
-                testId="silver-investment-input"
-              />
-              <CurrencyInput
-                label="Silver Jewelry"
-                description="Melt value of wearable items"
-                householdDescription="Combined silver jewelry"
-                isHousehold={isHousehold}
-                value={data.silverJewelryValue}
-                onChange={(value) => updateData({ silverJewelryValue: value })}
-                documentContributions={getDocumentContributionsForField(uploadedDocuments, 'silverJewelryValue')}
-                testId="silver-jewelry-input"
-              />
-            </div>
-          </div>
+        <TabsContent value="value" className="mt-6 space-y-6">
+          <AmountFields {...props} fields={fields} />
         </TabsContent>
       </Tabs>
     </AssetStepWrapper>

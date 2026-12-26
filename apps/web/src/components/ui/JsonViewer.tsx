@@ -23,10 +23,10 @@ export function JsonViewer({ data, title = "JSON Data", className }: JsonViewerP
     }
 
     return (
-        <div className={cn("rounded-lg border bg-card text-card-foreground shadow-sm overflow-hidden", className)}>
+        <div className={cn("rounded-lg border bg-card text-card-foreground overflow-hidden", className)}>
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 bg-muted/50 border-b">
-                <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
                     <FileIcon className="w-4 h-4" />
                     <span>{title}</span>
                 </div>
@@ -37,7 +37,7 @@ export function JsonViewer({ data, title = "JSON Data", className }: JsonViewerP
                     onClick={handleCopy}
                 >
                     {copied ? (
-                        <CheckIcon className="w-4 h-4 text-green-500" />
+                        <CheckIcon className="w-4 h-4 text-primary" />
                     ) : (
                         <CopyIcon className="w-4 h-4" />
                     )}
@@ -46,7 +46,7 @@ export function JsonViewer({ data, title = "JSON Data", className }: JsonViewerP
             </div>
 
             {/* Code Block */}
-            <div className="bg-[#011627] overflow-x-auto text-xs sm:text-sm">
+            <div className="bg-[#011627] overflow-x-auto text-sm sm:text-sm">
                 <Highlight
                     theme={themes.nightOwl}
                     code={jsonString}

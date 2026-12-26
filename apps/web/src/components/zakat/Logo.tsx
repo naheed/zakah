@@ -15,29 +15,26 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-// Using wordmark from public folder for better caching
-const zakatflowLogo = "/ZF_WordMark_2848_1500.png";
+import type { MouseEventHandler } from "react";
 import { Link } from "react-router-dom";
 
 interface LogoProps {
   className?: string;
   size?: "sm" | "md" | "lg";
+  onClick?: MouseEventHandler;
 }
 
 const sizeClasses = {
-  sm: "h-9",
-  md: "h-12",
-  lg: "h-16",
+  sm: "h-4",
+  md: "h-5",
+  lg: "h-7",
 };
 
-export function Logo({ className = "", size = "md" }: LogoProps) {
+export function Logo({ className = "", size = "md", onClick }: LogoProps) {
   return (
-    <Link to="/" className={`block hover:opacity-80 transition-opacity ${className}`}>
-      <img
-        src={zakatflowLogo}
-        alt="ZakatFlow"
-        className={`${sizeClasses[size]} w-auto object-contain object-left dark:brightness-0 dark:invert dark:opacity-[0.87]`}
-      />
+    <Link to="/" onClick={onClick} className={`block hover:opacity-80 transition-opacity ${className}`}>
+      <img src="/logo-light.svg" alt="ZakatFlow" width={3124} height={397} className={`${sizeClasses[size]} w-auto max-w-none dark:hidden`} />
+      <img src="/logo-dark.svg" alt="ZakatFlow" width={3124} height={397} className={`${sizeClasses[size]} hidden w-auto max-w-none dark:block`} />
     </Link>
   );
 }

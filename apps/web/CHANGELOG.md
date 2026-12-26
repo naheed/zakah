@@ -30,9 +30,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **UK settings**: Choose a country on the setup step or in Settings. The UK shows amounts in pounds, uses gold and silver prices in pounds, and asks about workplace pensions, SIPPs, ISAs and student loans. A method with no rule for UK pensions leaves them out and shows the result as a subtotal, on screen and in the PDF and CSV.
+
+### Fixed
+- **Start Over** on the results page now clears the calculation, after asking. Before, it only reloaded the page.
+- **Saved reports**: A calculation started after opening a saved report is saved as a new one. Before, it could replace the saved report.
+- **Hijri date**: Reports show the real Hijri date. Before, every report said Jumada II 4, 1447.
+- **Metal prices in reports**: The results page and the CSV show the prices the calculation used, and say when backup prices are in use.
+- **Zakat rate**: Reports for a solar year say 2.577% instead of 2.5%.
+- **Settings on a phone**: Labels are no longer cut off, and the icons are easier to see.
+- **Small fixes**: Clearer cut-off names in the phone chart, readable text on the account deleted page, tidier footer links, warnings that suit dark mode, and labels for screen readers on About and the upload page.
+
 ### Changed
+- **Household mode**: It now covers you and your spouse, and asks you to leave out assets that belong to your children. Children are encouraged to work out their own Zakat separately. Amounts and household members that you already saved do not change.
 - **Hanafi and Hanbali living expenses**: These methods deduct one month of living expenses instead of 12, because later months are not yet owed. Mortgage and student loan payments still deduct 12 months.
 - **Hanafi nisab**: The Hanafi method uses 87.48 g of gold or 612.36 g of silver instead of 85 g and 595 g. The wizard and Settings show the weights of the method you choose.
+
+### Fixed
+- **Zakat on a child's wealth**: The jurisprudence guide listed the Hanafi view with the majority. It now lists it separately.
 
 ---
 

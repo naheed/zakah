@@ -56,9 +56,9 @@ export function AnimatedSectionHeader({
             damping: 20,
             delay: 0.1,
           }}
-          className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0"
+          className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0"
         >
-          <span className="text-lg font-semibold text-primary font-serif">
+          <span className="text-lg font-semibold text-primary">
             {number}
           </span>
         </motion.div>
@@ -92,7 +92,7 @@ export function AnimatedSectionHeader({
           delay: 0.2,
         }}
       >
-        <Tag className="text-2xl font-semibold text-foreground font-serif">
+        <Tag className="text-xl font-semibold text-foreground">
           {title}
         </Tag>
       </motion.div>

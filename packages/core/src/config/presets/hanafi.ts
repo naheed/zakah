@@ -47,10 +47,11 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
         id: 'hanafi-standard',
         name: 'Hanafi',
         version: '1.1.0',
-        zmcs_version: '1.0.0',
+        zmcs_version: '1.3.0',
         author: 'ZakatFlow Official',
         description: 'Classical Hanafi: jewelry zakatable, full debt deduction, net accessible retirement, 100% investments.',
         ui_label: 'Hanafi',
+        ui_summary: 'Jewelry counts. 12 months of mortgage and student loan payments are taken off.',
         tier: 'official',
         tooltip: 'Classical Hanafi: jewelry zakatable, full debt deduction, net accessible retirement, 100% investments.',
         reference: {
@@ -64,6 +65,7 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
             // nzf.org.uk/?p=7530 and islamqa.org/?p=2324 (Askimam)
             gold_grams: 87.48,
             silver_grams: 612.36,
+            year_rule: 'start_and_end', // ZAKAT_JURISPRUDENCE.md, section 2.3
             description: 'Hanafi Nisab: 87.48g gold (20 Mithqal) or 612.36g silver (200 Dirhams). Hanafi scholars convert the classical units to slightly heavier modern weights than the 85g and 595g used by other schools.',
             tooltip: 'Hanafi Nisab: 87.48g gold (20 Mithqal) or 612.36g silver (200 Dirhams).',
         },
@@ -134,9 +136,11 @@ export const HANAFI_CONFIG: ZakatMethodologyConfig = {
             zakatability: 'net_accessible',
             pension_vested_rate: 1.0,
             penalty_rate: 0.10,
+            penalty_free_age: 59.5,
             tax_rate_source: 'user_input',
             roth_contributions_rate: 1.0,
             roth_earnings_follow_traditional: true,
+            roth_earnings_tax_free_age: 59.5,
             distributions_always_zakatable: true,
             description: 'Zakatable on net accessible amount: vested balance minus taxes and early withdrawal penalties.',
             scholarly_basis: 'Mainstream contemporary Hanafi application: Zakat is due on what you could access today. Early withdrawal penalties and taxes reduce the net accessible amount, as they represent costs that diminish the owner\'s actual claim (milk tām). This is the position of most contemporary Hanafi scholars including those at Dar al-Ifta and SeekersGuidance. Note: Imam Tahir Anwar holds the stricter "full balance" view — see his dedicated preset.',

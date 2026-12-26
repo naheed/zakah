@@ -14,7 +14,7 @@ vi.mock('idb-keyval', () => {
 import * as own from '../encryption';
 import { clearSessionKey, decryptSession, encryptSession } from '../sessionEncryption';
 import { decryptData, encryptData, reEncryptWithVault, shouldUpgradeToVault } from '../unifiedEncryption';
-import { generateDEK, vault } from '../CryptoService';
+import { cacheDEK, generateDEK, vault } from '../CryptoService';
 
 const data = { name: 'Jane زكاة', checkingAccounts: 12345.67, nested: [1, null, 'x'] };
 const readable = /Jane|12345/;
@@ -110,4 +110,15 @@ describe('choosing between the vault and the session', () => {
         expect(await decryptData(JSON.stringify(data))).toEqual(data);
         expect(await decryptData('not data')).toBeNull();
     });
+});
+
+it('opens calculator data on startup, before anything else has opened the vault', async () => {
+    const key = await generateDEK();
+    await vault.setRawKey(key);
+    const stored = await encryptData(data);
+    await vault.lock();
+    expect(await decryptData(stored)).toBeNull();
+    await cacheDEK(key);
+    expect(vault.isUnlocked).toBe(false);
+    expect(await decryptData(stored)).toEqual(data);
 });

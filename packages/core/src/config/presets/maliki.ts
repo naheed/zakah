@@ -42,10 +42,11 @@ export const MALIKI_CONFIG: ZakatMethodologyConfig = {
         id: 'maliki-standard',
         name: 'Maliki',
         version: '1.1.0',
-        zmcs_version: '1.0.0',
+        zmcs_version: '1.3.0',
         author: 'ZakatFlow Official',
         description: 'Classical Maliki: jewelry exempt, 12-month debt deduction, commercial debt ring-fenced to business assets, 100% investments.',
         ui_label: 'Maliki',
+        ui_summary: '12 months of mortgage and student loan payments are taken off. Jewelry is left out.',
         tier: 'official',
         tooltip: 'Classical Maliki: jewelry exempt, 12-month debt deduction, commercial debt ring-fenced.',
         reference: {
@@ -58,6 +59,7 @@ export const MALIKI_CONFIG: ZakatMethodologyConfig = {
             default_standard: 'gold',
             gold_grams: 85.0,
             silver_grams: 595.0,
+            year_rule: 'continuous', // ZAKAT_JURISPRUDENCE.md, section 2.3
             description: 'Maliki scholars commonly reference the gold standard.',
             tooltip: 'Maliki scholars commonly reference the gold standard.',
         },
@@ -128,9 +130,11 @@ export const MALIKI_CONFIG: ZakatMethodologyConfig = {
             zakatability: 'net_accessible',
             pension_vested_rate: 1.0,
             penalty_rate: 0.10,
+            penalty_free_age: 59.5,
             tax_rate_source: 'user_input',
             roth_contributions_rate: 1.0,
             roth_earnings_follow_traditional: true,
+            roth_earnings_tax_free_age: 59.5,
             distributions_always_zakatable: true,
             description: 'Net accessible amount: balance minus taxes and penalties.',
             scholarly_basis: "Contemporary Maliki application of the concept of māl ḍimār (inaccessible wealth). Imam Malik in Al-Mudawwana: wealth that the owner cannot access or dispose of is not subject to Zakat until it returns to their possession. Retirement funds with restrictions are a modern form of māl ḍimār — Zakat is due on the net amount that could actually be withdrawn, deducting penalties and taxes.",
@@ -178,6 +182,7 @@ export const MALIKI_CONFIG: ZakatMethodologyConfig = {
         commercial_debt: 'deductible_from_business_assets',
         personal_debt: {
             deductible: true,
+            surplus_assets_first: true, // Muwatta, book 17, and Islamweb fatwa 493495
             types: {
                 housing: '12_months',
                 student_loans: '12_months',

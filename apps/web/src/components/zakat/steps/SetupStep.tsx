@@ -15,248 +15,129 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { useZakatPersistence } from "@/hooks/useZakatPersistence";
-import { content as c } from "@/content";
-import { cn } from "@/lib/utils";
-import { Madhab, MADHAB_RULES } from "@zakatflow/core";
-import { Check, Sparkle, ListChecks, ShieldCheck, BookOpen } from "@phosphor-icons/react";
-import { motion } from "framer-motion";
-import { Label } from "@/components/ui/label";
+import { useId, useState } from "react";
+import { ZAKAT_PRESETS, type ZakatFormData } from "@zakatflow/core";
+import { familyContent, getLearnMore } from "@/content/steps";
+import { TOPICS, type Topic, getTopicText, getTopicUpdate, isTopicOn } from "@/lib/topics";
+import { isUK } from "@/lib/region";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { getMethodologyDisplayName, MadhhabRules } from "@zakatflow/core";
-import { StepHeader } from "../StepHeader";
-import { Link } from "react-router-dom";
+import { CountryPicker } from "../CountryPicker";
+import { MethodPicker, getMethodName } from "../MethodPicker";
+import { NisabNote } from "../NisabNote";
+import { RichText } from "../RichText";
+import { Why } from "../Why";
 
-export function SetupStep() {
-    const { formData, updateFormData } = useZakatPersistence();
-    const { isSimpleMode, madhab } = formData;
+interface SetupStepProps {
+  data: ZakatFormData;
+  updateData: (updates: Partial<ZakatFormData>) => void;
+}
 
-    const handleModeChange = (mode: 'simple' | 'detailed') => {
-        updateFormData({ isSimpleMode: mode === 'simple' });
-    };
+/** How many topics show before "Show more". The rest are rare. */
+const COMMON = 7;
 
-    const handleMadhabChange = (newMadhab: Madhab) => {
-        updateFormData({ madhab: newMadhab });
-    };
+/** The first page: tick what you have. Only those pages follow. */
+export function SetupStep({ data, updateData }: SetupStepProps) {
+  const [showAll, setShowAll] = useState(() => TOPICS.slice(COMMON).some(topic => isTopicOn(topic, data)));
+  const [showChoices, setShowChoices] = useState(false);
+  const [cleared, setCleared] = useState<{ topic: Topic; before: ZakatFormData } | null>(null);
 
-    return (
-        <div className="space-y-8">
-            <StepHeader
-                title={c.wizard.preferences.title}
-                emoji={<Sparkle className="w-8 h-8 text-primary" weight="duotone" />}
-            />
+  const toggle = (topic: Topic, isOn: boolean) => {
+    const updates = getTopicUpdate(topic, data, isOn);
+    // More than the tick itself changed, so there were amounts
+    setCleared(!isOn && Object.keys(updates).length > 1 ? { topic, before: data } : null);
+    updateData(updates);
+  };
 
-            <div className="space-y-8">
-                {/* Section 0: Entry Method (New v0.20.0) */}
-                <div className="space-y-4">
-                    <Label className="text-base font-semibold text-foreground">
-                        {c.wizard.preferences.entryMethod.title}
-                    </Label>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {/* Manual Entry */}
-                        <div
-                            className={cn(
-                                "relative flex flex-col p-4 rounded-xl border-2 transition-all cursor-pointer hover:border-primary/50",
-                                !formData.entryMethod || formData.entryMethod === 'manual'
-                                    ? "border-primary bg-primary/5"
-                                    : "border-border bg-card"
-                            )}
-                            onClick={() => updateFormData({ entryMethod: 'manual' })}
-                        >
-                            <div className="flex items-start justify-between mb-2">
-                                <ListChecks
-                                    className={cn(
-                                        "w-6 h-6",
-                                        !formData.entryMethod || formData.entryMethod === 'manual' ? "text-primary" : "text-muted-foreground"
-                                    )}
-                                    weight={!formData.entryMethod || formData.entryMethod === 'manual' ? "fill" : "duotone"}
-                                />
-                                {(!formData.entryMethod || formData.entryMethod === 'manual') && (
-                                    <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center">
-                                        <Check className="w-3 h-3 text-primary-foreground" weight="bold" />
-                                    </div>
-                                )}
-                            </div>
-                            <h3 className={cn("font-bold mb-1", !formData.entryMethod || formData.entryMethod === 'manual' ? "text-primary" : "text-foreground")}>
-                                {c.wizard.preferences.entryMethod.manual.title}
-                            </h3>
-                            <p className="text-sm text-muted-foreground">
-                                {c.wizard.preferences.entryMethod.manual.description}
-                            </p>
-                        </div>
-
-                        {/* Batch Upload */}
-                        <div
-                            className={cn(
-                                "relative flex flex-col p-4 rounded-xl border-2 transition-all cursor-pointer hover:border-primary/50",
-                                formData.entryMethod === 'upload'
-                                    ? "border-primary bg-primary/5"
-                                    : "border-border bg-card"
-                            )}
-                            onClick={() => updateFormData({ entryMethod: 'upload' })}
-                        >
-                            <div className="flex items-start justify-between mb-2">
-                                <Sparkle
-                                    className={cn(
-                                        "w-6 h-6",
-                                        formData.entryMethod === 'upload' ? "text-primary" : "text-muted-foreground"
-                                    )}
-                                    weight={formData.entryMethod === 'upload' ? "fill" : "duotone"}
-                                />
-                                {formData.entryMethod === 'upload' && (
-                                    <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center">
-                                        <Check className="w-3 h-3 text-primary-foreground" weight="bold" />
-                                    </div>
-                                )}
-                            </div>
-                            <h3 className={cn("font-bold mb-1", formData.entryMethod === 'upload' ? "text-primary" : "text-foreground")}>
-                                {c.wizard.preferences.entryMethod.upload.title}
-                            </h3>
-                            <p className="text-sm text-muted-foreground">
-                                {c.wizard.preferences.entryMethod.upload.description}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Section 1: Calculation Mode */}
-                <div className="space-y-4">
-                    <Label className="text-base font-semibold text-foreground">
-                        {c.wizard.preferences.calculationMode.title}
-                    </Label>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {/* Detailed Mode (Default/Recommended) */}
-                        <div
-                            className={cn(
-                                "relative flex flex-col p-4 rounded-xl border-2 transition-all cursor-pointer hover:border-primary/50",
-                                !isSimpleMode
-                                    ? "border-primary bg-primary/5"
-                                    : "border-border bg-card"
-                            )}
-                            onClick={() => handleModeChange('detailed')}
-                        >
-                            <div className="flex items-start justify-between mb-2">
-                                <ListChecks
-                                    className={cn(
-                                        "w-6 h-6",
-                                        !isSimpleMode ? "text-primary" : "text-muted-foreground"
-                                    )}
-                                    weight={!isSimpleMode ? "fill" : "duotone"}
-                                />
-                                {!isSimpleMode && (
-                                    <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center">
-                                        <Check className="w-3 h-3 text-primary-foreground" weight="bold" />
-                                    </div>
-                                )}
-                            </div>
-                            <h3 className={cn("font-bold mb-1", !isSimpleMode ? "text-primary" : "text-foreground")}>
-                                {c.wizard.preferences.calculationMode.detailed.title}
-                            </h3>
-                            <p className="text-sm text-muted-foreground">
-                                {c.wizard.preferences.calculationMode.detailed.description}
-                            </p>
-                        </div>
-
-                        {/* Simple Mode */}
-                        <div
-                            className={cn(
-                                "relative flex flex-col p-4 rounded-xl border-2 transition-all cursor-pointer hover:border-primary/50",
-                                isSimpleMode
-                                    ? "border-primary bg-primary/5"
-                                    : "border-border bg-card"
-                            )}
-                            onClick={() => handleModeChange('simple')}
-                        >
-                            <div className="flex items-start justify-between mb-2">
-                                <Sparkle
-                                    className={cn(
-                                        "w-6 h-6",
-                                        isSimpleMode ? "text-primary" : "text-muted-foreground"
-                                    )}
-                                    weight={isSimpleMode ? "fill" : "duotone"}
-                                />
-                                {isSimpleMode && (
-                                    <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center">
-                                        <Check className="w-3 h-3 text-primary-foreground" weight="bold" />
-                                    </div>
-                                )}
-                            </div>
-                            <h3 className={cn("font-bold mb-1", isSimpleMode ? "text-primary" : "text-foreground")}>
-                                {c.wizard.preferences.calculationMode.simple.title}
-                            </h3>
-                            <p className="text-sm text-muted-foreground">
-                                {c.wizard.preferences.calculationMode.simple.description}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Section 2: Methodology */}
-                <div className="space-y-4 pt-4 border-t border-border">
-                    <div className="flex items-center gap-2">
-                        <Label className="text-base font-semibold text-foreground">
-                            {c.wizard.preferences.methodology.title}
-                        </Label>
-                        <ShieldCheck className="w-4 h-4 text-muted-foreground" />
-                    </div>
-                    <p className="text-sm text-muted-foreground -mt-2 mb-2">
-                        {c.wizard.preferences.methodology.description}
-                    </p>
-
-                    {/* Methodology Link - Before choices */}
-                    <Link
-                        to="/methodology"
-                        className="flex items-center gap-3 mb-4 p-3 bg-muted/50 rounded-lg hover:bg-muted transition-colors group"
-                    >
-                        <BookOpen className="w-5 h-5 text-primary group-hover:scale-110 transition-transform" weight="duotone" />
-                        <div className="flex-1">
-                            <p className="font-medium text-foreground text-sm">Learn about our methodology</p>
-                            <p className="text-xs text-muted-foreground">Supports Sheikh Joe Bradford (Default), AMJA & classical opinions</p>
-                        </div>
-                    </Link>
-
-                    <RadioGroup
-                        value={madhab}
-                        onValueChange={(v) => handleMadhabChange(v as Madhab)}
-                        className="grid grid-cols-1 sm:grid-cols-2 gap-3"
-                    >
-                        {(Object.values(MADHAB_RULES) as MadhhabRules[]).map((rule) => {
-                            const isSelected = madhab === rule.name;
-                            return (
-                                <div key={rule.name} className="relative">
-                                    <RadioGroupItem
-                                        value={rule.name}
-                                        id={rule.name}
-                                        className="sr-only"
-                                    />
-                                    <Label
-                                        htmlFor={rule.name}
-                                        className={cn(
-                                            "flex items-center p-3 rounded-xl border-2 cursor-pointer transition-all hover:bg-muted/50",
-                                            isSelected
-                                                ? "border-primary bg-primary/5"
-                                                : "border-border bg-card"
-                                        )}
-                                    >
-                                        <div className="flex-1">
-                                            <div className={cn("font-medium", isSelected && "text-primary")}>
-                                                {rule.displayName}
-                                            </div>
-                                            {rule.name === 'school_1' && (
-                                                <span className="text-xs text-muted-foreground">Standard</span>
-                                            )}
-                                        </div>
-                                        {isSelected && (
-                                            <Check className="w-4 h-4 text-primary" weight="bold" />
-                                        )}
-                                    </Label>
-                                </div>
-                            );
-                        })}
-                    </RadioGroup>
-                </div>
-            </div>
+  return (
+    <div className="max-w-xl space-y-12">
+      <div>
+        <h1 className="text-xl font-semibold text-foreground">What do you have?</h1>
+        <p className="mb-4 mt-2 text-muted-foreground">We only ask about what you tick. Not sure? Tick it. You can leave boxes empty.</p>
+        <div>
+          {TOPICS.slice(0, showAll ? undefined : COMMON).map(topic => (
+            <TopicRow key={topic.id} topic={topic} data={data} onChange={(isOn) => toggle(topic, isOn)} />
+          ))}
         </div>
-    );
+        {!showAll && (
+          <Button variant="link" className="h-14 p-0 font-normal underline" onClick={() => setShowAll(true)}>Show more</Button>
+        )}
+        {cleared && (
+          <p role="status" className="mt-4">
+            We removed the amounts under {getTopicText(cleared.topic, data).label}.{" "}
+            <Button variant="link" className="h-auto p-0 font-normal underline" onClick={() => { updateData(cleared.before); setCleared(null); }}>
+              Undo
+            </Button>
+          </p>
+        )}
+        <p className="mt-4 text-muted-foreground">Your home, your car and things you use every day don't count.</p>
+      </div>
+
+      <NisabNote data={data} />
+
+      <section className="space-y-6">
+        <p className="text-muted-foreground">
+          {isUK(data) ? "United Kingdom" : "United States"}. Method: <span className="text-foreground">{getMethodName(data.madhab)}</span>.
+          {data.isHousehold ? " For you and your spouse." : " For yourself."}{" "}
+          <Button variant="link" className="h-auto p-0 font-normal underline" aria-expanded={showChoices} onClick={() => setShowChoices(!showChoices)}>
+            {showChoices ? "Done" : "Change"}
+          </Button>
+        </p>
+        {showChoices && (
+          <div className="space-y-8">
+            <CountryPicker data={data} updateData={updateData} />
+            <WhoFor data={data} onChange={(isHousehold) => updateData({ isHousehold })} />
+            <MethodPicker value={data.madhab} onChange={(madhab) => updateData({ madhab })} />
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function TopicRow({ topic, data, onChange }: { topic: Topic; data: ZakatFormData; onChange: (isOn: boolean) => void }) {
+  const id = useId();
+  const { label, examples } = getTopicText(topic, data);
+  return (
+    <label htmlFor={id} className="flex min-h-14 cursor-pointer items-center justify-between gap-4 border-b border-border py-3">
+      <span>
+        <span id={`${id}-label`} className="block text-foreground">{label}</span>
+        <span id={`${id}-examples`} className="block text-sm text-muted-foreground">{examples}</span>
+      </span>
+      <Checkbox
+        id={id}
+        checked={isTopicOn(topic, data)}
+        onCheckedChange={(isOn) => onChange(isOn === true)}
+        aria-labelledby={`${id}-label`}
+        aria-describedby={`${id}-examples`}
+        className="h-6 w-6 border-input data-[state=checked]:border-primary"
+      />
+    </label>
+  );
+}
+
+function WhoFor({ data, onChange }: { data: ZakatFormData; onChange: (isHousehold: boolean) => void }) {
+  const id = useId();
+  const { isHousehold } = data;
+  return (
+    <div className="space-y-2">
+      <h2 id={id} className="font-semibold text-foreground">Who is this for?</h2>
+      <RadioGroup aria-labelledby={id} value={isHousehold ? "household" : "self"} onValueChange={(who) => onChange(who === "household")} className="gap-0">
+        {[["self", "Just me"], ["household", "Me and my spouse"]].map(([value, label]) => (
+          <label key={value} htmlFor={`${id}-${value}`} className="flex min-h-14 cursor-pointer items-center gap-4 border-b border-border">
+            <RadioGroupItem id={`${id}-${value}`} value={value} /> {label}
+          </label>
+        ))}
+      </RadioGroup>
+      <Why
+        text={`${isHousehold ? "Enter the total for both of you. " : ""}Leave out assets that belong to your children.`}
+        about="Families and Zakat"
+        className="text-muted-foreground"
+      >
+        <p>Children are encouraged to work out their own Zakat separately, so that they build the habit.</p>
+        <RichText content={getLearnMore(familyContent, ZAKAT_PRESETS[data.madhab] ?? ZAKAT_PRESETS.bradford)} />
+      </Why>
+    </div>
+  );
 }

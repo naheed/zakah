@@ -15,9 +15,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { useState, useEffect } from "react";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { useCurrency } from "@/hooks/useCurrency";
+import { currencySymbol } from "@/lib/region";
+import { useEffect, useId, useState } from "react";
 import {
   Select,
   SelectContent,
@@ -25,12 +25,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { cn } from "@/lib/utils";
-import { GOLD_PRICE_PER_OUNCE, GRAMS_PER_OUNCE } from "@zakatflow/core";
-import { motion } from "framer-motion";
+import { GRAMS_PER_OUNCE } from "@zakatflow/core";
+import { Explanation, Why } from "./Why";
 
 type WeightUnit = 'grams' | 'ounces' | 'tolas';
 
+const UNIT_NAMES: Record<WeightUnit, string> = { grams: 'gram', ounces: 'ounce', tolas: 'tola' };
 const GRAMS_PER_TOLA = 11.664; // Standard tola weight
 
 interface WeightConverterProps {
@@ -38,8 +38,8 @@ interface WeightConverterProps {
   pricePerOunce: number;
   value: number; // USD value
   onChange: (value: number) => void;
-  isHousehold?: boolean;
-  className?: string;
+  help?: React.ReactNode;
+  why?: { title: string; explanation: string };
 }
 
 export function WeightConverter({
@@ -47,9 +47,11 @@ export function WeightConverter({
   pricePerOunce,
   value,
   onChange,
-  isHousehold = false,
-  className,
+  help,
+  why,
 }: WeightConverterProps) {
+  const id = useId();
+  const symbol = currencySymbol(useCurrency());
   const [unit, setUnit] = useState<WeightUnit>('grams');
   const [weightInput, setWeightInput] = useState('');
   const [isFocused, setIsFocused] = useState(false);
@@ -133,14 +135,6 @@ export function WeightConverter({
     }
   };
 
-  const getUnitLabel = (u: WeightUnit) => {
-    switch (u) {
-      case 'grams': return 'g';
-      case 'ounces': return 'oz';
-      case 'tolas': return 'tola';
-    }
-  };
-
   const pricePerUnit = (() => {
     switch (unit) {
       case 'grams':
@@ -154,45 +148,22 @@ export function WeightConverter({
   })();
 
   return (
-    <div className={cn("space-y-3", className)}>
-      <div className="flex items-center gap-2">
-        <Label className="text-sm font-medium text-foreground">{label}</Label>
-        {isHousehold && (
-          <span className="text-xs text-muted-foreground">(combined household)</span>
-        )}
-      </div>
-      
+    <div className="space-y-2">
+      <label htmlFor={id} className="block font-semibold text-foreground">{label}</label>
       <div className="flex gap-2">
-        {/* Weight Input */}
-        <motion.div 
-          className={cn(
-            "relative flex-1 bg-surface-container-high rounded-t-lg",
-            "border-b-2",
-            isFocused ? "border-primary bg-surface-container-highest" : "border-muted-foreground/30"
-          )}
-          initial={false}
-          animate={isFocused ? { scale: 1.005 } : { scale: 1 }}
-          transition={{ type: "spring", stiffness: 400, damping: 25 }}
-        >
-          <Input
-            type="number"
-            step="0.01"
-            min="0"
-            value={weightInput}
-            onChange={handleWeightChange}
-            onFocus={() => setIsFocused(true)}
-            onBlur={handleBlur}
-            placeholder="Enter weight"
-            className={cn(
-              "pr-2 h-12 text-lg bg-transparent border-0 focus-visible:ring-0 focus-visible:ring-offset-0",
-              "font-mono tabular-nums"
-            )}
-          />
-        </motion.div>
-        
-        {/* Unit Selector */}
+        <input
+          id={id}
+          type="number"
+          step="0.01"
+          min="0"
+          value={weightInput}
+          onChange={handleWeightChange}
+          onFocus={() => setIsFocused(true)}
+          onBlur={handleBlur}
+          className="h-[52px] min-w-0 flex-1 rounded-lg border border-input bg-card px-4 text-lg tabular-nums text-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring"
+        />
         <Select value={unit} onValueChange={(v) => handleUnitChange(v as WeightUnit)}>
-          <SelectTrigger aria-label={`${label} weight unit`} className="w-24 h-12">
+          <SelectTrigger aria-label={`Unit of weight for ${label.toLowerCase()}`} className="h-[52px] w-32 rounded-lg bg-card">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -202,22 +173,14 @@ export function WeightConverter({
           </SelectContent>
         </Select>
       </div>
-      
-      {/* Live price calculation */}
-      <div className="flex items-center justify-between text-sm">
-        <span className="text-muted-foreground">
-          @ ${pricePerUnit.toFixed(2)}/{getUnitLabel(unit)}
-        </span>
-        {value > 0 && (
-          <motion.span 
-            className="font-medium text-primary"
-            initial={{ opacity: 0, y: -5 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
-            ≈ ${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-          </motion.span>
-        )}
-      </div>
+      {why ? (
+        <Why text={help} about={label} className="text-muted-foreground"><Explanation {...why} /></Why>
+      ) : help && <p className="text-muted-foreground">{help}</p>}
+      {value > 0 && (
+        <p>
+          {symbol}{value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}, at {symbol}{pricePerUnit.toFixed(2)} a {UNIT_NAMES[unit]}
+        </p>
+      )}
     </div>
   );
 }

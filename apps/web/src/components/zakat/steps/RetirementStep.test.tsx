@@ -25,7 +25,6 @@ import { RetirementStep } from './RetirementStep';
 vi.mock('../AssetStepWrapper', () => ({
   AssetStepWrapper: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
-vi.mock('../WhyTooltip', () => ({ WhyTooltip: () => null }));
 vi.mock('@/components/ui/slider', () => ({ Slider: () => null }));
 
 let latest: ZakatFormData;
@@ -37,6 +36,47 @@ function Harness({ initial }: { initial: Partial<ZakatFormData> }) {
 }
 
 const ageSwitch = () => screen.getByRole('switch', { name: /over 59/i });
+
+describe('RetirementStep for a method that counts the share of the fund', () => {
+  it('asks nothing about age or access, and shows the share', () => {
+    render(<Harness initial={{ madhab: 'uk_nzf', fourOhOneKVestedBalance: 100000 }} />);
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    expect(screen.getByText(/\$27,000.*27% of the balance/)).toBeInTheDocument();
+    expect(calculateZakat(latest).zakatDue).toBeCloseTo(675);
+  });
+});
+
+describe('RetirementStep in the UK', () => {
+  const pension = () => screen.getByTestId('pension-equity');
+
+  it('counts a pension by fund type and hides US accounts', () => {
+    render(<Harness initial={{ currency: 'GBP', madhab: 'uk_nzf' }} />);
+    fireEvent.change(pension(), { target: { value: '100000' } });
+    expect(screen.getByText(/£27,000.*27% of the value/)).toBeInTheDocument();
+    expect(screen.queryByText('Roth IRA')).not.toBeInTheDocument();
+    expect(calculateZakat(latest).netZakatableWealth).toBeCloseTo(27000);
+  });
+
+  it('warns when the method leaves pensions out', () => {
+    render(<Harness initial={{ currency: 'GBP', madhab: 'hanafi' }} />);
+    fireEvent.change(pension(), { target: { value: '100000' } });
+    expect(screen.getByText(/will be left out/)).toBeInTheDocument();
+    expect(calculateZakat(latest).unassessedAssets).toHaveLength(1);
+  });
+
+  it('keeps amounts from the other country in sight, because they still count', () => {
+    const { unmount } = render(<Harness initial={{ currency: 'GBP', madhab: 'uk_nzf', fourOhOneKVestedBalance: 500 }} />);
+    expect(screen.getByText('US retirement accounts')).toBeInTheDocument();
+    unmount();
+    render(<Harness initial={{ currency: 'USD', pensionFunds: { equity: 500 } }} />);
+    expect(pension()).toBeInTheDocument();
+  });
+
+  it('shows no UK questions for the US', () => {
+    render(<Harness initial={{ madhab: 'bradford' }} />);
+    expect(screen.queryByTestId('pension-equity')).not.toBeInTheDocument();
+  });
+});
 
 describe('RetirementStep over-59½ switch', () => {
   it('changes the Zakat total and the amount shown', () => {
@@ -56,11 +96,19 @@ describe('RetirementStep over-59½ switch', () => {
   });
 
   it.each([
-    ['bradford', /30% of what you put in is Zakatable/],
-    ['hanafi', /Always accessible, fully Zakatable/],
+    ['bradford', /30% of what you put in counts/],
+    ['hanafi', /at any time, so it counts in full/],
   ] as const)('describes Roth contributions at the rate %s uses', (madhab, text) => {
     render(<Harness initial={{ madhab }} />);
     expect(screen.getByText(text)).toBeInTheDocument();
+  });
+
+  it('says that Roth earnings are counted without tax from 59½, and for whom', () => {
+    render(<Harness initial={{ madhab: 'amja', rothIRAEarnings: 10000 }} />);
+    expect(screen.queryByText(/No tax or penalty is deducted/)).not.toBeInTheDocument();
+    fireEvent.click(ageSwitch());
+    expect(screen.getByText(/No tax or penalty is deducted, if your first Roth IRA is at least 5 years old/)).toBeInTheDocument();
+    expect(calculateZakat(latest).totalAssets).toBe(10000);
   });
 
   it('asks about the first year of access only for Bradford over 59½, and applies it', () => {

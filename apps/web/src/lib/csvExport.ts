@@ -15,17 +15,19 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZakatReport } from "@zakatflow/core";
+import { getSubtotalNote } from "@/lib/region";
+import { formatCurrency, ZakatReport } from "@zakatflow/core";
 import type { CalculatedAssetCategory, AssetItem } from "@zakatflow/core";
 import { format } from "date-fns";
 import { saveAs } from "file-saver";
-import { getLiabilityRows, getReportAssets, type ReportAssetKey } from "@/lib/reportRows";
+import { getLiabilityRows, getPastYearsNote, getReportAssets, getReportSum, type ReportAssetKey } from "@/lib/reportRows";
 import { getAssetRuleExplanations, getMethodologyDisplayName } from "@zakatflow/core";
 
 export interface MetalPricesForExport {
     goldPrice: number;
     silverPrice: number;
-    lastUpdated?: Date | null;
+    /** The day the prices are from (YYYY-MM-DD), or null for the backup prices. */
+    lastUpdated: string | null;
 }
 
 export function generateCSV(
@@ -65,18 +67,26 @@ export function generateCSV(
     // 2. Summary Section
     rows.push(["CALCULATION SUMMARY"]);
     rows.push(["Metric", "Value", "Notes"]);
-    rows.push(["Total Gross Assets", money(totalAssets), "All assets before deductions/exemptions"]);
+    const { entered, notCounted } = getReportSum(calculations);
+    rows.push(["Assets Entered", money(entered), "Everything you entered"]);
+    rows.push(["Not Counted", money(notCounted), "Left out by your method"]);
+    rows.push(["Assets Counted", money(totalAssets), "Assets entered minus the amount not counted"]);
     rows.push(["Total Liabilities", money(totalLiabilities), "Deductible debts/expenses"]);
     rows.push(["Net Zakatable Wealth", money(netZakatableWealth), "Wealth subject to Zakat"]);
-    rows.push(["Zakat Due", money(zakatDue), "2.5% of Net Zakatable Wealth"]);
+    rows.push(["Zakat Due", money(zakatDue), `${Number((calculations.zakatRate * 100).toFixed(3))}% of Net Zakatable Wealth`]);
+    const pastYearsNote = getPastYearsNote(calculations, amount => formatCurrency(amount, currency));
+    if (pastYearsNote) rows.push(["Past Years", money(calculations.pastYears?.zakat), safe(pastYearsNote)]);
+    const subtotalNote = getSubtotalNote(calculations, amount => formatCurrency(amount, currency));
+    if (subtotalNote) rows.push(["Note", "", safe(subtotalNote)]);
     rows.push([]);
 
     // 2.5. Market Prices (if available)
     if (metalPrices) {
         rows.push(["MARKET PRICES USED"]);
-        rows.push(["Metal", "Price per Troy Ounce (USD)", "Last Updated"]);
-        rows.push(["Gold", money(metalPrices.goldPrice), safe(metalPrices.lastUpdated ? format(metalPrices.lastUpdated, "PPpp") : "Default")]);
-        rows.push(["Silver", money(metalPrices.silverPrice), safe(metalPrices.lastUpdated ? format(metalPrices.lastUpdated, "PPpp") : "Default")]);
+        const priceDate = safe(metalPrices.lastUpdated ?? "Approximate: current prices could not be loaded");
+        rows.push(["Metal", `Price per Troy Ounce (${currency || "USD"})`, "Price Date"]);
+        rows.push(["Gold", money(metalPrices.goldPrice), priceDate]);
+        rows.push(["Silver", money(metalPrices.silverPrice), priceDate]);
         rows.push([]);
     }
 

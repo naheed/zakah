@@ -90,6 +90,32 @@ describe('assumptions stated in results', () => {
     });
 });
 
+it.each([
+    ['bradford', '30% (underlying zakatable company assets (AAOIFI proxy)). Your $40,000 in stocks counts as $12,000'],
+    ['qaradawi', '30% (underlying zakatable company assets (AAOIFI proxy)). Your $40,000 in stocks counts as $12,000'],
+    ['amja', '0% (income/dividends only). Your $40,000 in stocks counts as $0'],
+    ...['hanafi', 'shafii', 'maliki', 'hanbali', 'tahir_anwar'].map(madhab => [madhab, null] as const),
+] as const)('explains how %s counts stocks held long term', async (madhab, sentence) => {
+    const { text } = await call('calculate_zakat', { cash: 25000, stocks: 40000, madhab });
+    if (sentence) expect(text).toContain(`values passive stock investments at ${sentence} for Zakat purposes.`);
+    else expect(text).not.toContain('values passive stock investments');
+    expect((await call('calculate_zakat', { cash: 25000, madhab })).text).not.toContain('values passive stock investments');
+});
+
+it('says that under 59½ was assumed for any retirement amounts, even equal ones', async () => {
+    const accounts = ['retirement_total', 'four_oh_one_k', 'traditional_ira', 'roth_ira_earnings'];
+    const inputs = [
+        ...accounts.map(account => ({ [account]: 30000 })),
+        { four_oh_one_k: 30000, traditional_ira: 30000 }, { traditional_ira: 30000, roth_ira_earnings: 30000 },
+        { four_oh_one_k: 60000, traditional_ira: 30000, roth_ira_earnings: 30000 },
+    ];
+    for (const input of inputs) {
+        const ask = async (more: object) => (await call('calculate_zakat', { cash: 25000, madhab: 'bradford', ...input, ...more })).text;
+        expect(await ask({}), JSON.stringify(input)).toContain('assessed as if the user is under 59½');
+        expect(await ask({ over_59_half: false })).not.toContain('assessed as if');
+    }
+});
+
 it('gives every client the rules without the ChatGPT plugin', async () => {
     const instructions = client.getInstructions()!;
     expect(instructions.length).toBeLessThanOrEqual(512);

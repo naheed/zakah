@@ -16,16 +16,14 @@
  */
 
 import { useState, useRef, useCallback } from "react";
-import { UploadSimple, FileDoc, Image, SpinnerGap, CheckCircle, WarningCircle, Sparkle, FolderOpen } from "@phosphor-icons/react";
+import { SpinnerGap } from "@phosphor-icons/react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/runtimeClient";
-import { ZakatFormData } from "@zakatflow/core";
-import { UploadedDocument, fieldDisplayNames } from "@zakatflow/core";
-import { motion, AnimatePresence } from "framer-motion";
+import { ZakatFormData, formatCurrency } from "@zakatflow/core";
+import { UploadedDocument } from "@zakatflow/core";
 import { cn } from "@/lib/utils";
 import { ExtractionReview } from "./ExtractionReview";
 import { ExtractionLineItem } from "@/hooks/useDocumentParsingV2";
-import { AccountChip } from "./AccountChip";
 import { AssetAccount, AssetLineItem } from "@/types/assets";
 import { extractionNotice, mapExtractionToFormData } from "@/lib/accountImportMapper";
 import { Button } from "@/components/ui/button";
@@ -46,7 +44,6 @@ interface DocumentUploadProps {
   onAccountSelected?: (account: AccountWithLineItems) => void;
   acceptedTypes?: string;
   label?: string;
-  description?: string;
 }
 
 type UploadStatus = "idle" | "uploading" | "processing" | "reviewing" | "success" | "error";
@@ -78,15 +75,13 @@ export function DocumentUpload({
   allAccounts = [],
   onAccountSelected,
   acceptedTypes = ".pdf,.png,.jpg,.jpeg,.webp",
-  label = "Upload Statement",
-  description = "AI extracts line items from your statement",
+  label = "Choose a statement",
 }: DocumentUploadProps) {
   const [status, setStatus] = useState<UploadStatus>("idle");
   const [reviewData, setReviewData] = useState<ReviewData | null>(null);
   const [lastError, setLastError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const [showCelebration, setShowCelebration] = useState(false);
-  const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
+  const [usedAccountId, setUsedAccountId] = useState<string | null>(null);
   const [showAllAccounts, setShowAllAccounts] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -144,7 +139,6 @@ export function DocumentUpload({
     setStatus("uploading");
     setReviewData(null);
     setLastError(null);
-    setShowCelebration(false);
 
     try {
       const base64 = await fileToBase64(file);
@@ -220,13 +214,11 @@ export function DocumentUpload({
 
     // Show success state
     setStatus("success");
-    setShowCelebration(true);
-    setTimeout(() => setShowCelebration(false), 2000);
 
     toast({
-      title: "Document processed",
+      title: "Amounts added",
       description: extractionNotice(confirmed.lineItems, confirmed.accountType)
-        ?? `Data extracted from ${confirmed.institutionName}`,
+        ?? `From ${confirmed.institutionName}`,
     });
   };
 
@@ -263,248 +255,68 @@ export function DocumentUpload({
     );
   }
 
-  const getStatusIcon = () => {
-    switch (status) {
-      case "uploading":
-      case "processing":
-        return <SpinnerGap className="w-5 h-5 animate-spin" weight="bold" />;
-      case "success":
-        return (
-          <motion.div
-            initial={{ scale: 0, rotate: -180 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{ type: "spring", stiffness: 200, damping: 15 }}
-          >
-            <CheckCircle className="w-5 h-5 text-success" weight="fill" />
-          </motion.div>
-        );
-      case "error":
-        return <WarningCircle className="w-5 h-5 text-destructive" weight="fill" />;
-      default:
-        return <UploadSimple className="w-5 h-5" weight="bold" />;
-    }
-  };
+  const isBusy = status === "uploading" || status === "processing";
+  const buttonText = status === "uploading" ? "Uploading..."
+    : status === "processing" ? "Reading your statement..."
+      : status === "success" ? "Choose another statement"
+        : status === "error" ? "Try again"
+          : label;
 
-  const getStatusText = () => {
-    switch (status) {
-      case "uploading":
-        return "Uploading...";
-      case "processing":
-        return "Extracting data with AI...";
-      case "success":
-        return "Upload another document";
-      case "error":
-        return "Try again";
-      default:
-        return label;
-    }
+  const visibleAccounts = showAllAccounts ? allAccounts : existingAccounts;
+  const pickAccount = (account: AccountWithLineItems) => {
+    onAccountSelected?.(account);
+    setUsedAccountId(account.id);
   };
 
   return (
-    <div className="space-y-4">
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept={acceptedTypes}
-        onChange={handleFileSelect}
-        className="hidden"
-      />
-
-      {/* Existing Accounts Selection */}
-      {(existingAccounts.length > 0 || allAccounts.length > 0) && (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-medium text-muted-foreground">Use an existing account:</p>
-            {allAccounts.length > existingAccounts.length && (
-              <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={showAllAccounts}
-                  onChange={(e) => setShowAllAccounts(e.target.checked)}
-                  className="rounded border-border"
-                />
-                Show all ({allAccounts.length})
-              </label>
-            )}
-          </div>
-
-          {(() => {
-            const visibleAccounts = showAllAccounts ? allAccounts : existingAccounts;
-            return visibleAccounts.length > 0 ? (
-              <>
-                <div className="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1">
-                  {visibleAccounts.map(account => (
-                    <AccountChip
-                      key={account.id}
-                      name={account.name || 'Unnamed Account'}
-                      institutionName={account.institution_name}
-                      balance={account.balance || 0}
-                      updatedAt={account.updated_at || account.created_at}
-                      selected={selectedAccountId === account.id}
-                      onClick={() => {
-                        setSelectedAccountId(selectedAccountId === account.id ? null : account.id);
-                      }}
-                    />
-                  ))}
+    <div className="space-y-6">
+      {allAccounts.length > 0 && (
+        <div>
+          <p className="font-semibold text-foreground">Your saved accounts</p>
+          <ul>
+            {visibleAccounts.map(account => (
+              <li key={account.id} className="flex min-h-14 items-center justify-between gap-4 border-b border-border py-3">
+                <div>
+                  <p className="text-foreground">{account.name || "Account without a name"}</p>
+                  <p className="text-sm text-muted-foreground">{formatCurrency(account.balance || 0)}</p>
                 </div>
-
-                {/* Use Selected Button */}
-                {selectedAccountId && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                  >
-                    <Button
-                      onClick={() => {
-                        const account = visibleAccounts.find(a => a.id === selectedAccountId);
-                        if (account && onAccountSelected) {
-                          onAccountSelected(account);
-                          toast({
-                            title: 'Account imported',
-                            description: `Values from ${account.name} added to calculation`,
-                          });
-                          setSelectedAccountId(null);
-                          setStatus('success');
-                          setShowCelebration(true);
-                          setTimeout(() => setShowCelebration(false), 2000);
-                        }
-                      }}
-                      className="w-full"
-                    >
-                      <FolderOpen className="w-4 h-4 mr-2" />
-                      Use {visibleAccounts.find(a => a.id === selectedAccountId)?.name}
-                    </Button>
-                  </motion.div>
-                )}
-              </>
-            ) : (
-              <p className="text-xs text-muted-foreground italic">No matching accounts found. Try "Show all" or upload a new document.</p>
-            );
-          })()}
-
-          {/* Divider */}
-          <div className="flex items-center gap-3 text-xs text-muted-foreground">
-            <div className="flex-1 border-t border-dashed border-border" />
-            <span>or upload new</span>
-            <div className="flex-1 border-t border-dashed border-border" />
-          </div>
+                <Button
+                  variant="link"
+                  className="px-0 font-normal underline"
+                  disabled={usedAccountId === account.id}
+                  aria-label={`Use ${account.name || "account without a name"}`}
+                  onClick={() => pickAccount(account)}
+                >
+                  {usedAccountId === account.id ? "Added" : "Use"}
+                </Button>
+              </li>
+            ))}
+          </ul>
+          {!showAllAccounts && allAccounts.length > existingAccounts.length && (
+            <Button variant="link" className="px-0 font-normal underline" onClick={() => setShowAllAccounts(true)}>
+              Show all {allAccounts.length} accounts
+            </Button>
+          )}
         </div>
       )}
 
-      <motion.div
-        onClick={handleClick}
+      <div
         onDragEnter={handleDragEnter}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        className={cn(
-          "border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors relative overflow-hidden",
-          status === "idle" || status === "success"
-            ? "border-border hover:border-primary hover:bg-primary/5"
-            : "",
-          status === "uploading" || status === "processing"
-            ? "border-primary bg-primary/5 pointer-events-none"
-            : "",
-          status === "error"
-            ? "border-destructive bg-destructive/5"
-            : "",
-          isDragging
-            ? "border-primary bg-primary/10 border-solid"
-            : ""
-        )}
-        initial={false}
-        animate={{
-          scale: isDragging ? 1.02 : 1,
-        }}
-        transition={{ type: "spring", stiffness: 300, damping: 20 }}
+        className={cn("space-y-3 rounded-lg border border-dashed p-6 text-center", isDragging ? "border-primary bg-primary/5" : "border-input")}
       >
-        {/* Success Celebration Overlay */}
-        <AnimatePresence>
-          {showCelebration && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="absolute inset-0 pointer-events-none"
-            >
-              <motion.div
-                initial={{ scale: 0.8, opacity: 0 }}
-                animate={{ scale: 1.5, opacity: 0 }}
-                transition={{ duration: 0.8 }}
-                className="absolute inset-0 bg-tertiary/20 rounded-xl"
-              />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: [0, 1.2, 1] }}
-                  transition={{ duration: 0.5, times: [0, 0.6, 1] }}
-                >
-                  <Sparkle className="w-8 h-8 text-tertiary" weight="fill" />
-                </motion.div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <div className="flex flex-col items-center gap-2 relative z-10">
-          <motion.div
-            className={cn(
-              "w-12 h-12 rounded-full flex items-center justify-center transition-colors",
-              status === "idle" || status === "success" ? "bg-muted" : "",
-              status === "uploading" || status === "processing" ? "bg-primary/20" : "",
-              status === "error" ? "bg-destructive/20" : "",
-              isDragging ? "bg-primary/20" : ""
-            )}
-            animate={{
-              scale: isDragging ? 1.1 : 1,
-              y: isDragging ? -4 : 0,
-            }}
-            transition={{ type: "spring", stiffness: 300, damping: 20 }}
-          >
-            {getStatusIcon()}
-          </motion.div>
-
-          <div>
-            <motion.p
-              className="font-medium text-foreground"
-              animate={{ y: isDragging ? -2 : 0 }}
-            >
-              {isDragging ? "Drop to upload" : getStatusText()}
-            </motion.p>
-            <p className="text-sm text-muted-foreground mt-1">{description}</p>
-          </div>
-
-          <div className="flex items-center gap-2 text-xs text-muted-foreground mt-2">
-            <FileDoc className="w-3 h-3" weight="fill" />
-            <span>PDF</span>
-            <span className="text-border">•</span>
-            <Image className="w-3 h-3" weight="fill" />
-            <span>PNG, JPG, WebP</span>
-          </div>
-
-          <p className="text-xs text-muted-foreground mt-3 max-w-xs mx-auto">
-            You'll review extracted values before adding to your calculation.
-          </p>
-        </div>
-      </motion.div>
-
-      {/* Error message */}
-      <AnimatePresence>
-        {status === "error" && lastError && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            className="bg-destructive/10 border border-destructive/30 rounded-lg p-3"
-          >
-            <div className="flex items-start gap-2">
-              <WarningCircle className="w-4 h-4 text-destructive mt-0.5 shrink-0" weight="fill" />
-              <p className="text-sm text-destructive">{lastError}</p>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        <input ref={fileInputRef} type="file" accept={acceptedTypes} onChange={handleFileSelect} className="hidden" aria-label={label} />
+        <Button variant="outline" className="h-12" onClick={handleClick} disabled={isBusy}>
+          {isBusy && <SpinnerGap className="animate-spin" />}
+          {buttonText}
+        </Button>
+        <p className="text-sm text-muted-foreground">
+          PDF, PNG, JPG or WebP. AI reads the amounts, and you check them before we add them.
+        </p>
+        {status === "error" && lastError && <p role="alert" className="text-destructive">{lastError}</p>}
+      </div>
     </div>
   );
 }
