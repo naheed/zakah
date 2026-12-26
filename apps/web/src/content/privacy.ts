@@ -33,10 +33,11 @@ export interface SectionContent {
 
 export const privacyHighlights: string[] = [
     "What you enter is encrypted in your browser, with a key that stays there",
-    "What you save to your account is encrypted before it leaves your browser. We keep the key for you, unless you choose to hold it yourself",
+    "What you save to your account is encrypted before it leaves your browser. The key to your Zakat reports stays in that browser. For everything else we keep the key for you, unless you choose to hold it yourself",
     "Without an account, closing your browser clears the key, so an unfinished calculation can no longer be read",
     "AI reads the documents you upload. The file is not kept, only the amounts",
-    "Calculations made through ChatGPT, Claude or another AI assistant are never saved to a database. We may keep anonymized, rounded totals",
+    "When you use ChatGPT, Claude or another AI assistant, we save an anonymized usage record with rounded totals. We don't save the exact amounts from the chat",
+    "If you open a report link from an assistant and are signed in, or sign in afterwards, we save that report to your account, encrypted",
 ];
 
 export const privacySections: SectionContent[] = [
@@ -60,7 +61,7 @@ export const privacySections: SectionContent[] = [
             },
             {
                 title: "2.2 Financial Data You Enter",
-                content: "When you use the calculator, you provide financial information including asset values, liabilities, and other data needed to calculate Zakat. This data is encrypted in your browser, with a key that we keep for you or that only you hold. See Section 5 for details."
+                content: "When you use the calculator, you provide financial information including asset values, liabilities, and other data needed to calculate Zakat. This data is encrypted in your browser. Section 5 says who holds the key."
             },
             {
                 title: "2.3 Uploaded Documents (AI Parsing)",
@@ -84,7 +85,7 @@ export const privacySections: SectionContent[] = [
             },
             {
                 title: "2.5 Usage Data",
-                content: "We may collect anonymized usage analytics to improve the Service, including pages visited and feature usage patterns. Our website host, Lovable, measures this for us, along with loading times and errors. The amounts you enter and the names of your accounts are not part of it."
+                content: "We may collect anonymized usage analytics to improve the Service, including pages visited, clicks and feature usage patterns. Our website host, Lovable, measures this for us, along with loading times and errors. If you came from a link, it also records where the link was, such as ChatGPT or Claude. The amounts you enter and the names of your accounts are not part of it."
             },
             {
                 content: "While you use the calculator, your current session data (form values and extracted document values) is stored in your browser's localStorage. This data is:",
@@ -113,13 +114,13 @@ export const privacySections: SectionContent[] = [
                 title: "3.1 Anonymous Usage Metrics",
                 content: `We collect anonymous, aggregate statistics to display social proof on our landing page (e.g., "1,234 calculations completed"). This data:`,
                 listItems: [
-                    "Is fully anonymous — we use a cryptographically hashed session ID that cannot be reversed or linked to you",
+                    "Holds no name, email or account ID — we use a one-way code made from a random session ID",
                     "Is anonymized immediately — we strictly retain only rounded totals (assets rounded to nearest $1,000, Zakat to nearest $100)",
-                    "Is not linked to your account — even if you're signed in, this data cannot identify you",
+                    "Is not linked to your account, with one exception — if you make an invite link in the same browser tab, the link is stored with the same code. If you are signed in, the rounded record of that calculation could then be matched to your account. Deleting your account removes this connection",
                     "Records only the date and time and where the calculation was made (our website or an AI assistant) — no IP address or browser information",
-                    "Is deduplicated per session per day — recalculating doesn't inflate numbers, and a report opened from an AI assistant is not counted again"
+                    "Is deduplicated per session per day — recalculating doesn't inflate numbers. A report opened from an AI assistant is normally not counted again, but it can be if you sign in after opening it"
                 ],
-                note: "This anonymous data helps demonstrate the utility of our tool to new visitors while maintaining complete privacy for all users."
+                note: "This data shows new visitors how much the tool is used."
             },
             {
                 title: "3.2 Referral Tracking",
@@ -163,15 +164,16 @@ export const privacySections: SectionContent[] = [
                     "The calculation result is returned to the assistant for display",
                     "Single calculations: Your financial inputs are discarded as soon as the response is sent",
                     "Step-by-step calculations: The amounts you enter are held temporarily in server memory so that you can add to them or correct them. See Section 4a.2 for when they are removed",
-                    "In both cases, your raw financial inputs are never written to a database. We keep only an anonymized, rounded total for our usage statistics (see Section 4a.2)"
+                    "In both cases, our MCP server never writes your raw financial inputs to a database. We do save an anonymized record with rounded totals for our usage statistics (see Section 4a.2)",
+                    "If you open the report link on our website, the report is handled like any other calculation there, and can be saved to your account (see Section 4a.7)"
                 ],
                 note: "Important: When your assistant sends data to ZakatFlow, it leaves that provider's infrastructure. Our privacy protections (described below) apply to the data we receive, and the provider's own privacy policy applies to your conversation with the assistant. This is the 'privacy gap' you should be aware of."
             },
             {
                 title: "4a.2 What We Store",
-                content: "We store the following data from AI assistant interactions:",
+                content: "We do store analytics from AI assistants. This is everything we keep from the chat itself:",
                 listItems: [
-                    "Anonymized Usage Totals: For each estimate or comparison, we record the date and time, which assistant it came from, your total assets rounded to the nearest $1,000 and your Zakat due rounded to the nearest $100. For a comparison, these are the totals for the first method compared. We add these to the usage totals shown on our website. A one-way code stops the same conversation from being counted twice in a day. It is made from the anonymized conversation ID if your assistant sends one, or otherwise from the amounts and a random key that we never store. Without a conversation ID, an estimate with different amounts can be counted again on the same day. The code cannot be used to identify you.",
+                    "Anonymized Usage Records: For each estimate or comparison, we save a record in our database with the date and time, which assistant it came from, your total assets rounded to the nearest $1,000 and your Zakat due rounded to the nearest $100. For a comparison, these are the totals for the first method compared. We add these to the usage totals shown on our website. A one-way code stops the same conversation from being counted twice in a day. It is made from the anonymized conversation ID if your assistant sends one, or otherwise from the amounts and a random key that we never store. Without a conversation ID, an estimate with different amounts can be counted again on the same day. The record holds no name, email or account ID. A step-by-step calculation is counted when you open its report on our website, as described in Section 3.1.",
                     "Operational Logs: Our hosting provider (Google Cloud) keeps standard request logs, such as time, path and the connecting IP address. These logs do not contain your financial inputs.",
                     "Step-by-Step Sessions: If you build a calculation step by step, the amounts are held in server memory only and are not written to a database. A session expires 30 minutes after its last change and can no longer be opened. The expired amounts are cleared from memory the next time the server handles a step-by-step session, or when it restarts."
                 ]
@@ -179,16 +181,16 @@ export const privacySections: SectionContent[] = [
             {
                 title: "4a.3 What We Do NOT Store or Do",
                 listItems: [
-                    "We do NOT save your raw financial inputs (cash, investments, debts, etc.) to a database or write them to our logs",
+                    "We do NOT save the exact amounts you give in the chat (cash, investments, debts, etc.) to a database or write them to our logs",
                     "We do NOT use your data to train any AI models",
                     "We do NOT sell, share, or rent your data to third parties",
                     "We do NOT use IP addresses, browser, or device information to identify or profile you",
-                    "We do NOT link AI assistant calculations to any ZakatFlow web account"
+                    "We do NOT ask your assistant for your name, email or ZakatFlow account, and we don't connect the usage records from chats to an account. A report that you open on our website while signed in is different: we save it to your account (see Section 4a.7)"
                 ]
             },
             {
                 title: "4a.4 Session Data Deletion",
-                content: "We keep no user record or saved calculations from AI assistants, so there is nothing to delete after a session expires. To delete the conversation itself, use your assistant's own settings. For any other request, contact privacy@vora.dev. Anonymized aggregate analytics (rounded totals) cannot be deleted as they contain no personally identifiable information."
+                content: "Our MCP server keeps no user record or saved calculations, so there is nothing to delete there after a session expires. If you opened a report on our website while signed in, or signed in afterwards, delete it from Reports or in Settings, like any other saved report. To delete the conversation itself, use your assistant's own settings. For any other request, contact privacy@vora.dev. We can't delete the anonymized usage records for one person, because they don't say whose they are."
             },
             {
                 title: "4a.5 Source Tracking",
@@ -202,6 +204,17 @@ export const privacySections: SectionContent[] = [
                     "Links do not expire, and we cannot revoke one after it has been shared",
                     "Opening a link sends the full address, including the amounts, to our website host so that the page can load. The page then removes the amounts from the address bar, and we leave them out of our analytics",
                     "The link also stays in your conversation with the assistant until you delete that conversation"
+                ]
+            },
+            {
+                title: "4a.7 Opening a Report and Signing In",
+                content: "When you open a report link, the calculation moves from the chat to our website, and the rest of this policy applies to it:",
+                listItems: [
+                    "Not signed in: The report, with its amounts, is saved in your browser only, encrypted (see Section 5.1)",
+                    "Signed in: The report is saved to your ZakatFlow account automatically, encrypted (see Section 5.2). You don't have to press a button",
+                    "Signing in afterwards: The report that is open in your browser is saved to your account when you see it again after signing in. From then on it is part of your account, like a report you made on our website",
+                    "Someone else's link: If you open a link from another person while you are signed in, that report is saved to your account too. You can delete it from Reports",
+                    "What we don't connect: Your account doesn't say that a report came from an assistant, and we don't add the usage record from the chat to it"
                 ]
             }
         ]
@@ -224,17 +237,19 @@ export const privacySections: SectionContent[] = [
             },
             {
                 title: "5.2 Who Holds the Key",
-                content: "What you save to your account is encrypted. You choose in Settings who holds the key:",
+                content: "What you save to your account is encrypted. Zakat reports have a key of their own. For everything else, such as accounts, bank connections and donations, you choose in Settings who holds the key:",
                 listItems: [
                     "We keep the key for you (default): Your encryption key is stored in our database, protected by strict Row-Level Security (RLS), and it opens your data when you sign in. You don't need a recovery phrase.",
                     "Only you hold the key: Your encryption key is locked with a 12-word recovery phrase that only you know. Our servers never see the unlocked key, so we cannot read your data.",
+                    "Zakat reports: The key is made in your browser and stays there, whichever option you choose. We don't have it, so we cannot read your reports, and they open only in the browser that saved them.",
+                    "On this device only: If you choose to keep your data on this device, your accounts and donations stay in your browser. Zakat reports that you see while signed in are still saved to your account, encrypted with the key in your browser.",
                     "Encryption Standard: All saved data uses AES-256-GCM symmetric encryption, whoever holds the key.",
                     "What's Encrypted: Calculation names, asset values, Zakat amounts, saved accounts and statements, bank connection data, donations, and your Zakat year dates. Record ids, the times when records were saved, the currency, the calendar type, and how an account was added are not encrypted.",
                     "Device-Specific Keys: Keys are generated client-side and handled in memory for maximum security."
                 ]
             }
         ],
-        warning: "Losing access: If we keep the key for you, we can help you get back into your account. If only you hold the key and you lose your recovery phrase, your data is permanently lost. We cannot reset the phrase or recover the data. Most people should let us keep the key. Hold it yourself only if you can store the phrase safely, for example in a password manager.",
+        warning: "Losing access: If you clear your browser's data, or use another browser, the Zakat reports you saved to your account can't be opened, so download the ones you need. For everything else: if we keep the key for you, we can help you get back into your account. If only you hold the key and you lose your recovery phrase, your data is permanently lost. We cannot reset the phrase or recover the data. Most people should let us keep the key. Hold it yourself only if you can store the phrase safely, for example in a password manager.",
     },
     {
         id: "sharing",
@@ -256,8 +271,8 @@ export const privacySections: SectionContent[] = [
                 title: "6.2 Service Providers",
                 content: "We use the following third-party services:",
                 listItems: [
-                    "Google Cloud / Gemini AI: Document processing and data extraction",
-                    "Supabase: Database and authentication infrastructure",
+                    "Google Cloud / Gemini AI: Document processing and data extraction, and hosting for the MCP server that AI assistants use",
+                    "Supabase: Database and authentication infrastructure, including the usage records",
                     "Google OAuth: Authentication provider",
                     "Plaid: Banking connectivity (if enabled by you)",
                     "Lovable: Website hosting, and basic usage and performance measurements"
@@ -281,13 +296,13 @@ export const privacySections: SectionContent[] = [
                     "Right to Delete: Delete your data directly in Settings, or request deletion by contacting us",
                     "Right to Correct: Request correction of inaccurate personal data we maintain about you",
                     "Right to Opt-Out of Sale/Sharing: We do not sell or share personal information, so this right does not apply",
-                    "Right to Limit Use of Sensitive Personal Information: Your financial data is encrypted and used only to provide the Service",
+                    "Right to Limit Use of Sensitive Personal Information: Your financial data is used only to provide the Service and to keep the rounded usage records described in Sections 3.1 and 4a.2",
                     "Right to Non-Discrimination: We will not discriminate against you for exercising any of these rights"
                 ]
             },
             {
                 title: "7.2 Sensitive Personal Information",
-                content: "We collect financial information which may be considered sensitive personal information under CPRA. This information is used solely to calculate your Zakat obligation and is encrypted before storage. We do not use sensitive personal information for purposes other than providing the Service."
+                content: "We collect financial information which may be considered sensitive personal information under CPRA. We use it to calculate your Zakat, and we encrypt what you save. We also keep usage records with rounded totals, which are not encrypted and hold no name, email or account ID (see Sections 3.1 and 4a.2). We do not use sensitive personal information for any other purpose."
             },
             {
                 title: "7.3 How to Exercise Your Rights",
@@ -296,7 +311,7 @@ export const privacySections: SectionContent[] = [
                     "Delete All Data: Go to Settings, Your data, \"Delete all data\" to remove everything you saved while keeping your account",
                     "Delete Account: Go to Settings, Your data, \"Delete account\" to permanently delete your account and all associated data"
                 ],
-                note: "For other requests or if you prefer, contact us at naheed@vora.dev. We will respond to verifiable requests within 45 days. If we need more time (up to 90 days total), we will notify you."
+                note: "For other requests or if you prefer, contact us at privacy@vora.dev. We will respond to verifiable requests within 45 days. If we need more time (up to 90 days total), we will notify you."
             },
             {
                 title: "7.4 Verification Process",
@@ -318,7 +333,7 @@ export const privacySections: SectionContent[] = [
             "Saved Calculations: Encrypted, and retained until you delete them or delete your account",
             "Uploaded Documents: Processed in memory only; not retained after extraction (typically seconds). Only anonymized log entries remain (see Section 2.3)",
             "Document Metadata: Shown during session only; not persisted to storage",
-            "AI Assistant Calculations: Single calculations are discarded as soon as the response is sent. Step-by-step sessions expire 30 minutes after the last change (see Section 4a.2)",
+            "AI Assistant Calculations: Single calculations are discarded as soon as the response is sent. Step-by-step sessions expire 30 minutes after the last change (see Section 4a.2). A report that is saved to your account is kept like any other saved calculation (see Section 4a.7)",
             "Usage Analytics: Anonymized usage records and totals are kept, including after you delete your data or your account (see Section 8.1)"
         ],
         subsections: [
@@ -328,7 +343,7 @@ export const privacySections: SectionContent[] = [
                 listItems: [
                     "Delete All Data: Removes all saved calculations, assets, donations and shared access while keeping your account active",
                     "Delete Account: Permanently deletes your account, profile, and all associated data",
-                    "What We Keep: Anonymized usage records and totals, such as rounded assets and Zakat and the number of referrals. They contain no name, email or account ID. When you delete your account, we also replace your invite code, so these records can't be linked to you."
+                    "What We Keep: Anonymized usage records and totals, such as rounded assets and Zakat and the number of referrals. They contain no name, email or account ID. When you delete your account, we also replace your invite code, so these records can't be linked to you. If you delete your data but keep your account, your invite link and its counts stay with your account."
                 ],
                 note: "Both actions are immediate and irreversible. Local encryption keys stored in your browser are also cleared during deletion."
             },
