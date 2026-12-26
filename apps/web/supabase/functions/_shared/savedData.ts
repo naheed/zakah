@@ -35,6 +35,7 @@ export const HIDDEN_COLUMNS = {
 const PAYLOAD_ONLY = {
   donations: ["currency"],
   zakat_years: ["currency"],
+  asset_snapshots: ["currency"],
 } as const;
 type PayloadOnly<Table> = Table extends keyof typeof PAYLOAD_ONLY ? (typeof PAYLOAD_ONLY)[Table][number] : never;
 

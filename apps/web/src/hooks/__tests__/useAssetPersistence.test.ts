@@ -32,9 +32,9 @@ beforeEach(() => {
 
 const open = () => renderHook(() => useAssetPersistence()).result;
 /** Adds a statement as the upload does. */
-async function add(hook: ReturnType<typeof open>, { bank = 'First Bank', date = '2026-02-28', name = 'Everyday', mask = '4417', amounts = items, type = undefined as string | undefined } = {}) {
+async function add(hook: ReturnType<typeof open>, { bank = 'First Bank', date = '2026-02-28', name = 'Everyday', mask = '4417', amounts = items, type = undefined as string | undefined, currency = 'USD' } = {}) {
     let result!: Awaited<ReturnType<typeof hook.current.persistExtraction>>;
-    await act(async () => { result = await hook.current.persistExtraction(bank, date, amounts, 'liquid-assets', name, mask, type); });
+    await act(async () => { result = await hook.current.persistExtraction(bank, date, amounts, currency, 'liquid-assets', name, mask, type); });
     return result;
 }
 
@@ -54,6 +54,21 @@ it('does not count the same statement twice', async () => {
     await add(hook);
     expect(await add(hook)).toMatchObject({ success: true, skipped: true });
     expect(db.rows('asset_snapshots')).toHaveLength(1);
+});
+
+it('keeps the currency of each statement, and shows earlier ones in dollars', async () => {
+    const hook = open();
+    await add(hook);
+    await add(hook, { bank: 'High Street Bank', currency: 'GBP' });
+    expect((await hook.current.fetchAccounts()).map(({ institution_name, currency }) => [institution_name, currency]).sort())
+        .toEqual([['First Bank', 'USD'], ['High Street Bank', 'GBP']]);
+    expect(JSON.stringify(db.tables)).not.toContain('GBP');
+
+    // The same amounts in another currency are a correction
+    expect(await add(hook, { currency: 'GBP' })).toMatchObject({ skipped: false });
+
+    db.tables.asset_snapshots = [{ id: 'old', account_id: 'before', statement_date: '2026-01-31', total_value: 5, created_at: '2026-02-01T00:00:00Z' }];
+    expect(await hook.current.fetchSnapshots('before')).toEqual([expect.objectContaining({ total_value: 5, currency: 'USD' })]);
 });
 
 it('saves a correction of the same statement, and uses it from then on', async () => {

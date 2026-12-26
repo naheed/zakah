@@ -24,6 +24,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useZakatPersistence } from "@/hooks/useZakatPersistence";
 import { getPrimaryUrl } from "@/lib/domainConfig";
+import { formatTotals } from "@/lib/donationCurrency";
 import { listAmounts } from "@/lib/formAmounts";
 import type { AssetAccount } from "@/types/assets";
 import { AccountRow } from "@/components/assets/AccountRow";
@@ -47,7 +48,7 @@ export default function Assets() {
   }, [user, fetchAccounts]);
 
   const isLoading = authLoading || (!!user && !accounts);
-  const total = (accounts ?? []).reduce((sum, account) => sum + (account.balance ?? 0), 0);
+  const total = formatTotals((accounts ?? []).map(account => ({ amount: account.balance ?? 0, currency: account.currency ?? currency })));
 
   return (
     <div className="min-h-[calc(100dvh-4rem)]">
@@ -74,7 +75,7 @@ export default function Assets() {
             <section>
               <h2 className="text-lg font-semibold text-foreground">Total</h2>
               <p className="break-words text-2xl font-semibold tabular-nums text-foreground">
-                {formatCurrency(total, "USD")}
+                {total}
               </p>
               <ul className="mt-6">{accounts.map(account => <li key={account.id}><AccountRow account={account} /></li>)}</ul>
             </section>

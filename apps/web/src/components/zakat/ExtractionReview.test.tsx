@@ -22,7 +22,7 @@ it('marks only what AI was not sure about, and passes on the corrected amounts',
     screen.getByText('Total $1,200');
     fireEvent.click(screen.getByRole('button', { name: 'Save these amounts' }));
     expect(onConfirm).toHaveBeenCalledWith({
-        institutionName: 'Marigold Bank', accountName: '', accountType: 'CHECKING', lineItems: [{ ...lineItems[0], amount: 1200 }],
+        institutionName: 'Marigold Bank', accountName: '', accountType: 'CHECKING', currency: 'USD', lineItems: [{ ...lineItems[0], amount: 1200 }],
     });
 });
 
@@ -39,4 +39,21 @@ it('asks for a date it could not find, and warns about an old statement', () => 
 it('needs the name of the bank', () => {
     render(<ExtractionReview initialData={{ lineItems }} onConfirm={vi.fn()} onCancel={vi.fn()} />);
     expect((screen.getByRole('button', { name: 'Save these amounts' }) as HTMLButtonElement).disabled).toBe(true);
+});
+
+it('keeps the currency of a saved statement, and lets the person correct it', () => {
+    const onConfirm = vi.fn();
+    render(<ExtractionReview initialData={{ institutionName: 'High Street Bank', currency: 'GBP', lineItems }} onConfirm={onConfirm} onCancel={vi.fn()} />);
+    screen.getByText('Total £1,050');
+    expect(screen.getByLabelText('Currency').textContent).toBe('Pounds (£)');
+    expect(screen.queryByRole('alert')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Save these amounts' }));
+    expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({ currency: 'GBP' }));
+});
+
+it('asks for each amount in the currency of the calculation when the statement has another', () => {
+    render(<ExtractionReview addTo="GBP" initialData={{ institutionName: 'First Bank', currency: 'USD', lineItems }} onConfirm={vi.fn()} onCancel={vi.fn()} />);
+    expect(screen.getByRole('alert').textContent).toBe("This statement is in dollars. We don't convert amounts, so enter each one below in pounds.");
+    expect(screen.getAllByLabelText(/^Amount of/)).toHaveLength(2);
+    expect(screen.queryByLabelText('Currency')).toBeNull();
 });
