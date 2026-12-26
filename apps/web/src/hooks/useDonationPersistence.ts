@@ -172,7 +172,8 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
             // --- MIGRATION LOGIC (Guest -> Cloud) ---
             // If local data exists, migrate it to Supabase
             const localRaw = localStorage.getItem(DONATIONS_STORAGE_KEY);
-            if (localRaw) {
+            // Not before the person has chosen where to keep their data
+            if (localRaw && vaultStatus === 'unlocked') {
                 try {
                     const localData = await decryptData<LocalDonationData>(localRaw);
                     const localYear = localData?.zakatYears?.find(y => y.is_current);
@@ -220,7 +221,7 @@ export function useDonationPersistence(): UseDonationPersistenceReturn {
             toast.error('Your saved donations could not be loaded. Check your connection, then reload the page.');
         }
         void keyVersion;
-    }, [user, keyVersion]);
+    }, [user, keyVersion, vaultStatus]);
 
     /**
      * Load from encrypted localStorage
