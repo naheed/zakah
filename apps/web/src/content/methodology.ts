@@ -17,6 +17,7 @@
 
 
 import { Gavel, Scales, Calendar, Wallet, TrendUp, ShieldCheck, CurrencyBtc, Coins, Buildings, Storefront, HandCoins, Users, ListNumbers, Table, BookOpen, Warning } from "@phosphor-icons/react";
+import { ZAKAT_PRESETS, type ZakatMethodologyConfig } from "@zakatflow/core";
 
 export const header = {
     title: "Methodology & References",
@@ -309,6 +310,8 @@ export const stocks = {
         text: "If a company derives <5% revenue from impermissible sources (interest, alcohol, gambling), that portion of dividends must be donated to charity—separate from Zakat."
     }
 };
+const education = ({ assets }: ZakatMethodologyConfig) => assets.education_savings?.description ?? "";
+
 export const retirement = {
     id: "retirement",
     number: 7,
@@ -326,7 +329,7 @@ export const retirement = {
                 "Under 59½: $0 Zakat (exempt)",
                 "First year of penalty-free access: Zakat is due once on the full balance after income tax",
                 "Later years: Zakatable on 30% of market value while you stay invested",
-                "Age 55 exception: If separated from service after 55, 401(k)/403(b) may be accessible"
+                "If you left an employer at 55 or later: its 401(k) or 403(b) counts from then, because the penalty no longer applies. IRAs still wait until 59½ (Sheikh Joe Bradford, \"Zakat on your 401(k)\", February 2026)"
             ],
             principles: [
                 "Lacks Milk Tām: A substantial portion goes to government, not you",
@@ -378,9 +381,11 @@ export const retirement = {
         title: "Education Accounts (529 / ESA / UTMA)",
         intro: "Education savings have unique considerations:",
         points: [
-            { label: "529 Plans", text: "Accessible (10% penalty + taxes on non-qualified). Consider Zakatable on net value." },
+            { label: "529 Plans, AMJA", text: education(ZAKAT_PRESETS.amja) },
+            { label: "529 Plans, Sheikh Joe Bradford", text: education(ZAKAT_PRESETS.bradford) },
+            { label: "529 Plans, other methods", text: "We found no published ruling, including from Imam Tahir Anwar. Ask a scholar who follows your method." },
             { label: "Shariah Compliance", text: "Verify the underlying investments are halal. Many 529 plans invest in bonds or mixed funds." },
-            { label: "Coverdell ESA", text: "Similar to 529—Zakatable on accessible amount." },
+            { label: "Coverdell ESA", text: "A similar account to a 529 plan. Ask a scholar whether the same rule applies." },
             { label: "UTMA/UGMA", text: "Belongs to the child. Leave it out of your household calculation. Children are encouraged to work out their own Zakat separately." }
         ]
     },

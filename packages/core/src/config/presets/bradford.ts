@@ -21,7 +21,7 @@ export const bradford: ZakatMethodologyConfig = {
     meta: {
         id: 'bradford',
         name: 'Sheikh Joe Bradford',
-        version: '1.2.0',
+        version: '1.3.0',
         zmcs_version: '1.3.0',
         author: 'ZakatFlow Official',
         description: 'Contemporary rulings optimized for modern assets (401k, Crypto) where classical texts are silent. This is the default setting for ZakatFlow.',
@@ -125,14 +125,26 @@ export const bradford: ZakatMethodologyConfig = {
             pension_vested_rate: 1.0,
             penalty_rate: 0.10,
             penalty_free_age: 59.5,
+            separation_age: 55,
             tax_rate_source: 'user_input',
             roth_contributions_rate: 0.30,
             roth_earnings_follow_traditional: true,
             roth_earnings_tax_free_age: 59.5,
             distributions_always_zakatable: true,
-            description: '401k/IRA exempt under 59.5 (Māl ḍimār — inaccessible wealth lacking milk tām and qudrah). In the first year of penalty-free access, assess the full balance after income tax, once. In later years, use 30% proxy on market value. Roth contributions: 30% proxy always. Cash distributions taken before retirement: zakatable on the amount withdrawn.',
-            scholarly_basis: 'Based on the concept of "Māl ḍimār" (inaccessible wealth). Funds are not fully owned (Milk Tām) until penalty-free access (age 59.5). On access, zakat is paid once on the post-tax value, which stands in place of the restricted years. After that, the 30% proxy applies each year to estimate liquid zakatable assets. (Source: JoeBradford.net, "Zakat on Retirement, Health, and Education Accounts", March 2026)',
+            description: '401k/IRA exempt under 59.5 (Māl ḍimār — inaccessible wealth lacking milk tām and qudrah). A 401(k) or 403(b) stops being exempt earlier for someone who left that employer at 55 or later. In the first year of penalty-free access, assess the full balance after income tax, once. In later years, use 30% proxy on market value. Roth contributions: 30% proxy always. Cash distributions taken before retirement: zakatable on the amount withdrawn.',
+            scholarly_basis: 'Based on the concept of "Māl ḍimār" (inaccessible wealth). Funds are not fully owned (Milk Tām) until penalty-free access (age 59.5). On access, zakat is paid once on the post-tax value, which stands in place of the restricted years. After that, the 30% proxy applies each year to estimate liquid zakatable assets. (Source: JoeBradford.net, "Zakat on Retirement, Health, and Education Accounts", March 2026. For leaving an employer after 55: "Zakat on your 401(k)", February 17, 2026, https://joebradford.substack.com/p/zakat-on-your-401k)',
             tooltip: '401k/IRA exempt under 59.5 (Māl ḍimār). First year of access: once on the after-tax balance. Later years: 30% proxy on market value.',
+        },
+
+        // ── Education Savings ──
+        education_savings: {
+            zakatability: 'deferred_upon_access',
+            description: 'Nothing is due while money stays in a 529 plan. Zakat is due on what you withdraw, when you withdraw it. In an article a week earlier, Sheikh Joe Bradford counted about 30% of an invested 529 plan every year, and nothing for prepaid tuition.',
+            scholarly_basis: 'The money is restricted to education costs. This follows his newer article. The earlier one, from February 28, 2026: https://joebradford.substack.com/p/zakat-on-retirement-health-and-education',
+            reference: {
+                authority: 'Sheikh Joe Bradford, "Zakat on Retirement Accounts: A Complete Guide", March 7, 2026',
+                url: 'https://joebradford.substack.com/p/zakat-on-retirement-accounts-a-complete',
+            },
         },
 
         // ── Real Estate ──

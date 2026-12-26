@@ -850,7 +850,7 @@ export const debtOwedContent: StepContent = {
       deepLink: "/methodology#debts",
     },
     hanbali: {
-      summary: "Hanbali view: Good debt is Zakatable annually. Bad debt follows the one-year-upon-recovery rule.",
+      summary: "Hanbali view: Good debt is Zakatable annually. Bad debt is Zakatable when recovered, for every year it was owed. This is the stronger view in the school.",
       deepLink: "/methodology#debts",
     },
     uk_nzf: {
@@ -866,7 +866,7 @@ If the borrower is willing and able to pay, and you can collect at will, this de
 **Bad Debt (Dayn Da'if):**
 If the borrower is delinquent, bankrupt, or denying the debt, Zakat is NOT due until the money is actually received.
 
-Once recovered, most methods count it for **one year**. The Shafi'i school counts every year it was owed, in its stronger view, and each year counts what is left after the Zakat of the year before.
+Once recovered, most methods count it for **one year**. The Shafi'i and Hanbali schools count every year it was owed, in their stronger view, and each year counts what is left after the Zakat of the year before.
 
 **Forgiven Debt:**
 If you forgive a debt as charity, it's no longer an asset and not Zakatable.`,

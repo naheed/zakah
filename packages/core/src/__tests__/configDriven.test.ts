@@ -19,6 +19,7 @@ const NOT_CALCULATED: Record<string, string> = {
     'assets.real_estate.primary_residence.zakatable': 'the value of a home is never asked for',
     'assets.real_estate.rental_property.zakatable': 'the value of a rental property is never asked for',
     'assets.business.fixed_assets_rate': 'equipment is never asked for',
+    'assets.education_savings.zakatability': 'the balance of a 529 plan is never asked for',
     'liabilities.commercial_debt': 'business debts are not asked for separately',
 };
 
@@ -44,7 +45,7 @@ function withRule(config: ZakatMethodologyConfig, path: string, value: unknown) 
 }
 
 const FULL = {
-    ...defaultFormData, ...ALL_CATEGORIES_ON, dividendPurificationPercent: 10, age: 50, badDebtYears: 3,
+    ...defaultFormData, ...ALL_CATEGORIES_ON, dividendPurificationPercent: 10, age: 50, employerSeparationAge: 45, badDebtYears: 3,
     fourOhOneKUnvestedMatch: 900, clatValue: 900, businessServiceReceivables: 900,
     ...Object.fromEntries([...ASSET_FIELDS, ...LIABILITY_FIELDS].map((field, i) => [field, 1_000 + i])),
     investmentFunds: { equity: 900, shariah: 900, property: 900, mixed: 900, fixed_income: 900, gold: 900 },

@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Sourced rulings for repaid debts, leaving a job at 55 and 529 plans] - 2026-12-26
+
+### Changed
+- **Repaid bad debt, Hanbali**: Zakat is due for every year it was owed, the view that *Al-Insaf* calls the correct one of the school. The calculator counted one year. It now asks how many years the debt was owed, as it does for Shafi'i.
+
+### Added
+- **Leaving an employer at 55 or later**: Its 401(k) or 403(b) no longer has the 10% penalty, so the website asks about it. Sheikh Joe Bradford's method counts that plan from then. Methods that deduct the penalty stop deducting it. IRAs are not affected.
+- **529 plans**: The Methodology page gives the rulings of AMJA and Sheikh Joe Bradford, and says that we found none for the other methods.
+- **ZMCS v1.3.0**: Optional fields `retirement.separation_age` and `education_savings`.
+- **Platform principles**: `docs/architecture/PLATFORM_PRINCIPLES.md` says how ZakatFlow adds methods, countries and languages.
+
 ## [Every rule in the methodology config] - 2026-12-26
 
 ### Changed

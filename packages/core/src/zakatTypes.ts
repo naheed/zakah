@@ -127,6 +127,7 @@ export interface ZakatFormData {
     retirementWithdrawalAllowed: boolean; // Does employer allow early withdrawal?
     retirementWithdrawalLimit: number; // Max % allowed to withdraw (0-1)
     isOver59Half: boolean;
+    employerSeparationAge?: number; // Age at which they left the job that the 401(k) or 403(b) is from. Omitted while still employed there
     isFirstRetirementAccessYear?: boolean; // First Zakat year since the accounts became penalty-free
 
     // Trusts

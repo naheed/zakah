@@ -39,18 +39,22 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
   const fiqhExplanations = getFiqhExplanations(effectiveConfig);
   const retirementAge = getRetirementAge(data);
   const isUnder59Half = retirementAge < 59.5;
-  const accessible401k = calculateRetirementZakatable(data.fourOhOneKVestedBalance, data, effectiveConfig);
+  const accessible401k = calculateRetirementZakatable(data.fourOhOneKVestedBalance, data, effectiveConfig, { employerPlan: true });
   const accessibleIRA = calculateRetirementZakatable(data.traditionalIRABalance, data, effectiveConfig);
   const isHousehold = data.isHousehold;
   const isBradfordMode = data.madhab === 'bradford';
   // Pensions counted by what the fund holds: age, tax and access make no difference
   const isFundShareMode = effectiveConfig.assets.retirement.zakatability === 'underlying_assets';
   const rothContributionsPercent = Math.round((effectiveConfig.assets.retirement.roth_contributions_rate ?? 1) * 100);
-  const asksFirstAccessYear = !isUnder59Half && !!effectiveConfig.assets.retirement.first_access_method;
-  const isFirstAccess = isFirstAccessAssessment(data, effectiveConfig);
+  // An employer's plan can be penalty-free before 59½, but an IRA can't
+  const { separation_age: separationAge } = effectiveConfig.assets.retirement;
+  const leftEmployer = isUnder59Half && !!separationAge && (data.employerSeparationAge ?? 0) >= separationAge;
+  const asksFirstAccessYear = (!isUnder59Half || leftEmployer) && !!effectiveConfig.assets.retirement.first_access_method;
+  const isFirstAccess = isFirstAccessAssessment(data, effectiveConfig, { employerPlan: true });
   const fundSharePercent = Math.round((effectiveConfig.assets.retirement.unspecified_fund_rate ?? 1) * 100);
   const amountNote = isFundShareMode ? `(${fundSharePercent}% of the balance)` : isFirstAccess ? '(One time, after tax)' : isBradfordMode ? '(30% of market value)' : '(After tax/penalty)';
   const showBradfordExempt = isBradfordMode && isUnder59Half;
+  const show401kExempt = showBradfordExempt && !leftEmployer;
 
   // Amounts for the other country stay visible, because they still count after a change of country
   const uk = isUK(data);
@@ -85,11 +89,12 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
           <div className="space-y-1">
             <p className="text-sm font-semibold text-foreground">Sheikh Joe Bradford Exclusion Rule Active</p>
             <p className="text-sm text-muted-foreground">
-              Traditional 401(k)/IRA accounts are {isUnder59Half ? (
+              Traditional {leftEmployer ? "IRA" : "401(k)/IRA"} accounts are {isUnder59Half ? (
                 <strong className="text-tertiary">fully exempt</strong>
               ) : (
                 isFirstAccess ? "counted once on the full balance after tax" : "counted at 30% of market value"
               )} under this mode.
+              {leftEmployer && ` Your 401(k) or 403(b) is ${isFirstAccess ? "counted once on the full balance after tax" : "counted at 30% of market value"}.`}
               {` Roth IRA contributions count at ${rothContributionsPercent}% at any age.`}
             </p>
           </div>
@@ -115,6 +120,28 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
             />
           </div>
 
+          {isUnder59Half && !!separationAge && (
+            <>
+              <div className="h-px bg-border/50" />
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <Label className="text-foreground">Did you leave this employer at {separationAge} or later?</Label>
+                  <p className="text-sm text-muted-foreground">
+                    You can then take money out of its 401(k) or 403(b) without the penalty. This doesn't apply to IRAs.
+                  </p>
+                </div>
+                <Switch
+                  checked={leftEmployer}
+                  onCheckedChange={(checked) => updateData({
+                    employerSeparationAge: checked ? separationAge : undefined,
+                    ...(!checked ? { isFirstRetirementAccessYear: false } : {}),
+                  })}
+                  aria-label={`Did you leave this employer at ${separationAge} or later`}
+                />
+              </div>
+            </>
+          )}
+
           {asksFirstAccessYear && (
             <>
               <div className="h-px bg-border/50" />
@@ -122,7 +149,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
                 <div>
                   <Label className="text-foreground">Is this your first Zakat since these accounts became penalty-free?</Label>
                   <p className="text-sm text-muted-foreground">
-                    Usually the year you turn 59½. Zakat is due once on the full balance after tax. In later years, turn this off and 30% counts.
+                    {leftEmployer ? "Usually the year you left." : "Usually the year you turn 59½."} Zakat is due once on the full balance after tax. In later years, turn this off and 30% counts.
                   </p>
                 </div>
                 <Switch
@@ -197,8 +224,8 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
       <div className="space-y-3">
         <div className="flex items-center gap-2">
           <h3 className="font-semibold text-foreground">401(k) / 403(b)</h3>
-          <WhyTooltip {...(showBradfordExempt ? fiqhExplanations.bradfordExclusion : fiqhExplanations.retirementAccounts)} />
-          {showBradfordExempt && (
+          <WhyTooltip {...(show401kExempt ? fiqhExplanations.bradfordExclusion : fiqhExplanations.retirementAccounts)} />
+          {show401kExempt && (
             <Badge variant="secondary" className="text-sm bg-tertiary/15 text-tertiary border-0">
               Exempt
             </Badge>
@@ -216,7 +243,7 @@ export function RetirementStep({ data, updateData, uploadedDocuments, onDocument
         {data.fourOhOneKVestedBalance > 0 && (
           <div className="p-3 bg-accent rounded-lg text-sm">
             <span className="text-muted-foreground">Zakatable amount: </span>
-            {showBradfordExempt ? (
+            {show401kExempt ? (
               <span className="font-semibold text-tertiary">{currencySymbol(data.currency)}0.00 (Exempt)</span>
             ) : (
               <span className="font-semibold text-primary">{formatCurrency(accessible401k, data.currency)} {amountNote}</span>

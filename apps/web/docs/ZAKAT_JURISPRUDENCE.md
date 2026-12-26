@@ -165,7 +165,7 @@ Heavy emphasis on **Niyyah (Intention)**. An asset is only zakatable as trade go
 | **Hawl Continuity** | Start & End only | Continuous | Continuous | Continuous |
 | **Jewelry** | **Zakatable** | Exempt | Exempt | Exempt |
 | **Zakat on Loans (Creditor)** | Pay when received for all years | [One year only upon receipt](https://islamqa.info/ar/125854) | Pay annually | Pay annually |
-| **Bad debt, once repaid** | Zakat from the day it is received | One year only | [Every past year](https://seekersguidance.org/answers/shafii-fiqh/is-zakat-obligatory-on-debts-that-are-not-expected-to-be-repaid/), each on [what is left after the Zakat of the year before](https://islamqa.org/shafii/qibla-shafii/33536/on-repaid-debt-am-i-obliged-to-pay-zakat-on-it-how-do-i-calculate-the-amount/) | Under review ([#284](https://github.com/naheed/zakah/issues/284)) |
+| **Bad debt, once repaid** | Zakat from the day it is received | One year only | [Every past year](https://seekersguidance.org/answers/shafii-fiqh/is-zakat-obligatory-on-debts-that-are-not-expected-to-be-repaid/), each on [what is left after the Zakat of the year before](https://islamqa.org/shafii/qibla-shafii/33536/on-repaid-debt-am-i-obliged-to-pay-zakat-on-it-how-do-i-calculate-the-amount/) | Every past year, which Al-Mardawi's *Al-Insaf* calls the correct view of the school ([Al-Zawa'id, p. 209](https://shamela.ws/book/808/213)). Ibn Taymiyyah chose the other view, that nothing is due. Some modern scholars, such as Ibn 'Uthaymin, count [one year](https://islamqa.info/en/answers/125854) |
 
 ### 6.3 The "Debt Shield" Problem
 
@@ -222,7 +222,9 @@ Retirement accounts present a novel challenge: they represent wealth that is tec
 
 > **Position**: Traditional 401(k)/IRA assets are **exempt** from Zakat for account holders under age 59½. In the first year of penalty-free access, Zakat is due **once on the full balance after income tax**. In later years, a **30% proxy rate** applies on market value.
 
-**ZMCS Config**: `zakatability: 'conditional_age'`, `exemption_age: 59.5`, `post_threshold_method: 'proxy_rate'`, `post_threshold_rate: 0.30`, `first_access_method: 'net_of_tax'`
+**ZMCS Config**: `zakatability: 'conditional_age'`, `exemption_age: 59.5`, `post_threshold_method: 'proxy_rate'`, `post_threshold_rate: 0.30`, `first_access_method: 'net_of_tax'`, `separation_age: 55`
+
+**Leaving an employer at 55 or later**: that employer's 401(k) or 403(b) is then penalty-free, so it counts from that point. Sheikh Joe Bradford names "separation from service after 55" as a qualifying event ([Zakat on your 401(k)](https://joebradford.substack.com/p/zakat-on-your-401k), February 17, 2026). US law gives this exception to employer plans, [not to IRAs](https://www.irs.gov/taxtopics/tc558). Methods that deduct the penalty stop deducting it for the same plan.
 
 **Scholarly Basis (Sheikh Joe Bradford, "Simple Zakat Guide")**:
 
@@ -310,6 +312,7 @@ Al-Qaradawi explicitly rejects Bradford's total exemption for accessible defined
 | **Roth IRA/401k Contributions** | Always accessible without penalty. Bradford: 30% proxy. Others: 100% |
 | **Roth Earnings** | Subject to tax and penalty if under 59½. Follows the methodology's retirement rules. From 59½ no tax is deducted, because a withdrawal is tax-free once the first Roth IRA is 5 years old ([26 U.S.C. § 408A(d)](https://www.govinfo.gov/content/pkg/USCODE-2021-title26/html/USCODE-2021-title26-subtitleA-chap1-subchapD-partI-subpartA-sec408A.htm)). The calculator assumes that it is |
 | **HSA** | Accessible for medical expenses at any age → Cash balances 100% zakatable; invested portions follow the methodology's investment rule (e.g., 30% proxy under Bradford). FSAs and HRAs are employer-controlled and exempt. |
+| **529 plans** (`education_savings`) | AMJA: count what you could withdraw today, after penalties, taxes and fees ([fatwa 82415](https://www.amjaonline.org/fatwa/en/82415/college-savings-plan-and-zakat)). Sheikh Joe Bradford: nothing until you withdraw, then the amount withdrawn ([March 7, 2026](https://joebradford.substack.com/p/zakat-on-retirement-accounts-a-complete)). His article of [February 28, 2026](https://joebradford.substack.com/p/zakat-on-retirement-health-and-education) instead counts about 30% of an invested plan every year, and nothing for prepaid tuition. We follow the newer one. We found no ruling by Imam Tahir Anwar. The calculator does not ask for a 529 balance |
 | **457(b) Governmental** | No 10% penalty → May be more accessible |
 | **Defined Benefit Pension** | Apply vested amount; inaccessible until retirement triggers exemption |
 

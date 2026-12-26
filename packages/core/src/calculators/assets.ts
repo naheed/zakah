@@ -154,33 +154,45 @@ export function getRetirementAge(data: Pick<ZakatFormData, 'age' | 'isOver59Half
     return data.isOver59Half ? Math.max(data.age, RETIREMENT_QUESTION_AGE) : data.age;
 }
 
+/** Age to use for an employer's plan. One that became penalty-free when the person left counts as past the age thresholds. */
+function getEmployerPlanAge(data: ZakatFormData, { assets: { retirement: rules } }: ZakatMethodologyConfig): number {
+    const age = getRetirementAge(data);
+    if (!isPenaltyFreeBySeparation(data, rules)) return age;
+    return Math.max(age, rules.penalty_free_age ?? DEFAULTS.penalty_free_age, rules.exemption_age ?? DEFAULTS.exemption_age);
+}
+
+function isPenaltyFreeBySeparation({ employerSeparationAge }: ZakatFormData, { separation_age }: ZakatMethodologyConfig['assets']['retirement']): boolean {
+    return !!employerSeparationAge && separation_age !== undefined && employerSeparationAge >= separation_age;
+}
+
 /**
  * Whether the one-time assessment on newly accessible retirement funds applies (Bradford).
  * It replaces the yearly method for that year only.
  */
-export function isFirstAccessAssessment(data: ZakatFormData, config: ZakatMethodologyConfig): boolean {
+export function isFirstAccessAssessment(data: ZakatFormData, config: ZakatMethodologyConfig, { employerPlan = false }: { employerPlan?: boolean } = {}): boolean {
     const rules = config.assets.retirement;
     return rules.zakatability === 'conditional_age'
         && rules.first_access_method === 'net_of_tax'
         && !!data.isFirstRetirementAccessYear
-        && getRetirementAge(data) >= (rules.exemption_age ?? DEFAULTS.exemption_age);
+        && (employerPlan ? getEmployerPlanAge(data, config) : getRetirementAge(data)) >= (rules.exemption_age ?? DEFAULTS.exemption_age);
 }
 
 /**
  * Zakatable amount of a tax-deferred balance, or of Roth earnings (taxFree). Those are tax-free from
  * roth_earnings_tax_free_age, which assumes that the person's first Roth IRA is at least five years
- * old. Nobody asks them.
+ * old. Nobody asks them. An employerPlan can be penalty-free earlier than the person's other accounts.
  */
 export function calculateRetirementZakatable(
     balance: number,
     data: ZakatFormData,
     config: ZakatMethodologyConfig,
-    { taxFree = false }: { taxFree?: boolean } = {}
+    { taxFree = false, employerPlan = false }: { taxFree?: boolean; employerPlan?: boolean } = {}
 ): number {
-    if (isFirstAccessAssessment(data, config)) {
-        return balance * Math.max(0, 1 - getRetirementTaxRate(getRetirementAge(data), data.estimatedTaxRate, config, taxFree));
+    const age = employerPlan ? getEmployerPlanAge(data, config) : getRetirementAge(data);
+    if (isFirstAccessAssessment(data, config, { employerPlan })) {
+        return balance * Math.max(0, 1 - getRetirementTaxRate(age, data.estimatedTaxRate, config, taxFree));
     }
-    return calculateRetirementAccessible(balance, getRetirementAge(data), data.estimatedTaxRate, config, data.retirementWithdrawalAllowed, data.retirementWithdrawalLimit, taxFree);
+    return calculateRetirementAccessible(balance, age, data.estimatedTaxRate, config, data.retirementWithdrawalAllowed, data.retirementWithdrawalLimit, taxFree);
 }
 
 const FUND_LABELS: Record<FundType, string> = {
@@ -384,7 +396,7 @@ function calculateAssetCategories(
         zakatablePercent: rothEarningsZakatable / data.rothIRAEarnings
     });
 
-    const fourOhOneKZakatable = calculateRetirementZakatable(data.fourOhOneKVestedBalance, data, config);
+    const fourOhOneKZakatable = calculateRetirementZakatable(data.fourOhOneKVestedBalance, data, config, { employerPlan: true });
     if (data.fourOhOneKVestedBalance > 0) retirementItems.push({
         name: '401(k) Vested',
         value: data.fourOhOneKVestedBalance,

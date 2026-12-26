@@ -39,7 +39,7 @@ export const HANBALI_CONFIG: ZakatMethodologyConfig = {
     meta: {
         id: 'hanbali-standard',
         name: 'Hanbali',
-        version: '1.1.0',
+        version: '1.2.0',
         zmcs_version: '1.3.0',
         author: 'ZakatFlow Official',
         description: 'Classical Hanbali: jewelry exempt, full debt deduction, net accessible retirement, 100% investments.',
@@ -127,6 +127,7 @@ export const HANBALI_CONFIG: ZakatMethodologyConfig = {
             pension_vested_rate: 1.0,
             penalty_rate: 0.10,
             penalty_free_age: 59.5,
+            separation_age: 55,
             tax_rate_source: 'user_input',
             roth_contributions_rate: 1.0,
             roth_earnings_follow_traditional: true,
@@ -159,9 +160,10 @@ export const HANBALI_CONFIG: ZakatMethodologyConfig = {
             good_debt_rate: 1.0,
             bad_debt_rate: 0.0,
             bad_debt_on_recovery: true,
-            description: 'Good debts (on a solvent, acknowledging debtor) are fully zakatable. Bad debts are not zakatable until actually recovered.',
-            scholarly_basis: "Ibn Qudama in Al-Mughni: debts owed to you are classified by the debtor's condition. A debt on a solvent, acknowledging debtor (mūsir mu'tarif) is zakatable — the owner pays Zakat annually. A debt on an insolvent or denying debtor: two narrations from Imam Ahmad. The mu'tamad view (Al-Mardawi, Al-Insaf): Zakat is due for one year upon recovery, not retroactively.",
-            tooltip: 'Good debts zakatable. Bad debts upon recovery.',
+            bad_debt_past_years: true,
+            description: 'Good debts (on a solvent, acknowledging debtor) are fully zakatable. Bad debts are not zakatable until actually recovered. Zakat is then due for every year the debt was owed.',
+            scholarly_basis: "Ibn Qudama in Al-Mughni: debts owed to you are classified by the debtor's condition. A debt on a solvent, acknowledging debtor (mūsir mu'tarif) is zakatable — the owner pays Zakat annually. A debt on an insolvent or denying debtor: two narrations from Imam Ahmad. Al-Mardawi in Al-Insaf calls Zakat for the past years the correct view of the school (quoted in Al-Zawa'id 'ala Zad al-Mustaqni', p. 209, https://shamela.ws/book/808/213). The other is that nothing is due, which Ibn Taymiyyah chose. Some modern scholars, such as Ibn 'Uthaymin, hold that one year is due (https://islamqa.info/en/answers/125854).",
+            tooltip: 'Good debts zakatable. Bad debts upon recovery, for every year they were owed.',
         },
 
         trusts: {

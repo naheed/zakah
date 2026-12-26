@@ -172,6 +172,7 @@ This is the most divergent area across methodologies.
 | `pension_vested_rate` | number (0-1) | No | Rate on vested balance. |
 | `penalty_rate` | number (0-1) | No | Early withdrawal penalty (US: `0.10`). |
 | `penalty_free_age` | number | No | **v1.3.0**: Age from which `penalty_rate` no longer applies. Defaults to `59.5`. |
+| `separation_age` | number | No | **v1.3.0**: Age from which leaving an employer makes its plan (401(k), 403(b)) penalty-free, so it counts as past `penalty_free_age` and `exemption_age`. IRAs are not affected. US law: `55`. Omit for no exception. |
 | `tax_rate_source` | `"user_input"` \| `"flat_rate"` | No | Tax rate determination. |
 | `flat_tax_rate` | number (0-1) | No | **v1.3.0**: Tax rate for `tax_rate_source: "flat_rate"`. Defaults to `0.30`. |
 | `roth_contributions_rate` | number (0-1) | Yes | **Key divergence**: `0.30` (Bradford proxy) vs `1.0` (most others). |
@@ -202,6 +203,16 @@ The website and the chat apps only ask whether someone is over 59½. A methodolo
 `fund_rates` accepts a rate from 0 to 1 for any of these types: `equity`, `shariah`, `property`, `mixed`, `fixed_income` and `gold`.
 
 The calculator reads amounts by fund type from `pensionFunds` and `investmentFunds`. A pension entered by fund type is counted only under `underlying_assets`. Every other method leaves it out and returns it in `unassessedAssets`, so the result must be shown as a subtotal. Applying a rule about US accounts to a pension from another country would be a new ruling.
+
+#### Education savings (`assets.education_savings`, v1.3.0)
+
+Optional. It covers plans such as a US 529 plan. The calculator doesn't ask for their balance, so this rule is only explained. Leave the section out if the methodology has no published ruling.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `zakatability` | enum | Yes | `net_accessible`: count what could be withdrawn today, after taxes, fees and penalties. `deferred_upon_access`: nothing is due until money is withdrawn. |
+| `reference` | object | Yes | `authority` and `url` of the ruling. |
+| `description`, `scholarly_basis` | string | No | The ruling in words, its evidence, and any published view that differs. |
 
 #### 3.6 Real Estate (`assets.real_estate`)
 
@@ -234,7 +245,7 @@ The calculator reads amounts by fund type from `pensionFunds` and `investmentFun
 | `bad_debt_rate` | number (0-1) | Yes | Rate on doubtful debts. Usually `0.0`. |
 | `bad_debt_on_recovery` | boolean | Yes | Whether bad debt is only zakatable upon recovery. |
 | `bad_debt_recovery_rate` | number (0-1) | No | **v1.3.0**: Share of a recovered bad debt that counts, when `bad_debt_on_recovery` is `true`. Defaults to `1.0`. |
-| `bad_debt_past_years` | boolean | No | Whether a recovered bad debt is due for every year it was owed (Shafi'i). Each year counts what is left after the Zakat of the year before. Defaults to `false`. |
+| `bad_debt_past_years` | boolean | No | Whether a recovered bad debt is due for every year it was owed (Shafi'i, Hanbali). Each year counts what is left after the Zakat of the year before. Defaults to `false`. |
 
 #### 3.9 Optional Sections
 
@@ -524,7 +535,7 @@ ZMCS follows Semantic Versioning (`MAJOR.MINOR.PATCH`). All `1.x` configs (`1.0.
 
 | Version | Date | Changes | Impact on Existing Configs |
 |---------|------|---------|----------------------------|
-| **v1.3.0** | December 26, 2026 | Added optional fields for every rule the calculators used to hold themselves: ages, the flat tax rate, and rates for withdrawals, HSAs, dividends, recovered debts, unvested matches and trusts. Added `meta.country` and `income_rate_after_debts`. `personal_debt.cap` is now enforced. | **None** for built-in presets. A config that sets `cap`, or leaves out `personal_debt.types`, now follows its own rule: the cap applies, and student loans follow `method`. |
+| **v1.3.0** | December 26, 2026 | Added optional fields for every rule the calculators used to hold themselves: ages, the flat tax rate, and rates for withdrawals, HSAs, dividends, recovered debts, unvested matches and trusts. Added `retirement.separation_age`, `education_savings` and `meta.country` and `income_rate_after_debts`. `personal_debt.cap` is now enforced. | **None** for built-in presets. A config that sets `cap`, or leaves out `personal_debt.types`, now follows its own rule: the cap applies, and student loans follow `method`. |
 | **v1.2.0** | December 25, 2026 | Added the `underlying_assets` retirement method with `fund_rates` and `unspecified_fund_rate`, and optional `assets.investments.fund_rates` and `assets.business.service_receivables_rate`. | **None** — every new field is optional, and existing presets calculate the same amounts. |
 | **v1.1.0** | December 24, 2026 | Added optional `assets.retirement.first_access_method` (`"net_of_tax"`) and optional `assets.crypto.liquidity_pool_rate` (defaults to `trading_rate`). Aligned `bradford` preset (`v1.1.0`) with *Simple Zakat Guide* (3rd Ed.). | **None** — both fields are optional with safe defaults; all `1.0.0` presets remain untouched and valid. |
 | **v1.0.1** | February 17, 2026 | Added optional `assets.real_estate.rental_property.income_rate` for multi-rate Zakat calculation (Al-Qaradawi 10% agricultural analogy). | **None** — omitted field uses global rate. |
