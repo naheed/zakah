@@ -76,6 +76,15 @@ describe('HomePage', () => {
         expect(filled()).toEqual(['New calculation']);
     });
 
+    it('counts donations towards the tracked amount until the person takes the one of a newer report', () => {
+        state.summary = { zakatYear: { hawl_end: '2026-03-15', calculated_amount: 1000 }, totalDonated: 1000, daysRemaining: 0, donations: [{}] };
+        show([report('a', 2000)]);
+        screen.getByText('You gave all of your $1,000 Zakat.');
+        expect(filled()).toEqual(['New calculation']);
+        fireEvent.click(screen.getByRole('link', { name: 'Change the amount to give' }));
+        expect(screen.getByTestId('address').textContent).toBe('/donations?zakatDue=2000');
+    });
+
     it('does not ask again for the Zakat of a year that was closed', () => {
         state.summary = { zakatYear: { hawl_end: '2099-03-15', calculated_amount: 0 }, totalDonated: 0, daysRemaining: 300, donations: [] };
         show([report('a', 1250)]);
