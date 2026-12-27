@@ -29,7 +29,7 @@ jobs:
             exit 0
           fi
           FILES=$(gh api --paginate "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files" --jq '.[].filename')
-          if echo "$FILES" | grep -qE '^(apps/web/|packages/core/|package\.json$|package-lock\.json$|\.github/workflows/tests\.yml$)'; then
+          if echo "$FILES" | grep -qE '^(apps/web/|packages/core/|package\.json$|package-lock\.json$|bun\.lock$|\.github/workflows/tests\.yml$)'; then
             echo "web=true" >> "$GITHUB_OUTPUT"
           else
             echo "web=false" >> "$GITHUB_OUTPUT"
@@ -40,15 +40,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts --no-fund --no-audit
       # The connector and the type checks use the built copy of the calculator
       - run: npm run build --workspace=packages/core
       - run: npm test
+      # Only errors fail. The remaining warnings are known.
+      - run: npm run lint --workspace=apps/web -- --quiet
       - run: npx tsc --noEmit -p packages/core
       - run: npx tsc --noEmit -p apps/web/tsconfig.app.json
       - run: npm run build --workspace=apps/mcp-server
@@ -79,16 +83,18 @@ jobs:
     env:
       PLAYWRIGHT_PR: ${{ github.event_name == 'pull_request' && '1' || '0' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 22
           cache: npm
-      - run: npm ci --no-fund --no-audit
+      - run: npm ci --ignore-scripts --no-fund --no-audit
       - run: npm run build --workspace=packages/core
       - id: pw-version
         run: echo "version=$(node -p "require('./node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         id: pw-cache
         with:
           path: ~/.cache/ms-playwright
@@ -104,7 +110,7 @@ jobs:
           fi
       - run: npx playwright test --shard=${{ matrix.shard }}/2
         working-directory: apps/web
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: failure()
         with:
           name: browser-test-report-${{ matrix.shard }}

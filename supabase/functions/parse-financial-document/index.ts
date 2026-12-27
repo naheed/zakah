@@ -15,6 +15,27 @@ const READS_PER_HOUR = 30; // A person can choose several statements at once
 const READS_PER_DAY = 1000;
 const HOUR_MS = 60 * 60 * 1000;
 
+/** What the model fills in. Which fields depends on the kind of document. */
+interface ModelAnswer {
+  lineItems?: ExtractionLineItem[];
+  accountType?: string;
+  documentDate?: string;
+  summary?: string;
+  institutionName?: string;
+  accountName?: string;
+  accountId?: string;
+  currency?: string;
+  notes?: string;
+  organizationName?: string;
+  donationAmount?: number;
+  donationDate?: string;
+  taxId?: string;
+  address?: string;
+  donorName?: string;
+  paymentMethod?: string;
+  campaign?: string;
+}
+
 /** 10 MB, which is a third longer once the file is written as text. */
 const MAX_BASE64_LENGTH = Math.ceil((10 * 1024 * 1024) / 3) * 4;
 
@@ -185,7 +206,7 @@ serve(async (req: Request) => {
 
     const candidate = data.candidates?.[0];
     const content = candidate?.content;
-    const functionCallPart = content?.parts?.find((part: any) => part.functionCall);
+    const functionCallPart = content?.parts?.find((part: { functionCall?: unknown }) => part.functionCall);
 
     // --- RESPONSE HANDLING ---
     if (!functionCallPart) {
@@ -196,21 +217,21 @@ serve(async (req: Request) => {
         { status: 422, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
-    const args = functionCallPart.functionCall.args || {};
+    const args: ModelAnswer = functionCallPart.functionCall.args || {};
 
     if (extractionType === 'donation_receipt') {
       return new Response(
         JSON.stringify({
           success: true,
           data: {
-            organizationName: (args as any).organizationName,
-            donationAmount: (args as any).donationAmount,
-            donationDate: (args as any).donationDate,
-            taxId: (args as any).taxId,
-            address: (args as any).address,
-            donorName: (args as any).donorName,
-            paymentMethod: (args as any).paymentMethod,
-            campaign: (args as any).campaign
+            organizationName: args.organizationName,
+            donationAmount: args.donationAmount,
+            donationDate: args.donationDate,
+            taxId: args.taxId,
+            address: args.address,
+            donorName: args.donorName,
+            paymentMethod: args.paymentMethod,
+            campaign: args.campaign
           }
         }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -218,8 +239,8 @@ serve(async (req: Request) => {
     }
 
     // Default: Asset Statement Logic
-    const lineItems: ExtractionLineItem[] = (args as any).lineItems || [];
-    const accountType: string = (args as any).accountType || 'OTHER';
+    const lineItems: ExtractionLineItem[] = args.lineItems || [];
+    const accountType: string = args.accountType || 'OTHER';
 
     // Aggregate for backward compatibility with existing UI, using account type override
     const extractedData = aggregateLegacyData(lineItems, accountType);
@@ -227,7 +248,7 @@ serve(async (req: Request) => {
     console.log("Document read:", anonymizedLogEntry(lineItems, accountType));
 
     // Without a usable date, the person is asked for it
-    const parsedDate = new Date((args as any).documentDate || NaN);
+    const parsedDate = new Date(args.documentDate || NaN);
     const documentDate = isNaN(parsedDate.getTime()) || parsedDate > new Date() ? undefined : parsedDate.toISOString().split('T')[0];
 
     return new Response(
@@ -235,14 +256,14 @@ serve(async (req: Request) => {
         success: true,
         lineItems,
         extractedData,
-        summary: (args as any).summary || "Data extracted successfully",
+        summary: args.summary || "Data extracted successfully",
         documentDate,
-        institutionName: (args as any).institutionName,
-        accountName: (args as any).accountName,
-        accountId: (args as any).accountId,
+        institutionName: args.institutionName,
+        accountName: args.accountName,
+        accountId: args.accountId,
         accountType,
-        currency: readCurrencyCode((args as any).currency),
-        notes: (args as any).notes,
+        currency: readCurrencyCode(args.currency),
+        notes: args.notes,
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
