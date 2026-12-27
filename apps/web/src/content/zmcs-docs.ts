@@ -193,6 +193,16 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 helpText: "silverNisab",
             },
             {
+                path: "thresholds.nisab.gold_only_standard",
+                type: "enum",
+                description: "The standard for someone whose only counted wealth is gold (v1.4.0). Any other counted wealth, even a little cash, brings back `default_standard`. Omit it to use `default_standard` for everyone.",
+                options: [
+                    { value: "gold", label: "Gold. Hanafi and NZF rule: gold on its own is measured by its own weight." },
+                    { value: "silver", label: "Silver." },
+                ],
+                required: false,
+            },
+            {
                 path: "thresholds.nisab.tooltip",
                 type: "string",
                 description: "User-facing guidance text displayed in the calculator UI for the Nisab section. Config authors should write clear, concise summaries that help end-users understand the ruling.",

@@ -146,7 +146,7 @@ export function registerDiscoveryTools(server: McpServer) {
                 };
             }
 
-            const standard = preset.thresholds.nisab.default_standard;
+            const { default_standard: standard, gold_only_standard: goldOnly } = preset.thresholds.nisab;
 
             const prices = await getMetalPrices();
             const nisabValue = calculateNisab(
@@ -164,7 +164,7 @@ export function registerDiscoveryTools(server: McpServer) {
                     text: `Nisab Information for ${preset.meta.name}:
 - Standard: ${standard.toUpperCase()}
 - Threshold: $${nisabValue.toFixed(2)} USD
-- Grams Required: ${details.gramsRequired}g
+- Grams Required: ${details.gramsRequired}g${goldOnly && goldOnly !== standard ? `\n- When gold is the only wealth that counts: the ${goldOnly} standard, ${preset.thresholds.nisab[`${goldOnly}_grams`]}g` : ''}
 - Market Data: ${describePrices(prices)}`,
                 }],
                 structuredContent: {

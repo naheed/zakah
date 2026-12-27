@@ -50,6 +50,7 @@ import {
   calculateTotalAssets,
   calculateAssetBreakdown,
   calculateEnhancedAssetBreakdown,
+  ownsOnlyGold,
   calculateRateOverrides,
   calculateUnassessedAssets,
   getRecoveredDebtRate,
@@ -105,14 +106,18 @@ export function calculateZakat(
   // ═══════════════════════════════════════════════════════════════════════
   // 3. Nisab Logic
   //    Respect user override of nisab standard (gold vs silver), then
-  //    fall back to the methodology's default standard.
+  //    fall back to the methodology's default standard. A methodology can
+  //    have another standard for someone who owns only gold.
   // ═══════════════════════════════════════════════════════════════════════
-  const nisabStandard = effectiveConfig.thresholds.nisab.default_standard;
-  const effectiveNisabStandard = data.nisabStandard || nisabStandard;
+  const { default_standard, gold_only_standard } = effectiveConfig.thresholds.nisab;
+  const chosenStandard = data.nisabStandard || default_standard;
+  const nisabStandard = gold_only_standard && chosenStandard === default_standard && ownsOnlyGold(data, totalAssets, effectiveConfig)
+    ? gold_only_standard
+    : chosenStandard;
   const nisab = calculateNisab(
     silverPrice,
     goldPrice,
-    effectiveNisabStandard,
+    nisabStandard,
     effectiveConfig.thresholds.nisab.gold_grams,
     effectiveConfig.thresholds.nisab.silver_grams
   );
@@ -207,6 +212,7 @@ export function calculateZakat(
     totalLiabilities,
     netZakatableWealth,
     nisab,
+    nisabStandard,
     isAboveNisab,
     zakatDue,
     zakatRate,

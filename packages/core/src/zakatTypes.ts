@@ -224,6 +224,7 @@ export interface ZakatCalculationResult {
     totalLiabilities: number;
     netZakatableWealth: number;
     nisab: number;
+    nisabStandard: NisabStandard; // The metal behind `nisab`. It can differ from the form's when gold is all the person has
     isAboveNisab: boolean;
     zakatDue: number;
     zakatRate: number;

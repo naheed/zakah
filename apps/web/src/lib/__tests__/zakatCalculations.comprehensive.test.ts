@@ -104,13 +104,14 @@ describe('2. Precious Metals - Madhab Differences ⭐', () => {
     it('Gold jewelry: Hanafi INCLUDES, all others EXEMPT', () => {
         const baseData = {
             ...defaultFormData,
-            goldJewelryValue: 5000,
+            // Above the gold nisab, which Hanafis use for gold on its own
+            goldJewelryValue: 50_000,
             hasPreciousMetals: true,
         };
 
         // Hanafi: Zakatable
         const hanafiResult = calculateZakat({ ...baseData, madhab: 'hanafi' }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
-        expect(hanafiResult.zakatDue).toBe(125); // $5K * 2.5%
+        expect(hanafiResult.zakatDue).toBe(1250); // $50K * 2.5%
 
         // All others: Exempt
         for (const madhab of ['bradford', 'shafii', 'maliki', 'hanbali'] as Madhab[]) {

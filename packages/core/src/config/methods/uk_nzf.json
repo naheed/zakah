@@ -2,8 +2,8 @@
   "meta": {
     "id": "uk-nzf-guidance-v1",
     "name": "UK (based on NZF's published guidance)",
-    "version": "1.0.2",
-    "zmcs_version": "1.3.0",
+    "version": "1.1.0",
+    "zmcs_version": "1.4.0",
     "author": "ZakatFlow (based on the National Zakat Foundation's published guidance, not reviewed or endorsed by NZF)",
     "description": "For Zakat in the UK, based on guidance published by the National Zakat Foundation (NZF). Jewelry is counted, long-term shares count at 25%, pensions count by fund type, and up to 12 months of debt repayments are deducted. The rule for trusts is our own reading. NZF has not reviewed or endorsed this version.",
     "ui_label": "UK (NZF guidance)",
@@ -27,12 +27,13 @@
   "thresholds": {
     "nisab": {
       "default_standard": "silver",
+      "gold_only_standard": "gold",
       "gold_grams": 87.48,
       "silver_grams": 612.36,
       "description": "NZF gives the Nisab as 87.48g of gold or 612.36g of silver, and its calculator starts with silver.",
       "tooltip": "Silver by default (612.36g). Gold is 87.48g.",
       "guidance": {
-        "why": "If you own a mix of things, NZF uses the silver standard. It is safer, and better for the people who receive Zakat.",
+        "why": "If you own a mix of things, NZF uses the silver standard. It is safer, and better for the people who receive Zakat. If gold is all you have, NZF uses the gold standard.",
         "sources": [
           {
             "title": "NZF, Nisab",
