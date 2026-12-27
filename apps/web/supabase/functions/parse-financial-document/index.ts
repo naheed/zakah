@@ -10,39 +10,57 @@ import {
   readCurrencyCode,
 } from "./extractionConfig.ts";
 
-// --- Rate Limiting ---
-const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
-const RATE_LIMIT_MAX = 30; // A person can choose several statements at once
-const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
+const READS_PER_HOUR = 30; // A person can choose several statements at once
+/** For everyone together, so that the cost of a day has an end. Change it with DOCUMENT_READS_PER_DAY. */
+const READS_PER_DAY = 1000;
+const HOUR_MS = 60 * 60 * 1000;
 
 /** 10 MB, which is a third longer once the file is written as text. */
 const MAX_BASE64_LENGTH = Math.ceil((10 * 1024 * 1024) / 3) * 4;
 
-function checkRateLimit(identifier: string): { allowed: boolean; remaining: number; resetIn: number } {
-  const now = Date.now();
-  const record = rateLimitMap.get(identifier);
-  
-  if (!record || now > record.resetTime) {
-    rateLimitMap.set(identifier, { count: 1, resetTime: now + RATE_LIMIT_WINDOW_MS });
-    return { allowed: true, remaining: RATE_LIMIT_MAX - 1, resetIn: RATE_LIMIT_WINDOW_MS };
-  }
-  
-  if (record.count >= RATE_LIMIT_MAX) {
-    return { allowed: false, remaining: 0, resetIn: record.resetTime - now };
-  }
-  
-  record.count++;
-  return { allowed: true, remaining: RATE_LIMIT_MAX - record.count, resetIn: record.resetTime - now };
+/** Cloudflare sets the first header itself. Anyone can write the start of the second, but not its end. */
+function getAddress(headers: Headers): string {
+  const address = headers.get("cf-connecting-ip") ?? headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
+  if (!address) return "unknown";
+  if (!address.includes(":")) return address;
+  // One IPv6 connection has a whole /64 network of addresses
+  const [start, end] = address.split("::").map((part) => part ? part.split(":") : []);
+  const groups = end ? [...start, ...Array(8 - start.length - end.length).fill("0"), ...end] : start;
+  return groups.slice(0, 4).map((group) => parseInt(group, 16).toString(16)).join(":");
 }
 
-setInterval(() => {
-  const now = Date.now();
-  for (const [key, value] of rateLimitMap.entries()) {
-    if (now > value.resetTime) {
-      rateLimitMap.delete(key);
-    }
+/** A one-way code of the address that is different every hour, so that no address is stored. */
+async function getReaderCode(address: string, hour: number): Promise<string> {
+  const text = `${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}|document-read|${hour}|${address}`;
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/** Used when the database can't count. Each instance of this function has its own. */
+let ownCounts = { hour: 0, reads: new Map<string, number>() };
+
+/** Counts one more document. Says which limit is reached, if any. */
+async function countRead(headers: Headers): Promise<"ok" | "reader" | "everyone"> {
+  const hour = Math.floor(Date.now() / HOUR_MS);
+  const reader = await getReaderCode(getAddress(headers), hour);
+  try {
+    const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const { data, error } = await supabase.rpc("count_document_read", {
+      p_reader: reader,
+      p_reader_limit: READS_PER_HOUR,
+      p_daily_limit: Number(Deno.env.get("DOCUMENT_READS_PER_DAY")) || READS_PER_DAY,
+    });
+    if (error) throw error;
+    return data;
+  } catch {
+    console.error("The database could not count this document");
   }
-}, 5 * 60 * 1000);
+
+  if (ownCounts.hour !== hour) ownCounts = { hour, reads: new Map() };
+  const reads = (ownCounts.reads.get(reader) ?? 0) + 1;
+  ownCounts.reads.set(reader, reads);
+  return reads > READS_PER_HOUR ? "reader" : "ok";
+}
 
 serve(async (req: Request) => {
   const origin = req.headers.get('origin');
@@ -50,32 +68,6 @@ serve(async (req: Request) => {
 
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
-  }
-
-  // --- Rate Limiting Check ---
-  const clientIP = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() 
-    || req.headers.get('cf-connecting-ip') 
-    || 'anonymous';
-  
-  const rateCheck = checkRateLimit(clientIP);
-  
-  if (!rateCheck.allowed) {
-    console.warn(`Rate limit exceeded for IP: ${clientIP.substring(0, 8)}...`);
-    return new Response(
-      JSON.stringify({ 
-        error: "Rate limit exceeded. Please try again later.",
-        retryAfter: Math.ceil(rateCheck.resetIn / 1000)
-      }),
-      { 
-        status: 429, 
-        headers: { 
-          ...corsHeaders, 
-          "Content-Type": "application/json",
-          "Retry-After": String(Math.ceil(rateCheck.resetIn / 1000)),
-          "X-RateLimit-Remaining": "0"
-        } 
-      }
-    );
   }
 
   try {
@@ -124,6 +116,21 @@ serve(async (req: Request) => {
       return new Response(
         JSON.stringify({ error: "Invalid file type. File signature does not match declared type." }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // After the checks, so that only documents that cost something count
+    const limit = await countRead(req.headers);
+    if (limit !== "ok") {
+      console.warn("Document limit reached for:", limit);
+      const window = limit === "reader" ? HOUR_MS : 24 * HOUR_MS;
+      const retryAfter = Math.ceil((window - (Date.now() % window)) / 1000);
+      const message = limit === "reader"
+        ? "You have read many documents in a short time. Please try again in an hour, or enter the amounts yourself."
+        : "We can't read more documents today. Please try again tomorrow, or enter the amounts yourself.";
+      return new Response(
+        JSON.stringify({ error: message, retryAfter }),
+        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(retryAfter) } }
       );
     }
 

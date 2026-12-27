@@ -98,23 +98,66 @@ describe("refusing a file", () => {
 });
 
 describe("limiting requests", () => {
-  const from = (ip: string) => fn.send(statement, { headers: { "x-forwarded-for": `${ip}, 10.0.0.1` } });
+  const from = (ip: string, headers: Record<string, string> = {}) => fn.send(statement, { headers: { "cf-connecting-ip": ip, ...headers } });
+  const counted = () => vi.mocked(fn.db.rpcs.count_document_read).mock.calls.map(([args]) => args as Record<string, unknown>);
+  beforeEach(() => { fn.db.rpcs.count_document_read = vi.fn(() => "ok"); });
 
-  it("allows 30 documents an hour from one address, without affecting others", async () => {
-    for (let i = 0; i < 30; i++) expect((await from("203.0.113.5")).status).toBe(200);
-    const refused = await from("203.0.113.5");
-    expect(refused.status).toBe(429);
-    expect(refused.headers.get("retry-after")).toBe("3600");
-    expect((await from("203.0.113.6")).status).toBe(200);
-
+  it("counts in the database, where every instance sees it, and never sends an address there", async () => {
+    await from("203.0.113.5");
+    await from("203.0.113.5", { "x-forwarded-for": "198.51.100.1" });
+    await from("203.0.113.6");
     vi.setSystemTime(new Date("2026-03-15T13:00:01Z"));
-    expect((await from("203.0.113.5")).status).toBe(200);
+    await from("203.0.113.5");
+    const readers = counted().map(({ p_reader }) => p_reader as string);
+    expect(readers[0]).toMatch(/^[0-9a-f]{64}$/);
+    expect(readers[1]).toBe(readers[0]); // Written by the sender, so it must not matter
+    expect(new Set(readers).size).toBe(3); // Another address, and another hour
+    expect(counted()[0]).toMatchObject({ p_reader_limit: 30, p_daily_limit: 1000 });
   });
 
-  it("does not log a full address", async () => {
-    for (let i = 0; i < 31; i++) await from("203.0.113.55");
-    expect(fn.logs()).toContain("Rate limit exceeded");
+  it.each([
+    ["the last address of the list, when Cloudflare's is missing", { "x-forwarded-for": "203.0.113.5" }, { "x-forwarded-for": "1.2.3.4, 203.0.113.5" }],
+    ["one IPv6 network", { "cf-connecting-ip": "2001:db8:0:7::1" }, { "cf-connecting-ip": "2001:db8::7:aaaa:bbbb:cccc:dddd" }],
+  ])("counts %s as one reader", async (_name, first, second) => {
+    await fn.send(statement, { headers: first });
+    await fn.send(statement, { headers: second });
+    await fn.send(statement, { headers: { "cf-connecting-ip": "2001:db8:0:8::1" } });
+    const [a, b, other] = counted().map(({ p_reader }) => p_reader);
+    expect(b).toBe(a);
+    expect(other).not.toBe(a);
+  });
+
+  it.each([
+    ["reader", "3600", /try again in an hour/],
+    ["everyone", "43200", /try again tomorrow/],
+  ])("refuses when the limit for %s is reached, before it costs anything", async (limit, wait, message) => {
+    fn.db.rpcs.count_document_read = vi.fn(() => limit);
+    const refused = await from("203.0.113.5");
+    expect(refused.status).toBe(429);
+    expect(refused.headers.get("retry-after")).toBe(wait);
+    expect((await refused.json()).error).toMatch(message);
+    expect(fn.fetch).not.toHaveBeenCalled();
+  });
+
+  it("does not count a file that it refuses", async () => {
+    await fn.send({ ...statement, mimeType: "text/html" });
+    expect(counted()).toEqual([]);
+  });
+
+  it("takes the limit for a day from the settings", async () => {
+    fn.env.DOCUMENT_READS_PER_DAY = "50";
+    await from("203.0.113.5");
+    expect(counted()[0]).toMatchObject({ p_daily_limit: 50 });
+  });
+
+  it("still allows 30 documents an hour from one address when the database can't count, and logs no address", async () => {
+    fn.db.failing.add("rpc count_document_read");
+    for (let i = 0; i < 30; i++) expect((await from("203.0.113.55")).status).toBe(200);
+    expect((await from("203.0.113.55")).status).toBe(429);
+    expect((await from("203.0.113.6")).status).toBe(200);
     expect(fn.logs()).not.toContain("203.0.113.55");
+    vi.setSystemTime(new Date("2026-03-15T13:00:01Z"));
+    expect((await from("203.0.113.55")).status).toBe(200);
   });
 });
 

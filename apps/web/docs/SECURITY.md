@@ -82,6 +82,7 @@ All sensitive secrets are managed through **Supabase Secrets** (edge function en
 | Secret | Purpose | Source |
 | :--- | :--- | :--- |
 | `GEMINI_API_KEY` | AI document parsing | [Google AI Studio](https://aistudio.google.com/) |
+| `DOCUMENT_READS_PER_DAY` | Most documents that the AI reads in a day, for everyone together (optional) | Your choice. 1000 if you leave it out |
 | `PLAID_CLIENT_ID` | Bank connections | [Plaid Dashboard](https://dashboard.plaid.com/) |
 | `PLAID_SECRET` | Bank connections | [Plaid Dashboard](https://dashboard.plaid.com/) |
 | `PLAID_ENV` | Plaid environment | `sandbox`, `development`, or `production` |

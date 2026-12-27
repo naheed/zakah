@@ -71,7 +71,8 @@ export const privacySections: SectionContent[] = [
                     "Data Extracted: We parse these documents to extract numeric values (like account balances) needed for your calculation.",
                     "The File: We send it to Google to be read, and don't keep it ourselves. Google keeps it for 55 days. See Section 4 (AI Document Processing).",
                     "Details: The file name and the bank's name are cleared when you reload or close the page. To recognize the same account again, your browser keeps a short code that many accounts share. If you are signed in, we also save the bank, account name, last four digits, date and amounts to your account, encrypted. See Section 5.2.",
-                    "Anonymized Logs: To keep document reading reliable, our logs record the document type, the account type, the number of amounts found and their total rounded to the nearest $1,000. They do not record exact amounts, names, account details or the document's text."
+                    "Anonymized Logs: To keep document reading reliable, our logs record the document type, the account type, the number of amounts found and their total rounded to the nearest $1,000. They do not record exact amounts, names, account details or the document's text.",
+                    "Limits: To prevent misuse, we count how many documents come from the same internet connection in an hour. We save a one-way code that changes every hour, and not your IP address. We delete the codes of a day when the first document is read on a later day."
                 ]
             },
             {
