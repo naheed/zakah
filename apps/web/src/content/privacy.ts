@@ -71,7 +71,8 @@ export const privacySections: SectionContent[] = [
                     "Data Extracted: We parse these documents to extract numeric values (like account balances) needed for your calculation.",
                     "The File: We send it to Google to be read, and don't keep it ourselves. Google keeps it for 55 days. See Section 4 (AI Document Processing).",
                     "Details: The file name and the bank's name are cleared when you reload or close the page. To recognize the same account again, your browser keeps a short code that many accounts share. If you are signed in, we also save the bank, account name, last four digits, date and amounts to your account, encrypted. See Section 5.2.",
-                    "Anonymized Logs: To keep document reading reliable, our logs record the document type, the account type, the number of amounts found and their total rounded to the nearest $1,000. They do not record exact amounts, names, account details or the document's text."
+                    "Anonymized Logs: To keep document reading reliable, our logs record the document type, the account type, the number of amounts found and their total rounded to the nearest $1,000. They do not record exact amounts, names, account details or the document's text.",
+                    "Limits: To prevent misuse, we count how many documents come from the same internet connection in an hour. We save a one-way code that changes every hour, and not your IP address. We delete the codes of a day when the first document is read on a later day."
                 ]
             },
             {
@@ -86,7 +87,7 @@ export const privacySections: SectionContent[] = [
             },
             {
                 title: "2.5 Usage Data",
-                content: "We may collect anonymized usage analytics to improve the Service, including pages visited, clicks and feature usage patterns. Our website host, Lovable, measures this for us, along with loading times and errors. If you came from a link, it also records where the link was, such as ChatGPT or Claude. The amounts you enter and the names of your accounts are not part of it."
+                content: "We measure how the website is used, to improve it: the pages you visit, the calculator steps you reach, and some of the buttons you press. Google Analytics measures this for us, with cookies. Google also sees your IP address, browser and device, as every website does, and works out your approximate location. Our website host, Lovable, measures visits too, along with loading times and errors. If you came from a link, it also records where the link was, such as ChatGPT or Claude. We don't send the amounts you enter, your Zakat, your school of thought or method, or the names of your accounts to either of them."
             },
             {
                 content: "While you use the calculator, your current session data (form values and extracted document values) is stored in your browser's localStorage. This data is:",
