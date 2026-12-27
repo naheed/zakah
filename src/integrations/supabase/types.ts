@@ -17,6 +17,7 @@ export type Database = {
       asset_accounts: {
         Row: {
           created_at: string
+          encrypted_payload: string | null
           id: string
           institution_name: string
           logo_url: string | null
@@ -30,6 +31,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          encrypted_payload?: string | null
           id?: string
           institution_name: string
           logo_url?: string | null
@@ -42,6 +44,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          encrypted_payload?: string | null
           id?: string
           institution_name?: string
           logo_url?: string | null
@@ -68,6 +71,7 @@ export type Database = {
           created_at: string
           currency: string
           description: string
+          encrypted_payload: string | null
           id: string
           inferred_category: string | null
           raw_category: string | null
@@ -81,6 +85,7 @@ export type Database = {
           created_at?: string
           currency?: string
           description: string
+          encrypted_payload?: string | null
           id?: string
           inferred_category?: string | null
           raw_category?: string | null
@@ -93,6 +98,7 @@ export type Database = {
           created_at?: string
           currency?: string
           description?: string
+          encrypted_payload?: string | null
           id?: string
           inferred_category?: string | null
           raw_category?: string | null
@@ -114,6 +120,7 @@ export type Database = {
         Row: {
           account_id: string
           created_at: string
+          encrypted_payload: string | null
           id: string
           method: string
           source_document_path: string | null
@@ -126,6 +133,7 @@ export type Database = {
         Insert: {
           account_id: string
           created_at?: string
+          encrypted_payload?: string | null
           id?: string
           method: string
           source_document_path?: string | null
@@ -137,6 +145,7 @@ export type Database = {
         Update: {
           account_id?: string
           created_at?: string
+          encrypted_payload?: string | null
           id?: string
           method?: string
           source_document_path?: string | null
@@ -325,11 +334,31 @@ export type Database = {
         }
         Relationships: []
       }
+      document_reads: {
+        Row: {
+          reader: string
+          reads: number
+          since: string
+        }
+        ComputedFields: never
+        Insert: {
+          reader: string
+          reads?: number
+          since: string
+        }
+        Update: {
+          reader?: string
+          reads?: number
+          since?: string
+        }
+        Relationships: []
+      }
       donations: {
         Row: {
           amount: number
           created_at: string
           donation_date: string
+          encrypted_payload: string | null
           extracted_via_ai: boolean | null
           id: string
           notes: string | null
@@ -345,6 +374,7 @@ export type Database = {
           amount: number
           created_at?: string
           donation_date: string
+          encrypted_payload?: string | null
           extracted_via_ai?: boolean | null
           id?: string
           notes?: string | null
@@ -359,6 +389,7 @@ export type Database = {
           amount?: number
           created_at?: string
           donation_date?: string
+          encrypted_payload?: string | null
           extracted_via_ai?: boolean | null
           id?: string
           notes?: string | null
@@ -383,6 +414,7 @@ export type Database = {
         Row: {
           calendar_type: string
           created_at: string
+          encrypted_payload: string | null
           hawl_start_date: string
           id: string
           updated_at: string
@@ -392,6 +424,7 @@ export type Database = {
         Insert: {
           calendar_type?: string
           created_at?: string
+          encrypted_payload?: string | null
           hawl_start_date: string
           id?: string
           updated_at?: string
@@ -400,6 +433,7 @@ export type Database = {
         Update: {
           calendar_type?: string
           created_at?: string
+          encrypted_payload?: string | null
           hawl_start_date?: string
           id?: string
           updated_at?: string
@@ -586,6 +620,7 @@ export type Database = {
           consent_expiration_time: string | null
           created_at: string | null
           encrypted_metadata: string | null
+          encrypted_payload: string | null
           error_code: string | null
           error_message: string | null
           id: string
@@ -602,6 +637,7 @@ export type Database = {
           consent_expiration_time?: string | null
           created_at?: string | null
           encrypted_metadata?: string | null
+          encrypted_payload?: string | null
           error_code?: string | null
           error_message?: string | null
           id?: string
@@ -617,6 +653,7 @@ export type Database = {
           consent_expiration_time?: string | null
           created_at?: string | null
           encrypted_metadata?: string | null
+          encrypted_payload?: string | null
           error_code?: string | null
           error_message?: string | null
           id?: string
@@ -759,6 +796,49 @@ export type Database = {
         }
         Relationships: []
       }
+      report_link_keys: {
+        Row: {
+          day: string
+          private_key: string
+          public_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          private_key: string
+          public_key: string
+        }
+        Update: {
+          day?: string
+          private_key?: string
+          public_key?: string
+        }
+        Relationships: []
+      }
+      report_links_off: {
+        Row: {
+          day: string
+          point: string
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          point: string
+        }
+        Update: {
+          day?: string
+          point?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_links_off_day_fkey"
+            columns: ["day"]
+            isOneToOne: false
+            referencedRelation: "report_link_keys"
+            referencedColumns: ["day"]
+          },
+        ]
+      }
       user_profiles: {
         Row: {
           created_at: string
@@ -826,6 +906,7 @@ export type Database = {
           encrypted_form_data: string | null
           encrypted_symmetric_key: string | null
           id: string
+          owner_email: string | null
           owner_id: string
           shared_with_email: string
           shared_with_user_id: string | null
@@ -838,6 +919,7 @@ export type Database = {
           encrypted_form_data?: string | null
           encrypted_symmetric_key?: string | null
           id?: string
+          owner_email?: string | null
           owner_id: string
           shared_with_email: string
           shared_with_user_id?: string | null
@@ -849,6 +931,7 @@ export type Database = {
           encrypted_form_data?: string | null
           encrypted_symmetric_key?: string | null
           id?: string
+          owner_email?: string | null
           owner_id?: string
           shared_with_email?: string
           shared_with_user_id?: string | null
@@ -945,6 +1028,7 @@ export type Database = {
           calculated_amount: number
           calculation_id: string | null
           created_at: string
+          encrypted_payload: string | null
           hawl_end: string
           hawl_start: string
           id: string
@@ -958,6 +1042,7 @@ export type Database = {
           calculated_amount?: number
           calculation_id?: string | null
           created_at?: string
+          encrypted_payload?: string | null
           hawl_end: string
           hawl_start: string
           id?: string
@@ -970,6 +1055,7 @@ export type Database = {
           calculated_amount?: number
           calculation_id?: string | null
           created_at?: string
+          encrypted_payload?: string | null
           hawl_end?: string
           hawl_start?: string
           id?: string
@@ -985,6 +1071,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      count_document_read: {
+        Args: {
+          p_daily_limit: number
+          p_reader: string
+          p_reader_limit: number
+        }
+        Returns: string
+      }
       get_authenticated_email: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -1016,23 +1110,6 @@ export type Database = {
           p_zakat: number
         }
         Returns: undefined
-      }
-      is_share_recipient: { Args: { share_id: string }; Returns: boolean }
-      update_calculation_with_version: {
-        Args: {
-          p_expected_version: number
-          p_form_data: Json
-          p_id: string
-          p_is_above_nisab: boolean
-          p_name: string
-          p_user_id: string
-          p_zakat_due: number
-        }
-        Returns: {
-          current_data: Json
-          new_version: number
-          success: boolean
-        }[]
       }
     }
     Enums: {
