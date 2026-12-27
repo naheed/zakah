@@ -24,7 +24,7 @@ import { AssetStepWrapper } from "../AssetStepWrapper";
 
 export function RealEstateStep(props: AssetStepProps) {
   const landCounts = isFieldUsed(props.data, "landBankingValue");
-  const { income_rate: rentRate } = (ZAKAT_PRESETS[props.data.madhab] ?? DEFAULT_CONFIG).assets.real_estate.rental_property;
+  const { rental_property: { income_rate: rentRate }, land_banking: land } = (ZAKAT_PRESETS[props.data.madhab] ?? DEFAULT_CONFIG).assets.real_estate;
 
   return (
     <AssetStepWrapper
@@ -54,7 +54,7 @@ export function RealEstateStep(props: AssetStepProps) {
               title: "Land kept as an investment",
               explanation: landCounts
                 ? "Land held for capital appreciation (not immediate sale or development) is treated as trade goods by this method: pay Zakat annually on market value."
-                : "Under this methodology (Simple Zakat Guide, p. 64), inactive/undeveloped land without active sale plans is exempt annually and Zakat is paid once upon sale. Property you are selling now belongs in the box for property you plan to sell soon.",
+                : `${land.description ?? ""} Property you are selling now belongs in the box for property you plan to sell soon.`.trim(),
             },
           },
         ]}

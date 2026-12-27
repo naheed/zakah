@@ -70,7 +70,6 @@ Methods and countries are JSON files. Language files don't exist yet. These part
 - The question about 401(k) loans and the boxes for withdrawals are the same everywhere.
 - Only one country can have accounts counted by fund type.
 - Saved reports don't record a config version.
-- The interview scripts in `packages/core/src/config/agent/` repeat some rules by hand.
 - A product's tool descriptions in `apps/mcp-server` name some methods, because the app stores review that text.
 
 Next come a trial with one new method and one real new country, then languages.

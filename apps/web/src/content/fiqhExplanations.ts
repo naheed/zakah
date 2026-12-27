@@ -208,7 +208,7 @@ const staticExplanations = {
     },
     lunarYear: {
         title: "Why adjust for solar year?",
-        explanation: "The solar year is 11 days longer. Rate is adjusted to 2.577% to prevent shortchanging recipients over a lifetime.",
+        explanation: "The solar year is 11 days longer. Rate is adjusted to about 2.58% to prevent shortchanging recipients over a lifetime.",
     },
 } as const satisfies Record<string, FiqhExplanation>;
 

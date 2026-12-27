@@ -71,7 +71,7 @@ describe('unticking', () => {
 
 describe('what the chosen method counts', () => {
     it.each([
-        ['bradford', 'passiveInvestmentsValue', 3000], ['hanafi', 'passiveInvestmentsValue', 10000], ['uk_nzf', 'passiveInvestmentsValue', 2500],
+        ['bradford', 'passiveInvestmentsValue', 3000], ['hanafi', 'passiveInvestmentsValue', 2500], ['maliki', 'passiveInvestmentsValue', 0], ['maliki', 'landBankingValue', 0], ['uk_nzf', 'passiveInvestmentsValue', 2500],
         ['shafii', 'goldJewelryValue', 0], ['bradford', 'fourOhOneKVestedBalance', 0], ['tahir_anwar', 'fourOhOneKVestedBalance', 10000],
         ['hanafi', 'monthlyMortgage', 120000], ['bradford', 'monthlyMortgage', 10000], ['shafii', 'monthlyMortgage', 0],
     ] as const)('%s counts %s as %d', (madhab, field, counted) => {

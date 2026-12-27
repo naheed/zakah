@@ -19,7 +19,7 @@
 import { Coins, Bank, Gavel, Scales, Calculator, Scroll, Buildings, Wallet, UserMinus, Icon, CurrencyBtc, HouseLine, Briefcase, ChartLineUp, PiggyBank, HandCoins } from "@phosphor-icons/react";
 
 // =============================================================================
-// ZMCS UI Documentation Content (v1.3.0)
+// ZMCS UI Documentation Content (v1.4.0)
 // =============================================================================
 //
 // This file defines the structured content for the ZMCS specification page
@@ -56,7 +56,7 @@ export interface ZMCSSection {
     fields: ZMCSField[];
 }
 
-const GUIDANCE_DESCRIPTION = "Why the rule is what it is (v1.3.0): `why` in plain words, `sources` as a list of `{ title, url }`, and `basis`. The basis 'published' needs a source. The basis 'our_reading' tells readers that the author explains the rule. The calculator shows it under 'Why?'.";
+const GUIDANCE_DESCRIPTION = "Why the rule is what it is (v1.3.0): `why` in plain words, `sources` as a list of `{ title, url }`, `basis`, and `our_reading` for a part that no source settles (v1.4.0). The basis 'published' needs a source. The basis 'our_reading' tells readers that the author explains the rule. The calculator shows it under 'Why?'.";
 
 export const ZMCS_DOCS: ZMCSSection[] = [
     // ─────────────────────────────────────────────────────────────────────
@@ -89,7 +89,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "meta.zmcs_version",
                 type: "string",
-                description: "ZMCS schema version this config targets (e.g., '1.3.0'; earlier '1.x' configs remain fully compatible).",
+                description: "ZMCS schema version this config targets (e.g., '1.4.0'; earlier '1.x' configs remain fully compatible).",
                 default: "1.0.0",
                 required: true,
             },
@@ -493,9 +493,10 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 type: "enum",
                 description: "Treatment philosophy for passive (long-term, buy-and-hold) investments.",
                 options: [
-                    { value: "market_value", label: "Market Value — Full market value is zakatable (Classical Hanafi/Shafi'i/Maliki/Hanbali)." },
+                    { value: "market_value", label: "Market Value — Full market value is zakatable (Shafi'i/Hanbali)." },
                     { value: "underlying_assets", label: "Underlying Assets — Proxy % represents zakatable company assets (for example, Sheikh Joe Bradford's 30%)." },
                     { value: "income_only", label: "Income Only — Only dividends/distributions are zakatable, NOT principal (AMJA exploited-asset view)." },
+                    { value: "upon_sale", label: "Upon Sale — Nothing is due while held. What it is sold for counts as cash (Maliki, v1.4.0)." },
                 ],
                 required: true,
                 group: "Investments",
@@ -755,6 +756,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 type: "enum",
                 description: "Rule for education savings such as a US 529 plan (v1.3.0). The calculator doesn't ask for their balance, so it only explains the rule. Omit the section if the methodology has no published ruling.",
                 options: [
+                    { value: "full", label: "Full — Count the whole balance (v1.4.0)." },
                     { value: "net_accessible", label: "Net Accessible — Count what could be withdrawn today, after taxes, fees and penalties." },
                     { value: "deferred_upon_access", label: "Deferred — Nothing is due until money is withdrawn." },
                 ],

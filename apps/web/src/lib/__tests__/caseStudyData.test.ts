@@ -17,11 +17,12 @@ const EXPECTED = {
     amja: 9800,
     // (45,000 + 87,000 + 54,000 + 268,000 - 41,000) at 2.5%, with rent at 10%
     qaradawi: 11225,
+    // 45,000 + 12,000 rent + 268,000 - 41,000 (75,000 land and 180,000 long-term shares exempt until sale)
+    maliki: 7100,
     // 45,000 + 87,000 + 180,000 + 268,000 - 41,000
-    maliki: 13475,
     hanbali: 13475,
-    // 45,000 + 87,000 + 180,000 + 380,000 full retirement + 8,000 jewelry - 41,000
-    hanafi: 16475,
+    // 45,000 + 87,000 + 25% of 180,000 + 380,000 full retirement + 8,000 jewelry - 41,000
+    hanafi: 13100,
     // 45,000 + 12,000 rent + 75,000 land + 8,000 jewelry + 25% of 180,000 + 27% of 380,000 retirement - 41,000 (12 mortgage payments + card)
     uk_nzf: 6165,
     // 700,000 - 8,000 jewelry, no debts deducted

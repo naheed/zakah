@@ -28,7 +28,7 @@ afterAll(() => mcp.close());
 
 describe('Ahmed example through calculate_zakat', () => {
     it.each([
-        ['hanafi', {}, 460000, 32000, 10700],
+        ['hanafi', {}, 347500, 32000, 7887.5],
         ['shafii', {}, 450000, 0, 11250],
         ['bradford', {}, 155000, 10000, 3625],
         ['bradford', { over_59_half: true }, 215000, 10000, 5125],

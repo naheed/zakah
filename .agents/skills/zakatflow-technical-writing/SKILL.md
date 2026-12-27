@@ -123,7 +123,7 @@ Every methodology overview, jurisprudence reference, and AI/MCP documentation pa
 When auditing or documenting a scholar's position, verify against **primary published texts and formal rulings** — never copy quirks or bugs from third-party calculator UIs:
 - **Sheikh Joe Bradford**: *Simple Zakat Guide* (3rd Ed., March 2022; `simplezakatguide.com`) and official ruling articles (`joebradford.net`).
 - **Dr. Yusuf Al-Qaradawi**: *Fiqh al-Zakah* (2 vols.).
-- **AMJA**: Published fatwas (e.g., Fatwa #77832 on retirement accounts).
+- **AMJA**: Published fatwas (e.g., fatwa 82475 on retirement accounts). Open the fatwa and check that it says this before you cite it.
 - **Institutional Standards**: AAOIFI Shari'ah Standard No. 35 (*Zakah*) and AAOIFI FAS 39 (superseding FAS 9). Note: never cite "AAOIFI Standard No. 9" for equity Zakat.
 - **Classical Schools**: *Al-Hidayah* (Hanafi), *Mukhtasar Khalil* (Maliki), *Al-Majmu'* (Shafi'i), *Al-Mughni* (Hanbali).
 

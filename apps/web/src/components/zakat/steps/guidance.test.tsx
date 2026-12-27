@@ -107,6 +107,8 @@ describe.each(METHODS)('every ruling of the %s method can be read in the calcula
         if (guidance) {
             for (const part of [guidance.why, ...(guidance.sources ?? []).map(({ title }) => title)]) expect(text).toContain(part);
             expect(text.includes('This reason is our reading')).toBe(guidance.basis === 'our_reading');
+            expect(text.includes('Our reading: ')).toBe(!!guidance.our_reading);
+            expect(text).toContain(guidance.our_reading ?? '');
         }
         for (const line of linesOf(guide.getLearnMore(content, ZAKAT_PRESETS[madhab]))) expect(text).toContain(line);
         for (const tip of content.tips ?? []) for (const part of [tip.summary, tip.details, tip.source]) expect(text).toContain(part ?? '');

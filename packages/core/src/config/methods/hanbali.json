@@ -2,14 +2,14 @@
   "meta": {
     "id": "hanbali-standard",
     "name": "Hanbali",
-    "version": "1.2.1",
-    "zmcs_version": "1.3.0",
+    "version": "1.3.0",
+    "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official",
-    "description": "Classical Hanbali: jewelry exempt, full debt deduction, net accessible retirement, 100% investments.",
+    "description": "The Hanbali school, with our own readings for modern assets. Jewelry in ordinary use is left out. Debts are taken off, with 12 months of payments for a long loan, which is a contemporary limit. Counting shares in full, and what you could withdraw from a retirement account, are ZakatFlow's readings.",
     "ui_label": "Hanbali",
     "ui_summary": "12 months of mortgage and student loan payments are taken off. Jewelry is left out.",
     "tier": "official",
-    "tooltip": "Classical Hanbali: jewelry exempt, full debt deduction, net accessible retirement.",
+    "tooltip": "Hanbali: jewelry left out, and debts taken off with 12 months of payments for a long loan. Shares and retirement accounts follow ZakatFlow's readings.",
     "reference": {
       "authority": "Ibn Qudama (Al-Mughni), Al-Mardawi (Al-Insaf), Ibn Taymiyyah (Majmu' al-Fatawa)"
     },
@@ -23,8 +23,8 @@
       "gold_grams": 85,
       "silver_grams": 595,
       "year_rule": "continuous",
-      "description": "Hanbali standard: silver threshold (200 Dirhams = 595g).",
-      "tooltip": "Hanbali standard: silver threshold (200 Dirhams = 595g).",
+      "description": "595g of silver by default, or 85g of gold. The school sets both. Using silver for cash is ZakatFlow's reading.",
+      "tooltip": "595g of silver by default. You can switch to 85g of gold.",
       "guidance": {
         "why": "The silver standard is lower, so it is the safer choice for making sure that Zakat is paid.",
         "basis": "our_reading"
@@ -229,16 +229,16 @@
         "housing": "12_months",
         "student_loans": "full",
         "credit_cards": "full",
-        "living_expenses": "current_due",
+        "living_expenses": "none",
         "insurance": "full",
         "unpaid_bills": "full",
         "taxes": "full"
       },
-      "description": "Full deduction: all debts offset zakatable wealth (similar to Hanafi). Long-term loans deduct the next 12 monthly payments. Living expenses deduct one month, because money kept for later needs is still zakatable.",
+      "description": "Debts offset zakatable wealth. Of a long-term loan, the next 12 monthly payments are deducted, not the balance. Future living expenses are not deducted, because money kept for later needs is still zakatable.",
       "scholarly_basis": "Debt prevents Zakat in the school (Al-Insaf 3/24, as cited at https://journals.ekb.eg/article_295999_6af7f40aaecdc4009939df77908d183e.pdf). The school itself does not separate deferred debt from debt due now (Al-Samarri, Al-Mustaw'ib 3/197, as cited at alukah.net/sharia/0/70375). Deducting only the coming year of a long-term loan is a contemporary limit: Al-Ghufaili, Nawazil al-Zakat, pp. 72-75, deducts the yearly installment and not the later ones (summary at saaid.org/twitter/205.htm). Future living costs are not a debt: Ibn Baz holds that wealth saved to marry, build a home or for other purposes is subject to Zakat (Majmu' al-Fatawa 14/130, islamqa.info/en/answers/93251)."
     },
-    "description": "Hanbali: full debt deduction, similar to Hanafi position. Long-term loans deduct the next 12 monthly payments, and living expenses deduct one month.",
-    "tooltip": "Full deduction: all debts offset zakatable wealth (similar to Hanafi).",
+    "description": "Hanbali: debts are taken off zakatable wealth. Of a long-term loan, only the next 12 monthly payments are, which is a contemporary limit. Living expenses are not a debt, so they are not taken off.",
+    "tooltip": "Debts are taken off. Of a long-term loan, the next 12 monthly payments are.",
     "guidance": {
       "why": "What you owe belongs to someone else, so it isn't fully your wealth.",
       "sources": [
@@ -247,7 +247,8 @@
           "url": "https://journals.ekb.eg/article_295999_6af7f40aaecdc4009939df77908d183e.pdf"
         }
       ],
-      "basis": "published"
+      "basis": "published",
+      "our_reading": "The school counts a debt whether it is due now or later. Taking off only the next 12 months of a long loan follows a contemporary scholar, Al-Ghufaili, not the school itself."
     }
   }
 }

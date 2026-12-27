@@ -232,9 +232,9 @@ function investmentFundItems(data: ZakatFormData, config: ZakatMethodologyConfig
     return fundItems(data.investmentFunds, 'Funds', (type) => fund_rates?.[type] ?? getPassiveRate(config));
 }
 
-/** Share of long-term holdings that counts. 'income_only' counts their dividends instead. */
+/** Share of long-term holdings that counts. 'income_only' counts their dividends instead, and 'upon_sale' what they are sold for. */
 export function getPassiveRate({ assets: { investments: { passive_investments: passive } } }: ZakatMethodologyConfig): number {
-    return passive.treatment === 'income_only' ? 0 : passive.rate;
+    return passive.treatment === 'income_only' || passive.treatment === 'upon_sale' ? 0 : passive.rate;
 }
 
 /** Share of a bad debt that counts in the year it is repaid. */

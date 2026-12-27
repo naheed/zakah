@@ -86,7 +86,7 @@ describe('describing a methodology', () => {
         const { meta, assets: { investments: { passive_investments: passive } } } = ZAKAT_PRESETS[madhab];
         expect(MADHAB_RULES[madhab]).toEqual({
             name: madhab, displayName: meta.name, description: meta.description,
-            passiveInvestmentRate: passive.treatment === 'income_only' ? 0 : passive.rate,
+            passiveInvestmentRate: ['income_only', 'upon_sale'].includes(passive.treatment) ? 0 : passive.rate,
         });
     });
 
@@ -116,7 +116,7 @@ describe('describing a methodology', () => {
             .filter(({ isDifferent }) => isDifferent).map(({ category }) => category);
         for (const madhab of MADHABS) expect(differing(madhab, madhab)).toEqual([]);
         expect(differing('bradford', 'hanafi')).toEqual(['Retirement', 'Investments', 'Debt']);
-        expect(differing('hanafi', 'shafii')).toEqual(['Jewelry', 'Debt']);
+        expect(differing('hanafi', 'shafii')).toEqual(['Jewelry', 'Investments', 'Debt']);
         for (const { verdictA, verdictB, isDifferent } of DifferenceEngine.compare(ZAKAT_PRESETS.amja, ZAKAT_PRESETS.tahir_anwar)) {
             expect(verdictA !== verdictB).toBe(isDifferent);
         }

@@ -2,17 +2,17 @@
   "meta": {
     "id": "amja-standard",
     "name": "AMJA (Assembly of Muslim Jurists of America)",
-    "version": "1.2.1",
-    "zmcs_version": "1.3.0",
+    "version": "1.3.0",
+    "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official (based on AMJA fatwas)",
-    "description": "AMJA collective ijtihād: net-withdrawable retirement, stocks as exploited assets (dividends only), jewelry exempt, currently-due debt deduction only.",
+    "description": "Based on separate fatwas of AMJA's scholars, whose answers differ on some points: what you could withdraw from a retirement account, only the dividends of long-term shares, no jewelry in ordinary use, and only debts that are due now. Where they have not answered, we use our own readings.",
     "ui_label": "AMJA Standard",
-    "ui_summary": "Assembly of Muslim Jurists of America. Long-term shares and jewelry are left out.",
-    "tooltip": "AMJA collective ijtihād: net-withdrawable retirement, stocks as exploited assets, jewelry exempt, currently-due debt deduction only.",
+    "ui_summary": "From fatwas of the Assembly of Muslim Jurists of America. Long-term shares and jewelry are left out.",
+    "tooltip": "Based on separate fatwas of AMJA's scholars, not on one joint resolution.",
     "scholar_url": "https://www.amjaonline.org/fatwa/en/",
     "tier": "official",
     "reference": {
-      "authority": "AMJA Resident Fatwa Committee",
+      "authority": "Fatwas of AMJA's scholars",
       "url": "https://www.amjaonline.org/fatwa/en/82475/zakat-on-401k-shares"
     },
     "notes": [
@@ -20,27 +20,39 @@
       "Dr. Hatem al-Haj has given an estimate of about 20% for mixed stock and restricted accounts. This config does not use it.",
       "thresholds.nisab.year_rule: see ZAKAT_JURISPRUDENCE.md, section 2.3.",
       "assets.investments.fund_rates.fixed_income: https://www.amjaonline.org/fatwa/en/77687/",
-      "assets.investments.fund_rates.gold: our reading of the full rate on investment gold."
+      "assets.investments.fund_rates.gold: our reading of the full rate on investment gold.",
+      "Nisab: fatwa 80593 also names 595g of silver, for someone who chooses to pay Zakat on jewelry.",
+      "Conference: https://www.amjaonline.org/declaration-articles/recommendations-of-the-16-th-annual-imams-conference-on-contemporary-financial-issues-real-estate-and-retirement-accounts"
     ]
   },
   "thresholds": {
     "nisab": {
-      "default_standard": "silver",
+      "default_standard": "gold",
       "gold_grams": 85,
       "silver_grams": 595,
       "year_rule": "continuous",
-      "description": "Silver standard (lower threshold) is the safer option, ensuring more people fulfill their obligation.",
-      "tooltip": "Silver standard (lower threshold) is the safer option, ensuring more people fulfill their obligation.",
+      "description": "85 grams of gold. AMJA fatwas 79050 and 82216 give this threshold for savings and salaries.",
+      "tooltip": "85 grams of gold, as in AMJA fatwas 79050 and 82216.",
       "guidance": {
-        "why": "The silver standard is lower, so more people give and nobody who owes Zakat is missed.",
-        "basis": "our_reading"
+        "why": "The threshold is what that much gold costs on the day your Zakat is due, so it moves with the price of gold.",
+        "sources": [
+          {
+            "title": "AMJA fatwa 79050, How Much Is the Nisab for Zakat Now?",
+            "url": "https://www.amjaonline.org/fatwa/en/79050/how-much-is-the-nisab-for-zakat-now"
+          },
+          {
+            "title": "AMJA fatwa 82216, Zakat Details",
+            "url": "https://www.amjaonline.org/fatwa/en/82216/zakat-details"
+          }
+        ],
+        "basis": "published"
       }
     },
     "zakat_rate": {
       "lunar": 0.025,
-      "solar": 0.02577,
-      "description": "Standard 2.5% lunar rate.",
-      "tooltip": "Standard 2.5% lunar rate."
+      "solar": 0.02575,
+      "description": "Standard 2.5% lunar rate. For a solar year, the recommendations of AMJA's 16th Imams' Conference give 2.575% (item 35).",
+      "tooltip": "Standard 2.5% lunar rate. 2.575% for a solar year."
     }
   },
   "assets": {
@@ -69,17 +81,21 @@
         "conditions": [
           "personal_use"
         ],
-        "description": "Personal-use jewelry is EXEMPT. Zakat is only required on gold/silver kept for trading, savings, or hoarding.",
-        "scholarly_basis": "AMJA fatwa 80593: no Zakat is due on jewelry that is for personal use and was not bought to store value."
+        "description": "Personal-use jewelry is EXEMPT, within what is usual in your society. Zakat is required on gold/silver kept for trading, savings, or hoarding.",
+        "scholarly_basis": "AMJA fatwa 80593: no Zakat is due on jewelry that is for personal use and was not bought to store value. AMJA fatwa 82216 adds that it should stay within what is usual in your society."
       },
       "description": "Investment metals are zakatable. Personal jewelry exempt (majority view).",
       "tooltip": "Investment metals are zakatable. Personal jewelry EXEMPT (majority view).",
       "guidance": {
-        "why": "Jewelry for personal use, that wasn't bought to store money, is like clothes and other things you use. Gold and silver that you keep as savings are wealth.",
+        "why": "Jewelry for personal use, that wasn't bought to store money, is like clothes and other things you use. Gold and silver that you keep as savings, or jewelry beyond what is usual in your society, are wealth.",
         "sources": [
           {
             "title": "AMJA fatwa 80593, Zakat on Silver and Gold",
             "url": "https://www.amjaonline.org/fatwa/en/80593/zakat-on-silver-and-gold"
+          },
+          {
+            "title": "AMJA fatwa 82216, Zakat Details",
+            "url": "https://www.amjaonline.org/fatwa/en/82216/zakat-details"
           }
         ],
         "basis": "published"
@@ -107,7 +123,7 @@
         "rate": 0,
         "treatment": "income_only",
         "description": "Long-term stocks treated as EXPLOITED ASSETS (like rental property): Zakat due only on dividends/profits received, NOT on market value of the shares themselves.",
-        "scholarly_basis": "AMJA Fatwa #82475: Long-term stocks are treated as \"exploited assets\" (mustaghallāt) like rental property. Zakat is due on the *income/dividends* only, not the capital market value."
+        "scholarly_basis": "AMJA fatwa 82475: long-term stocks are treated as \"exploited assets\" (mustaghallāt) like rental property, so Zakat is due on the income and not on the market value. AMJA's answers differ. Fatwa 1699 and the 16th Imams' Conference (items 36 and 37) count the company's zakatable assets, and only the dividends when it has none. Dr. Hatem al-Haj estimates about 20% of the total (fatwa 87102)."
       },
       "fund_rates": {
         "fixed_income": 1,
@@ -130,7 +146,8 @@
             "url": "https://www.amjaonline.org/fatwa/en/82475/zakat-on-401k-shares"
           }
         ],
-        "basis": "published"
+        "basis": "published",
+        "our_reading": "AMJA's scholars differ on shares that you keep. Others among them count your part of the company's cash and goods. We follow the answer that counts only the dividends."
       }
     },
     "retirement": {

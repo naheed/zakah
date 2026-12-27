@@ -3,12 +3,12 @@
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 [![Live App](https://img.shields.io/badge/Web-zakatflow.org-047652.svg)](https://zakatflow.org)
 [![MCP Server](https://img.shields.io/badge/MCP-mcp.zakatflow.org-047652.svg)](https://mcp.zakatflow.org)
-[![ZMCS Standard](https://img.shields.io/badge/ZMCS-v1.2.0-blue.svg)](apps/web/docs/ZMCS_SPECIFICATION.md)
+[![ZMCS Standard](https://img.shields.io/badge/ZMCS-v1.4.0-blue.svg)](apps/web/docs/ZMCS_SPECIFICATION.md)
 [![Accessibility: WCAG 2.1 AA](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AA-success.svg)](https://www.w3.org/WAI/WCAG2AA-Conformance)
 
-ZakatFlow is an open-source Zakat calculation platform built on a deterministic, schema-driven jurisprudence engine (`ZMCS v1.2.0`). Calculate your annual Zakat obligation across **nine scholarly methodologies** on the web at [zakatflow.org](https://zakatflow.org), or across eight of them directly inside **ChatGPT, Claude, and Gemini** via the Model Context Protocol (MCP).
+ZakatFlow is an open-source Zakat calculation platform built on a deterministic, schema-driven jurisprudence engine (`ZMCS v1.4.0`). Calculate your annual Zakat obligation across **nine scholarly methodologies** on the web at [zakatflow.org](https://zakatflow.org), or across eight of them directly inside **ChatGPT, Claude, and Gemini** via the Model Context Protocol (MCP).
 
-[Live Web App](https://zakatflow.org) · [Methodology Explorer](https://zakatflow.org/methodology) · [ZMCS v1.2.0 Spec](apps/web/docs/ZMCS_SPECIFICATION.md) · [Claude Connector](docs/claude-connector.md) · [Master PRD](docs/PRDs/ZAKATFLOW_PRD.md) · [Issues](https://github.com/naheed/zakah/issues)
+[Live Web App](https://zakatflow.org) · [Methodology Explorer](https://zakatflow.org/methodology) · [ZMCS v1.4.0 Spec](apps/web/docs/ZMCS_SPECIFICATION.md) · [Claude Connector](docs/claude-connector.md) · [Master PRD](docs/PRDs/ZAKATFLOW_PRD.md) · [Issues](https://github.com/naheed/zakah/issues)
 
 > **Scholarly Boundary:** ZakatFlow provides mathematical calculations based on published Islamic jurisprudence methodologies — not fatwas, tax advice, or legal advice. Consult a qualified scholar for personal rulings.
 
@@ -22,7 +22,7 @@ ZakatFlow runs the same audited `@zakatflow/core` calculation engine across ever
 | :--- | :--- | :--- |
 | **[Web Application](https://zakatflow.org)** (`apps/web`) | Full annual calculation, bank sync, and record-keeping | Guided wizard & quick estimate, 10+ asset classes, AI statement & receipt extraction (Gemini Helium), Plaid bank sync, Sankey flow chart, PDF/CSV export, donation & Hawl tracking, two-tier AES-256-GCM encryption |
 | **[AI Assistants via MCP](https://mcp.zakatflow.org)** (`apps/mcp-server`, `apps/chatgpt-widget`, `apps/openai-plugin`) | Conversational calculation & methodology Q&A in ChatGPT, Claude, and Gemini | Public Streamable HTTP endpoint (`https://mcp.zakatflow.org/mcp`), 11 MCP tools, interactive in-chat UI widget cards, per-methodology LLM protocols, live daily Nisab, and one-click deep links to full web reports |
-| **[ZMCS Core Engine](apps/web/docs/ZMCS_SPECIFICATION.md)** (`packages/core`) | Scholars auditing rules or developers embedding Zakat logic | Zero-hardcoded-branch TypeScript/Zod engine (`ZMCS v1.2.0`), 9 built-in presets, 60+ parameters, full `1.0.x` backward compatibility |
+| **[ZMCS Core Engine](apps/web/docs/ZMCS_SPECIFICATION.md)** (`packages/core`) | Scholars auditing rules or developers embedding Zakat logic | Zero-hardcoded-branch TypeScript/Zod engine (`ZMCS v1.4.0`), 9 built-in presets, 60+ parameters, full `1.0.x` backward compatibility |
 
 ---
 
@@ -72,7 +72,7 @@ If you prefer running locally over Stdio (for example, in Claude Desktop or a lo
 
 | One estimate | Several methodologies |
 | :--- | :--- |
-| ![Estimate card showing $850.00 due under Sheikh Joe Bradford, with $12,000 of $40,000 in passive stocks counted](docs/images/estimate.png) | ![Comparison card showing $1,750.00 for Hanafi, $1,625.00 for Shafi'i and $875.00 for Bradford, with the reasons they differ](docs/images/comparison.png) |
+| ![Estimate card showing $850.00 due under Sheikh Joe Bradford, with $12,000 of $40,000 in passive stocks counted](docs/images/estimate.png) | ![Comparison card showing $812.50 for Hanafi, $1,625.00 for Shafi'i and $875.00 for Bradford, with the reasons they differ](docs/images/comparison.png) |
 
 *Example amounts, not real balances.*
 
@@ -92,9 +92,9 @@ ZakatFlow continuously tests how AI assistants behave across real multi-turn Zak
 - **Conversational Evaluation Harness ([`apps/mcp-server/evals/conversations/`](apps/mcp-server/evals/conversations/README.md)):** Runs a versioned synthetic corpus verifying that chat agents clarify ambiguous inputs (passive vs. active stocks, wearable jewelry vs. bullion, debts due now, under 59½ without asking exact age), route every amount to the right field without dropping or double-counting, handle corrections, avoid unnecessary question turns, and refuse unsupported requests (fatwas, money transfers, bank credentials).
 - **Cross-Host Checklists ([`HOST_CHECKS.md`](apps/chatgpt-widget/HOST_CHECKS.md)):** Standardized ChatGPT and Claude verification checks across desktop, mobile, light/dark themes, and text-only MCP clients (such as Claude Code or Gemini CLI).
 
-### Methodology Agent Protocols (`packages/core/src/config/agent/`)
+### Rules and Behavior for Assistants
 
-Each of the eight methodologies that the MCP server offers has a file in this folder with scholar-specific guidance for building your own agent. The public server does not send these files to assistants. It works in two parts instead:
+The MCP server works in two parts:
 
 - **Rules:** `get_agent_protocol` returns the methodology's published rules and scholarly basis from its preset, with no behavioral instructions.
 - **Behavior:** the server instructions and tool descriptions ([`apps/mcp-server/src`](apps/mcp-server/src)) reach every assistant and ask it to:
@@ -138,21 +138,23 @@ All tools run against `@zakatflow/core` and live daily gold/silver prices from S
 
 ---
 
-## Nine Scholarly Methodologies (`ZMCS v1.2.0`)
+## Nine Scholarly Methodologies (`ZMCS v1.4.0`)
 
-Every methodology is a validated JSON file in [`packages/core/src/config/methods/`](packages/core/src/config/methods/) — zero hardcoded `if/else` methodology branches exist in the engine. All `1.0.x` configs remain fully backward-compatible with `ZMCS v1.2.0`.
+Every methodology is a validated JSON file in [`packages/core/src/config/methods/`](packages/core/src/config/methods/) — zero hardcoded `if/else` methodology branches exist in the engine. All `1.0.x` configs remain fully backward-compatible with `ZMCS v1.4.0`.
 
 | Methodology | Preset ID | Default Nisab | Personal Jewelry | Passive Stocks | Traditional Retirement | Debt Approach |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Sheikh Joe Bradford** *(Default)* | `bradford` | Silver (595g) | Zakatable | 30% proxy | Exempt <59½; 1st-year net-of-tax; 30% thereafter | Current due only |
-| **AMJA** | `amja` | Silver (595g) | Exempt | Dividends only (`0%`) | Net accessible | Current due only |
-| **Imam Tahir Anwar** | `tahir_anwar` | Silver (612.36g) | Zakatable | 100% market | Full vested balance | Full deduction *(this month's payments)* |
-| **Dr. Yusuf Al-Qaradawi** | `qaradawi` | Gold (85g) | Exempt *(paying recommended)* | 30% proxy *(10% on net rental income)* | Net accessible | 12-month rule |
-| **Hanafi** *(Classical)* | `hanafi` | Silver (612.36g) | Zakatable | 100% market | Full vested balance | Full deduction |
-| **Shafi'i** *(Classical)* | `shafii` | Gold (85g) | Exempt | 100% market | Full vested balance | No deduction |
-| **Maliki** *(Classical)* | `maliki` | Gold (85g) | Exempt | 100% market | Net accessible | 12-month rule *(commercial ring-fenced)* |
-| **Hanbali** *(Classical)* | `hanbali` | Silver (595g) | Exempt | 100% market | Net accessible | Full deduction |
+| **AMJA** *(from separate fatwas)* | `amja` | Gold (85g) | Exempt | Dividends only (`0%`) | Net accessible | Current due only |
+| **Imam Tahir Anwar** | `tahir_anwar` | Silver (612.36g) | Zakatable | 100% market | Full vested balance | Current due only |
+| **Dr. Yusuf Al-Qaradawi** | `qaradawi` | Gold (85g) | Exempt *(paying recommended)* | 30% proxy † *(10% on net rental income)* | Net accessible † | 12 months of loan payments † |
+| **Hanafi** | `hanafi` | Silver (612.36g) | Zakatable | 25% proxy | Full vested balance | 12 months of loan payments |
+| **Shafi'i** | `shafii` | Gold (85g) | Exempt | 100% market † | Full vested balance † | No deduction |
+| **Maliki** | `maliki` | Gold (85g) | Exempt | Once, when sold | Net accessible † | 12 months of loan payments † |
+| **Hanbali** | `hanbali` | Silver (595g) | Exempt | 100% market † | Net accessible † | 12 months of loan payments |
 | **UK, based on NZF's published guidance** *(website only)* | `uk_nzf` | Silver (612.36g) | Zakatable | 25% proxy | Share of the fund: 15% to 100% by fund type | 12-month rule *(no upcoming living costs)* |
+
+† ZakatFlow's reading, not a published ruling of that scholar or school. `getOurReadings` in the core package and `get_agent_protocol` on the MCP server list all of them.
 
 Every methodology counts bonds, bond funds and funds that hold gold in full. The Passive Stocks column does not apply to them.
 
@@ -167,7 +169,7 @@ Every methodology counts bonds, bond funds and funds that hold gold in full. The
 ```text
 zakah/
 ├── packages/
-│   └── core/               # @zakatflow/core — ZMCS v1.2.0 engine, Zod schemas, 9 presets, 8 agent protocols
+│   └── core/               # @zakatflow/core — ZMCS v1.4.0 engine, Zod schemas, 9 presets
 ├── apps/
 │   ├── web/                # React 18 / Vite web app (zakatflow.org), wizard, reports, methodology explorer
 │   ├── mcp-server/         # Streamable HTTP + Stdio MCP server (mcp.zakatflow.org), 11+ tools, conversation evals
@@ -240,7 +242,7 @@ ZakatFlow separates **first-principles Product Strategy** (who we solve for, pro
 - **[Claude Connector Guide](docs/claude-connector.md)** — End-user setup, example prompts, and privacy notes for Claude.
 
 ### Architecture, Specifications & Jurisprudence
-- **[ZMCS v1.2.0 Specification](apps/web/docs/ZMCS_SPECIFICATION.md)** — Complete JSON schema reference, version history, and backward compatibility rules.
+- **[ZMCS v1.4.0 Specification](apps/web/docs/ZMCS_SPECIFICATION.md)** — Complete JSON schema reference, version history, and backward compatibility rules.
 - **[Zakat Jurisprudence](apps/web/docs/ZAKAT_JURISPRUDENCE.md)** — Comparative analysis of classical and contemporary Zakat rulings.
 - **[Contributing a Methodology](apps/web/docs/CONTRIBUTING_METHODOLOGY.md)** — Step-by-step guide to authoring, testing, and auditing a scholarly preset.
 - **[MCP Server Architecture](docs/architecture/MCP_SERVER.md)** & **[Interactive Chat Widgets Architecture](docs/architecture/CHATGPT_APPS_SDK.md)** — Transport, tool registry, widget CSP, deployment, and verification.

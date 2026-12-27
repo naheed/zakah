@@ -87,7 +87,7 @@ This is **unique to the Maliki school** and addresses the concept of "velocity o
 - Taxing only upon realization prevents forced distress sales
 - Mirrors modern distinction between income tax and capital gains tax
 
-**In ZakatFlow**: The Maliki preset does not wait for a sale. It counts long-term shares, crypto, land and goods held for sale at full market value every year.
+**In ZakatFlow**: The Maliki preset leaves out long-term shares and land kept for its price to rise. What they are sold for counts as cash. Egypt's Dar al-Ifta applies the rule to [shares](https://www.dar-alifta.org/ar/fatwa/details/17585) and to [property](https://www.dar-alifta.org/ar/fatwa/details/12697). Shares that are traded, crypto and goods for sale count in full every year.
 
 ### 3.2 Debt Deduction
 
@@ -97,7 +97,7 @@ This is **unique to the Maliki school** and addresses the concept of "velocity o
 
 **Sources**: Imam Malik in the [Muwatta, book 17](https://barakah.life/hadith/muwatta/17): someone whose goods cover the debt pays Zakat on their cash. [Islamweb fatwa 493495](https://www.islamweb.net/en/fatwa/493495/how-to-calculate-zakat-on-trade-goods-taking-into-account-debts-and-high-profit-items) gives the same rule for exempt property beyond one's needs.
 
-**In ZakatFlow**: The calculator asks people to set such property against their debts first, and to enter only what is left.
+**In ZakatFlow**: The calculator asks people to set such property against their debts first, and to enter only what is left. Of a long loan, it deducts the next 12 months of payments. That limit is ZakatFlow's reading. The school counts a debt whether it is due now or later (*Minah al-Jalil* 2/45, as cited by [Dar al-Ifta](https://www.dar-alifta.org/ar/fatwa/details/15928)).
 
 ### 3.3 Jewelry
 
@@ -145,6 +145,8 @@ This is **unique to the Maliki school** and addresses the concept of "velocity o
 **Evidence (Ibn Qudamah)**: Cites Uthman ibn Affan: "This is the month of your Zakat. Whoever has a debt should pay it, so that you give Zakat on your [remaining] wealth."
 
 **Long-term loans**: The school does not separate deferred debt from debt due now ([Al-Mustaw'ib 3/197, cited by Alukah](https://www.alukah.net/sharia/0/70375/)). Limiting the deduction to the coming year is a contemporary view. Al-Ghufaili, *Nawazil al-Zakat*, pp. 72-75, deducts the yearly installment and not the later ones ([summary](https://saaid.org/twitter/205.htm)). ZakatFlow's Hanbali method follows it.
+
+**Living expenses**: These are not a debt, and money saved for later needs counts ([Ibn Baz](https://islamqa.info/en/answers/93251)). ZakatFlow's Hanbali method doesn't deduct them.
 
 ### 5.2 Fi Sabil Allah (In the Cause of God)
 
@@ -259,7 +261,7 @@ The argument rests on two classical principles:
 
 **ZMCS Config**: `zakatability: 'net_accessible'`. The 10% penalty is US law, from `countries/us.json`
 
-**Scholarly Basis (AMJA Fatwa #77832)**:
+**Scholarly Basis (AMJA fatwas [82475](https://www.amjaonline.org/fatwa/en/82475/zakat-on-401k-shares) and [82216](https://www.amjaonline.org/fatwa/en/82216/zakat-details))**:
 
 1. **Ownership is Established**: The assets are legally owned once vested
 2. **Penalty is Merely a Cost**: The 10% penalty is a cost of liquidation, not a Shariah barrier to ownership
@@ -307,7 +309,7 @@ Zakat Due = Full Vested Balance × 2.5%
 
 **Basis**:
 
-- SeekersGuidance, [Hanafi](https://seekersguidance.org/uncategorized/zakat-on-401kretirement-plans/) and [citing Al-Nawawi's *Minhaj*](https://seekersguidance.org/answers/zakat/should-i-pay-zakat-on-a-401k-retirement-plan/): Zakat is due on the total in the fund. Penalties or taxes are deducted only for an early withdrawal or cancellation.
+- SeekersGuidance, [Hanafi](https://seekersguidance.org/uncategorized/zakat-on-401kretirement-plans/) and [citing Al-Nawawi's *Minhaj*](https://seekersguidance.org/answers/zakat/should-i-pay-zakat-on-a-401k-retirement-plan/): Zakat falls due when the owner has full access, for every past year, and paying each year is advised. Penalties or taxes may be deducted for an early withdrawal or cancellation. ZakatFlow counts the balance every year, as advised. For the Shafi'i school this is the only source we have.
 - Mufti Ebrahim Desai, [Hanafi](https://islamqa.org/hanafi/askimam/81435/how-do-i-pay-zakat-on-my-401k-plan/): the full vested balance, before penalties and taxes.
 
 ### 7.5.6 Maliki and Hanbali: Net Accessible Value
@@ -329,7 +331,7 @@ Zakat Due = Full Vested Balance × 2.5%
 
 ### 529 College Savings Plans
 
-**AMJA**: Zakat is due every year on the amount that could be withdrawn, after penalties, taxes and fees ([fatwa 82415](https://www.amjaonline.org/fatwa/en/82415/college-savings-plan-and-zakat)). ZakatFlow gives this guidance for every methodology that uses the net accessible value, and for Hanafi and Shafi'i, because we found no ruling of these schools on 529 plans. We have no source yet for Sheikh Joe Bradford or Imam Tahir Anwar.
+**AMJA**: Zakat is due every year on the amount that could be withdrawn, after penalties, taxes and fees ([fatwa 82415](https://www.amjaonline.org/fatwa/en/82415/college-savings-plan-and-zakat)). ZakatFlow gives this guidance for every methodology that uses the net accessible value, and for Hanafi and Shafi'i, because we found no ruling of these schools on 529 plans. Sheikh Joe Bradford and Imam Tahir Anwar have their own rules, in the table below.
 
 ### Account Type Nuances
 
@@ -338,7 +340,7 @@ Zakat Due = Full Vested Balance × 2.5%
 | **Roth IRA/401k Contributions** | Always accessible without penalty. Bradford: 30% proxy. Others: 100% |
 | **Roth Earnings** | Subject to tax and penalty if under 59½. Follows the methodology's retirement rules. From 59½ no tax is deducted, because a withdrawal is tax-free once the first Roth IRA is 5 years old ([26 U.S.C. § 408A(d)](https://www.govinfo.gov/content/pkg/USCODE-2021-title26/html/USCODE-2021-title26-subtitleA-chap1-subchapD-partI-subpartA-sec408A.htm)). The calculator assumes that it is |
 | **HSA** | Accessible for medical expenses at any age → Cash balances 100% zakatable; invested portions follow the methodology's investment rule (e.g., 30% proxy under Bradford). FSAs and HRAs are employer-controlled and exempt. |
-| **529 plans** (`education_savings`) | AMJA: count what you could withdraw today, after penalties, taxes and fees ([fatwa 82415](https://www.amjaonline.org/fatwa/en/82415/college-savings-plan-and-zakat)). Sheikh Joe Bradford: nothing until you withdraw, then the amount withdrawn ([March 7, 2026](https://joebradford.substack.com/p/zakat-on-retirement-accounts-a-complete)). His article of [February 28, 2026](https://joebradford.substack.com/p/zakat-on-retirement-health-and-education) instead counts about 30% of an invested plan every year, and nothing for prepaid tuition. We follow the newer one. We found no ruling by Imam Tahir Anwar. The calculator does not ask for a 529 balance |
+| **529 plans** (`education_savings`) | AMJA: count what you could withdraw today, after penalties, taxes and fees ([fatwa 82415](https://www.amjaonline.org/fatwa/en/82415/college-savings-plan-and-zakat)). Sheikh Joe Bradford: nothing until you withdraw, then the amount withdrawn ([March 7, 2026](https://joebradford.substack.com/p/zakat-on-retirement-accounts-a-complete)). His article of [February 28, 2026](https://joebradford.substack.com/p/zakat-on-retirement-health-and-education) instead counts about 30% of an invested plan every year, and nothing for prepaid tuition. We follow the newer one. Imam Tahir Anwar: count the full balance ([talk](https://www.youtube.com/watch?v=ZNBkJzQ9MPs), at about 38:00, from automatic captions). The calculator does not ask for a 529 balance |
 | **457(b) Governmental** | No 10% penalty → May be more accessible |
 | **Defined Benefit Pension** | Apply vested amount; inaccessible until retirement triggers exemption |
 
@@ -430,7 +432,7 @@ For gold funds, the full rate is ZakatFlow's reading of each methodology's own r
 | Proxy | Source | Effective Rate |
 |-------|--------|----------------|
 | **30%** | Sheikh Joe Bradford | 0.75% of market value |
-| **25%** | NZF UK | 0.625% of market value |
+| **25%** | NZF UK, and Hanafi scholars at [FatwaCentre](https://islamqa.org/hanafi/fatwacentre/179045/zakat-on-share-price/) | 0.625% of market value |
 
 **Formula**:
 ```
@@ -447,7 +449,11 @@ Zakat = Market Value × 30% × 2.5% = 0.75% effective rate
 
 ### Traditional School Position
 
-> Hanafi, Maliki, Shafi'i, and Hanbali scholars generally require 100% market valuation when specific company data is unavailable, making the 30% proxy a contemporary facilitation (taysir).
+> Classical books don't mention shares, so each school's rule is applied by today's scholars.
+
+- **Hanafi**: Shares bought to keep count only for the owner's part of the company's zakatable assets ([SeekersGuidance](https://seekersguidance.org/answers/hanafi-fiqh/how-is-zakat-calculated-on-long-term-investments/)). When the figures are not known, FatwaCentre estimates 25%, and [Mufti Muhammad ibn Adam](https://islamqa.org/hanafi/daruliftaa/8498/zakat-on-shares/) counts the full price. ZakatFlow uses 25%.
+- **Maliki**: Shares held until their price rises count once, when sold ([Dar al-Ifta](https://www.dar-alifta.org/ar/fatwa/details/17585)).
+- **Shafi'i and Hanbali**: The full market value, which is ZakatFlow's reading.
 
 ---
 
@@ -734,7 +740,7 @@ ZakatFlow implements all these positions through the **Zakat Methodology Configu
 - AAOIFI Financial Accounting Standard (FAS) 39 (supersedes FAS 9, 2021)
 - Mufti Taqi Usmani, *Fatawa on Zakat and Modern Finance*
 - Sheikh Joe Bradford, *Simple Zakat Guide: Understand and Calculate Your Zakat* (3rd Ed., March 2022; [simplezakatguide.com](https://simplezakatguide.com/))
-- AMJA (Assembly of Muslim Jurists of America), Fatwa #77832 on Retirement Accounts
+- AMJA (Assembly of Muslim Jurists of America), Fatwas 82475 and 82216 on retirement accounts, among others
 - Imam Tahir Anwar, [All Things Zakat: From Stocks to Livestock](https://www.youtube.com/watch?v=ZNBkJzQ9MPs)
 - National Zakat Foundation UK, *Zakat on Investments Guide*
 - Islamic Finance Guru, *Zakat on Stocks and Shares*

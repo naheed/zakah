@@ -2,14 +2,14 @@
   "meta": {
     "id": "shafii-standard",
     "name": "Shafi'i",
-    "version": "1.2.0",
-    "zmcs_version": "1.3.0",
+    "version": "1.2.1",
+    "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official",
-    "description": "Classical Shafi'i: jewelry exempt, NO debt deduction, full vested retirement balance, 100% investments.",
+    "description": "The Shafi'i school, with our own readings for modern assets. Jewelry in ordinary use is left out and debts are not taken off. Counting shares in full, and the full vested retirement balance every year, are ZakatFlow's readings.",
     "ui_label": "Shafi'i",
     "ui_summary": "Debts are not taken off. Jewelry is left out.",
     "tier": "official",
-    "tooltip": "Classical Shafi'i: jewelry exempt, NO debt deduction, full vested retirement balance, 100% investments.",
+    "tooltip": "Shafi'i: jewelry left out and no debts taken off. Shares and retirement accounts follow ZakatFlow's readings.",
     "reference": {
       "authority": "Al-Nawawi (Al-Majmu' Sharh al-Muhadhdhab), Al-Shirazi (Al-Muhadhdhab fi Fiqh al-Imam al-Shafi'i)"
     },
@@ -23,10 +23,10 @@
       "gold_grams": 85,
       "silver_grams": 595,
       "year_rule": "continuous",
-      "description": "Shafi'i scholars often prefer the gold standard (higher threshold), though silver is also accepted.",
-      "tooltip": "Shafi'i scholars often prefer the gold standard (higher threshold), though silver is also accepted.",
+      "description": "85g of gold by default, or 595g of silver. The school sets both. Using gold for cash is ZakatFlow's reading.",
+      "tooltip": "85g of gold by default. 595g of silver is accepted too.",
       "guidance": {
-        "why": "Scholars of the school often prefer the gold standard for cash and mixed wealth. Silver is accepted too, and you can switch to it in Settings.",
+        "why": "The school sets one threshold for gold and one for silver, and classical books have none for paper money. We start with gold. You can switch to silver in Settings.",
         "basis": "our_reading"
       }
     },
@@ -128,7 +128,7 @@
       "roth_earnings_follow_traditional": true,
       "distributions_always_zakatable": true,
       "description": "The full vested balance is zakatable at any age. Taxes and early withdrawal penalties are not deducted.",
-      "scholarly_basis": "A SeekersGuidance answer that cites Al-Nawawi's Minhaj says that Zakat is due on the total in the fund, and that penalties or taxes are deducted only for an early withdrawal or cancellation (https://seekersguidance.org/answers/zakat/should-i-pay-zakat-on-a-401k-retirement-plan/).",
+      "scholarly_basis": "A SeekersGuidance answer (Shaykh Irshaad Sedick) says that Zakat on a 401(k) falls due when you have full access to it, for each past year, and advises paying every year on the plan's value. Penalties or taxes may be deducted for an early withdrawal or cancellation (https://seekersguidance.org/answers/zakat/should-i-pay-zakat-on-a-401k-retirement-plan/). ZakatFlow counts the balance every year, as the answer advises.",
       "tooltip": "The full vested balance is zakatable at any age. Taxes and penalties are not deducted.",
       "guidance": {
         "why": "The money is legally yours even while it is hard to reach. Taxes and penalties are due only if you take it out early, so they don't lower what you own today.",
@@ -138,7 +138,8 @@
             "url": "https://seekersguidance.org/answers/zakat/should-i-pay-zakat-on-a-401k-retirement-plan/"
           }
         ],
-        "basis": "published"
+        "basis": "published",
+        "our_reading": "The source says that Zakat falls due when you have full access to the money, and then covers every past year. It advises paying every year instead, and we calculate it that way."
       }
     },
     "education_savings": {
