@@ -334,6 +334,25 @@ export type Database = {
         }
         Relationships: []
       }
+      document_reads: {
+        Row: {
+          reader: string
+          reads: number
+          since: string
+        }
+        ComputedFields: never
+        Insert: {
+          reader: string
+          reads?: number
+          since: string
+        }
+        Update: {
+          reader?: string
+          reads?: number
+          since?: string
+        }
+        Relationships: []
+      }
       donations: {
         Row: {
           amount: number
@@ -1052,6 +1071,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      count_document_read: {
+        Args: {
+          p_daily_limit: number
+          p_reader: string
+          p_reader_limit: number
+        }
+        Returns: string
+      }
       get_authenticated_email: {
         Args: Record<PropertyKey, never>
         Returns: string
