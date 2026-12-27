@@ -53,10 +53,11 @@ test.describe('Report links', () => {
     test('the report leaves the address before any other script runs, and is never sent', async ({ page }) => {
         const link = reportLink({ checkingAccounts: 20000, madhab: 'hanafi' });
         const encrypted = link.split('.').at(-1)!;
-        // The first script after the ones in the page itself
-        await page.route(/link-initialize\.js/, route => route.fulfill({
-            contentType: 'text/javascript', body: 'window.firstAddress = location.href;',
-        }));
+        // The address that the first script sees, after the ones in the page itself
+        await page.route(/\/assets\/[^/]+\.js$/, async route => {
+            const response = await route.fetch();
+            await route.fulfill({ response, body: `window.firstAddress ??= location.href;\n${await response.text()}` });
+        });
         const sent: string[] = [];
         page.on('request', request => sent.push(request.url() + (request.postData() ?? '')));
 

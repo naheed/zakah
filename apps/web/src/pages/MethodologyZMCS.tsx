@@ -103,7 +103,7 @@ export function MethodologyZMCS() {
 
     const copyLink = async () => {
         await navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}?preset=${method}#presets`);
-        trackEvent(AnalyticsEvents.SHARE.METHODOLOGY_LINK, "share_click", method);
+        trackEvent("Share", AnalyticsEvents.SHARE.METHODOLOGY_LINK);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
     };

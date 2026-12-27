@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures';
-import { startWizard } from './helpers/wizard-helpers';
+import { reportLink, startWizard } from './helpers/wizard-helpers';
 
 test('the calculator says where data is kept', async ({ page }) => {
     await startWizard(page);
@@ -60,4 +60,23 @@ test('the .html address of a prerendered page opens the page', async ({ page }) 
     await page.goto('/privacy.html');
     await expect(page).toHaveURL(/\/privacy$/);
     await expect(page.getByRole('heading', { name: 'Privacy Policy' })).toBeVisible();
+});
+
+test('analytics never learns the method or the amounts, and Plaid is not loaded before someone links a bank', async ({ page }) => {
+    // Without a Google Analytics ID, as here, the app logs each event instead of sending it
+    const events: string[] = [];
+    const plaid: string[] = [];
+    page.on('console', message => { if (message.text().startsWith('[Analytics]')) events.push(message.text()); });
+    page.on('request', request => { if (request.url().includes('plaid.com')) plaid.push(request.url()); });
+
+    await page.goto('/?methodology=hanafi&utm_source=claude');
+    await expect.poll(() => events.join()).toContain('deep_link_landed');
+    await page.goto('/methodology?methodology=hanafi&compare=shafii');
+    await expect.poll(() => events.join()).toContain('Page View: /methodology');
+    await page.goto(reportLink({ checkingAccounts: 987654, madhab: 'hanafi' }));
+    await expect.poll(() => events.join()).toContain('calculation_complete');
+
+    expect(events.join('\n')).toContain('utm_source=claude');
+    expect(events.join('\n')).not.toMatch(/hanafi|shafi|madhab|nisab|silver|lunar|tier|987|24,?691|\$/i);
+    expect(plaid).toEqual([]);
 });

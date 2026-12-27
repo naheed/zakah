@@ -86,7 +86,7 @@ export const privacySections: SectionContent[] = [
             },
             {
                 title: "2.5 Usage Data",
-                content: "We may collect anonymized usage analytics to improve the Service, including pages visited, clicks and feature usage patterns. Our website host, Lovable, measures this for us, along with loading times and errors. If you came from a link, it also records where the link was, such as ChatGPT or Claude. The amounts you enter and the names of your accounts are not part of it."
+                content: "We measure how the website is used, to improve it: the pages you visit, the calculator steps you reach, and some of the buttons you press. Google Analytics measures this for us, with cookies. Google also sees your IP address, browser and device, as every website does, and works out your approximate location. Our website host, Lovable, measures visits too, along with loading times and errors. If you came from a link, it also records where the link was, such as ChatGPT or Claude. We don't send the amounts you enter, your Zakat, your school of thought or method, or the names of your accounts to either of them."
             },
             {
                 content: "While you use the calculator, your current session data (form values and extracted document values) is stored in your browser's localStorage. This data is:",
