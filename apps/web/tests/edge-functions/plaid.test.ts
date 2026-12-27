@@ -1,6 +1,6 @@
 // @vitest-environment node
 /* Copyright (C) 2026 ZakatFlow · AGPL-3.0-or-later */
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { loadFunction, reply, type EdgeFunction } from "./harness";
 
 const keys = { PLAID_CLIENT_ID: "client", PLAID_SECRET: "plaid-secret", PLAID_ENCRYPTION_KEY: "master-key" };
@@ -144,6 +144,16 @@ describe("plaid-exchange-token", () => {
     });
   });
 
+  it("counts how it went, without the person, the bank or an amount", async () => {
+    const counted = () => fn.db.counted.map(({ dim_1, error_count }) => [dim_1, error_count]);
+    plaidAnswers(answers);
+    await exchange();
+    plaidAnswers({ ...answers, "/exchange": () => reply({ error_message: "expired" }, 400) });
+    await exchange();
+    await vi.waitFor(() => expect(counted()).toEqual([["linked", 0], ["failed", 1]]));
+    expect(fn.db.counted[0]).toEqual({ event_date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), surface: "web", metric_name: "bank_link", dim_1: "linked", error_count: 0 });
+  });
+
   it("needs the one-time token", async () => {
     expect((await fn.send({}, { headers })).status).toBe(400);
   });
@@ -205,6 +215,7 @@ describe("disconnect-banks", () => {
     expect(left()).toEqual(["a", "c"]);
     expect((await fn.send({}, { headers })).status).toBe(200);
     expect(left()).toEqual(["c"]);
+    await vi.waitFor(() => expect(fn.db.counted.map(({ dim_1, count, error_count }) => [dim_1, count, error_count])).toEqual([["ended", 1, 0], ["failed", 1, 1], ["ended", 1, 0]]));
   });
 
   it.each([

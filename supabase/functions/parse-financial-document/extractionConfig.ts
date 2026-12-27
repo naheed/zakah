@@ -76,6 +76,11 @@ export function mapLineItemToLegacyField(item: ExtractionLineItem): string | nul
   return CATEGORY_TO_FORM_FIELD[cat] ?? null;
 }
 
+/** The types that the model can choose from. Only these are counted. */
+export const ACCOUNT_TYPES = [
+  "CHECKING", "SAVINGS", "BROKERAGE", "RETIREMENT_401K", "RETIREMENT_IRA", "ROTH_IRA", "PENSION", "HSA", "CRYPTO_WALLET", "OTHER",
+];
+
 // Account type override map: retirement wrappers override per-line mapping
 export const ACCOUNT_TYPE_OVERRIDE: Record<string, string> = {
   RETIREMENT_401K: "fourOhOneKVestedBalance",
@@ -275,18 +280,7 @@ export const TOOLS_STATEMENT = [
             accountId: { type: "string", description: "Last 4 digits of account number" },
             accountType: {
               type: "string",
-              enum: [
-                "CHECKING",
-                "SAVINGS",
-                "BROKERAGE",
-                "RETIREMENT_401K",
-                "RETIREMENT_IRA",
-                "ROTH_IRA",
-                "PENSION",
-                "HSA",
-                "CRYPTO_WALLET",
-                "OTHER",
-              ],
+              enum: ACCOUNT_TYPES,
               description:
                 "The account container type (e.g. RETIREMENT_401K for a 401k holding stocks)",
             },

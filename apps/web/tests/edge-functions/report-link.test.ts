@@ -152,3 +152,39 @@ describe("the function", () => {
     expect(fn.db.rows("report_links_off")).toEqual([]);
   });
 });
+
+describe("the usage counts", () => {
+  const counted = () => fn.db.counted.map(({ dim_1, dim_2, error_count }) => [dim_1, dim_2, error_count]);
+
+  it("say what was asked and how it went, and never which link it was", async () => {
+    const [, point] = (await makeLink()).split(".");
+    const link = { day: "2026-12-26", point };
+    await ask({ action: "open", ...link });
+    await ask({ action: "turn-off", ...link });
+    await ask({ action: "open", ...link });
+    await ask({ action: "open", ...link, day: "2026-01-01" });
+    await ask({ action: "open", ...link, day: "2026-12-25" });
+    await ask({ action: point });
+    await vi.waitFor(() => expect(counted()).toEqual([
+      ["today", "ok", 0], ["open", "open", 0], ["turn_off", "off", 0], ["open", "off", 0], ["open", "expired", 0], ["open", "damaged", 0]]));
+    expect(JSON.stringify(fn.db.counted)).not.toContain(point);
+    expect(fn.logs()).not.toContain(point);
+    expect(fn.db.counted[1]).toEqual({ event_date: "2026-12-26", surface: "web", metric_name: "report_link", dim_1: "open", dim_2: "open", error_count: 0 });
+  });
+
+  it("have the failures of our server", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    fn.db.failing.add("select report_link_keys");
+    await ask({ action: "today" });
+    await vi.waitFor(() => expect(counted()).toEqual([["today", "error", 1]]));
+  });
+
+  it("never keep a link from opening", async () => {
+    const link = await makeLink();
+    fn.db.failing.add("rpc increment_counters");
+    expect((await openPage(link)).result).toMatchObject({ report: REPORT });
+    fn.db.rpcs.increment_counters = () => { throw new Error("down"); };
+    fn.db.failing.clear();
+    expect((await openPage(link)).result).toMatchObject({ report: REPORT });
+  });
+});

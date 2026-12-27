@@ -182,3 +182,50 @@ describe("when the model fails", () => {
     expect((await fn.send(statement)).status).toBe(500);
   });
 });
+
+describe("the usage counts", () => {
+  const reads = () => fn.db.counted.filter(({ metric_name }) => metric_name === "document_read");
+
+  it("have the type of account, the result and the time, and nothing from the document", async () => {
+    fn.fetch.mockImplementation(async () => {
+      vi.setSystemTime(Date.now() + 1500);
+      return reply({ ...await answer(extracted).json(), usageMetadata: { totalTokenCount: 4321 } });
+    });
+    await fn.send(statement);
+    await vi.waitFor(() => expect(fn.db.counted).toEqual([
+      { event_date: "2026-03-15", surface: "web", metric_name: "document_tokens", dim_1: "from_2k_to_10k" },
+      { event_date: "2026-03-15", surface: "web", metric_name: "document_read", dim_1: "checking", dim_2: "ok", error_count: 0, total_ms: 1500 },
+    ]));
+  });
+
+  it("never have a type that the model made up", async () => {
+    fn.fetch.mockImplementation(async () => answer({ ...extracted, accountType: "Jane Doe 4417" }));
+    await fn.send(statement);
+    await vi.waitFor(() => expect(reads()).toEqual([expect.objectContaining({ dim_1: "other", dim_2: "ok" })]));
+  });
+
+  it.each([
+    ["google_busy", 1, async () => reply({}, 429)],
+    ["google_error", 1, async () => reply({}, 500)],
+    ["unreadable", 1, async () => reply({ candidates: [] })],
+    ["error", 1, async () => { throw new Error("offline"); }],
+  ])("have the result %s", async (outcome, errors, response) => {
+    fn.fetch.mockImplementation(response);
+    await fn.send(statement);
+    await vi.waitFor(() => expect(reads()).toEqual([expect.objectContaining({ dim_1: "statement", dim_2: outcome, error_count: errors })]));
+  });
+
+  it("have a reached limit, which is not a failure, and a receipt", async () => {
+    await fn.send({ ...statement, extractionType: "donation_receipt" });
+    fn.db.rpcs.count_document_read = () => "reader";
+    await fn.send(statement);
+    await vi.waitFor(() => expect(reads().map(({ dim_1, dim_2, error_count }) => [dim_1, dim_2, error_count])).toEqual([["donation_receipt", "ok", 0], ["statement", "limit", 0]]));
+  });
+
+  it("don't have a file that was refused, and never stop a reading", async () => {
+    await fn.send({ ...statement, mimeType: "text/html" });
+    fn.db.rpcs.increment_counters = () => { throw new Error("down"); };
+    expect((await fn.send(statement)).status).toBe(200);
+    expect(fn.db.counted).toEqual([]);
+  });
+});

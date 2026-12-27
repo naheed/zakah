@@ -132,10 +132,10 @@ test.describe('counting an estimate', () => {
         return server;
     };
 
-    test('sends rounded totals once, without the exact amounts', async ({ page }) => {
+    test('sends rounded totals and the method once, without the exact amounts', async ({ page }) => {
         const server = await open(page, reportLink(report, ''));
         await expect.poll(() => server.writes).toContain('track-zakat-calculation');
-        expect(server.bodies['track-zakat-calculation']).toEqual({ sessionHash: expect.stringMatching(/^[0-9a-f]{64}$/), totalAssets: 50000, zakatDue: 1300 });
+        expect(server.bodies['track-zakat-calculation']).toEqual({ sessionHash: expect.stringMatching(/^[0-9a-f]{64}$/), totalAssets: 50000, zakatDue: 1300, methodology: 'bradford', country: 'us', isAboveNisab: true });
         await page.waitForTimeout(500);
         expect(server.writes.filter(write => write === 'track-zakat-calculation')).toHaveLength(1);
     });

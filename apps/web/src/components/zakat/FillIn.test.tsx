@@ -9,6 +9,8 @@ import { defaultFormData, type UploadedDocument, type ZakatFormData } from '@zak
 const mocks = vi.hoisted(() => ({ user: { id: 'me' } as object | null, saveStatement: vi.fn(), fetchAccountsWithItems: vi.fn(), openPlaidLink: vi.fn() }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: mocks.user }) }));
 vi.mock('@/hooks/useAssetPersistence', () => ({ useAssetPersistence: () => mocks }));
+const trackEvent = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/analytics', async original => ({ ...await original<object>(), trackEvent }));
 vi.mock('@/hooks/usePlaidLink', () => ({ usePlaidLink: () => ({ openPlaidLink: mocks.openPlaidLink, isLoading: false, error: null }) }));
 
 import { FillIn } from './FillIn';
@@ -56,6 +58,8 @@ it('adds a saved account once', async () => {
     expect(screen.getByRole('button', { name: 'Use Everyday' })).toBeDisabled();
     expect(screen.getByText('$900 · Everyday · ending in 4417')).toBeInTheDocument();
     expect(mocks.saveStatement).not.toHaveBeenCalled();
+    // Only which way was used, without the bank, the account or the amount
+    expect(trackEvent.mock.calls).toEqual([['FillIn', 'fill_in_source', 'saved_account']]);
 });
 
 it('fills in and saves every account of a linked bank', async () => {
@@ -69,6 +73,7 @@ it('fills in and saves every account of a linked bank', async () => {
     fireEvent.click(screen.getByRole('button', { name: 'Link a bank or credit card' }));
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('This replaces what we had from the same account.'));
     expect(form.checkingAccounts).toBe(350);
+    expect(trackEvent.mock.calls).toEqual([['FillIn', 'fill_in_source', 'plaid'], ['FillIn', 'fill_in_source', 'plaid']]);
 });
 
 it('offers only the kind of company that the page is about', () => {

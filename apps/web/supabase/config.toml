@@ -11,6 +11,10 @@ verify_jwt = false
 [functions.report-link]
 verify_jwt = false
 
+# Usage counts from the chat server. Works without an account.
+[functions.count-tool-use]
+verify_jwt = false
+
 [functions.get-usage-metrics]
 verify_jwt = false
 

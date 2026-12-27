@@ -32,6 +32,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { usePrivacyVault } from '@/hooks/usePrivacyVault';
 import { PersistenceChoiceModal } from './PersistenceChoiceModal';
 import { RecoveryPhraseInputModal } from './RecoveryPhraseInputModal';
+import { AnalyticsEvents, trackEvent } from '@/lib/analytics';
 import type { PersistenceMode } from '@/lib/CryptoService';
 
 interface VaultGuardProps {
@@ -73,13 +74,15 @@ export function VaultGuard({
 
         try {
             await initializeVault(mode);
+            // Without an account, nobody chose anything
+            if (user && mode) trackEvent('Settings', AnalyticsEvents.SETTINGS.STORAGE_MODE, mode);
         } catch (error) {
             console.error('[VaultGuard] Initialization failed:', error);
             setInitError(error instanceof Error ? error.message : 'Failed to initialize vault');
         } finally {
             setIsInitializing(false);
         }
-    }, [initializeVault]);
+    }, [initializeVault, user]);
 
     // Without an account there is only this device, so there is nothing to ask
     useEffect(() => {

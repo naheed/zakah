@@ -19,7 +19,9 @@ export class FakeDatabase {
   failing = new Set<string>();
   /** The real server cuts longer answers off here, and does not say so. */
   maxRows = Infinity;
-  rpcs: Record<string, (args: Row) => unknown> = {};
+  /** Everything that was added to the usage counts. */
+  counted: Row[] = [];
+  rpcs: Record<string, (args: Row) => unknown> = { increment_counters: ({ p_counts }) => { this.counted.push(...p_counts as Row[]); } };
 
   rows(table: string): Row[] {
     return (this.tables[table] ??= []);

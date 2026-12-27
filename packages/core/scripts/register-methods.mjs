@@ -2,7 +2,7 @@
  * Writes src/config/methods.generated.ts and countries.generated.ts from the method files, the country
  * files and the release list, so that adding one is adding a file. The function that loads the day's gold
  * and silver prices also gets its list of currencies here. `npm run build` runs it. Tests check that the
- * results are committed.
+ * results are committed. The functions that count usage get the ids here, so that they never store other text.
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { argv } from 'node:process';
@@ -11,8 +11,10 @@ import { fileURLToPath } from 'node:url';
 const config = new URL('../src/config/', import.meta.url);
 export const OUTPUT = new URL('methods.generated.ts', config);
 export const COUNTRIES_OUTPUT = new URL('countries.generated.ts', config);
-/** The price function has two copies, and can't import from this package. */
-export const CURRENCIES_OUTPUTS = ['supabase', 'apps/web/supabase'].map(folder => new URL(`../../../${folder}/functions/fetch-daily-nisab/currencies.generated.ts`, import.meta.url));
+/** Edge functions have two copies, and can't import from this package. */
+const inFunctions = file => ['supabase', 'apps/web/supabase'].map(folder => new URL(`../../../${folder}/functions/${file}`, import.meta.url));
+export const CURRENCIES_OUTPUTS = inFunctions('fetch-daily-nisab/currencies.generated.ts');
+export const IDS_OUTPUTS = inFunctions('_shared/releases.generated.ts');
 
 const NOTE = "Don't edit it: run `npm run build` in packages/core.";
 const list = ids => `[${ids.map(id => `'${id}'`).join(', ')}]`;
@@ -76,9 +78,20 @@ export const OTHER_CURRENCIES: string[] = ${JSON.stringify(currencies)};
 `;
 }
 
+export function generateIds(releases = readJson('releases.json')) {
+    const { default: _default, countries, ...products } = releases;
+    return `// Written by packages/core/scripts/register-methods.mjs from releases.json. ${NOTE}
+/** The methods and countries that may be counted. Anything else is counted as "other". */
+export const METHOD_IDS: string[] = ${JSON.stringify([...new Set(Object.values(products).flat())])};
+export const COUNTRY_IDS: string[] = ${JSON.stringify(countries.website)};
+`;
+}
+
 if (argv[1] === fileURLToPath(import.meta.url)) {
     writeFileSync(OUTPUT, generate());
     writeFileSync(COUNTRIES_OUTPUT, generateCountries());
-    // The Docker build has no price function
-    for (const output of CURRENCIES_OUTPUTS) if (existsSync(new URL('.', output))) writeFileSync(output, generateCurrencies());
+    // The Docker build has no edge functions
+    const write = (outputs, text) => outputs.filter(output => existsSync(new URL('.', output))).forEach(output => writeFileSync(output, text));
+    write(CURRENCIES_OUTPUTS, generateCurrencies());
+    write(IDS_OUTPUTS, generateIds());
 }

@@ -32,20 +32,10 @@ import { registerLegalTools } from "./tools/legal.js";
 import { registerWidgetTemplate } from "./widget/template.js";
 import { isGatewayConfigured } from "./gateway.js";
 import { SERVER_VERSION } from "./version.js";
+import { detectMcpClientSource } from "./client_source.js";
+import { countsUse } from "./analytics.js";
+import { countRateLimit, countToolCalls } from "./tool_use.js";
 import type { McpClientSource } from "./tools/report_link.js";
-
-/** Infer the MCP client platform for report-link attribution. */
-export function detectMcpClientSource(headers: {
-    "user-agent"?: string | string[];
-    origin?: string | string[];
-}): McpClientSource {
-    const ua = Array.isArray(headers["user-agent"]) ? headers["user-agent"].join(" ") : (headers["user-agent"] ?? "");
-    const origin = Array.isArray(headers.origin) ? headers.origin.join(" ") : (headers.origin ?? "");
-    const combined = `${ua} ${origin}`;
-    if (/claude|anthropic/i.test(combined)) return "claude";
-    if (/chatgpt|openai/i.test(combined)) return "chatgpt";
-    return "mcp";
-}
 
 const SERVER_INSTRUCTIONS =
     "Estimates, not fatwas. For vague help, offer once: share approximate balances or go step by step. Given amounts, calculate without a menu. Explain rules without calculating. Never assume a school. " +
@@ -90,6 +80,7 @@ function createMcpRateLimiter(limit: number): express.RequestHandler {
         buckets.set(key, bucket);
 
         if (bucket.count > limit) {
+            countRateLimit(req.headers);
             const retryAfterSec = Math.max(1, Math.ceil((bucket.resetAt - now) / 1000));
             res.set("Retry-After", String(retryAfterSec)).status(429).json({
                 jsonrpc: "2.0",
@@ -104,7 +95,7 @@ function createMcpRateLimiter(limit: number): express.RequestHandler {
 }
 
 /** Build an MCP server with every eligible ZakatFlow tool registered. */
-export function createMcpServer(options: { clientSource?: McpClientSource } = {}): McpServer {
+export function createMcpServer(options: { clientSource?: McpClientSource; isTest?: boolean } = {}): McpServer {
     const mcp = new McpServer(
         {
             name: "ZakatFlow",
@@ -118,14 +109,14 @@ export function createMcpServer(options: { clientSource?: McpClientSource } = {}
     // Register widget template (must be before tools that reference it)
     registerWidgetTemplate(mcp);
 
-    registerCalculateZakat(mcp, { utmSource: options.clientSource });
+    registerCalculateZakat(mcp, { utmSource: options.clientSource, isTest: options.isTest });
     registerParseBlob(mcp);
     registerInteractiveTools(mcp);
     registerAgentProtocol(mcp);
     registerMarketTools(mcp);
     registerDiscoveryTools(mcp);
     registerReportingTools(mcp);
-    registerCompareMadhabs(mcp, { clientSource: options.clientSource });
+    registerCompareMadhabs(mcp, { clientSource: options.clientSource, isTest: options.isTest });
     // Only expose delete_my_data when persistent gateway storage is configured
     if (isGatewayConfigured()) {
         registerDeleteData(mcp);
@@ -182,11 +173,12 @@ export function createApp(options: CreateAppOptions = {}): express.Express {
     const mcpRateLimiter = createMcpRateLimiter(rateLimit);
 
     app.post("/mcp", mcpRateLimiter, async (req, res) => {
-        const mcp = createMcpServer({ clientSource: detectMcpClientSource(req.headers) });
+        const mcp = createMcpServer({ clientSource: detectMcpClientSource(req.headers), isTest: !countsUse(req.headers) });
         const transport = new StreamableHTTPServerTransport({
             sessionIdGenerator: undefined,
             enableJsonResponse: true,
         });
+        countToolCalls(transport, req.body, req.headers);
 
         res.on("close", () => {
             void transport.close();

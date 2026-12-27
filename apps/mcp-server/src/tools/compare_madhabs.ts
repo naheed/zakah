@@ -31,7 +31,7 @@ import { financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toForm
 // This tool has always called the combined balance `retirement`, and callers cache tool schemas.
 const { retirement_total: retirement, ...sharedFields } = financialFields;
 
-export function registerCompareMadhabs(server: McpServer, options: { clientSource?: McpClientSource } = {}) {
+export function registerCompareMadhabs(server: McpServer, options: { clientSource?: McpClientSource; isTest?: boolean } = {}) {
     registerAppTool(
         server,
         "compare_madhabs",
@@ -166,15 +166,17 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
                 ...pastYears,
             ];
 
-            // A comparison counts as one estimate, with the totals of its first method
+            // A comparison counts as one estimate, with the totals of its first method. Nobody chose that method.
             const firstValid = comparisons.find(c => !('error' in c && c.error) && c.totalAssets !== undefined);
             if (firstValid && firstValid.totalAssets !== undefined && firstValid.zakatDue !== undefined) {
                 await countEstimate({
                     source: options.clientSource ?? 'mcp',
                     meta: extra._meta,
                     input,
+                    isTest: options.isTest,
                     totalAssets: firstValid.totalAssets,
                     zakatDue: firstValid.zakatDue,
+                    isAboveNisab: firstValid.isAboveNisab ?? false,
                 });
             }
 

@@ -1,7 +1,9 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { getCorsHeaders } from "../_shared/domainConfig.ts";
+import { countLater, oneOf } from "../_shared/usageCounts.ts";
 import {
+  ACCOUNT_TYPES,
   GEMINI_MODEL,
   type ExtractionLineItem,
   aggregateLegacyData,
@@ -60,13 +62,31 @@ async function getReaderCode(address: string, hour: number): Promise<string> {
 /** Used when the database can't count. Each instance of this function has its own. */
 let ownCounts = { hour: 0, reads: new Map<string, number>() };
 
+const database = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+const FAILURES = ["google_busy", "google_error", "unreadable", "error"];
+
+/** Adds to the usage counts: the type of account, how the reading went and how long it took. Nothing from the document. */
+function countResult(kind: string, outcome: string, startedAt: number) {
+  countLater(database, {
+    surface: "web", metric_name: "document_read", dim_1: kind, dim_2: outcome,
+    error_count: FAILURES.includes(outcome) ? 1 : 0, total_ms: Date.now() - startedAt,
+  });
+}
+
+/** The size of a request decides what Google charges. A range is enough to follow the cost. */
+function countTokens(tokens: unknown) {
+  if (typeof tokens !== "number") return;
+  const range = tokens < 2_000 ? "under_2k" : tokens < 10_000 ? "from_2k_to_10k" : tokens < 50_000 ? "from_10k_to_50k" : "over_50k";
+  countLater(database, { surface: "web", metric_name: "document_tokens", dim_1: range });
+}
+
 /** Counts one more document. Says which limit is reached, if any. */
 async function countRead(headers: Headers): Promise<"ok" | "reader" | "everyone"> {
   const hour = Math.floor(Date.now() / HOUR_MS);
   const reader = await getReaderCode(getAddress(headers), hour);
   try {
-    const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-    const { data, error } = await supabase.rpc("count_document_read", {
+    const { data, error } = await database().rpc("count_document_read", {
       p_reader: reader,
       p_reader_limit: READS_PER_HOUR,
       p_daily_limit: Number(Deno.env.get("DOCUMENT_READS_PER_DAY")) || READS_PER_DAY,
@@ -90,6 +110,9 @@ serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+
+  /** Set once a document passed the checks */
+  let count = (_outcome: string, _kind?: string) => {};
 
   try {
     const { documentBase64, documentType, mimeType, extractionType = 'financial_statement' } = await req.json();
@@ -141,8 +164,13 @@ serve(async (req: Request) => {
     }
 
     // After the checks, so that only documents that cost something count
+    const startedAt = Date.now();
+    const kindOfFile = extractionType === "donation_receipt" ? "donation_receipt" : "statement";
+    count = (outcome, kind = kindOfFile) => countResult(kind, outcome, startedAt);
+
     const limit = await countRead(req.headers);
     if (limit !== "ok") {
+      count("limit");
       console.warn("Document limit reached for:", limit);
       const window = limit === "reader" ? HOUR_MS : 24 * HOUR_MS;
       const retryAfter = Math.ceil((window - (Date.now() % window)) / 1000);
@@ -182,6 +210,7 @@ serve(async (req: Request) => {
       // Google's message can name the API key, so keep only its error code
       const code = (await response.json().catch(() => null))?.error?.status;
       console.error("Gemini API error:", response.status, code);
+      count(response.status === 429 ? "google_busy" : "google_error");
 
       if (response.status === 429) {
         return new Response(
@@ -203,6 +232,7 @@ serve(async (req: Request) => {
     }
 
     const data = await response.json();
+    countTokens(data.usageMetadata?.totalTokenCount);
 
     const candidate = data.candidates?.[0];
     const content = candidate?.content;
@@ -212,6 +242,7 @@ serve(async (req: Request) => {
     if (!functionCallPart) {
       // The response can quote the document, so log only why the model stopped
       console.error("No function call in Gemini response. Finish reason:", candidate?.finishReason);
+      count("unreadable");
       return new Response(
         JSON.stringify({ error: "AI could not extract structured data from this document. Please try a clearer image or PDF." }),
         { status: 422, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -220,6 +251,7 @@ serve(async (req: Request) => {
     const args: ModelAnswer = functionCallPart.functionCall.args || {};
 
     if (extractionType === 'donation_receipt') {
+      count("ok");
       return new Response(
         JSON.stringify({
           success: true,
@@ -247,6 +279,8 @@ serve(async (req: Request) => {
 
     console.log("Document read:", anonymizedLogEntry(lineItems, accountType));
 
+    count("ok", oneOf(ACCOUNT_TYPES, accountType).toLowerCase());
+
     // Without a usable date, the person is asked for it
     const parsedDate = new Date(args.documentDate || NaN);
     const documentDate = isNaN(parsedDate.getTime()) || parsedDate > new Date() ? undefined : parsedDate.toISOString().split('T')[0];
@@ -269,6 +303,7 @@ serve(async (req: Request) => {
     );
 
   } catch (error) {
+    count("error");
     // The message can hold the request URL or part of the document, so log only the kind of error
     console.error("Error processing document:", error instanceof Error ? error.name : typeof error);
     return new Response(

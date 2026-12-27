@@ -29,7 +29,7 @@ import { countEstimate, COUNTING_NOTICE } from "../analytics.js";
 import { financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toFormData, treatmentNotes, INPUT_RULES } from "./financial_input.js";
 import { buildReportLink, NO_REPORT_LINK_NOTE, REPORT_LINK_PRIVACY_NOTE, websiteLink, type McpClientSource } from "./report_link.js";
 
-export function registerCalculateZakat(server: McpServer, options: { utmSource?: McpClientSource } = {}) {
+export function registerCalculateZakat(server: McpServer, options: { utmSource?: McpClientSource; isTest?: boolean } = {}) {
     registerAppTool(
         server,
         "calculate_zakat",
@@ -135,8 +135,11 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 meta: extra._meta,
                 input,
                 isCorrection: corrects !== undefined,
+                isTest: options.isTest,
                 totalAssets: result.totalAssets,
                 zakatDue: result.zakatDue,
+                methodology: selectedMadhab,
+                isAboveNisab: result.isAboveNisab,
             });
 
             // Build methodology notes for the model narration
