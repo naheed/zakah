@@ -1092,6 +1092,7 @@ export type Database = {
           total_zakat: number
         }[]
       }
+      increment_counters: { Args: { p_counts: Json }; Returns: undefined }
       increment_referral_aggregate: {
         Args: {
           p_assets: number
@@ -1111,6 +1112,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      read_metrics: { Args: { p_since: string }; Returns: Json }
     }
     Enums: {
       calendar_type: "gregorian" | "hijri"
