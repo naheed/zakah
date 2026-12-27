@@ -1,4 +1,4 @@
-# Zakat Methodology Configuration Standard (ZMCS) v1.3.0
+# Zakat Methodology Configuration Standard (ZMCS) v1.4.0
 
 ## Overview
 
@@ -71,6 +71,7 @@ Every section that supports a `tooltip`, except `meta` and `zakat_rate`, also su
 | `why` | string | Yes | The reason for the rule, in plain words for the person who follows it. |
 | `sources` | array of `{ title, url? }` | If `basis` is `published` | Where the reason is published. A book needs no `url`. |
 | `basis` | `"published"` \| `"our_reading"` | Yes | `published`: the sources give this reason. `our_reading`: the author explains the rule, and readers are told so. |
+| `our_reading` | string | No | **v1.4.0**: With the basis `published`, the part of the rule that the sources do not settle and the author decided. Readers are told so. |
 
 ```json
 "guidance": {
@@ -100,7 +101,7 @@ Describes the configuration file itself. Required for versioning, attribution, a
 | `id` | string | Yes | Unique slug identifier (e.g., `hanafi-standard`). Must be URL-safe. |
 | `name` | string | Yes | Human-readable methodology name. |
 | `version` | string | Yes | Semantic version of this config file. |
-| `zmcs_version` | string | Yes | ZMCS schema version targeted (e.g., `1.3.0`; earlier `1.x` configs remain fully compatible). |
+| `zmcs_version` | string | Yes | ZMCS schema version targeted (e.g., `1.4.0`; earlier `1.x` configs remain fully compatible). |
 | `author` | string | Yes | Scholar, organization, or author name. |
 | `description` | string | Yes | Brief summary of the methodology's approach. |
 | `ui_label` | string | No | Short label for UI dropdowns. |
@@ -124,7 +125,7 @@ Defines the baseline numbers for Zakat liability.
 | `nisab.year_rule` | `"start_and_end"` \| `"continuous"` | No | **v1.3.0**: What a drop below the Nisab during the year does: nothing, or it ends the year. The calculator explains this rule, because it can't see earlier balances. Omit it if the methodology has no published position. |
 | `nisab.description` | string | No | Methodology-specific notes. |
 | `zakat_rate.lunar` | number (0-1) | Yes | Rate for Hijri year. Standard: 0.025 (2.5%). |
-| `zakat_rate.solar` | number (0-1) | Yes | Rate for Gregorian year. Standard: 0.02577 (2.577%). |
+| `zakat_rate.solar` | number (0-1) | Yes | Rate for Gregorian year. Usually 0.02577 (2.577%). Bradford gives 2.578% and AMJA 2.575%. |
 | `zakat_rate.description` | string | No | Notes on rate calculation. |
 
 ### 3. Assets (`assets`)
@@ -170,8 +171,8 @@ Defines zakatability for every supported asset class.
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `active_trading_rate` | number (0-1) | Yes | Rate on day-traded investments. Always `1.0`. |
-| `passive_investments.rate` | number (0-1) | Yes | **Key divergence**: `1.0` (classical), `0.30` (Bradford proxy), `0.0` (AMJA income-only). |
-| `passive_investments.treatment` | `"market_value"` \| `"underlying_assets"` \| `"income_only"` | Yes | Treatment philosophy. See below. |
+| `passive_investments.rate` | number (0-1) | Yes | **Key divergence**: `1.0` (Shafi'i, Hanbali), `0.30` (Bradford proxy), `0.25` (Hanafi proxy), `0.0` (AMJA income-only, Maliki upon sale). |
+| `passive_investments.treatment` | `"market_value"` \| `"underlying_assets"` \| `"income_only"` \| `"upon_sale"` | Yes | Treatment philosophy. See below. |
 | `passive_investments.description` | string | No | Detailed explanation. |
 | `passive_investments.scholarly_basis` | string | No | Scholarly evidence (e.g., AAOIFI Standard 35). |
 | `fund_rates` | object | No | **v1.2.0**: Zakatable share of long-term holdings by [fund type](#fund-types-v120). A type left out follows `passive_investments`. |
@@ -181,9 +182,10 @@ Defines zakatability for every supported asset class.
 | `dividends.deduct_purification` | boolean | Yes | Whether to deduct haram purification %. |
 
 **Passive Investment Treatment:**
-- `"market_value"` — Rate applies to full market value (Hanafi, Shafi'i, Maliki, Hanbali).
-- `"underlying_assets"` — Rate is a proxy for zakatable company assets (Sheikh Joe Bradford and Al-Qaradawi presets: 30%).
+- `"market_value"` — Rate applies to full market value (Shafi'i, Hanbali, Imam Tahir Anwar).
+- `"underlying_assets"` — Rate is a proxy for zakatable company assets (Sheikh Joe Bradford and Al-Qaradawi presets: 30%. Hanafi and NZF: 25%).
 - `"income_only"` — Only dividends/income zakatable, not principal market value (AMJA).
+- `"upon_sale"` — **v1.4.0**: Nothing is due while the holding is kept. What it is sold for counts as cash (Maliki, for goods held until their price rises).
 
 #### 3.5 Retirement (`assets.retirement`)
 
@@ -239,7 +241,7 @@ Optional. It covers plans such as a US 529 plan. The calculator doesn't ask for 
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `zakatability` | enum | Yes | `net_accessible`: count what could be withdrawn today, after taxes, fees and penalties. `deferred_upon_access`: nothing is due until money is withdrawn. |
+| `zakatability` | enum | Yes | `full` (**v1.4.0**): count the whole balance. `net_accessible`: count what could be withdrawn today, after taxes, fees and penalties. `deferred_upon_access`: nothing is due until money is withdrawn. |
 | `reference` | object | Yes | `authority` and `url` of the ruling. |
 | `description`, `scholarly_basis` | string | No | The ruling in words, its evidence, and any published view that differs. |
 
@@ -343,7 +345,7 @@ Defines how debts are deducted from wealth.
     "version": "1.1.0",
     "zmcs_version": "1.0.0",
     "author": "ZakatFlow Official",
-    "description": "Classical Hanafi: jewelry zakatable, full debt deduction, full vested retirement balance, 100% investments."
+    "description": "An example based on the Hanafi school: jewelry counts, and debts are taken off."
   },
   "thresholds": {
     "nisab": {
@@ -448,7 +450,9 @@ Defines how debts are deducted from wealth.
 ### Passive Investment Treatment
 | Methodology | Rate | Treatment | Basis |
 |-------------|------|-----------|-------|
-| **Hanafi/Shafi'i/Maliki/Hanbali** | 100% | Market value | Stocks = trade goods |
+| **Hanafi** | 25% | Underlying assets | A part owner pays on the company's zakatable assets. 25% is an estimate |
+| **Shafi'i/Hanbali** | 100% | Market value | Stocks = trade goods, ZakatFlow's reading |
+| **Maliki** | 0% while held | Upon sale | Goods held until their price rises (muhtakir) |
 | **Imam Tahir Anwar** | 100% | Market value | Strong ownership |
 | **Sheikh Joe Bradford** | 30% | Underlying assets | His estimate, from a market survey |
 | **Al-Qaradawi** | 30% | Underlying assets | ZakatFlow's reading. We found no source in which he gives 30%. He prefers 10% of the net profit for factories |
@@ -473,8 +477,9 @@ Defines how debts are deducted from wealth.
 ### Debt Deduction
 | Methodology | Method | Mortgage Treatment | Credit Card | Living Expenses |
 |-------------|--------|--------------------|-------------|-----------------|
-| **Hanafi/Hanbali** | Full deduction | 12 months | Full balance | One month |
-| **Imam Tahir Anwar** | Full deduction | This month only | Full balance | One month |
+| **Hanafi** | Debts deducted | 12 months | Full balance | One month |
+| **Hanbali** | Debts deducted | 12 months | Full balance | None |
+| **Imam Tahir Anwar** | Debts due now | This month only | Full balance | One month |
 | **Bradford** | Current due only | This month only | Full balance | One month |
 | **Al-Qaradawi** | 12-month rule | 12 months | Full balance | One month |
 | **Maliki** | 12-month rule | 12 months | Full balance | One month |
@@ -564,10 +569,11 @@ The ZMCS config is **exhaustive by design**. Every decision point the calculator
 
 ## Version History & Backward Compatibility
 
-ZMCS follows Semantic Versioning (`MAJOR.MINOR.PATCH`). All `1.x` configs (`1.0.0`, `1.0.1`, `1.1.0`, `1.2.0`, `1.3.0`) are fully backward-compatible — configs targeting `1.0.0` require **no edits** to run on a `1.3.0` engine.
+ZMCS follows Semantic Versioning (`MAJOR.MINOR.PATCH`). All `1.x` configs (`1.0.0`, `1.0.1`, `1.1.0`, `1.2.0`, `1.3.0`, `1.4.0`) are fully backward-compatible — configs targeting `1.0.0` require **no edits** to run on a `1.4.0` engine.
 
 | Version | Date | Changes | Impact on Existing Configs |
 |---------|------|---------|----------------------------|
+| **v1.4.0** | December 27, 2026 | Added the `upon_sale` treatment for long-term shares, the `full` rule for education savings, and optional `guidance.our_reading`. | **None** from the schema. These built-in presets now follow confirmed sources and calculate different amounts: `hanafi` 1.4.0 (long-term shares and REITs at 25%), `maliki` 1.3.0 (long-term shares, REITs and land count when sold), `hanbali` 1.3.0 (no living expenses deducted), `amja` 1.3.0 (gold Nisab, solar rate 2.575%), `bradford` 1.3.2 (solar rate 2.578%). |
 | **v1.3.0** | December 26, 2026 | Added optional fields for every rule the calculators used to hold themselves, and for the reason behind a rule. Each one is marked **v1.3.0** in the schema reference. `personal_debt.cap` is now enforced. | **None** for built-in presets. A config that sets `cap`, or leaves out `personal_debt.types`, now follows its own rule: the cap applies, and student loans follow `method`. |
 | **v1.2.0** | December 25, 2026 | Added the `underlying_assets` retirement method with `fund_rates` and `unspecified_fund_rate`, and optional `assets.investments.fund_rates` and `assets.business.service_receivables_rate`. | **None** — every new field is optional, and existing presets calculate the same amounts. |
 | **v1.1.0** | December 24, 2026 | Added optional `assets.retirement.first_access_method` (`"net_of_tax"`) and optional `assets.crypto.liquidity_pool_rate` (defaults to `trading_rate`). Aligned `bradford` preset (`v1.1.0`) with *Simple Zakat Guide* (3rd Ed.). | **None** — both fields are optional with safe defaults; all `1.0.0` presets remain untouched and valid. |
@@ -576,5 +582,5 @@ ZMCS follows Semantic Versioning (`MAJOR.MINOR.PATCH`). All `1.x` configs (`1.0.
 
 ---
 
-*ZMCS v1.3.0 — December 26, 2026*
+*ZMCS v1.4.0 — December 27, 2026*
 *ZakatFlow — zakatflow.org*

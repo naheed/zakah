@@ -167,7 +167,8 @@ describe('compare_madhabs', () => {
     it('describes each methodology by the rules it applied', async () => {
         const { structuredContent } = await mcp.call('compare_madhabs', { cash: 5000, stocks: 10000, methodologies: ['bradford', 'hanafi', 'shafii', 'amja'] });
         const due = Object.fromEntries(structuredContent.comparisons.map((c: { methodologyId: string; zakatDue: number }) => [c.methodologyId, c.zakatDue]));
-        expect(due).toMatchObject({ bradford: 200, hanafi: 375, amja: 125 });
+        // AMJA counts only the cash, which is below its gold nisab
+        expect(due).toMatchObject({ bradford: 200, hanafi: 187.5, amja: 0 });
         for (const { methodologyId, methodologyName } of structuredContent.comparisons) {
             expect(methodologyName).toBe(ZAKAT_PRESETS[methodologyId].meta.name);
         }

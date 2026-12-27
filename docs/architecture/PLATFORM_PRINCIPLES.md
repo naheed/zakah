@@ -71,7 +71,6 @@ Methods and countries are JSON files. Language files don't exist yet. These part
 - The question about 401(k) loans and the boxes for withdrawals are the same everywhere.
 - Only one country can have accounts counted by fund type.
 - Saved reports don't record a config version.
-- The interview scripts in `packages/core/src/config/agent/` repeat some rules by hand.
 - A product's tool descriptions in `apps/mcp-server` name some methods, because the app stores review that text.
 
 Australia was the first country and method added with files. The engine needed no change. The website needed one: its texts about debts assumed that every method that deducts debts also deducts mortgage payments. They now follow the rule for each kind of debt.

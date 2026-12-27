@@ -17,7 +17,7 @@
 
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { ZAKAT_PRESETS, applyLaw } from "@zakatflow/core";
+import { ZAKAT_PRESETS, applyLaw, getOurReadings } from "@zakatflow/core";
 import { MADHAB_IDS } from "./financial_input.js";
 
 /** Accept both the tool IDs ("hanafi") and the ZMCS config IDs ("hanafi-standard"). */
@@ -38,7 +38,7 @@ export function registerAgentProtocol(mcp: McpServer) {
         "get_agent_protocol",
         {
             title: "Get Methodology Protocol",
-            description: "Retrieve the full calculation rules for one Zakat methodology: how it treats each asset and liability type, its Nisab standard, and the scholarly basis where ZakatFlow has recorded one. Use this when the user asks how or why a methodology treats an asset or debt a certain way. Only the eight listed methods have rules here. Takes no amounts.",
+            description: "Retrieve the full calculation rules for one Zakat methodology: how it treats each asset and liability type, its Nisab standard, and the scholarly basis where ZakatFlow has recorded one. our_readings lists the rules that are ZakatFlow's own reading, not a published ruling. Use this when the user asks how or why a methodology treats an asset or debt a certain way. Only the eight listed methods have rules here. Takes no amounts.",
             inputSchema: z.strictObject({
                 methodology_id: z.string().describe("Methodology ID: bradford, hanafi, shafii, maliki, hanbali, amja, qaradawi, or tahir_anwar."),
             }),
@@ -78,6 +78,7 @@ export function registerAgentProtocol(mcp: McpServer) {
                 thresholds,
                 assets,
                 liabilities,
+                our_readings: getOurReadings(preset),
                 no_scholarly_basis_recorded_for: withoutBasis({ ...assets, liabilities }),
             };
 

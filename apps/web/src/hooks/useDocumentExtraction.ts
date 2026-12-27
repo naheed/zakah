@@ -26,7 +26,7 @@ const NOT_AMOUNTS: (keyof ZakatFormData)[] = ['age', 'estimatedTaxRate', 'divide
 export function getFieldsForStep(stepId: string): AmountField[] {
   const fields = (Object.keys(fieldToStepMapping) as (keyof ZakatFormData)[]).filter(field => fieldToStepMapping[field] === stepId);
   return fields.flatMap(field =>
-    field === 'investmentFunds' ? FUND_TYPES.map(type => `investmentFunds.${type}` as const)
+    field === 'investmentFunds' || field === 'pensionFunds' ? FUND_TYPES.map(type => `${field}.${type}` as const)
       : typeof defaultFormData[field] === 'number' && !NOT_AMOUNTS.includes(field) ? [field as AmountField] : []
   );
 }

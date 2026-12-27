@@ -1,10 +1,11 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { reportLink } from './helpers/wizard-helpers';
 import { checkA11y } from './utils/a11y-helper';
 
-const report = `/?data=${Buffer.from(JSON.stringify({
+const report = reportLink({
     madhab: 'bradford', checkingAccounts: 50000, passiveInvestmentsValue: 20000, goldJewelryValue: 5000, hasPreciousMetals: true, monthlyMortgage: 500,
-})).toString('base64')}`;
+}, '');
 
 /** Every public page and wizard step, with text that shows the page itself loaded and not the 404 page. */
 const PAGES: [name: string, path: string, text: string | RegExp][] = [

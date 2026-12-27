@@ -25,6 +25,7 @@ const GA_ID = import.meta.env.VITE_GOOGLE_ANALYTICS_ID;
 export const withoutReportData = (url: string): string =>
     url
         .replace(/\/shared\/.*$/, "/shared")
+        .replace(/#data=.*$/, "")
         .replace(/([?&])data=[^&#]*/g, "$1")
         .replace(/&{2,}/g, "&")
         .replace("?&", "?")

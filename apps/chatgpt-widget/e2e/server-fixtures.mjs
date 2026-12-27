@@ -32,7 +32,8 @@ export async function serverFixtures() {
         const file = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
         assert.ok(resource.text === file, 'The server must return the complete widget, never the fallback');
         const assets = {cash: 15000, stocks: 50000, gold_jewelry: 5000};
-        const comparison = await call('compare_madhabs', {...assets, methodologies: ['hanafi', 'shafii', 'bradford']});
+        // Tahir Anwar and Shafi'i differ here only on jewelry, so the widget can name one reason
+        const comparison = await call('compare_madhabs', {...assets, methodologies: ['tahir_anwar', 'shafii', 'bradford']});
         assert.deepEqual(comparison.structuredContent.comparisons.map(x => x.zakatDue), [1750, 1625, 875]);
         const estimate = await call('calculate_zakat', {...assets, madhab: 'bradford'});
         const common = {madhab: 'bradford', cash: 25000, loans: 3000};

@@ -3,9 +3,9 @@
     "id": "nzf-australia-guidance-v1",
     "name": "Australia (based on NZF Australia's published guidance)",
     "version": "1.0.0",
-    "zmcs_version": "1.3.0",
+    "zmcs_version": "1.4.0",
     "author": "ZakatFlow (based on the National Zakat Foundation Australia's published guidance, not reviewed or endorsed by NZF Australia)",
-    "description": "For Zakat in Australia, based on guidance published by the National Zakat Foundation (NZF) Australia. Jewelry is counted, only the dividends of long-term shares count, super counts in full once you can take it out, and debts are deducted only when a payment is due. NZF Australia has not reviewed or endorsed this version.",
+    "description": "For Zakat in Australia, based on guidance published by the National Zakat Foundation (NZF) Australia. Jewelry is counted, only the dividends of long-term shares count, super counts in full once you can take it out, and debts are deducted only when a payment is due. Where its pages differ or give no rule, we use our own readings. NZF Australia has not reviewed or endorsed this version.",
     "ui_label": "Australia (NZF Australia guidance)",
     "ui_summary": "Based on NZF Australia's published guidance. Long-term shares are left out, and so is super until you can take it out. Jewelry counts.",
     "tier": "official",
@@ -115,7 +115,8 @@
             "url": "https://www.nzf.org.au/blog/how-to-calculate-zakat-australia-2025"
           }
         ],
-        "basis": "published"
+        "basis": "published",
+        "our_reading": "It gives no rule for staking or liquidity pools, so we count them like other crypto."
       }
     },
     "investments": {
@@ -151,7 +152,8 @@
             "url": "https://www.nzf.org.au/calculate/"
           }
         ],
-        "basis": "published"
+        "basis": "published",
+        "our_reading": "NZF Australia's guide counts only the dividends, and we follow it. Its calculator adds your part of what the company has that is Zakatable, without a share to use. It gives no rule for REITs or gold funds."
       }
     },
     "retirement": {
@@ -165,7 +167,7 @@
       "scholarly_basis": "NZF Australia, Zakat on Superannuation: Zakat is due on wealth that is accessible. Guide for retirees, p. 3: Zakat is payable in full on super received after retirement.",
       "tooltip": "Nothing before you can take it out, then the full balance.",
       "guidance": {
-        "why": "Money you can't take out yet isn't fully in your hands, so Zakat starts once you can use it. NZF Australia's guides differ on extra contributions you chose to make. If you made some, ask a scholar whether to count them now.",
+        "why": "Money you can't take out yet isn't fully in your hands, so Zakat starts once you can use it.",
         "sources": [
           {
             "title": "NZF Australia, Zakat on Superannuation",
@@ -176,7 +178,8 @@
             "url": "https://www.nzf.org.au/static/retirees_guide-d53fb09b9df8ad36486224ab26e3cc79.pdf"
           }
         ],
-        "basis": "published"
+        "basis": "published",
+        "our_reading": "NZF Australia's pages differ. Its page on superannuation counts nothing until you can take the money out, and we follow it. Its guide and its calculator also count the extra contributions you chose to make this year. Once super is open, we count the full balance, because no page gives a share. US accounts are treated the same way."
       }
     },
     "real_estate": {
@@ -298,7 +301,8 @@
           "url": "https://www.nzf.org.au/static/individuals_guide-f1abb5e0a107257258b85ca5ad207347.pdf"
         }
       ],
-      "basis": "published"
+      "basis": "published",
+      "our_reading": "It gives no rule for living costs that are still to come, so we don't take them off."
     }
   }
 }

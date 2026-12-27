@@ -67,7 +67,7 @@ export function RetirementStep(props: AssetStepProps) {
       {...props}
       content={retirementContent}
       stepId="retirement"
-      showUpload={own.retirement.accounts.some(({ field }) => !!field && readable.includes(field))} // Statement reading only knows some accounts
+      showUpload={own.retirement.accounts.some(account => readable.includes(getAccountField(own, account)))} // Statement reading only knows some accounts
       uploadLabel="Choose a retirement statement"
       householdReminder={own.retirement.household_reminder}
     >

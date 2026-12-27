@@ -124,12 +124,14 @@ export const hawlContent: StepContent = {
 
 **Solar Year (Gregorian Calendar):**
 • 365 days long
-• Adjusted rate of 2.577%
+• Adjusted rate of about 2.58%
 
 **Why the Rate Difference?**
 The solar year is 11 days longer. To prevent shortchanging Zakat recipients over a lifetime (33 solar years ≈ 34 lunar years), the rate is adjusted:
 
-**2.5% × (365.25 ÷ 354.37) ≈ 2.577%**
+**2.5% × (365.25 ÷ 354.37) ≈ 2.58%**
+
+Methods round it a little differently, from 2.575% to 2.578%.
 
 This ensures your charity is precise regardless of which calendar you use.`,
   },
@@ -187,13 +189,14 @@ export const investmentsContent: StepContent = {
   deepLink: "/methodology#stocks",
   learnMore: {
     title: 'Shares, funds and bonds',
-    content: ({ assets: { investments: { passive_investments: { rate } } } }) => `Whether you trade shares or keep them says what they are to you.
+    content: ({ assets: { investments: { passive_investments: { rate, treatment } } } }) => `Whether you trade shares or keep them says what they are to you.
 
 **Shares you trade:**
 They are goods for sale (ʿurūḍ al-tijārah), so Zakat is due on their full value.
 
 **Shares you keep:**
-${rate === 1 ? 'Your method also counts these at their full value.'
+${treatment === 'upon_sale' ? 'Your method counts them once, when you sell them. Count what you received with your cash. Dividends you still have count too.'
+      : rate === 1 ? 'Your method also counts these at their full value.'
       : rate === 0 ? 'Your method treats them like a building you rent out. Zakat is due on the income, which is the dividends, and not on the value.'
         : `Zakat falls on what the companies hold that counts, such as cash and goods for sale. Working that out for each company is not practical, and AAOIFI Shariah Standard 35 [allows an estimate](https://nzf.org.uk/knowledge/zakat-on-share-investments-determining-a-proxy-for-calculation/). Your method uses ${percent(rate)} of the value.`}
 
@@ -349,7 +352,7 @@ Its value doesn't count, because it earns income like business equipment does. $
 It is goods for sale (ʿurūḍ al-tijārah), so its full value counts every year.
 
 **Land you keep for its price to rise:**
-${land_banking.zakatable ? 'Your method counts its full value every year.' : 'Your method leaves it out while you keep it (Simple Zakat Guide, p. 64). Zakat is due once, on what you sell it for.'}
+${land_banking.zakatable ? 'Your method counts its full value every year.' : land_banking.description || 'Your method leaves it out while you keep it. Zakat is due once, on what you sell it for.'}
 
 **Property you haven't decided about:**
 ${undecided?.zakatable ? `It counts every year, unless you bought it to live in ([${undecided.reference.authority}](${undecided.reference.url})).` : "Zakat may not be due until you firmly intend to sell. This is the view of [Shaykh Ibn 'Uthaymin](https://islamqa.info/en/answers/117711)."}

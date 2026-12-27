@@ -81,7 +81,7 @@ export default function Jurisprudence() {
                         "Mudir (active trader): Buys and sells continuously, such as a shop or a day trader. The goods are valued every year.",
                         "Muhtakir (speculator): Holds goods until their price rises, such as a real estate investor. Zakat is paid only upon sale, for one year, so that nobody has to sell in distress.",
                     ].map((text) => <Labelled key={text} text={text} />)} />
-                    <p>ZakatFlow does not wait for a sale. Its Maliki method counts long-term shares, crypto, land and goods held for sale at their full market value every year.</p>
+                    <p>ZakatFlow&apos;s Maliki method follows this. Shares and land that you keep for their price to rise count when you sell them. What you trade counts every year, and so does crypto, because we treat it as money.</p>
                 </Part>
             </Section>
 
@@ -96,7 +96,7 @@ export default function Jurisprudence() {
                     <p>You own this money, but taking it out early costs you. The methods differ:</p>
                     <Bullets items={[
                         "Sheikh Joe Bradford: Traditional accounts are exempt under age 59½. On first penalty-free access they are assessed once, net of tax, and at 30% in later years.",
-                        "AMJA (Fatwa #77832), Al-Qaradawi, Maliki and Hanbali: The amount you could take out today counts, which is the vested balance × (1 - tax rate - 10% penalty).",
+                        "AMJA (fatwa 82475), Al-Qaradawi, Maliki and Hanbali: The amount you could take out today counts, which is the vested balance × (1 - tax rate - 10% penalty).",
                         "Imam Tahir Anwar, Hanafi and Shafi'i: The full vested balance counts.",
                     ].map((text) => <Labelled key={text} text={text} />)} />
                 </Part>
@@ -109,7 +109,7 @@ export default function Jurisprudence() {
                 </Part>
                 <Part title="Long-term investments (the 30% rule)">
                     <p>With ETFs and index funds, it is impractical to work out the cash and receivables inside each company. AAOIFI Shariah Standard No. 35 allows an estimate. Sheikh Joe Bradford uses 30%, from a market survey. We use the same figure for Dr. Al-Qaradawi&apos;s method, which is our reading.</p>
-                    <p>The traditional schools generally count the full market value when the companies&apos; figures are not available. AMJA counts only the dividends received.</p>
+                    <p>The Hanafi method uses 25%, an estimate from Hanafi scholars in the UK. Some Hanafi scholars count the full price when the companies&apos; figures are not known. The Shafi&apos;i and Hanbali methods count the full price, which is our reading. The Maliki method counts shares when they are sold. AMJA counts only the dividends received.</p>
                 </Part>
             </Section>
         </ArticleLayout>

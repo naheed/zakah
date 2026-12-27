@@ -317,7 +317,16 @@ For people who write methodologies. No existing Zakat amount changes.
 - **Privacy wording**: The privacy summary in chat matches the full policy on step-by-step sessions, report links and usage totals.
 
 ### Fixed
+- **Outlined card buttons**: **Edit inputs** and similar buttons stay readable when you point at them.
 - **Logs**: Document reading on the website no longer writes exact amounts to server logs.
+
+## [MCP server 1.1.1] - 2026-12-24
+
+### Added
+- **Claude's directory** (December 25): People can connect ZakatFlow from [its page in Claude's directory](https://claude.ai/plugins/id/plugin_01VoPx3G3EB7cL4zMTcpqvmY?via=directory) without copying its address.
+
+### Fixed
+- **Card page**: Removed an unused Apple Pay browser check that came from the styling tool. The cards never took payments.
 
 ## [MCP server 1.1.0] - 2026-12-24
 
@@ -332,9 +341,6 @@ What changed for people who use ZakatFlow in Claude, ChatGPT and other assistant
 ### Changed
 - **Fewer questions in guided sessions**: Only cash is needed. One optional question covers everything else, and the balances are confirmed once.
 - **Smaller, readable cards**: The card page is no longer minified and is about a fifth of its earlier size.
-
-### Fixed
-- **Outlined card buttons**: **Edit inputs** and similar buttons stay readable when you point at them.
 
 ## [0.33.0] - 2026-12-24
 

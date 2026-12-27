@@ -19,7 +19,7 @@ import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { WIDGET_URI } from "../widget/template.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { ZAKAT_PRESETS, calculateNisab, DEFAULT_METHOD } from "@zakatflow/core";
+import { ZAKAT_PRESETS, calculateNisab, DEFAULT_METHOD, getOurReadings } from "@zakatflow/core";
 import { nisabDetails, nisabDetailsSchema } from './nisab_details.js';
 import { describePrices, getMetalPrices } from "../prices.js";
 import { MADHAB_IDS } from "./financial_input.js";
@@ -27,7 +27,7 @@ import { MADHAB_IDS } from "./financial_input.js";
 
 /** Returned with the rules, so every client has it and not only those that read SKILL.md. */
 const METHOD_SCOPE =
-    "These are the rules ZakatFlow calculates with, not every opinion within a school. A method that is not listed is not supported, and ZakatFlow holds no rules for it. " +
+    "These are the rules ZakatFlow calculates with, not every opinion within a school. our_readings names the rules that are ZakatFlow's own reading, not a published ruling. Say so when you explain one. A method that is not listed is not supported, and ZakatFlow holds no rules for it. " +
     "ZakatFlow does not rank the methods. Where a person lives, what they own and how much they would owe do not decide between them. Which one to follow is a question for a qualified scholar.";
 
 export function registerDiscoveryTools(server: McpServer) {
@@ -50,6 +50,7 @@ export function registerDiscoveryTools(server: McpServer) {
                             retirement_accounts: z.string(),
                             debts: z.string(),
                         }).optional(),
+                        our_readings: z.array(z.object({ rule: z.string(), note: z.string().optional() })).optional(),
                         source: z.object({ authority: z.string(), url: z.string().optional() }).optional(),
                     })
                 ),
@@ -78,6 +79,7 @@ export function registerDiscoveryTools(server: McpServer) {
                     retirement_accounts: p.assets.retirement.description,
                     debts: p.liabilities.description,
                 },
+                our_readings: getOurReadings(p),
                 source: p.meta.reference,
             }));
 

@@ -49,6 +49,7 @@ import { SavedPricesNotice } from "../SavedPricesNotice";
 import { SubtotalNotice } from "../SubtotalNotice";
 import { ZakatSankeyChart } from "../ZakatSankeyChart";
 import { CompareMethods } from "../report/CompareMethods";
+import { LinkNotice } from "../report/LinkNotice";
 import { NextSteps } from "../report/NextSteps";
 import { ShareReport } from "../report/ShareReport";
 import { WorkedOut } from "../report/WorkedOut";
@@ -92,7 +93,7 @@ export function ResultsStep({ data, updateData, calculations, calculationName, s
     if (user) refreshCalculations();
   }, [user, refreshCalculations]);
 
-  const { resetCalculator, markReportReady, savedCalculationId: contextSavedCalculationId, setSavedCalculationId, priceSource, setPriceSource } = useZakatPersistence();
+  const { resetCalculator, markReportReady, savedCalculationId: contextSavedCalculationId, setSavedCalculationId, priceSource, setPriceSource, reportLink } = useZakatPersistence();
   const saveAttempted = useRef(false);
   // This step stays on screen while it fades out, and must not report on the emptied form
   const isResetting = useRef(false);
@@ -261,6 +262,7 @@ export function ResultsStep({ data, updateData, calculations, calculationName, s
       </div>
 
       <NextSteps data={data} result={calculations} format={format} isSignedIn={!!user}
+        link={reportLink && <LinkNotice link={reportLink} />}
         share={canShare && (
           <ShareReport
             calculationId={savedReport.id}

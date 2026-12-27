@@ -169,7 +169,7 @@ describe('review data', () => {
         const summary = JSON.parse(text)[0].text as string;
         expect(summary.match(/- Passive stocks: \$50,000/g)).toHaveLength(1);
         expect(summary.match(/Counted differently: .*/g)).toEqual([
-            'Counted differently: none, all assets counted in full',
+            'Counted differently: Passive stocks $12,500 counted',
             'Counted differently: Gold jewelry excluded by this method',
             'Counted differently: Passive stocks $15,000 counted',
         ]);

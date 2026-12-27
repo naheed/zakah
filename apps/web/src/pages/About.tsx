@@ -60,6 +60,12 @@ export default function About() {
         <p>If you link a bank through Plaid, we get your balances and holdings, never your password. The <TextLink href="/privacy">Privacy Policy</TextLink> has the details.</p>
       </Section>
 
+      <Section id="claude" title="Use it in Claude">
+        <p>
+          Connect ZakatFlow from <TextLink href="https://claude.ai/plugins/id/plugin_01VoPx3G3EB7cL4zMTcpqvmY?via=directory">its page in Claude&apos;s directory</TextLink>, then ask Claude about your Zakat. You don&apos;t need a ZakatFlow account.
+        </p>
+      </Section>
+
       <Section id="help" title="How you can help">
         <Bullets items={[
           <>Use it, and tell someone who struggles with Zakat every year. <TextLink href="/share">Share ZakatFlow</TextLink></>,

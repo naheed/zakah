@@ -31,6 +31,8 @@ const STOCK_RATES: Partial<Record<Madhab, number>> = {
     bradford: 0.30,    // underlying_assets proxy
     qaradawi: 0.30,    // underlying_assets proxy
     amja: 0.0,         // income_only — passive investments NOT zakatable
+    hanafi: 0.25,      // underlying_assets proxy
+    maliki: 0.0,       // upon_sale — counted once, when sold
     // All others: 1.0 (market_value)
     uk_nzf: 0.25,      // NZF's published shortcut for long-term shares
 };
@@ -210,8 +212,30 @@ describe('Bradford Passive Investment Rate = 30% (underlying_assets)', () => {
     });
 });
 
-describe('Classical Madhabs use 100% market value for passive investments', () => {
-    for (const madhab of ['hanafi', 'shafii', 'maliki', 'hanbali', 'tahir_anwar'] as Madhab[]) {
+describe('Hanafi Passive Investment Rate = 25% (underlying_assets)', () => {
+    it('counts an estimate of the companies\' own zakatable assets', () => {
+        const data: ZakatFormData = { ...defaultFormData, cashOnHand: 5000, passiveInvestmentsValue: 100000 };
+        const result = calculateZakat(data, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE, ZAKAT_PRESETS['hanafi']);
+        // Cash 5000 + Passive 100000*0.25=25000 = 30000 * 0.025 = 750
+        expect(result.zakatDue).toBe(750);
+    });
+});
+
+describe('Maliki Passive Investment Rate = 0% until sale (upon_sale)', () => {
+    it('leaves long-term shares and land out while they are held, and counts bonds, gold funds and the sale money', () => {
+        const due = (data: Partial<ZakatFormData>) => calculateZakat(
+            { ...defaultFormData, cashOnHand: 5000, hasRealEstate: true, ...data }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE, ZAKAT_PRESETS['maliki']).zakatDue;
+        // Cash 5000 * 0.025 = 125
+        expect(due({ passiveInvestmentsValue: 100000, reitsValue: 40000, landBankingValue: 60000 })).toBe(125);
+        // Cash 5000 + 20000 in bonds and a gold fund = 25000 * 0.025 = 625
+        expect(due({ investmentFunds: { equity: 80000, fixed_income: 10000, gold: 10000 } })).toBe(625);
+        // Cash 5000 + 100000 from the sale = 105000 * 0.025 = 2625
+        expect(due({ checkingAccounts: 100000 })).toBe(2625);
+    });
+});
+
+describe('The other classical methods use 100% market value for passive investments', () => {
+    for (const madhab of ['shafii', 'hanbali', 'tahir_anwar'] as Madhab[]) {
         it(`${madhab} uses 100% passive investment rate`, () => {
             const config = ZAKAT_PRESETS[madhab];
             const data: ZakatFormData = {

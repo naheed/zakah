@@ -83,10 +83,10 @@ describe('calculation explanations', () => {
     it('reports assessed amounts and exemptions, with pair changes matching direct calculations', async () => {
         const args = { cash: 15000, stocks: 50000, gold_jewelry: 5000 };
         const { rows, differences } = await compare({ ...args, methodologies: ['hanafi', 'shafii', 'bradford'] });
-        expect(rows.map(r => [r.netZakatableWealth, r.zakatDue])).toEqual([[70000, 1750], [65000, 1625], [35000, 875]]);
+        expect(rows.map(r => [r.netZakatableWealth, r.zakatDue])).toEqual([[32500, 812.5], [65000, 1625], [35000, 875]]);
         expect(differences).toEqual([
-            { from: 'hanafi', to: 'shafii', kind: 'assets', itemIds: ['gold_jewelry'], netChange: -5000, zakatChange: -125 },
-            { from: 'hanafi', to: 'bradford', kind: 'assets', itemIds: ['stocks'], netChange: -35000, zakatChange: -875 },
+            { from: 'hanafi', to: 'shafii', kind: 'combined', itemIds: ['gold_jewelry', 'stocks'], netChange: 32500, zakatChange: 812.5 },
+            { from: 'hanafi', to: 'bradford', kind: 'assets', itemIds: ['stocks'], netChange: 2500, zakatChange: 62.5 },
             { from: 'shafii', to: 'bradford', kind: 'combined', itemIds: ['gold_jewelry', 'stocks'], netChange: -30000, zakatChange: -750 },
         ]);
         expect(rows[1].breakdown.items.find(x => x.id === 'gold_jewelry')).toMatchObject({ gross: 5000, counted: 0 });

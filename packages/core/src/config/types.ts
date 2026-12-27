@@ -44,8 +44,9 @@ export type MethodologyThresholds = z.infer<typeof ThresholdsSchema>;
  * - 'market_value': Classical view — rate applies to full market value.
  * - 'underlying_assets': Proxy view — rate estimates underlying zakatable company assets (for example, Sheikh Joe Bradford's 30%).
  * - 'income_only': Exploited-asset view — only dividends/income are zakatable, not principal (AMJA).
+ * - 'upon_sale': Nothing is due while held; the proceeds count once sold (Maliki, goods held until their price rises).
  */
-export type PassiveInvestmentTreatment = 'market_value' | 'underlying_assets' | 'income_only';
+export type PassiveInvestmentTreatment = 'market_value' | 'underlying_assets' | 'income_only' | 'upon_sale';
 
 /**
  * Retirement zakatability method.

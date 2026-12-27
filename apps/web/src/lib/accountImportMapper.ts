@@ -94,6 +94,24 @@ export const LINKED_DEBT_CATEGORY: Record<string, string> = {
     loan: 'LIABILITY_LOAN',
 };
 
+/** What a pension can hold, for the methods that count it by the type of fund */
+export const PENSION_CATEGORIES = {
+    PENSION_EQUITY: 'pensionFunds.equity',
+    PENSION_SHARIAH: 'pensionFunds.shariah',
+    PENSION_MIXED: 'pensionFunds.mixed',
+    PENSION_PROPERTY: 'pensionFunds.property',
+    PENSION_FIXED_INCOME: 'pensionFunds.fixed_income',
+} as const satisfies Record<string, AmountField>;
+
+/** The type of fund of something held in a pension. What is not clear counts as shares, as the page for pensions says. */
+export function getPensionCategory(category: string): string {
+    const id = category.toUpperCase();
+    if (id in PENSION_CATEGORIES || id.startsWith('LIABILITY')) return id;
+    const field = CATEGORY_TO_FIELDS[id];
+    if (field === 'investmentFunds.fixed_income' || id.startsWith('CASH') || field === 'savingsAccounts' || field === 'checkingAccounts') return 'PENSION_FIXED_INCOME';
+    return field === 'reitsValue' ? 'PENSION_PROPERTY' : 'PENSION_EQUITY';
+}
+
 const RETIREMENT_CONTAINERS: AccountType[] = ['RETIREMENT_401K', 'RETIREMENT_IRA', 'ROTH_IRA', 'HSA'];
 
 /**
@@ -130,6 +148,7 @@ const CATEGORY_TO_FIELDS: Record<string, AmountField | null> = {
     'RETIREMENT_IRA': 'traditionalIRABalance',
     'RETIREMENT_ROTH': 'rothIRAContributions',
     'RETIREMENT_HSA': 'hsaBalance',
+    ...PENSION_CATEGORIES,
     'CRYPTO': 'cryptoCurrency',
     'CRYPTO_STAKED': 'stakedAssets',
     'COMMODITY_GOLD': 'goldInvestmentValue',
@@ -221,6 +240,7 @@ const CONTEXT_TO_CATEGORIES: Record<QuestionContext, string[]> = {
         'RETIREMENT', '401K', 'IRA', 'ROTH_IRA', 'PENSION', 'HSA', '529',
     ],
     'retirement': [
+        ...Object.keys(PENSION_CATEGORIES),
         'RETIREMENT_401K', 'RETIREMENT_IRA', 'RETIREMENT_ROTH', 'RETIREMENT_HSA',
         'RETIREMENT', '401K', 'IRA', 'ROTH_IRA', 'PENSION', 'HSA', '529', '403B', '457',
         'INVESTMENT_STOCK', 'INVESTMENT_MUTUAL_FUND', 'INVESTMENT_BOND',
@@ -319,6 +339,7 @@ const extractedItem = (item: ExtractionLineItem): ImportedItem => ({
 function fieldFor(category: string, accountType?: string): AmountField | null | undefined {
     const id = category.toUpperCase();
     if (id === 'EXEMPT' || id === 'DEDUCTIBLE') return null;
+    if (accountType === 'PENSION') return CATEGORY_TO_FIELDS[getPensionCategory(id)];
     const container = RETIREMENT_CONTAINERS.includes(accountType as AccountType)
         ? ACCOUNT_TYPE_ZAKAT_FIELD_OVERRIDE[accountType as AccountType]
         : undefined;
@@ -392,7 +413,7 @@ export function getAffectedQuestionLabels(lineItems: AssetLineItem[]): string[] 
             labels.add('Liquid Assets');
         } else if (['passiveInvestmentsValue', 'activeInvestments', 'dividends', 'reitsValue'].includes(field) || field.startsWith('investmentFunds.')) {
             labels.add('Investments');
-        } else if (['fourOhOneKVestedBalance', 'traditionalIRABalance', 'rothIRAContributions', 'hsaBalance'].includes(field)) {
+        } else if (['fourOhOneKVestedBalance', 'traditionalIRABalance', 'rothIRAContributions', 'hsaBalance'].includes(field) || field.startsWith('pensionFunds.')) {
             labels.add('Retirement');
         } else if (['cryptoCurrency', 'cryptoTrading', 'stakedAssets'].includes(field)) {
             labels.add('Crypto');

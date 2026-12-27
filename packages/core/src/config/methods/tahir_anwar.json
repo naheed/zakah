@@ -2,14 +2,14 @@
   "meta": {
     "id": "tahir-anwar-hanafi",
     "name": "Imam Tahir Anwar (Hanafi)",
-    "version": "1.1.1",
-    "zmcs_version": "1.3.0",
+    "version": "1.2.0",
+    "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official (based on Imam Tahir Anwar teachings)",
-    "description": "Hanafi \"strong ownership\" approach: full retirement balance zakatable, jewelry zakatable, 100% investment market value, full debt deduction for short-term debts.",
+    "description": "From talks by Imam Tahir Anwar, with Hanafi sources and our own readings where he has not spoken. The full retirement balance counts at any age, jewelry counts, shares count at market value, and only debts due this month are taken off.",
     "ui_label": "Imam Tahir Anwar",
     "ui_summary": "Hanafi. Your full retirement balance counts at any age. Jewelry counts.",
     "tier": "official",
-    "tooltip": "Imam Tahir Anwar: Full retirement balance zakatable, jewelry zakatable, 100% investments, full debt deduction.",
+    "tooltip": "Imam Tahir Anwar: full retirement balance, jewelry and shares at market value count. Only debts due this month are taken off.",
     "scholar_url": "https://www.zaytuna.edu",
     "reference": {
       "authority": "Imam Tahir Anwar",
@@ -137,7 +137,17 @@
             "url": "https://islamqa.org/hanafi/askimam/81435/how-do-i-pay-zakat-on-my-401k-plan/"
           }
         ],
-        "basis": "published"
+        "basis": "published",
+        "our_reading": "Imam Tahir Anwar teaches that the full amount counts. The written answer that we cite is by another scholar of his school."
+      }
+    },
+    "education_savings": {
+      "zakatability": "full",
+      "description": "Count the full balance of a 529 plan. Imam Tahir Anwar names it among the savings plans that Zakat is due on.",
+      "scholarly_basis": "\"All Things Zakat: From Stocks to Livestock\", at about 38:00: Zakat is due on all retirement and savings plans, and his list includes the 529 college savings plan. Taken from automatic captions.",
+      "reference": {
+        "authority": "Imam Tahir Anwar, All Things Zakat: From Stocks to Livestock",
+        "url": "https://www.youtube.com/watch?v=ZNBkJzQ9MPs"
       }
     },
     "real_estate": {
@@ -220,16 +230,17 @@
       "scholarly_basis": "Debts to people are deducted in the Hanafi school (Al-Hidaya 1/95, as cited by Egypt's Dar al-Ifta, https://www.dar-alifta.org/ar/fatwa/details/15928). Imam Tahir Anwar, \"All Things Zakat: From Stocks to Livestock\" (youtube.com/watch?v=ZNBkJzQ9MPs, about 43:00 to 46:00): \"any long-term loan that you have would not be deducted from your assets\". He does not rule separately on the payment due this month; ZakatFlow deducts that one payment as a debt due now."
     },
     "description": "Deduct only your current month's obligations, not annualized projections or the balance of a long-term loan.",
-    "tooltip": "Full deduction: Deduct only what you plan to pay this month.",
+    "tooltip": "Deduct only what you must pay this month, not the balance of a long-term loan.",
     "guidance": {
-      "why": "A long-term loan isn't taken off your wealth. By our reading, the payment that is due now is a debt like any other bill, so it is.",
+      "why": "A long-term loan isn't taken off your wealth, only debts that are due now.",
       "sources": [
         {
           "title": "Imam Tahir Anwar, All Things Zakat: From Stocks to Livestock",
           "url": "https://www.youtube.com/watch?v=ZNBkJzQ9MPs"
         }
       ],
-      "basis": "published"
+      "basis": "published",
+      "our_reading": "He does not rule separately on this month's payment of a long loan. We take that payment off, like any other bill that is due."
     }
   }
 }

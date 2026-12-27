@@ -3,6 +3,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { signIn, USER_ID } from './helpers/sign-in';
+import { reportLink } from './helpers/wizard-helpers';
 
 /** Records each write to the server. Reads find one saved portfolio with one account and statement, until they are deleted.
  * The server keeps the rows in `saved` even then. */
@@ -17,6 +18,7 @@ async function recordWrites(page: Page, failing = '', saved: Record<string, unkn
         const { pathname, search } = new URL(request.url());
         const table = pathname.match(/\/rest\/v1\/(\w+)$/)?.[1];
         const fn = pathname.match(/\/functions\/v1\/([\w-]+)$/)?.[1];
+        if (fn === 'report-link') return route.fallback();
         if (fn) bodies[fn] = request.postDataJSON();
         const write = fn ?? `${request.method()} ${table}${decodeURIComponent(search)}`;
         if (fn || (table && request.method() !== 'GET')) writes.push(write);
@@ -122,7 +124,7 @@ test('a guest is offered only what applies to them', async ({ page }) => {
 });
 
 test.describe('counting an estimate', () => {
-    const report = `/?data=${Buffer.from(JSON.stringify({ checkingAccounts: 50432.1, madhab: 'bradford' })).toString('base64')}`;
+    const report = { checkingAccounts: 50432.1, madhab: 'bradford' };
     const open = async (page: Page, address: string) => {
         const server = await recordWrites(page);
         await page.goto(address);
@@ -131,7 +133,7 @@ test.describe('counting an estimate', () => {
     };
 
     test('sends rounded totals once, without the exact amounts', async ({ page }) => {
-        const server = await open(page, report);
+        const server = await open(page, reportLink(report, ''));
         await expect.poll(() => server.writes).toContain('track-zakat-calculation');
         expect(server.bodies['track-zakat-calculation']).toEqual({ sessionHash: expect.stringMatching(/^[0-9a-f]{64}$/), totalAssets: 50000, zakatDue: 1300 });
         await page.waitForTimeout(500);
@@ -139,7 +141,7 @@ test.describe('counting an estimate', () => {
     });
 
     test('does not count a report again that was already counted in ChatGPT', async ({ page }) => {
-        const server = await open(page, `${report}&utm_source=chatgpt&utm_medium=widget`);
+        const server = await open(page, reportLink(report));
         await page.waitForTimeout(1000);
         expect(server.writes).not.toContain('track-zakat-calculation');
     });

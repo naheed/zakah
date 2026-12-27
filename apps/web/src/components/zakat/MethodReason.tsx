@@ -19,11 +19,12 @@ import { Fragment } from "react";
 import type { MethodologyGuidance } from "@zakatflow/core";
 
 /** Why a method has its rule, in the words of its config, with the sources. Says so if the reason is only our reading. */
-export function MethodReason({ guidance: { why, sources = [], basis } }: { guidance: MethodologyGuidance }) {
+export function MethodReason({ guidance: { why, sources = [], basis, our_reading: ourReading } }: { guidance: MethodologyGuidance }) {
   return (
     <div className="space-y-1">
       <p>{why}</p>
       {basis === "our_reading" && <p className="text-sm">This reason is our reading, not from a published source.</p>}
+      {ourReading && <p className="text-sm">Our reading: {ourReading}</p>}
       {sources.length > 0 && (
         <p className="text-sm">
           {sources.length === 1 ? "Source: " : "Sources: "}

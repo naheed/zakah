@@ -65,7 +65,8 @@ describe('SimpleModeStep totals', () => {
     ['bradford', 850],
     ['qaradawi', 850],
     ['amja', 550],
-    ['hanafi', 1550],
+    ['hanafi', 800],
+    ['maliki', 550],
   ])('applies the long-term investment rate of %s', (madhab, expected) => {
     expect(estimate(madhab, { cash: 25000, 'passive-investments': 40000, debts: 3000 }).zakatDue).toBeCloseTo(expected);
   });

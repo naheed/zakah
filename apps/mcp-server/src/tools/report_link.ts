@@ -8,28 +8,32 @@
  */
 
 import { ZakatFormData } from "@zakatflow/core";
+import { encryptForLink, getDayKey, LINK_DAYS } from "../link_keys.js";
 
-/** The link encodes the amounts but does not hide them. */
+/** The website opens a link for everyone who has it. */
 export const REPORT_LINK_PRIVACY_NOTE =
-    "This link contains the amounts entered, so anyone who has it can see them.";
+    `This link contains the amounts entered, so anyone who has it can see them. It stops opening after ${LINK_DAYS} days, and can be turned off on the page it opens.`;
+
+export const NO_REPORT_LINK_NOTE = "A report link can't be made right now. Try again in a few minutes.";
 
 export type McpClientSource = "claude" | "chatgpt" | "mcp";
 
+const getWebsite = () =>
+    process.env.CLIENT_URL || (process.env.NODE_ENV === "development" ? "http://localhost:8080" : "https://zakatflow.org");
+
 /**
- * Build a compact, UTF-8-safe base64 deep-link URL to the ZakatFlow web app.
+ * Build a link that opens the report in the ZakatFlow web app, or null if it can't be encrypted right now.
+ *
+ * The report is after the #, which browsers do not send to a server, and encrypted for the key of the day. See
+ * link_keys.ts. `data=1` tells the website and the cards that this is a report link.
  *
  * Strips zero, empty, false, and default fields to keep URLs short while
  * preserving explicit non-default selections such as `nisabStandard: 'gold'`.
  */
-export function buildCompactReportLink(
+export async function buildReportLink(
     formData: ZakatFormData,
     utm?: { source: string; medium: string }
-): string {
-    const isDev = process.env.NODE_ENV === "development";
-    const baseUrl =
-        process.env.CLIENT_URL ||
-        (isDev ? "http://localhost:8080" : "https://zakatflow.org");
-
+): Promise<string | null> {
     const compactData: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(formData)) {
         if (value === 0 || value === "" || value === false) continue;
@@ -47,11 +51,17 @@ export function buildCompactReportLink(
         compactData[key] = value;
     }
 
-    const encoded = Buffer.from(JSON.stringify(compactData), "utf8").toString("base64");
-    const params = new URLSearchParams({ data: encoded });
+    const dayKey = await getDayKey();
+    if (!dayKey) return null;
+    const report = await encryptForLink(JSON.stringify(compactData), dayKey);
+
+    const params = new URLSearchParams({ data: "1" });
     if (utm) {
         params.set("utm_source", utm.source);
         params.set("utm_medium", utm.medium);
     }
-    return `${baseUrl}?${params.toString()}`;
+    return `${getWebsite()}/?${params.toString()}#data=${report}`;
 }
+
+/** For results that must always have a link. The cards show no report button for it. */
+export const websiteLink = () => `${getWebsite()}/`;

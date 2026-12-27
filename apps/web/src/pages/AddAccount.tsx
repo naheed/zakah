@@ -18,7 +18,7 @@ import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from "r
 import { Helmet } from "react-helmet-async";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Spinner } from "@phosphor-icons/react";
-import { toDay } from "@zakatflow/core";
+import { getCategoryLabel, toDay } from "@zakatflow/core";
 import { content } from "@/content";
 import { useAssetPersistence } from "@/hooks/useAssetPersistence";
 import { useAuth } from "@/hooks/useAuth";
@@ -26,6 +26,7 @@ import type { NewStatement } from "@/lib/statements";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useExtractionFlow } from "@/hooks/useExtractionFlow";
 import { useToast } from "@/hooks/use-toast";
+import { PENSION_CATEGORIES } from "@/lib/accountImportMapper";
 import { getPrimaryUrl } from "@/lib/domainConfig";
 import { currencySymbol, hasLinkedBanks } from "@/lib/region";
 import type { AccountType } from "@/types/assets";
@@ -155,13 +156,14 @@ function TypedAccount({ onSaved }: { onSaved: () => void }) {
   const [institution, setInstitution] = useState("");
   const [name, setName] = useState("");
   const [type, setType] = useState<AccountType>("CHECKING");
+  const [fund, setFund] = useState("PENSION_EQUITY");
   const [balance, setBalance] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
     setIsSaving(true);
-    const items = [{ description: name || "Total balance", amount: parseFloat(balance), inferredCategory: type, confidence: 1 }];
+    const items = [{ description: name || "Total balance", amount: parseFloat(balance), inferredCategory: type === "PENSION" ? fund : type, confidence: 1 }];
     const result = await persistExtraction(institution.trim(), toDay(), items, currency, undefined, name, undefined, type);
     setIsSaving(false);
     if (result.success) return onSaved();
@@ -183,6 +185,18 @@ function TypedAccount({ onSaved }: { onSaved: () => void }) {
           </SelectContent>
         </Select>
       </div>
+      {type === "PENSION" && (
+        <div className="space-y-2">
+          <Label htmlFor="fund">Type of fund</Label>
+          <Select value={fund} onValueChange={setFund}>
+            <SelectTrigger id="fund" className="h-12"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {Object.keys(PENSION_CATEGORIES).map(id => <SelectItem key={id} value={id}>{getCategoryLabel(id)}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <p className="text-sm text-muted-foreground">Your statement or app shows it. Not sure? Choose shares.</p>
+        </div>
+      )}
       <div className="space-y-2">
         <Label htmlFor="accountName">Name (optional)</Label>
         <Input id="accountName" value={name} onChange={(e) => setName(e.target.value)} className="h-12" />

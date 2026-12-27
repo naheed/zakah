@@ -31,7 +31,7 @@ This is the start of a file. A complete one has every field that the [specificat
     "id": "my-method",
     "name": "My Method",
     "version": "1.0.0",
-    "zmcs_version": "1.3.0",
+    "zmcs_version": "1.4.0",
     "author": "Scholar or institution",
     "description": "The main positions, in a sentence or two.",
     "ui_label": "My Method",
@@ -134,10 +134,10 @@ The preset's status in the verification table (see [CONTRIBUTING.md](../../../CO
 | `amja` | Assembly of Muslim Jurists of America | Awaiting audit | AMJA |
 | `tahir_anwar` | Imam Tahir Anwar (Hanafi) | Awaiting audit | Imam Tahir Anwar |
 | `qaradawi` | Dr. Yusuf Al-Qaradawi | Awaiting audit | Dr. Yusuf Al-Qaradawi |
-| `hanafi` | Hanafi Classical | Awaiting audit | Classical Hanafi Fiqh |
-| `shafii` | Shafi'i Classical | Awaiting audit | Classical Shafi'i Fiqh |
-| `maliki` | Maliki Classical | Awaiting audit | Classical Maliki Fiqh |
-| `hanbali` | Hanbali Classical | Awaiting audit | Classical Hanbali Fiqh |
+| `hanafi` | Hanafi | Awaiting audit | Hanafi fiqh, with ZakatFlow's readings |
+| `shafii` | Shafi'i | Awaiting audit | Shafi'i fiqh, with ZakatFlow's readings |
+| `maliki` | Maliki | Awaiting audit | Maliki fiqh, with ZakatFlow's readings |
+| `hanbali` | Hanbali | Awaiting audit | Hanbali fiqh, with ZakatFlow's readings |
 
 If you are a scholar, student of knowledge, or representative of an Islamic body and would like to audit a preset, please contact [naheed@vora.dev](mailto:naheed@vora.dev) or open an issue on [GitHub](https://github.com/naheed/zakah/issues).
 
@@ -151,9 +151,9 @@ If you are a scholar, student of knowledge, or representative of an Islamic body
 | `amja` | `packages/core/src/config/methods/amja.json` | Assembly of Muslim Jurists of America |
 | `tahir_anwar` | `packages/core/src/config/methods/tahir_anwar.json` | Imam Tahir Anwar (Hanafi) |
 | `qaradawi` | `packages/core/src/config/methods/qaradawi.json` | Dr. Yusuf Al-Qaradawi (Fiqh al-Zakah) |
-| `hanafi` | `packages/core/src/config/methods/hanafi.json` | Hanafi Classical |
-| `shafii` | `packages/core/src/config/methods/shafii.json` | Shafi'i Classical |
-| `maliki` | `packages/core/src/config/methods/maliki.json` | Maliki Classical |
-| `hanbali` | `packages/core/src/config/methods/hanbali.json` | Hanbali Classical |
+| `hanafi` | `packages/core/src/config/methods/hanafi.json` | Hanafi |
+| `shafii` | `packages/core/src/config/methods/shafii.json` | Shafi'i |
+| `maliki` | `packages/core/src/config/methods/maliki.json` | Maliki |
+| `hanbali` | `packages/core/src/config/methods/hanbali.json` | Hanbali |
 
 Study these presets to understand how different scholarly positions map to ZMCS fields.

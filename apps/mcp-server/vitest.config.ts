@@ -5,6 +5,7 @@ export default defineConfig({
         // Node environment for MCP server (no DOM)
         environment: 'node',
         include: ['src/**/*.test.ts', 'evals/**/*.test.ts', 'contract/**/*.test.ts'],
-        // No global setup file — MCP server tests are self-contained
+        // Report links need a key, and the tests have no Supabase to ask for one
+        setupFiles: ['src/__tests__/helpers/setup.ts'],
     },
 });

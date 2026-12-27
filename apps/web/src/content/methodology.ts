@@ -127,7 +127,7 @@ export const madhahSchools = {
             {
                 name: "Maliki",
                 ruling: "Only without other property",
-                text: "Debts due within the coming year are deductible, but only the part that your other property, beyond your needs, could not pay.",
+                text: "Debts are deductible, whether due now or later, but only the part that your other property, beyond your needs, could not pay. Of a long loan, ZakatFlow deducts the next 12 months of payments, which is our reading.",
                 evidence: "Imam Malik in the Muwatta, book 17: someone whose goods cover the debt pays Zakat on their cash."
             },
             {
@@ -143,7 +143,7 @@ export const madhahSchools = {
                 evidence: "Settling debts takes precedence."
             }
         ],
-        zakatFlowApproach: "Sheikh Joe Bradford and AMJA deduct only currently due obligations (this month's mortgage/living/student-loan payments plus immediately due bills and credit cards). Maliki, Al-Qaradawi, Hanafi, Hanbali and NZF deduct 12 months of mortgage and student loan payments. Maliki, Hanafi, Hanbali and Al-Qaradawi also deduct one month of living expenses; Imam Tahir Anwar deducts what is due this month; and Shafi'i applies no debt deduction."
+        zakatFlowApproach: "Sheikh Joe Bradford and AMJA deduct only currently due obligations (this month's mortgage/living/student-loan payments plus immediately due bills and credit cards). Maliki, Al-Qaradawi, Hanafi, Hanbali and NZF deduct 12 months of mortgage and student loan payments. Maliki, Hanafi and Al-Qaradawi also deduct one month of living expenses; Imam Tahir Anwar deducts what is due this month; and Shafi'i applies no debt deduction."
     },
     practicalGuidance: {
         title: "Choosing Your Mode",
@@ -190,7 +190,7 @@ export const nisab = {
             { label: "Anfa' li'l-fuqara", text: "Most beneficial for the poor." },
             { label: "Ahwat", text: "Precautionary principle." }
         ],
-        note: "ZakatFlow starts with the standard your chosen methodology uses: gold for Shafi'i, Maliki, and Al-Qaradawi, and silver for the others. You can change it in Settings."
+        note: "ZakatFlow starts with the standard your chosen methodology uses: gold for AMJA, Shafi'i, Maliki, and Al-Qaradawi, and silver for the others. You can change it in Settings."
     },
     guidance: "If you possess wealth exceeding the silver niṣāb, you are considered wealthy enough to contribute."
 };
@@ -208,12 +208,12 @@ export const hawl = {
         },
         solar: {
             title: "Solar Year (Gregorian)",
-            points: ["365 days", "Rate: 2.577%", "Adjusted to equal lunar amount over time"]
+            points: ["365 days", "Rate: about 2.58%", "Adjusted to equal lunar amount over time"]
         }
     },
     rateAdjustment: {
-        title: "Why 2.577%?",
-        text: "Since the solar year is 11 days longer, the rate is adjusted proportionally so the total Zakat paid over a lifetime is identical.",
+        title: "Why about 2.58%?",
+        text: "Since the solar year is 11 days longer, the rate is adjusted proportionally so the total Zakat paid over a lifetime is identical. Sheikh Joe Bradford rounds it to 2.578%, AMJA to 2.575%, and the other methods to 2.577%.",
         formula: "2.5% × (365.25 ÷ 354.37) ≈ 2.577%"
     },
     dateChoice: {
@@ -270,7 +270,7 @@ export const stocks = {
         formula: "Market Value × 30% Proxy × 2.5% Rate = 0.75% effective rate",
         effectiveRate: "Effective rate: 0.75% of the value of your shares",
         alternativeProxy: "NZF UK uses a 25% proxy (0.625% effective rate). Both are scholarly approximations.",
-        note: "Traditional schools (Hanafi/Maliki/Shafi'i/Hanbali) may require 100% valuation if specific company financials aren't available. The proxy covers shares only: every methodology counts bonds, bond funds and funds that hold gold in full."
+        note: "The Hanafi method uses 25% for long-term shares. The Shafi'i and Hanbali methods count them in full, and the Maliki method counts them when you sell them. The proxy covers shares only: every methodology counts bonds, bond funds and funds that hold gold in full."
     },
     employeeCompensation: {
         title: "Employee Compensation Plans",
@@ -356,7 +356,7 @@ export const retirement = {
         {
             title: "AMJA, Al-Qaradawi, Maliki and Hanbali",
             description: "Zakat is due on the 'Net Accessible Value' (balance minus taxes/penalties).",
-            basis: "AMJA Fatwa #77832: Despite penalties, the wealth is legally owned. For Dr. Yusuf Al-Qaradawi and the Maliki and Hanbali schools this is our reading, because we found no published ruling. The penalty is merely a cost of liquidation, not a Shariah-valid barrier.",
+            basis: "AMJA fatwa 82475: it is enough that you could withdraw the money, so the amount left after tax and penalties counts. For Dr. Yusuf Al-Qaradawi and the Maliki and Hanbali schools this is our reading, because we found no published ruling. The penalty is merely a cost of liquidation, not a Shariah-valid barrier.",
             steps: [
                 "1. Take Vested Balance only (not employer unvested match)",
                 "2. Deduct applicable Taxes and Penalties",
@@ -371,7 +371,7 @@ export const retirement = {
         {
             title: "Imam Tahir Anwar, Hanafi and Shafi'i",
             description: "Zakat is due on the full vested balance, at any age.",
-            basis: "The Hanafi principle of strong ownership (milk tām): taxes and penalties that a government sets do not take away your ownership. SeekersGuidance (Hanafi, and citing Al-Nawawi's Minhaj) and Mufti Ebrahim Desai also count the full balance, and deduct tax and penalties only for money you do take out early.",
+            basis: "The Hanafi principle of strong ownership (milk tām): taxes and penalties that a government sets do not take away your ownership. Mufti Ebrahim Desai counts the full balance every year, before tax and penalties. SeekersGuidance says that Zakat falls due when you have full access, for every past year, and advises paying each year.",
             steps: ["1. Take the vested balance", "2. Pay 2.5% on all of it, every year"],
             principles: ["You own the full vested balance", "Penalties do not change ownership"]
         },
@@ -541,8 +541,8 @@ export const realEstate = {
         {
             title: "Land Banking / Speculation",
             ruling: "Methodology-Dependent",
-            text: "Majority views assess undeveloped land held for resale annually at 2.5% of market value. Sheikh Joe Bradford (Simple Zakat Guide, p. 64) exempts inactive land held passively as a long-term investment annually—Zakat is paid once on proceeds upon sale.",
-            detail: "NZF UK / Majority Position: If land was purchased with intent to sell for profit, Zakat is due annually on its approximate sale price. Bradford Position: Inactive land not actively marketed is exempt annually and assessed once when sold."
+            text: "Majority views assess undeveloped land held for resale annually at 2.5% of market value. Sheikh Joe Bradford (Simple Zakat Guide, p. 64) and the Maliki school don't count land kept for its price to rise every year. Zakat is paid once, when it is sold.",
+            detail: "NZF UK / Majority Position: If land was purchased with intent to sell for profit, Zakat is due annually on its approximate sale price. Bradford and Maliki position: land that you are not selling now is assessed once, when sold."
         },
         {
             title: "Undecided Intent",
@@ -674,7 +674,7 @@ export const debts = {
         title: "Owed BY You",
         intro: "Deduct immediate debts according to your methodology.",
         views: [] as string[],
-        zakatFlowView: "Sheikh Joe Bradford and AMJA deduct only currently due obligations (this month's mortgage, rent/living expenses, and student loan installment, plus credit cards and unpaid bills due now). Maliki, Al-Qaradawi, Hanafi, Hanbali and NZF deduct 12 months of mortgage and student loan payments. Maliki, Hanafi, Hanbali and Al-Qaradawi also deduct one month of living expenses; Imam Tahir Anwar deducts what is due this month; Shafi'i applies no deduction. In the Maliki school, set other property beyond your needs against your debts first, and deduct only what is left."
+        zakatFlowView: "Sheikh Joe Bradford and AMJA deduct only currently due obligations (this month's mortgage, rent/living expenses, and student loan installment, plus credit cards and unpaid bills due now). Maliki, Al-Qaradawi, Hanafi, Hanbali and NZF deduct 12 months of mortgage and student loan payments. Maliki, Hanafi and Al-Qaradawi also deduct one month of living expenses; Imam Tahir Anwar deducts what is due this month; Shafi'i applies no deduction. In the Maliki school, set other property beyond your needs against your debts first, and deduct only what is left."
     },
     deductible: {
         title: "Deductible",
@@ -823,7 +823,7 @@ export const references = {
         title: "Primary Sources",
         list: [
             { name: "Sheikh Joe Bradford", text: "\"Simple Zakat Guide: Understand and Calculate Your Zakat\" (3rd Ed., March 2022) — A comprehensive book and methodology for American Muslims.", link: { url: "https://simplezakatguide.com/", display: "simplezakatguide.com" } },
-            { name: "Assembly of Muslim Jurists of America (AMJA)", text: "Fatwas on Zakat, retirement accounts, mortgage deduction, and contemporary financial instruments. Fatwa #77832 on Retirement Accounts.", link: { url: "https://www.amjaonline.org", display: "amjaonline.org" } },
+            { name: "Assembly of Muslim Jurists of America (AMJA)", text: "Fatwas on Zakat, retirement accounts, mortgage deduction, and contemporary financial instruments. Fatwas 82475 and 82216 on retirement accounts.", link: { url: "https://www.amjaonline.org", display: "amjaonline.org" } },
             { name: "AAOIFI Shariah Standard 35", text: "\"Zakah\" — Technical standard from the Accounting and Auditing Organization for Islamic Financial Institutions. Allows the zakatable share of a company to be estimated." },
             { name: "Islamic Finance Guru", text: "Detailed guides on Zakat for cryptocurrency, investments, and modern assets.", link: { url: "https://www.islamicfinanceguru.com", display: "islamicfinanceguru.com" } },
             { name: "National Zakat Foundation (NZF UK)", text: "Practical Zakat calculation guidance and scholarly resources.", link: { url: "https://nzf.org.uk", display: "nzf.org.uk" } },

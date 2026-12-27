@@ -8,9 +8,13 @@ ZakatFlow provides calculations, not fatwas, and it is not financial, tax or leg
 
 You don't need a ZakatFlow account, and there is nothing to sign in to.
 
-1. In Claude, open [**Customize > Connectors**](https://claude.ai/customize/connectors).
-2. Add a custom connector with this URL: `https://mcp.zakatflow.org/mcp`
+1. Open [ZakatFlow in Claude's directory](https://claude.ai/plugins/id/plugin_01VoPx3G3EB7cL4zMTcpqvmY?via=directory).
+2. Connect it.
 3. In a chat, turn on ZakatFlow from **+ > Connectors**.
+
+If the page doesn't open, go to [**Customize > Connectors**](https://claude.ai/customize/connectors) and add a custom connector with this URL instead: `https://mcp.zakatflow.org/mcp`. It is the same server. If you already added it this way, you don't need to change anything.
+
+ZakatFlow is an independent project. A directory listing is not an endorsement by Anthropic.
 
 On Team and Enterprise plans, an Owner adds the connector for the organization first.
 
@@ -67,7 +71,7 @@ Claude answers with a card. Select **Review inputs** to see each amount you gave
 
 A comparison shows each methodology's amount and why they differ.
 
-<img src="images/comparison.png" alt="Comparison card with $1,750.00 for Hanafi, $1,625.00 for Shafi'i and $875.00 for Bradford, followed by the reasons the estimates differ" width="480">
+<img src="images/comparison.png" alt="Comparison card with $812.50 for Hanafi, $1,625.00 for Shafi'i and $875.00 for Bradford, followed by the reasons the estimates differ" width="480">
 
 The amounts are examples. Metal prices change daily, so your nisab will differ. If your Claude app doesn't show cards, you get the same figures as text.
 
@@ -99,7 +103,8 @@ Bradford (the default), Hanafi, Shafi'i, Maliki, Hanbali, AMJA, Al-Qaradawi and 
 - When Claude makes an estimate or comparison, ZakatFlow saves an anonymized record for its usage statistics. The record holds your total assets rounded to the nearest $1,000, your Zakat due rounded to the nearest $100, the date and time, the fact that it came from Claude, and a one-way code that prevents double counting. It doesn't hold your exact amounts, your name or your conversation.
 - The same estimate is counted once a day. If you change your amounts and calculate again, that can be counted as a new estimate.
 - A saved record can't be traced back to you, so ZakatFlow can't look it up or remove it.
-- A report link contains your figures in the link itself. Anyone who has the link can see them, so share it with care.
+- A report link contains your figures, and anyone who has the link can see them, so share it with care. ZakatFlow doesn't store the report from the chat.
+- Links are encrypted and open for 90 days. To stop one earlier, open it and choose **Turn off the link**.
 - If you open a report on zakatflow.org while signed in, or sign in afterwards, it is saved to your ZakatFlow account, encrypted. If you are not signed in, it stays in your browser.
 - Don't enter account numbers, passwords or government IDs. ZakatFlow never needs them.
 
@@ -112,6 +117,8 @@ See the full [privacy policy](https://zakatflow.org/privacy) and [terms](https:/
 | Prices are marked out of date | The daily price update hasn't run. Check current gold and silver prices before relying on the nisab. |
 | "Session not found" | The session expired. Claude can reuse the balances you already confirmed in the chat, or you can start a new one. |
 | "Provisional subtotal" | Some categories are not answered or were skipped, or an amount may already be part of another balance. Answer the open question or ask Claude for the full estimate. |
+| "This report link has expired" | Links open for 90 days. Ask Claude for a new one. |
+| "This report link doesn't work" | It is an older link, or part of it is missing. Ask Claude for a new one, or open it from the card. |
 | "Too many requests" | Wait a minute and try again. |
 | An amount is rejected | Amounts must be zero or more, in US dollars. Enter debts as positive numbers. |
 | Claude asks a question before it calculates | Some amounts are treated differently depending on the details. Say whether stocks are long-term or actively traded, whether gold is jewelry you wear or coins and bars, and which debts are due now. |

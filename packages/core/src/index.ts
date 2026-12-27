@@ -7,4 +7,3 @@ export * from './formatters';
 export * from './madhahRules';
 export * from './documentTypes';
 export * from './calculators/utils';
-export * from './types/agent';

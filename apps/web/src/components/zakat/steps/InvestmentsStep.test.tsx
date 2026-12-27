@@ -37,10 +37,10 @@ function Harness({ madhab }: { madhab: Madhab }) {
 const enter = (testId: string, value: string) => fireEvent.change(screen.getByTestId(testId), { target: { value } });
 
 describe('InvestmentsStep', () => {
-  it.each([['bradford', 3000], ['amja', 0], ['qaradawi', 3000], ['hanafi', 10000], ['uk_nzf', 2500]] as const)(
+  it.each([['bradford', 3000], ['amja', 0], ['qaradawi', 3000], ['hanafi', 2500], ['maliki', 0], ['uk_nzf', 2500]] as const)(
     'counts bonds and gold funds in full, unlike shares, for %s', (madhab, shares) => {
       render(<Harness madhab={madhab} />);
-      // AMJA leaves out long-term shares, so it does not ask for them
+      // AMJA and Maliki leave out long-term shares, so they do not ask for them
       if (shares === 0) fireEvent.click(screen.getByRole('button', { name: 'Enter anyway' }));
       enter('passive-investments-value-input', '10000');
       enter('fund-fixed_income-input', '20000');

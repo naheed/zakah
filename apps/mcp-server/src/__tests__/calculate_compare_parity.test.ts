@@ -3,6 +3,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createMcpServer } from '../app.js';
 import { MADHAB_IDS } from '../tools/financial_input.js';
+import { readReportLink } from './helpers/client.js';
 
 type Args = Record<string, unknown>;
 type ToolResult = { isError?: boolean; content: { text: string }[]; structuredContent: Record<string, never> };
@@ -98,7 +99,7 @@ describe('create_report_link', () => {
     it('carries the retirement access answers into the report', async () => {
         const link = async (args: Args) => {
             const { structuredContent } = await call('create_report_link', { cash: 20000, retirement: 100000, ...args });
-            return JSON.parse(Buffer.from(new URL(structuredContent.reportLink).searchParams.get('data')!, 'base64').toString());
+            return readReportLink(structuredContent.reportLink);
         };
         expect(await link({ over_59_half: true })).toMatchObject({ isOver59Half: true, fourOhOneKVestedBalance: 100000 });
         expect(await link({ over_59_half: true, first_retirement_access_year: true })).toMatchObject({

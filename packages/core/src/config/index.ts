@@ -5,4 +5,4 @@ export * from './loader';
 export * from './schema';
 export * from './types';
 export * from './presets/index.js';
-export * from './agent/index.js';
+export * from './readings.js';

@@ -19,11 +19,12 @@ const everyone = (value: number) => row(value, value, value, value, value, value
 
 //                          bradford hanafi shafii maliki hanbali amja tahir qaradawi uk_nzf nzf_au
 const JEWELRY = row(1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 1.0);
-const LONG_TERM_STOCK = row(0.3, 1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 0.3, 0.25, 0.0);
+// Hanafi: an estimate of the companies' zakatable assets. Maliki: once, when sold
+const LONG_TERM_STOCK = row(0.3, 0.25, 1.0, 0.0, 1.0, 0.0, 1.0, 0.3, 0.25, 0.0);
 // Maliki: one year's Zakat, once the loan is repaid
 const LOANS_OWED_TO_YOU = row(1.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0);
-// Bradford: zakat once, when the land is sold
-const LAND_BANKING = row(0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0);
+// Bradford and Maliki: zakat once, when the land is sold
+const LAND_BANKING = row(0.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0);
 // Bradford: only what the pool pays out, or its sale proceeds
 const LIQUIDITY_POOL = row(0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0);
 // Hanafi, Shafi'i and Tahir Anwar: the full balance. Others: 25% tax, plus the 10% early withdrawal penalty under 59½. UK: 27% at any age, with no tax or penalty. NZF Australia: nothing while it is locked, then the full balance
@@ -86,7 +87,8 @@ export const FUND_SHARES: Record<FundType, PerMadhab> = {
 const DEDUCTED_ONCE = row(1, 1, 0, 1, 1, 1, 1, 1, 1, 1);
 export const LIABILITY_MULTIPLIERS = {
     //                     bradford hanafi shafii maliki hanbali amja tahir qaradawi uk_nzf nzf_au
-    monthlyLivingExpenses: row(1, 1, 0, 1, 1, 1, 1, 1, 0, 0),
+    // Hanbali: only debts already owed when Zakat falls due
+    monthlyLivingExpenses: row(1, 1, 0, 1, 0, 1, 1, 1, 0, 0),
     monthlyMortgage: row(1, 12, 0, 12, 12, 1, 1, 12, 12, 1),
     studentLoansDue: row(1, 12, 0, 12, 12, 1, 1, 12, 12, 0),
     insuranceExpenses: DEDUCTED_ONCE,
@@ -115,7 +117,7 @@ export const CATEGORY_FLAGS = {
 
 export const DEFAULT_NISAB: Record<Madhab, 'gold' | 'silver'> = {
     bradford: 'silver', hanafi: 'silver', shafii: 'gold', maliki: 'gold',
-    hanbali: 'silver', amja: 'silver', tahir_anwar: 'silver', qaradawi: 'gold', uk_nzf: 'silver', nzf_australia: 'silver',
+    hanbali: 'silver', amja: 'gold', tahir_anwar: 'silver', qaradawi: 'gold', uk_nzf: 'silver', nzf_australia: 'silver',
 };
 /** Nisab weights in grams, as [gold, silver]. Hanafi scholars convert 20 mithqal and 200 dirhams to heavier modern weights. */
 export const NISAB_GRAMS: Record<Madhab, readonly [gold: number, silver: number]> = {
@@ -124,6 +126,8 @@ export const NISAB_GRAMS: Record<Madhab, readonly [gold: number, silver: number]
     // NZF publishes the same weights as the Hanafi ones
     uk_nzf: [87.48, 612.36], nzf_australia: [85, 595],
 };
+/** Zakat rate for a solar year. Bradford and AMJA each publish their own. */
+export const SOLAR_RATES: PerMadhab = row(0.02578, 0.02577, 0.02577, 0.02577, 0.02577, 0.02575, 0.02577, 0.02577, 0.02577, 0.02577);
 /** Rate on net rental income; everything else uses the calendar's rate. */
 export const RENTAL_RATE: Partial<Record<Madhab, number>> = { qaradawi: 0.1 };
 
@@ -146,7 +150,7 @@ export function expectedZakat(
     const assets = ASSET_FIELDS.reduce((sum, f) => sum + (amounts[f] ?? 0) * ASSET_SHARES[f][over59Half ? 1 : 0][madhab], 0);
     const liabilities = LIABILITY_FIELDS.reduce((sum, f) => sum + (amounts[f] ?? 0) * LIABILITY_MULTIPLIERS[f][madhab], 0);
     const net = Math.max(0, assets - liabilities);
-    const rate = solar ? 0.02577 : 0.025;
+    const rate = solar ? SOLAR_RATES[madhab] : 0.025;
     const rentalRate = RENTAL_RATE[madhab];
     const rental = rentalRate ? amounts.rentalPropertyIncome ?? 0 : 0;
     const zakatDue = net < nisab ? 0 : Math.max(0, net - rental) * rate + rental * (rentalRate ?? 0);

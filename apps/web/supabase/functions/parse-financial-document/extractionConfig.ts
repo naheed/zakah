@@ -48,6 +48,11 @@ export const CATEGORY_TO_FORM_FIELD: Record<string, string | null> = {
   RETIREMENT_IRA: "traditionalIRABalance",
   RETIREMENT_ROTH: "rothIRAContributions",
   RETIREMENT_HSA: "hsaBalance",
+  PENSION_EQUITY: "pensionFunds.equity",
+  PENSION_SHARIAH: "pensionFunds.shariah",
+  PENSION_MIXED: "pensionFunds.mixed",
+  PENSION_PROPERTY: "pensionFunds.property",
+  PENSION_FIXED_INCOME: "pensionFunds.fixed_income",
   CRYPTO: "cryptoCurrency",
   CRYPTO_STAKED: "stakedAssets",
   COMMODITY_GOLD: "goldInvestmentValue",
@@ -88,7 +93,9 @@ export function aggregateLegacyData(
   const overrideField = accountType ? ACCOUNT_TYPE_OVERRIDE[accountType] : null;
 
   for (const item of lineItems) {
-    const field = overrideField || mapLineItemToLegacyField(item);
+    // A loan from a 401(k) is not part of its balance
+    const isDebt = item.inferredCategory.toUpperCase().startsWith("LIABILITY");
+    const field = (!isDebt && overrideField) || mapLineItemToLegacyField(item);
     if (field) {
       legacyData[field] = (legacyData[field] || 0) + item.amount;
     }
@@ -131,6 +138,11 @@ OUTPUT CATEGORIES (use EXACTLY these IDs for inferredCategory):
 - RETIREMENT_IRA: Traditional IRA, SEP IRA
 - RETIREMENT_ROTH: Roth IRA balances
 - RETIREMENT_HSA: Health Savings Account balances
+- PENSION_EQUITY: UK pension money in share (equity) funds
+- PENSION_SHARIAH: UK pension money in a Shariah or Islamic fund
+- PENSION_MIXED: UK pension money in a fund that mixes shares and bonds, such as multi-asset, balanced, lifestyle, target date or default funds
+- PENSION_PROPERTY: UK pension money in property funds
+- PENSION_FIXED_INCOME: UK pension money in bond, gilt or cash funds
 - CRYPTO: Bitcoin, Ethereum, cryptocurrency holdings
 - CRYPTO_STAKED: Staked cryptocurrency or DeFi positions
 - COMMODITY_GOLD: Gold holdings (physical or ETFs like GLD)
@@ -148,10 +160,26 @@ DISTINGUISHING RULES:
 - Day trading or options → INVESTMENT_ACTIVE
 - If a brokerage holds BOTH stocks and a cash sweep, create SEPARATE line items for each
 
+VESTING (401(k), 403(b), 457 and other US workplace plans):
+- If the statement shows a vested balance that is lower than the total balance, extract the vested balance as ONE line item with the category RETIREMENT_401K. Do NOT extract the funds, the sources or the total, because they include employer money that the person does not own yet.
+- If everything is vested, or the statement says nothing about vesting, extract each fund.
+- Never extract shares, options or awards that have not vested.
+
+STATEMENTS THAT COVER SEVERAL ACCOUNTS:
+- Call the function once, with the line items of every account.
+- Everything held inside a retirement account or HSA gets the category of that account (RETIREMENT_401K, RETIREMENT_IRA, RETIREMENT_ROTH or RETIREMENT_HSA), also its funds, bonds and cash. The accountType is "OTHER".
+
+UK PENSIONS (workplace pension, personal pension, stakeholder pension, SIPP):
+- Every holding in the pension gets a PENSION_ category, also shares, bonds and cash. The accountType is "PENSION".
+- Extract what the pension is worth today: the fund value, plan value or pot. If the funds are listed, extract each fund and not the total.
+- Never extract a forecast of what it could be worth or pay later, a yearly or monthly income, contributions, tax relief, charges, or last year's value.
+- If the type of fund is not shown, use PENSION_EQUITY with a confidence of 0.5.
+- Final salary, career average and other defined benefit pensions, and the State Pension, have no pot. Extract nothing for them, not even a transfer value.
+
 CRITICAL EXTRACTION RULES:
 1. Extract exact amounts as numbers (no currency symbols).
 2. Extract the 'description' exactly as it appears on the statement.
-3. Provide a 'confidence' score (0.0 to 1.0) for your categorization.
+3. Provide a 'confidence' score (0.0 to 1.0) for the amount and its category together. If any digit of the amount is blurred, faint or could be another digit, the score is 0.5 or lower, however sure you are of the category.
 4. For each distinct holding or balance, create a separate line item.
 
 DATE EXTRACTION (CRITICAL):
@@ -179,6 +207,7 @@ Determine the accountType — the type of CONTAINER this statement is from:
 - "401(k)", "401K", "403(b)", "457", "TSP" -> accountType = "RETIREMENT_401K"
 - "Roth IRA" -> accountType = "ROTH_IRA"
 - "Traditional IRA", "SEP IRA", "SIMPLE IRA", "IRA" -> accountType = "RETIREMENT_IRA"
+- UK workplace or personal pension, "SIPP" -> accountType = "PENSION"
 - "HSA", "Health Savings" -> accountType = "HSA"
 - "Brokerage", "Individual", "Joint", "Taxable", "Stocks and Shares ISA" -> accountType = "BROKERAGE"
 - "Checking", "Current account" -> accountType = "CHECKING"
@@ -233,7 +262,7 @@ export const TOOLS_STATEMENT = [
                     type: "string",
                     description: "One of the OUTPUT CATEGORIES (exact ID)",
                   },
-                  confidence: { type: "number", description: "Confidence 0.0-1.0" },
+                  confidence: { type: "number", description: "Confidence 0.0-1.0 in the amount and the category. 0.5 or lower if any digit is hard to read" },
                 },
                 required: ["description", "amount", "inferredCategory"],
               },
@@ -253,6 +282,7 @@ export const TOOLS_STATEMENT = [
                 "RETIREMENT_401K",
                 "RETIREMENT_IRA",
                 "ROTH_IRA",
+                "PENSION",
                 "HSA",
                 "CRYPTO_WALLET",
                 "OTHER",

@@ -46,6 +46,7 @@ class Query implements PromiseLike<Result> {
   eq(column: string, value: unknown) { this.filters.push(row => row[column] === value); return this; }
   is(column: string, value: null) { this.filters.push(row => (row[column] ?? null) === value); return this; }
   gt(column: string, value: string) { this.filters.push(row => String(row[column]) > value); return this; }
+  lt(column: string, value: string) { this.filters.push(row => String(row[column]) < value); return this; }
   /** Knows the one filter that is used: rows whose payload is missing or in another format. */
   or(filter: string) {
     if (filter !== 'encrypted_payload.is.null,encrypted_payload.not.like."v1:%"') throw new Error(`Unknown filter ${filter}`);

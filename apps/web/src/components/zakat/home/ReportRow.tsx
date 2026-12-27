@@ -16,20 +16,28 @@
  */
 import { formatCurrency } from "@zakatflow/core";
 import type { SavedCalculation } from "@/hooks/useSavedCalculations";
+import { describeReportBasis } from "@/lib/reportBasis";
 import { ListRow } from "@/components/ui/list-row";
 
 interface ReportRowProps {
   report: SavedCalculation;
   onOpen: (report: SavedCalculation) => void;
+  /** Also the method and the metal prices it was calculated with */
+  showBasis?: boolean;
   className?: string;
 }
 
 /** One saved report, on the home page and on Reports */
-export function ReportRow({ report, onOpen, className }: ReportRowProps) {
+export function ReportRow({ report, onOpen, showBasis, className }: ReportRowProps) {
   return (
     <ListRow
       title={report.name}
-      detail={`Saved ${new Date(report.updated_at).toLocaleDateString("en-US", { dateStyle: "long" })}`}
+      detail={(
+        <>
+          {`Saved ${new Date(report.updated_at).toLocaleDateString("en-US", { dateStyle: "long" })}`}
+          {showBasis && <span className="block">{describeReportBasis(report.form_data, report.prices)}</span>}
+        </>
+      )}
       value={report.is_above_nisab ? formatCurrency(report.zakat_due, report.form_data.currency) : "No Zakat due"}
       className={className}
       onClick={() => onOpen(report)}

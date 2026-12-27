@@ -148,7 +148,7 @@ function getRetirementTaxRate(age: number, taxRate: number, { assets: { retireme
 
 /**
  * Age to use for retirement rules. The website only asks "Are you over 59½?" (isOver59Half),
- * as do the MCP tools. Older report links carry an age, so either one can say the threshold is met.
+ * as do the MCP tools. A saved report can carry an age, so either one can say the threshold is met.
  * A methodology with a later age than that needs the person's exact age.
  */
 export function getRetirementAge(data: Pick<ZakatFormData, 'age' | 'isOver59Half'>): number {
@@ -232,9 +232,9 @@ function investmentFundItems(data: ZakatFormData, config: ZakatMethodologyConfig
     return fundItems(data.investmentFunds, 'Funds', (type) => fund_rates?.[type] ?? getPassiveRate(config));
 }
 
-/** Share of long-term holdings that counts. 'income_only' counts their dividends instead. */
+/** Share of long-term holdings that counts. 'income_only' counts their dividends instead, and 'upon_sale' what they are sold for. */
 export function getPassiveRate({ assets: { investments: { passive_investments: passive } } }: ZakatMethodologyConfig): number {
-    return passive.treatment === 'income_only' ? 0 : passive.rate;
+    return passive.treatment === 'income_only' || passive.treatment === 'upon_sale' ? 0 : passive.rate;
 }
 
 /** Share of a bad debt that counts in the year it is repaid. */
