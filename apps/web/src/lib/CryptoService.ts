@@ -16,14 +16,15 @@
  */
 
 /**
- * CryptoService - Zero Knowledge Privacy Vault
+ * CryptoService - Privacy Vault
  * 
  * Client-side encryption using:
  * - jose: JWE encryption (AES-256-GCM)
  * - bip39: Recovery phrase generation
  * - PBES2-HS512+A256KW: Key wrapping with high iteration count
  * 
- * The server NEVER sees plaintext data or unencrypted keys.
+ * The server never gets readable data from here. By default it keeps the key, so that the person can open their
+ * data on every device. It has no key only if they chose to hold it with a recovery phrase (accountKey.ts).
  */
 
 import * as jose from 'jose';

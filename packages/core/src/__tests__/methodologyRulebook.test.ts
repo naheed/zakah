@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateAllMethodologies, calculateZakat, defaultFormData } from '../zakatCalculations';
+import { calculateZakat, defaultFormData } from '../zakatCalculations';
 import { FUND_TYPES, ZAKAT_PRESETS } from '../config';
 import type { EnhancedAssetBreakdown, Madhab, ZakatCalculationResult, ZakatFormData } from '../zakatTypes';
 import {
@@ -169,13 +169,6 @@ describe('a bad debt that is repaid after five years', () => {
         expect(run({ madhab: 'shafii', ...repaid, hasDebtOwedToYou: false }).zakatDue).toBeCloseTo(2_500, 6);
         expect(run({ madhab: 'shafii', badDebtRecovered: 100, badDebtYears: 5 }).zakatDue).toBe(0);
     });
-});
-
-it('calculates every methodology at once the same way as one at a time', () => {
-    const data = { ...defaultFormData, ...ALL_CATEGORIES_ON, cashOnHand: 50_000, goldJewelryValue: 8_000, passiveInvestmentsValue: 90_000, monthlyMortgage: 1_500 };
-    const { results, methodologies } = calculateAllMethodologies(data, SILVER, GOLD);
-    expect(methodologies).toEqual(Object.keys(ZAKAT_PRESETS));
-    for (const madhab of MADHABS) expect(results[madhab]).toEqual(calculateZakat({ ...data, madhab }, SILVER, GOLD));
 });
 
 /** The same portfolios on every run, so a failure can be reproduced. */

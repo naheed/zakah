@@ -302,7 +302,7 @@ Defines how debts are deducted from wealth.
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `method` | enum | Yes | Global deduction philosophy. See below. |
-| `commercial_debt` | enum | Yes | `"fully_deductible"` / `"deductible_from_business_assets"` / `"none"`. |
+| `commercial_debt` | enum | Yes | `"fully_deductible"` / `"deductible_from_business_assets"` / `"none"`. It describes the rule only: the calculators don't ask for business debts, so it changes no amount yet. |
 | `personal_debt.deductible` | boolean | Yes | Master switch for personal debt deduction. |
 | `personal_debt.cap` | `"none"` \| `"total_assets"` \| `"total_cash"` | No | Cap on total deduction. Every debt shrinks by the same share. |
 | `personal_debt.surplus_assets_first` | boolean | No | **v1.3.0**: Whether debts are first set against belongings beyond the owner's needs (Maliki). The calculator asks for this before the amounts. Defaults to `false`. |
