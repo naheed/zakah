@@ -2,14 +2,14 @@
   "meta": {
     "id": "shafii-standard",
     "name": "Shafi'i",
-    "version": "1.2.1",
+    "version": "1.2.2",
     "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official",
-    "description": "The Shafi'i school, with our own readings for modern assets. Jewelry in ordinary use is left out and debts are not taken off. Counting shares in full, and the full vested retirement balance every year, are ZakatFlow's readings.",
+    "description": "The Shafi'i school, with our own readings for modern assets. Jewelry in ordinary use is left out and debts are not taken off. Accessible retirement accounts count every year in full. Counting shares in full is ZakatFlow's reading.",
     "ui_label": "Shafi'i",
     "ui_summary": "Debts are not taken off. Jewelry is left out.",
     "tier": "official",
-    "tooltip": "Shafi'i: jewelry left out and no debts taken off. Shares and retirement accounts follow ZakatFlow's readings.",
+    "tooltip": "Shafi'i: jewelry left out, no debts taken off, and accessible retirement accounts counted every year in full.",
     "reference": {
       "authority": "Al-Nawawi (Al-Majmu' Sharh al-Muhadhdhab), Al-Shirazi (Al-Muhadhdhab fi Fiqh al-Imam al-Shafi'i)"
     },
@@ -127,19 +127,34 @@
       "roth_contributions_rate": 1,
       "roth_earnings_follow_traditional": true,
       "distributions_always_zakatable": true,
-      "description": "The full vested balance is zakatable at any age. Taxes and early withdrawal penalties are not deducted.",
-      "scholarly_basis": "A SeekersGuidance answer (Shaykh Irshaad Sedick) says that Zakat on a 401(k) falls due when you have full access to it, for each past year, and advises paying every year on the plan's value. Penalties or taxes may be deducted for an early withdrawal or cancellation (https://seekersguidance.org/answers/zakat/should-i-pay-zakat-on-a-401k-retirement-plan/). ZakatFlow counts the balance every year, as the answer advises.",
-      "tooltip": "The full vested balance is zakatable at any age. Taxes and penalties are not deducted.",
+      "description": "Self-directed and accessible retirement accounts (such as a vested 401(k) or IRA) count every year on the full vested balance, without deducting unincurred taxes or penalties. Locked mandatory pensions that you cannot access or direct are exempt until received.",
+      "scholarly_basis": "OIC International Islamic Fiqh Academy Resolution No. 143 (1/16) (https://iifa-aifi.org/en/32897.html), Jordan's General Iftaa' Department (fatwas 3253, https://www.aliftaa.jo/research-fatwas/3253, and 3320, https://www.aliftaa.jo/research-fatwa-english/3320/Zakah-on-Severance-Pay-Retirement-and-Savings-Compensation-), and Malaysia's Federal Territories Mufti Office (Pejabat Mufti Wilayah Persekutuan, Al-Kafi 2030, May 2025, https://muftiwp.gov.my/ms/artikel/al-kafi-li-al-fatawi/6243) rule that dedicated retirement accounts the employee can access or direct (like KWSP Account 3 or a vested self-directed 401(k)) have complete ownership (milk tamm) and are zakatable every year. SeekersGuidance (Shaykh Irshaad Sedick, https://seekersguidance.org/answers/zakat/should-i-pay-zakat-on-a-401k-retirement-plan/) likewise advises paying every year on a 401(k). For locked mandatory pensions (such as CPF or KWSP Accounts 1-2), contemporary Shafi'i state bodies — Singapore MUIS (2014 fatwa overturning its 1986 past-years arrears fatwa, https://www.muis.gov.sg/resources/khutbah-and-religious-advice/fatwa/fatwa-on-cpf-savings--english/), Malaysia JAKIM/Mufti WP, Jordan Iftaa', Egypt Dar al-Ifta (fatwa 24319 citing Al-Nawawi's Al-Majmu' 5/365, https://www.dar-alifta.org/ar/fatwa/details/24319), and Indonesia BAZNAS — rule no Zakat while locked and no back-Zakat for prior years.",
+      "tooltip": "Accessible retirement accounts count every year on the full vested balance. Locked pensions wait until receipt.",
       "guidance": {
-        "why": "The money is legally yours even while it is hard to reach. Taxes and penalties are due only if you take it out early, so they don't lower what you own today.",
+        "why": "When you own a retirement account and can direct its investments or withdraw from it, it meets complete ownership and counts every year, without deducting unincurred taxes or penalties. Locked mandatory pensions that you cannot access or control wait until you receive them, with no back-Zakat for past years.",
         "sources": [
+          {
+            "title": "OIC International Islamic Fiqh Academy, Resolution No. 143 (1/16) (Dubai, 2005)",
+            "url": "https://iifa-aifi.org/en/32897.html"
+          },
+          {
+            "title": "Jordan General Iftaa' Department, Fatwa 3253 & Fatwa 3320 (Retirement and Savings Funds)",
+            "url": "https://www.aliftaa.jo/research-fatwa-english/3320/Zakah-on-Severance-Pay-Retirement-and-Savings-Compensation-"
+          },
+          {
+            "title": "Malaysia Pejabat Mufti Wilayah Persekutuan, Al-Kafi 2030 (KWSP Accounts, 2025)",
+            "url": "https://muftiwp.gov.my/ms/artikel/al-kafi-li-al-fatawi/6243"
+          },
+          {
+            "title": "Singapore MUIS Fatwa Committee, Fatwa on CPF Savings (2014, updated 2025)",
+            "url": "https://www.muis.gov.sg/resources/khutbah-and-religious-advice/fatwa/fatwa-on-cpf-savings--english/"
+          },
           {
             "title": "SeekersGuidance, Should I pay Zakat on a 401(k) retirement plan?",
             "url": "https://seekersguidance.org/answers/zakat/should-i-pay-zakat-on-a-401k-retirement-plan/"
           }
         ],
-        "basis": "published",
-        "our_reading": "The source says that Zakat falls due when you have full access to the money, and then covers every past year. It advises paying every year instead, and we calculate it that way."
+        "basis": "published"
       }
     },
     "education_savings": {

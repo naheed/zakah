@@ -2,7 +2,7 @@
   "meta": {
     "id": "maliki-standard",
     "name": "Maliki",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official",
     "description": "The Maliki school, with our own readings for modern assets and debts. Jewelry in ordinary use is left out. Shares and land that you keep for their price to rise count when you sell them. Taking off only 12 months of a long loan is ZakatFlow's reading.",
@@ -146,12 +146,27 @@
       "roth_contributions_rate": 1,
       "roth_earnings_follow_traditional": true,
       "distributions_always_zakatable": true,
-      "description": "Net accessible amount: balance minus taxes and penalties.",
-      "scholarly_basis": "ZakatFlow's reading. We found no published ruling of the school on retirement accounts. The reading compares them to wealth out of reach, which is not counted until it is back in hand.",
+      "description": "Net accessible amount: balance minus taxes and penalties for self-directed accounts you can withdraw from. Locked pensions you cannot access or direct are exempt until received.",
+      "scholarly_basis": "OIC International Islamic Fiqh Academy Resolution No. 143 (1/16) (Dubai, 2005, https://iifa-aifi.org/en/32897.html) rules that a dedicated employee savings account where the employee directs investments is added to zakatable assets every year, whereas a restricted fund without employee control owes no Zakat until receipt — explicitly adopting the Maliki one-year-on-receipt rule (Al-Dardir, Al-Sharh al-Kabir 1/475; IslamWeb fatwa 115971, https://www.islamweb.net/ar/fatwa/115971). The UAE Awqaf Fatwa Committee in Abu Dhabi (citing Imam Malik's Al-Mudawwanah) likewise rules that locked end-of-service and mandatory retirement entitlements owe no Zakat until received (Al-Khaleej, https://www.alkhaleej.ae/%D9%85%D9%84%D8%AD%D9%82/%D9%87%D9%84-%D8%AA%D8%AC%D8%A8-%D8%A7%D9%84%D8%B2%D9%83%D8%A7%D8%A9-%D9%81%D9%8A-%D9%85%D9%83%D8%A7%D9%81%D8%A3%D8%A9-%D9%86%D9%87%D8%A7%D9%8A%D8%A9-%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A9%D8%9F). Deducting today's hypothetical tax and early-withdrawal penalty on an annual US 401(k)/IRA calculation is ZakatFlow's reading (following AMJA/FCNA).",
       "tooltip": "Net accessible amount: balance minus taxes and penalties.",
       "guidance": {
-        "why": "Wealth that you can't reach isn't counted until it is back in your hands. For a retirement account, what you could take out today is within your reach.",
-        "basis": "our_reading"
+        "why": "Wealth you cannot access or control is not counted until you receive it (paying once for one year, or after a new year, on receipt). A self-directed retirement account you can draw from counts annually, after taxes and early-withdrawal penalties.",
+        "sources": [
+          {
+            "title": "OIC International Islamic Fiqh Academy, Resolution No. 143 (1/16) (Dubai, 2005)",
+            "url": "https://iifa-aifi.org/en/32897.html"
+          },
+          {
+            "title": "Qatar Awqaf / IslamWeb, Fatwa 115971 (Maliki ruling on locked retirement funds)",
+            "url": "https://www.islamweb.net/ar/fatwa/115971"
+          },
+          {
+            "title": "UAE Awqaf Abu Dhabi Fatwa Committee (citing Al-Mudawwanah), via Al-Khaleej",
+            "url": "https://www.alkhaleej.ae/%D9%85%D9%84%D8%AD%D9%82/%D9%87%D9%84-%D8%AA%D8%AC%D8%A8-%D8%A7%D9%84%D8%B2%D9%83%D8%A7%D8%A9-%D9%81%D9%8A-%D9%85%D9%83%D8%A7%D9%81%D8%A3%D8%A9-%D9%86%D9%87%D8%A7%D9%8A%D8%A9-%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A9%D8%9F"
+          }
+        ],
+        "basis": "published",
+        "our_reading": "Published Maliki and OIC IIFA rulings assess self-directed accounts annually and exempt locked funds until receipt. Combining annual assessment with deducting today's hypothetical tax and early-withdrawal penalty is ZakatFlow's reading for US 401(k) and IRA accounts."
       }
     },
     "education_savings": {
@@ -250,18 +265,18 @@
         "housing": "12_months",
         "student_loans": "12_months",
         "credit_cards": "full",
-        "living_expenses": "current_due",
+        "living_expenses": "none",
         "insurance": "current_due",
         "unpaid_bills": "full",
         "taxes": "current_due"
       },
-      "description": "Debts reduce zakatable wealth, after what you own beyond your needs is set against them. Of a long-term loan, only the next 12 monthly payments are deducted. That limit, and keeping business debts apart from personal wealth, are ZakatFlow's readings.",
-      "scholarly_basis": "Al-Muwatta', book 17, no. 19 (sunnah.com/malik/17): goods that a debtor owns are set against the debt first. If they cover it, Zakat is due on all the cash. If not, Zakat is due on the cash that is left after the rest of the debt, if it reaches the nisab. The school counts a debt whether it is due now or later (Minah al-Jalil 2/45, as cited by Egypt's Dar al-Ifta, https://www.dar-alifta.org/ar/fatwa/details/15928). It has no 12-month limit. ZakatFlow applies one to long-term loans, and keeps business debts apart from personal wealth."
+      "description": "Debts reduce zakatable wealth, after what you own beyond your needs is set against them. Of a long-term loan, only the next 12 monthly payments are deducted. Future living expenses are not a debt and are not deducted. The 12-month limit and keeping business debts apart from personal wealth are ZakatFlow's readings.",
+      "scholarly_basis": "Al-Muwatta', book 17, no. 19 (sunnah.com/malik/17): goods that a debtor owns are set against the debt first. If they cover it, Zakat is due on all the cash. If not, Zakat is due on the cash that is left after the rest of the debt, if it reaches the nisab. The school counts a debt whether it is due now or later (Minah al-Jalil 2/45, as cited by Egypt's Dar al-Ifta, https://www.dar-alifta.org/ar/fatwa/details/15928). For living expenses (nafaqah), Hashiyat al-Dasuqi 'ala al-Sharh al-Kabir (Vol. 1, p. 482, https://ablibrary.net/book_content/b/2159/482) restricts deduction strictly to past accrued maintenance arrears (and for children, only if court-decreed), never future household expenses (see also IslamWeb fatwa 106216, https://www.islamweb.net/ar/fatwa/106216). ZakatFlow applies a 12-month limit to long-term loans and keeps business debts apart from personal wealth."
     },
-    "description": "Maliki: debts are taken off, after what you own beyond your needs. Of a long-term loan, only the next 12 monthly payments are. That limit is ZakatFlow's reading.",
-    "tooltip": "Debts are taken off. Of a long-term loan, the next 12 monthly payments are, which is ZakatFlow's reading.",
+    "description": "Maliki: debts are taken off, after what you own beyond your needs. Of a long-term loan, only the next 12 monthly payments are (ZakatFlow's reading). Future living expenses are not taken off.",
+    "tooltip": "Debts are taken off. Of a long-term loan, the next 12 monthly payments are (ZakatFlow's reading). Future living expenses are not.",
     "guidance": {
-      "why": "If you own things beyond your needs, they could pay your debts, so the debts don't lower your Zakat. Only what those things can't cover does.",
+      "why": "If you own things beyond your needs, they could pay your debts, so the debts don't lower your Zakat. Only what those things can't cover does. Future living expenses are not an owed debt, so only already-due bills are taken off.",
       "sources": [
         {
           "title": "Imam Malik, Al-Muwatta', book 17, no. 19",
@@ -270,6 +285,10 @@
         {
           "title": "Minah al-Jalil 2/45, as cited by Dar al-Ifta",
           "url": "https://www.dar-alifta.org/ar/fatwa/details/15928"
+        },
+        {
+          "title": "Al-Dasuqi, Hashiyat al-Dasuqi 'ala al-Sharh al-Kabir, Vol. 1, p. 482",
+          "url": "https://ablibrary.net/book_content/b/2159/482"
         }
       ],
       "basis": "published",

@@ -72,10 +72,10 @@ describe('Ahmed Benchmark - Madhab Comparisons', () => {
 
         const result = calculateZakat(formData);
 
-        // Liabilities: $2K card + $24K mortgage (12 months) + $1K living (1 month) = $27K
-        // Assets $127.5K - Liabilities $27K = $100.5K
-        expect(result.netZakatableWealth).toBe(100500);
-        expect(result.zakatDue).toBe(2512.5);
+        // Liabilities: $2K card + $24K mortgage (12 months) = $26K (future living expenses not deducted)
+        // Assets $127.5K - Liabilities $26K = $101.5K
+        expect(result.netZakatableWealth).toBe(101500);
+        expect(result.zakatDue).toBe(2537.5);
     });
 
     it('Ahmed - Shafii: No debt deduction = highest zakat', () => {
@@ -101,13 +101,13 @@ describe('Ahmed Benchmark - Madhab Comparisons', () => {
 
         const result = calculateZakat(formData);
 
-        // Updated after living expenses bug fix: $27K liabilities (CC + Mortgage + 1 mo Living)
-        // Assets $75K (long-term stocks count once, when sold) - Liabilities $27K = $48K
-        expect(result.netZakatableWealth).toBe(48000);
-        expect(result.zakatDue).toBe(1200);
+        // Liabilities: $26K (CC + 12mo Mortgage; future living expenses not deducted)
+        // Assets $75K (long-term stocks count once, when sold) - Liabilities $26K = $49K
+        expect(result.netZakatableWealth).toBe(49000);
+        expect(result.zakatDue).toBe(1225);
     });
 
-    it('Ahmed - Qaradawi: Net Access Ret (65k) + 30% Stocks (15k) - 12mo Liab (27k)', () => {
+    it('Ahmed - Qaradawi: Net Access Ret (65k) + 30% Stocks (15k) - 12mo Liab (26k)', () => {
         const formData: ZakatFormData = {
             ...defaultFormData,
             ...ahmedBase,
@@ -126,12 +126,12 @@ describe('Ahmed Benchmark - Madhab Comparisons', () => {
         // Liabilities Breakdown (12-Month Rule):
         // CC: 2k (Full)
         // Mortgage: 2k * 12 = 24k
-        // Living: 1k (one month)
-        // Total Liabilities: 27k
+        // Living: 0 (future living expenses not deducted from year-end savings)
+        // Total Liabilities: 26k
 
-        // Net Zakatable Wealth: 90k - 27k = 63k
-        expect(result.netZakatableWealth).toBe(63000);
-        expect(result.zakatDue).toBe(1575); // 63k * 0.025
+        // Net Zakatable Wealth: 90k - 26k = 64k
+        expect(result.netZakatableWealth).toBe(64000);
+        expect(result.zakatDue).toBe(1600); // 64k * 0.025
     });
 });
 

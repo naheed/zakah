@@ -21,8 +21,8 @@ const EXPECTED = {
     maliki: 7100,
     // 45,000 + 87,000 + 180,000 + 268,000 - 41,000
     hanbali: 13475,
-    // 45,000 + 87,000 + 25% of 180,000 + 380,000 full retirement + 8,000 jewelry - 41,000
-    hanafi: 13100,
+    // 45,000 + 87,000 + 25% of 150,000 ETFs (30,000 rental REITs exempt on principal) + 380,000 full retirement + 8,000 jewelry - 41,000
+    hanafi: 12912.5,
     // 45,000 + 12,000 rent + 75,000 land + 8,000 jewelry + 25% of 180,000 + 27% of 380,000 retirement - 41,000 (12 mortgage payments + card)
     uk_nzf: 6165,
     // 700,000 - 8,000 jewelry, no debts deducted

@@ -54,7 +54,7 @@ const INFORMATIONAL: AmountField[] = ['interestEarned', 'fourOhOneKUnvestedMatch
 const NOT_ON_WEBSITE: AmountField[] = ['iraWithdrawals', 'esaWithdrawals', 'fiveTwentyNineWithdrawals'];
 const COUNTED: AmountField[] = [...ASSET_FIELDS, ...LIABILITY_FIELDS, 'investmentFunds.fixed_income', 'investmentFunds.gold'];
 
-const BASE: ZakatFormData = { ...defaultFormData, ...ALL_CATEGORIES_ON, madhab: 'hanafi', checkingAccounts: 100_000_000, isOver59Half: true };
+const BASE: ZakatFormData = { ...defaultFormData, ...ALL_CATEGORIES_ON, madhab: 'tahir_anwar', checkingAccounts: 100_000_000, isOver59Half: true };
 let latest: ZakatFormData;
 
 function Harness({ Step }: { Step: ComponentType<AssetStepProps> }) {
@@ -91,9 +91,9 @@ describe('typing in a wizard step', () => {
             const amount = getAmount(latest, field);
             const before = getAmount(BASE, field);
             const [group, fund] = field.split('.');
-            const share = group === 'investmentFunds' ? FUND_SHARES[fund as FundType].hanafi : field in ASSET_SHARES
-                ? ASSET_SHARES[field as keyof typeof ASSET_SHARES][1].hanafi
-                : -(LIABILITY_MULTIPLIERS[field as keyof typeof LIABILITY_MULTIPLIERS]?.hanafi ?? 0);
+            const share = group === 'investmentFunds' ? FUND_SHARES[fund as FundType].tahir_anwar : field in ASSET_SHARES
+                ? ASSET_SHARES[field as keyof typeof ASSET_SHARES][1].tahir_anwar
+                : -(LIABILITY_MULTIPLIERS[field as keyof typeof LIABILITY_MULTIPLIERS]?.tahir_anwar ?? 0);
             if (INFORMATIONAL.includes(field)) expect(difference, field).toBe(0);
             else expect(difference, field).toBeCloseTo((amount - before) * share * 0.025);
         }

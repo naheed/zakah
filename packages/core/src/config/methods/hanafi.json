@@ -2,14 +2,14 @@
   "meta": {
     "id": "hanafi-standard",
     "name": "Hanafi",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official",
-    "description": "The Hanafi school, with answers of today's Hanafi scholars and our own readings for modern assets. Jewelry counts, long-term shares count at 25%, the full vested retirement balance counts, and debts are taken off, with 12 months of payments for a long loan.",
+    "description": "The Hanafi school, with answers of today's Hanafi scholars and our own readings for modern assets. Jewelry counts, long-term shares count at 25%, rental REITs count only on their dividends, the full vested retirement balance counts, and debts are taken off, with 12 months of payments for a long loan.",
     "ui_label": "Hanafi",
     "ui_summary": "Jewelry counts. 25% of long-term shares. 12 months of mortgage and student loan payments are taken off.",
     "tier": "official",
-    "tooltip": "Hanafi: jewelry counts, long-term shares at 25%, full vested retirement balance, and debts taken off with 12 months of payments for a long loan.",
+    "tooltip": "Hanafi: jewelry counts, long-term shares at 25%, rental REITs on dividends only, full vested retirement balance, and debts taken off with 12 months of payments for a long loan.",
     "reference": {
       "authority": "Al-Kasani (Badai' al-Sanai'), Al-Marghinani (Al-Hidaya), Al-Sarakhsi (Al-Mabsut)"
     },
@@ -106,33 +106,46 @@
         "rate": 0.25,
         "treatment": "underlying_assets",
         "description": "Shares held for the long term count at 25% of their market value, an estimate of the companies' zakatable assets. Shares bought to resell count in full.",
-        "scholarly_basis": "Shares bought to keep are zakatable only for the owner's part of the company's zakatable assets, such as cash and goods. Shares bought to resell are trade goods, at full value (Shaykh Faraz Rabbani, citing Radd al-Muhtar, https://seekersguidance.org/answers/hanafi-fiqh/how-is-zakat-calculated-on-long-term-investments/; Salman Younas, citing Mufti Taqi Usmani, https://seekersguidance.org/answers/hanafi-fiqh/rulings-related-to-zakat-on-shares/). The 25% is an estimate for when the company's figures aren't known: FatwaCentre, approved by Mufti Abdul Rahman Mangera and Mufti Zubair Patel (https://islamqa.org/hanafi/fatwacentre/179045/zakat-on-share-price/), based on a study of large UK companies. In that case, Mufti Muhammad ibn Adam counts the full market value (https://islamqa.org/hanafi/daruliftaa/8498/zakat-on-shares/)."
+        "scholarly_basis": "Shares bought to keep are zakatable only for the owner's share of the company's zakatable assets (cash, trade stock, receivables), not fixed assets: Darul Uloom Deoband fatwa 15178 (https://darulifta-deoband.com/home/en/zakat-charity/15178), Mufti Muhammad Taqi Usmani (Fiqhi Maqalat 1/155-156), and SeekersGuidance citing Radd al-Muhtar (https://seekersguidance.org/answers/hanafi-fiqh/how-is-zakat-calculated-on-long-term-investments/). When company balance sheets are unavailable, AAOIFI Shari'ah Standard 35 (4/2/4) and Kuwait Zakat House (Dalil Zakat al-Ashum, https://www.zakathouse.org.kw/pdfencyclopedia/shares2013.pdf) permit estimation (taharri). The 25% proxy comes from Mufti Faraz Adam and NZF UK's FTSE 100 study (https://darulfiqh.com/research/zakat-on-share-investments-determining-a-proxy-for-calculation/) and is accepted outside the UK by Darul Iftaa Mahmudiyyah (Zambia, fatwa 1106, https://daruliftaazambia.com/fatwa?id=1106) and FatwaCentre (https://islamqa.org/hanafi/fatwacentre/179045/zakat-on-share-price/). Mufti Muhammad ibn Adam counts full market value when figures are unknown (https://islamqa.org/hanafi/daruliftaa/8498/zakat-on-shares/)."
       },
-      "reits_rate": 0.25,
+      "reits_rate": 0,
       "dividends": {
         "zakatable": true,
         "deduct_purification": true,
         "description": "Dividend income is zakatable."
       },
-      "description": "Shares bought to resell count in full. Long-term shares count at 25%. Bonds and gold funds count in full. REITs are treated like long-term shares, which is ZakatFlow's reading.",
-      "scholarly_basis": "Trade goods are valued at their market price when Zakat is due, not at what they cost (Al-Mawsu'a al-Fiqhiyya 23/275, as cited at dorar.net/feqhia/2194).",
-      "tooltip": "Shares bought to resell: 100%. Long-term shares: 25%.",
+      "description": "Shares bought to resell count in full. Long-term shares count at 25%. Bonds and gold funds count in full. Rental Equity REITs and rental property funds are exempt on their real estate value; dividends you hold count as cash (if a REIT holds significant cash or flips property for resale, include that share).",
+      "scholarly_basis": "Trade goods are valued at their market price when Zakat is due (Al-Mawsu'a al-Fiqhiyya 23/275, dorar.net/feqhia/2194). For rental Equity REITs and property funds, rental buildings are exempt exploited assets (al-mal al-mustaghall): Mufti Faraz Adam rules Zakat applies only to the fund's liquid cash element (https://darulfiqh.com/qa/worship/is-it-permissible-to-invest-in-a-property-fund-and-what-is-the-zakat-liability-on-such-a-fund/), Darul Iftaa Mahmudiyyah (fatwa 1106, citing Mufti Taqi Usmani) rules non-trading rental REITs are zakatable only on dividends (plus liquid assets), and Saudi ZATCA's 2022 Investment Fund Rules (Art. 6(2)) treat long-term rental properties inside REITs as exempt fixed assets.",
+      "tooltip": "Shares bought to resell: 100%. Long-term shares: 25%. Rental REITs: dividends only.",
       "guidance": {
-        "why": "If you keep shares, you are a part owner of the company. Zakat is due on your part of what it has that is Zakatable, such as cash and goods, and not on its buildings and machines. Shares you bought to resell are trade goods. Shares you were promised but don't own yet, such as unvested RSUs, aren't yours to count.",
+        "why": "If you keep shares, you are a part owner of the company. Zakat is due on your part of what it has that is Zakatable, such as cash and goods, and not on its buildings and machines. For rental REITs, the buildings earn rent rather than being for sale, so Zakat is due on the dividends you keep (and any significant cash the fund holds), not the property value. Shares you bought to resell are trade goods.",
         "sources": [
           {
-            "title": "SeekersGuidance, How Is Zakat Calculated on Long-Term Investments?",
-            "url": "https://seekersguidance.org/answers/hanafi-fiqh/how-is-zakat-calculated-on-long-term-investments/"
+            "title": "Darul Uloom Deoband, Fatwa 15178 (Zakat on Shares)",
+            "url": "https://darulifta-deoband.com/home/en/zakat-charity/15178"
           },
           {
-            "title": "FatwaCentre, Zakat on Share Price",
-            "url": "https://islamqa.org/hanafi/fatwacentre/179045/zakat-on-share-price/"
+            "title": "Mufti Faraz Adam (Darul Fiqh), Zakat on Share Investments (25% Proxy)",
+            "url": "https://darulfiqh.com/research/zakat-on-share-investments-determining-a-proxy-for-calculation/"
+          },
+          {
+            "title": "Mufti Faraz Adam (Darul Fiqh), Zakat Liability on a Property Fund",
+            "url": "https://darulfiqh.com/qa/worship/is-it-permissible-to-invest-in-a-property-fund-and-what-is-the-zakat-liability-on-such-a-fund/"
+          },
+          {
+            "title": "Darul Iftaa Mahmudiyyah, Fatwa 1106 (ETFs and REITs, citing Mufti Taqi Usmani)",
+            "url": "https://daruliftaazambia.com/fatwa?id=1106"
+          },
+          {
+            "title": "Kuwait Zakat House, Dalil Zakat al-Ashum (Estimation When Figures Are Unavailable)",
+            "url": "https://www.zakathouse.org.kw/pdfencyclopedia/shares2013.pdf"
           }
         ],
         "basis": "published",
-        "our_reading": "The estimate comes from a study of large UK companies, and we use it for every country. Some Hanafi scholars count the full price when the figures of the company are not known."
+        "our_reading": "The 25% estimate comes from a UK FTSE 100 study (accepted outside the UK as an estimate when company figures are unavailable, while US averages sit near 30% and some Hanafi scholars count full market value). Rental REITs are set to 0% on property principal because ZakatFlow counts their dividends separately; if a REIT holds substantial liquid cash or trades properties for resale, add that portion."
       },
       "fund_rates": {
+        "property": 0,
         "fixed_income": 1,
         "gold": 1
       }
@@ -249,22 +262,30 @@
         "housing": "12_months",
         "student_loans": "full",
         "credit_cards": "full",
-        "living_expenses": "current_due",
+        "living_expenses": "none",
         "insurance": "full",
         "unpaid_bills": "full",
         "taxes": "full"
       },
-      "description": "Debts reduce zakatable wealth. \"Debt weakens ownership\" (al-dayn yunqiṣ al-milk). Of a long-term loan, the next 12 monthly payments are deducted, not the balance. Living expenses deduct one month, because later months are not yet owed.",
-      "scholarly_basis": "Someone whose debts cover their wealth owes no Zakat (Al-Hidaya 1/95, as cited by Egypt's Dar al-Ifta, https://www.dar-alifta.org/ar/fatwa/details/15928; see also Badai' al-Sanai' 2/6). This is about debts to people, not vows or expiations. Living expenses: known upcoming expenses may be deducted for the next month, \"yet not beyond that\", while a long-term debt may deduct a lunar year of payments (Ustadh Tabraze Azam, SeekersGuidance, 2017)."
+      "description": "Debts reduce zakatable wealth. \"Debt weakens ownership\" (al-dayn yunqiṣ al-milk). Of a long-term loan, the next 12 monthly payments are deducted, not the balance. Already-due unpaid bills are deducted, while future living expenses are not.",
+      "scholarly_basis": "Someone whose debts cover their wealth owes no Zakat (Al-Hidaya 1/95, as cited by Egypt's Dar al-Ifta, https://www.dar-alifta.org/ar/fatwa/details/15928; see also Badai' al-Sanai' 2/6). This is about debts to people, not vows or expiations. For living expenses, the relied-upon classical Hanafi view is that cash held for future expenses remains zakatable (Radd al-Muhtar 2/262 quoting Al-Bahr al-Ra'iq 2/222, Mi'raj al-Dirayah, and Badai' al-Sanai', https://www.islamweb.net/ar/library/content/27/1396/%D9%83%D8%AA%D8%A7%D8%A8-%D8%A7%D9%84%D8%B2%D9%83%D8%A7%D8%A9), reaffirmed by Darul Uloom Deoband (fatwa 49269, https://darulifta-deoband.com/home/en/zakat-charity/49269) and AskImam (fatwa 42589, https://askimam.org/public/question_detail/42589, citing Ahsan al-Fatawa 4/260 and Fatawa Mahmudiyyah 14/37); only already-due unpaid bills are deducted. SeekersGuidance (2017) permits deducting one upcoming month as an optional concession, and Egypt's Dar al-Ifta (fatwa 7039) adopts Ibn Malak's view for cash earmarked for an urgent basic need."
     },
-    "description": "Hanafi: debts are taken off zakatable wealth. Of a long-term loan, only the next 12 monthly payments are, and one month of living expenses.",
-    "tooltip": "Debts are taken off. Of a long-term loan, the next 12 monthly payments are.",
+    "description": "Hanafi: debts are taken off zakatable wealth. Of a long-term loan, only the next 12 monthly payments are. Already-due unpaid bills are deducted; future living expenses are not.",
+    "tooltip": "Debts are taken off. Of a long-term loan, the next 12 monthly payments are. Future living expenses are not.",
     "guidance": {
-      "why": "Zakat is due from people who have more than they need, and someone in debt has less than it seems.",
+      "why": "Zakat is due from people who have more than they need, and someone in debt has less than it seems. Cash kept for future living expenses is not yet a debt, so only bills already due are taken off.",
       "sources": [
         {
           "title": "Al-Marghinani, Al-Hidaya 1/95, as cited by Dar al-Ifta",
           "url": "https://www.dar-alifta.org/ar/fatwa/details/15928"
+        },
+        {
+          "title": "Ibn 'Abidin, Radd al-Muhtar 2/262 (citing Al-Bahr al-Ra'iq & Badai' al-Sanai')",
+          "url": "https://www.islamweb.net/ar/library/content/27/1396/%D9%83%D8%AA%D8%A7%D8%A8-%D8%A7%D9%84%D8%B2%D9%83%D8%A7%D8%A9"
+        },
+        {
+          "title": "Darul Uloom Deoband, Fatwa 49269 & AskImam, Fatwa 42589",
+          "url": "https://darulifta-deoband.com/home/en/zakat-charity/49269"
         }
       ],
       "basis": "published"

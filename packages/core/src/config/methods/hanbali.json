@@ -2,7 +2,7 @@
   "meta": {
     "id": "hanbali-standard",
     "name": "Hanbali",
-    "version": "1.3.0",
+    "version": "1.3.1",
     "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official",
     "description": "The Hanbali school, with our own readings for modern assets. Jewelry in ordinary use is left out. Debts are taken off, with 12 months of payments for a long loan, which is a contemporary limit. Counting shares in full, and what you could withdraw from a retirement account, are ZakatFlow's readings.",
@@ -124,12 +124,31 @@
       "roth_contributions_rate": 1,
       "roth_earnings_follow_traditional": true,
       "distributions_always_zakatable": true,
-      "description": "Net accessible: balance minus taxes and penalties.",
-      "scholarly_basis": "ZakatFlow's reading. We found no published ruling of the school on retirement accounts. The reading rests on the idea that Zakat needs real authority over the wealth, which penalties and taxes limit.",
+      "description": "Net accessible: balance minus taxes and penalties for self-directed accounts you can withdraw from. Locked mandatory pensions owe no Zakat until received.",
+      "scholarly_basis": "Saudi Hanbali authorities — Sheikh Ibn Baz (fatwa 9129, https://binbaz.org.sa/fatwas/9129/%D8%AD%D9%83%D9%85-%D8%B2%D9%83%D8%A7%D8%A9-%D9%85%D8%A7-%D8%A7%D8%B3%D8%AA%D9%82%D8%B7%D8%B9-%D9%85%D9%86-%D8%B1%D8%A7%D8%AA%D8%A8-%D8%A7%D9%84%D9%85%D9%88%D8%B8%D9%81-%D9%88%D8%A7%D8%B3%D8%AA%D9%84%D8%A7%D9%85%D9%87-%D8%B9%D9%86%D8%AF-%D8%A7%D9%84%D8%AA%D9%82%D8%A7%D8%B9%D8%AF), Sheikh Ibn 'Uthaymin (IslamWeb 364411), Dr. 'Abdullah al-Ghufaili (Nawazil al-Zakah, ch. 11, pp. 271-285, https://shamela.ws/book/17354/251), and IslamQA (fatwas 480, https://islamqa.info/en/answers/480, and 252545, https://islamqa.info/ar/answers/252545, citing Kuwait Zakat House's 5th Symposium) — rule that mandatory or locked pension deductions owe no Zakat until received, after which Zakat applies to the net amount left after taxes. For self-directed dedicated savings accounts, OIC IIFA Resolution No. 143 (1/16) (https://iifa-aifi.org/en/32897.html) and Bahrain's Zakat and Charity Fund (https://zakafund.bh/?page_id=313) rule annual Zakat on employee contributions; IslamWeb fatwa 362746 (https://www.islamweb.net/ar/fatwa/362746, specifically on a US 401(k)/IRA) deducts imposed taxes and penalties but defers payment until receipt. Combining annual assessment with deducting today's hypothetical tax and early-withdrawal penalty is ZakatFlow's reading for US 401(k)/IRA accounts (following AMJA/FCNA).",
       "tooltip": "Net accessible: balance minus taxes and penalties.",
       "guidance": {
-        "why": "Zakat needs real authority over the wealth. Tax and penalties limit that authority, so they are taken off first.",
-        "basis": "our_reading"
+        "why": "Zakat requires complete ownership and authority over wealth. Locked pensions wait until receipt, while self-directed retirement accounts you can withdraw from count annually after taxes and penalties.",
+        "sources": [
+          {
+            "title": "OIC International Islamic Fiqh Academy, Resolution No. 143 (1/16) (Dubai, 2005)",
+            "url": "https://iifa-aifi.org/en/32897.html"
+          },
+          {
+            "title": "Dr. 'Abdullah al-Ghufaili, Nawazil al-Zakah, ch. 11 (pp. 271-285)",
+            "url": "https://shamela.ws/book/17354/251"
+          },
+          {
+            "title": "IslamQA, Fatwa 480 (Zakat on RRSP / 401(k) and Deferred Tax)",
+            "url": "https://islamqa.info/en/answers/480"
+          },
+          {
+            "title": "Qatar Awqaf / IslamWeb, Fatwa 362746 (US 401(k) and IRA Taxes and Penalties)",
+            "url": "https://www.islamweb.net/ar/fatwa/362746"
+          }
+        ],
+        "basis": "published",
+        "our_reading": "Published Hanbali and Saudi rulings exempt locked pensions until receipt (on the net amount after tax), while OIC IIFA Res. 143 assesses self-directed accounts annually. Combining annual assessment with deducting today's hypothetical tax and early-withdrawal penalty is ZakatFlow's reading for US 401(k) and IRA accounts."
       }
     },
     "education_savings": {
