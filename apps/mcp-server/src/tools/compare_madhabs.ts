@@ -18,7 +18,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { z } from "zod";
-import { calculateZakat, ZAKAT_PRESETS } from "@zakatflow/core";
+import { calculateZakat, getOurReadings, ZAKAT_PRESETS } from "@zakatflow/core";
 import { nisabDetails, nisabDetailsSchema } from './nisab_details.js';
 import { describePrices, getMetalPrices } from "../prices.js";
 import { breakdownSchema, differenceSchema, explainDifferences, explainResult, pastYearsNote } from './explanation.js';
@@ -77,6 +77,7 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
                             liabilityMethod: z.string(),
                             nisabStandard: z.string(),
                         }).optional(),
+                        ourReadings: z.array(z.object({ rule: z.string(), note: z.string().optional() })).optional(),
                         error: z.string().optional(),
                     })
                 ),
@@ -133,6 +134,7 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
                     nisabDetails: nisabDetails(preset, result.nisab, prices),
                     isAboveNisab: result.isAboveNisab,
                     breakdown: explainResult(input, formData, result),
+                    ourReadings: getOurReadings(preset),
                     keyRules: {
                         passiveInvestmentRate: preset.assets?.investments?.passive_investments?.rate ?? 1.0,
                         liabilityMethod: preset.liabilities?.method ?? 'unknown',

@@ -284,7 +284,7 @@ describe('3. Cryptocurrency - All Types', () => {
 
 describe('4. Investments - Madhab Differences ⭐', () => {
 
-    it('Passive stocks: Balanced 30%, others 100%', () => {
+    it('Passive stocks: Bradford 30%, Hanafi 25%, Maliki 0% until sale, others 100%', () => {
         const baseData = {
             ...defaultFormData,
             passiveInvestmentsValue: 20000,
@@ -294,10 +294,9 @@ describe('4. Investments - Madhab Differences ⭐', () => {
         const bradfordResult = calculateZakat({ ...baseData, madhab: 'bradford' }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
         expect(bradfordResult.zakatDue).toBe(150); // $6K * 2.5%
 
-        // Others: 100%
-        for (const madhab of ['hanafi', 'shafii', 'maliki', 'hanbali'] as Madhab[]) {
+        for (const [madhab, due] of [['hanafi', 125], ['shafii', 500], ['maliki', 0], ['hanbali', 500]] as [Madhab, number][]) {
             const result = calculateZakat({ ...baseData, madhab }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
-            expect(result.zakatDue).toBe(500); // $20K * 2.5%
+            expect(result.zakatDue).toBe(due); // $5K, $20K, $0 and $20K * 2.5%
         }
     });
 
@@ -319,7 +318,7 @@ describe('4. Investments - Madhab Differences ⭐', () => {
         expect(result.zakatDue).toBe(75);
     });
 
-    it('REITs: Balanced 30%, others 100% (like passive stocks)', () => {
+    it('REITs: same share as passive stocks', () => {
         const baseData = {
             ...defaultFormData,
             reitsValue: 10000,
@@ -328,10 +327,9 @@ describe('4. Investments - Madhab Differences ⭐', () => {
         const bradfordResult = calculateZakat({ ...baseData, madhab: 'bradford' }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
         expect(bradfordResult.zakatDue).toBe(75); // $3K * 2.5%
 
-        // Others: 100%
-        for (const madhab of ['hanafi', 'shafii', 'maliki', 'hanbali'] as Madhab[]) {
+        for (const [madhab, due] of [['hanafi', 62.5], ['shafii', 250], ['maliki', 0], ['hanbali', 250]] as [Madhab, number][]) {
             const result = calculateZakat({ ...baseData, madhab }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
-            expect(result.zakatDue).toBe(250); // $10K * 2.5%
+            expect(result.zakatDue).toBe(due); // $2.5K, $10K, $0 and $10K * 2.5%
         }
     });
 
@@ -359,7 +357,7 @@ describe('4. Investments - Madhab Differences ⭐', () => {
         expect(bradfordResult.zakatDue).toBe(400); // ($10K + $6K) * 2.5%
 
         const hanafiResult = calculateZakat({ ...baseData, madhab: 'hanafi' }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
-        expect(hanafiResult.zakatDue).toBe(750); // ($10K + $20K) * 2.5%
+        expect(hanafiResult.zakatDue).toBe(375); // ($10K + 25% of $20K) * 2.5%
     });
 });
 

@@ -48,6 +48,8 @@ import { z } from 'zod';
 //   v1.3.0 adds optional fields for rules that the calculators used to hold themselves
 //   (ages, flat tax rate, and rates for withdrawals, HSAs, dividends, recovered debts,
 //   unvested matches and trusts), and `guidance` with the reason for a rule.
+//   v1.4.0 adds the 'upon_sale' passive investment treatment, the 'full' rule for education
+//   savings, and optional `guidance.our_reading` for the part of a rule no source settles.
 //   Every v1.x config stays valid and calculates the same amounts. What a field means
 //   when it is left out is in RULE_DEFAULTS (config/defaults.ts).
 //
@@ -135,6 +137,8 @@ const GuidanceSchema = z.object({
         .describe("Where the reason is published."),
     basis: z.enum(['published', 'our_reading'])
         .describe("'published' = the sources give this reason, so at least one is needed. 'our_reading' = the config's author explains the rule, and readers are told so."),
+    our_reading: z.string().trim().min(1).optional()
+        .describe("With the basis 'published': the part of the rule that the sources do not settle and the config's author decided (v1.4.0). Readers are told so."),
 }).refine(({ basis, sources }) => basis !== 'published' || !!sources?.length, {
     path: ['sources'],
     message: "Guidance with the basis 'published' needs at least one source",
@@ -319,9 +323,10 @@ export const AssetsSchema = z.object({
              * - 'market_value': Rate applies to full market value (classical madhabs).
              * - 'underlying_assets': Rate is a proxy for underlying zakatable company assets (for example, Sheikh Joe Bradford's 30%).
              * - 'income_only': Only dividends/distributions are zakatable; principal market value exempt (AMJA exploited-asset view).
+             * - 'upon_sale': Nothing is due while the holding is kept. The proceeds count as cash once it is sold (v1.4.0).
              */
-            treatment: z.enum(['market_value', 'underlying_assets', 'income_only'])
-                .describe("Treatment philosophy: 'market_value' = rate on full value. 'underlying_assets' = proxy for zakatable company assets. 'income_only' = only dividends/income zakatable."),
+            treatment: z.enum(['market_value', 'underlying_assets', 'income_only', 'upon_sale'])
+                .describe("Treatment philosophy: 'market_value' = rate on full value. 'underlying_assets' = proxy for zakatable company assets. 'income_only' = only dividends/income zakatable. 'upon_sale' = nothing while held, and once on the proceeds when sold (v1.4.0)."),
             /** Description of passive investment treatment. */
             description: z.string().optional()
                 .describe("Detailed explanation of how passive investments are valued for Zakat."),
@@ -506,11 +511,12 @@ export const AssetsSchema = z.object({
     /** The calculator has no box for these balances, so it explains this rule. Withdrawals follow retirement.distributions_rate. */
     education_savings: z.object({
         /**
+         * - 'full': Count the whole balance (v1.4.0).
          * - 'net_accessible': Count what could be withdrawn today, after taxes, fees and penalties.
          * - 'deferred_upon_access': Nothing is due until money is withdrawn.
          */
-        zakatability: z.enum(['net_accessible', 'deferred_upon_access'])
-            .describe("'net_accessible' = count what could be withdrawn today, after taxes, fees and penalties. 'deferred_upon_access' = nothing is due until money is withdrawn."),
+        zakatability: z.enum(['full', 'net_accessible', 'deferred_upon_access'])
+            .describe("'full' = count the whole balance (v1.4.0). 'net_accessible' = count what could be withdrawn today, after taxes, fees and penalties. 'deferred_upon_access' = nothing is due until money is withdrawn."),
         description: z.string().optional().describe("Notes on education savings, with any published view that differs."),
         scholarly_basis: z.string().optional().describe("Scholarly evidence for the rule."),
         reference: z.object({

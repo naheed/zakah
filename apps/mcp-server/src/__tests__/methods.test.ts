@@ -2,7 +2,7 @@
 // What the server says about the methods, checked against what the calculator does with them.
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { ZAKAT_PRESETS } from '@zakatflow/core';
+import { getOurReadings, ZAKAT_PRESETS } from '@zakatflow/core';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { MADHAB_IDS } from '../tools/financial_input.js';
 
@@ -74,10 +74,23 @@ describe('list_methodologies', () => {
         const { data } = await call('list_methodologies');
         for (const { id, rules } of data.methodologies) {
             expect(/exempt/i.test(rules.worn_jewelry) && !/no exemption/i.test(rules.worn_jewelry), id).toBe(await counted(id, 'gold_jewelry') === 0);
-            const stated = rules.long_term_investments.match(/(\d+)% (?:of market|proxy)/);
+            const stated = rules.long_term_investments.match(/(\d+)% (?:of (?:their )?market|proxy)/);
             const share = await counted(id, 'stocks') / 100000;
             if (stated) expect(Number(stated[1]) / 100, id).toBe(share);
-            else expect(rules.long_term_investments, id).toMatch(/NOT on market value/);
+            else expect(rules.long_term_investments, id).toMatch(/NOT on market value|do not count while you hold them/);
+        }
+    });
+
+    it('names the rules that are our own reading, in every tool that explains a method', async () => {
+        const { data } = await call('list_methodologies');
+        const compared = [MADHAB_IDS.slice(0, 4), MADHAB_IDS.slice(4)].map(methodologies => call('compare_madhabs', { cash: 10000, methodologies }));
+        const comparisons = (await Promise.all(compared)).flatMap(({ data: { comparisons } }) => comparisons);
+        for (const id of MADHAB_IDS) {
+            const expected = JSON.parse(JSON.stringify(getOurReadings(ZAKAT_PRESETS[id])));
+            expect(expected.length, id).toBeGreaterThan(0);
+            expect(data.methodologies.find((m: { id: string }) => m.id === id).our_readings, id).toEqual(expected);
+            expect(comparisons.find((c: { methodologyId: string }) => c.methodologyId === id).ourReadings, id).toEqual(expected);
+            expect(JSON.parse((await call('get_agent_protocol', { methodology_id: id })).text).our_readings, id).toEqual(expected);
         }
     });
 

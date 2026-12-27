@@ -56,7 +56,7 @@ export const COMMON_AHMED_INPUTS: Partial<ZakatFormData> = {
 
 export const MASTER_MATRIX: AhmedMatrixCase[] = [
     // -------------------------------------------------------------------------
-    // 1. Hanafi Presets (Full deductions, jewelry zakatable, full retirement, full equities)
+    // 1. Hanafi Presets (Full deductions, jewelry zakatable, full retirement, 25% of long-term equities)
     // -------------------------------------------------------------------------
     {
         caseId: 'AHMED-HANAFI-01',
@@ -64,12 +64,13 @@ export const MASTER_MATRIX: AhmedMatrixCase[] = [
         madhab: 'hanafi',
         inputs: COMMON_AHMED_INPUTS,
         expected: {
-            totalAssets: 460000,
+            // Assets: Cash(100k) + Jewelry(10k) + Retirement(200k) + Stocks(150k * 0.25 = 37.5k) = 347,500
+            totalAssets: 347500,
             // Liabilities: CC(5k) + 12mo Mort(24k) + 1mo Living(3k) = 32,000
             totalLiabilities: 32000,
-            netZakatableWealth: 428000,
-            zakatDue: 428000 * 0.025, // 10700
-            breakdown: { jewelry: 10000, retirement: 200000, investments: 150000 }
+            netZakatableWealth: 315500,
+            zakatDue: 315500 * 0.025, // 7887.50
+            breakdown: { jewelry: 10000, retirement: 200000, investments: 37500 }
         }
     },
     // -------------------------------------------------------------------------

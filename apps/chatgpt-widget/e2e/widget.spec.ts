@@ -131,7 +131,7 @@ test('one question follows the reference and sends no amounts', async ({page, co
     const question = ui.getByRole('button', {name: /^Why/});
     const investments = 'Why are long-term investments counted differently?';
     for (const [reference, label] of [
-        ['', investments], ['hanafi', investments], ['shafii', 'Why is worn jewelry treated differently?'], ['bradford', investments],
+        ['', investments], ['tahir_anwar', investments], ['shafii', 'Why is worn jewelry treated differently?'], ['bradford', investments],
     ]) {
         await select.selectOption(reference);
         await expect(question).toHaveText(label);

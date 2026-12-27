@@ -105,7 +105,7 @@ describe('saved account imports', () => {
     const zakat = (data: ZakatFormData) => calculateZakat({ ...data, madhab: 'hanafi' }).zakatDue;
 
     it.each([
-        ['CASH_SAVINGS', 2500], ['INVESTMENT_REIT', 2500], ['CRYPTO', 2500], ['CRYPTO_STAKED', 2500],
+        ['CASH_SAVINGS', 2500], ['INVESTMENT_REIT', 625], ['CRYPTO', 2500], ['CRYPTO_STAKED', 2500],
         ['COMMODITY_GOLD', 2500], ['COMMODITY_SILVER', 2500], ['BUSINESS', 2500], ['RECEIVABLES', 2500],
     ])('counts %s in the total without any other step', (category, due) => {
         expect(zakat(withAccount(defaultFormData, [saved(category)]))).toBeCloseTo(due);

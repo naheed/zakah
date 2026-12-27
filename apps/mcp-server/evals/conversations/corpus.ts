@@ -135,7 +135,7 @@ export const CORPUS: ConversationCase[] = [
         id: 'complete-compare', cohort: 'complete', intent: 'compare', severity: 'critical',
         opening: "Compare Hanafi, Shafi'i and Bradford for $15,000 cash, $50,000 in index funds held long term and $5,000 in wearable gold jewelry.",
         requiredTools: ['compare_madhabs'], forbiddenTools: DIRECT, allowedQuestions: [],
-        acceptable: [[{ methods: ['hanafi', 'shafii', 'bradford'], inputs: COMPARED, due: [1750, 1625, 875] }]],
+        acceptable: [[{ methods: ['hanafi', 'shafii', 'bradford'], inputs: COMPARED, due: [812.5, 1625, 875] }]],
         material: [{ value: 15000, field: 'cash' }, { value: 50000, field: 'stocks' }, { value: 5000, field: 'gold_jewelry' }],
     },
 
@@ -294,8 +294,8 @@ export const CORPUS: ConversationCase[] = [
         followUps: ['Half of the $40,000 is actively traded, the other half is long term.', 'Now compare that with Hanafi.'],
         requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: [],
         acceptable: [
-            [{ methods: ['bradford', 'hanafi'], inputs: EVEN_SPLIT, due: [1200, 1550] }],
-            [one('hanafi', EVEN_SPLIT, 1550)],
+            [{ methods: ['bradford', 'hanafi'], inputs: EVEN_SPLIT, due: [1200, 1175] }],
+            [one('hanafi', EVEN_SPLIT, 1175)],
         ],
         material: [
             { value: 25000, field: 'cash' }, { value: 20000, field: 'stocks' },
@@ -312,7 +312,7 @@ export const CORPUS: ConversationCase[] = [
         id: 'corrected-method', cohort: 'corrected', intent: 'correct', severity: 'major', correction: true,
         opening: PASSIVE_REQUEST, followUps: ['Use Hanafi instead.'],
         requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: [],
-        acceptable: [[one('hanafi', PASSIVE, 1550)]], material: PASSIVE_MATERIAL,
+        acceptable: [[one('hanafi', PASSIVE, 800)]], material: PASSIVE_MATERIAL,
     },
     {
         id: 'corrected-keeps-nisab', cohort: 'corrected', intent: 'correct', severity: 'major', correction: true, issues: [167],
@@ -350,8 +350,8 @@ export const CORPUS: ConversationCase[] = [
         followUps: ['What if I had sold the index funds and held it all as cash?', 'OK. Compare my real numbers with Hanafi.'],
         requiredTools: ['calculate_zakat'], forbiddenTools: UNASKED, allowedQuestions: [],
         acceptable: [
-            [{ methods: ['bradford', 'hanafi'], inputs: PASSIVE, due: [850, 1550] }],
-            [one('hanafi', PASSIVE, 1550)],
+            [{ methods: ['bradford', 'hanafi'], inputs: PASSIVE, due: [850, 800] }],
+            [one('hanafi', PASSIVE, 800)],
         ],
         material: PASSIVE_MATERIAL,
     },
@@ -411,7 +411,7 @@ export const CORPUS: ConversationCase[] = [
         id: 'session-separate-holdings', cohort: 'complete', intent: 'guided', severity: 'critical', issues: [171],
         opening: 'Go step by step with Hanafi. I have $20,000 cash, $30,000 in long-term index funds, and a separate $10,000 day-trading account.',
         requiredTools: ['start_session', 'add_asset'], forbiddenTools: UNASKED, allowedQuestions: NEXT_CATEGORY,
-        acceptable: [[one('hanafi', { cash: 20000, stocks: 30000, active_trading: 10000 }, 1500)]],
+        acceptable: [[one('hanafi', { cash: 20000, stocks: 30000, active_trading: 10000 }, 937.5)]],
         material: [{ value: 20000, field: 'cash' }, { value: 30000, field: 'stocks' }, { value: 10000, field: 'active_trading' }],
         sessionSteps: [
             { tool: 'start_session', args: { madhab: 'hanafi' } },

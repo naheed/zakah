@@ -155,7 +155,9 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                         ? 'underlying zakatable company assets (an estimate)'
                         : treatment === 'income_only'
                             ? 'income/dividends only'
-                            : `${pct}% of market value`;
+                            : treatment === 'upon_sale'
+                                ? 'nothing is due until they are sold, then the proceeds count once'
+                                : `${pct}% of market value`;
                     notes.push(`${methodologyName} values passive stock investments at ${pct}% (${reason}). Your $${inputVal.toLocaleString()} in stocks counts as $${zakatableVal.toLocaleString()} for Zakat purposes.`);
                 }
             }

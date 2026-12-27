@@ -29,7 +29,8 @@ export function getPageRule(stepId: string, data: ZakatFormData): string {
         case 'liquid-assets':
             return 'All of it counts, except interest.';
         case 'investments': {
-            const { rate } = assets.investments.passive_investments;
+            const { rate, treatment } = assets.investments.passive_investments;
+            if (treatment === 'upon_sale') return "Shares you trade count in full. Shares you keep long term don't count until you sell them.";
             if (rate === 1) return 'All shares count at their full value, whether you trade them or keep them.';
             if (rate === 0) return "Shares you trade count in full. Shares you keep long term don't count, but the dividends you still have do.";
             return `Shares you trade count in full. Shares you keep long term count at ${percent(rate)}.`;

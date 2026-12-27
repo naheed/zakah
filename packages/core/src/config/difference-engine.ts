@@ -83,6 +83,7 @@ export class DifferenceEngine {
 
             if (treat === 'market_value') return '100% Market Value';
             if (treat === 'income_only') return 'Dividends Only (No Principal)';
+            if (treat === 'upon_sale') return 'Counted Once, When Sold';
             if (treat === 'underlying_assets') return `${(rate * 100).toFixed(0)}% of Market Value`;
             return treat;
         };

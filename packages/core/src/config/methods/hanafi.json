@@ -2,14 +2,14 @@
   "meta": {
     "id": "hanafi-standard",
     "name": "Hanafi",
-    "version": "1.3.0",
-    "zmcs_version": "1.3.0",
+    "version": "1.4.0",
+    "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official",
-    "description": "Classical Hanafi: jewelry zakatable, full debt deduction, full vested retirement balance, 100% investments.",
+    "description": "The Hanafi school, with answers of today's Hanafi scholars and our own readings for modern assets. Jewelry counts, long-term shares count at 25%, the full vested retirement balance counts, and debts are taken off, with 12 months of payments for a long loan.",
     "ui_label": "Hanafi",
-    "ui_summary": "Jewelry counts. 12 months of mortgage and student loan payments are taken off.",
+    "ui_summary": "Jewelry counts. 25% of long-term shares. 12 months of mortgage and student loan payments are taken off.",
     "tier": "official",
-    "tooltip": "Classical Hanafi: jewelry zakatable, full debt deduction, full vested retirement balance, 100% investments.",
+    "tooltip": "Hanafi: jewelry counts, long-term shares at 25%, full vested retirement balance, and debts taken off with 12 months of payments for a long loan.",
     "reference": {
       "authority": "Al-Kasani (Badai' al-Sanai'), Al-Marghinani (Al-Hidaya), Al-Sarakhsi (Al-Mabsut)"
     },
@@ -25,7 +25,7 @@
       "gold_grams": 87.48,
       "silver_grams": 612.36,
       "year_rule": "start_and_end",
-      "description": "Hanafi Nisab: 87.48g gold (20 Mithqal) or 612.36g silver (200 Dirhams). Hanafi scholars convert the classical units to slightly heavier modern weights than the 85g and 595g used by other schools.",
+      "description": "87.48g of gold (20 mithqal) or 612.36g of silver (200 dirhams). These are the weights that Hanafi scholars of South Asia and NZF use. Others convert the same classical units to 85g and 595g.",
       "tooltip": "Hanafi Nisab: 87.48g gold (20 Mithqal) or 612.36g silver (200 Dirhams).",
       "guidance": {
         "why": "The silver standard is lower, so more people give and more people are helped. If you own only gold, the gold standard applies.",
@@ -102,23 +102,38 @@
     "investments": {
       "active_trading_rate": 1,
       "passive_investments": {
-        "rate": 1,
-        "treatment": "market_value",
-        "description": "100% of market value is zakatable. Stocks are treated as trade goods regardless of intent (active vs passive).",
-        "scholarly_basis": "Trade goods have the nisab of gold or silver and are counted by their value (Badai' al-Sanai' 2/20, as cited at dorar.net/feqhia/2178). Classical books don't mention shares. Some modern scholars, such as Abu Zahra and Khallaf, count them as trade goods (https://ejournal.uin-malang.ac.id/index.php/jurisdictie/article/download/1734/pdf, p. 76). Applying that to the Hanafi school is ZakatFlow's reading."
+        "rate": 0.25,
+        "treatment": "underlying_assets",
+        "description": "Shares held for the long term count at 25% of their market value, an estimate of the companies' zakatable assets. Shares bought to resell count in full.",
+        "scholarly_basis": "Shares bought to keep are zakatable only for the owner's part of the company's zakatable assets, such as cash and goods. Shares bought to resell are trade goods, at full value (Shaykh Faraz Rabbani, citing Radd al-Muhtar, https://seekersguidance.org/answers/hanafi-fiqh/how-is-zakat-calculated-on-long-term-investments/; Salman Younas, citing Mufti Taqi Usmani, https://seekersguidance.org/answers/hanafi-fiqh/rulings-related-to-zakat-on-shares/). The 25% is an estimate for when the company's figures aren't known: FatwaCentre, approved by Mufti Abdul Rahman Mangera and Mufti Zubair Patel (https://islamqa.org/hanafi/fatwacentre/179045/zakat-on-share-price/), based on a study of large UK companies. In that case, Mufti Muhammad ibn Adam counts the full market value (https://islamqa.org/hanafi/daruliftaa/8498/zakat-on-shares/)."
       },
-      "reits_rate": 1,
+      "reits_rate": 0.25,
       "dividends": {
         "zakatable": true,
         "deduct_purification": true,
         "description": "Dividend income is zakatable."
       },
-      "description": "All investments at full market value. Stocks treated as trade goods.",
+      "description": "Shares bought to resell count in full. Long-term shares count at 25%. Bonds and gold funds count in full. REITs are treated like long-term shares, which is ZakatFlow's reading.",
       "scholarly_basis": "Trade goods are valued at their market price when Zakat is due, not at what they cost (Al-Mawsu'a al-Fiqhiyya 23/275, as cited at dorar.net/feqhia/2194).",
-      "tooltip": "100% of market value is zakatable. Stocks are treated as trade goods.",
+      "tooltip": "Shares bought to resell: 100%. Long-term shares: 25%.",
       "guidance": {
-        "why": "Shares are trade goods, so they count at the price they would sell for. Shares you were promised but don't own yet, such as unvested RSUs, aren't yours to count.",
-        "basis": "our_reading"
+        "why": "If you keep shares, you are a part owner of the company. Zakat is due on your part of what it has that is Zakatable, such as cash and goods, and not on its buildings and machines. Shares you bought to resell are trade goods. Shares you were promised but don't own yet, such as unvested RSUs, aren't yours to count.",
+        "sources": [
+          {
+            "title": "SeekersGuidance, How Is Zakat Calculated on Long-Term Investments?",
+            "url": "https://seekersguidance.org/answers/hanafi-fiqh/how-is-zakat-calculated-on-long-term-investments/"
+          },
+          {
+            "title": "FatwaCentre, Zakat on Share Price",
+            "url": "https://islamqa.org/hanafi/fatwacentre/179045/zakat-on-share-price/"
+          }
+        ],
+        "basis": "published",
+        "our_reading": "The estimate comes from a study of large UK companies, and we use it for every country. Some Hanafi scholars count the full price when the figures of the company are not known."
+      },
+      "fund_rates": {
+        "fixed_income": 1,
+        "gold": 1
       }
     },
     "retirement": {
@@ -128,15 +143,11 @@
       "roth_earnings_follow_traditional": true,
       "distributions_always_zakatable": true,
       "description": "The full vested balance is zakatable at any age. Taxes and early withdrawal penalties are not deducted.",
-      "scholarly_basis": "SeekersGuidance (2013) says that Zakat is due on the total in the fund, and that penalties or taxes are deducted only for an early withdrawal or cancellation (https://seekersguidance.org/uncategorized/zakat-on-401kretirement-plans/). An answer approved by Mufti Ebrahim Desai counts the full vested balance, before penalties and taxes (https://islamqa.org/hanafi/askimam/81435/how-do-i-pay-zakat-on-my-401k-plan/).",
+      "scholarly_basis": "An answer approved by Mufti Ebrahim Desai counts the full vested balance, before penalties and taxes (https://islamqa.org/hanafi/askimam/81435/how-do-i-pay-zakat-on-my-401k-plan/). SeekersGuidance (2013) differs on the timing: Zakat falls due when you have full access, for each past year, and paying every year is advised. It allows penalties or taxes to be deducted for an early withdrawal or cancellation (https://seekersguidance.org/uncategorized/zakat-on-401kretirement-plans/).",
       "tooltip": "The full vested balance is zakatable at any age. Taxes and penalties are not deducted.",
       "guidance": {
         "why": "The money is legally yours even while it is hard to reach. Taxes and penalties are due only if you take it out early, so they don't lower what you own today.",
         "sources": [
-          {
-            "title": "SeekersGuidance, Zakat on 401(k) and retirement plans",
-            "url": "https://seekersguidance.org/uncategorized/zakat-on-401kretirement-plans/"
-          },
           {
             "title": "Mufti Ebrahim Desai, How do I pay Zakat on my 401(k) plan?",
             "url": "https://islamqa.org/hanafi/askimam/81435/how-do-i-pay-zakat-on-my-401k-plan/"
@@ -242,11 +253,11 @@
         "unpaid_bills": "full",
         "taxes": "full"
       },
-      "description": "Full deduction: all debts reduce zakatable wealth. \"Debt weakens ownership\" (al-dayn yunqiṣ al-milk). Long-term loans deduct the next 12 monthly payments. Living expenses deduct one month, because later months are not yet owed.",
+      "description": "Debts reduce zakatable wealth. \"Debt weakens ownership\" (al-dayn yunqiṣ al-milk). Of a long-term loan, the next 12 monthly payments are deducted, not the balance. Living expenses deduct one month, because later months are not yet owed.",
       "scholarly_basis": "Someone whose debts cover their wealth owes no Zakat (Al-Hidaya 1/95, as cited by Egypt's Dar al-Ifta, https://www.dar-alifta.org/ar/fatwa/details/15928; see also Badai' al-Sanai' 2/6). This is about debts to people, not vows or expiations. Living expenses: known upcoming expenses may be deducted for the next month, \"yet not beyond that\", while a long-term debt may deduct a lunar year of payments (Ustadh Tabraze Azam, SeekersGuidance, 2017)."
     },
-    "description": "Hanafi: debts are a full offset against zakatable wealth. Long-term loans deduct the next 12 monthly payments, and living expenses deduct one month.",
-    "tooltip": "Full deduction: all debts reduce zakatable wealth. \"Debt weakens ownership\".",
+    "description": "Hanafi: debts are taken off zakatable wealth. Of a long-term loan, only the next 12 monthly payments are, and one month of living expenses.",
+    "tooltip": "Debts are taken off. Of a long-term loan, the next 12 monthly payments are.",
     "guidance": {
       "why": "Zakat is due from people who have more than they need, and someone in debt has less than it seems.",
       "sources": [

@@ -576,7 +576,7 @@ describe('detailed amounts in a guided session', () => {
         const { edit } = await newSession('hanafi');
         await edit({ assetType: 'cash', amount: 10000 });
         const legacy = await edit({ assetType: 'stocks', amount: 5000 });
-        expect(legacy).toMatchObject({ runningZakat: 375, balances: { cash: 10000, stocks: 5000 } });
+        expect(legacy).toMatchObject({ runningZakat: 281.25, balances: { cash: 10000, stocks: 5000 } });
         expect(legacy).not.toHaveProperty('handoff');
         expect(legacy.details).toEqual([]);
     });

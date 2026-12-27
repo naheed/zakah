@@ -37,7 +37,7 @@ const activeCalculations = results[formData.madhab];
 
 The Methodology page works out the Ahmed Family case study with every methodology:
 
-<img src="../images/web-methodology-comparison.png" alt="Zakat of the same family by each of the nine methods, from $3,225 for Sheikh Joe Bradford to $16,475 for Hanafi and $17,300 for Imam Tahir Anwar and Shafi'i" width="560">
+<img src="../images/web-methodology-comparison.png" alt="Zakat of the same family by each of the nine methods, from $3,225 for Sheikh Joe Bradford to $17,300 for Imam Tahir Anwar and Shafi'i" width="560">
 
 ---
 

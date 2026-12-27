@@ -9,9 +9,9 @@ import { chooseMethodology, clickBack, clickNext, expectStep, expectZakatDue, st
 /** Zakat on $20,000 cash, $5,000 investment gold and $10,000 stocks, with $2,000 on a credit card. */
 const ZAKAT_DUE = {
     bradford: '$650',    // 30% of the stocks
-    hanafi: '$825',
+    hanafi: '$638',      // 25% of the stocks: $637.50
     shafii: '$875',      // debts are not deducted
-    maliki: '$825',
+    maliki: '$575',      // stocks count once, when sold
     hanbali: '$825',
     amja: '$575',        // stocks are not counted
     tahir_anwar: '$825',
@@ -33,8 +33,8 @@ for (const [madhab, zakatDue] of Object.entries(ZAKAT_DUE)) {
         await clickNext(page);
 
         await expectStep(page, 'Investments');
-        // AMJA leaves these out, so it only asks for them to compare methods
-        if (madhab === 'amja') await page.getByRole('button', { name: 'Enter anyway' }).click();
+        // AMJA and Maliki leave these out, so they only ask for them to compare methods
+        if (['amja', 'maliki'].includes(madhab)) await page.getByRole('button', { name: 'Enter anyway' }).click();
         await page.getByTestId('passive-investments-value-input').fill('10000');
         await clickNext(page);
 

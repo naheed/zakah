@@ -71,7 +71,7 @@ Claude answers with a card. Select **Review inputs** to see each amount you gave
 
 A comparison shows each methodology's amount and why they differ.
 
-<img src="images/comparison.png" alt="Comparison card with $1,750.00 for Hanafi, $1,625.00 for Shafi'i and $875.00 for Bradford, followed by the reasons the estimates differ" width="480">
+<img src="images/comparison.png" alt="Comparison card with $812.50 for Hanafi, $1,625.00 for Shafi'i and $875.00 for Bradford, followed by the reasons the estimates differ" width="480">
 
 The amounts are examples. Metal prices change daily, so your nisab will differ. If your Claude app doesn't show cards, you get the same figures as text.
 
