@@ -18,7 +18,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { z } from "zod";
-import { SESSION_ASSET_ORDER, SESSION_TTL_MS, SessionStore, type SessionAssetType, type ZakatSessionState } from "../session/store.js";
+import { SESSION_ASSET_ORDER, SESSION_TTL_MS, SessionStore, STALE_REVISION, type SessionAssetType, type ZakatSessionState } from "../session/store.js";
 import { calculateZakat, ZAKAT_PRESETS } from "@zakatflow/core";
 import { alternativeTo, DETAIL_FIELDS, enteredDetails, isDetail, mayBeInside, possibleOverlaps, SESSION_CATEGORIES, type DetailField } from "../session/coverage.js";
 import { getMetalPrices, type MetalPrices } from "../prices.js";
@@ -195,7 +195,6 @@ function sessionText(session: ZakatSessionState, state: ReturnType<typeof progre
     return lines.join('\n');
 }
 
-const stale = "This session changed. Review its latest balances and confirm your edit before trying again.";
 const expired = "Session not found or expired. No estimate was made for this request. Next step: send the balances already confirmed in this conversation, with the new amount, to calculate_zakat, or enter them in a new session. Ask only for what is missing.";
 
 /** Keep USD cent corrections exact without rounding legacy sub-cent values away. */
@@ -260,7 +259,7 @@ function reclassify(session: ZakatSessionState, from: SessionAssetType | DetailF
 function edit(session: ZakatSessionState, request: z.infer<typeof sessionInput>): ZakatSessionState | string {
     const { operation = 'add', assetType, fromType, amount, separateHolding, madhab, over_59_half, first_retirement_access_year, gold_karat } = request;
     const reading = operation === 'review' || operation === 'finish';
-    if (request.expectedRevision !== undefined && request.expectedRevision !== session.revision) return stale;
+    if (request.expectedRevision !== undefined && request.expectedRevision !== session.revision) return STALE_REVISION;
     if (!reading && request.operation && request.expectedRevision === undefined) {
         return "Send expectedRevision from the latest session response. Use review if needed.";
     }
@@ -390,7 +389,7 @@ export function registerInteractiveTools(server: McpServer) {
         const calculation = calculateZakat(toFormData(input, prices, candidate.madhab), prices.silver, prices.gold);
         if (!Number.isFinite(calculation.zakatDue)) return failure("Check the amounts before continuing.");
         const current = candidate === session ? session : SessionStore.update({ ...candidate, prices });
-        if (!current) return failure(stale);
+        if (!current) return failure(STALE_REVISION);
 
         const accessNote = retirementAccessNote(input, [candidate.madhab]);
         const state = progress(current, request.operation === 'finish');

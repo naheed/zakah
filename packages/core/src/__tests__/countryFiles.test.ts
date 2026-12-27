@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 // @ts-expect-error -- a plain script without types
-import { COUNTRIES_OUTPUT, CURRENCIES_OUTPUTS, generateCountries, generateCurrencies } from '../../scripts/register-methods.mjs';
+import { COUNTRIES_OUTPUT, CURRENCIES_OUTPUTS, IDS_OUTPUTS, generateCountries, generateCurrencies, generateIds } from '../../scripts/register-methods.mjs';
 import {
     COUNTRIES, type Country, CountrySchema, DEFAULT_COUNTRY, RELEASES, ZAKAT_PRESETS, answerAge, applyLaw, calculateZakat, defaultFormData,
     findAccountByName, getAccountKey, getCountry, getRetirementAge,
@@ -43,6 +43,7 @@ describe('the release list', () => {
     it('is in the generated files. If this fails, run `npm run build -w packages/core` and commit the result', () => {
         expect(readFileSync(COUNTRIES_OUTPUT, 'utf8')).toBe(generateCountries());
         for (const output of CURRENCIES_OUTPUTS.filter(existsSync)) expect(readFileSync(output, 'utf8')).toBe(generateCurrencies());
+        for (const output of IDS_OUTPUTS.filter(existsSync)) expect(readFileSync(output, 'utf8')).toBe(generateIds());
     });
 
     it('offers what the files say, with a default that has a law', () => {

@@ -13,15 +13,21 @@
  *
  *   1. Only totals leave this server, rounded: assets to $1,000 and zakat to $100.
  *   2. A one-way code stops a conversation from being counted twice in a day.
- *   3. A failure is logged and never reaches the user.
+ *   3. The method and whether the nisab was reached go into totals for the month. They are never stored with the record.
+ *   4. A failure is logged and never reaches the user.
  */
 
 import { createHash, createHmac, randomBytes } from 'node:crypto';
+import type { IncomingHttpHeaders } from 'node:http';
 import { getSupabase } from './supabase.js';
 import type { McpClientSource } from './tools/report_link.js';
 
 /** Test copies, local servers and other people's deployments must not change the public totals. */
 const COUNTED_SERVICE = 'zakah-git';
+
+/** Our own checks of the live server send `X-ZakatFlow-Eval: 1`, so that they are not counted as people. */
+export const countsUse = (headers: IncomingHttpHeaders = {}): boolean =>
+    process.env.K_SERVICE === COUNTED_SERVICE && headers['x-zakatflow-eval'] !== '1';
 
 /** Cloud Run can pause the server once it has answered, so an answer waits this long for the count. */
 const MAX_WAIT_MS = 1500;
@@ -39,8 +45,13 @@ export interface Estimate {
     input: Record<string, unknown>;
     /** Whether this replaces an earlier estimate, which has already been counted. */
     isCorrection?: boolean;
+    /** Our own check of the live server */
+    isTest?: boolean;
     totalAssets: number;
     zakatDue: number;
+    /** Left out for a comparison, which is not a choice */
+    methodology?: string;
+    isAboveNisab: boolean;
 }
 
 /** One code per conversation and day, or per set of amounts and day if the assistant names no conversation. */
@@ -57,8 +68,8 @@ export const roundTo = (value: number, step: number): number => Math.round(value
 
 /** Adds an estimate to the usage totals. Resolves within MAX_WAIT_MS and never rejects. */
 export async function countEstimate(estimate: Estimate): Promise<void> {
-    const { source, meta, isCorrection, totalAssets, zakatDue } = estimate;
-    if (process.env.K_SERVICE !== COUNTED_SERVICE || totalAssets <= 0) return;
+    const { source, meta, isCorrection, isTest, totalAssets, zakatDue, methodology, isAboveNisab } = estimate;
+    if (isTest || !countsUse() || totalAssets <= 0) return;
     // With a conversation ID, a correction already has the same code as the first estimate
     if (isCorrection && !meta?.['openai/session']) return;
     const supabase = getSupabase();
@@ -70,6 +81,8 @@ export async function countEstimate(estimate: Estimate): Promise<void> {
             totalAssets: roundTo(totalAssets, 1000),
             zakatDue: roundTo(zakatDue, 100),
             source,
+            methodology,
+            isAboveNisab,
         },
     }).then(({ error }) => {
         if (error) console.error('[Analytics] Could not count an estimate:', error.message);
@@ -81,4 +94,4 @@ export async function countEstimate(estimate: Estimate): Promise<void> {
 }
 
 /** For tool descriptions, so that counting is never a hidden side effect. */
-export const COUNTING_NOTICE = "ZakatFlow adds an anonymized record to its usage statistics, normally once per conversation and day: total assets to the nearest $1,000, zakat due to the nearest $100, the date and time, the assistant used and a one-way code that prevents double counting. It does not save the exact amounts.";
+export const COUNTING_NOTICE = "ZakatFlow adds an anonymized record to its usage statistics, normally once per conversation and day: total assets to the nearest $1,000, zakat due to the nearest $100, the date and time, the assistant used and a one-way code that prevents double counting. Apart from that record, it adds the method of an estimate and whether the nisab was reached to totals for the month. It does not save the exact amounts.";

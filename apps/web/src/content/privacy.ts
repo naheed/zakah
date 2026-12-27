@@ -87,7 +87,7 @@ export const privacySections: SectionContent[] = [
             },
             {
                 title: "2.5 Usage Data",
-                content: "We measure how the website is used, to improve it: the pages you visit, the calculator steps you reach, and some of the buttons you press. Google Analytics measures this for us, with cookies. Google also sees your IP address, browser and device, as every website does, and works out your approximate location. Our website host, Lovable, measures visits too, along with loading times and errors. If you came from a link, it also records where the link was, such as ChatGPT or Claude. We don't send the amounts you enter, your Zakat, your school of thought or method, or the names of your accounts to either of them."
+                content: "We measure how the website is used, to improve it: the pages you visit, the calculator steps you reach, and some of the buttons you press, such as downloading a report, how you filled in amounts and where you keep your data. Google Analytics measures this for us, with cookies. Google also sees your IP address, browser and device, as every website does, and works out your approximate location. Our website host, Lovable, measures visits too, along with loading times and errors. If you came from a link, it also records where the link was, such as ChatGPT or Claude. We don't send the amounts you enter, your Zakat, your school of thought or method, or the names of your accounts to either of them."
             },
             {
                 content: "While you use the calculator, your current session data (form values and extracted document values) is stored in your browser's localStorage. This data is:",
@@ -135,6 +135,18 @@ export const privacySections: SectionContent[] = [
                     "In your browser — if you open someone's invite link, your browser's localStorage keeps its code for up to 30 days, or until your calculation is counted. A random code stays there so that opening the link again doesn't count you twice. If you make an invite link, your browser keeps it, with a random key that shows it is yours, until you sign out or clear your browser data"
                 ],
                 note: "This threshold ensures that no individual's financial calculation can be identified or attributed, even by the person who shared the link with them."
+            },
+            {
+                title: "3.3 Usage Counts",
+                content: "We also count how often parts of ZakatFlow are used, to find what fails and decide what to improve. These counts are only totals for a day or a month. They hold no name, account, session code, IP address, amount or time of day:",
+                listItems: [
+                    "Method, country and nisab — when a calculation is counted (see 3.1 and 4a.2), we add one to the month's total for its method, its country, and whether it reached the nisab. A method can reveal religious belief, so we count it apart from everything else and never save it in the usage record with your rounded totals. Our reports show these totals only in steps of 5",
+                    "Documents — the type of account, whether the document could be read, how long it took and a range for its size. Nothing that is written in it",
+                    "Report links from AI assistants — how many were opened, turned off or had expired, and not which ones",
+                    "Bank connections — how many were made, ended or failed, and not which bank",
+                    "AI assistants — how often each tool is used from each assistant, how long it takes and whether it worked, and events such as a corrected estimate. Nothing from the conversation",
+                    "Accounts — how many accounts use each storage choice, save reports, share them, log donations or set a Zakat date, and how many save a report again the next year. Our reports show these only in steps of 5, and leave out fewer than 5"
+                ]
             }
         ]
     },
@@ -177,6 +189,7 @@ export const privacySections: SectionContent[] = [
                 content: "We do store analytics from AI assistants. This is everything we keep from the chat itself. For what we keep to open report links, see Section 4a.6:",
                 listItems: [
                     "Anonymized Usage Records: For each estimate or comparison, we save a record in our database with the date and time, which assistant it came from, your total assets rounded to the nearest $1,000 and your Zakat due rounded to the nearest $100. For a comparison, these are the totals for the first method compared. We add these to the usage totals shown on our website. A one-way code stops the same conversation from being counted twice in a day. It is made from the anonymized conversation ID if your assistant sends one, or otherwise from the amounts and a random key that we never store. Without a conversation ID, an estimate with different amounts can be counted again on the same day. The record holds no name, email or account ID. A step-by-step calculation is counted when you open its report on our website, as described in Section 3.1.",
+                    "Usage Counts: Apart from that record, we keep totals: how often each tool is used from each assistant, and how many estimates used each method or reached the nisab. They hold nothing from your conversation. See Section 3.3.",
                     "Operational Logs: Our hosting provider (Google Cloud) keeps standard request logs, such as time, path and the connecting IP address. These logs do not contain your financial inputs.",
                     "Step-by-Step Sessions: If you build a calculation step by step, the amounts are held in server memory only and are not written to a database. A session expires 30 minutes after its last change and can no longer be opened. The expired amounts are cleared from memory the next time the server handles a step-by-step session, or when it restarts."
                 ]
@@ -206,7 +219,7 @@ export const privacySections: SectionContent[] = [
                     "Encryption: The amounts are encrypted, in a part of the link that browsers do not send to us. To open one, your browser asks our server for the key to that link. We never receive the encrypted report, so we can't read it",
                     "Expiry: A link opens for 90 days. After that we delete what is needed to work out its key, and it can't be opened again, by us or anyone else",
                     "Turning off a link: Open it and choose \"Turn off the link\". Anyone who has the link can do this. It stops the link, but not reports that someone already opened, saved or downloaded",
-                    "What we store: One pair of keys for each day, used for every link made that day, and a list of links that were turned off. The list holds a random code for each link, not your name or amounts. We delete both 90 days after the links were made",
+                    "What we store: One pair of keys for each day, used for every link made that day, and a list of links that were turned off. The list holds a random code for each link, not your name or amounts. We delete both 90 days after the links were made. We also count how many links are opened or turned off in a day, and not which ones (see Section 3.3)",
                     "Who can see it: Anyone who has a link that still opens can see your amounts, so share it only with people you want to see your finances. The page removes the report from the address bar before anything else on it runs, and we leave it out of our analytics",
                     "Your conversation: The link stays in your conversation with the assistant until you delete it. So do the amounts you typed there, which the link's expiry doesn't change"
                 ]
@@ -301,13 +314,13 @@ export const privacySections: SectionContent[] = [
                     "Right to Delete: Delete your data directly in Settings, or request deletion by contacting us",
                     "Right to Correct: Request correction of inaccurate personal data we maintain about you",
                     "Right to Opt-Out of Sale/Sharing: We do not sell or share personal information, so this right does not apply",
-                    "Right to Limit Use of Sensitive Personal Information: Your financial data is used only to provide the Service and to keep the rounded usage records described in Sections 3.1 and 4a.2",
+                    "Right to Limit Use of Sensitive Personal Information: Your financial data is used only to provide the Service and to keep the rounded usage records and counts described in Sections 3.1, 3.3 and 4a.2",
                     "Right to Non-Discrimination: We will not discriminate against you for exercising any of these rights"
                 ]
             },
             {
                 title: "7.2 Sensitive Personal Information",
-                content: "We collect financial information which may be considered sensitive personal information under CPRA. We use it to calculate your Zakat, and we encrypt what you save. We also keep usage records with rounded totals, which are not encrypted and hold no name, email or account ID (see Sections 3.1 and 4a.2). We do not use sensitive personal information for any other purpose."
+                content: "We collect financial information which may be considered sensitive personal information under CPRA. We use it to calculate your Zakat, and we encrypt what you save. We also keep usage records with rounded totals, and counts such as how many calculations used each method. These are not encrypted and hold no name, email or account ID (see Sections 3.1, 3.3 and 4a.2). We do not use sensitive personal information for any other purpose."
             },
             {
                 title: "7.3 How to Exercise Your Rights",
@@ -339,7 +352,7 @@ export const privacySections: SectionContent[] = [
             "Uploaded Documents: We don't keep the file. Google keeps it and what was read for 55 days (see Section 4). Our own logs are anonymized (see Section 2.3)",
             "Document Details: Cleared when you reload or close the page. If you are signed in, the account and its amounts are saved, encrypted, until you delete them (see Section 2.3)",
             "AI Assistant Calculations: Single calculations are discarded as soon as the response is sent. Step-by-step sessions expire 30 minutes after the last change (see Section 4a.2). A report that is saved to your account is kept like any other saved calculation (see Section 4a.7)",
-            "Usage Analytics: Anonymized usage records and totals are kept, including after you delete your data or your account (see Section 8.1)"
+            "Usage Analytics: Anonymized usage records, counts and totals are kept, including after you delete your data or your account (see Section 8.1)"
         ],
         subsections: [
             {

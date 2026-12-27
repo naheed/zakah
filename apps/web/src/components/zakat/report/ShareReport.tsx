@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useEncryptionKeys } from "@/hooks/useEncryptionKeys";
 import { useToast } from "@/hooks/use-toast";
+import { AnalyticsEvents, trackEvent } from "@/lib/analytics";
 import { listShares, removeShare, shareReport, type SharedCopy } from "@/lib/reportShares";
 import { Button } from "@/components/ui/button";
 import { Confirm } from "@/components/ui/confirm";
@@ -40,6 +41,7 @@ export function ShareReport({ calculationId, copy }: ShareReportProps) {
     setError(null);
     try {
       await shareReport(user, calculationId, email, copy, { encrypt, decrypt });
+      trackEvent("Share", AnalyticsEvents.SHARE.REPORT);
       setEmail("");
       await refetch();
     } catch (cause) {

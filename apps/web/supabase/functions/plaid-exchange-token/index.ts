@@ -10,6 +10,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { endConnection } from "../_shared/plaidTokens.ts";
+import { countLater } from "../_shared/usageCounts.ts";
 
 // --- Encryption Helper (AES-GCM) ---
 // Securely encrypts token using a derived key from a random salt + Master Key
@@ -128,6 +129,8 @@ serve(async (req) => {
 
     /** Set once a bank is connected. Ends the connection, unless an older version of the website needs it. */
     let disconnect = async () => false;
+    /** Set once we know who is asking. Counts only how it went. */
+    let count = (_result: "linked" | "failed" | "left_open") => {};
 
     try {
         // Get auth header (do NOT log header values)
@@ -173,6 +176,10 @@ serve(async (req) => {
             );
         }
 
+        count = (result) => countLater(() => supabase, {
+            surface: "web", metric_name: "bank_link", dim_1: result, error_count: result === "linked" ? 0 : 1,
+        });
+
         // Get Plaid credentials
         const plaidClientId = Deno.env.get("PLAID_CLIENT_ID");
         const plaidSecret = Deno.env.get("PLAID_SECRET");
@@ -203,7 +210,10 @@ serve(async (req) => {
             const end = () => endConnection(accessToken).catch(() => false);
             const ended = await end() || await end();
             const deleted = ended && !(await supabase.from("plaid_items").delete().eq("item_id", itemId)).error;
-            if (!deleted) console.error("[plaid-exchange-token] A connection could not be ended");
+            if (!deleted) {
+                console.error("[plaid-exchange-token] A connection could not be ended");
+                count("left_open");
+            }
             return deleted;
         };
 
@@ -291,6 +301,7 @@ serve(async (req) => {
         }
 
         const disconnected = await disconnect();
+        count("linked");
 
         return new Response(
             JSON.stringify({
@@ -310,6 +321,7 @@ serve(async (req) => {
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : "Unknown error";
         console.error("Error exchanging Plaid token:", errorMessage);
+        count("failed");
         await disconnect();
         return new Response(
             JSON.stringify({ error: errorMessage }),

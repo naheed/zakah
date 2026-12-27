@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { type AccountWithItems, useAssetPersistence } from "@/hooks/useAssetPersistence";
 import { useAuth } from "@/hooks/useAuth";
 import { type AssetStepProps, getFieldsForStep } from "@/hooks/useDocumentExtraction";
+import { AnalyticsEvents, trackEvent } from "@/lib/analytics";
 import { type QuestionContext, extractionNotice, filterRelevantAccounts, mapLineItemsToFormData, savedAccountNotice } from "@/lib/accountImportMapper";
 import { getAmount, listAmounts } from "@/lib/formAmounts";
 import { getCurrencyName } from "@/lib/donationCurrency";
@@ -63,7 +64,11 @@ export function FillIn({ data, uploadedDocuments, onStatementsAdded, onRemoveDoc
     ].filter(Boolean).join(" "));
   };
 
+  /** Only which way was used, and never the bank, the account or an amount */
+  const trackSource = (source: "statement" | "plaid" | "saved_account") => trackEvent("FillIn", AnalyticsEvents.FILL_IN.SOURCE, source);
+
   const addAndSave = async (statements: NewStatement[], method?: "PLAID_API") => {
+    trackSource(method ? "plaid" : "statement");
     const notices = new Set(statements.map(({ lineItems, accountType }) => extractionNotice(lineItems ?? [], data.currency, accountType)));
     add(statements, [...notices].filter(Boolean).join(" "));
     if (!user) return;
@@ -72,15 +77,18 @@ export function FillIn({ data, uploadedDocuments, onStatementsAdded, onRemoveDoc
     for (const statement of statements) await saveStatement(statement, method);
   };
 
-  const pickAccount = (account: AccountWithItems) => add([{
-    ...toAccount(account),
-    fileName: account.name,
-    documentDate: account.statement_date,
-    summary: "",
-    mimeType: "",
-    currency: data.currency,
-    extractedData: mapLineItemsToFormData(account.lineItems, account.type),
-  }], savedAccountNotice(account.lineItems, data.currency, account.type));
+  const pickAccount = (account: AccountWithItems) => {
+    trackSource("saved_account");
+    add([{
+      ...toAccount(account),
+      fileName: account.name,
+      documentDate: account.statement_date,
+      summary: "",
+      mimeType: "",
+      currency: data.currency,
+      extractedData: mapLineItemsToFormData(account.lineItems, account.type),
+    }], savedAccountNotice(account.lineItems, data.currency, account.type));
+  };
 
   return (
     <section aria-label="Fill in amounts" className="space-y-6">

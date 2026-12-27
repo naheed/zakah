@@ -62,6 +62,14 @@ test('the .html address of a prerendered page opens the page', async ({ page }) 
     await expect(page.getByRole('heading', { name: 'Privacy Policy' })).toBeVisible();
 });
 
+test('the usage counts get rounded totals, the method, the country and the nisab, and no exact amount', async ({ page }) => {
+    const counting = page.waitForRequest(/track-zakat-calculation/);
+    // Without the mark of an assistant, which would have counted the estimate itself
+    await page.goto(reportLink({ checkingAccounts: 987654, madhab: 'hanafi' }, ''));
+    const body = (await counting).postDataJSON();
+    expect(body).toEqual({ sessionHash: expect.stringMatching(/^[0-9a-f]{64}$/), totalAssets: 988000, zakatDue: 24700, methodology: 'hanafi', country: 'us', isAboveNisab: true });
+});
+
 test('analytics never learns the method or the amounts, and Plaid is not loaded before someone links a bank', async ({ page }) => {
     // Without a Google Analytics ID, as here, the app logs each event instead of sending it
     const events: string[] = [];
@@ -75,6 +83,10 @@ test('analytics never learns the method or the amounts, and Plaid is not loaded 
     await expect.poll(() => events.join()).toContain('Page View: /methodology');
     await page.goto(reportLink({ checkingAccounts: 987654, madhab: 'hanafi' }));
     await expect.poll(() => events.join()).toContain('calculation_complete');
+    for (const [button, event] of [['Download as a spreadsheet', 'export_csv'], ['Download report', 'export_pdf']]) {
+        await page.getByRole('button', { name: button }).click();
+        await expect.poll(() => events.join()).toContain(event);
+    }
 
     expect(events.join('\n')).toContain('utm_source=claude');
     expect(events.join('\n')).not.toMatch(/hanafi|shafi|madhab|nisab|silver|lunar|tier|987|24,?691|\$/i);

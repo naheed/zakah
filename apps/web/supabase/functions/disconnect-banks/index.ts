@@ -7,6 +7,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { decryptToken, endConnection } from "../_shared/plaidTokens.ts";
+import { countLater } from "../_shared/usageCounts.ts";
 
 serve(async (req) => {
   const corsHeaders = getCorsHeaders(req.headers.get("origin"));
@@ -35,6 +36,11 @@ serve(async (req) => {
       const deleted = ended && !(await db.from("plaid_items").delete().eq("id", item.id)).error;
       if (!deleted) failed++;
     }
+    const count = (result: "ended" | "failed", connections: number, errors = 0) => {
+      if (connections > 0) countLater(() => db, { surface: "web", metric_name: "bank_disconnect", dim_1: result, count: connections, error_count: errors });
+    };
+    count("ended", (items?.length ?? 0) - failed);
+    count("failed", failed, failed);
     if (failed > 0) {
       console.error(`[disconnect-banks] ${failed} of ${items?.length} connections could not be ended`);
       return answer({ error: "Some bank connections could not be ended. Please try again." }, 502);

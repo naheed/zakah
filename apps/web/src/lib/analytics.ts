@@ -101,14 +101,21 @@ export const AnalyticsEvents = {
         HYDRATE: "deep_link_hydrate",
     },
     FEEDBACK: {
-        REACTION: "feedback_reaction",
         SURVEY_CLICK: "survey_link_click",
     },
     SETTINGS: {
         CURRENCY_CHANGED: "currency_changed",
+        STORAGE_MODE: "storage_mode_selected",
     },
     SHARE: {
         METHODOLOGY_LINK: "share_methodology_link",
-        CONFIG_JSON: "share_config_json"
-    }
+        REPORT: "share_report",
+    },
+    EXPORT: {
+        PDF: "export_pdf",
+        CSV: "export_csv",
+    },
+    FILL_IN: {
+        SOURCE: "fill_in_source",
+    },
 } as const;

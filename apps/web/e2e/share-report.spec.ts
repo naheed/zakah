@@ -82,8 +82,12 @@ async function openAsSpouse(browser: Browser, server: Server) {
 test('a spouse opens the report from the link, and sees changes to it', async ({ page, browser }) => {
     const server: Server = { tables: {}, sent: [] };
     await openReport(page, server);
+    const events: string[] = [];
+    page.on('console', message => { if (message.text().startsWith('[Analytics]')) events.push(message.text()); });
     await share(page, 'Spouse@example.com');
     const link = await copyLink(page);
+    // That something was shared, and not with whom
+    expect(events.map(event => event.trim())).toEqual(['[Analytics] Event: [Share] share_report']);
     await checkA11y(page, 'Share this report');
     const key = link.split('#')[1];
     expect(key.length).toBeGreaterThan(40);

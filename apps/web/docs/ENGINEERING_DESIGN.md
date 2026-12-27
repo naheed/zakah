@@ -162,11 +162,11 @@ We use **TanStack Query** for data synchronization:
 
 ### 5.3 Analytics (GA4)
 
-ZakatFlow uses Google Analytics 4 with privacy-safe segmentation:
+Google Analytics 4 measures what only the browser knows, such as the step where people stop. Everything else is counted in our own database. See the [metric dictionary](../../../docs/analytics/METRIC_DICTIONARY.md).
 
 - **Measurement ID**: Configured via `VITE_GOOGLE_ANALYTICS_ID` environment variable
-- **User Properties**: `madhab` (methodology), `simple_mode` (boolean), `wealth_tier` (privacy-safe bucket)
-- **No PII**: Financial amounts are never sent to analytics
+- **Events**: Listed in `apps/web/src/lib/analytics.ts`
+- **Never sent**: The method, the nisab, an amount or a range of amounts, names of accounts, and the part of an address that could hold them
 
 ---
 

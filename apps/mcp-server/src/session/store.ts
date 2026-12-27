@@ -35,6 +35,9 @@ export interface ZakatSessionState {
     prices?: MetalPrices;
 }
 
+/** The answer to an edit that was based on older balances */
+export const STALE_REVISION = "This session changed. Review its latest balances and confirm your edit before trying again.";
+
 export const SESSION_TTL_MS = 30 * 60 * 1000;
 export const MAX_SESSIONS = 1000;
 const MAX_ENTRIES = 64;
