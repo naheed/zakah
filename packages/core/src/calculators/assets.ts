@@ -719,3 +719,13 @@ export function calculateAssetBreakdown(data: ZakatFormData, config: ZakatMethod
         exemptAssets: enhanced.exempt.total
     };
 }
+
+/** True when gold is the only wealth that counts. A little cash, silver or anything else makes it a mix. */
+export function ownsOnlyGold(data: ZakatFormData, totalAssets: number, config: ZakatMethodologyConfig): boolean {
+    if (!data.hasPreciousMetals) return false;
+    const { investment_gold_rate, jewelry } = config.assets.precious_metals;
+    const gold = data.goldInvestmentValue * investment_gold_rate
+        + (jewelry.zakatable ? data.goldJewelryValue * jewelry.rate : 0);
+    // Compared in whole cents, because sums of decimals can differ by a rounding error
+    return gold > 0 && Math.round((totalAssets - gold) * 100) === 0 && calculateUnassessedAssets(data, config).length === 0;
+}

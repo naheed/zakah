@@ -9,7 +9,7 @@ import { loadFunction, type EdgeFunction } from "./harness";
 const invoke = vi.hoisted(() => vi.fn());
 vi.mock("@/integrations/supabase/runtimeClient", () => ({ supabase: { functions: { invoke } } }));
 
-const REPORT = { checkingAccounts: 43210, madhab: "hanafi", note: "é ₤" };
+const REPORT = { checkingAccounts: 43210, madhab: "hanafi", email: "é ₤" };
 const MADE_ON = "2026-12-26T12:00:00Z";
 
 let fn: EdgeFunction;
@@ -37,6 +37,10 @@ async function openPage(link: string) {
 }
 
 describe("an encrypted link", () => {
+  it.each([[{ checkingAccounts: -5 }], [{ checkingAccounts: "5" }], [{ madhab: "unknown" }], [["list"]]])("does not open %j, which is not a report", async (report) => {
+    expect((await openPage(await makeLink(report))).result).toEqual({ problem: "damaged" });
+  });
+
   it("opens the report on the website, and says until when", async () => {
     const link = await makeLink();
     const { result, takeOpenedLink } = await openPage(link);

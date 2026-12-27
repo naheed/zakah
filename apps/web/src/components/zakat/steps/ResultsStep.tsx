@@ -257,7 +257,7 @@ export function ResultsStep({ data, updateData, calculations, calculationName, s
       <div className="space-y-4">
         <WorkedOut data={data} result={calculations} format={format} />
         <p className="text-sm text-muted-foreground" data-testid="prices">
-          {getPricesText(data, nisab, metalPrices)}
+          {getPricesText(data, calculations, metalPrices)}
         </p>
       </div>
 

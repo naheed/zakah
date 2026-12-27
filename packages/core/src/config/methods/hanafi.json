@@ -22,13 +22,14 @@
   "thresholds": {
     "nisab": {
       "default_standard": "silver",
+      "gold_only_standard": "gold",
       "gold_grams": 87.48,
       "silver_grams": 612.36,
       "year_rule": "start_and_end",
       "description": "87.48g of gold (20 mithqal) or 612.36g of silver (200 dirhams). These are the weights that Hanafi scholars of South Asia and NZF use. Others convert the same classical units to 85g and 595g.",
       "tooltip": "Hanafi Nisab: 87.48g gold (20 Mithqal) or 612.36g silver (200 Dirhams).",
       "guidance": {
-        "why": "The silver standard is lower, so more people give and more people are helped. If you own only gold, the gold standard applies.",
+        "why": "The silver standard is lower, so more people give and more people are helped. If gold is all you have, the gold standard applies. With any cash or other wealth, silver applies again.",
         "basis": "our_reading"
       }
     },

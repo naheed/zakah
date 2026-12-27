@@ -49,7 +49,8 @@ import { z } from 'zod';
 //   (ages, flat tax rate, and rates for withdrawals, HSAs, dividends, recovered debts,
 //   unvested matches and trusts), and `guidance` with the reason for a rule.
 //   v1.4.0 adds the 'upon_sale' passive investment treatment, the 'full' rule for education
-//   savings, and optional `guidance.our_reading` for the part of a rule no source settles.
+//   savings, optional `guidance.our_reading` for the part of a rule no source settles, and
+//   optional `thresholds.nisab.gold_only_standard`.
 //   Every v1.x config stays valid and calculates the same amounts. What a field means
 //   when it is left out is in RULE_DEFAULTS (config/defaults.ts).
 //
@@ -154,6 +155,13 @@ export const ThresholdsSchema = z.object({
         /** Which metal standard to use by default for calculating the poverty threshold. */
         default_standard: z.enum(['gold', 'silver'])
             .describe("Default metal standard for Nisab. Silver (~$400) is safer for the poor; Gold (~$6,000) exempts more people."),
+
+        /**
+         * The standard for someone whose only counted wealth is gold (v1.4.0). Any other counted wealth,
+         * even a little cash, brings back `default_standard`. It has no effect on someone who chose the other standard.
+         */
+        gold_only_standard: z.enum(['gold', 'silver']).optional()
+            .describe("Metal standard for someone whose only counted wealth is gold (v1.4.0). Any other counted wealth, even a little cash, brings back default_standard. Omit it to use default_standard for everyone."),
 
         /** Nisab threshold in grams of gold. Classical: 85g (20 dinars). Some use 87.48g. */
         gold_grams: z.number().min(0)

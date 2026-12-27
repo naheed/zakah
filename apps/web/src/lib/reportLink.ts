@@ -9,7 +9,7 @@
  * `data=1` tells a link that lost the part after the # from the home page, and makes a browser load the page again
  * when the next link is opened in the same tab.
  */
-import type { ZakatFormData } from '@zakatflow/core';
+import { readFormData, type ZakatFormData } from '@zakatflow/core';
 import { supabase } from '@/integrations/supabase/runtimeClient';
 import { importSymmetricKey } from '@/lib/encryption';
 
@@ -38,12 +38,6 @@ const LINK = /^(\d{4})(\d{2})(\d{2})\.([\w-]{43})\.([\w-]+)$/;
 const askServer = (action: 'open' | 'turn-off', { day, point }: Pick<LinkRef, 'day' | 'point'>) =>
     supabase.functions.invoke('report-link', { body: { action, day, point }, signal: AbortSignal.timeout(TIMEOUT_MS) });
 
-function parseReport(json: string): Partial<ZakatFormData> {
-    const data: unknown = JSON.parse(json);
-    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Not a report');
-    return data;
-}
-
 const toBytes = (text: string) => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), char => char.charCodeAt(0));
 
 /** Never logs why a link did not open, because the reason can hold the amounts. */
@@ -60,7 +54,7 @@ async function open(link: string): Promise<OpenedLink> {
         const key = await importSymmetricKey(data.key);
         // Every link has its own key, used once, so the IV is always zero
         const json = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(12) }, key, toBytes(encrypted));
-        return { report: parseReport(new TextDecoder().decode(json)), ref: { day, point, lastDay: data.lastDay } };
+        return { report: readFormData(JSON.parse(new TextDecoder().decode(json))), ref: { day, point, lastDay: data.lastDay } };
     } catch {
         return DAMAGED;
     }

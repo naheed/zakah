@@ -331,7 +331,7 @@ export function ZakatSankeyChart({
           theme={formattedData.chartTheme}
           margin={margin}
           align="justify"
-          sort={sortNodes as any}
+          sort={sortNodes}
           colors={(node: { nodeColor?: string }) => node.nodeColor || "#999"}
           nodeOpacity={1}
           nodeHoverOthersOpacity={0.35}
@@ -350,7 +350,7 @@ export function ZakatSankeyChart({
           labelTextColor={{ from: 'theme', theme: 'text.fill' }}
 
           // --- TOOLTIPS ---
-          nodeTooltip={({ node }: { node: SankeyNode }) => (
+          nodeTooltip={({ node }) => (
             <div className="bg-popover text-popover-foreground px-3 py-2 rounded-lg border border-border text-sm z-50 min-w-[160px]">
               <div className="font-semibold mb-1 border-b border-border/50 pb-1">{node.displayName || node.id}</div>
               <div className="tabular-nums font-semibold text-primary">
@@ -364,7 +364,7 @@ export function ZakatSankeyChart({
             </div>
           )}
 
-          linkTooltip={({ link }: { link: any }) => (
+          linkTooltip={({ link }) => (
             <div className="bg-popover text-popover-foreground px-3 py-2 rounded-lg border border-border text-sm z-50 min-w-[180px]">
               <div className="text-muted-foreground mb-1">
                 {link.assetName} → {link.target.displayName || link.target.id}

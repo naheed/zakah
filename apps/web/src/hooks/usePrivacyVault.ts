@@ -16,7 +16,7 @@
  */
 
 /**
- * usePrivacyVault - React Hook for Zero Knowledge Privacy Vault
+ * usePrivacyVault - React Hook for the Privacy Vault
  * 
  * Manages vault lifecycle:
  * - Loading state (checking for cached DEK)

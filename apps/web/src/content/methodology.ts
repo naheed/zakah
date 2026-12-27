@@ -190,7 +190,7 @@ export const nisab = {
             { label: "Anfa' li'l-fuqara", text: "Most beneficial for the poor." },
             { label: "Ahwat", text: "Precautionary principle." }
         ],
-        note: "ZakatFlow starts with the standard your chosen methodology uses: gold for AMJA, Shafi'i, Maliki, and Al-Qaradawi, and silver for the others. You can change it in Settings."
+        note: "ZakatFlow starts with the standard your chosen methodology uses: gold for AMJA, Shafi'i, Maliki, and Al-Qaradawi, and silver for the others. In the Hanafi and NZF methods, someone who has only gold uses the gold standard. You can change it in Settings."
     },
     guidance: "If you possess wealth exceeding the silver niṣāb, you are considered wealthy enough to contribute."
 };

@@ -321,9 +321,9 @@ export function getGiveAway(
 }
 
 /** The nisab and the metal prices behind it. */
-export function getPricesText({ currency, nisabStandard }: ZakatFormData, nisab: number, { goldPrice, silverPrice, lastUpdated }: MetalPricesForExport) {
+export function getPricesText({ currency, nisabStandard: chosen }: ZakatFormData, { nisab, nisabStandard }: Pick<ZakatCalculationResult, 'nisab' | 'nisabStandard'>, { goldPrice, silverPrice, lastUpdated }: MetalPricesForExport) {
     const day = lastUpdated ? `, on ${parseDay(lastUpdated).toLocaleDateString('en-US', { dateStyle: 'medium' })}` : '';
-    return `The nisab is ${formatCurrency(nisab, currency, 0)}, by ${nisabStandard}. `
+    return `The nisab is ${formatCurrency(nisab, currency, 0)}, by ${nisabStandard}${nisabStandard === chosen ? '' : ', because gold is the only wealth that counts'}. `
         + `Gold is ${formatCurrency(goldPrice, currency, 2)} and silver ${formatCurrency(silverPrice, currency, 2)} an ounce${day}.`;
 }
 

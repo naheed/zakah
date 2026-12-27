@@ -50,7 +50,7 @@ export interface SavedCalculation {
   prices?: ReportPrices;
 }
 
-// Encrypted payload structure for zero-knowledge storage
+// Encrypted payload structure
 interface EncryptedPayload {
   formData: ZakatFormData;
   name: string;
@@ -230,7 +230,7 @@ export function useSavedCalculations() {
 
         // Check encryption version to determine decryption strategy
         if (calc.encryption_version && calc.encryption_version >= 3) {
-          // V3: Full zero-knowledge encryption including year metadata
+          // V3: Everything is encrypted, also the year
           try {
             const decrypted = await decrypt(calc.form_data as unknown as string) as EncryptedPayload;
             formData = decrypted.formData;
@@ -245,7 +245,7 @@ export function useSavedCalculations() {
             return null;
           }
         } else if (calc.encryption_version === 2) {
-          // V2: Zero-knowledge but year in plaintext
+          // V2: Everything is encrypted except the year
           try {
             const decrypted = await decrypt(calc.form_data as unknown as string) as Omit<EncryptedPayload, 'yearType' | 'yearValue'>;
             formData = decrypted.formData;
@@ -428,7 +428,7 @@ export function useSavedCalculations() {
       return null;
     }
 
-    // Create zero-knowledge payload with ALL sensitive data including year
+    // Encrypt everything, also the year
     const payload: EncryptedPayload = {
       formData,
       name,
@@ -450,7 +450,7 @@ export function useSavedCalculations() {
       return null;
     }
 
-    // Store with placeholder values in plaintext columns (zero-knowledge)
+    // Store with placeholder values in the readable columns
     // Upsert, because an ID can come from a report made as a guest, which the account doesn't have yet
     const { data, error } = await supabase
       .from('zakat_calculations')

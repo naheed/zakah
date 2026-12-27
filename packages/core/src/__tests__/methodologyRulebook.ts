@@ -141,6 +141,9 @@ export const ALL_CATEGORIES_ON: Partial<ZakatFormData> = {
     irrevocableTrustAccessible: true,
 };
 
+/** Methods where someone with only gold uses the gold nisab, although the default is silver. */
+export const GOLD_ALONE_USES_GOLD: readonly Madhab[] = ['hanafi', 'uk_nzf'];
+
 /** Works out the answer from the rulebook, without the engine. */
 export function expectedZakat(
     madhab: Madhab,

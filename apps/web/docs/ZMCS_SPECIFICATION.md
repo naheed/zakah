@@ -120,6 +120,7 @@ Defines the baseline numbers for Zakat liability.
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `nisab.default_standard` | `"gold"` \| `"silver"` | Yes | Default metal standard. Silver has the lower threshold (about $800 at December 2026 prices), so more people give. Gold (about $10,000) exempts more people. |
+| `nisab.gold_only_standard` | `"gold"` \| `"silver"` | No | **v1.4.0**: Standard for someone whose only counted wealth is gold. Any other counted wealth, even a little cash, brings back `default_standard`. It applies while the person keeps the default standard. When omitted, `default_standard` applies to everyone. |
 | `nisab.gold_grams` | number | Yes | Nisab in grams of gold. Classical: 85g (20 Mithqal). Hanafi: 87.48g. |
 | `nisab.silver_grams` | number | Yes | Nisab in grams of silver. Classical: 595g (200 Dirhams). Hanafi: 612.36g. |
 | `nisab.year_rule` | `"start_and_end"` \| `"continuous"` | No | **v1.3.0**: What a drop below the Nisab during the year does: nothing, or it ends the year. The calculator explains this rule, because it can't see earlier balances. Omit it if the methodology has no published position. |
@@ -302,7 +303,7 @@ Defines how debts are deducted from wealth.
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `method` | enum | Yes | Global deduction philosophy. See below. |
-| `commercial_debt` | enum | Yes | `"fully_deductible"` / `"deductible_from_business_assets"` / `"none"`. |
+| `commercial_debt` | enum | Yes | `"fully_deductible"` / `"deductible_from_business_assets"` / `"none"`. It describes the rule only: the calculators don't ask for business debts, so it changes no amount yet. |
 | `personal_debt.deductible` | boolean | Yes | Master switch for personal debt deduction. |
 | `personal_debt.cap` | `"none"` \| `"total_assets"` \| `"total_cash"` | No | Cap on total deduction. Every debt shrinks by the same share. |
 | `personal_debt.surplus_assets_first` | boolean | No | **v1.3.0**: Whether debts are first set against belongings beyond the owner's needs (Maliki). The calculator asks for this before the amounts. Defaults to `false`. |
@@ -573,7 +574,7 @@ ZMCS follows Semantic Versioning (`MAJOR.MINOR.PATCH`). All `1.x` configs (`1.0.
 
 | Version | Date | Changes | Impact on Existing Configs |
 |---------|------|---------|----------------------------|
-| **v1.4.0** | December 27, 2026 | Added the `upon_sale` treatment for long-term shares, the `full` rule for education savings, and optional `guidance.our_reading`. | **None** from the schema. These built-in presets now follow confirmed sources and calculate different amounts: `hanafi` 1.4.0 (long-term shares and REITs at 25%), `maliki` 1.3.0 (long-term shares, REITs and land count when sold), `hanbali` 1.3.0 (no living expenses deducted), `amja` 1.3.0 (gold Nisab, solar rate 2.575%), `bradford` 1.3.2 (solar rate 2.578%). |
+| **v1.4.0** | December 27, 2026 | Added the `upon_sale` treatment for long-term shares, the `full` rule for education savings, optional `guidance.our_reading`, and optional `nisab.gold_only_standard`. | **None** from the schema. These built-in presets now follow confirmed sources and calculate different amounts: `hanafi` 1.4.0 (long-term shares and REITs at 25%, gold Nisab for gold alone), `uk_nzf` 1.1.0 (gold Nisab for gold alone), `maliki` 1.3.0 (long-term shares, REITs and land count when sold), `hanbali` 1.3.0 (no living expenses deducted), `amja` 1.3.0 (gold Nisab, solar rate 2.575%), `bradford` 1.3.2 (solar rate 2.578%). |
 | **v1.3.0** | December 26, 2026 | Added optional fields for every rule the calculators used to hold themselves, and for the reason behind a rule. Each one is marked **v1.3.0** in the schema reference. `personal_debt.cap` is now enforced. | **None** for built-in presets. A config that sets `cap`, or leaves out `personal_debt.types`, now follows its own rule: the cap applies, and student loans follow `method`. |
 | **v1.2.0** | December 25, 2026 | Added the `underlying_assets` retirement method with `fund_rates` and `unspecified_fund_rate`, and optional `assets.investments.fund_rates` and `assets.business.service_receivables_rate`. | **None** — every new field is optional, and existing presets calculate the same amounts. |
 | **v1.1.0** | December 24, 2026 | Added optional `assets.retirement.first_access_method` (`"net_of_tax"`) and optional `assets.crypto.liquidity_pool_rate` (defaults to `trading_rate`). Aligned `bradford` preset (`v1.1.0`) with *Simple Zakat Guide* (3rd Ed.). | **None** — both fields are optional with safe defaults; all `1.0.0` presets remain untouched and valid. |

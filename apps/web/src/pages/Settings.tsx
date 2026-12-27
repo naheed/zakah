@@ -149,6 +149,7 @@ export default function Settings() {
 
   const { silver, gold } = getMetalPrices(nisabData, formData.currency);
   const rules = (ZAKAT_PRESETS[formData.madhab] ?? DEFAULT_CONFIG).thresholds.nisab;
+  const goldOnly = rules.gold_only_standard !== rules.default_standard && rules.gold_only_standard;
   const getNisab = (standard: NisabStandard) =>
     formatCurrency(calculateNisab(silver, gold, standard, rules.gold_grams, rules.silver_grams), formData.currency);
   const calendar = hawlSettings?.calendar_type ?? (formData.calendarType === "solar" ? "gregorian" : "hijri");
@@ -169,7 +170,7 @@ export default function Settings() {
             <Choice label="Method" detail={getMethodSummary(formData.madhab)}>
               <MethodSelect value={formData.madhab} onChange={(madhab) => updateFormData({ madhab })} />
             </Choice>
-            <Choice label="Nisab" detail={`Below this amount no Zakat is due. Your method uses ${rules.default_standard}.`}>
+            <Choice label="Nisab" detail={`Below this amount no Zakat is due. Your method uses ${rules.default_standard}${goldOnly ? `, or ${goldOnly} if gold is all you have` : ""}.`}>
               <Select value={formData.nisabStandard} onValueChange={(standard) => updateFormData({ nisabStandard: standard as NisabStandard })}>
                 <SelectTrigger aria-label="Nisab" className="h-12"><SelectValue /></SelectTrigger>
                 <SelectContent>

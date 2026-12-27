@@ -21,7 +21,7 @@
 /**
  * CryptoService Unit Tests
  * 
- * Tests for the Zero Knowledge Privacy Vault cryptography layer.
+ * Tests for the Privacy Vault cryptography layer.
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';

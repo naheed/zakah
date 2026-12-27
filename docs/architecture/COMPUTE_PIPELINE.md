@@ -1,48 +1,31 @@
-# Architecture: Compute-All Pipeline
+# Architecture: Comparing Methods
 
-Technical reference for ZakatFlow's single-pass multi-methodology execution pipeline in `@zakatflow/core`.
+How ZakatFlow calculates the same amounts with several methods.
 
----
+`calculateZakat` in [`packages/core/src/zakatCalculations.ts`](../../packages/core/src/zakatCalculations.ts) calculates one method. To compare methods, call it once for each. A call takes well under a millisecond, so nothing is stored between calls, and the result always belongs to the method in the form.
 
-## 1. Conceptual Overview
-
-ZakatFlow evaluates calculations through a **"Compute-All, Filter at Presentation"** pipeline (`calculateAllMethodologies`) located in [`packages/core/src/zakatCalculations.ts`](../../packages/core/src/zakatCalculations.ts).
-
-Previously, callers computed only a single `ZakatCalculationResult` for the currently selected `Madhab`. If UI state was reset or a selector component drifted from the form state, the engine could display a mismatched methodology. Computing every official preset deterministically in a single pass decouples calculation truth from UI selection state.
-
----
-
-## 2. The Compute-All Interface
-
-```typescript
-export interface AllMethodologyResults {
-  /** Results keyed by methodology identifier (e.g., 'bradford', 'tahir_anwar') */
-  results: Record<string, ZakatCalculationResult>;
-  /** The methodology IDs that were computed, in registry order */
-  methodologies: string[];
-  /** Wall-clock compute time in milliseconds, useful for benchmarking */
-  computeTimeMs: number;
-}
-```
-
-### Execution Flow
-1. **Single-Pass Evaluation:** Iterates over all 9 registered ZMCS presets (`ZAKAT_PRESETS`) and executes `calculateZakat()` against the same normalized `ZakatFormData` and daily metal prices (`O(M)` across `M = 9` presets, completing in `< 5ms`).
-2. **Zero Code Duplication:** Both `apps/web` and `apps/mcp-server` import `@zakatflow/core` directly — no duplicated calculator modules exist in downstream apps.
-3. **Presentation Filtering:** The UI plucks `results[activeMadhab]` for single-methodology views or reads multiple keys simultaneously for side-by-side comparisons (Methodology Explorer, Ahmed Family case study, and MCP `compare_madhabs`).
-
-```typescript
-const { results } = calculateAllMethodologies(formData, silverPrice, goldPrice);
-const activeCalculations = results[formData.madhab];
-```
-
-The Methodology page works out the Ahmed Family case study with every methodology:
+| Where | What it compares |
+| --- | --- |
+| [`compareMethods.ts`](../../apps/web/src/lib/compareMethods.ts) | The person's own amounts, on the website |
+| `compare_madhabs` in the [MCP server](MCP_SERVER.md) | 2 to 4 methods, in an AI assistant |
+| Methodology page | The Ahmed family, with every method |
 
 <img src="../images/web-methodology-comparison.png" alt="Zakat of the same family by each of the nine methods, from $3,225 for Sheikh Joe Bradford to $17,300 for Imam Tahir Anwar and Shafi'i" width="560">
 
----
+## Change the nisab with the method
 
-## 3. Architectural Benefits
+Each method has its own default nisab. `calculateZakat` uses the `nisabStandard` in the form, so changing only `madhab` keeps the nisab of the method before it. The website changes both with `applyFormUpdates`:
 
-- **Instant Methodology Switching:** Toggling between Bradford, Hanafi, Shafi'i, AMJA, or Al-Qaradawi updates the UI with zero recalculation latency.
-- **Side-by-Side Comparison Native:** Powers both the web Methodology Explorer and MCP `compare_madhabs` from the exact same deterministic matrix.
-- **Rulebook Parity Verification:** Tested end-to-end by [`packages/core/src/__tests__/methodologyRulebook.test.ts`](../../packages/core/src/__tests__/methodologyRulebook.test.ts) and [`apps/web/src/lib/__tests__/zmcs_compliance.test.ts`](../../apps/web/src/lib/__tests__/zmcs_compliance.test.ts).
+```typescript
+calculateZakat(applyFormUpdates(data, { madhab: 'shafii' }), silverPrice, goldPrice);
+```
+
+In other programs, set `nisabStandard` to `ZAKAT_PRESETS[method].thresholds.nisab.default_standard`, unless the person chose one.
+
+## Numbers that can't be right
+
+If a number is negative, not a number, or a share above 100%, it counts as its default, and `invalidFields` in the result names it. Show this to the person, because the result leaves out what they meant.
+
+## Tests
+
+[`methodologyRulebook.test.ts`](../../packages/core/src/__tests__/methodologyRulebook.test.ts) checks every method against rules written out by hand, and [`zmcs_compliance.test.ts`](../../apps/web/src/lib/__tests__/zmcs_compliance.test.ts) checks the configs.
