@@ -6,7 +6,7 @@ import { Spinner, Warning } from "@phosphor-icons/react";
 import { COUNTRIES, formatCurrency, ZAKAT_PRESETS } from "@zakatflow/core";
 import { useAuth } from "@/hooks/useAuth";
 import { useMetrics } from "@/hooks/useMetrics";
-import { addUp, fillDays, getLatest, getReliability, type Metrics as Totals, type Usage } from "@/lib/metrics";
+import { addUp, fillDays, getLatest, getReliability, getZakatDue, type Metrics as Totals, type Usage } from "@/lib/metrics";
 import { clearReturnPath, returnAfterSignIn } from "@/lib/reportShares";
 import { MessagePage } from "@/components/layout/MessagePage";
 import { PageTitle } from "@/components/layout/PageTitle";
@@ -59,10 +59,11 @@ function Overview({ totals, since }: ViewProps) {
       <Metric title="Where estimates are made" isEmpty={estimates.length === 0}>
         <Bars bars={addUp(estimates, row => row.surface, row => row.estimates)} getLabel={getName} />
       </Metric>
-      <Metric title="By month" note="Zakat is rounded to $100 for each estimate." isEmpty={months.length === 0}>
+      <Metric title="By month" note="Zakat is rounded to $100 for each estimate, and left out for a place with fewer than 5 estimates in the month." isEmpty={months.length === 0}>
         <Numbers head={["Month", "Estimates", "Zakat due"]} rows={months.map(month => {
           const rows = totals.v_monthly_north_star.filter(row => row.month === month);
-          return [formatMonth(month), rows.reduce((sum, row) => sum + row.estimates, 0), formatCurrency(rows.reduce((sum, row) => sum + (row.zakat_due_usd ?? 0), 0), "USD", 0)];
+          const { amount, isAtLeast } = getZakatDue(rows);
+          return [formatMonth(month), rows.reduce((sum, row) => sum + row.estimates, 0), amount === null ? "Too few to show" : `${formatCurrency(amount, "USD", 0)}${isAtLeast ? "+" : ""}`];
         })} />
       </Metric>
       <Metric title="People who came through an invite" note={STEPS_OF_5} isEmpty={invites.length === 0}>

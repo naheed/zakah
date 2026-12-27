@@ -1,6 +1,6 @@
 /* Copyright (C) 2026 ZakatFlow · AGPL-3.0-or-later */
 import { expect, it } from "vitest";
-import { addUp, fillDays, getLatest, getReliability, type Usage } from "./metrics";
+import { addUp, fillDays, getLatest, getReliability, getZakatDue, type Usage } from "./metrics";
 
 const call: Usage = { event_date: "2026-03-01", surface: "claude", metric_name: "tool_call", dim_1: "add_asset", dim_2: "ok", count: 3, error_count: 0, average_ms: 100 };
 
@@ -24,4 +24,11 @@ it("uses only the newest month of numbers that are in steps of 5", () => {
   const rows = [{ month: "2026-02-01", n: 5 }, { month: "2026-03-01", n: 10 }, { month: "2026-01-01", n: 5 }];
   expect(getLatest(rows)).toEqual({ month: "2026-03-01", rows: [rows[1]] });
   expect(getLatest([])).toEqual({ month: undefined, rows: [] });
+});
+
+it("says when the Zakat of a month is not known, or not all of it", () => {
+  const [web, chat, few] = [{ zakat_due_usd: 1000 }, { zakat_due_usd: 0 }, { zakat_due_usd: null }];
+  expect(getZakatDue([web, chat])).toEqual({ amount: 1000, isAtLeast: false });
+  expect(getZakatDue([web, few])).toEqual({ amount: 1000, isAtLeast: true });
+  expect(getZakatDue([few, few])).toEqual({ amount: null, isAtLeast: true });
 });

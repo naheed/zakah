@@ -61,7 +61,7 @@ for (const theme of ['light', 'dark'] as const) {
         await open(page, '/metrics', { json: METRICS });
         await expect(page.getByText('Gold and silver prices are more than a day old')).toBeVisible();
         await expect(page.getByText('chat tool calls fail')).toHaveCount(0);
-        await expect(page.getByRole('row', { name: /1,203 \$1,500,000/ })).toBeVisible();
+        await expect(page.getByRole('row', { name: '1,203 $1,500,000+' })).toBeVisible();
         await checkA11y(page);
 
         await page.getByRole('tab', { name: 'Website' }).click();

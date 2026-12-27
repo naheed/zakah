@@ -64,3 +64,9 @@ export function getLatest<Row extends { month: string }>(rows: Row[]): { month: 
   const month = rows.map(row => row.month).sort().at(-1);
   return { month, rows: rows.filter(row => row.month === month) };
 }
+
+/** The Zakat of a month over all places. The database leaves it out where there were fewer than 5 estimates, so a sum can be too low. */
+export function getZakatDue(rows: { zakat_due_usd: number | null }[]): { amount: number | null; isAtLeast: boolean } {
+  const known = rows.flatMap(row => row.zakat_due_usd ?? []);
+  return { amount: known.length > 0 ? known.reduce((sum, amount) => sum + amount, 0) : null, isAtLeast: known.length < rows.length };
+}
