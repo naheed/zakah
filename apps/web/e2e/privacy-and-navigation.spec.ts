@@ -67,7 +67,7 @@ test('analytics never learns the method or the amounts, and Plaid is not loaded 
     const events: string[] = [];
     const plaid: string[] = [];
     page.on('console', message => { if (message.text().startsWith('[Analytics]')) events.push(message.text()); });
-    page.on('request', request => { if (request.url().includes('plaid.com')) plaid.push(request.url()); });
+    page.on('request', request => { if (/(^|\.)plaid\.com$/.test(new URL(request.url()).hostname)) plaid.push(request.url()); });
 
     await page.goto('/?methodology=hanafi&utm_source=claude');
     await expect.poll(() => events.join()).toContain('deep_link_landed');
