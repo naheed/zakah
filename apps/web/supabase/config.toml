@@ -46,3 +46,7 @@ verify_jwt = false
 
 [functions.fetch-daily-nisab]
 verify_jwt = false
+
+# Checks the person or the x-metrics-key itself.
+[functions.metrics]
+verify_jwt = false

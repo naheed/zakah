@@ -39,6 +39,7 @@ import { PRERENDERED_PATHS } from "./lib/prerenderedPaths";
 
 const Auth = lazy(() => import("./pages/Auth"));
 const SavedCalculations = lazy(() => import("./pages/SavedCalculations"));
+const Metrics = lazy(() => import("./pages/Metrics"));
 const Methodology = lazy(() => import("./pages/Methodology"));
 const MethodologyZMCS = lazy(() => import("./pages/MethodologyZMCS").then((m) => ({ default: m.MethodologyZMCS })));
 const MethodologyContributing = lazy(() => import("./pages/MethodologyContributing").then((m) => ({ default: m.MethodologyContributing })));
@@ -149,6 +150,7 @@ function AppContent() {
           <Route path="/share" element={<Share />} />
           <Route path="/invite/:code" element={<Invite />} />
           <Route path="/logout" element={<LogoutSuccess />} />
+          <Route path="/metrics" element={<Metrics />} />
           <Route path="/account-deleted" element={<AccountDeleted />} />
 
           {/* Dev/debug routes — only accessible in development mode */}

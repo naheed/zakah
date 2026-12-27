@@ -4,7 +4,7 @@ What each number means, for people and AI agents that query it. Why it works thi
 
 ## Before you query
 
-- Use only the views below. They are in the schema `analytics` of the Supabase database.
+- Open [zakatflow.org/metrics](https://zakatflow.org/metrics), or [ask for the views](#give-a-person-or-an-agent-access) with a key. Use only the views below.
 - Days and months are in UTC.
 - **`_at_least` means steps of 5.** 10 stands for 10 to 14. A missing row can mean fewer than 5, so say "fewer than 5 or none", never "none". Don't subtract such numbers from each other.
 - Chat counts start with the first chat server release that has them, and the other counts when the functions are deployed. Older days are missing, not zero.
@@ -25,6 +25,7 @@ What each number means, for people and AI agents that query it. Why it works thi
 | `v_storage_and_encryption_modes` | Storage mode | Accounts now. `cloud` and `managed`: we keep the key. `sovereign`: only the person has it. `local`: this device. |
 | `v_monthly_invites` | Month | People who calculated after opening an invite |
 | `v_nisab_freshness` | Currency of the price row | Day of the newest gold and silver prices, and `days_stale` |
+| `v_health` | `problem` | `is_now`: whether it needs someone today. The problems are [below](#problems). |
 
 A surface is `web`, `chatgpt`, `claude` or `mcp` (another assistant). Tool counts also have `gemini` and `cursor`.
 
@@ -41,6 +42,20 @@ A surface is `web`, `chatgpt`, `claude` or `mcp` (another assistant). Tool count
 | `bank_link` | `linked`, `failed`, `left_open` | | A bank is linked. `left_open` is a connection that could not be ended yet. |
 | `bank_disconnect` | `ended`, `failed` | | "Delete all data" ends a connection |
 
+### Problems
+
+`v_health` looks at today and yesterday. The metrics page shows a problem at the top, and the **Metrics check** workflow asks every 6 hours and fails if there is one, so that GitHub sends an email.
+
+| `problem` | When | Look at |
+| --- | --- | --- |
+| `old_prices` | The newest gold and silver prices are more than a day old, or missing | The **Daily Nisab Price Refresh** workflow |
+| `fallback_prices` | A chat answer used the prices in the code | `old_prices`, and whether the chat server reaches the database |
+| `chat_errors` | More than 25% of at least 40 tool calls failed | `tool_call`, by tool |
+| `unread_documents` | More than 8% of at least 25 documents were not read | `document_read`, by `dim_2` |
+| `report_link_errors` | More than 5% of report link requests failed, and at least 3 | `report_link`, by `dim_1` |
+
+The limits are first guesses, except the 8%, which is from the plan. Change them in a migration when there are a few weeks of numbers.
+
 ## What the numbers miss
 
 - An estimate counts once a day for each browser session or conversation. One person can be several estimates, so `estimates` is not a number of people.
@@ -53,45 +68,51 @@ A surface is `web`, `chatgpt`, `claude` or `mcp` (another assistant). Tool count
 
 ## Example questions
 
-Estimates by surface this year:
+Each answer is a list of rows, which `jq` or an agent can add up. Set `METRICS_KEY` first.
 
-```sql
-SELECT month, surface, estimates FROM analytics.v_monthly_north_star
-WHERE month >= date_trunc('year', now()) ORDER BY 1, 2;
+```bash
+metrics() {
+  curl -fsS https://pcwdpsoheoiiavkeyeyx.supabase.co/functions/v1/metrics \
+    -H "Content-Type: application/json" -H "x-metrics-key: $METRICS_KEY" -d "{\"view\":\"$1\",\"since\":\"$2\"}"
+}
 ```
 
-Tools that fail most in the last 30 days:
+Estimates by surface this year:
 
-```sql
-SELECT dim_1 AS tool, sum(count) AS calls, round(100.0 * sum(error_count) / sum(count), 1) AS error_percent
-FROM analytics.v_daily_usage
-WHERE metric_name = 'tool_call' AND event_date > current_date - 30
-GROUP BY 1 ORDER BY 3 DESC;
+```bash
+metrics v_monthly_north_star 2026-01-01 | jq '.[] | group_by(.surface) | map({surface: .[0].surface, estimates: map(.estimates) | add})'
+```
+
+Tools that fail most:
+
+```bash
+metrics v_daily_usage 2026-12-01 | jq '.[] | map(select(.metric_name == "tool_call")) | group_by(.dim_1)
+  | map({tool: .[0].dim_1, calls: map(.count) | add, failed: map(.error_count) | add}) | sort_by(-.failed / .calls)'
 ```
 
 ChatGPT compared with Claude, from the report links made in chat:
 
-```sql
-SELECT surface, sum(count) AS links_made FROM analytics.v_daily_usage
-WHERE metric_name = 'tool_signal' AND dim_1 = 'report_link' AND event_date > current_date - 30
-GROUP BY 1;
+```bash
+metrics v_daily_usage 2026-12-01 | jq '.[] | map(select(.metric_name == "tool_signal" and .dim_1 == "report_link"))
+  | group_by(.surface) | map({surface: .[0].surface, links_made: map(.count) | add})'
 ```
 
 Links that were opened are counted for all assistants together. To compare assistants there, use `utm_source` in Google Analytics.
 
-## Give a dashboard or an agent access
+## Give a person or an agent access
 
-`analytics_reader` can't sign in until it has a password. In the Supabase SQL editor:
+The Edge Function `metrics` reads the views and nothing else, and accepts no SQL. Its settings are secrets in Lovable Cloud:
 
-```sql
-ALTER ROLE analytics_reader LOGIN PASSWORD 'a long random password';
-```
+- **A person:** Add their Google address to `METRICS_ADMINS`, separated by commas. They sign in with Google and open [zakatflow.org/metrics](https://zakatflow.org/metrics).
+- **An agent, or the Metrics check:** Set `METRICS_KEY` to the output of `openssl rand -hex 32`. Save the same key as the repository secret `METRICS_KEY` on GitHub, and give it to the agent as an environment variable. To take the access away, change the key.
 
-Then connect with the user `analytics_reader` and the host and port from **Connect** in Supabase. The role reads these views and nothing else. Its sessions are read-only, and a query stops after 10 seconds. To take the access away, run `ALTER ROLE analytics_reader NOLOGIN`.
+Send `{"view": "v_health"}` for one view, or leave it out for all of them. `since` is the first day, and 30 days ago if it is missing.
+
+The role `analytics_reader` can read the same views with SQL, but it can't sign in, and tools outside Lovable Cloud [can't connect](https://supabase.com/docs/guides/troubleshooting/cant-access-supabase-project-lovable-cloud) to its database. It is there for a database that allows it.
 
 ## Add a metric
 
 1. Check it against the rules in the [metrics plan](../METRICS_PLAN.md#privacy-rules). If it needs a new kind of information, change the privacy policy in the same pull request.
 2. Pass a code from a list to `countLater` (`_shared/usageCounts.ts`). In the chat server, add it to `tool_use.ts` and `_shared/toolUse.ts`.
 3. Test what is counted, and that a failure to count changes nothing for the person.
-4. Add it to the table above.
+4. Add it to the table above, and to the [metrics page](../../apps/web/src/pages/Metrics.tsx) if a person should see it.

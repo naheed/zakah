@@ -70,6 +70,7 @@ describe.each(["anon", "authenticated"])("%s, as a browser is", (role) => {
     ["change the totals of an invite", "SELECT public.increment_referral_aggregate('a', 'b', NULL, 1, 1)"],
     ["read the counters", "SELECT * FROM analytics.daily_counters"],
     ["read a view", "SELECT * FROM analytics.v_daily_usage"],
+    ["read every view at once", "SELECT public.read_metrics('2026-01-01')"],
   ])("can't %s", async (_what, sql) => {
     await as(role);
     expect(await refusal(sql)).toMatch(/permission denied/);
@@ -169,5 +170,68 @@ describe("what the views say", () => {
 
   it("explains every view, for people and agents that look at the database", async () => {
     expect(await rows("SELECT viewname FROM pg_views WHERE schemaname = 'analytics' AND obj_description(('analytics.' || viewname)::regclass) IS NULL")).toEqual([]);
+  });
+});
+
+describe("read_metrics", () => {
+  const read = async (since: string) => (await rows(`SELECT public.read_metrics('${since}') AS metrics`))[0].metrics as Record<string, Record<string, unknown>[]>;
+
+  it("gives every view, from the first day that is asked for", async () => {
+    await db.exec(add({ ...call, event_date: "2026-11-30" }, call, { ...method, count: 7 }, { ...method, event_date: "2026-11-01", count: 7 }));
+    const views = await rows("SELECT viewname AS name FROM pg_views WHERE schemaname = 'analytics' ORDER BY 1");
+    await as("service_role");
+    const metrics = await read("2026-12-15");
+    expect(Object.keys(metrics).sort()).toEqual(views.map(({ name }) => name).sort());
+    expect(metrics.v_daily_usage).toEqual([expect.objectContaining({ event_date: "2026-12-27", count: 1 })]);
+    expect(metrics.v_monthly_estimate_choices).toEqual([{ month: "2026-12-01", surface: "web", choice: "method", value: "hanafi", estimates_at_least: 5 }]);
+    expect(metrics.v_annual_hawl_retention).toEqual([]);
+    expect((await read("2026-11-01")).v_daily_usage).toHaveLength(2);
+  });
+});
+
+describe("v_health", () => {
+  const problems = async () => (await rows("SELECT problem FROM analytics.v_health WHERE is_now ORDER BY 1")).map(({ problem }) => problem);
+  const addPrices = (daysAgo: number) => db.exec(`INSERT INTO public.nisab_values (date, gold_price, silver_price) VALUES ((now() AT TIME ZONE 'UTC')::date - ${daysAgo}, 1, 1)`);
+  const day = (daysAgo: number) => new Date(Date.now() - daysAgo * 86_400_000).toISOString().slice(0, 10);
+  const today = { event_date: day(0), surface: "claude" };
+  const read = { ...today, surface: "web", metric_name: "document_read", dim_1: "checking" };
+  const open = { ...today, surface: "web", metric_name: "report_link", dim_1: "open" };
+
+  it("has every problem that the metrics page can name", async () => {
+    expect((await rows("SELECT problem FROM analytics.v_health ORDER BY 1")).map(({ problem }) => problem)).toEqual([
+      "chat_errors", "fallback_prices", "old_prices", "report_link_errors", "unread_documents"]);
+  });
+
+  it("finds nothing when prices are from yesterday and nobody used anything", async () => {
+    await addPrices(1);
+    expect(await problems()).toEqual([]);
+  });
+
+  it("finds old prices, also when there are none", async () => {
+    expect(await problems()).toEqual(["old_prices"]);
+    await addPrices(2);
+    expect(await problems()).toEqual(["old_prices"]);
+  });
+
+  it.each([
+    ["fallback_prices", [{ ...today, metric_name: "tool_signal", dim_1: "fallback_prices", dim_2: "calculate_zakat" }]],
+    ["chat_errors", [{ ...today, metric_name: "tool_call", dim_1: "add_asset", dim_2: "ok", count: 29 }, { ...today, metric_name: "tool_call", dim_1: "add_asset", dim_2: "error", count: 11, error_count: 11 }]],
+    ["unread_documents", [{ ...read, dim_2: "ok", count: 22 }, { ...read, dim_2: "google_error", count: 3, error_count: 3 }]],
+    ["report_link_errors", [{ ...open, dim_2: "open", count: 50 }, { ...open, dim_2: "error", count: 3, error_count: 3 }]],
+  ])("finds %s today, and not once it is two days ago", async (problem, counts) => {
+    await addPrices(0);
+    await db.exec("SAVEPOINT before");
+    await db.exec(add(...counts));
+    expect(await problems()).toEqual([problem]);
+    await db.exec("ROLLBACK TO before");
+    await db.exec(add(...counts.map(count => ({ ...count, event_date: day(2) }))));
+    expect(await problems()).toEqual([]);
+  });
+
+  it("ignores a high rate of only a few", async () => {
+    await addPrices(0);
+    await db.exec(add({ ...today, metric_name: "tool_call", dim_1: "add_asset", dim_2: "error", count: 39, error_count: 39 },
+      { ...read, dim_2: "google_error", count: 24, error_count: 24 }, { ...open, dim_2: "error", count: 2, error_count: 2 }));
+    expect(await problems()).toEqual([]);
   });
 });
