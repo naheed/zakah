@@ -61,6 +61,7 @@ curl https://api.anthropic.com/v1/messages \
 - Compare my zakat across Hanafi, Shafi'i and Bradford for $15,000 cash, $50,000 in long-term index funds and $5,000 in gold jewelry I wear.
 - What is the nisab today for Hanafi and Shafi'i?
 - How does the Maliki school treat jewelry and debts?
+- Calculate my zakat in pounds on £20,000 cash and £10,000 in long-term shares using the UK method.
 - Start a step-by-step zakat session. I have $20,000 in cash and $10,000 in gold coins.
 
 ## What you get back
@@ -79,8 +80,8 @@ The amounts are examples. Metal prices change daily, so your nisab will differ. 
 
 | Tool | What it does | Changes anything? |
 | --- | --- | --- |
-| `calculate_zakat` | Calculates zakat across cash, metals, investments, retirement accounts, real estate, business assets and debts. After a correction, also shows the earlier total, the difference and what changed | No |
-| `compare_madhabs` | Runs the same figures through 2 to 4 methodologies side by side | No |
+| `calculate_zakat` | Calculates zakat across cash, metals, investments, retirement accounts, real estate, business assets and debts. After a correction, also shows the earlier total, the difference and what changed | Adds an [anonymized usage record](#your-data) |
+| `compare_madhabs` | Runs the same figures through 2 to 4 methodologies side by side | Adds an [anonymized usage record](#your-data) |
 | `get_nisab_info` | Gives the nisab threshold for a methodology, in dollars or pounds | No |
 | `get_market_prices` | Gives the gold and silver prices used for the nisab, with their date | No |
 | `list_methodologies` | Lists the supported methodologies with their sources and their rules for worn jewelry, long-term investments, retirement accounts and debts | No |
@@ -95,7 +96,13 @@ ZakatFlow can't move money, make donations or connect to your bank.
 
 ### Methodologies
 
-Bradford (the default), Hanafi, Shafi'i, Maliki, Hanbali, AMJA, Al-Qaradawi and Tahir Anwar. Each one uses its own nisab standard, gold or silver, unless you ask for the other. The rules are published at [zakatflow.org/methodology](https://zakatflow.org/methodology).
+ZakatFlow has nine methods:
+
+- **Classical schools**: Hanafi, Shafi'i, Maliki and Hanbali
+- **Scholars**: Sheikh Joe Bradford (the default), Dr. Yusuf Al-Qaradawi and Imam Tahir Anwar
+- **Organizations**: AMJA, and a UK method that ZakatFlow wrote from guidance published by the National Zakat Foundation (NZF). NZF has not reviewed or endorsed it.
+
+Each one uses its own nisab standard, gold or silver, unless you ask for the other. The rules are published at [zakatflow.org/methodology](https://zakatflow.org/methodology).
 
 ## Your data
 
@@ -105,7 +112,7 @@ Bradford (the default), Hanafi, Shafi'i, Maliki, Hanbali, AMJA, Al-Qaradawi and 
 - A saved record can't be traced back to you, so ZakatFlow can't look it up or remove it.
 - A report link contains your figures, and anyone who has the link can see them, so share it with care. ZakatFlow doesn't store the report from the chat.
 - Links are encrypted and open for 90 days. To stop one earlier, open it and choose **Turn off the link**.
-- If you open a report on zakatflow.org while signed in, or sign in afterwards, it is saved to your ZakatFlow account, encrypted. If you are not signed in, it stays in your browser.
+- A report that you open on zakatflow.org stays in your browser, encrypted. It is added to your ZakatFlow account only if you save it.
 - Don't enter account numbers, passwords or government IDs. ZakatFlow never needs them.
 
 See the full [privacy policy](https://zakatflow.org/privacy) and [terms](https://zakatflow.org/terms).
