@@ -5,11 +5,11 @@
     "version": "1.2.2",
     "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official",
-    "description": "The Shafi'i school, with our own readings for modern assets. Jewelry in ordinary use is left out and debts are not taken off. Accessible retirement accounts count every year in full. Counting shares in full is ZakatFlow's reading.",
+    "description": "The Shafi'i school, with our own readings for modern assets. Jewelry in ordinary use is left out and debts are not taken off. Entered retirement balances count every year in full (leave out locked mandatory pensions you cannot access or direct). Counting shares in full is ZakatFlow's reading.",
     "ui_label": "Shafi'i",
     "ui_summary": "Debts are not taken off. Jewelry is left out.",
     "tier": "official",
-    "tooltip": "Shafi'i: jewelry left out, no debts taken off, and accessible retirement accounts counted every year in full.",
+    "tooltip": "Shafi'i: jewelry left out, no debts taken off, and entered retirement balances counted every year in full.",
     "reference": {
       "authority": "Al-Nawawi (Al-Majmu' Sharh al-Muhadhdhab), Al-Shirazi (Al-Muhadhdhab fi Fiqh al-Imam al-Shafi'i)"
     },
@@ -127,11 +127,11 @@
       "roth_contributions_rate": 1,
       "roth_earnings_follow_traditional": true,
       "distributions_always_zakatable": true,
-      "description": "Self-directed and accessible retirement accounts (such as a vested 401(k) or IRA) count every year on the full vested balance, without deducting unincurred taxes or penalties. Locked mandatory pensions that you cannot access or direct are exempt until received.",
+      "description": "This calculator counts 100% of every vested retirement balance you enter, at any age, without deducting unincurred taxes or penalties, and does not filter by withdrawal restrictions. This follows contemporary Shafi'i and OIC rulings for self-directed or accessible accounts (such as a vested 401(k) or IRA). If you hold a locked mandatory pension that you cannot access or direct, leave it out when entering your balances; contemporary Shafi'i bodies rule those wait until receipt.",
       "scholarly_basis": "OIC International Islamic Fiqh Academy Resolution No. 143 (1/16) (https://iifa-aifi.org/en/32897.html), Jordan's General Iftaa' Department (fatwas 3253, https://www.aliftaa.jo/research-fatwas/3253, and 3320, https://www.aliftaa.jo/research-fatwa-english/3320/Zakah-on-Severance-Pay-Retirement-and-Savings-Compensation-), and Malaysia's Federal Territories Mufti Office (Pejabat Mufti Wilayah Persekutuan, Al-Kafi 2030, May 2025, https://muftiwp.gov.my/ms/artikel/al-kafi-li-al-fatawi/6243) rule that dedicated retirement accounts the employee can access or direct (like KWSP Account 3 or a vested self-directed 401(k)) have complete ownership (milk tamm) and are zakatable every year. SeekersGuidance (Shaykh Irshaad Sedick, https://seekersguidance.org/answers/zakat/should-i-pay-zakat-on-a-401k-retirement-plan/) likewise advises paying every year on a 401(k). For locked mandatory pensions (such as CPF or KWSP Accounts 1-2), contemporary Shafi'i state bodies — Singapore MUIS (2014 fatwa overturning its 1986 past-years arrears fatwa, https://www.muis.gov.sg/resources/khutbah-and-religious-advice/fatwa/fatwa-on-cpf-savings--english/), Malaysia JAKIM/Mufti WP, Jordan Iftaa', Egypt Dar al-Ifta (fatwa 24319 citing Al-Nawawi's Al-Majmu' 5/365, https://www.dar-alifta.org/ar/fatwa/details/24319), and Indonesia BAZNAS — rule no Zakat while locked and no back-Zakat for prior years.",
-      "tooltip": "Accessible retirement accounts count every year on the full vested balance. Locked pensions wait until receipt.",
+      "tooltip": "Counts 100% of every entered retirement balance every year. Leave out locked mandatory pensions you cannot access or direct.",
       "guidance": {
-        "why": "When you own a retirement account and can direct its investments or withdraw from it, it meets complete ownership and counts every year, without deducting unincurred taxes or penalties. Locked mandatory pensions that you cannot access or control wait until you receive them, with no back-Zakat for past years.",
+        "why": "When you own a retirement account and can direct its investments or withdraw from it, it meets complete ownership and counts every year in full, without deducting unincurred taxes or penalties. Because this calculator counts the full balance of any retirement account you enter and does not ask whether withdrawals are restricted, leave out locked mandatory pensions that you cannot access or direct; contemporary Shafi'i bodies rule they wait until receipt, with no back-Zakat for past years.",
         "sources": [
           {
             "title": "OIC International Islamic Fiqh Academy, Resolution No. 143 (1/16) (Dubai, 2005)",
