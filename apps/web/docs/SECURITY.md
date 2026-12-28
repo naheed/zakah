@@ -131,7 +131,7 @@ Plaid `access_tokens` allow withdrawal of data and are treated as critical secre
 
 A share in `zakat_calculation_shares` holds a copy of one report, encrypted with its own AES-256-GCM key.
 
-- **Key:** Only in the link that the owner sends, after the `#`, which browsers don't send to a server. A script at the top of `index.html` moves it to `localStorage` before other scripts load. The owner's copy of the key is in `encrypted_symmetric_key`, locked with the key that encrypts their reports
+- **Key:** In the link that the owner sends, after the `#`, which browsers don't send to a server. A script at the top of `index.html` moves it to `localStorage` before other scripts load. The owner's copy of the key is in `encrypted_symmetric_key`, locked with the key that encrypts their reports. In Managed Mode we store that key, so someone with full access to the database could read the copy. In Sovereign Mode, they could not
 - **Access:** Row Level Security returns the row only to the owner and to the recipient's confirmed email address. Recipients can read and remove a share, not change it. Owners can change only the encrypted copy and its locked key
 - **Code:** `src/lib/reportShares.ts`
 

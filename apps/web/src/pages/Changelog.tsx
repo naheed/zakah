@@ -55,7 +55,7 @@ const RELEASES: Release[] = [
         added: [
             "529 plans: The retirement page has a box for the plans that you own",
             "Our reading: \"Why?\" and the Methodology page say which part of a rule is our own reading, and not a published ruling",
-            "Share a report: Send a saved report to your spouse. The key is only in the link, so we can't read it",
+            "Share a report: Send a saved report to your spouse. It opens only with the link and their Google email address",
             "In ChatGPT and Claude: You can use the UK method and calculate in pounds. Report links are encrypted, stop opening after 90 days, and can be turned off",
             "UK pension statements: The calculator can read the statement of a workplace pension, a personal pension or a SIPP"
         ],

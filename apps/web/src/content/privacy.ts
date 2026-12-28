@@ -278,7 +278,7 @@ export const privacySections: SectionContent[] = [
                 content: "You can share a report that is saved in your account with another person, such as your spouse:",
                 listItems: [
                     "You enter their email address and get a link to send them. We do not send them an email",
-                    "Your browser encrypts a copy of the report for them. The key is in the link, in a part that browsers do not send to us, so we cannot read the copy",
+                    "Your browser encrypts a copy of the report for them. The key is in the link, in a part that browsers do not send to us. So that you can copy the link again, we also store that key, locked with your account's key. Section 6.2 says who holds your account's key. If we keep it for you, we could technically read the copy. We don't. If only you hold it, we cannot",
                     "To open it, they need the link and must sign in with the email address you entered. Their browser then keeps the key until they sign out or clear it",
                     "They see the name of the report, its amounts and your email address. They can read and download it, but not change it",
                     "When you change the report, your browser updates their copy",
