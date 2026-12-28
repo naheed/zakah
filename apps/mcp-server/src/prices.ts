@@ -7,16 +7,28 @@
  * (at your option) any later version.
  */
 
-import { GOLD_PRICE_PER_OUNCE, GRAMS_PER_OUNCE, SILVER_PRICE_PER_OUNCE } from '@zakatflow/core';
+import { GRAMS_PER_OUNCE } from '@zakatflow/core';
+import { z } from 'zod';
+import { countryOf, CURRENCIES, DEFAULT_CURRENCY, formatMoney } from './currency.js';
 import { getSupabase } from './supabase.js';
 
-/** Gold and silver prices in USD per troy ounce. */
+/** Gold and silver prices per troy ounce in one currency. */
 export interface MetalPrices {
     gold: number;
     silver: number;
     /** UTC date the prices are from (YYYY-MM-DD), or null for the built-in fallback. */
     asOf: string | null;
+    /** ISO 4217 code. Left out means US dollars. */
+    currency?: string;
 }
+
+/** The prices as the tools return them. */
+export const metalPricesSchema = z.object({
+    gold: z.number(),
+    silver: z.number(),
+    asOf: z.string().nullable(),
+    currency: z.string().optional(),
+});
 
 const REFRESH_MS = 60 * 60 * 1000;
 const RETRY_MS = 60 * 1000;
@@ -24,51 +36,76 @@ const TIMEOUT_MS = 3000;
 /** Covers weekends and market holidays. */
 const STALE_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
 
-const FALLBACK: MetalPrices = {
-    gold: GOLD_PRICE_PER_OUNCE,
-    silver: SILVER_PRICE_PER_OUNCE,
-    asOf: null,
+interface PriceRow {
+    date: string;
+    gold_price: number | string;
+    silver_price: number | string;
+    /** The same prices in other currencies, by lowercase code. */
+    meta?: Record<string, unknown> | null;
+}
+
+const fallback = (currency: string): MetalPrices => {
+    const { gold, silver } = countryOf(currency).currency.backup_prices;
+    return { gold, silver, asOf: null, currency };
 };
 
-let current = FALLBACK;
+let current = new Map<string, MetalPrices>();
 let refreshAt = 0;
 
-async function fetchLatest(): Promise<MetalPrices | null> {
+function read(prices: unknown, date: string, currency: string): MetalPrices | undefined {
+    const { gold_price, silver_price } = (prices ?? {}) as Partial<PriceRow>;
+    const gold = Number(gold_price);
+    const silver = Number(silver_price);
+    return gold > 0 && silver > 0 ? { gold, silver, asOf: String(date), currency } : undefined;
+}
+
+/**
+ * The newest prices in each currency, never converted. Like the website, this reads only the newest row, even if
+ * it has no quote in a currency. Another price would give a report a different nisab from the chat.
+ */
+async function fetchLatest(): Promise<Map<string, MetalPrices>> {
     const supabase = getSupabase();
-    if (!supabase) return null;
+    if (!supabase) return new Map();
 
     const { data, error } = await supabase
         .from('nisab_values')
-        .select('date, gold_price, silver_price')
+        .select('date, gold_price, silver_price, meta')
         .lte('date', new Date().toISOString().slice(0, 10))
         .order('date', { ascending: false })
         .limit(1)
-        .abortSignal(AbortSignal.timeout(TIMEOUT_MS))
-        .maybeSingle();
+        .abortSignal(AbortSignal.timeout(TIMEOUT_MS));
     if (error) throw new Error(error.message);
-    if (!data) return null;
+    const [row] = (data ?? []) as PriceRow[];
+    if (!row) return new Map();
+    if (!read(row, row.date, 'USD')) throw new Error('Invalid price row');
 
-    const gold = Number(data.gold_price);
-    const silver = Number(data.silver_price);
-    if (!(gold > 0 && silver > 0)) throw new Error('Invalid price row');
-    return { gold, silver, asOf: String(data.date) };
+    return new Map(CURRENCIES.flatMap(currency => {
+        const prices = read(currency === 'USD' ? row : row.meta?.[currency.toLowerCase()], row.date, currency);
+        return prices ? [[currency, prices] as const] : [];
+    }));
 }
 
 /**
  * Latest prices from the table the web app uses, cached for an hour.
  * If they can't be fetched, returns the last known prices, or the built-in ones.
  */
-export async function getMetalPrices(): Promise<MetalPrices> {
-    if (Date.now() < refreshAt) return current;
-    try {
-        const latest = await fetchLatest();
-        if (latest) current = latest;
-        refreshAt = Date.now() + (latest ? REFRESH_MS : RETRY_MS);
-    } catch (e) {
-        console.error('[Prices] Could not fetch metal prices:', (e as Error).message);
-        refreshAt = Date.now() + RETRY_MS;
+export async function getMetalPrices(currency = DEFAULT_CURRENCY): Promise<MetalPrices> {
+    if (Date.now() >= refreshAt) {
+        try {
+            const latest = await fetchLatest();
+            if (latest.size) current = latest;
+            refreshAt = Date.now() + (latest.size ? REFRESH_MS : RETRY_MS);
+        } catch (e) {
+            console.error('[Prices] Could not fetch metal prices:', (e as Error).message);
+            refreshAt = Date.now() + RETRY_MS;
+        }
     }
-    return current;
+    return current.get(currency) ?? fallback(currency);
+}
+
+/** Our usage totals are in dollars. Gold costs the same everywhere, so its two prices give the exchange rate, as on the website. */
+export async function toDollars(amount: number, { gold, currency = 'USD' }: MetalPrices): Promise<number> {
+    return currency === 'USD' ? amount : amount * ((await getMetalPrices('USD')).gold / gold);
 }
 
 export const perGram = (perOunce: number): number => perOunce / GRAMS_PER_OUNCE;
@@ -81,8 +118,9 @@ export function priceFreshness(asOf: string | null): 'current' | 'stale' | 'fall
 }
 
 /** One line telling the reader which prices were used and how current they are. */
-export function describePrices({ gold, silver, asOf }: MetalPrices): string {
-    const prices = `Gold $${gold.toFixed(2)}/oz, Silver $${silver.toFixed(2)}/oz`;
+export function describePrices({ gold, silver, asOf, currency }: MetalPrices): string {
+    const show = (price: number) => formatMoney(price, currency, { fixed: true });
+    const prices = `Gold ${show(gold)}/oz, Silver ${show(silver)}/oz`;
     const freshness = priceFreshness(asOf);
     if (freshness === 'fallback') return `${prices} (approximate built-in prices; current prices are unavailable)`;
     if (freshness === 'stale') {
@@ -93,6 +131,6 @@ export function describePrices({ gold, silver, asOf }: MetalPrices): string {
 
 /** Reset the cache (used for testing). */
 export function resetPrices(): void {
-    current = FALLBACK;
+    current = new Map();
     refreshAt = 0;
 }

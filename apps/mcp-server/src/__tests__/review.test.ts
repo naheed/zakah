@@ -5,6 +5,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { calculateZakat } from '@zakatflow/core';
 import { createMcpServer } from '../app.js';
 import type { breakdownSchema } from '../tools/explanation.js';
+import { currencyArgs } from './helpers/client.js';
 import { financialFields, MADHAB_IDS, toFormData, type FinancialInput } from '../tools/financial_input.js';
 import { describeAdjustments, describeInputs, reviewInputs, reviewSchema, type Review } from '../tools/review.js';
 import type { z } from 'zod';
@@ -46,6 +47,7 @@ describe('review data', () => {
         expect(estimate.review).toEqual({
             version: 1,
             methodologyBasis: 'requested',
+            currencyBasis: 'assumed',
             inputs: [
                 { id: 'cash', label: 'Cash', kind: 'asset', value: 25000, unit: 'usd' },
                 { id: 'stocks', label: 'Passive stocks', kind: 'asset', value: 40000, unit: 'usd' },
@@ -82,7 +84,7 @@ describe('review data', () => {
     it('labels exactly the amounts that are asked for by the month as monthly', () => {
         const monthly = Object.entries(financialFields).filter(([, field]) => /ONE month/.test(field.description ?? '')).map(([id]) => id);
         expect(monthly).toEqual(['monthly_mortgage', 'student_loans', 'living_expenses']);
-        const everyAmount = Object.fromEntries(Object.keys(financialFields).map(id => [id, 100])) as unknown as FinancialInput;
+        const everyAmount = Object.fromEntries(Object.keys(financialFields).filter(id => id !== 'currency').map(id => [id, 100])) as unknown as FinancialInput;
         const labelled = reviewInputs(everyAmount).inputs.filter(item => item.unit === 'usd_per_month').map(item => item.id);
         expect(labelled).toEqual(monthly);
     });
@@ -132,11 +134,11 @@ describe('review data', () => {
 
     it('stays small and keeps field names out of the text result, even with every field and four methods', async () => {
         const amounts = Object.fromEntries(Object.keys(financialFields)
-            .filter(field => !['over_59_half', 'first_retirement_access_year', 'gold_karat', 'bad_debt_years', 'plan_529_growth', 'gold_grams', 'silver_grams', 'retirement_total'].includes(field))
+            .filter(field => !['currency', 'over_59_half', 'first_retirement_access_year', 'gold_karat', 'bad_debt_years', 'plan_529_growth', 'gold_grams', 'silver_grams', 'retirement_total'].includes(field))
             .map((field, index) => [field, 1234.56 + index]));
-        const { content, text } = await call('compare_madhabs', { ...amounts, methodologies: ['hanafi', 'bradford', 'shafii', 'amja'] });
+        const { content, text } = await call('compare_madhabs', { ...amounts, currency: 'USD', methodologies: ['hanafi', 'bradford', 'shafii', 'amja'] });
         const size = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).length;
-        expect(size(content.review)).toBeLessThan(4096);
+        expect(size(content.review)).toBeLessThan(4608);
         expect(size(content.review)).toBeLessThan(size(content) / 4);
         expect(text).not.toMatch(/provenance|qualifiers|usd_per_month/);
         const typical = await call('compare_madhabs', { cash: 25000, stocks: 40000, loans: 3000, methodologies: ['hanafi', 'bradford', 'shafii', 'amja'] });
@@ -184,16 +186,16 @@ describe('review data', () => {
     });
 
     it.each(MADHAB_IDS)('joins every entered asset to the breakdown and leaves the engine result alone: %s', async madhab => {
-        const fields = Object.keys(financialFields).filter(field => !['over_59_half', 'first_retirement_access_year', 'gold_karat', 'bad_debt_years', 'plan_529_growth'].includes(field));
+        const fields = Object.keys(financialFields).filter(field => !['currency', 'over_59_half', 'first_retirement_access_year', 'gold_karat', 'bad_debt_years', 'plan_529_growth'].includes(field));
         for (const field of fields) {
-            const input = { cash: 12345.67, [field]: 123.45 };
+            const input = { ...currencyArgs(madhab, field), cash: 12345.67, [field]: 123.45 };
             const estimate = await calculate({ ...input, madhab });
             const engine = calculateZakat(toFormData(input, prices, madhab), prices.silver, prices.gold);
             expect([estimate.zakatDue, estimate.netZakatableWealth, estimate.totalLiabilities], field)
                 .toEqual([engine.zakatDue, engine.netZakatableWealth, engine.totalLiabilities]);
             for (const item of estimate.review.inputs) {
                 expect(item.label, field).not.toBe(item.id);
-                const match = estimate.breakdown.items.find(other => other.id === item.id);
+                const match = [...estimate.breakdown.items, ...estimate.breakdown.unassessed ?? []].find(other => other.id === item.id);
                 if (item.kind === 'deduction') expect(match, field).toBeUndefined();
                 else expect(match?.label, field).toBe(item.label);
             }

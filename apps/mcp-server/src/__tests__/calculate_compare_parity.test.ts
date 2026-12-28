@@ -3,7 +3,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createMcpServer } from '../app.js';
 import { MADHAB_IDS } from '../tools/financial_input.js';
-import { readReportLink } from './helpers/client.js';
+import { METHOD_GROUPS, readReportLink } from './helpers/client.js';
 
 type Args = Record<string, unknown>;
 type ToolResult = { isError?: boolean; content: { text: string }[]; structuredContent: Record<string, never> };
@@ -15,18 +15,20 @@ let client: Client;
 const call = async (name: string, args: Args) =>
     (await client.callTool({ name, arguments: args })) as unknown as ToolResult;
 
+/** Named, because the UK method is never assumed to be in dollars. */
+const inDollars = (args: Args) => ({ currency: 'USD', ...args });
+
 /** Zakat, assets and debts per methodology, from one calculate_zakat call each. */
 async function calculated(args: Args) {
     return Object.fromEntries(await Promise.all(METHODOLOGIES.map(async (madhab) => {
-        const { zakatDue, totalAssets, totalLiabilities, nisab } = (await call('calculate_zakat', { ...args, madhab })).structuredContent;
+        const { zakatDue, totalAssets, totalLiabilities, nisab } = (await call('calculate_zakat', { ...inDollars(args), madhab })).structuredContent;
         return [madhab, { zakatDue, totalAssets, totalLiabilities, nisab }];
     })));
 }
 
 /** The same figures from compare_madhabs, which takes at most four methodologies at a time. */
 async function compared(args: Args) {
-    const groups = [METHODOLOGIES.slice(0, 4), METHODOLOGIES.slice(4)];
-    const results = await Promise.all(groups.map((methodologies) => call('compare_madhabs', { ...args, methodologies })));
+    const results = await Promise.all(METHOD_GROUPS.map((methodologies) => call('compare_madhabs', { ...inDollars(args), methodologies })));
     return Object.fromEntries(results.flatMap(({ structuredContent }) =>
         (structuredContent.comparisons as { methodologyId: string; zakatDue: number; totalAssets: number; totalLiabilities: number; nisab: number }[])
             .map(({ methodologyId, zakatDue, totalAssets, totalLiabilities, nisab }) => [methodologyId, { zakatDue, totalAssets, totalLiabilities, nisab }])));

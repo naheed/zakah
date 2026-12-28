@@ -81,11 +81,11 @@ The amounts are examples. Metal prices change daily, so your nisab will differ. 
 | --- | --- | --- |
 | `calculate_zakat` | Calculates zakat across cash, metals, investments, retirement accounts, real estate, business assets and debts. After a correction, also shows the earlier total, the difference and what changed | No |
 | `compare_madhabs` | Runs the same figures through 2 to 4 methodologies side by side | No |
-| `get_nisab_info` | Gives the nisab threshold in USD for a methodology | No |
+| `get_nisab_info` | Gives the nisab threshold for a methodology, in dollars or pounds | No |
 | `get_market_prices` | Gives the gold and silver prices used for the nisab, with their date | No |
 | `list_methodologies` | Lists the supported methodologies with their sources and their rules for worn jewelry, long-term investments, retirement accounts and debts | No |
 | `get_agent_protocol` | Gives a methodology's rules for each asset and debt type, with the scholarly basis where one is recorded | No |
-| `parse_blob_input` | Picks dollar amounts out of notes you paste. Check them before you calculate | No |
+| `parse_blob_input` | Picks amounts in dollars or pounds out of notes you paste. Check them before you calculate | No |
 | `create_report_link` | Creates a link to the full report on zakatflow.org | No |
 | `view_legal` | Summarizes the privacy policy or terms | No |
 | `start_session` | Starts a temporary step-by-step calculation | Creates a session that expires 30 minutes after the last change |
@@ -120,7 +120,7 @@ See the full [privacy policy](https://zakatflow.org/privacy) and [terms](https:/
 | "This report link has expired" | Links open for 90 days. Ask Claude for a new one. |
 | "This report link doesn't work" | It is an older link, or part of it is missing. Ask Claude for a new one, or open it from the card. |
 | "Too many requests" | Wait a minute and try again. |
-| An amount is rejected | Amounts must be zero or more, in US dollars. Enter debts as positive numbers. |
+| An amount is rejected | Amounts must be zero or more, in US dollars or pounds, with one currency for each estimate. Enter debts as positive numbers. |
 | Claude asks a question before it calculates | Some amounts are treated differently depending on the details. Say whether stocks are long-term or actively traded, whether gold is jewelry you wear or coins and bars, and which debts are due now. |
 | Claude doesn't use ZakatFlow | Check that it is turned on in **+ > Connectors**, or ask for it by name. |
 

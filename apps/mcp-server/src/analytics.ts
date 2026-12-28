@@ -47,6 +47,7 @@ export interface Estimate {
     isCorrection?: boolean;
     /** Our own check of the live server */
     isTest?: boolean;
+    /** In US dollars, whatever currency the estimate was in, because the totals add them up */
     totalAssets: number;
     zakatDue: number;
     /** Left out for a comparison, which is not a choice */
@@ -94,4 +95,4 @@ export async function countEstimate(estimate: Estimate): Promise<void> {
 }
 
 /** For tool descriptions, so that counting is never a hidden side effect. */
-export const COUNTING_NOTICE = "ZakatFlow adds an anonymized record to its usage statistics, normally once per conversation and day: total assets to the nearest $1,000, zakat due to the nearest $100, the date and time, the assistant used and a one-way code that prevents double counting. Apart from that record, it adds the method of an estimate and whether the nisab was reached to totals for the month. It does not save the exact amounts.";
+export const COUNTING_NOTICE = "ZakatFlow adds an anonymized record to its usage statistics, normally once per conversation and day: total assets to the nearest $1,000 and zakat due to the nearest $100, both in US dollars, the date and time, the assistant used and a one-way code that prevents double counting. Apart from that record, it adds the method of an estimate and whether the nisab was reached to totals for the month. It does not save the exact amounts.";

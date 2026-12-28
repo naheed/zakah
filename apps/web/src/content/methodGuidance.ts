@@ -32,6 +32,7 @@ export function getRuleText({ thresholds, assets, liabilities }: ZakatMethodolog
         case 'liquid-assets': return assets.cash;
         case 'investments': return { ...investments.passive_investments, guidance: investments.guidance };
         case 'retirement': return assets.retirement;
+        case 'education-savings': return assets.education_savings ?? {};
         case 'precious-metals': return { ...precious_metals.jewelry, guidance: precious_metals.guidance };
         case 'crypto': return assets.crypto;
         case 'real-estate': return assets.real_estate;

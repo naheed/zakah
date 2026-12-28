@@ -10,7 +10,7 @@
 
 ### 1.1 Objective
 
-ZakatFlow is an open-source, privacy-first Zakat calculation platform. It transforms Zakat calculation from a simple form-based calculator into a comprehensive, methodology-aware system supporting 8 scholarly methodologies via the **Zakat Methodology Configuration Standard (ZMCS)**.
+ZakatFlow is an open-source, privacy-first Zakat calculation platform. It transforms Zakat calculation from a simple form-based calculator into a comprehensive, methodology-aware system supporting nine scholarly methodologies via the **Zakat Methodology Configuration Standard (ZMCS)**.
 
 ### 1.2 High-Level Goals
 
@@ -103,7 +103,7 @@ The calculation engine is powered by ZMCS `v1.1.0` (backward-compatible with `1.
 **Key properties of ZMCS:**
 - **60+ configurable parameters** covering every calculation decision point
 - **Rich documentation fields** (`description`, `scholarly_basis`) embedded in each section
-- **8 shipped presets**: Hanafi, Shafi'i, Maliki, Hanbali, Sheikh Joe Bradford, AMJA, Imam Tahir Anwar, Dr. Al-Qaradawi
+- **9 shipped presets**: three follow a scholar (Sheikh Joe Bradford, Imam Tahir Anwar, Dr. Al-Qaradawi), two an organization (AMJA, and the UK method based on NZF's published guidance) and four a classical school (Hanafi, Shafi'i, Maliki, Hanbali). `meta.follows` in each preset says which
 - **Extensible**: Any scholar or institution can author a new preset
 
 ### 4.2 Pipeline Design

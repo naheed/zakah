@@ -4,6 +4,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { getOurReadings, ZAKAT_PRESETS } from '@zakatflow/core';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { currencyArgs, METHOD_GROUPS } from './helpers/client.js';
 import { MADHAB_IDS } from '../tools/financial_input.js';
 
 vi.mock('../prices.js', async (original) => ({
@@ -36,13 +37,13 @@ async function call(name: string, args: Record<string, unknown> = {}) {
 
 /** How much of $100,000 in one field a method counts. */
 async function counted(madhab: string, field: string): Promise<number> {
-    const { data } = await call('calculate_zakat', { cash: 0, [field]: 100000, madhab });
+    const { data } = await call('calculate_zakat', { ...currencyArgs(madhab), cash: 0, [field]: 100000, madhab });
     return data.breakdown.items.find((item: { id: string }) => item.id === field).counted;
 }
 
 describe('worn jewelry in the input descriptions', () => {
     it.each(['calculate_zakat', 'compare_madhabs'].flatMap((tool) => ['gold_jewelry', 'silver_jewelry'].map((field) => [tool, field])))(
-        '%s %s names all eight methods as the calculator treats them', async (name, field) => {
+        '%s %s names every method as the calculator treats them', async (name, field) => {
             const { tools } = await client.listTools();
             const { description } = (tools.find((tool) => tool.name === name)!.inputSchema.properties as Record<string, { description: string }>)[field];
             const [, full, none] = description.match(/Counted in full by ([^.]+)\. Not counted by ([^.]+)\./)!;
@@ -56,7 +57,7 @@ describe('list_methodologies', () => {
     it('gives every method the rules people compare, and its source', async () => {
         const { data, text } = await call('list_methodologies');
         expect(data.methodologies.map((m: { id: string }) => m.id).sort()).toEqual([...MADHAB_IDS].sort());
-        for (const { id, rules, source } of data.methodologies) {
+        for (const { id, rules, source, follows } of data.methodologies) {
             const { assets, liabilities, meta } = ZAKAT_PRESETS[id];
             expect(rules).toEqual({
                 worn_jewelry: assets.precious_metals.jewelry.description,
@@ -64,6 +65,7 @@ describe('list_methodologies', () => {
                 retirement_accounts: assets.retirement.description,
                 debts: liabilities.description,
             });
+            expect(follows).toBe(meta.follows);
             expect(source).toEqual(meta.reference);
             // Clients that ignore structured results need the same facts.
             expect(text).toContain(JSON.stringify(rules));
@@ -87,17 +89,19 @@ describe('list_methodologies', () => {
                 if (/locked/i.test(rules.retirement_accounts)) expect(rules.retirement_accounts, id).toMatch(/leave it out|does not filter/i);
             } else if (retirementCounted === 0) {
                 expect(rules.retirement_accounts, id).toMatch(/exempt under 59\.5/i);
+            } else if (currencyArgs(id).currency) {
+                expect(rules.retirement_accounts, id).toMatch(/pension.*27%/i);
             } else {
                 expect(rules.retirement_accounts, id).toMatch(/net|taxes.*penalties|penalties.*taxes/i);
             }
 
             // Debt wording must agree with whether loans and living expenses are deducted
-            const withLoans = (await call('calculate_zakat', { cash: 100000, loans: 5000, madhab: id })).data.totalLiabilities;
-            const withLiving = (await call('calculate_zakat', { cash: 100000, living_expenses: 3000, madhab: id })).data.totalLiabilities;
+            const withLoans = (await call('calculate_zakat', { currency: 'USD', cash: 100000, loans: 5000, madhab: id })).data.totalLiabilities;
+            const withLiving = (await call('calculate_zakat', { currency: 'USD', cash: 100000, living_expenses: 3000, madhab: id })).data.totalLiabilities;
             if (withLoans === 0) {
                 expect(rules.debts, id).toMatch(/no debt deduction/i);
             } else if (withLiving === 0) {
-                expect(rules.debts, id).toMatch(/living expenses.*not/i);
+                expect(rules.debts, id).toMatch(/living (?:expenses|costs).*not/i);
             } else {
                 expect(rules.debts, id).not.toMatch(/living expenses.*not/i);
             }
@@ -106,7 +110,7 @@ describe('list_methodologies', () => {
 
     it('names the rules that are our own reading, in every tool that explains a method', async () => {
         const { data } = await call('list_methodologies');
-        const compared = [MADHAB_IDS.slice(0, 4), MADHAB_IDS.slice(4)].map(methodologies => call('compare_madhabs', { cash: 10000, methodologies }));
+        const compared = METHOD_GROUPS.map(methodologies => call('compare_madhabs', { currency: 'USD', cash: 10000, methodologies }));
         const comparisons = (await Promise.all(compared)).flatMap(({ data: { comparisons } }) => comparisons);
         for (const id of MADHAB_IDS) {
             const expected = JSON.parse(JSON.stringify(getOurReadings(ZAKAT_PRESETS[id])));
@@ -143,22 +147,18 @@ describe('get_agent_protocol', () => {
     });
 });
 
-describe('the UK method, which is on the website only', () => {
-    it('is not described in the tool list or the instructions', async () => {
+describe('a method based on an organization\'s guidance', () => {
+    it('is never offered as the organization\'s own', async () => {
         const { tools } = await client.listTools();
-        expect(JSON.stringify(tools) + client.getInstructions()).not.toMatch(/nzf/i);
-        const { text, data } = await call('list_methodologies');
-        expect(text + JSON.stringify(data)).not.toMatch(/nzf/i);
-    });
-
-    it.each([
-        ['get_agent_protocol', { methodology_id: 'uk_nzf' }],
-        ['get_agent_protocol', { methodology_id: ZAKAT_PRESETS.uk_nzf.meta.id }],
-        ['get_nisab_info', { methodology_id: 'uk_nzf' }],
-        ['calculate_zakat', { cash: 10000, madhab: 'uk_nzf' }],
-        ['compare_madhabs', { cash: 10000, methodologies: ['bradford', 'uk_nzf'] }],
-    ])('is refused by %s %o', async (name, args) => {
-        expect((await call(name, args)).isError).toBe(true);
+        for (const name of ['calculate_zakat', 'compare_madhabs', 'start_session']) {
+            expect(JSON.stringify(tools.find((tool) => tool.name === name)!.inputSchema), name).toContain('has not reviewed or endorsed it');
+        }
+        const { data } = await call('list_methodologies');
+        const { name, description, follows } = data.methodologies.find((m: { id: string }) => m.id === 'uk_nzf');
+        expect(follows).toBe('organization');
+        expect(name).toContain('based on');
+        expect(description).toContain('NZF has not reviewed or endorsed this version');
+        expect((await call('get_agent_protocol', { methodology_id: 'uk-nzf-guidance-v1' })).text).toContain('NZF has not reviewed or endorsed this version');
     });
 });
 

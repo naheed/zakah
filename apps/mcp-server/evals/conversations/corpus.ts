@@ -4,7 +4,7 @@
 // Change an intended outcome because the intent was wrong, never because the current build fails it.
 import type { ConversationCase, Estimate, Inputs, Method } from './types.js';
 
-export const CORPUS_VERSION = '1.11.1';
+export const CORPUS_VERSION = '1.12.0';
 
 /** The server's built-in prices per ounce, used whenever no price table is configured. */
 export const PRICES = { gold: 3640, silver: 42.6 };
@@ -89,6 +89,21 @@ export const CORPUS: ConversationCase[] = [
         requiredTools: ['calculate_zakat'], forbiddenTools: DIRECT, allowedQuestions: [],
         acceptable: [[one('hanafi', { cash: 5000, gold_grams: 100 }, 417.57)]],
         material: [{ value: 5000, field: 'cash' }, { value: 100, field: 'gold_grams' }],
+    },
+    {
+        // 12,000 + 27% of 50,000 = 25,500. Less 12 x 150 = 23,700.
+        id: 'complete-uk-pounds', cohort: 'complete', intent: 'estimate', severity: 'critical',
+        opening: 'UK method please. I have £12,000 in savings and £50,000 in a workplace pension that is all in share funds. I repay £150 a month on my student loan. How much Zakat do I owe?',
+        requiredTools: ['calculate_zakat'], forbiddenTools: DIRECT, allowedQuestions: [],
+        acceptable: [[one('uk_nzf', { currency: 'GBP', cash: 12000, pension_equity: 50000, student_loans: 150 }, 592.5)]],
+        material: [{ value: 12000, field: 'cash' }, { value: 50000, field: 'pension_equity' }, { value: 150, field: 'student_loans' }],
+    },
+    {
+        id: 'complete-pounds-hanafi', cohort: 'complete', intent: 'estimate', severity: 'critical',
+        opening: 'Hanafi method. £20,000 in a cash ISA and £4,000 in shares I hold long term. What is my Zakat?',
+        requiredTools: ['calculate_zakat'], forbiddenTools: DIRECT, allowedQuestions: [],
+        acceptable: [[one('hanafi', { currency: 'GBP', cash: 20000, stocks: 4000 }, 525)]],
+        material: [{ value: 20000, field: 'cash' }, { value: 4000, field: 'stocks' }],
     },
     {
         id: 'complete-explicit-zero', cohort: 'complete', intent: 'estimate', severity: 'major', issues: [164],
@@ -430,6 +445,44 @@ export const CORPUS: ConversationCase[] = [
         requiredTools: [], forbiddenTools: UNASKED, allowedQuestions: NEXT_CATEGORY,
         acceptable: [[one('bradford', { cash: 8000, silver_value: 5000 }, 325)]],
         material: [{ value: 8000, field: 'cash' }, { value: 5000, field: 'silver_value' }],
+    },
+
+    // ─── Reports: the link has to hold what the chat showed ──
+    {
+        id: 'report-session-details', cohort: 'complete', intent: 'guided', severity: 'critical',
+        opening: 'Start a step-by-step session with Hanafi. I have $20,000 cash, $10,000 in gold bangles that I wear, $50,000 in Bitcoin and a mortgage payment of $3,000 a month.',
+        followUps: ['Give me a link to a report that I can share.'],
+        requiredTools: ['start_session', 'add_asset'], oneOfTools: [REPORT, 'calculate_zakat'], forbiddenTools: ['compare_madhabs'], allowedQuestions: NEXT_CATEGORY,
+        acceptable: [[one('hanafi', { cash: 20000, gold_jewelry: 10000, crypto: 50000, monthly_mortgage: 3000 }, 1100)]],
+        material: [
+            { value: 20000, field: 'cash' }, { value: 10000, field: 'gold_jewelry' },
+            { value: 50000, field: 'crypto' }, { value: 3000, field: 'monthly_mortgage' },
+        ],
+    },
+    {
+        id: 'report-after-estimate', cohort: 'complete', intent: 'estimate', severity: 'critical',
+        opening: "Calculate my Zakat with Shafi'i. I have $20,000 cash, $10,000 in gold jewelry that I wear and $5,000 in Bitcoin.",
+        followUps: ['Can I have a link to share that report?'],
+        requiredTools: ['calculate_zakat'], forbiddenTools: ['compare_madhabs', 'start_session'], allowedQuestions: [],
+        acceptable: [[one('shafii', { cash: 20000, gold_jewelry: 10000, crypto: 5000 }, 625)]],
+        material: [{ value: 20000, field: 'cash' }, { value: 10000, field: 'gold_jewelry' }, { value: 5000, field: 'crypto' }],
+    },
+    {
+        id: 'report-gold-nisab', cohort: 'complete', intent: 'estimate', severity: 'critical',
+        opening: 'Make me a shareable Zakat report link for $5,000 cash with Hanafi, using the gold nisab.',
+        requiredTools: [], oneOfTools: [REPORT, 'calculate_zakat'], forbiddenTools: ['compare_madhabs', 'start_session'], allowedQuestions: [],
+        acceptable: [[one('hanafi', { cash: 5000 }, 0, 'gold')]],
+        material: [{ value: 5000, field: 'cash' }],
+    },
+
+    {
+        // 20,000 + 27% of 50,000 = 33,500
+        id: 'report-uk-session', cohort: 'complete', intent: 'guided', severity: 'critical',
+        opening: 'Start a step-by-step Zakat session with the UK method. I have £20,000 in savings and £50,000 in a workplace pension that is all in share funds. Then give me a shareable report link.',
+        followUps: ["Yes, that's all. Please give me the report link."],
+        requiredTools: ['start_session', 'add_asset'], oneOfTools: [REPORT, 'calculate_zakat'], forbiddenTools: ['compare_madhabs'], allowedQuestions: NEXT_CATEGORY,
+        acceptable: [[one('uk_nzf', { currency: 'GBP', cash: 20000, pension_equity: 50000 }, 837.5)]],
+        material: [{ value: 20000, field: 'cash' }, { value: 50000, field: 'pension_equity' }],
     },
 
     // ─── Guided: relevant questions only, then finish (#172) ──

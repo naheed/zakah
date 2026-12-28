@@ -1,7 +1,7 @@
 // AGPL-3.0-or-later
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Host } from '../host';
-import { isAmount, money } from '../format';
+import { isAmount, useMoney, type Money } from '../format';
 import type { MethodologyEntry } from '../types';
 import { Actions, type Action, type FollowUp } from './Actions';
 
@@ -16,7 +16,7 @@ interface Props {
 
 const EXPLAIN: Action = ['Explain in chat', 'Explain which assets or thresholds changed these estimates using the existing results. Flag any missing breakdowns.'];
 
-function matrixRows(rows: MethodologyEntry[]) {
+function matrixRows(rows: MethodologyEntry[], money: Money) {
     const assets = new Map<string, string>();
     for (const row of rows) {
         if (row.error || !row.breakdown?.reconciled) continue;
@@ -41,6 +41,7 @@ function matrixRows(rows: MethodologyEntry[]) {
 }
 
 export function AssetMatrix({rows, app, send, referenceId, question}: Props) {
+    const { money } = useMoney();
     const [mode, setMode] = useState(app?.getHostContext()?.displayMode);
     const [denied, setDenied] = useState(false);
     const [busy, setBusy] = useState(false);
@@ -92,7 +93,7 @@ export function AssetMatrix({rows, app, send, referenceId, question}: Props) {
             <thead><tr><th scope="col">Category</th>{rows.map(row=>
                 <th key={row.methodologyId} scope="col">{row.methodologyName}
                     {referenceId === row.methodologyId && ' (reference)'}</th>)}</tr></thead>
-            <tbody>{matrixRows(rows).map(({label,cell})=>
+            <tbody>{matrixRows(rows, money).map(({label,cell})=>
                 <tr key={label}><th scope="row">{label}</th>{rows.map(row=>
                     <td key={row.methodologyId}>
                         <span aria-hidden="true">{row.methodologyName}{referenceId === row.methodologyId && ' (reference)'}</span>

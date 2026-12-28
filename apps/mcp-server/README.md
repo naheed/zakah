@@ -1,6 +1,6 @@
 # ZakatFlow MCP Server
 
-An MCP (Model Context Protocol) server that lets ChatGPT, Claude and other AI assistants calculate Zakat with the same engine as zakatflow.org, under eight scholarly methodologies.
+An MCP (Model Context Protocol) server that lets ChatGPT, Claude and other AI assistants calculate Zakat with the same engine as zakatflow.org, under several scholarly methodologies.
 
 The public server at `https://mcp.zakatflow.org/mcp` needs no account and stores no balances. Results are calculations, not fatwas.
 
@@ -90,13 +90,14 @@ Both tools return an optional `review` object (`version: 1`) next to the existin
 
 | State | How to recognize it |
 | --- | --- |
-| Entered | An entry in `review.inputs` with `value` and `unit` (`usd`, `usd_per_month` or `grams`) |
+| Entered | An entry in `review.inputs` with `value` and `unit` (a currency such as `usd` or `gbp`, `usd_per_month` or `gbp_per_month`, or `grams`) |
 | Explicit zero | An entry with `value: 0`. `cash` is a required argument, so a zero there also has `provenance: "unknown"`: it may only mean that nobody mentioned cash |
 | Missing | No entry |
-| Counted | The item with the same `id` in `breakdown.items`, only when `breakdown.reconciled` is true. Its `gross` is the dollar value, including for grams |
+| Counted | The item with the same `id` in `breakdown.items`, only when `breakdown.reconciled` is true. Its `gross` is the value in the currency of the result, including for grams |
+| No rule | Listed in `breakdown.unassessed`: the method has no rule for it, so the total is a subtotal |
 | Excluded | Entered above zero, with `counted: 0` |
 | Unavailable | Entered above zero, with no reconciled breakdown item. Do not show it as zero |
-| Assumed | A `review.qualifiers` entry with `basis: "assumed"`, or `methodologyBasis: "default"` |
+| Assumed | A `review.qualifiers` entry with `basis: "assumed"`, `methodologyBasis: "default"` or `currencyBasis: "assumed"` |
 
 - **Deductions** have no counted amount of their own. Methods combine and limit them, so show only the total in `totalLiabilities`.
 - **Comparisons** list the inputs once, because every method receives the same ones. The `retirement` argument appears as `retirement_total`, the same ID that `calculate_zakat` uses. Individual accounts keep their own IDs.
@@ -106,6 +107,17 @@ Both tools return an optional `review` object (`version: 1`) next to the existin
 - Edits must start from `review.inputs`, never from `counted` or a report link.
 
 The data is in `structuredContent` and not in `_meta`, because ChatGPT has been reported to drop `_meta` before it reaches the widget. The text result states the same facts in words. MCP Apps hosts may give the model only the text, while Claude Code gives it only the structured result, so keep both complete. Put guidance that every assistant needs in tool descriptions or results, because the OpenAI plugin's `SKILL.md` never reaches Claude. Nothing is stored or logged.
+
+#### Currency
+
+Every amount in a call, and in its result, is in one currency. `currency` is an ISO 4217 code, such as `USD` or `GBP`.
+
+- **Nothing is converted.** The nisab uses gold and silver prices in the same currency.
+- **Dollars are assumed only when nothing says otherwise.** The result then has `currencyBasis: "assumed"`, and its text says so. A method or an account made for a country with another currency returns an error that asks for the currency. Pounds counted as dollars would give a wrong nisab and a total that looks right.
+- **`retirement_total`** means the main accounts of the country that the currency belongs to: a 401(k) for dollars, or a pension of unknown fund type for pounds.
+- **Correcting an estimate in another currency** gives no difference.
+- **Our usage totals** are in dollars, so other amounts are converted for them with the two gold prices.
+- **To offer another country**, add its code to `countries.chat_apps` in `packages/core/src/config/releases.json`. Its currency and its built-in prices come from its country file. New account types still need an input field. `src/currency.ts` holds the rest.
 
 #### Corrections
 
@@ -131,20 +143,20 @@ A corrected estimate says what it replaces, because an earlier card can stay vis
 - The logic is in `src/tools/change.ts`. `explainChange` takes any two estimates.
 
 ### Document Analysis
-- **`parse_blob_input`**: Reads dollar amounts from typed or pasted text. `extraction` says which `calculate_zakat` field each amount belongs to, or why it needs a question first. `found: true` does not mean everything was understood.
+- **`parse_blob_input`**: Reads amounts from typed or pasted text, in one currency. It reads the text in pounds when pounds are the only currency named. An amount in another currency gets a question. `extraction` says which `calculate_zakat` field each amount belongs to, or why it needs a question first. `found: true` does not mean everything was understood.
 
 ### Guided sessions
 - **`start_session`**: Starts a temporary session for step-by-step entry. It expires after 30 minutes without an edit.
 - **`add_asset`**: Adds, corrects, reclassifies, removes or skips an amount, changes the method, or finishes. It accepts every amount that `calculate_zakat` does ([coverage](../../docs/architecture/GUIDED_SESSIONS.md)).
 
 ### Prices and rules
-- **`get_market_prices`**: Gives the gold and silver prices used for the nisab, in USD, with their date.
-- **`get_nisab_info`**: Gives a methodology's nisab threshold in USD.
-- **`list_methodologies`**: Lists the eight methodologies and their default nisab standards.
+- **`get_market_prices`**: Gives the gold and silver prices used for the nisab, in dollars or pounds, with their date.
+- **`get_nisab_info`**: Gives a methodology's nisab threshold, in the currency of the method's country unless another is asked for.
+- **`list_methodologies`**: Lists the methodologies and their default nisab standards.
 - **`get_agent_protocol`**: Gives a methodology's published rules for each asset and debt, with their scholarly basis.
 
 ### Reports and legal
-- **`create_report_link`**: Creates a zakatflow.org report link from basic totals. The amounts are in the link, encrypted, and anyone with the link can see them for 90 days. See [Report links](../../docs/architecture/MCP_SERVER.md#report-links).
+- **`create_report_link`**: Creates a zakatflow.org report link from a `sessionId`, or from the same amounts as `calculate_zakat`. Returns the total and the amounts in the report, and makes no link while a session has an unsettled amount. The amounts are in the link, encrypted, and anyone with the link can see them for 90 days. See [Report links](../../docs/architecture/MCP_SERVER.md#report-links).
 - **`view_legal`**: Summarizes the privacy policy or terms.
 - **`delete_my_data`**: Deletes saved data. Registered only when `MCP_GATEWAY_SECRET` is set. It does not check who is asking, so never set that secret on a public server.
 

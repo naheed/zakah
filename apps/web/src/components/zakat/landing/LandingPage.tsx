@@ -17,7 +17,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { formatCompactCurrency, formatCurrency, MADHAB_RULES, DEFAULT_CONFIG, DEFAULT_METHOD } from "@zakatflow/core";
+import { formatCompactCurrency, formatCurrency, ZAKAT_PRESETS, DEFAULT_CONFIG, DEFAULT_METHOD } from "@zakatflow/core";
 import { ArrowRight } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { content as c } from "@/content";
@@ -26,6 +26,7 @@ import { SiteHeaderAction } from "@/components/layout/SiteHeader";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useUsageMetrics } from "@/hooks/useUsageMetrics";
 import { AHMED_ASSETS, calculateAhmed } from "@/lib/caseStudyData";
+import { METHOD_KINDS } from "@/lib/methods";
 import { Footer } from "../Footer";
 import { ZakatSankeyChart } from "../ZakatSankeyChart";
 
@@ -113,9 +114,14 @@ export function LandingPage({ onNext }: { onNext: () => void }) {
                 <div className="grid gap-16 md:grid-cols-2 md:gap-8">
                     <section>
                         <h2 className={headingClass}>{landing.methods.heading}</h2>
-                        <ul className="mt-6 space-y-2 text-muted-foreground">
-                            {Object.values(MADHAB_RULES).map(({ name, displayName }) => <li key={name}>{displayName}</li>)}
-                        </ul>
+                        {METHOD_KINDS.map(({ title, methods }) => (
+                            <div key={title} className="mt-6">
+                                <h3 className="font-semibold text-foreground">{title}</h3>
+                                <ul className="mt-2 space-y-2 text-muted-foreground">
+                                    {methods.map(method => <li key={method}>{ZAKAT_PRESETS[method].meta.name}</li>)}
+                                </ul>
+                            </div>
+                        ))}
                         <Link to="/methodology" className={`mt-4 ${linkClass}`}>{landing.methods.link}</Link>
                     </section>
                     <section>

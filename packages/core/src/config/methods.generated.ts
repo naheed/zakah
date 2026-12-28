@@ -20,5 +20,5 @@ export const DEFAULT_METHOD = 'bradford';
 /** The methods that each product offers, in the order they are listed */
 export const RELEASES = {
     website: ['bradford', 'amja', 'tahir_anwar', 'qaradawi', 'hanafi', 'shafii', 'maliki', 'hanbali', 'uk_nzf'],
-    chat_apps: ['bradford', 'hanafi', 'shafii', 'maliki', 'hanbali', 'amja', 'qaradawi', 'tahir_anwar'],
+    chat_apps: ['bradford', 'hanafi', 'shafii', 'maliki', 'hanbali', 'amja', 'qaradawi', 'tahir_anwar', 'uk_nzf'],
 } as const;

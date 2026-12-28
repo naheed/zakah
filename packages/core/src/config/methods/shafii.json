@@ -6,6 +6,7 @@
     "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official",
     "description": "The Shafi'i school, with published rulings of contemporary Shafi'i state fatwa bodies and our own readings where they are silent. Jewelry in ordinary use is left out, debts are not taken off, shares count in full (Southeast Asian Shafi'i fatwas), and entered retirement balances count every year in full (leave out locked mandatory pensions you cannot access or direct).",
+    "follows": "school",
     "ui_label": "Shafi'i",
     "ui_summary": "Debts are not taken off. Jewelry is left out.",
     "tier": "official",

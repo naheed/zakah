@@ -18,6 +18,7 @@ Create a JSON file in `packages/core/src/config/methods/`, such as `my_method.js
 
 - **Base Config**: Start from a copy of an existing method, such as `hanafi.json` or `amja.json`
 - **Metadata**: Define the `meta` section with a unique ID, descriptive name, author, ZMCS version, tier, and source attribution (`reference`)
+- **Kind**: Set `meta.follows` to `scholar`, `organization` or `school`. The lists of methods are grouped by it. Use `school` only for the general position of a classical school, not for one scholar who belongs to it
 - **Rules**: Configure `thresholds`, `assets`, and `liabilities` sections according to scholarly references
 - **Documentation**: Every section must include `description` and `scholarly_basis` strings citing authoritative sources
 - **Reasons**: Add `guidance` with the reason for each rule in plain words, and its sources. The calculator shows it under "Why?". Don't write text for a methodology in the website's code
@@ -34,6 +35,7 @@ This is the start of a file. A complete one has every field that the [specificat
     "zmcs_version": "1.4.0",
     "author": "Scholar or institution",
     "description": "The main positions, in a sentence or two.",
+    "follows": "scholar",
     "ui_label": "My Method",
     "ui_summary": "What sets this method apart, in one line.",
     "tier": "community",
@@ -90,7 +92,8 @@ This validates:
 ### 5. Update Documentation
 
 - Add your methodology to the cross-methodology comparison tables in [ZMCS_SPECIFICATION.md](ZMCS_SPECIFICATION.md)
-- Update the methodology count in the [README](../../../README.md)
+- Add a row to the tables in the [README](../../../README.md) and the [writing guide](../../../.agents/skills/zakatflow-technical-writing/references/fiqh-terminology.md), and update the methodology count in the README. A test compares both tables with the presets
+- Give each section of the config a `guidance` with the reason and the sources. If no source settles all or part of a rule, say so in `our_reading`. The website's Methodology page shows it to readers, so you don't edit that page
 - If introducing a novel ruling or concept, add scholarly context to [ZAKAT_JURISPRUDENCE.md](ZAKAT_JURISPRUDENCE.md)
 
 ---
@@ -122,7 +125,7 @@ reference: {
 }
 ```
 
-The preset's status in the verification table (see [CONTRIBUTING.md](../../../CONTRIBUTING.md)) is updated to "Verified."
+The preset's status in the verification table below is updated to "Verified."
 
 ---
 
@@ -138,6 +141,7 @@ The preset's status in the verification table (see [CONTRIBUTING.md](../../../CO
 | `shafii` | Shafi'i | Awaiting audit | Shafi'i fiqh, with ZakatFlow's readings |
 | `maliki` | Maliki | Awaiting audit | Maliki fiqh, with ZakatFlow's readings |
 | `hanbali` | Hanbali | Awaiting audit | Hanbali fiqh, with ZakatFlow's readings |
+| `uk_nzf` | National Zakat Foundation (UK) | Awaiting audit. NZF has not reviewed or endorsed it | NZF's published guidance, with ZakatFlow's readings |
 
 If you are a scholar, student of knowledge, or representative of an Islamic body and would like to audit a preset, please contact [naheed@vora.dev](mailto:naheed@vora.dev) or open an issue on [GitHub](https://github.com/naheed/zakah/issues).
 
@@ -155,5 +159,6 @@ If you are a scholar, student of knowledge, or representative of an Islamic body
 | `shafii` | `packages/core/src/config/methods/shafii.json` | Shafi'i |
 | `maliki` | `packages/core/src/config/methods/maliki.json` | Maliki |
 | `hanbali` | `packages/core/src/config/methods/hanbali.json` | Hanbali |
+| `uk_nzf` | `packages/core/src/config/methods/uk_nzf.json` | UK, based on NZF's published guidance (website only) |
 
 Study these presets to understand how different scholarly positions map to ZMCS fields.

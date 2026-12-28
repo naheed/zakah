@@ -10,8 +10,8 @@ Introduce the plain-English concept first, then cite the term below. Use consist
 
 | Term | Plain-English Concept | Usage Notes |
 | :--- | :--- | :--- |
-| **Niṣāb** (`Nisab`) | Minimum wealth threshold that triggers Zakat (85g gold or 595g silver). | Capitalize in prose. Never use "tax bracket." |
-| **Ḥawl** (`Hawl`) | One complete lunar year (354 days) of holding wealth above Nisab. | Capitalize in prose. Specify lunar (2.5%) vs. solar (2.577%) when discussing rates. |
+| **Niṣāb** (`Nisab`) | Minimum wealth threshold that triggers Zakat (85g gold or 595g silver; the Hanafi, Tahir Anwar and UK NZF presets use 87.48g or 612.36g). | Capitalize in prose. Never use "tax bracket." |
+| **Ḥawl** (`Hawl`) | One complete lunar year (354 days) of holding wealth above Nisab. | Capitalize in prose. Specify lunar (2.5%) vs. solar when discussing rates. The solar rate is 2.577%, except AMJA (2.575%) and Bradford (2.578%). |
 | **Milk Tām** | Complete ownership: both legal title (*raqabah*) and practical control (*yad*). | Central principle for retirement accounts, unvested RSUs, and trusts. |
 | **Qudrah ʿalā al-Taṣarruf** | Practical ability to access and dispose of wealth freely. | Cited alongside *Milk Tām* for early-withdrawal penalties. |
 | **Māl Ḍimār** | Wealth that is legally owned but practically inaccessible or uncertain to recover. | Applies to bad debts, frozen assets, and (under Bradford) traditional retirement accounts under age 59½. |
@@ -20,7 +20,7 @@ Introduce the plain-English concept first, then cite the term below. Use consist
 | **Qunya** | Assets held for personal use (primary home, personal car, clothing). | Exempt from Zakat by scholarly consensus. |
 | **Niyyah** | Owner's intent when acquiring or holding an asset. | Determines whether real estate, NFTs, or stocks are personal use, passive investment, or trade goods. |
 | **Mudīr** | Active trader who buys and sells continuously (high inventory turnover). | Annual valuation at 100% market value. |
-| **Muḥtakir** | Long-term holder / speculator waiting for appreciation or dividends. | Basis for passive investment proxy (30%) and Maliki/Bradford inactive land rules. |
+| **Muḥtakir** | Long-term holder / speculator waiting for appreciation or dividends. | Basis for the passive investment proxy (25% or 30%) and the Maliki/Bradford inactive land rules. |
 | **Aḥwaṭ** | Precautionary principle — choosing the safer position to ensure the obligation is discharged. | Rationale for Bradford's jewelry inclusion and silver Nisab recommendation. |
 | **Anfaʿ li'l-fuqarāʾ** | Most beneficial for the poor. | Principle supporting the lower silver Nisab threshold. |
 | **Dayn Qawiyy / Dayn Ḍaʿīf** | Good (collectible) debt vs. bad (doubtful/uncollectible) debt owed *to* you. | Good debt is zakatable annually; bad debt is exempt until recovered (paid once upon recovery in majority/Bradford views). |
@@ -46,20 +46,29 @@ Introduce the plain-English concept first, then cite the term below. Use consist
 
 ---
 
-## 3. Canonical 8-Methodology Truth Matrix (ZMCS v1.4.0)
+## 3. Canonical Methodology Truth Matrix (ZMCS v1.4.0)
 
-Always cross-check against `packages/core/src/config/methods/*.json` if a preset changes.
+Always cross-check against `packages/core/src/config/methods/*.json` if a preset changes. A test compares the first five columns with the presets.
 
-| Preset ID | Name | ZMCS | Default Nisab | Personal Jewelry | Passive Stocks | Retirement (Traditional) | Rental Income | Land Banking | DeFi LP Principal | Debt Deduction | Hawl Continuity |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `bradford` | Sheikh Joe Bradford | `1.1.0` | Silver (595g) | **Zakatable** | 30% proxy | Exempt <59½; 1st-year net-of-tax; 30% thereafter | 2.5% net | **Exempt** annually (once on sale) | **Exempt** (`0.0`; yield/sale zakatable) | **Current due only** | Annual check |
-| `amja` | AMJA | `1.0.0` | **Gold (85g)** | Exempt | Income only (`0%` principal) | Net accessible | 2.5% net | Zakatable (100%) | Redeemable (100%) | **Current due only** | Continuous |
-| `tahir_anwar` | Imam Tahir Anwar | `1.0.0` | Silver (595g) | **Zakatable** | 100% market | **Full vested balance** | 2.5% net | Zakatable (100%) | Redeemable (100%) | **Full deduction** (this month's payments, not 12 months) | Start & end |
-| `qaradawi` | Dr. Yusuf Al-Qaradawi | `1.0.0` | **Gold (85g)** | Exempt (paying recommended) | 30% proxy | Net accessible | **10% net** (`income_rate: 0.10`) | Zakatable (100%) | Redeemable (100%) | **12-month rule** | Continuous |
-| `hanafi` | Hanafi | `1.0.0` | Silver (612.36g) | **Zakatable** | 25% proxy | **Full vested balance** | 2.5% net | Zakatable (100%) | Redeemable (100%) | **12 months of loan payments** | **Start & end only** |
-| `shafii` | Shafi'i | `1.0.0` | **Gold (85g)** | Exempt | 100% market | **Full vested balance** | 2.5% net | Zakatable (100%) | Redeemable (100%) | **No deduction** | **Continuous** |
-| `maliki` | Maliki | `1.0.0` | **Gold (85g)** | Exempt | Once, when sold | Net accessible | 2.5% net | Once, when sold | Redeemable (100%) | **12-month rule** (commercial ring-fenced) | **Continuous** |
-| `hanbali` | Hanbali | `1.0.0` | Silver (595g) | Exempt | 100% market | Net accessible | 2.5% net | Zakatable (100%) | Redeemable (100%) | **12 months of loan payments** | **Continuous** |
+| Preset ID | Name | Default Nisab | Personal Jewelry | Passive Stocks | Equity REITs | Retirement (Traditional) | 529 Plan | Rental Income | Land Banking | DeFi LP Principal | Debt Deduction | Hawl Continuity |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `bradford` | Sheikh Joe Bradford | Silver (595g) | **Zakatable** | 30% proxy | 30% | Exempt <59½; 1st-year net-of-tax; 30% thereafter | On withdrawal | 2.5% net | Once, when sold | **Exempt** (yield and sale zakatable) | This month's payments and living costs | Continuous |
+| `amja` | AMJA | **Gold (85g)** | Exempt | Dividends only (`0%` principal) † | Dividends only † | Net accessible | Net accessible | 2.5% net | 100% yearly, also if undecided | Redeemable (100%) † | This month's payments and living costs | Continuous |
+| `tahir_anwar` | Imam Tahir Anwar | Silver (612.36g) † | **Zakatable** | 100% market † | 100% † | **Full vested balance** † | Full balance † | 2.5% net | 100% yearly † | Redeemable (100%) † | This month's payments † and living costs | Start & end |
+| `qaradawi` | Dr. Yusuf Al-Qaradawi | **Gold (85g)** | Exempt (paying recommended) | 30% proxy † | 30% † | Net accessible † | Net accessible † | **10% net** (`income_rate: 0.10`) | 100% yearly | Redeemable (100%) † | 12 months of loan payments † | Continuous |
+| `hanafi` | Hanafi | Silver (612.36g); gold (87.48g) if gold is all the wealth | **Zakatable** | 25% proxy † | 0% (dividends count) † | **Full vested balance** | Full balance † | 2.5% net | 100% yearly | Redeemable (100%) † | 12 months of loan payments | **Start & end only** |
+| `shafii` | Shafi'i | **Gold (85g)** | Exempt | 100% market | 100% | **Full vested balance** | Net accessible † | 2.5% net | 100% yearly | Redeemable (100%) † | **No deduction** | **Continuous** |
+| `maliki` | Maliki | **Gold (85g)** | Exempt | Once, when sold | Once, when sold | Net accessible † | Net accessible † | 2.5% net | Once, when sold | Redeemable (100%) † | Surplus property first, then 12 months of loan payments † | **Continuous** |
+| `hanbali` | Hanbali | Silver (595g) | Exempt | 30% proxy † | 0% (dividends count) † | Net accessible † | Net accessible † | 2.5% net | 100% yearly | Redeemable (100%) † | 12 months of loan payments † | **Continuous** |
+| `uk_nzf` | UK, based on NZF's published guidance | Silver (612.36g); gold (87.48g) if gold is all the wealth | **Zakatable** | 25% proxy | 15% † | 15% to 100% by fund type | No ruling found; left out | 2.5% net | 100% yearly | Redeemable (100%) † | 12 months of loan payments without interest, only in hardship | No rule stated |
+
+† All or part of the rule is ZakatFlow's reading. Look for `our_reading` in the preset, and say so wherever you state the rule.
+
+These questions are open. Don't present the current answer as settled:
+
+- How much of a long loan the Maliki school deducts ([#364](https://github.com/naheed/zakah/issues/364)).
+- Which of its answers on long-term shares AMJA stands by ([#365](https://github.com/naheed/zakah/issues/365)).
+- Imam Tahir Anwar's rule for payments on a long loan, and for gold on its own ([#366](https://github.com/naheed/zakah/issues/366)).
 
 ---
 

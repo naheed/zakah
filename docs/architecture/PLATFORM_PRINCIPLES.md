@@ -44,7 +44,8 @@ Text in a config is plain. It has no page names, layout or HTML, so the website,
 
 1. Write `packages/core/src/config/countries/<code>.json`, with the country's two-letter code in lowercase. `us.json` and `gb.json` are examples, and `countries.ts` says what each field means. Give a source for the law.
 2. Add the code to `countries.website` in `packages/core/src/config/releases.json`.
-3. Run `npm run build -w packages/core` and commit the files it generates.
+3. For ChatGPT and Claude, also add the code to `countries.chat_apps`, once the app stores have the new tool descriptions. See [Currency](../../apps/mcp-server/README.md#currency).
+4. Run `npm run build -w packages/core` and commit the files it generates.
 
 Each account has a kind, and the engine and the pages go by that kind:
 
@@ -65,7 +66,7 @@ A country can give the law (`retirement.law`) once for all its accounts. A penal
 Methods and countries are JSON files. Language files don't exist yet. These parts still assume the US or the UK:
 
 - Statement reading, linked banks and saved accounts know US account types.
-- The chat apps' tools name US accounts, and the Methodology page describes them.
+- The chat apps' tools have input fields for US and UK accounts only, and the Methodology page describes US accounts.
 - Some methods explain a rule with the name of a US account.
 - The question about 401(k) loans and the boxes for withdrawals are the same everywhere.
 - Only one country can have accounts counted by fund type.
