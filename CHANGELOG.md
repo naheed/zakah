@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Gold and silver in the quick estimate] - 2026-12-28
+
+### Fixed
+- **Quick estimate**: Gold and silver now have separate boxes. They shared one box and all of it was counted as gold, so people with silver could get the higher gold nisab under methods that use it for people who own only gold. For example, $3,000 of silver under Hanafi showed nothing due instead of $75.
+
 ## [Linked accounts in another currency] - 2026-12-28
 
 ### Fixed

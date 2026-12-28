@@ -61,18 +61,31 @@ export const simpleModeInputs = {
       fields: ['cryptoCurrency', 'cryptoTrading', 'stakedAssets', 'stakedRewardsVested', 'liquidityPoolValue'],
     },
   ],
+  // One box per metal, because a method can use the gold nisab for people who own only gold
   metals: [
     {
-      id: 'investment-metals',
-      label: 'Gold and silver coins and bars',
-      description: 'Also funds that hold the metal',
-      fields: ['goldInvestmentValue', 'silverInvestmentValue', 'investmentFunds.gold'],
+      id: 'investment-gold',
+      label: 'Gold coins and bars',
+      description: 'Also funds that hold gold',
+      fields: ['goldInvestmentValue', 'investmentFunds.gold'],
     },
     {
-      id: 'jewelry',
-      label: 'Gold and silver jewelry',
-      description: 'The value of the metal only. Some methods leave out jewelry you wear.',
-      fields: ['goldJewelryValue', 'silverJewelryValue'],
+      id: 'gold-jewelry',
+      label: 'Gold jewelry',
+      description: 'The value of the gold only. Some methods leave out jewelry you wear.',
+      fields: ['goldJewelryValue'],
+    },
+    {
+      id: 'investment-silver',
+      label: 'Silver coins and bars',
+      description: 'Also funds that hold silver',
+      fields: ['silverInvestmentValue'],
+    },
+    {
+      id: 'silver-jewelry',
+      label: 'Silver jewelry',
+      description: 'The value of the silver only. Some methods leave out jewelry you wear.',
+      fields: ['silverJewelryValue'],
     },
   ],
   debts: [
