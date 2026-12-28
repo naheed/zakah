@@ -155,9 +155,20 @@ export function groupWithMost(id: RuleId): { exceptions: MethodGroup[]; most?: M
     return { exceptions: groups.filter((group) => group !== most), most };
 }
 
-/** What is our reading in one section of the configs, such as "assets.crypto", and in which methods */
-export const getSectionReadings = (section: string): MethodGroup[] => groupByText((method) => {
-    const reading = getOurReadings(ZAKAT_PRESETS[method]).find(({ rule }) => rule === section);
+/** The config section of each question that a page compares, where its reason and our reading are */
+const SECTIONS = {
+    retirement: 'assets.retirement',
+    shares: 'assets.investments',
+    jewelry: 'assets.precious_metals',
+    'liquidity-pools': 'assets.crypto',
+    debts: 'liabilities',
+} satisfies Partial<Record<RuleId, string>>;
+
+export type ComparedQuestion = keyof typeof SECTIONS;
+
+/** Which part of the answers to a question is our reading, and in which methods */
+export const getReadingGroups = (id: ComparedQuestion): MethodGroup[] => groupByText((method) => {
+    const reading = getOurReadings(ZAKAT_PRESETS[method]).find(({ rule }) => rule === SECTIONS[id]);
     return reading && (reading.note ?? 'The whole rule. We found no published source that settles it.');
 });
 

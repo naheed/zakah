@@ -16,14 +16,14 @@
  */
 
 import { Facts, Part } from "@/components/layout/ArticleParts";
-import { type RuleId, type groupMethods, getSectionReadings, groupWithMost } from "@/content/methodComparison";
+import { type ComparedQuestion, type groupMethods, getReadingGroups, groupWithMost } from "@/content/methodComparison";
 import { getMethodName } from "./MethodPicker";
 
 const toFacts = (groups: ReturnType<typeof groupMethods>) =>
   groups.map(({ text, methods }) => ({ label: methods.map(getMethodName).join(", "), text }));
 
-/** What the methods say about one question, grouped by their answer. All of it comes from their configs. */
-export function MethodGroups({ title, rule }: { title: string; rule: RuleId }) {
+/** What the methods say about one question, grouped by their answer, and which part of it is our reading. All of it comes from their configs. */
+export function MethodGroups({ title, rule }: { title: string; rule: ComparedQuestion }) {
   const { exceptions, most } = groupWithMost(rule);
   return (
     <Part title={title}>
@@ -35,13 +35,14 @@ export function MethodGroups({ title, rule }: { title: string; rule: RuleId }) {
           </div>
         ))}
       </dl>
+      <OurReadings rule={rule} />
     </Part>
   );
 }
 
 /** Which parts of these rules no published source settles. Nothing if every method has a source for all of it. */
-export function OurReadings({ section }: { section: string }) {
-  const readings = getSectionReadings(section);
+function OurReadings({ rule }: { rule: ComparedQuestion }) {
+  const readings = getReadingGroups(rule);
   if (readings.length === 0) return null;
   return (
     <details>
