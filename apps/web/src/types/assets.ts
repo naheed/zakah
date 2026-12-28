@@ -29,6 +29,7 @@ export type AccountType =
     | 'METALS'
     | 'BUSINESS'
     | 'HSA'
+    | 'EDUCATION_529'
     | 'OTHER';
 
 export type ExtractionMethod = 'MANUAL' | 'PDF_PARSE' | 'PLAID_API' | 'COINBASE_API';

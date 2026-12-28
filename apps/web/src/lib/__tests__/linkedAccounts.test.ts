@@ -62,6 +62,8 @@ it.each([
     ['investment', 'brokerage', { passiveInvestmentsValue: 5000 }],
     ['investment', 'crypto exchange', { cryptoCurrency: 5000 }],
     ['investment', 'hsa', { hsaBalance: 5000 }],
+    ['investment', '529', { educationSavings: 5000 }],
+    ['investment', 'education savings account', { passiveInvestmentsValue: 5000 }],
 ])('imports the balance of a linked %s account (%s) as %o', async (type, subtype, expected) => {
     await link(type, subtype);
     await link(type, subtype); // Linking again does not add the account again
@@ -76,6 +78,19 @@ it.each([['credit', { creditCardBalance: 5000 }], ['loan', {}]])('does not count
     saveReadable('OTHER', [{ snapshot_id: 'new', amount: 5000, zakat_category: 'OTHER' }]);
     db.tables.plaid_accounts = [{ id: 'p', asset_account_id: 'x', type }];
     expect(await imported()).toEqual(expected);
+});
+
+it.each([['529', { educationSavings: 5000 }], ['brokerage', { passiveInvestmentsValue: 5000 }]])('reads a linked %s account that was saved as a brokerage account before', async (subtype, expected) => {
+    saveReadable('BROKERAGE', [{ snapshot_id: 'new', amount: 5000, zakat_category: 'INVESTMENT_STOCK' }]);
+    db.tables.plaid_accounts = [{ id: 'p', asset_account_id: 'x', type: 'investment', subtype }];
+    expect(await imported()).toEqual(expected);
+});
+
+it('moves a saved 529 plan out of investments when the person links it again', async () => {
+    await link('investment', 'brokerage');
+    await link('investment', '529');
+    expect(await load()).toHaveLength(1);
+    expect(await imported()).toEqual({ educationSavings: 5000 });
 });
 
 it('keeps other items that the person saved as cash', async () => {
