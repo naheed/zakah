@@ -28,7 +28,7 @@ Traditional Zakat calculators hardcode scholarly rulings inside application code
 
 ## 3. Goals (Outcomes We Pursue)
 
-1. **100% rule transparency:** Every calculation lever across all 8 official methodologies is publicly inspectable at [`zakatflow.org/methodology/zmcs`](https://zakatflow.org/methodology/zmcs) with its scholarly basis.
+1. **100% rule transparency:** Every calculation lever across all nine methodologies is publicly inspectable at [`zakatflow.org/methodology/zmcs`](https://zakatflow.org/methodology/zmcs) with its scholarly basis.
 2. **Zero-cascading schema evolution:** Add support for newly audited scholarly nuances (such as Bradford's first-access retirement assessment and DeFi liquidity pool exemption in `v1.1.0`) without forcing edits to untouched `1.0.x` presets.
 3. **Active Scholar Audit Program:** Enable qualified scholars to review, verify, and attribute official presets directly through the `zmcs-audit` workflow.
 

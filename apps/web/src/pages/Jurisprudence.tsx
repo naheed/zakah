@@ -17,12 +17,14 @@
 
 import { ArticleLayout } from "@/components/layout/ArticleLayout";
 import { Bullets, Labelled, Part, Section, TextLink } from "@/components/layout/ArticleParts";
+import { MethodGroups, OurReadings } from "@/components/zakat/MethodGroups";
 
 const SECTIONS = [
     { id: "intro", title: "The four schools" },
     { id: "hanafi", title: "The Hanafi school" },
     { id: "maliki", title: "The Maliki school" },
     { id: "shafii", title: "The Shafi'i school" },
+    { id: "hanbali", title: "The Hanbali school" },
     { id: "contemporary", title: "Today's assets" },
 ];
 
@@ -39,7 +41,7 @@ export default function Jurisprudence() {
             title="The Jurisprudence of Zakat"
             description="How the four Sunni schools (Hanafi, Shafi'i, Maliki, Hanbali) treat Zakat, and how scholars apply it to 401(k)s, crypto and stocks today."
             urlPath="/jurisprudence"
-            summary={<p>Why the schools of law reach different amounts from the same wealth. To see what each method does, open the <TextLink href="/methodology">Methodology page</TextLink>.</p>}
+            summary={<p>Why the schools of law reach different amounts from the same wealth. To see what each method does, with its sources, open the <TextLink href="/methodology">Methodology page</TextLink>. For a ruling on your own situation, ask a qualified scholar.</p>}
             sections={SECTIONS}
         >
             <Section id="intro" title="The four schools">
@@ -65,12 +67,15 @@ export default function Jurisprudence() {
 
             <Section id="hanafi" title="The Hanafi school">
                 <Part title="Debt">
-                    <p>&quot;Dayn yamna&apos; wujub al-Zakat&quot;: debt prevents the obligation of Zakat.</p>
-                    <p>The school began in the trade center of Kufa and sees Zakat as due on surplus wealth. If you owe money, your ownership is considered defective, because the creditor has a right to it.</p>
-                    <p>Applied to today&apos;s mortgages, the classical rule would exempt millionaires. Contemporary scholars (AAOIFI, Mufti Taqi Usmani) therefore deduct only the payments due within the coming lunar year.</p>
+                    <p>Zakat is due on what you have beyond your needs. What you owe to people lowers it, because they have a right to that part of your wealth.</p>
+                    <p>With a mortgage of thirty years, the classical rule could cancel Zakat for someone who has plenty. Mufti Taqi Usmani and other scholars today therefore take off only the payments of the coming lunar year.</p>
+                    <p>Money you plan to spend later is not a debt. What is left when the year ends counts (<TextLink href="https://shamela.ws/book/21613/918">Radd al-Muhtar 2/262</TextLink>, in Arabic).</p>
                 </Part>
                 <Part title="Jewelry">
-                    <p>Gold and silver jewelry counts, whether or not it is worn. The metal matters, not its form.</p>
+                    <p>Gold and silver jewelry counts, whether or not you wear it. The metal matters, not its form (<TextLink href="https://sunnah.com/abudawud:1563">Sunan Abu Dawud 1563</TextLink>).</p>
+                </Part>
+                <Part title="Only gold">
+                    <p>Someone whose only wealth is gold uses the gold nisab. With any cash or other wealth, the lower silver nisab applies.</p>
                 </Part>
             </Section>
 
@@ -78,39 +83,43 @@ export default function Jurisprudence() {
                 <Part title="Two kinds of trader">
                     <p>Only this school treats traders by how often they trade:</p>
                     <Bullets items={[
-                        "Mudir (active trader): Buys and sells continuously, such as a shop or a day trader. The goods are valued every year.",
-                        "Muhtakir (speculator): Holds goods until their price rises, such as a real estate investor. Zakat is paid only upon sale, for one year, so that nobody has to sell in distress.",
+                        "Active trader (mudīr): Buys and sells all the time, such as a shop or a day trader. The goods are valued every year.",
+                        "Trader who waits (muḥtakir): Keeps goods until their price rises, such as someone who buys land. Zakat is due once, for one year, when they sell.",
                     ].map((text) => <Labelled key={text} text={text} />)} />
-                    <p>ZakatFlow&apos;s Maliki method follows this. Shares and land that you keep for their price to rise count when you sell them. What you trade counts every year, and so does crypto, because we treat it as money.</p>
+                    <p>Egypt&apos;s Dar al-Ifta applies this to <TextLink href="https://www.dar-alifta.org/ar/fatwa/details/12697">property</TextLink>, in Arabic. Shares and land that you keep for their price to rise count when you sell them.</p>
+                </Part>
+                <Part title="Debt">
+                    <p>A debt lowers your Zakat only if your other property, beyond your needs, couldn&apos;t pay it (<TextLink href="https://sunnah.com/malik/17">Al-Muwatta, book 17</TextLink>).</p>
+                    <p>The school counts a debt whether it is due now or later. How much of a mortgage to take off is an open question. We take off the next 12 months of payments, which is our reading, until a Maliki scholar answers.</p>
                 </Part>
             </Section>
 
             <Section id="shafii" title="The Shafi'i school">
                 <Part title="Debt">
-                    <p>Debt does not prevent Zakat. Zakat is a claim on the wealth itself, not on the person. Just as a mortgage doesn&apos;t prevent prayer, debt doesn&apos;t prevent Zakat.</p>
+                    <p>Debt doesn&apos;t lower Zakat. Zakat is a right of the poor in the wealth itself, and what you owe to someone else doesn&apos;t change that right.</p>
+                </Part>
+                <Part title="Long-term shares">
+                    <p>Shafi&apos;i councils differ today. Those in <TextLink href="https://www.zakat.com.my/info-zakat/jenis-jenis-zakat/zakat-saham/">Malaysia</TextLink> and <TextLink href="https://www.zakat.sg/types-of-zakat/zakat-on-shares/">Singapore</TextLink> count the full price. <TextLink href="https://www.aliftaa.jo/research-fatwas/3279">Jordan&apos;s</TextLink> counts only your part of what the company has that is Zakatable, and the profits. Our Shafi&apos;i method follows Malaysia and Singapore.</p>
                 </Part>
             </Section>
 
-            <Section id="contemporary" title="Today's assets">
-                <Part title="Retirement accounts (401(k), IRA)">
-                    <p>You own this money, but taking it out early costs you. The methods differ:</p>
-                    <Bullets items={[
-                        "Sheikh Joe Bradford: Traditional accounts are exempt under age 59½. On first penalty-free access they are assessed once, net of tax, and at 30% in later years.",
-                        "AMJA (fatwa 82475), Al-Qaradawi, Maliki and Hanbali: The amount you could take out today counts, which is the vested balance × (1 - tax rate - 10% penalty).",
-                        "Imam Tahir Anwar, Hanafi and Shafi'i: The full vested balance counts.",
-                    ].map((text) => <Labelled key={text} text={text} />)} />
+            <Section id="hanbali" title="The Hanbali school">
+                <Part title="Debt">
+                    <p>As in the Hanafi school, debt lowers Zakat. The school itself doesn&apos;t separate a debt that is due now from a later one. Dr. Abdullah al-Ghufaili, a scholar today, takes off only the payments of the year, and our Hanbali method follows him (<TextLink href="https://saaid.org/twitter/205.htm">summary</TextLink>, in Arabic).</p>
                 </Part>
-                <Part title="Crypto">
-                    <Bullets items={[
-                        "Payment tokens (BTC, ETH): Treated as currency, and count at their full market value.",
-                        "Liquidity pools: Most views count what you could redeem. Sheikh Joe Bradford exempts the locked principal while you hold it. Zakat is due on the yield you receive, or on the gross proceeds when you sell.",
-                        "Utility NFTs: Generally exempt if they give access or membership and are not held to resell.",
-                    ].map((text) => <Labelled key={text} text={text} />)} />
+                <Part title="Long-term shares">
+                    <p>Hanbali and Saudi scholars today count only your part of what the company has that is Zakatable (<TextLink href="https://islamqa.info/en/answers/69912">IslamQA 69912</TextLink>, quoting Ibn Uthaymin). When its figures aren&apos;t known, <TextLink href="https://iifa-aifi.org/en/32294.html">Resolution 28</TextLink> of the International Islamic Fiqh Academy counts only the dividends. Our Hanbali method uses an estimate instead, which is our reading.</p>
                 </Part>
-                <Part title="Long-term investments (the 30% rule)">
-                    <p>With ETFs and index funds, it is impractical to work out the cash and receivables inside each company. AAOIFI Shariah Standard No. 35 allows an estimate. Sheikh Joe Bradford uses 30%, from a market survey. We use the same figure for Dr. Al-Qaradawi&apos;s method, which is our reading.</p>
-                    <p>The Hanafi method uses 25%, an estimate from Hanafi scholars in the UK. Some Hanafi scholars count the full price when the companies&apos; figures are not known. The Shafi&apos;i and Hanbali methods count the full price, which is our reading. The Maliki method counts shares when they are sold. AMJA counts only the dividends received.</p>
-                </Part>
+            </Section>
+
+            <Section id="contemporary" title="Today's assets" intro="The classical books don't mention these, so scholars today apply the principles to them.">
+                <MethodGroups title="Retirement accounts" rule="retirement" />
+                <OurReadings section="assets.retirement" />
+                <MethodGroups title="Long-term shares and funds" rule="shares" />
+                <OurReadings section="assets.investments" />
+                <MethodGroups title="Crypto in a liquidity pool" rule="liquidity-pools" />
+                <OurReadings section="assets.crypto" />
+                <p>Coins that are used as money, such as Bitcoin, count at their full value with every method.</p>
             </Section>
         </ArticleLayout>
     );

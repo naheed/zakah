@@ -135,10 +135,10 @@ Never write fiqh summaries from memory. Before stating how ZakatFlow calculates 
 4. The quick-reference matrix in [references/fiqh-terminology.md](./references/fiqh-terminology.md)
 
 Pay special attention to historically error-prone facts:
-- **Personal Jewelry**: Included (`zakatable: true`) in **Hanafi**, **Bradford**, and **Tahir Anwar**; exempt (`zakatable: false`) in **Shafi'i**, **Maliki**, **Hanbali**, **AMJA**, and **Al-Qaradawi**.
-- **Hawl Continuity**: **Hanafi** checks Nisab at **start and end of the year only** (mid-year dips ignored); **Shafi'i, Maliki, and Hanbali** require **continuous** Nisab (any dip resets the Hawl).
-- **Debt Deduction**: **Bradford** and **AMJA** use `current_due_only`; **Maliki** and **Al-Qaradawi** use `12_month_rule`; **Hanafi**, **Hanbali**, and **Tahir Anwar** use `full_deduction`; **Shafi'i** uses `no_deduction`.
-- **Nisab Default Standard**: **Shafi'i**, **Maliki**, and **Al-Qaradawi** default to **gold (85g)**; **Bradford**, **AMJA**, **Hanafi**, **Hanbali**, and **Tahir Anwar** default to **silver (595g)**.
+- **Personal Jewelry**: Included (`zakatable: true`) in **Hanafi**, **Bradford**, **Tahir Anwar**, and **UK NZF**; exempt (`zakatable: false`) in **Shafi'i**, **Maliki**, **Hanbali**, **AMJA**, and **Al-Qaradawi**.
+- **Hawl Continuity**: **Hanafi** and **Tahir Anwar** check Nisab at **start and end of the year only** (mid-year dips ignored); the other presets, except **UK NZF** (no rule stated), require **continuous** Nisab (any dip resets the Hawl).
+- **Debt Deduction**: **Bradford** and **AMJA** use `current_due_only`; **Maliki**, **Al-Qaradawi**, and **UK NZF** use `12_month_rule`; **Hanafi**, **Hanbali**, and **Tahir Anwar** use `full_deduction`; **Shafi'i** uses `no_deduction`. The method name does not say how much of a long loan is deducted. Read `personal_debt.types`: 12 months of payments for Hanafi and Hanbali, this month's payment for Tahir Anwar.
+- **Nisab Default Standard**: **Shafi'i**, **Maliki**, **Al-Qaradawi**, and **AMJA** default to **gold (85g)**; **Bradford** and **Hanbali** default to **silver (595g)**; **Hanafi**, **Tahir Anwar**, and **UK NZF** default to **silver (612.36g)**. Hanafi and UK NZF use gold (87.48g) if gold is all the wealth.
 - **Al-Qaradawi Rental Income**: Rental property value is **exempt** (`zakatable: false`); net rental income is assessed at **10%** (`income_rate: 0.10`, agricultural *ʿushr* analogy).
 
 ---
@@ -147,7 +147,7 @@ Pay special attention to historically error-prone facts:
 
 Run through every item before committing documentation changes:
 
-1. **Code & Preset Parity**: Every methodology table, ZMCS version (`v1.1.0` for spec/Bradford; `1.0.0` for untouched presets), and MCP tool name matches the actual source files.
+1. **Code & Preset Parity**: Every methodology table, ZMCS version, and MCP tool name matches the actual source files. Every rule with `our_reading` in its preset is marked as ZakatFlow's reading.
 2. **Paths & Commands**: Every file path uses current monorepo locations (`packages/core/...`, `apps/web/...`, `apps/mcp-server/...`, `apps/chatgpt-widget/...`, `apps/openai-plugin/...`) — no stale `src/lib/config/` paths.
 3. **Links & Anchors**: All relative markdown links resolve from the file's directory, and all TOC anchors match their target headings.
 4. **Copy Framing**: Privacy and encryption statements distinguish Managed vs. Sovereign modes and match `apps/web/docs/COPY_FRAMING.md`.

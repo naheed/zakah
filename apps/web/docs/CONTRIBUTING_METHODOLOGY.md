@@ -90,7 +90,8 @@ This validates:
 ### 5. Update Documentation
 
 - Add your methodology to the cross-methodology comparison tables in [ZMCS_SPECIFICATION.md](ZMCS_SPECIFICATION.md)
-- Update the methodology count in the [README](../../../README.md)
+- Add a row to the tables in the [README](../../../README.md) and the [writing guide](../../../.agents/skills/zakatflow-technical-writing/references/fiqh-terminology.md), and update the methodology count in the README. A test compares both tables with the presets
+- Give each section of the config a `guidance` with the reason and the sources. If no source settles all or part of a rule, say so in `our_reading`. The website's Methodology page shows it to readers, so you don't edit that page
 - If introducing a novel ruling or concept, add scholarly context to [ZAKAT_JURISPRUDENCE.md](ZAKAT_JURISPRUDENCE.md)
 
 ---
@@ -122,7 +123,7 @@ reference: {
 }
 ```
 
-The preset's status in the verification table (see [CONTRIBUTING.md](../../../CONTRIBUTING.md)) is updated to "Verified."
+The preset's status in the verification table below is updated to "Verified."
 
 ---
 
@@ -138,6 +139,7 @@ The preset's status in the verification table (see [CONTRIBUTING.md](../../../CO
 | `shafii` | Shafi'i | Awaiting audit | Shafi'i fiqh, with ZakatFlow's readings |
 | `maliki` | Maliki | Awaiting audit | Maliki fiqh, with ZakatFlow's readings |
 | `hanbali` | Hanbali | Awaiting audit | Hanbali fiqh, with ZakatFlow's readings |
+| `uk_nzf` | National Zakat Foundation (UK) | Awaiting audit. NZF has not reviewed or endorsed it | NZF's published guidance, with ZakatFlow's readings |
 
 If you are a scholar, student of knowledge, or representative of an Islamic body and would like to audit a preset, please contact [naheed@vora.dev](mailto:naheed@vora.dev) or open an issue on [GitHub](https://github.com/naheed/zakah/issues).
 
@@ -155,5 +157,6 @@ If you are a scholar, student of knowledge, or representative of an Islamic body
 | `shafii` | `packages/core/src/config/methods/shafii.json` | Shafi'i |
 | `maliki` | `packages/core/src/config/methods/maliki.json` | Maliki |
 | `hanbali` | `packages/core/src/config/methods/hanbali.json` | Hanbali |
+| `uk_nzf` | `packages/core/src/config/methods/uk_nzf.json` | UK, based on NZF's published guidance (website only) |
 
 Study these presets to understand how different scholarly positions map to ZMCS fields.
