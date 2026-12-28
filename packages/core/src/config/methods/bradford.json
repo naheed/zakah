@@ -17,7 +17,8 @@
     },
     "notes": [
       "assets.investments.fund_rates.fixed_income: https://joebradford.substack.com/p/how-to-calculate-your-zakat",
-      "assets.investments.fund_rates.gold: our reading of the full rate on investment gold."
+      "assets.investments.fund_rates.gold: our reading of the full rate on investment gold.",
+      "thresholds.nisab.year_rule: \"If the person's wealth fell below nisab at some point during the year, the hawl resets\" (https://joebradford.net/the-zakat-year-how-hawl-works-and-when-your-zakat-is-due)."
     ]
   },
   "thresholds": {
@@ -42,7 +43,7 @@
     "zakat_rate": {
       "lunar": 0.025,
       "solar": 0.02578,
-      "description": "Standard 2.5% lunar rate. For a Gregorian year, Sheikh Joe Bradford gives 2.578% (Simple Zakat Guide, 10th anniversary edition, p. 23; confirmed in his March 12, 2026 explanation https://www.youtube.com/watch?v=suIJCgtwWzw; see also https://joebradford.net/the-zakat-year-how-hawl-works-and-when-your-zakat-is-due).",
+      "description": "Standard 2.5% lunar rate. For a Gregorian year, Sheikh Joe Bradford gives 2.578% (Simple Zakat Guide, 10th anniversary edition, p. 23; confirmed in his March 12, 2026 explanation https://www.youtube.com/watch?v=suIJCgtwWzw; see also https://joebradford.substack.com/p/hawl-passing-of-one-year-for-zakat).",
       "tooltip": "Standard 2.5% lunar rate. 2.578% for a Gregorian year."
     }
   },

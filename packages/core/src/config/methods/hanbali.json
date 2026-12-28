@@ -106,7 +106,7 @@
         "vested_only": true
       },
       "description": "Cryptocurrency is fully zakatable at market value, classified as either currency or trade goods.",
-      "scholarly_basis": "Contemporary Hanbali-oriented rulings treat held and traded cryptocurrencies like currency, zakatable annually at 2.5% of market value on the Zakat date (against the 595g silver nisab): IslamQA fatwa 505892 (May 2024, https://islamqa.info/ar/answers/505892, citing Sharh Muntaha al-Iradat 1/430) and fatwa 563461 (April 2025, https://islamqa.info/ar/answers/563461, citing Dr. Saad al-Khathlan). (Note that some Saudi scholars question permissibility, and OIC IIFA Res. 237 postponed a collective ruling.) Staking and liquidity-pool mechanics are ZakatFlow's reading.",
+      "scholarly_basis": "Contemporary Hanbali-oriented rulings treat held and traded cryptocurrencies like currency, zakatable annually at 2.5% of market value on the Zakat date (against the 595g silver nisab): IslamQA fatwa 505892 (May 2024, https://islamqa.info/ar/answers/505892, citing Sharh Muntaha al-Iradat 1/430) and fatwa 563461 (April 2025, https://islamqa.info/ar/answers/563461). (Note that some Saudi scholars question permissibility, and OIC IIFA Res. 237 postponed a collective ruling.) Staking and liquidity-pool mechanics are ZakatFlow's reading.",
       "tooltip": "Crypto fully zakatable.",
       "guidance": {
         "why": "Contemporary Hanbali fatwas assess held and traded cryptocurrencies like currency at their market value on your Zakat date.",
@@ -116,7 +116,7 @@
             "url": "https://islamqa.info/ar/answers/505892"
           },
           {
-            "title": "IslamQA, Fatwa 563461 (Traded Cryptocurrency Zakat, citing Dr. Saad al-Khathlan, 2025)",
+            "title": "IslamQA, Fatwa 563461 (Traded Cryptocurrency Zakat, 2025)",
             "url": "https://islamqa.info/ar/answers/563461"
           }
         ],
@@ -130,7 +130,7 @@
         "rate": 0.3,
         "treatment": "underlying_assets",
         "description": "Long-term investment shares count on the company's underlying zakatable assets (30% proxy when balance-sheet data is unavailable); rental Equity REITs are exempt on building principal, with dividends counted as cash.",
-        "scholarly_basis": "Contemporary Hanbali and Saudi consensus rejects taxing long-term investment shares at 100% market value and assesses them only on the company's underlying zakatable assets (cash, receivables, inventory), excluding fixed assets: Saudi ZATCA Individual Zakat Guide §3.6 (https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Zakat_Individual.pdf), IslamQA fatwa 69912 (https://islamqa.info/en/answers/69912, quoting Sheikh Ibn 'Uthaymin, Majmu' Fatawa 18/199, and the Saudi Permanent Committee, Fatawa al-Lajnah 9/341), Dr. 'Abdullah al-Ghufaili (Nawazil al-Zakah pp. 175-184, https://saaid.org/twitter/205.htm), and OIC IIFA Resolution No. 28 (3/4) (https://iifa-aifi.org/en/32294.html). When company balance sheets are unavailable, 30% is used as a conservative empirical estimate."
+        "scholarly_basis": "Contemporary Hanbali and Saudi consensus rejects taxing long-term investment shares at 100% market value and assesses them only on the company's underlying zakatable assets (cash, receivables, inventory), excluding fixed assets: Saudi ZATCA Individual Zakat Guide §3.6 (https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Zakat_Individual.pdf), IslamQA fatwa 69912 (https://islamqa.info/en/answers/69912, quoting Sheikh Ibn 'Uthaymin, Majmu' Fatawa 18/199, and the Saudi Permanent Committee, Fatawa al-Lajnah 9/341), Dr. 'Abdullah al-Ghufaili (Nawazil al-Zakah pp. 175-184, https://saaid.org/twitter/205.htm), and OIC IIFA Resolution No. 28 (3/4) (https://iifa-aifi.org/en/32294.html). When the figures are not known, Resolution No. 28 counts only the dividends, for someone who holds shares for their return. ZakatFlow uses 30% of the market value instead, as a more cautious estimate."
       },
       "fund_rates": {
         "property": 0,
@@ -144,7 +144,7 @@
         "description": "Dividends zakatable."
       },
       "description": "Shares bought to resell count in full. Long-term shares count at a 30% estimate of underlying zakatable assets. Rental Equity REITs and property funds are exempt on their real estate principal (dividends count as cash). Bonds and gold funds count in full.",
-      "scholarly_basis": "Trading shares are trade goods valued at market price (Al-Mughni 3/58; ZATCA §3.6). Rental REITs and rental real estate funds are exempt on building principal (exploited assets); Zakat applies only to rental distributions/dividends: Dr. Saad al-Khathlan fatwa 5744 (https://saadalkhathlan.com/fatwas/5744), IslamQA fatwa 338679 (https://islamqa.info/ar/answers/338679, citing Ibn 'Uthaymin 18/226 and Dr. Yusuf al-Shubayli), Dr. al-Ghufaili (Nawazil al-Zakah pp. 126-135), and OIC IIFA Res. 2 (2/2) (https://iifa-aifi.org/en/32196.html).",
+      "scholarly_basis": "Trading shares are trade goods valued at market price (Al-Mughni 3/58; ZATCA §3.6). Rental REITs and rental real estate funds are exempt on building principal (exploited assets); Zakat applies only to rental distributions/dividends: Dr. Saad al-Khathlan fatwa 5744 (https://saadalkhathlan.com/fatwas/5744), IslamQA fatwa 338679 (https://islamqa.info/ar/answers/338679), ZATCA §3.8.1 on real estate contributions made for rent, and OIC IIFA Res. 2 (2/2) (https://iifa-aifi.org/en/32196.html). A fund that buys property to sell is different: IslamQA 338679, quoting Ibn 'Uthaymin (18/226) and Dr. Yusuf al-Shubayli, counts it as trade goods at full market value.",
       "tooltip": "Shares bought to resell: 100%. Long-term shares: 30% underlying-assets estimate. Rental REITs: dividends only.",
       "guidance": {
         "why": "For long-term shares, contemporary Hanbali and Saudi scholars count only your share of the company's zakatable assets (cash, receivables, and inventory), not its buildings or machinery. For rental REITs, the real estate principal is exempt and only the dividends you hold count. Shares you actively trade count in full.",
@@ -167,7 +167,7 @@
           }
         ],
         "basis": "published",
-        "our_reading": "Published Hanbali and Saudi rulings require looking through to a company's underlying zakatable assets (or dividends when none exist). Using 30% as a fallback proxy when exact balance-sheet figures are unavailable is ZakatFlow's reading. Rental REITs are set to 0% on property principal (add any significant liquid cash or property-trading REITs separately)."
+        "our_reading": "Published Hanbali and Saudi rulings require looking through to a company's underlying zakatable assets (or dividends when none exist). Using 30% when the figures are not known is ZakatFlow's reading: OIC IIFA Res. 28 then counts only the dividends. Rental REITs are set to 0% on the property itself. A fund that buys property to sell counts in full, so enter it with the shares you trade."
       }
     },
     "retirement": {
@@ -178,7 +178,7 @@
       "roth_earnings_follow_traditional": true,
       "distributions_always_zakatable": true,
       "description": "Net accessible: balance minus taxes and penalties for self-directed accounts you can withdraw from. Locked mandatory pensions owe no Zakat until received.",
-      "scholarly_basis": "Saudi Hanbali authorities — Sheikh Ibn Baz (fatwa 9129, https://binbaz.org.sa/fatwas/9129/%D8%AD%D9%83%D9%85-%D8%B2%D9%83%D8%A7%D8%A9-%D9%85%D8%A7-%D8%A7%D8%B3%D8%AA%D9%82%D8%B7%D8%B9-%D9%85%D9%86-%D8%B1%D8%A7%D8%AA%D8%A8-%D8%A7%D9%84%D9%85%D9%88%D8%B8%D9%81-%D9%88%D8%A7%D8%B3%D8%AA%D9%84%D8%A7%D9%85%D9%87-%D8%B9%D9%86%D8%AF-%D8%A7%D9%84%D8%AA%D9%82%D8%A7%D8%B9%D8%AF), Sheikh Ibn 'Uthaymin (IslamWeb 364411), Dr. 'Abdullah al-Ghufaili (Nawazil al-Zakah, ch. 2, mabhath 11, pp. 269-285; p. 281 at https://shamela.ws/book/17354/251), and IslamQA (fatwas 480, https://islamqa.info/en/answers/480, and 252545, https://islamqa.info/ar/answers/252545, citing Kuwait Zakat House's 5th Symposium) — rule that mandatory or locked pension deductions owe no Zakat until received, after which Zakat applies to the net amount left after taxes. For self-directed dedicated savings accounts, OIC IIFA Resolution No. 143 (1/16) (https://iifa-aifi.org/en/32897.html) and Bahrain's Zakat and Charity Fund (https://zakafund.bh/?page_id=313) rule annual Zakat on employee contributions; IslamWeb fatwa 362746 (https://www.islamweb.net/ar/fatwa/362746, specifically on a US 401(k)/IRA) deducts imposed taxes and penalties but defers payment until receipt. Combining annual assessment with deducting today's hypothetical tax and early-withdrawal penalty is ZakatFlow's reading for US 401(k)/IRA accounts (following AMJA/FCNA).",
+      "scholarly_basis": "Saudi Hanbali authorities — Sheikh Ibn Baz (fatwa 9129, https://binbaz.org.sa/fatwas/9129/%D8%AD%D9%83%D9%85-%D8%B2%D9%83%D8%A7%D8%A9-%D9%85%D8%A7-%D8%A7%D8%B3%D8%AA%D9%82%D8%B7%D8%B9-%D9%85%D9%86-%D8%B1%D8%A7%D8%AA%D8%A8-%D8%A7%D9%84%D9%85%D9%88%D8%B8%D9%81-%D9%88%D8%A7%D8%B3%D8%AA%D9%84%D8%A7%D9%85%D9%87-%D8%B9%D9%86%D8%AF-%D8%A7%D9%84%D8%AA%D9%82%D8%A7%D8%B9%D8%AF), Sheikh Ibn 'Uthaymin (IslamWeb 364411), Dr. 'Abdullah al-Ghufaili (Nawazil al-Zakah, ch. 2, mabhath 11, pp. 269-285; p. 281 at https://shamela.ws/book/17354/251), and IslamQA (fatwas 480, https://islamqa.info/en/answers/480, and 252545, https://islamqa.info/ar/answers/252545, citing Kuwait Zakat House's 5th Symposium) — rule that mandatory or locked pension deductions owe no Zakat until received, after which Zakat applies to the net amount left after taxes. For self-directed dedicated savings accounts, OIC IIFA Resolution No. 143 (1/16) (https://iifa-aifi.org/en/32897.html) and Bahrain's Zakat and Charity Fund (https://zakafund.bh/?page_id=313) rule annual Zakat on employee contributions; IslamWeb fatwa 362746 (https://www.islamweb.net/ar/fatwa/362746, on a US 401(k)) deducts imposed taxes and penalties but defers payment until receipt. Combining annual assessment with deducting today's hypothetical tax and early-withdrawal penalty is ZakatFlow's reading for US 401(k)/IRA accounts (following AMJA/FCNA).",
       "tooltip": "Net accessible: balance minus taxes and penalties.",
       "guidance": {
         "why": "Zakat requires complete ownership and authority over wealth. Locked pensions wait until receipt, while self-directed retirement accounts you can withdraw from count annually after taxes and penalties.",
@@ -196,7 +196,7 @@
             "url": "https://islamqa.info/en/answers/480"
           },
           {
-            "title": "Qatar Awqaf / IslamWeb, Fatwa 362746 (US 401(k) and IRA Taxes and Penalties)",
+            "title": "Qatar Awqaf / IslamWeb, Fatwa 362746 (US 401(k), Taxes and Penalties)",
             "url": "https://www.islamweb.net/ar/fatwa/362746"
           }
         ],

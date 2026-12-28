@@ -18,7 +18,7 @@
     "notes": [
       "Not an NZF product: ZakatFlow wrote this from guidance that NZF publishes. NZF has not reviewed or endorsed it. Keep that wording wherever the method is described.",
       "Sources: NZF \"Calculating your Zakat\" (https://nzf.org.uk/wp-content/uploads/2021/03/NZF_Calculating-your-Zakat_A5_P_2021_V1.1.pdf), \"Business Zakat Guide 2025\" (https://nzf.org.uk/wp-content/uploads/2025/02/2025_NZF_Business-Zakat-Guide.pdf), https://nzf.org.uk/zakat-on-student-loans/, the NZF Knowledge Bank pages cited in each section, and NZF's online calculator.",
-      "Our reading, where NZF gives no rule: US accounts and pensions with no fund type count like an equity fund. Bonds and gold funds outside a pension count in full, like bond pensions and gold. Staking, liquidity pools, and the solar rate follow ZakatFlow's usual treatment.",
+      "Our reading, where NZF gives no rule: US accounts and pensions with no fund type count like an equity fund. REITs and property funds outside a pension count at 15%, like property funds in a pension. Bonds and gold funds outside a pension count in full, like bond pensions and gold. Staking, liquidity pools, and the solar rate follow ZakatFlow's usual treatment.",
       "assets.investments.fund_rates: NZF counts gold in any form, counts all of a bond pension, and uses 15% for Direct Property Funds (while noting pure rental property funds may owe 0%).",
       "Open question: the 2025 Business Zakat Guide (p. 3) leaves out service receivables and (p. 6) limits long-term business debt deduction to 12 months' non-interest instalments.",
       "liabilities.personal_debt.loans_only_in_hardship and exclude_loan_interest: https://nzf.org.uk/knowledge/payment-of-zakat-deductible-liabilities/"
@@ -136,7 +136,7 @@
         "deduct_purification": true,
         "description": "Dividends you still hold count as cash, after any impermissible part is given away."
       },
-      "description": "Shares bought to resell count in full. Long-term shares count at 25%. Direct property funds and REITs use NZF's published 15% Direct Property Fund proxy (pure rental property funds may owe Zakat only on their liquid cash element). Bonds and gold funds count in full.",
+      "description": "Shares bought to resell count in full. Long-term shares count at 25%. Property funds and REITs count at 15%, NZF's figure for property funds in a pension. Using it outside a pension is ZakatFlow's reading. Bonds and gold funds count in full.",
       "scholarly_basis": "NZF, Zakat on Stocks and Shares.",
       "tooltip": "Shares bought to resell: 100%. Long-term shares: 25%.",
       "guidance": {
@@ -151,7 +151,8 @@
             "url": "https://nzf.org.uk/knowledge/pensions/"
           }
         ],
-        "basis": "published"
+        "basis": "published",
+        "our_reading": "NZF gives 15% for property funds inside a pension, and says that a fund with only rental property may owe nothing. Using 15% for REITs and property funds outside a pension is ZakatFlow's reading. So is counting bonds and gold funds outside a pension in full."
       }
     },
     "retirement": {
@@ -278,7 +279,7 @@
     },
     "education_savings": {
       "zakatability": "deferred_upon_access",
-      "description": "UK Child Trust Funds and Junior ISAs legally owned by a minor child are exempt until the child reaches puberty (bulugh), after which Zakat applies to the underlying zakatable assets.",
+      "description": "UK Child Trust Funds and Junior ISAs legally owned by a minor child are exempt until the child reaches puberty (bulugh), in one of the views that NZF gives. In the other view, a child's wealth counts too.",
       "scholarly_basis": "NZF UK, Is Zakat due on a Child Trust Fund? (https://nzf.org.uk/knowledge/is-zakat-due-on-a-child-trust-fund/) and Calculating your Zakat (pp. 4-5).",
       "reference": {
         "authority": "NZF UK, Is Zakat due on a Child Trust Fund?",

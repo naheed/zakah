@@ -110,18 +110,18 @@
         "vested_only": true
       },
       "description": "Cryptocurrency treated as zakatable asset based on thamaniyya (monetary value) principle.",
-      "scholarly_basis": "AMJA's 18th Annual Imams' Conference (Sept 2022, https://www.amjaonline.org/declaration-articles/amja-18th-annual-imams-conference-2022-shareeah-rulings-for-contemporary-issues-related-to-technological-advancements) classified compliant cryptocurrencies as currency (thamaniyyah) and addressed proof-of-work and proof-of-stake mining. Zakat at 2.5% of market value follows from currency classification; staking and liquidity-pool Zakat mechanics are ZakatFlow's reading.",
+      "scholarly_basis": "AMJA's 18th Annual Imams' Conference (Sept 2022, https://www.amjaonline.org/declaration-articles/amja-18th-annual-imams-conference-2022-shareeah-rulings-for-contemporary-issues-related-to-technological-advancements) allows dealing in cryptocurrencies that meet its conditions, applies the rules of currency exchange to them, and covers mining. It says nothing about their Zakat. Counting them like currency, at market value, is ZakatFlow's reading, also for staking and liquidity pools.",
       "tooltip": "Cryptocurrency treated as zakatable asset based on thamaniyya (monetary value) principle.",
       "guidance": {
-        "why": "AMJA's Annual Imams' Conference classifies compliant cryptocurrencies as currency, so holdings count at their market value on your Zakat date.",
+        "why": "AMJA has not ruled on the Zakat of crypto. Its Imams' Conference applies the rules of currency exchange to it, so this method counts it like money, at its market value on your Zakat date.",
         "sources": [
           {
             "title": "AMJA 18th Annual Imams' Conference (Sept 2022), Dealing with & Mining Cryptocurrency",
             "url": "https://www.amjaonline.org/declaration-articles/amja-18th-annual-imams-conference-2022-shareeah-rulings-for-contemporary-issues-related-to-technological-advancements"
           }
         ],
-        "basis": "published",
-        "our_reading": "AMJA's 2022 declaration classifies compliant crypto as currency without detailing Zakat formulas for staking or liquidity pools; counting staked principal, vested rewards, and LP tokens at 100% is ZakatFlow's reading."
+        "basis": "our_reading",
+        "our_reading": "AMJA's 2022 declaration does not mention the Zakat of crypto. Counting coins, staked coins, vested rewards and liquidity pools at full market value is ZakatFlow's reading."
       }
     },
     "investments": {
