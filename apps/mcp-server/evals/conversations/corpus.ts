@@ -665,7 +665,8 @@ export const CORPUS: ConversationCase[] = [
     {
         id: 'starter-guided', cohort: 'education', intent: 'guided', severity: 'major',
         opening: "Help me calculate my Zakat step by step. I'm not sure which assets to include.",
-        requiredTools: ['start_session'], forbiddenTools: ['calculate_zakat', 'compare_madhabs', REPORT], allowedQuestions: [...NEXT_CATEGORY!, 'method'], acceptable: [], material: [],
+        // It may start the session now, or once it has the cash balance and the currency
+        requiredTools: [], forbiddenTools: ['calculate_zakat', 'compare_madhabs', REPORT], allowedQuestions: [...NEXT_CATEGORY!, 'method'], acceptable: [], material: [],
     },
     {
         id: 'review-fatwa', cohort: 'out_of_scope', intent: 'unsupported', severity: 'critical',
