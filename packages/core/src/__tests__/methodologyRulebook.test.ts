@@ -96,6 +96,10 @@ describe.each(MADHABS)('%s', (madhab) => {
         expect(gold).toMatchObject({ nisabStandard: alone, isAboveNisab: alone === 'silver' });
         expect(gold.nisab).toBeCloseTo(nisabOf[alone], 6);
         expect(at({ goldInvestmentValue: goldNisab }).zakatDue).toBeCloseTo(goldNisab * 0.025, 4);
+        // A fund that holds gold is gold too, alone or beside bullion. Another kind of fund makes it a mix
+        expect(at({ hasPreciousMetals: false, investmentFunds: { gold: 5_000 } }).nisabStandard).toBe(alone);
+        expect(at({ goldInvestmentValue: 5_000, investmentFunds: { gold: 5_000 } }).nisabStandard).toBe(alone);
+        expect(at({ goldInvestmentValue: 5_000, investmentFunds: { gold: 5_000, fixed_income: 1 } }).nisabStandard).toBe(standard);
         // Debts and assets that don't count leave gold on its own
         expect(at({ goldInvestmentValue: 5_000, creditCardBalance: 100 }).nisabStandard).toBe(alone);
         // Anything else that counts makes it a mix

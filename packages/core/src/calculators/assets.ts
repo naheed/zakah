@@ -226,10 +226,14 @@ function fundItems(amounts: FundAmounts | undefined, suffix: string, rateOf: (ty
     });
 }
 
-/** Long-term funds by type. A type the methodology does not address follows its rule for passive investments. */
+/** Share of a long-term fund that counts. A type the methodology does not address follows its rule for passive investments. */
+function getFundRate(type: FundType, config: ZakatMethodologyConfig): number {
+    return config.assets.investments.fund_rates?.[type] ?? getPassiveRate(config);
+}
+
+/** Long-term funds by type. */
 function investmentFundItems(data: ZakatFormData, config: ZakatMethodologyConfig): AssetItem[] {
-    const { fund_rates } = config.assets.investments;
-    return fundItems(data.investmentFunds, 'Funds', (type) => fund_rates?.[type] ?? getPassiveRate(config));
+    return fundItems(data.investmentFunds, 'Funds', (type) => getFundRate(type, config));
 }
 
 /** Share of long-term holdings that counts. 'income_only' counts their dividends instead, and 'upon_sale' what they are sold for. */
@@ -720,12 +724,12 @@ export function calculateAssetBreakdown(data: ZakatFormData, config: ZakatMethod
     };
 }
 
-/** True when gold is the only wealth that counts. A little cash, silver or anything else makes it a mix. */
+/** True when gold, including funds that hold it, is the only wealth that counts. A little cash, silver or anything else makes it a mix. */
 export function ownsOnlyGold(data: ZakatFormData, totalAssets: number, config: ZakatMethodologyConfig): boolean {
-    if (!data.hasPreciousMetals) return false;
     const { investment_gold_rate, jewelry } = config.assets.precious_metals;
-    const gold = data.goldInvestmentValue * investment_gold_rate
-        + (jewelry.zakatable ? data.goldJewelryValue * jewelry.rate : 0);
+    const metal = data.hasPreciousMetals
+        ? data.goldInvestmentValue * investment_gold_rate + (jewelry.zakatable ? data.goldJewelryValue * jewelry.rate : 0) : 0;
+    const gold = metal + (data.investmentFunds?.gold ?? 0) * getFundRate('gold', config);
     // Compared in whole cents, because sums of decimals can differ by a rounding error
     return gold > 0 && Math.round((totalAssets - gold) * 100) === 0 && calculateUnassessedAssets(data, config).length === 0;
 }
