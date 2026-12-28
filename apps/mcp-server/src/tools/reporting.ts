@@ -63,8 +63,9 @@ function findSessionProblem(session: ZakatSessionState, sent: Partial<FinancialI
         return `No link was made, because the session uses ${method}. To report another method, first use add_asset with operation change_method.`;
     }
     const entered: Partial<FinancialInput> = { currency: DEFAULT_CURRENCY, ...confirmed };
-    // A zero means the same as leaving the amount out
-    const different = (Object.keys(sent) as (keyof FinancialInput)[]).filter((field) => sent[field] && sent[field] !== entered[field]);
+    // A zero or a no means the same as an answer the session doesn't have, but not the same as another answer
+    const different = (Object.keys(sent) as (keyof FinancialInput)[])
+        .filter((field) => sent[field] !== undefined && (sent[field] || 0) !== (entered[field] || 0));
     if (different.length) {
         return `No link was made, because ${different.join(", ")} differs from the session. Send sessionId without amounts, or change the session with add_asset first.`;
     }

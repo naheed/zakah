@@ -172,6 +172,11 @@ describe('create_report_link', () => {
         expect(await failed({ sessionId, cash: 25000 })).toContain('cash differs from the session');
         expect(await failed({ sessionId, crypto: 5000 })).toContain('crypto differs from the session');
         expect(await failed({ sessionId, madhab: 'shafii' })).toContain('the session uses hanafi');
+        expect(await failed({ sessionId, cash: 0 })).toContain('cash differs from the session');
+        const older = (await ok('start_session', { madhab: 'bradford' })).sessionId;
+        await ok('add_asset', { sessionId: older, operation: 'set', assetType: 'retirement', amount: 50000, over_59_half: true, expectedRevision: 0 });
+        expect(await failed({ sessionId: older, over_59_half: false })).toContain('over_59_half differs from the session');
+        await ok('create_report_link', { sessionId: older, over_59_half: true, cash: 0 });
         // Repeating what the session holds is harmless
         expect(await ok('create_report_link', { sessionId, cash: 20000, gold_value: 10000, stocks: 0, madhab: 'hanafi' })).toMatchObject({ zakatDue: 750 });
     });

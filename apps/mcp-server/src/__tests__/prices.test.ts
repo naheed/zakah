@@ -40,13 +40,20 @@ describe('getMetalPrices', () => {
         expect(fetchMock).toHaveBeenCalledTimes(2);
     });
 
-    it('reads pounds from the newest row that has them', async () => {
-        const older = { ...row, date: '2026-12-21', meta: { gbp: { gold_price: 3000, silver_price: 40 } } };
-        fetchMock.mockImplementation(async () => reply([{ ...row, meta: null }, older]));
+    it('reads pounds from the newest row only, as the website does', async () => {
+        const pounds = { ...row, meta: { gbp: { gold_price: 3000, silver_price: 40 } } };
+        fetchMock.mockImplementation(async () => reply([pounds]));
         const { getMetalPrices } = await load();
-        expect(await getMetalPrices('GBP')).toEqual({ gold: 3000, silver: 40, asOf: '2026-12-21', currency: 'GBP' });
+        expect(await getMetalPrices('GBP')).toEqual({ gold: 3000, silver: 40, asOf: '2026-12-22', currency: 'GBP' });
         expect(await getMetalPrices()).toMatchObject({ gold: 4000, asOf: '2026-12-22', currency: 'USD' });
         expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(String(fetchMock.mock.calls[0][0])).toContain('limit=1');
+
+        // The next day has no quote in pounds, so the website shows its built-in prices
+        fetchMock.mockImplementation(async () => reply([{ ...row, date: '2026-12-23', meta: null }]));
+        vi.setSystemTime(new Date('2026-12-23T13:01:00Z'));
+        expect(await getMetalPrices('GBP')).toMatchObject({ asOf: null, currency: 'GBP' });
+        expect(await getMetalPrices()).toMatchObject({ asOf: '2026-12-23' });
     });
 
     it('uses the price of gold as the exchange rate for our own totals', async () => {

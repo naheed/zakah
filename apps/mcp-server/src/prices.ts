@@ -35,8 +35,6 @@ const RETRY_MS = 60 * 1000;
 const TIMEOUT_MS = 3000;
 /** Covers weekends and market holidays. */
 const STALE_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
-/** Quotes in one currency can fail while the dollar prices are saved, so its last prices may be some days back. */
-const ROWS = 7;
 
 interface PriceRow {
     date: string;
@@ -61,7 +59,10 @@ function read(prices: unknown, date: string, currency: string): MetalPrices | un
     return gold > 0 && silver > 0 ? { gold, silver, asOf: String(date), currency } : undefined;
 }
 
-/** The newest prices in each currency. Never converted, because the website uses these same prices. */
+/**
+ * The newest prices in each currency, never converted. Like the website, this reads only the newest row, even if
+ * it has no quote in a currency. Another price would give a report a different nisab from the chat.
+ */
 async function fetchLatest(): Promise<Map<string, MetalPrices>> {
     const supabase = getSupabase();
     if (!supabase) return new Map();
@@ -71,18 +72,16 @@ async function fetchLatest(): Promise<Map<string, MetalPrices>> {
         .select('date, gold_price, silver_price, meta')
         .lte('date', new Date().toISOString().slice(0, 10))
         .order('date', { ascending: false })
-        .limit(ROWS)
+        .limit(1)
         .abortSignal(AbortSignal.timeout(TIMEOUT_MS));
     if (error) throw new Error(error.message);
-    const rows = (data ?? []) as PriceRow[];
-    if (rows.length && !read(rows[0], rows[0].date, 'USD')) throw new Error('Invalid price row');
+    const [row] = (data ?? []) as PriceRow[];
+    if (!row) return new Map();
+    if (!read(row, row.date, 'USD')) throw new Error('Invalid price row');
 
     return new Map(CURRENCIES.flatMap(currency => {
-        for (const row of rows) {
-            const prices = read(currency === 'USD' ? row : row.meta?.[currency.toLowerCase()], row.date, currency);
-            if (prices) return [[currency, prices] as const];
-        }
-        return [];
+        const prices = read(currency === 'USD' ? row : row.meta?.[currency.toLowerCase()], row.date, currency);
+        return prices ? [[currency, prices] as const] : [];
     }));
 }
 
@@ -94,7 +93,7 @@ export async function getMetalPrices(currency = DEFAULT_CURRENCY): Promise<Metal
     if (Date.now() >= refreshAt) {
         try {
             const latest = await fetchLatest();
-            current = new Map([...current, ...latest]);
+            if (latest.size) current = latest;
             refreshAt = Date.now() + (latest.size ? REFRESH_MS : RETRY_MS);
         } catch (e) {
             console.error('[Prices] Could not fetch metal prices:', (e as Error).message);
