@@ -14,12 +14,12 @@
  *      also hold the time and the address of each request, so a line per call would say what one person did.
  *   2. The totals wait in memory. They are sent with a later request, at most once a minute, and when Cloud Run stops
  *      the server. No answer waits for them.
- *   3. An estimate is never recorded: no amounts, method or conversation ID leave this server, in any form.
- *   4. The website's `count-tool-use` function accepts them, and stores nothing that is not on its list.
+ *   3. The website's `count-tool-use` function accepts them, and stores nothing that is not on its list.
  */
 
 import type { IncomingHttpHeaders } from 'node:http';
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
+import { countsUse } from './analytics.js';
 import { detectSurface } from './client_source.js';
 import { STALE_REVISION } from './session/store.js';
 import { getSupabase } from './supabase.js';
@@ -30,13 +30,6 @@ export const COUNTED_TOOLS = [
     'calculate_zakat', 'compare_madhabs', 'parse_blob_input', 'start_session', 'add_asset', 'list_methodologies', 'get_nisab_info',
     'get_agent_protocol', 'get_market_prices', 'create_report_link', 'view_legal', 'delete_my_data',
 ];
-
-/** Test copies, local servers and other people's deployments must not change our totals. */
-const COUNTED_SERVICE = 'zakah-git';
-
-/** Our own checks of the live server send `X-ZakatFlow-Eval: 1`, so that they are not counted as people. */
-const countsUse = (headers: IncomingHttpHeaders = {}): boolean =>
-    process.env.K_SERVICE === COUNTED_SERVICE && headers['x-zakatflow-eval'] !== '1';
 
 const SEND_EVERY_MS = 60 * 1000;
 const TIMEOUT_MS = 8000;

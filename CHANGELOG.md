@@ -2,10 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Estimates in ChatGPT and Claude are no longer recorded] - 2026-12-28
-
-### Changed
-- **Estimates in a chat**: ZakatFlow no longer saves a record of an estimate or comparison made in ChatGPT, Claude or another assistant. It used to save rounded totals, the time and a code that prevented double counting. It still counts how often each tool is used, as daily totals.
+## [Clearer step-by-step tool in ChatGPT and Claude] - 2026-12-28
 
 ### Fixed
 - **Step-by-step tool**: Its description now says everything it can do, and names the two details that only the main calculation accepts.
