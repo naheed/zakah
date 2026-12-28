@@ -245,7 +245,8 @@ describe('view_legal', () => {
         expect(content[0].text).not.toMatch(/inputs[^\n]*immediately discarded/i);
         // The website saves an opened report to the account: see autosave-signed-in.spec.ts
         expect(content[0].text).toMatch(/saved to (your|the) ZakatFlow account, encrypted/);
-        expect(content[0].text).toMatch(/anonymized usage record/i);
+        expect(content[0].text).toMatch(/daily totals of how often each tool is used/i);
+        expect(content[0].text).not.toMatch(/usage record/i);
     });
 });
 

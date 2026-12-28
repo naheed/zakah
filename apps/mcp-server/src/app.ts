@@ -33,7 +33,6 @@ import { registerWidgetTemplate } from "./widget/template.js";
 import { isGatewayConfigured } from "./gateway.js";
 import { SERVER_VERSION } from "./version.js";
 import { detectMcpClientSource } from "./client_source.js";
-import { countsUse } from "./analytics.js";
 import { countRateLimit, countToolCalls } from "./tool_use.js";
 import type { McpClientSource } from "./tools/report_link.js";
 
@@ -95,7 +94,7 @@ function createMcpRateLimiter(limit: number): express.RequestHandler {
 }
 
 /** Build an MCP server with every eligible ZakatFlow tool registered. */
-export function createMcpServer(options: { clientSource?: McpClientSource; isTest?: boolean } = {}): McpServer {
+export function createMcpServer(options: { clientSource?: McpClientSource } = {}): McpServer {
     const mcp = new McpServer(
         {
             name: "ZakatFlow",
@@ -109,14 +108,14 @@ export function createMcpServer(options: { clientSource?: McpClientSource; isTes
     // Register widget template (must be before tools that reference it)
     registerWidgetTemplate(mcp);
 
-    registerCalculateZakat(mcp, { utmSource: options.clientSource, isTest: options.isTest });
+    registerCalculateZakat(mcp, { utmSource: options.clientSource });
     registerParseBlob(mcp);
     registerInteractiveTools(mcp);
     registerAgentProtocol(mcp);
     registerMarketTools(mcp);
     registerDiscoveryTools(mcp);
     registerReportingTools(mcp);
-    registerCompareMadhabs(mcp, { clientSource: options.clientSource, isTest: options.isTest });
+    registerCompareMadhabs(mcp);
     // Only expose delete_my_data when persistent gateway storage is configured
     if (isGatewayConfigured()) {
         registerDeleteData(mcp);
@@ -173,7 +172,7 @@ export function createApp(options: CreateAppOptions = {}): express.Express {
     const mcpRateLimiter = createMcpRateLimiter(rateLimit);
 
     app.post("/mcp", mcpRateLimiter, async (req, res) => {
-        const mcp = createMcpServer({ clientSource: detectMcpClientSource(req.headers), isTest: !countsUse(req.headers) });
+        const mcp = createMcpServer({ clientSource: detectMcpClientSource(req.headers) });
         const transport = new StreamableHTTPServerTransport({
             sessionIdGenerator: undefined,
             enableJsonResponse: true,

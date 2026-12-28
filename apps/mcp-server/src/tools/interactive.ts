@@ -346,7 +346,7 @@ export function registerInteractiveTools(server: McpServer) {
 
     registerAppTool(server, "add_asset", {
         title: "Update guided estimate",
-        description: "Review or edit a temporary Zakat session. Use operation and expectedRevision for edits. Finish at any time to get the confirmed inputs for calculate_zakat. Every calculate_zakat amount can be entered under its own field and counts in the subtotal. An amount that may already be part of another balance is returned in handoff and left out of the subtotal until that is settled. Repeating an additive edit adds the amount again.",
+        description: "Make one change to a temporary Zakat session from start_session, or read it back. operation chooses what happens: add to, set, remove or skip an asset or a debt, reclassify money between categories, change the method, review the balances or finish. Each call returns the balances and a Zakat subtotal. It takes the same assets and debts as calculate_zakat, except for two details that only calculate_zakat accepts: the growth inside a 529 plan and how many years a recovered debt was owed. An amount that may already be part of another balance is returned in handoff and left out of the subtotal until that is settled. finish returns the input for calculate_zakat, or says what is still needed first. Repeating an add adds the amount again.",
         inputSchema: sessionInput,
         outputSchema: {
             type: z.literal('session_progress'),

@@ -161,12 +161,10 @@ describe('Streamable HTTP server', () => {
         for (const tool of tools) {
             expect(tool.title, `${tool.name} should have top-level title`).toBeTruthy();
             expect(tool.description, `${tool.name} should have description`).toBeTruthy();
-            // Guided sessions keep balances in memory, and each estimate saves an anonymized usage record.
-            // No public tool deletes or reaches outside.
+            // Only guided sessions keep anything, and only in memory. No public tool deletes or reaches outside.
             const session = ['start_session', 'add_asset'].includes(tool.name);
-            const saves = session || ['calculate_zakat', 'compare_madhabs'].includes(tool.name);
             expect(tool.annotations, tool.name).toEqual({
-                readOnlyHint: !saves, destructiveHint: false, openWorldHint: false, idempotentHint: !session,
+                readOnlyHint: !session, destructiveHint: false, openWorldHint: false, idempotentHint: !session,
             });
         }
 

@@ -24,23 +24,20 @@ import { describePrices, getMetalPrices } from "../prices.js";
 import { breakdownSchema, differenceSchema, explainDifferences, explainResult, educationNote, pastYearsNote } from './explanation.js';
 import { describeAdjustments, describeInputs, reviewInputs, reviewSchema } from './review.js';
 import { WIDGET_URI } from "../widget/template.js";
-import { countEstimate, COUNTING_NOTICE } from "../analytics.js";
-import type { McpClientSource } from "./report_link.js";
 import { financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toFormData, treatmentNotes, INPUT_RULES } from "./financial_input.js";
 
 // This tool has always called the combined balance `retirement`, and callers cache tool schemas.
 const { retirement_total: retirement, ...sharedFields } = financialFields;
 
-export function registerCompareMadhabs(server: McpServer, options: { clientSource?: McpClientSource; isTest?: boolean } = {}) {
+export function registerCompareMadhabs(server: McpServer) {
     registerAppTool(
         server,
         "compare_madhabs",
         {
             title: "Compare Methodologies",
-            description: `Compare Zakat calculations across 2-4 Islamic jurisprudence methodologies side-by-side. Uses each method’s default Nisab standard. If the user previously chose an override, confirm a switch to defaults or use separate calculate_zakat calls to retain it. ${INPUT_RULES} Returns the amounts entered and what each method counts differently, excludes and deducts. Shows how different schools of thought affect the Zakat obligation for the same financial inputs. ${COUNTING_NOTICE} NOTE: ZakatFlow provides calculations, not fatwas.`,
+            description: `Compare Zakat calculations across 2-4 Islamic jurisprudence methodologies side-by-side. Uses each method’s default Nisab standard. If the user previously chose an override, confirm a switch to defaults or use separate calculate_zakat calls to retain it. ${INPUT_RULES} Returns the amounts entered and what each method counts differently, excludes and deducts. Shows how different schools of thought affect the Zakat obligation for the same financial inputs. NOTE: ZakatFlow provides calculations, not fatwas.`,
             annotations: {
-                // Each estimate saves an anonymized usage record
-                readOnlyHint: false,
+                readOnlyHint: true,
                 destructiveHint: false,
                 openWorldHint: false,
                 idempotentHint: true,
@@ -95,7 +92,7 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
                 "openai/toolInvocation/invoked": "Comparison ready",
             },
         },
-        async (params, extra) => {
+        async (params) => {
             const { methodologies, retirement: retirementTotal, ...shared } = params;
             const input = { ...shared, retirement_total: retirementTotal };
 
@@ -164,20 +161,6 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
                 ...(accessNote ? [accessNote] : []),
                 ...methodNotes,
             ];
-
-            // A comparison counts as one estimate, with the totals of its first method. Nobody chose that method.
-            const firstValid = comparisons.find(c => !('error' in c && c.error) && c.totalAssets !== undefined);
-            if (firstValid && firstValid.totalAssets !== undefined && firstValid.zakatDue !== undefined) {
-                await countEstimate({
-                    source: options.clientSource ?? 'mcp',
-                    meta: extra._meta,
-                    input,
-                    isTest: options.isTest,
-                    totalAssets: firstValid.totalAssets,
-                    zakatDue: firstValid.zakatDue,
-                    isAboveNisab: firstValid.isAboveNisab ?? false,
-                });
-            }
 
             return {
                 content: [

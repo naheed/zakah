@@ -20,7 +20,7 @@ const PRIVACY_SUMMARY = `# ZakatFlow Privacy Policy Summary
 - **Account Info**: Email, display name, profile picture (Google OAuth sign-in)
 - **Financial Data**: Asset values and liabilities you enter (encrypted before storage)
 - **Uploaded Documents** (website only): Read by Google Gemini. We do not keep the file. Google keeps it for 55 days to detect misuse
-- **Usage Analytics**: Anonymized records with rounded totals, from the website and from AI assistants
+- **Usage Analytics**: Anonymized records with rounded totals, from the website only. From AI assistants, only totals of how often each tool is used
 
 ## AI Assistants (§4a)
 When you use ZakatFlow through ChatGPT, Claude or another AI assistant:
@@ -29,8 +29,8 @@ When you use ZakatFlow through ChatGPT, Claude or another AI assistant:
 - **Report links**: A link contains the amounts entered, encrypted. We don't store the report and never receive it from the link. Anyone who has the link can read them for 90 days, or until someone turns it off on the page it opens
 - **Opening a report and signing in**: If you open a report link on zakatflow.org while signed in, or sign in afterwards, the report is saved to your ZakatFlow account, encrypted. If you are not signed in, it is saved in your browser only
 - We do **NOT** save the exact amounts from the chat to a database or write them to our logs
-- **Anonymized usage records**: For each estimate or comparison we save the date and time, which assistant it came from, your total assets rounded to the nearest $1,000 and your Zakat due rounded to the nearest $100. A one-way code stops the same conversation from being counted twice in a day. If your assistant sends no conversation ID, an estimate with different amounts can be counted again
-- **Usage counts**: Apart from those records, we keep totals of how often each tool is used, and per month how many estimates used each method or reached the nisab. They hold nothing from the conversation
+- **Usage counts**: We keep daily totals of how often each tool is used from each assistant, how long it takes and whether it worked, and of events such as a corrected estimate. They hold no amounts, method or conversation ID
+- We do **NOT** keep a record of your estimate
 - We do **NOT** use your data to train AI models
 - We do **NOT** sell, share, or rent your data
 
@@ -73,7 +73,7 @@ We recommend you:
 ## AI Assistant Integration (§8)
 - **Financial Disclaimer**: The AI may help organize your financial information, but calculations use scholarly methodologies — not AI judgment
 - **Multi-Methodology**: Supporting 8 methodologies does not constitute endorsement of any one approach
-- **Data Handling**: Our server processes inputs in memory and does not save the exact amounts to a database. It saves an anonymized usage record with rounded totals. Single calculations are discarded after the response, and step-by-step sessions expire 30 minutes after the last change. Anyone who has a report link can read the amounts in it, for 90 days or until it is turned off. A report opened on zakatflow.org while signed in, or before signing in, is saved to the ZakatFlow account, encrypted (see Privacy Policy §4a)
+- **Data Handling**: Our server processes inputs in memory and does not save them to a database. It keeps no record of an estimate, only daily totals of how often each tool is used. Single calculations are discarded after the response, and step-by-step sessions expire 30 minutes after the last change. Anyone who has a report link can read the amounts in it, for 90 days or until it is turned off. A report opened on zakatflow.org while signed in, or before signing in, is saved to the ZakatFlow account, encrypted (see Privacy Policy §4a)
 - **Age Restriction**: 13+, or your AI assistant's minimum age if higher. Under 18 requires parental supervision
 - **Open Source**: AGPL v3 — inspect the code at github.com/naheed/zakah
 - **Third-Party**: Also subject to your AI assistant provider's terms, such as OpenAI's or Anthropic's

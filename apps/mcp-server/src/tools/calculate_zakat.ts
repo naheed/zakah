@@ -25,20 +25,18 @@ import { breakdownSchema, educationNote, explainResult, pastYearsNote } from './
 import { describeInputs, reviewInputs, reviewSchema } from './review.js';
 import { changeSchema, describeChange, estimateRef, explainChange, readEstimateRef, UNVERIFIED } from './change.js';
 import { WIDGET_URI } from "../widget/template.js";
-import { countEstimate, COUNTING_NOTICE } from "../analytics.js";
 import { financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toFormData, treatmentNotes, INPUT_RULES } from "./financial_input.js";
 import { buildReportLink, NO_REPORT_LINK_NOTE, REPORT_LINK_PRIVACY_NOTE, websiteLink, type McpClientSource } from "./report_link.js";
 
-export function registerCalculateZakat(server: McpServer, options: { utmSource?: McpClientSource; isTest?: boolean } = {}) {
+export function registerCalculateZakat(server: McpServer, options: { utmSource?: McpClientSource } = {}) {
     registerAppTool(
         server,
         "calculate_zakat",
         {
             title: "Calculate Zakat",
-            description: `Calculate Zakat obligation based on Islamic jurisprudence. Supports ALL asset categories: cash, precious metals, crypto, investments, retirement, trusts, real estate, business, illiquid assets, and detailed liabilities. Use this once the user has given their amounts, or to correct an earlier estimate using the other amounts already in the conversation. It counts only the amounts sent, so a changed balance on its own is not enough: without the earlier amounts, the user has to give them again first. Only the user knows whether a new amount replaces an earlier one, adds to it or is a what-if. ${INPUT_RULES} Returns structured calculation data, rendered as an interactive widget where supported. The result lists each amount entered, how much of it counted, the total deducted and any assumptions, to answer what was counted. ${COUNTING_NOTICE} NOTE: ZakatFlow provides calculations, not fatwas. Users should consult a qualified scholar for personal rulings.`,
+            description: `Calculate Zakat obligation based on Islamic jurisprudence. Supports ALL asset categories: cash, precious metals, crypto, investments, retirement, trusts, real estate, business, illiquid assets, and detailed liabilities. Use this once the user has given their amounts, or to correct an earlier estimate using the other amounts already in the conversation. It counts only the amounts sent, so a changed balance on its own is not enough: without the earlier amounts, the user has to give them again first. Only the user knows whether a new amount replaces an earlier one, adds to it or is a what-if. ${INPUT_RULES} Returns structured calculation data, rendered as an interactive widget where supported. The result lists each amount entered, how much of it counted, the total deducted and any assumptions, to answer what was counted. NOTE: ZakatFlow provides calculations, not fatwas. Users should consult a qualified scholar for personal rulings.`,
             annotations: {
-                // Each estimate saves an anonymized usage record
-                readOnlyHint: false,
+                readOnlyHint: true,
                 destructiveHint: false,
                 openWorldHint: false,
                 idempotentHint: true,
@@ -80,7 +78,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 "openai/toolInvocation/invoked": "Zakat calculated",
             },
         },
-        async (params, extra) => {
+        async (params) => {
             const { madhab, nisab_standard, corrects, ...input } = params;
 
             const conflict = findConflict(input);
@@ -129,18 +127,6 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 ...(change && { change }),
                 metalPrices: prices,
             };
-
-            await countEstimate({
-                source: options.utmSource ?? 'mcp',
-                meta: extra._meta,
-                input,
-                isCorrection: corrects !== undefined,
-                isTest: options.isTest,
-                totalAssets: result.totalAssets,
-                zakatDue: result.zakatDue,
-                methodology: selectedMadhab,
-                isAboveNisab: result.isAboveNisab,
-            });
 
             // Build methodology notes for the model narration
             const notes: string[] = [];
