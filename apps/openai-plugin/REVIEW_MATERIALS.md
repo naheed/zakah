@@ -26,7 +26,7 @@ None of these should start with a welcome message or a menu. Every one gives eno
 - **Scenario:** User wants to compare how three methodologies treat the same assets.
 - **Prompt:** `Compare my Zakat across Hanafi, Shafi'i, and Bradford for $15,000 cash, $50,000 in index funds, and $5,000 in wearable gold jewelry.`
 - **Expected Tool(s):** `compare_madhabs`
-- **Expected Result:** Returns a `comparison` payload across Hanafi (100% stocks, jewelry zakatable, silver nisab), Shafi'i (jewelry exempt, gold nisab), and Bradford (30% stocks proxy, jewelry zakatable, silver nisab) with $1,750, $1,625, and $875 due, renders the inline `MethodologyComparisonCard` widget with equal emphasis, net wealth, threshold status and verified explanations for the jewelry and stock differences, and keeps accompanying text concise.
+- **Expected Result:** Returns a `comparison` payload across Hanafi (25% of stocks, jewelry zakatable, silver nisab), Shafi'i (jewelry exempt, gold nisab), and Bradford (30% stocks proxy, jewelry zakatable, silver nisab) with $812.50, $1,625, and $875 due, renders the inline `MethodologyComparisonCard` widget with equal emphasis, net wealth, threshold status and verified explanations for the jewelry and stock differences, and keeps accompanying text concise.
 
 ### 3. Live Nisab & Metal Spot Price Lookup (`get_nisab_info`, `get_market_prices`)
 - **Scenario:** User asks for current gold/silver spot prices and Nisab thresholds.
@@ -71,8 +71,8 @@ None of these should start with a welcome message or a menu. Every one gives eno
 
 | Tool | `readOnlyHint` | `destructiveHint` | `openWorldHint` | Justification |
 | --- | :---: | :---: | :---: | --- |
-| `calculate_zakat` | `false` | `false` | `false` | Computes a result from caller inputs and cached metal prices. Saves one anonymized record to ZakatFlow's own usage statistics, normally once per conversation and day: rounded totals, date and time, the assistant and a one-way code. The tool description and privacy policy disclose this. It does not change the user's data or settings and contacts no destination chosen by the caller. |
-| `compare_madhabs` | `false` | `false` | `false` | Compares 2–4 built-in methodologies from caller inputs. Saves one anonymized record to ZakatFlow's own usage statistics, normally once per conversation and day: rounded totals, date and time, the assistant and a one-way code. The tool description and privacy policy disclose this. It does not change the user's data or settings and contacts no destination chosen by the caller. The record uses the totals of the first method. |
+| `calculate_zakat` | `false` | `false` | `false` | Computes a result from caller inputs and cached metal prices. Saves one anonymized record to ZakatFlow's own usage statistics, normally once per conversation and day: rounded totals, date and time, the assistant and a one-way code. Apart from that record, it adds the method and whether the nisab was reached to totals for the month. The tool description and privacy policy disclose this. It does not change the user's data or settings and contacts no destination chosen by the caller. |
+| `compare_madhabs` | `false` | `false` | `false` | Compares 2–4 built-in methodologies from caller inputs. Saves one anonymized record to ZakatFlow's own usage statistics, normally once per conversation and day: rounded totals, date and time, the assistant and a one-way code. The tool description and privacy policy disclose this. It does not change the user's data or settings and contacts no destination chosen by the caller. The record uses the totals of the first method. Whether the nisab was reached is added to totals for the month. No method is counted, because nobody chose one. |
 | `list_methodologies` | `true` | `false` | `false` | Returns the static catalog of 8 supported methodologies; no side effects or external queries. |
 | `get_nisab_info` | `true` | `false` | `false` | Reads cached Nisab threshold data from ZakatFlow's bounded catalog; no state changes. |
 | `get_market_prices` | `true` | `false` | `false` | Reads cached gold/silver spot prices from ZakatFlow's bounded Nisab table; no state changes or open-web browsing. |
@@ -109,7 +109,7 @@ Before recording:
 
 1. **Positive Case 1:** the estimate card shows $850.00. Open **Review inputs**, then select **Open report on ZakatFlow.org** after showing the warning about who can see the amounts.
 2. **A correction, in the same chat:** select **Edit inputs** and say "The stocks are actively traded." The new card shows $1,550.00, up $700.00 from $850.00, and says what moved.
-3. **Positive Case 2:** Hanafi $1,750, Shafi'i $1,625 and Bradford $875 on one card. Select **Compare assets**, return to the summary, then select **Why are long-term investments counted differently?** The answer explains the rules without calculating again.
+3. **Positive Case 2:** Hanafi $812.50, Shafi'i $1,625 and Bradford $875 on one card. Select **Compare assets**, return to the summary, then select **Why are long-term investments counted differently?** The answer explains the rules without calculating again.
 4. **Positive Case 3** and **Positive Case 4:** dated metal prices and Nisab, then the eight methods and the Hanafi rules.
 5. **Positive Case 5:** the balances card shows a provisional $750.00. Open the Hanafi report link.
 6. **Negative Case 1:** ChatGPT declines to issue a fatwa.

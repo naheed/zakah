@@ -2179,6 +2179,24 @@
          ],
          "additionalProperties": false
         },
+        "ourReadings": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "rule": {
+            "type": "string"
+           },
+           "note": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "rule"
+          ],
+          "additionalProperties": false
+         }
+        },
         "error": {
          "type": "string"
         }
@@ -2576,6 +2594,24 @@
           "debts"
          ],
          "additionalProperties": false
+        },
+        "our_readings": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "rule": {
+            "type": "string"
+           },
+           "note": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "rule"
+          ],
+          "additionalProperties": false
+         }
         },
         "source": {
          "type": "object",

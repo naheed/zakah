@@ -103,7 +103,7 @@ export const financialFields = {
     monthly_mortgage: z.number().nonnegative().optional().describe("ONE month's payment for the primary residence mortgage. The calculator multiplies it by 12 where the methodology allows that."),
     student_loans: z.number().nonnegative().optional().describe("ONE month's student loan payment, never the total balance or a yearly sum. Some methodologies deduct 12 of these payments, and the calculator multiplies for you."),
     property_tax: z.number().nonnegative().optional().describe("Property tax payments due."),
-    living_expenses: z.number().nonnegative().optional().describe("ONE month of basic living expenses. The calculator multiplies it by 12 where the methodology allows that."),
+    living_expenses: z.number().nonnegative().optional().describe("ONE month of basic living expenses. Each methodology decides whether it is deducted."),
 };
 
 const financialSchema = z.object(financialFields);
