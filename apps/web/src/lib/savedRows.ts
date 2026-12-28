@@ -2,7 +2,8 @@
 /** Reads encrypted rows, and encrypts the rows that were saved before encryption. */
 import { supabase } from '@/integrations/supabase/runtimeClient';
 import type { Database } from '@/integrations/supabase/types';
-import { LockedError, getAccountKey, loadAccountKey } from '@/lib/accountKey';
+import { LockedError, getAccountKey, getAccountKeyVersion, loadAccountKey } from '@/lib/accountKey';
+import { moveReports } from '@/lib/savedReports';
 import { isSealed, openRow, type SavedTable } from '../../supabase/functions/_shared/savedData';
 import { encryptOldRows, rowsOf, type SavedDatabase } from '../../supabase/functions/_shared/encryptOldRows';
 
@@ -48,17 +49,19 @@ const FIRST_ID = '00000000-0000-0000-0000-000000000000';
 
 const finished = new Set<string>();
 
-/** Runs once after sign-in. A row that fails stays as it was, and is tried again next time. */
+/** Runs once after sign-in, and again after the key was unlocked, because a report can be saved before that. A row that fails stays as it was, and is tried again next time. */
 export async function encryptEarlierData(userId: string): Promise<void> {
-    if (finished.has(userId)) return;
-    finished.add(userId);
+    const run = `${userId} ${getAccountKeyVersion()}`;
+    if (finished.has(run)) return;
+    finished.add(run);
     try {
         const db = supabase as unknown as SavedDatabase;
         const { failed } = await encryptOldRows(db, await rowsOf(db, userId), () => getAccountKey(userId));
+        await moveReports(userId);
         if (failed === 0) return;
         console.error(`${failed} saved rows could not be encrypted`);
     } catch (error) {
         if (!(error instanceof LockedError)) console.error('Could not encrypt earlier data:', error);
     }
-    finished.delete(userId);
+    finished.delete(run);
 }

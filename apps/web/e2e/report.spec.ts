@@ -2,7 +2,7 @@
 
 import { readFileSync } from 'node:fs';
 import { expect, test } from './fixtures';
-import { expectZakatDue, reportLink } from './helpers/wizard-helpers';
+import { expectZakatDue, reportLink, saveReport } from './helpers/wizard-helpers';
 
 const amounts = {
     madhab: 'bradford', checkingAccounts: 62000, interestEarned: 40, passiveInvestmentsValue: 20000, goldJewelryValue: 5000,
@@ -16,6 +16,25 @@ test('the amount and how it was worked out fit on two phone screens', async ({ p
     await expectZakatDue(page, '$1,813');
     const { y, height } = (await page.getByTestId('worked-out').boundingBox())!;
     expect(y + height).toBeLessThanOrEqual(2 * 851);
+});
+
+test('a small phone shows the report, the comparison and the saved report without sideways scrolling', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    const expectFits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await page.goto(reportLink({ ...amounts, checkingAccounts: 1262000 }));
+    await expectZakatDue(page, '$31,813');
+    await saveReport(page);
+    await page.waitForFunction(() => localStorage.getItem('zakat-guest-history'));
+    await page.getByRole('button', { name: 'Compare methods' }).click();
+    await expectFits();
+
+    await page.goto('/calculations');
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click({ timeout: 5000 }).catch(() => {}); // The storage question
+    const row = page.getByRole('button', { name: /^Calculation/ });
+    const details = page.getByText(/^Method: Sheikh Joe Bradford\. Gold/);
+    // The details are below the amount, not squeezed beside it
+    expect((await details.boundingBox())!.width).toBeGreaterThan(0.9 * (await row.boundingBox())!.width);
+    await expectFits();
 });
 
 test('choosing another method shows the amount that the comparison promised', async ({ page }) => {

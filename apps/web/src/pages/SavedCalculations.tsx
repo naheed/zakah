@@ -39,7 +39,7 @@ import { ReportRow } from "@/components/zakat/home/ReportRow";
 export default function SavedCalculations() {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
-  const { calculations, loading, deleteCalculation } = useSavedCalculations();
+  const { calculations, unopened, loading, hasFailed, deleteCalculation } = useSavedCalculations();
   const { toast } = useToast();
   const { data: shared = [], isError: sharedFailed, refetch: refetchShared } = useQuery({
     queryKey: ["received-reports", user?.id],
@@ -89,14 +89,14 @@ export default function SavedCalculations() {
             {calculations.length > 0 ? (
               <ul>
                 {calculations.map(report => (
-                  <li key={report.id} className="flex items-center gap-2 border-b border-border">
+                  <li key={report.id} className="flex items-start gap-2 border-b border-border sm:items-center">
                     <ReportRow report={report} onOpen={open} showBasis className="border-b-0" />
                     <Confirm
                       title="Delete this report?"
                       action="Delete report"
                       onConfirm={() => remove(report.id)}
                       trigger={(
-                        <Button variant="ghost" size="icon" aria-label={`Delete ${report.name}`} disabled={deletingId === report.id} className="shrink-0 text-muted-foreground">
+                        <Button variant="ghost" size="icon" aria-label={`Delete ${report.name}`} disabled={deletingId === report.id} className="mt-0.5 shrink-0 text-muted-foreground sm:mt-0">
                           {deletingId === report.id ? <Spinner className="animate-spin" /> : <Trash />}
                         </Button>
                       )}
@@ -106,8 +106,26 @@ export default function SavedCalculations() {
                   </li>
                 ))}
               </ul>
-            ) : (
+            ) : unopened.length === 0 && !hasFailed && (
               <p className="text-muted-foreground">No reports yet. Every calculation you finish is saved here.</p>
+            )}
+
+            {unopened.length > 0 && (
+              <section>
+                <h2 className="text-lg font-semibold text-foreground">Saved in another browser</h2>
+                <p className="mt-2 text-muted-foreground">
+                  {unopened.length === 1 ? "1 report opens" : `${unopened.length} reports open`} only in the browser you saved {unopened.length === 1 ? "it" : "them"} with.
+                  Open ZakatFlow there while signed in. After that, {unopened.length === 1 ? "it opens" : "they open"} here too.
+                </p>
+                <Confirm
+                  title={unopened.length === 1 ? "Delete this report?" : `Delete these ${unopened.length} reports?`}
+                  action="Delete"
+                  onConfirm={async () => { for (const id of unopened) await deleteCalculation(id); }}
+                  trigger={<Button variant="link" className="px-0 font-normal underline">I can't use that browser any more</Button>}
+                >
+                  Without that browser, nobody can open {unopened.length === 1 ? "this report" : "these reports"}. Deleting removes {unopened.length === 1 ? "it" : "them"} from your account for good.
+                </Confirm>
+              </section>
             )}
 
             {shared.length > 0 && (
@@ -117,7 +135,7 @@ export default function SavedCalculations() {
                   {shared.map(({ id, from, report }) => {
                     const name = report?.name ?? "Zakat report";
                     return (
-                      <li key={id} className="flex items-center gap-2 border-b border-border">
+                      <li key={id} className="flex items-start gap-2 border-b border-border sm:items-center">
                         <ListRow
                           to={`/shared/${id}`}
                           title={name}
@@ -134,7 +152,7 @@ export default function SavedCalculations() {
                           title="Remove this report?"
                           action="Remove report"
                           onConfirm={() => removeShared(id)}
-                          trigger={<Button variant="ghost" size="icon" aria-label={`Remove ${name}`} className="shrink-0 text-muted-foreground"><Trash /></Button>}
+                          trigger={<Button variant="ghost" size="icon" aria-label={`Remove ${name}`} className="mt-0.5 shrink-0 text-muted-foreground sm:mt-0"><Trash /></Button>}
                         >
                           You can no longer open it, unless {from ?? "the person who shared it"} shares it with you again. Their own report stays.
                         </Confirm>

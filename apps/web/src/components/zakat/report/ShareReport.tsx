@@ -119,7 +119,7 @@ export function ShareReport({ calculationId, copy }: ShareReportProps) {
 
         <p id="share-note" className="text-sm text-muted-foreground">
           {shares.length > 0
-            ? "Send them the link yourself, because we don't send an email. The link opens the report only for that email address. It also holds the key, so we can't read what you share."
+            ? "Send them the link yourself, because we don't send an email. The link opens the report only for that email address. It also holds the key, so send it only to them."
             : "You get a link to send them. It opens the report only for that email address."}
         </p>
       </DialogContent>

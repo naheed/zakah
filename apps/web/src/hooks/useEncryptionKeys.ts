@@ -15,50 +15,67 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from './useAuth';
-import { decryptData, encryptData, generateSymmetricKey, retrieveSymmetricKey, storeSymmetricKey } from '@/lib/encryption';
+import { useAccountKeyVersion } from '@/lib/accountKey';
+import { encryptData } from '@/lib/encryption';
+import { getSavingKeys, loadReportKeys, openText, type ReportKeys } from '@/lib/savedReports';
 
-/** The key that this browser encrypts a signed-in person's reports with. */
+/** The keys of a signed-in person's reports. `lib/savedReports.ts` says which key is used when. */
 export function useEncryptionKeys() {
   const { user } = useAuth();
-  const [key, setKey] = useState<CryptoKey | null>(null);
+  // Refreshing the session makes a new user object
+  const userId = user?.id;
+  const keyVersion = useAccountKeyVersion();
+  const keys = useRef<ReportKeys>({ account: null, browser: null });
+  const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
 
   useEffect(() => {
     let isCurrent = true;
-    setKey(null);
-    const load = async () => {
-      let stored = await retrieveSymmetricKey();
-      if (!stored) {
-        stored = await generateSymmetricKey();
-        await storeSymmetricKey(stored);
-      }
-      if (isCurrent) setKey(stored);
-    };
-    if (user) load().catch(error => console.error('Error initializing encryption keys:', error));
+    setStatus('loading');
+    keys.current = { account: null, browser: null };
+    if (userId) {
+      loadReportKeys(userId).then(loaded => {
+        if (!isCurrent) return;
+        keys.current = loaded;
+        setStatus('ready');
+      }).catch(error => {
+        console.error('Error loading encryption keys:', error);
+        if (isCurrent) setStatus('failed');
+      });
+    }
     return () => { isCurrent = false; };
-  }, [user]);
+  }, [userId, keyVersion]);
+
+  /** The key to save with, or null when it can't be reached */
+  const getSavingKey = useCallback(async () => {
+    if (!userId) return null;
+    try {
+      const { keys: loaded, ...saving } = await getSavingKeys(userId);
+      keys.current = loaded;
+      return saving;
+    } catch (error) {
+      console.error('No key to save with:', error);
+      return null;
+    }
+  }, [userId]);
 
   const encrypt = useCallback(async (data: unknown): Promise<string | null> => {
-    if (!key) {
-      console.error('No symmetric key available for encryption');
-      return null;
-    }
-    return encryptData(data, key);
-  }, [key]);
+    const saving = await getSavingKey();
+    return saving && encryptData(data, saving.key);
+  }, [getSavingKey]);
 
-  const decrypt = useCallback(async (encryptedData: string): Promise<unknown | null> => {
-    if (!key) {
-      console.error('No symmetric key available for decryption');
-      return null;
-    }
+  const decrypt = useCallback(async (text: string): Promise<unknown | null> => {
+    const opened = await openText(text, keys.current);
+    if (opened !== null || keys.current.account || !userId) return opened;
+    // The account can have got its key after this page looked for one
     try {
-      return await decryptData(encryptedData, key);
-    } catch (err) {
-      console.error('Decryption failed:', err);
-      return null;
+      keys.current = await loadReportKeys(userId);
+    } catch (error) {
+      console.error('Error loading encryption keys:', error);
     }
-  }, [key]);
+    return openText(text, keys.current);
+  }, [userId]);
 
-  return { isReady: !!key, encrypt, decrypt };
+  return { isReady: status === 'ready', hasFailed: status === 'failed', getSavingKey, encrypt, decrypt };
 }

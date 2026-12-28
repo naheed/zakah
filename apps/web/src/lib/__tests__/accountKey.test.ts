@@ -10,7 +10,7 @@ vi.mock('@/integrations/supabase/runtimeClient', () => ({
     supabase: { from: (table: string) => createClient('', SERVICE_KEY).from(table) },
 }));
 
-import { deleteAccountKey, forgetAccountKey, getAccountKey, loadAccountKey, startRecoveryPhrase, unlockAccountKey } from '../accountKey';
+import { chooseAccount, deleteAccountKey, forgetAccountKey, getAccountKey, loadAccountKey, startRecoveryPhrase, unlockAccountKey } from '../accountKey';
 import { exportKey } from '../../../supabase/functions/_shared/savedData';
 
 let db: FakeDatabase;
@@ -40,6 +40,14 @@ describe('the account key', () => {
     it('is added to a profile that has none', async () => {
         db.rows('user_profiles').push({ id: 'me', managed_key: null, encrypted_master_key: null, persistence_mode: null });
         expect(await text()).toBe(profile().managed_key);
+    });
+
+    it('leaves the choice of where to keep data open when it is made for a report', async () => {
+        const key = await exportKey(await getAccountKey('me', { isChoice: false }));
+        expect(await loadAccountKey('me')).toMatchObject({ state: 'ready', isChosen: false });
+        await chooseAccount('me');
+        expect(await loadAccountKey('me')).toMatchObject({ state: 'ready', isChosen: true });
+        expect(await text()).toBe(key);
     });
 
     it('differs between people', async () => {

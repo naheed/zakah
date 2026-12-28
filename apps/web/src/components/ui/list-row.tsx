@@ -32,14 +32,14 @@ interface ListRowProps extends Omit<ComponentPropsWithoutRef<"button">, "title" 
 export const ListRow = forwardRef<HTMLButtonElement, ListRowProps>(function ListRow(
   { title, detail, value, to, destructive, className, ...props }, ref,
 ) {
-  const classes = cn("group flex min-h-14 w-full items-center justify-between gap-4 border-b border-border py-3 text-left", className);
+  // On a phone the detail gets the full width, below the title and the value
+  const isStacked = !!detail && !!value;
+  const classes = cn("group grid min-h-14 w-full grid-cols-[minmax(0,1fr)_auto] content-center gap-x-4 border-b border-border py-3 text-left", className);
   const content = (
     <>
-      <span className="min-w-0">
-        <span className={cn("block break-words group-hover:underline group-hover:underline-offset-4", destructive ? "text-destructive" : "text-foreground")}>{title}</span>
-        {detail && <span className="block text-sm text-muted-foreground">{detail}</span>}
-      </span>
-      <span className="flex shrink-0 items-center gap-2 tabular-nums text-foreground">
+      <span className={cn("block break-words group-hover:underline group-hover:underline-offset-4", destructive ? "text-destructive" : "text-foreground")}>{title}</span>
+      {detail && <span className={cn("col-start-1 row-start-2 block text-sm text-muted-foreground", isStacked && "max-sm:col-span-2")}>{detail}</span>}
+      <span className={cn("col-start-2 row-start-1 flex items-center gap-2 tabular-nums text-foreground", detail && (isStacked ? "self-start sm:row-span-2 sm:self-auto" : "row-span-2"))}>
         {value}
         <CaretRight aria-hidden className="h-4 w-4 text-muted-foreground" />
       </span>

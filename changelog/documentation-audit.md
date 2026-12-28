@@ -8,7 +8,6 @@
 - **Contributor guides**: The steps for adding a methodology now include every file that the tests ask for.
 
 ### Fixed
-- **Saved reports**: The website said that they open on any device. A saved report opens only in the browser that saved it. Accounts and donations open on any device.
 - **ZMCS specification**: The example configuration no longer matched the Hanafi method. A test now keeps them the same, and also checks the links in every document.
 - **Security documents**: They now say how long Google keeps an uploaded file, which functions can read a bank connection's token, and how to report a vulnerability privately on GitHub.
 - **Older facts**: Corrected the version of ZMCS, the fonts, the hosting provider, the retirement rules and the list of planned work in the design documents.

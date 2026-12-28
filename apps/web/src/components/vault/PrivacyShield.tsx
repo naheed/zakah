@@ -46,7 +46,7 @@ export function PrivacyShield() {
                     <SheetTitle>{isInAccount ? 'Your data is in your account' : 'Your data is on this device'}</SheetTitle>
                     <SheetDescription className="text-base">
                         {isInAccount ? 'It is encrypted in this browser before it is saved to your account.'
-                            : `It is encrypted in this browser. If you clear the browser's data, it is lost.${user ? '' : ' Sign in to keep it in your account.'}`}
+                            : `It is encrypted in this browser. If you clear the browser's data, it is lost.${user ? '' : ' Sign in to keep it in your account and open it on other devices.'}`}
                     </SheetDescription>
                 </SheetHeader>
                 <Button variant="outline" className="h-12 w-full" onClick={() => setIsOpen(false)}>Got it</Button>

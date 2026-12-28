@@ -74,7 +74,7 @@ Data privacy is the paramount requirement for a financial application. ZakatFlow
 - **Managed Mode** (Default): User's symmetric key stored in database under RLS. Frictionless — no recovery phrase needed. We store the key but do not access decrypted data.
 - **Sovereign Mode** (Opt-in): Key wrapped with a 12-word recovery phrase known only to the user. True zero-knowledge — server never sees the unencrypted key.
 - **Both modes**: AES-256-GCM via `SubtleCrypto` (Web Crypto API). Assets, Plaid account data and donations are encrypted in the browser before storage.
-- **Saved calculations**: They are encrypted in the same way, with a key of their own that stays in the browser that made it (`useEncryptionKeys.ts`). The mode does not change this. They open only in that browser.
+- **Saved calculations**: They are encrypted with the same key, in the format of `savedReports.ts`. Reports from before December 28, 2026 open only in the browser that saved them, until the person signs in there again.
 
 ### 3.3 Guest Vault Encryption
 

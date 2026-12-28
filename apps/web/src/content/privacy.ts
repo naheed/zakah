@@ -33,7 +33,7 @@ export interface SectionContent {
 
 export const privacyHighlights: string[] = [
     "What you enter is encrypted in your browser, with a key that stays there",
-    "What you save to your account is encrypted before it leaves your browser. The key to your Zakat reports stays in that browser. For everything else we keep the key for you, unless you choose to hold it yourself",
+    "What you save to your account is encrypted before it leaves your browser. We keep the key for you, so that your data opens on every device, unless you choose to hold it yourself",
     "Without an account, closing your browser clears the key, so an unfinished calculation can no longer be read",
     "Google's AI reads the documents you upload. We don't keep the file. Google keeps it for 55 days, to detect misuse",
     "When you use ChatGPT, Claude or another AI assistant, we save an anonymized usage record with rounded totals. We don't save the exact amounts from the chat",
@@ -255,11 +255,11 @@ export const privacySections: SectionContent[] = [
             },
             {
                 title: "6.2 Who Holds the Key",
-                content: "What you save to your account is encrypted. Zakat reports have a key of their own. For everything else, such as accounts, bank connections and donations, you choose in Settings who holds the key:",
+                content: "What you save to your account is encrypted. This covers your Zakat reports, accounts, bank connections and donations. You choose in Settings who holds the key:",
                 listItems: [
-                    "We keep the key for you (default): Your encryption key is stored in our database, protected by strict Row-Level Security (RLS), and it opens your data when you sign in. You don't need a recovery phrase.",
+                    "We keep the key for you (default): Your encryption key is stored in our database, protected by strict Row-Level Security (RLS), and it opens your data when you sign in, on any device. This means that we could technically read your data. We don't. You don't need a recovery phrase.",
                     "Only you hold the key: Your encryption key is locked with a 12-word recovery phrase that only you know. Our servers never see the unlocked key, so we cannot read your data.",
-                    "Zakat reports: The key is made in your browser and stays there, whichever option you choose. We don't have it, so we cannot read your reports, and they open only in the browser that saved them.",
+                    "Reports saved before December 28, 2026: Their key was only in the browser that saved them. When you use ZakatFlow in that browser while signed in, the reports change to your account's key. Until then, we cannot read them, and they open only in that browser. This does not happen if you keep your data on this device only.",
                     "On this device only: If you choose to keep your data on this device, your accounts, donations and Zakat reports stay in your browser. Reports that were already in your account stay there, encrypted, until you delete them.",
                     "Encryption Standard: All saved data uses AES-256-GCM symmetric encryption, whoever holds the key.",
                     "What's Encrypted: Calculation names, asset values, Zakat amounts, saved accounts and statements, bank connection data, donations, and your Zakat year dates. Record ids, the times when records were saved, the currency, the calendar type, and how an account was added are not encrypted.",
@@ -267,7 +267,7 @@ export const privacySections: SectionContent[] = [
                 ]
             }
         ],
-        warning: "Losing access: If you clear your browser's data, or use another browser, the Zakat reports you saved to your account can't be opened, so download the ones you need. For everything else: if we keep the key for you, we can help you get back into your account. If only you hold the key and you lose your recovery phrase, your data is permanently lost. We cannot reset the phrase or recover the data. Most people should let us keep the key. Hold it yourself only if you can store the phrase safely, for example in a password manager.",
+        warning: "Losing access: If we keep the key for you, we can help you get back into your account. If only you hold the key and you lose your recovery phrase, your data is permanently lost. We cannot reset the phrase or recover the data. Most people should let us keep the key. Hold it yourself only if you can store the phrase safely, for example in a password manager.",
     },
     {
         id: "sharing",
@@ -278,7 +278,7 @@ export const privacySections: SectionContent[] = [
                 content: "You can share a report that is saved in your account with another person, such as your spouse:",
                 listItems: [
                     "You enter their email address and get a link to send them. We do not send them an email",
-                    "Your browser encrypts a copy of the report for them. The key is in the link, in a part that browsers do not send to us, so we cannot read the copy",
+                    "Your browser encrypts a copy of the report for them. The key is in the link, in a part that browsers do not send to us. So that you can copy the link again, we also store that key, locked with your account's key. Section 6.2 says who holds your account's key. If we keep it for you, we could technically read the copy. We don't. If only you hold it, we cannot",
                     "To open it, they need the link and must sign in with the email address you entered. Their browser then keeps the key until they sign out or clear it",
                     "They see the name of the report, its amounts and your email address. They can read and download it, but not change it",
                     "When you change the report, your browser updates their copy",

@@ -17,6 +17,7 @@ interface SavedRow { id: string; user_id: string; [column: string]: unknown }
 async function mockSupabase(page: Page) {
     const rows: SavedRow[] = [];
     const saves: string[] = [];
+    let profile: Record<string, unknown> | undefined;
     await page.route('**/*.supabase.co/**', async (route) => {
         const request = route.request();
         const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
@@ -25,7 +26,13 @@ async function mockSupabase(page: Page) {
 
         const url = new URL(request.url());
         if (url.pathname.endsWith('/report-link')) return route.fallback();
+        if (url.pathname.endsWith('/rest/v1/user_profiles')) {
+            if (request.method() === 'POST') profile ??= request.postDataJSON();
+            return reply(profile ? [profile] : []);
+        }
         if (!url.pathname.endsWith('/rest/v1/zakat_calculations')) return reply([]);
+        // Only reports with an older kind of encryption. There are none.
+        if (url.searchParams.has('encryption_version')) return reply([]);
 
         const now = new Date().toISOString();
         const id = url.searchParams.get('id')?.replace('eq.', '');

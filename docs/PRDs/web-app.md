@@ -38,7 +38,7 @@ It also serves **scholars and community leaders** who want to inspect, compare, 
 ### R3. "Show Your Work" Reports, Exports & Hawl Tracking
 - **Visual Flow Conservation:** Interactive Sankey diagram dividing gross assets into Zakat due, deducted liabilities, exempt holdings, and retained wealth.
 - **Standalone Annual Records:** Printer-ready PDF report and formula-friendly CSV worksheet carrying inline scholarly basis.
-- **Hawl & Donation Tracking:** Log payments across the lunar year (with optional receipt scanning) and maintain encrypted year-over-year history when signed in. A saved report opens only in the browser that saved it, because its key never leaves that browser.
+- **Hawl & Donation Tracking:** Log payments across the lunar year (with optional receipt scanning) and maintain encrypted year-over-year history when signed in. A saved report opens on every device where the person signs in.
 
 ---
 

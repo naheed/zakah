@@ -48,8 +48,8 @@ export const landing = {
         heading: 'Where your amounts are kept',
         items: [
             { title: 'Without an account', description: 'Encrypted in this browser. They can be lost when you close it or clear its data.' },
-            { title: 'With an account', description: 'Encrypted before they are saved. Your accounts and donations open on any device. A Zakat report opens only in the browser that saved it, so download a copy.' },
-            { title: 'With a recovery phrase', description: "Only you can open your accounts and donations. If you lose the 12 words, we can't recover them." },
+            { title: 'With an account', description: 'Encrypted before they are saved. We keep the key for you, so your reports, accounts and donations open on any device where you sign in.' },
+            { title: 'With a recovery phrase', description: "Only you can open your reports, accounts and donations. If you lose the 12 words, we can't recover them." },
         ],
         link: 'Read the privacy policy',
         sourceLink: 'See the source code',
