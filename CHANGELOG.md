@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Clearer step-by-step tool in ChatGPT and Claude] - 2026-12-28
+
+### Fixed
+- **Step-by-step tool**: Its description now says everything it can do, and names the two details that only the main calculation accepts.
+
 ## [Gold and silver in the quick estimate] - 2026-12-28
 
 ### Fixed
