@@ -21,6 +21,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ZAKAT_PRESETS, getOurReadings } from '@zakatflow/core';
 import { METHODS } from '@/lib/methods';
 import { getRuleText } from '@/content/methodGuidance';
+import * as guide from '@/content/zakatGuide';
 import { MethodRules } from './MethodRules';
 
 const show = (props: Partial<Parameters<typeof MethodRules>[0]> = {}) => {
@@ -59,5 +60,23 @@ describe('MethodRules', () => {
   it.each(Object.entries(ZAKAT_PRESETS))('%s explains what counts and what is deducted', (_, config) => {
     for (const id of ['liquid-assets', 'investments', 'retirement', 'crypto', 'real-estate', 'business', 'debt-owed-to-you', 'liabilities'])
       expect(getRuleText(config, id).description, id).toBeTruthy();
+  });
+
+  it.each([
+    [guide.nisabContent, 'Nisab and the year'],
+    [guide.liquidAssetsContent, 'Cash'],
+    [guide.investmentsContent, 'Investments'],
+    [guide.retirementContent, 'Retirement'],
+    [guide.preciousMetalsContent, 'Gold and silver'],
+    [guide.cryptoContent, 'Crypto'],
+    [guide.trustsContent, 'Trusts'],
+    [guide.realEstateContent, 'Property to rent or sell'],
+    [guide.businessContent, 'Business'],
+    [guide.illiquidAssetsContent, 'Other things you plan to sell'],
+    [guide.debtOwedContent, 'Money owed to you'],
+    [guide.liabilitiesContent, 'What you owe'],
+  ])('the link of a calculator page opens its own subject: $title', ({ deepLink }, label) => {
+    show();
+    expect(document.getElementById(deepLink!.split('#')[1])?.querySelector('dt')?.textContent).toContain(label);
   });
 });

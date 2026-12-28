@@ -382,7 +382,7 @@ export const illiquidAssetsContent: StepContent = {
   questionNumber: 14,
   title: "Do you have illiquid assets for sale?",
   subtitle: "Art, collectibles, or livestock held for sale.",
-  deepLink: "/methodology#business",
+  deepLink: "/methodology#illiquid-assets",
   learnMore: {
     title: "Things you plan to sell",
     content: `Something you own **to sell for a profit** is goods for sale, so its market value counts.
@@ -401,7 +401,7 @@ export const debtOwedContent: StepContent = {
   questionNumber: 15,
   title: "Do others owe you money?",
   subtitle: "Personal loans you gave to others that you expect to collect.",
-  deepLink: "/methodology#debts",
+  deepLink: "/methodology#debt-owed-to-you",
   learnMore: {
     title: 'Loans you gave',
     content: `**Good debt:**

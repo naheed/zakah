@@ -87,7 +87,7 @@ function Rule({ method, subject: { id, label, getText } }: { method: Madhab; sub
 
 /** The section of an address, such as /methodology#stocks, for each subject */
 const ANCHORS: Record<string, string> = {
-  "liquid-assets": "liquid", investments: "stocks", "precious-metals": "metals", "real-estate": "realestate", "debt-owed-to-you": "debts",
+  "liquid-assets": "liquid", investments: "stocks", "precious-metals": "metals", "real-estate": "realestate", liabilities: "debts",
 };
 
 /** What a method does with each thing people own or owe. All of it comes from its config. */
