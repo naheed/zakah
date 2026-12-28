@@ -1,7 +1,7 @@
 /* Copyright (C) 2026 ZakatFlow · AGPL-3.0-or-later */
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { clickBack, clickNext, expectStep, reportLink, startWizard, tick } from './helpers/wizard-helpers';
+import { clickBack, clickNext, expectStep, reportLink, startWizard, tick, saveReport } from './helpers/wizard-helpers';
 
 /** What the reader answers for a made-up statement. */
 const STATEMENT = {
@@ -74,6 +74,7 @@ test('says why a statement could not be read', async ({ page }) => {
 
 test('a saved report does not take over the statements of the calculation before it', async ({ page }) => {
     await page.goto(reportLink({ passiveInvestmentsValue: 40000, hasInvestments: true }));
+    await saveReport(page);
     await page.waitForFunction(() => localStorage.getItem('zakat-guest-history'));
 
     await answerWith(page, 200, STATEMENT);
@@ -140,7 +141,7 @@ test('a UK pension statement fills in its types of fund', async ({ page }) => {
         ],
     });
     await page.goto(reportLink({ hasRetirement: true, madhab: 'uk_nzf', currency: 'GBP' }));
-    await page.waitForFunction(() => localStorage.getItem('zakat-guest-history'));
+    await page.waitForFunction(() => localStorage.getItem('zakat-calculator-data'));
     await page.goto('/?step=retirement');
     await page.getByRole('button', { name: 'Fill in from a statement', exact: true }).click();
     await page.locator('input[type=file]').setInputFiles([file]);

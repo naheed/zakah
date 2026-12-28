@@ -3,7 +3,7 @@
 import type { Page } from '@playwright/test';
 import { defaultFormData } from '@zakatflow/core';
 import { expect, test } from './fixtures';
-import { expectZakatDue, reportLink } from './helpers/wizard-helpers';
+import { expectZakatDue, reportLink, saveReport } from './helpers/wizard-helpers';
 
 interface Row { date: string; gold_price: number; silver_price: number }
 
@@ -26,6 +26,7 @@ const answers = { checkingAccounts: 600, madhab: 'hanafi' };
 async function saveThenRaisePrices(page: Page) {
     await page.goto(reportLink(answers));
     await expectZakatDue(page, '$15');
+    await saveReport(page);
     await page.waitForFunction(() => localStorage.getItem('zakat-guest-history'));
     await page.waitForTimeout(500); // the session is written just after
     await setPrices(page, dearSilver());
