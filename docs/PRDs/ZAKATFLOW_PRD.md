@@ -28,7 +28,7 @@ Every ZakatFlow sub-product has one authoritative sub-PRD anchored to this docum
 
 1. **Completed, confident obligations (North Star):** Grow the number of Muslims reaching a completed, verifiable Zakat calculation covering everything they own — whether on `zakatflow.org` or inside ChatGPT, Claude, or Gemini.
 2. **Trustworthy AI-native Zakat guidance:** Achieve high conversational pass rates with **0%** silently dropped or double-counted user amounts across multi-turn chats.
-3. **Scholarly auditability & community trust:** Earn independent scholarly audits across all 8 official methodologies so masjids, educators, and families can recommend ZakatFlow with integrity.
+3. **Scholarly auditability & community trust:** Earn independent scholarly audits across all nine methodologies so masjids, educators, and families can recommend ZakatFlow with integrity.
 
 ---
 
@@ -93,6 +93,6 @@ No user-facing change ships to production unless it passes:
 
 ### Open Ecosystem Initiatives (Tracked in GitHub Issues)
 Active roadmap priorities and issue statuses live exclusively in [GitHub Issues](https://github.com/naheed/zakah/issues) (never duplicated in static snapshot files), including:
-- **Scholar Audit Program** (`zmcs-audit` issues) — Formal scholarly review across all 8 presets.
+- **Scholar Audit Program** (`zmcs-audit` issues) — Formal scholarly review across all nine presets.
 - **Immutable Frozen Annual Reports** ([#10](https://github.com/naheed/zakah/issues/10)) — Encrypted point-in-time historical snapshots.
 - **UK & Canada Regional Support** ([#8](https://github.com/naheed/zakah/issues/8)) — GBP/CAD parity and regional retirement/tax-advantaged account mappings.

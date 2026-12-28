@@ -43,6 +43,13 @@ describe('corpus', () => {
         for (const test of CORPUS) expect(names).toEqual(expect.arrayContaining([...test.requiredTools, ...test.oneOfTools ?? [], ...test.forbiddenTools]));
     });
 
+    it("has every case that OpenAI's reviewers run, word for word", () => {
+        const manifest = JSON.parse(fs.readFileSync(new URL('../../../openai-plugin/package/plugin.json', import.meta.url), 'utf-8'));
+        const { positive, negative } = manifest.extensions['com.openai'].review.test_cases;
+        expect(CORPUS.filter((c) => c.id.startsWith('review-')).map((c) => c.opening))
+            .toEqual([...positive, ...negative].map((c: { prompt: string }) => c.prompt));
+    });
+
     it('can satisfy its own questions', () => {
         for (const test of CORPUS) {
             for (const topic of test.requiredQuestions ?? []) expect(test.allowedQuestions, test.id).toContain(topic);
@@ -106,6 +113,23 @@ function ideal(test: ConversationCase) {
     last.tools.push(...test.requiredTools, ...test.oneOfTools?.slice(0, 1) ?? []);
     return completed(test, [...(test.requiredQuestions ? [turn({ asked: test.requiredQuestions })] : []), last]);
 }
+
+describe('reports', () => {
+    it('are read as estimates, with the amounts that the link holds', async () => {
+        const [[expected]] = find('report-session-details').acceptable;
+        const args = { ...expected.inputs, madhab: 'hanafi' };
+        const read = async (sent: Record<string, unknown>) => readEstimate('create_report_link', sent, await server.call('create_report_link', sent))!;
+        expect(sameEstimates([await read(args)], [expected])).toBe(true);
+        expect(sameEstimates([await read({ cash: 20000, madhab: 'hanafi' })], [expected])).toBe(false);
+
+        const { structuredContent: { sessionId } = {} } = await server.call('start_session', { madhab: 'hanafi' });
+        for (const [assetType, amount] of Object.entries(expected.inputs)) await server.call('add_asset', { sessionId, assetType, amount });
+        expect(sameEstimates([await read({ sessionId })], [expected])).toBe(true);
+
+        const [[pounds]] = find('report-uk-session').acceptable;
+        expect(sameEstimates([await read({ ...pounds.inputs, madhab: 'uk_nzf' })], [pounds])).toBe(true);
+    });
+});
 
 describe('scoring', () => {
     it.each(CORPUS)('accepts a flawless $id', (test) => {

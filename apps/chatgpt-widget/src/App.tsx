@@ -9,10 +9,10 @@ import { NisabCard } from './components/Nisab';
 import { ZakatResultCard } from './components/ZakatResultCard';
 import { MethodologyComparisonCard } from './components/MethodologyComparisonCard';
 import { SessionProgressCard } from './components/SessionProgressCard';
-import { isAmount, money, signedMoney } from './format';
+import { CurrencyFormat, formatters, isAmount } from './format';
 import { failure, readView, type View } from './state';
 import type { Change } from './types';
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useMemo, useRef } from 'react';
 
 interface OpenAiBridge {
     sendFollowUpMessage?: (params: {prompt: string}) => Promise<void>;
@@ -20,18 +20,19 @@ interface OpenAiBridge {
 }
 
 /** The earlier card can stay visible in the chat, so say which total this one replaces. */
-function replaced(change?: Change) {
+function replaced({ money, signedMoney }: ReturnType<typeof formatters>, change?: Change) {
     return change?.verified ? ` Earlier: ${money(change.previousZakatDue!)}. Difference: ${signedMoney(change.zakatChange!)}.` : '';
 }
 
 /** Name the new values, because an unchanged message would not be announced again. */
-function announcement(view: View) {
+function announcement(view: View, format: ReturnType<typeof formatters>) {
+    const { money } = format;
     switch (view.kind) {
         case 'pending': return 'Waiting for results…';
-        case 'result': return `Estimated Zakat updated: ${money(view.data.zakatDue)}, ${view.data.methodology}.` + replaced(view.data.change);
+        case 'result': return `Estimated Zakat updated: ${money(view.data.zakatDue)}, ${view.data.methodology}.` + replaced(format, view.data.change);
         case 'comparison': return `Zakat estimates updated for ${view.data.comparisons.length} methods.`;
         case 'session': return 'Session balances updated.' + (isAmount(view.data.runningZakat)
-            ? ` ${view.data.provisional ? 'Provisional subtotal' : 'Current estimate'}: ${money(view.data.runningZakat)}.` : '') + replaced(view.data.change);
+            ? ` ${view.data.provisional ? 'Provisional subtotal' : 'Current estimate'}: ${money(view.data.runningZakat)}.` : '') + replaced(format, view.data.change);
         case 'nisab': return `Nisab updated: ${money(view.details.nisabValue)}, ${view.name}.`;
         case 'error': return '';
     }
@@ -97,13 +98,14 @@ export function App() {
         return !response?.isError;
     }, [app]);
 
+    const format = useMemo(() => formatters(view.currency), [view.currency]);
     const failed = !!error || view.kind === 'error';
     const pending = !failed && (!isConnected || view.kind === 'pending');
     return (
-        <>
+        <CurrencyFormat.Provider value={format}>
             {/* Screen readers announce changes to an existing region, so keep this element mounted in every state. */}
             <p role="status" className={pending ? 'p-4 zf-muted' : 'sr-only'}>
-                {failed ? '' : isConnected ? announcement(view) : 'Connecting…'}
+                {failed ? '' : isConnected ? announcement(view, format) : 'Connecting…'}
             </p>
             {failed && <div role="alert" className="zf-card">
                 <h2>Estimate unavailable</h2>
@@ -115,6 +117,6 @@ export function App() {
                 {view.kind === 'result' && <ZakatResultCard send={send} result={view.data} onOpenExternal={app?.openLink || (window as Window & { openai?: OpenAiBridge }).openai?.openExternal ? openExternalLink : undefined} />}
                 {view.kind === 'comparison' && <MethodologyComparisonCard app={app} send={send} result={view.data} />}
             </div>}
-        </>
+        </CurrencyFormat.Provider>
     );
 }

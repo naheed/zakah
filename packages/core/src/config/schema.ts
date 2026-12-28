@@ -84,6 +84,10 @@ export const MetaSchema = z.object({
     description: z.string()
         .describe("Brief summary of the methodology's approach, key rulings, and distinguishing features."),
 
+    /** Whose rulings the method follows, so that people can tell a scholar's method from a school's general position. */
+    follows: z.enum(['scholar', 'organization', 'school']).optional()
+        .describe("Whose rulings this methodology follows (v1.4.0): 'scholar' = one named scholar. 'organization' = a council or charity that publishes rulings or guidance. 'school' = the general position of a classical school (madhhab). Products group the methodologies by it. It changes no amount."),
+
     /** Short one-liner for UI dropdowns / methodology selectors. */
     ui_label: z.string().optional()
         .describe("Short display label for methodology selector dropdowns (e.g., 'AMJA Compliant')."),

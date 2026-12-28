@@ -19,6 +19,8 @@ import { debugLog } from '../debug';
 import { LiabilityItem, ZakatFormData } from '../zakatTypes';
 import { ZakatMethodologyConfig } from '../config/types';
 import { DEFAULT_CONFIG } from '../config/defaults';
+import { ZAKAT_PRESETS } from '../config/presets';
+import { defaultFormData } from './utils';
 import { calculateTotalAssets } from './assets';
 
 // =============================================================================
@@ -123,4 +125,20 @@ export function calculateTotalLiabilities(
 
     debugLog('[ZMCS Liabilities] Deductions:', items, 'total:', total);
     return total;
+}
+
+/**
+ * What must be true for the debts that a method took off. The calculator can't check it, and someone
+ * who switches methods on the result has not seen the debts page of the new method.
+ */
+export function getDebtConditions(data: ZakatFormData, config: ZakatMethodologyConfig = ZAKAT_PRESETS[data.madhab] ?? DEFAULT_CONFIG): string[] {
+    const { surplus_assets_first, loans_only_in_hardship, exclude_loan_interest } = config.liabilities.personal_debt;
+    const { monthlyMortgage, studentLoansDue } = data;
+    const takesOffDebts = calculateTotalLiabilities(data, config) > 0;
+    const takesOffLoans = calculateTotalLiabilities({ ...defaultFormData, monthlyMortgage, studentLoansDue }, { ...config, liabilities: { ...config.liabilities, personal_debt: { ...config.liabilities.personal_debt, cap: 'none' } } }) > 0;
+    return [
+        ...(surplus_assets_first && takesOffDebts ? ["If you own things beyond your needs, such as a second car, only the debts that their value can't cover are taken off."] : []),
+        ...(loans_only_in_hardship && takesOffLoans ? ['Loan payments are taken off only if paying Zakat would make them hard to afford.'] : []),
+        ...(exclude_loan_interest && takesOffLoans ? ["The interest in a loan payment can't be taken off."] : []),
+    ];
 }

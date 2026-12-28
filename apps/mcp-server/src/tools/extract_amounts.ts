@@ -15,12 +15,14 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { getAccounts } from "@zakatflow/core";
+import { countryOf, CURRENCIES, DEFAULT_CURRENCY } from "../currency.js";
 import type { FinancialInput } from "./financial_input.js";
 
 type Field = keyof FinancialInput;
 type Category =
     | 'cash' | 'gold' | 'silver' | 'stocks' | 'bonds' | 'crypto' | 'retirement' | 'education' | 'loans'
-    | 'jewelry' | 'mortgage' | 'rent' | 'income' | 'expenses' | 'bills';
+    | 'pension' | 'isa' | 'jewelry' | 'mortgage' | 'rent' | 'income' | 'expenses' | 'bills';
 
 export const UNITS = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'NZD', 'SGD', 'HKD', 'INR', 'PKR', 'SAR', 'AED', 'JPY', 'MYR', 'other_currency', 'grams', 'count'] as const;
 type Unit = (typeof UNITS)[number];
@@ -44,6 +46,8 @@ export const AMBIGUITIES = {
     ira_type: "Is this a traditional or a Roth IRA?",
     may_include_accounts: "Does this retirement figure already include the other retirement accounts mentioned?",
     personal_or_business: "Is this personal cash or business cash?",
+    pension_fund_type: "What type of fund does the pension hold (shares, Shariah-compliant, property, mixed or bonds)? The provider's app or statement shows it. If it is not known, send it as retirement_total.",
+    isa_type: "Is this a cash ISA, or an ISA that holds shares or funds?",
     range: "Which single amount should be used from this range?",
     possible_repeat: "Is this a second holding, or the same one mentioned again?",
 } as const;
@@ -90,16 +94,18 @@ const KEYWORDS: [category: Category, pattern: string][] = [
     ['bills', 'bills'],
     // Only when it is named as a 529: other money saved for college is ordinary savings
     ['education', String.raw`(?<!\$\s*|\bnot\s+(?:an?|in\s+an?)\s+)529(?:s|\s+(?:(?:college|education|savings)\s+)*(?:plans?|accounts?)|(?=\s+(?:with|worth|has|balance)(?!\w))|(?<=\b(?:a|my|our|the)\s+529)(?!\s*(?:dollars?|usd|shares?)))`],
+    ['pension', String.raw`(?:(?:state|workplace|personal|private|company|final\s+salary|defined\s+benefit)\s+)*pensions?(?:\s+(?:pots?|funds?))?|sipps?`],
     ['retirement', String.raw`(?:401|403|457)\s*\(?[kb]\)?|(?:roth\s+|traditional\s+)?ira|retirement(?:\s+savings)?`],
     ['loans', String.raw`(?:student\s+)?loans?|debts?|credit\s+cards?`],
     ['bonds', String.raw`(?:(?:savings?|treasury|corporate|government|municipal)\s+)?bonds?(?:\s+(?:index\s+)?(?:funds?|etfs?))?|treasur(?:y\s+(?:bills?|notes?)|ies)|t-bills?`],
-    ['cash', String.raw`cash|checking|savings?|bank`],
+    ['cash', String.raw`cash\s+isas?|current\s+accounts?|cash|checking|savings?|bank`],
     // A mining company is a business that holds little metal
     ['stocks', String.raw`(?:gold|silver)\s+(?:mining|miners?)(?:\s+(?:compan(?:y|ies)|stocks?|shares?|etfs?|funds?))*`],
     ['gold', String.raw`gold(?:\s+(?:jewell?e?ry|etfs?|funds?))?`],
     ['silver', String.raw`silver(?:\s+(?:jewell?e?ry|etfs?|funds?))?`],
     ['jewelry', String.raw`jewell?e?ry`],
-    ['stocks', String.raw`stocks?|investments?|shares?|etfs?|index\s+funds?`],
+    ['stocks', String.raw`(?:stocks?(?:\s+shares)?|shares?)\s+isas?|stocks?|investments?|shares?|etfs?|index\s+funds?`],
+    ['isa', String.raw`(?:lifetime\s+)?isas?|lisas?`],
     ['crypto', String.raw`crypto(?:currency)?|bitcoins?|btc|eth(?:ereum)?`],
 ];
 const KEYWORD_PATTERN = new RegExp(KEYWORDS.map(([, p]) => String.raw`(?<!\w)(${p})(?!\w)`).join('|'), 'g');
@@ -127,14 +133,14 @@ const ID_BEFORE = /(?:#|\bending(?:\s+in)?|\brouting|\b(?:account|acct|card|id|s
 const IDENTIFIERS = /(?<![\w$.,])(?:\d+(?:[-/]\d+){2,}|\d{4}(?: \d{4}){2,}|\d{9,})(?![\w,])/g;
 
 const GRAMS: [RegExp, number][] = [[/^k/, 1000], [/^o/, 31.1034768], [/^t/, 11.6638038], [/^g/, 1]];
-const CURRENCIES: [Unit, before: string, after: string][] = [
+const WRITTEN: [Unit, before: string, after: string][] = [
     ['CAD', String.raw`(?:c|ca|cad)\s*\$|cad`, 'cad|canadian'],
     ['AUD', String.raw`(?:a|au|aud)\s*\$|aud`, 'aud|australian'],
     ['NZD', String.raw`(?:nz|nzd)\s*\$|nzd`, 'nzd'],
     ['SGD', String.raw`(?:s|sg|sgd)\s*\$|sgd`, 'sgd'],
     ['HKD', String.raw`(?:hk|hkd)\s*\$|hkd`, 'hkd'],
     ['EUR', '€|eur', '€|eur|euros?'],
-    ['GBP', '£|gbp', '£|gbp|pounds?|quid'],
+    ['GBP', '£|gbp', String.raw`£|gbp|quid|pounds?(?!\s+(?:weight\s+)?of\s+(?:\w+\s+){0,2}(?:gold|silver|jewel))`],
     ['INR', '₹|inr', '₹|inr|indian rupees?'],
     ['PKR', 'pkr', 'pkr|pakistani rupees?'],
     ['SAR', 'sar', 'sar|riyals?'],
@@ -143,8 +149,8 @@ const CURRENCIES: [Unit, before: string, after: string][] = [
     ['MYR', 'myr|rm', 'myr|ringgits?'],
     ['other_currency', String.raw`₨|rs\.?|﷼|₺|৳`, 'rupees?|rs|dinars?|taka|lira|francs?|rupiah|naira|﷼|₺|৳'],
 ];
-const CURRENCY_BEFORE = CURRENCIES.map(([unit, p]) => [unit, new RegExp(String.raw`(?<!\w)(?:${p})\s*$`)] as const);
-const CURRENCY_AFTER = CURRENCIES.map(([unit, , p]) => [unit, new RegExp(String.raw`^\s*(?:${p})(?!\w)`)] as const);
+const CURRENCY_BEFORE = WRITTEN.map(([unit, p]) => [unit, new RegExp(String.raw`(?<!\w)(?:${p})\s*$`)] as const);
+const CURRENCY_AFTER = WRITTEN.map(([unit, , p]) => [unit, new RegExp(String.raw`^\s*(?:${p})(?!\w)`)] as const);
 const DOLLARS_BEFORE = /(?<!\w)(?:usd?\s*\$|usd)\s*$/;
 const DOLLARS_AFTER = /^\s*(?:usd|dollars?|bucks)(?!\w)/;
 
@@ -155,6 +161,10 @@ const NEGATED = /\b(?:not|instead of|rather than)\s*$/;
 
 interface Amount {
     value: number; unit: Unit;
+    /** Money in the currency that the text is read in. Other money can't be used. */
+    home: boolean;
+    /** The currency written next to it, if any */
+    stated?: Unit;
     /** Written as money: a currency, or shorthand such as 5k */
     marked: boolean;
     grouped: boolean;
@@ -179,7 +189,7 @@ function findKeywords(clause: string): Keyword[] {
     }));
 }
 
-function findAmounts(clause: string, keywords: Keyword[]): Amount[] {
+function findAmounts(clause: string, keywords: Keyword[], home: Unit): Amount[] {
     const amounts: (Amount & { raw: number; scale: number })[] = [];
     let nextKeyword = 0;
 
@@ -200,9 +210,10 @@ function findAmounts(clause: string, keywords: Keyword[]): Amount[] {
         const grouped = whole.includes(',');
 
         let value = raw * scale;
-        let unit: Unit = foreign?.[0] ?? (/^(?:lakh|crore)/.test(suffix ?? '') && !dollars ? 'other_currency' : 'USD');
-        let marked = dollars || !!suffix || unit !== 'USD';
-        if (!dollars && unit === 'USD') {
+        const stated: Unit | undefined = foreign?.[0] ?? (dollars ? 'USD' : /^(?:lakh|crore)/.test(suffix ?? '') ? 'other_currency' : undefined);
+        let unit: Unit = stated ?? home;
+        let marked = !!stated || !!suffix;
+        if (!stated) {
             const weight = WEIGHT_AFTER.exec(after);
             if (weight) {
                 value *= GRAMS.find(([p]) => p.test(weight[1]))![1];
@@ -215,18 +226,18 @@ function findAmounts(clause: string, keywords: Keyword[]): Amount[] {
                     || ID_BEFORE.test(before)))) {
                 continue;
             }
-            if (unit !== 'USD') marked = false;
+            if (unit !== home) marked = false;
         }
 
         const amount = {
-            value: cents(value), unit, marked, grouped, raw, scale, start, end,
+            value: cents(value), unit, home: unit === home, stated, marked, grouped, raw, scale, start, end,
             negated: NEGATED.test(before),
             bracketed: amounts.length > 0 && /\(\s*$/.test(before),
-            karat: !dollars && suffix === 'k' && [8, 9, 10, 14, 18, 21, 22, 24].includes(raw)
+            karat: !stated && suffix === 'k' && [8, 9, 10, 14, 18, 21, 22, 24].includes(raw)
                 && /^\s*(?:(?:white|yellow|rose)\s+)?gold(?!\w)/.test(after),
         };
         const prev = amounts.at(-1);
-        if (prev && /^\s*(?:-|–|—|to)\s*$/.test(clause.slice(prev.end, start)) && prev.raw * (prev.scale === 1 ? scale : prev.scale) < value) {
+        if (prev && /^\s*(?:dollars?|usd|pounds?|gbp)?\s*(?:-|–|—|to)\s*£?\s*$/.test(clause.slice(prev.end, start)) && prev.raw * (prev.scale === 1 ? scale : prev.scale) < value) {
             // "$10-15k" is one figure given as a range
             amounts[amounts.length - 1] = {
                 ...amount, start: prev.start, marked: marked || prev.marked,
@@ -237,12 +248,12 @@ function findAmounts(clause: string, keywords: Keyword[]): Amount[] {
         }
     }
     // "$1,5000" is money, but guessing which digit is wrong would be worse than asking
-    for (const m of clause.matchAll(/\$\s*(\d[\d,]*)/g)) {
+    for (const m of clause.matchAll(/[$£]\s*(\d[\d,]*)/g)) {
         const end = m.index + m[0].length;
         if (/,$/.test(m[1]) || !/\d{4},|,\d{1,2}(?:,|$)|,\d{4}/.test(m[1]) || amounts.some((a) => a.start < end && m.index < a.end)) continue;
         const raw = Number(m[1].replace(/,/g, ''));
         amounts.push({
-            value: raw, raw, scale: 1, unit: 'USD', marked: true, grouped: true, negated: false, karat: false, bracketed: false,
+            value: raw, raw, scale: 1, unit: m[0][0] === '£' ? 'GBP' : 'USD', home: (m[0][0] === '£' ? 'GBP' : 'USD') === home, marked: true, grouped: true, negated: false, karat: false, bracketed: false,
             malformed: true, start: m.index, end,
         });
         amounts.sort((a, b) => a.start - b.start);
@@ -262,6 +273,8 @@ function distinctKeywords(amounts: Amount[], keywords: Keyword[]): Keyword[] {
         const last = distinct.at(-1);
         if (adjacent && last) {
             if (prev.category === k.category || (isMetal(prev.category) && k.category === 'jewelry')) return;
+            // "A pension in share funds"
+            if (last.category === 'pension' && (k.category === 'stocks' || k.category === 'bonds')) return;
             if (prev.category === 'jewelry' && isMetal(k.category)) {
                 distinct[distinct.length - 1] = k;
                 return;
@@ -286,7 +299,7 @@ function pairAmounts(amounts: Amount[], distinct: Keyword[]): [Amount, Keyword |
     return amounts.flatMap((a): [Amount, Keyword | null][] => {
         if (a.marked) return [[a, nearest(a)]];
         // "100 shares worth $15k" is one holding. A quantity with no value is still a holding.
-        if (a.unit !== 'USD') return valued.has(nearest(a)) ? [] : [[a, nearest(a)]];
+        if (!a.home) return valued.has(nearest(a)) ? [] : [[a, nearest(a)]];
         return a.grouped ? [[a, null]] : [];
     });
 }
@@ -355,7 +368,16 @@ function classifyStocks(value: number, context: string): Outcome {
     return ask('active_or_passive', 'stocks', 'active_trading');
 }
 
-function classify({ amount, category, word, context }: Item): Outcome {
+/** The words that say what a pension is invested in */
+const PENSION_FUNDS: [Field, RegExp][] = [
+    ['pension_equity', /\b(?:shares?|equit(?:y|ies)|stocks?)\b/],
+    ['pension_shariah', /\b(?:shari['’]?ah?|islamic|halal)\b/],
+    ['pension_property', /\bproperty\b/],
+    ['pension_mixed', /\b(?:mixed|balanced|multi[\s-]asset)\b/],
+    ['pension_fixed_income', /\b(?:bonds?|gilts?|fixed[\s-]income)\b/],
+];
+
+function classify({ amount, category, word, context }: Item, home: Unit): Outcome {
     const { value } = amount;
     const to = (field: Field): Outcome => ({ kind: 'mapped', parts: [[field, value]] });
 
@@ -371,7 +393,7 @@ function classify({ amount, category, word, context }: Item): Outcome {
             const jewelry: Field = `${category}_jewelry`;
             const bullion: Field = amount.unit === 'grams' ? `${category}_grams` : `${category}_value`;
             if (value === 0) return to(bullion);
-            if (amount.unit === 'USD' && !amount.marked && !amount.grouped && value < 1000) {
+            if (amount.home && !amount.marked && !amount.grouped && value < 1000) {
                 return ask('dollars_or_weight', `${category}_grams`, `${category}_value`);
             }
             if (amount.karat) return ask('karat_or_value', bullion, jewelry);
@@ -393,12 +415,24 @@ function classify({ amount, category, word, context }: Item): Outcome {
             if (word.startsWith('roth')) return ask('roth_contributions_or_earnings', 'roth_ira_contributions', 'roth_ira_earnings');
             if (word === 'ira') return ask('ira_type', 'traditional_ira', 'roth_ira_contributions', 'roth_ira_earnings');
             return to(word.startsWith('retirement') ? 'retirement_total' : word.startsWith('traditional') ? 'traditional_ira' : 'four_oh_one_k');
+        case 'pension': {
+            // Paid as income, and counted only once it is paid
+            if (/\b(?:state|final\s+salary|defined\s+benefit)\b/.test(word)) return exclude('income');
+            if (!getAccounts(countryOf(home), 'fund_pension').length) return { kind: 'unresolved', reason: 'unknown_category', fields: [] };
+            if (value === 0) return to('retirement_total');
+            const funds = PENSION_FUNDS.filter(([, name]) => name.test(context));
+            return funds.length === 1 ? to(funds[0][0]) : ask('pension_fund_type', ...PENSION_FUNDS.map(([field]) => field), 'retirement_total');
+        }
+        case 'isa':
+            return ask('isa_type', 'cash', 'stocks', 'active_trading');
         case 'education':
             return to('plan_529_balance');
         case 'loans': {
             const field = /\bstudent\b/.test(context) ? 'student_loans' : 'loans';
             if (OWED_TO_USER.test(context)) return ask('owed_by_or_to_user', 'good_debt_owed', field);
             if (value === 0 || DUE_NOW.test(context) || /\bcredit\s+card/.test(context)) return to(field);
+            // The field takes one month's payment
+            if (field === 'student_loans' && /\b(?:(?:a|per|each|every)\s+month|monthly)\b/.test(context) && !/\bbalance\b/.test(context)) return to(field);
             return /\b(?:remaining|principal|long[\s-]term)\b/.test(context) ? exclude('long_term_debt') : ask('due_now_or_balance', field);
         }
         case 'bills':
@@ -442,10 +476,11 @@ function lastCounted(items: Item[]): Item | undefined {
     return undefined;
 }
 
-function readItems(blob: string): Item[] {
+function readItems(blob: string, home: Unit): Item[] {
     const text = blob.toLowerCase()
+        .replace(/\bstocks?\s*(?:and|&|\+|\/)\s*shares\b|\bs&s(?=\s+isa)/g, 'stocks shares')
         .replace(IDENTIFIERS, (id) => 'x'.repeat(id.length))
-        .replace(/\bbetween\s+([^\s,;]+(?:\s(?:thousand|million|k|m))?)\s+and\s+(?=[$\d])/g, '$1 to ');
+        .replace(/\bbetween\s+([^\s,;]+(?:\s(?:thousand|million|k|m))?)\s+and\s+(?=[$£\d])/g, '$1 to ');
     const mentionsStocks = findKeywords(text).some((k) => k.category === 'stocks');
     const items: Item[] = [];
     let waiting: { text: string; keywords: Keyword[] }[] = []; // clauses since the last amount
@@ -463,7 +498,7 @@ function readItems(blob: string): Item[] {
 
     for (const clause of text.split(CLAUSE_BREAK)) {
         const keywords = findKeywords(clause);
-        const found = findAmounts(clause, keywords);
+        const found = findAmounts(clause, keywords, home);
         correcting ||= STARTS_CORRECTION.test(clause);
         if (found.length === 0) {
             if (clause.trim()) waiting.push({ text: clause, keywords });
@@ -530,7 +565,7 @@ function readItems(blob: string): Item[] {
                 correcting = false;
             }
             const item: Item = { amount, category, word, context, counted, outcome };
-            if (previous && !outcome && !replaced) relateToPrevious(previous, item, !!keyword);
+            if (previous && !outcome && !replaced) relateToPrevious(previous, item, !!keyword, home);
             items.push(item);
         }
         correcting = false;
@@ -540,9 +575,9 @@ function readItems(blob: string): Item[] {
 }
 
 /** Settles "$40k in stocks, of which $20k is actively traded" so that no dollar is counted twice. */
-function relateToPrevious(previous: Item, item: Item, named: boolean) {
+function relateToPrevious(previous: Item, item: Item, named: boolean, home: Unit) {
     const { amount, category, context } = item;
-    if (amount.unit !== 'USD' || previous.amount.unit !== 'USD') return;
+    if (!amount.home || !previous.amount.home) return;
     const settle = (outcome: Outcome) => {
         item.outcome = outcome;
         item.counted = false;
@@ -570,18 +605,18 @@ function relateToPrevious(previous: Item, item: Item, named: boolean) {
     }
     if (!partOf || !previous.category) return;
     if (category && category === previous.category && amount.value <= total) return settle(exclude('part_of_total'));
-    settle(ask('part_or_additional', ...outcomeFields(classify(item))));
+    settle(ask('part_or_additional', ...outcomeFields(classify(item, home))));
 }
 
 /** Looks across the whole text for money that was mentioned twice. */
-function findOverlaps(items: Item[]) {
+function findOverlaps(items: Item[], home: Unit) {
     const byCategory = new Map<Category, Item[]>();
     const seen = new Set<string>();
     for (const item of items) {
         if (!item.category || item.outcome) continue;
         const key = `${item.category}|${item.word}|${item.amount.unit}|${item.amount.value}|${tradingStyle(item.context)}`;
         if (item.amount.value > 0 && item.amount.unit !== 'count' && seen.has(key)) {
-            item.outcome = ask('possible_repeat', ...outcomeFields(classify(item)));
+            item.outcome = ask('possible_repeat', ...outcomeFields(classify(item, home)));
             item.counted = false;
             continue;
         }
@@ -592,7 +627,7 @@ function findOverlaps(items: Item[]) {
     }
 
     // "$100k: $60k cash and $40k in index funds"
-    const everything = items.filter((i) => i.amount.unit === 'USD' && i.amount.rangeLow === undefined && i.outcome?.kind !== 'excluded');
+    const everything = items.filter((i) => i.amount.home && i.amount.rangeLow === undefined && i.outcome?.kind !== 'excluded');
     if (everything.length >= 3) {
         const sum = everything.reduce((total, i) => total + i.amount.value, 0);
         const whole = [everything[0], everything[everything.length - 1]]
@@ -602,7 +637,7 @@ function findOverlaps(items: Item[]) {
 
     for (const group of byCategory.values()) {
         // "$20k cash: $15k checking and $5k savings"
-        const money = group.filter((i) => i.amount.unit === 'USD' && i.amount.rangeLow === undefined);
+        const money = group.filter((i) => i.amount.home && i.amount.rangeLow === undefined);
         if (money.length < 3) continue;
         const sum = money.reduce((total, i) => total + i.amount.value, 0);
         const whole = [money[0], money[money.length - 1]].find((i) => i.amount.value > 0 && cents(sum - i.amount.value) === i.amount.value);
@@ -621,28 +656,45 @@ function findOverlaps(items: Item[]) {
     }
     for (const metal of ['gold', 'silver'] as const) {
         const group = byCategory.get(metal) ?? [];
-        if (!group.some((i) => i.amount.unit === 'USD')) continue;
+        if (!group.some((i) => i.amount.home)) continue;
         for (const item of group) {
             if (item.amount.unit === 'grams') item.outcome = ask('weight_and_value', `${metal}_grams`, `${metal}_value`);
         }
     }
 }
 
+/** The questions are written for dollars. */
+const inCurrency = (question: string, home: Unit) => {
+    if (home === DEFAULT_CURRENCY) return question;
+    const { name } = countryOf(home).currency;
+    return question.replace(/US dollars|dollars/g, name).replace(/dollar value/g, `value in ${name}`);
+};
+
 /**
  * Accounts for every amount in the text exactly once. `assets` keeps the original result: totals by broad
  * category, where checking and savings are added up. `extraction` says where each amount belongs, or why
  * it cannot be used yet. Neither contains any of the original wording.
+ * Without `currency`, the text is read in the only currency it names, or in dollars. Money in any other
+ * currency is never counted, because nothing here converts it.
  */
-export function extractAmounts(blob: string): { assets: Record<string, number>; extraction: Extraction } {
-    const items = readItems(blob);
-    findOverlaps(items);
+export function extractAmounts(blob: string, currency?: string): { assets: Record<string, number>; currency: string; extraction: Extraction } {
+    let home = (currency ?? DEFAULT_CURRENCY) as Unit;
+    let items = readItems(blob, home);
+    if (!currency) {
+        const stated = [...new Set(items.flatMap(({ amount }) => amount.stated ?? []))];
+        if (stated.length === 1 && stated[0] !== home && CURRENCIES.includes(stated[0])) {
+            [home] = stated;
+            items = readItems(blob, home);
+        }
+    }
+    findOverlaps(items, home);
 
     const assets: Record<string, number> = {};
     const extraction: Extraction = { status: 'none', mapped: [], ambiguous: [], unresolved: [], excluded: [] };
 
     for (const item of items) {
-        const { amount: { value, unit, rangeLow }, category } = item;
-        let outcome = item.outcome ?? classify(item);
+        const { amount: { value, unit, home: isHome, rangeLow }, category } = item;
+        let outcome = item.outcome ?? classify(item, home);
         const fields = outcomeFields(outcome);
 
         if (outcome.kind !== 'excluded') {
@@ -650,14 +702,14 @@ export function extractAmounts(blob: string): { assets: Record<string, number>; 
                 outcome = { kind: 'unresolved', reason: 'quantity_without_value', fields };
             } else if (unit === 'grams' && !(category === 'gold' || category === 'silver' || category === 'jewelry')) {
                 continue;
-            } else if (unit !== 'USD' && unit !== 'grams') {
+            } else if (!isHome && unit !== 'grams') {
                 outcome = { kind: 'unresolved', reason: 'unsupported_currency', fields };
             } else if (rangeLow !== undefined) {
                 outcome = { kind: 'ambiguous', reason: 'range', fields };
             }
         }
 
-        if (item.counted && category && unit === 'USD' && rangeLow === undefined) {
+        if (item.counted && category && isHome && rangeLow === undefined) {
             assets[category] = cents((assets[category] ?? 0) + value);
         }
 
@@ -667,12 +719,12 @@ export function extractAmounts(blob: string): { assets: Record<string, number>; 
         }
         for (const amount of rangeLow === undefined ? [value] : [rangeLow, value]) {
             if (outcome.kind === 'excluded') extraction.excluded.push({ amount, unit, reason: outcome.reason });
-            else if (outcome.kind === 'ambiguous') extraction.ambiguous.push({ amount, unit, reason: outcome.reason, question: AMBIGUITIES[outcome.reason], candidateFields: fields });
-            else extraction.unresolved.push({ amount, unit, reason: outcome.reason, question: UNRESOLVED[outcome.reason], candidateFields: fields });
+            else if (outcome.kind === 'ambiguous') extraction.ambiguous.push({ amount, unit, reason: outcome.reason, question: inCurrency(AMBIGUITIES[outcome.reason], home), candidateFields: fields });
+            else extraction.unresolved.push({ amount, unit, reason: outcome.reason, question: inCurrency(UNRESOLVED[outcome.reason], home), candidateFields: fields });
         }
     }
 
     if (extraction.ambiguous.length || extraction.unresolved.length) extraction.status = 'partial';
     else if (extraction.mapped.length || extraction.excluded.length) extraction.status = 'complete';
-    return { assets, extraction };
+    return { assets, currency: home, extraction };
 }

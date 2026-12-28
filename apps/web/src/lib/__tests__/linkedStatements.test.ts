@@ -27,6 +27,11 @@ it('counts everything inside a retirement account towards that account', () => {
     expect(ira.extractedData).toEqual({ rothIRAContributions: 1015.25 });
 });
 
+it('counts everything inside a 529 plan towards that plan', () => {
+    const [plan] = toStatements([{ ...brokerage, subtype: '529' }], [holding, { ...holding, security_type: 'cash', institution_value: 5 }]);
+    expect(plan).toMatchObject({ accountType: 'EDUCATION_529', extractedData: { educationSavings: 1015.25 } });
+});
+
 it('makes no amount of an empty account', () => {
     expect(toStatements([{ ...account, balance_current: null }], [])[0]).toMatchObject({ lineItems: [], extractedData: {} });
 });

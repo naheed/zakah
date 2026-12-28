@@ -112,11 +112,11 @@ All tools run against `@zakatflow/core` and live daily gold/silver prices from S
 | :--- | :--- | :--- |
 | **Calculation** | `calculate_zakat` | Computes Zakat across cash, gold/silver (value or grams), stocks, ETFs, REITs, crypto, staking, retirement accounts, trusts, real estate, business assets, receivables, and liabilities. Returns narrated text, `structuredContent` for `ZakatResultCard`, and a deep link. |
 | **Comparison** | `compare_madhabs` | Runs identical financial inputs through 2 to 4 methodologies side-by-side and renders `MethodologyComparisonCard` with `AssetMatrix`. |
-| **Intake & Parsing** | `parse_blob_input` | Reads dollar amounts from notes or pasted summaries. Each amount is matched to a calculation field or flagged with the question to ask first. |
+| **Intake & Parsing** | `parse_blob_input` | Reads amounts in dollars or pounds from notes or pasted summaries. Each amount is matched to a calculation field or flagged with the question to ask first. |
 | **Guided Sessions** | `start_session`, `add_asset` | Builds a portfolio across multiple chat turns (add, correct, reclassify, remove, skip, or finish) in an ephemeral 30-minute in-memory session (`SessionProgressCard`), covering every asset and deduction that the full calculation accepts. |
 | **Discovery** | `list_methodologies`, `get_agent_protocol` | Lists supported presets with default Nisab standards and returns a methodology's published rules for each asset and debt, with their scholarly basis. |
-| **Live Market Data** | `get_nisab_info`, `get_market_prices` | Returns live daily gold and silver spot prices (with date) and methodology-specific Nisab thresholds in USD (`NisabCard`). |
-| **Web Handoff & Legal** | `create_report_link`, `view_legal` | Generates a pre-filled `zakatflow.org` report link from basic totals (cash, gold, silver, stocks, retirement, and debts due now) and summarizes the Privacy Policy or Terms of Service. |
+| **Live Market Data** | `get_nisab_info`, `get_market_prices` | Returns live daily gold and silver spot prices (with date) and methodology-specific Nisab thresholds, in dollars or pounds (`NisabCard`). |
+| **Web Handoff & Legal** | `create_report_link`, `view_legal` | Generates a pre-filled `zakatflow.org` report link from a guided session or any amounts that `calculate_zakat` takes, and summarizes the Privacy Policy or Terms of Service. |
 
 > **MCP Privacy Model:** Single calculations are processed in memory and discarded after the response. Step-by-step sessions stay in server memory and expire 30 minutes after the last change. The production server also saves an anonymized usage record for each estimate or comparison, normally once per conversation and day: total assets to the nearest $1,000, Zakat due to the nearest $100, the date and time, which assistant was used, and a one-way code that prevents double counting. A report link contains the amounts, so anyone with the link can view them — share links with care. Links are encrypted, and open for 90 days or until someone turns them off. A report opened on the website while signed in, or before signing in, is saved to the ZakatFlow account, encrypted. When optional persistent gateway storage is configured (`MCP_GATEWAY_SECRET`), an additional `delete_my_data` tool is exposed for user data deletion.
 
@@ -140,25 +140,36 @@ All tools run against `@zakatflow/core` and live daily gold/silver prices from S
 
 ## Nine Scholarly Methodologies (`ZMCS v1.4.0`)
 
+Three follow one scholar, two follow an organization, and four follow the general position of a classical school. Each preset says which in `meta.follows`, and the website groups them by it.
+
 Every methodology is a validated JSON file in [`packages/core/src/config/methods/`](packages/core/src/config/methods/) — zero hardcoded `if/else` methodology branches exist in the engine. All `1.0.x` configs remain fully backward-compatible with `ZMCS v1.4.0`.
 
-| Methodology | Preset ID | Default Nisab | Personal Jewelry | Passive Stocks | Traditional Retirement | Debt Approach |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Sheikh Joe Bradford** *(Default)* | `bradford` | Silver (595g) | Zakatable | 30% proxy | Exempt <59½; 1st-year net-of-tax; 30% thereafter | Current due only |
-| **AMJA** *(from separate fatwas)* | `amja` | Gold (85g) | Exempt | Dividends only (`0%`) | Net accessible | Current due only |
-| **Imam Tahir Anwar** | `tahir_anwar` | Silver (612.36g) | Zakatable | 100% market | Full vested balance | Current due only |
-| **Dr. Yusuf Al-Qaradawi** | `qaradawi` | Gold (85g) | Exempt *(paying recommended)* | 30% proxy † *(10% on net rental income)* | Net accessible † | 12 months of loan payments † |
-| **Hanafi** | `hanafi` | Silver (612.36g) | Zakatable | 25% proxy | Full vested balance | 12 months of loan payments |
-| **Shafi'i** | `shafii` | Gold (85g) | Exempt | 100% market † | Full vested balance † | No deduction |
-| **Maliki** | `maliki` | Gold (85g) | Exempt | Once, when sold | Net accessible † | 12 months of loan payments † |
-| **Hanbali** | `hanbali` | Silver (595g) | Exempt | 100% market † | Net accessible † | 12 months of loan payments |
-| **UK, based on NZF's published guidance** *(website only)* | `uk_nzf` | Silver (612.36g) | Zakatable | 25% proxy | Share of the fund: 15% to 100% by fund type | 12-month rule *(no upcoming living costs)* |
+| Methodology | Preset ID | Default Nisab | Personal Jewelry | Passive Stocks | Traditional Retirement | Debt Approach | Follows |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Sheikh Joe Bradford** *(Default)* | `bradford` | Silver (595g) | Zakatable | 30% proxy | Exempt <59½; 1st-year net-of-tax; 30% thereafter | Current due only | Scholar |
+| **AMJA** *(from separate fatwas)* | `amja` | Gold (85g) | Exempt | Dividends only (`0%`) † | Net accessible | Current due only | Organization |
+| **Imam Tahir Anwar** | `tahir_anwar` | Silver (612.36g) † | Zakatable | 100% market † | Full vested balance † | This month's payments † | Scholar |
+| **Dr. Yusuf Al-Qaradawi** | `qaradawi` | Gold (85g) | Exempt *(paying recommended)* | 30% proxy † *(10% on net rental income)* | Net accessible † | 12 months of loan payments † | Scholar |
+| **Hanafi** | `hanafi` | Silver (612.36g) ‡ | Zakatable | 25% proxy † | Full vested balance | 12 months of loan payments | School |
+| **Shafi'i** | `shafii` | Gold (85g) | Exempt | 100% market | Full vested balance | No deduction | School |
+| **Maliki** | `maliki` | Gold (85g) | Exempt | Once, when sold | Net accessible † | 12 months of loan payments † | School |
+| **Hanbali** | `hanbali` | Silver (595g) | Exempt | 30% proxy † | Net accessible † | 12 months of loan payments † | School |
+| **UK, based on NZF's published guidance** *(website only)* | `uk_nzf` | Silver (612.36g) ‡ | Zakatable | 25% proxy | Share of the fund: 15% to 100% by fund type | 12 months of loan payments, only in hardship | Organization |
+| **Australia, based on NZF Australia's published guidance** *(website only)* | `nzf_australia` | Silver (595g) | Zakatable | Dividends only (`0%`) | Nothing while it is locked, then the full balance † | Current due only | Organization |
 
-† ZakatFlow's reading, not a published ruling of that scholar or school. `getOurReadings` in the core package and `get_agent_protocol` on the MCP server list all of them.
+† All or part of this rule is ZakatFlow's reading, not a published ruling of that scholar or school. The [Methodology page](https://zakatflow.org/methodology) gives the reason and the sources of each rule, and says which part is our reading. `getOurReadings` in the core package and `get_agent_protocol` on the MCP server list all of them.
 
 Every methodology counts bonds, bond funds and funds that hold gold in full. The Passive Stocks column does not apply to them.
 
+‡ If gold is all the wealth that you have, the gold Nisab (87.48g) applies.
+
+Methodologies can count real estate funds (REITs) and US 529 plans differently from shares and retirement accounts. The Methodology page compares both.
+
+No scholar or institution has checked its own preset yet. ZakatFlow gives calculations based on published scholarship, not fatwas.
+
 `uk_nzf` is ZakatFlow's own reading of [guidance published by the National Zakat Foundation](https://nzf.org.uk/zakat-calculator/). NZF has not reviewed or endorsed it. The MCP server does not offer it yet.
+
+`nzf_australia` is ZakatFlow's own reading of [guidance published by the National Zakat Foundation Australia](https://www.nzf.org.au/). NZF Australia has not reviewed or endorsed it. The MCP server does not offer it.
 
 > **Call for Scholar Auditors:** We actively welcome Islamic scholars, students of knowledge, and Shariah boards to audit these presets against primary texts. See [Contributing a Methodology](apps/web/docs/CONTRIBUTING_METHODOLOGY.md), open a `zmcs-audit` issue, or contact [naheed@vora.dev](mailto:naheed@vora.dev).
 

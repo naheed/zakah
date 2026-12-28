@@ -6,14 +6,14 @@ import { useEffect, useState } from 'react';
 import { Explanation } from './Explanation';
 import { contextualQuestion } from '../followUp';
 import { PriceDate } from './Nisab';
-import { isAmount, money } from '../format';
+import { isAmount, useMoney, type Money } from '../format';
 import type { ComparisonResult, MethodologyEntry } from '../types';
 
 export function available(entry: MethodologyEntry): entry is MethodologyEntry & { zakatDue: number } {
     return !entry.error && isAmount(entry.zakatDue);
 }
 
-function threshold(entry: MethodologyEntry) {
+function threshold(entry: MethodologyEntry, money: Money) {
     const standard = entry.nisabDetails?.standard ?? entry.keyRules?.nisabStandard;
     const metal = standard === 'gold' || standard === 'silver' ? standard + ' ' : '';
     if (typeof entry.isAboveNisab !== 'boolean' || !isAmount(entry.nisab)) return null;
@@ -25,6 +25,7 @@ function threshold(entry: MethodologyEntry) {
 }
 
 export function MethodologyComparisonCard({ result, app, send }: { result: ComparisonResult; app?: Host | null; send?: FollowUp }) {
+    const { money } = useMoney();
     const rows = result.comparisons;
     const valid = rows.filter(available);
     const [referenceId, setReference] = useState('');
@@ -59,10 +60,10 @@ export function MethodologyComparisonCard({ result, app, send }: { result: Compa
                         </div>
                         {available(entry) && <div className="zf-pair zf-muted">
                             {isAmount(entry.netZakatableWealth) && <small>Net wealth {money(entry.netZakatableWealth)}</small>}
-                            {threshold(entry)}
+                            {threshold(entry, money)}
                         </div>}
                         {reference && !tied && available(entry) && <small>
-                            {entry === reference ? 'Reference method' : difference(entry.zakatDue, reference.zakatDue)}
+                            {entry === reference ? 'Reference method' : difference(entry.zakatDue, reference.zakatDue, money)}
                         </small>}
                     </li>
                 ))}
@@ -78,7 +79,7 @@ export function MethodologyComparisonCard({ result, app, send }: { result: Compa
 }
 
 // Compare the displayed cents, including when underlying amounts differ by fractions of a cent.
-function difference(amount: number, reference: number) {
+function difference(amount: number, reference: number, money: Money) {
     const cents = (n: number) => Number(money(n).replace(/[^0-9]/g, ''));
     const delta = cents(amount) - cents(reference);
     if (delta === 0) return 'Same estimate as reference';

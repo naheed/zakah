@@ -76,7 +76,7 @@ it('allows a standalone threshold result to render in the widget and retains leg
         type: 'nisab_info', methodologyId: 'shafii', standard: 'gold', gramsRequired: 85,
         nisabValue: details.nisabValue, metalPrices: snapshot,
     });
-    expect(text).toContain(details.nisabValue.toFixed(2));
+    expect(text).toContain(`$${details.nisabValue.toLocaleString('en-US', { maximumFractionDigits: 2 })} USD`);
     expect(details).toMatchObject({ standard: data.standard, gramsRequired: data.gramsRequired, basis: 'default' });
 });
 

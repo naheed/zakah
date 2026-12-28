@@ -21,6 +21,10 @@ describe.each(FILES)('%s', (file) => {
     });
 });
 
+it.each(Object.entries(ZAKAT_PRESETS))('%s says whose rulings it follows, so that people find it in the right list', (_id, { meta }) => {
+    expect(meta.follows).toBeDefined();
+});
+
 it('no two methods have the same id or name', () => {
     for (const field of ['id', 'name'] as const) expect(new Set(FILES.map(file => read(file).meta[field])).size).toBe(FILES.length);
 });

@@ -6,6 +6,7 @@
     "zmcs_version": "1.4.0",
     "author": "ZakatFlow (based on the National Zakat Foundation Australia's published guidance, not reviewed or endorsed by NZF Australia)",
     "description": "For Zakat in Australia, based on guidance published by the National Zakat Foundation (NZF) Australia. Jewelry is counted, only the dividends of long-term shares count, super counts in full once you can take it out, and debts are deducted only when a payment is due. Where its pages differ or give no rule, we use our own readings. NZF Australia has not reviewed or endorsed this version.",
+    "follows": "organization",
     "ui_label": "Australia (NZF Australia guidance)",
     "ui_summary": "Based on NZF Australia's published guidance. Long-term shares are left out, and so is super until you can take it out. Jewelry counts.",
     "tier": "official",

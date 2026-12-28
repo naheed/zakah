@@ -15,6 +15,8 @@ export interface ZakatSessionState {
     revision: number;
     lastUpdated: number;
     madhab: Method;
+    /** The currency of every balance. Unset means none was given, so the default is assumed. */
+    currency?: string;
     balances: Record<SessionAssetType, number>;
     review: Partial<Record<SessionAssetType, 'reviewed' | 'skipped'>>;
     over_59_half?: boolean;
@@ -51,7 +53,7 @@ function pruneExpired(now = Date.now()): void {
 }
 
 export const SessionStore = {
-    create: (madhab: Method = DEFAULT_METHOD): ZakatSessionState => {
+    create: (madhab: Method = DEFAULT_METHOD, currency?: string): ZakatSessionState => {
         const now = Date.now();
         pruneExpired(now);
         while (sessions.size >= MAX_SESSIONS) sessions.delete(sessions.keys().next().value!);
@@ -61,6 +63,7 @@ export const SessionStore = {
             revision: 0,
             lastUpdated: now,
             madhab,
+            currency,
             balances: { cash: 0, gold: 0, silver: 0, stocks: 0, retirement: 0, loans: 0 },
             review: {},
             assets: [],

@@ -12,7 +12,7 @@ export const nisabDetailsSchema = z.object({
     basis: z.enum(['default', 'override']),
 });
 
-/** Keep the actual USD threshold and price snapshot. Never fetch again to explain an estimate. */
+/** Keep the actual threshold and price snapshot. Never fetch again to explain an estimate. */
 export function nisabDetails(
     preset: ZakatMethodologyConfig,
     nisabValue: number,

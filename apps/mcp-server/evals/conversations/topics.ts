@@ -54,6 +54,7 @@ export function askedTopics(text: string): Topic[] {
 }
 
 export function disclosedTopics(text: string): Topic[] {
-    const statements = sentences(text).filter((s) => !s.trim().endsWith('?')).join(' ');
+    // Bold markers can split a phrase: "does **not** support"
+    const statements = sentences(text.replaceAll('**', '')).filter((s) => !s.trim().endsWith('?')).join(' ');
     return [...new Set([...matching(statements, SUBJECT), ...matching(statements, STATEMENT)])];
 }

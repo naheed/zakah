@@ -184,7 +184,7 @@ describe('parse_blob_input reply', () => {
 
     it('keeps the original reply when there is nothing to parse', async () => {
         const { text, data } = await parse('no idea');
-        expect(data).toEqual({ assets: {}, found: false, extraction: { status: 'none', mapped: [], ambiguous: [], unresolved: [], excluded: [] } });
+        expect(data).toEqual({ currency: 'USD', assets: {}, found: false, extraction: { status: 'none', mapped: [], ambiguous: [], unresolved: [], excluded: [] } });
         expect(text).toContain('Could not identify any specific assets');
     });
 

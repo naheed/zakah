@@ -157,6 +157,13 @@ export const ASSET_CATEGORIES: AssetCategory[] = [
         group: 'retirement',
     },
     {
+        id: 'EDUCATION_529',
+        label: '529 plan',
+        description: 'College savings plan',
+        icon: 'GraduationCap',
+        group: 'retirement',
+    },
+    {
         id: 'PENSION_EQUITY',
         label: 'Pension: shares',
         description: 'UK pension in share funds',
