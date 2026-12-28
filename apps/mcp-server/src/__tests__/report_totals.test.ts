@@ -199,6 +199,7 @@ describe('create_report_link', () => {
     it('rejects two ways to enter one holding', async () => {
         expect(await failed({ retirement: 5000, four_oh_one_k: 5000 })).toContain('send retirement or');
         expect(await failed({ retirement: 5000, retirement_total: 5000 })).toContain('not both');
+        expect(await failed({ retirement: 0, retirement_total: 5000 })).toContain('not both');
         expect(await failed({ gold_value: 5000, gold_grams: 50 })).toContain('gold_value or gold_grams');
     });
 

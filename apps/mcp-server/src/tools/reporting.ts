@@ -104,7 +104,7 @@ export function registerReportingTools(server: McpServer) {
             },
         },
         async ({ sessionId, madhab, nisab_standard, retirement, ...amounts }) => {
-            if (retirement && amounts.retirement_total) return failure("Send retirement or retirement_total, not both.");
+            if (retirement !== undefined && amounts.retirement_total !== undefined) return failure("Send retirement or retirement_total, not both.");
             const sent = { ...amounts, ...(retirement !== undefined && { retirement_total: retirement }) };
 
             const session = sessionId === undefined ? undefined : SessionStore.get(sessionId);
