@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Linked accounts in another currency] - 2026-12-28
+
+### Fixed
+- **Linking a bank**: An account in another currency was added as if it were in the currency of the calculation. It is now left out, and the page says so. It is still saved in its own currency.
+
 ## [529 college savings plans] - 2026-12-28
 
 ### Added

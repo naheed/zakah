@@ -69,8 +69,16 @@ export function FillIn({ data, uploadedDocuments, onStatementsAdded, onRemoveDoc
 
   const addAndSave = async (statements: NewStatement[], method?: "PLAID_API") => {
     trackSource(method ? "plaid" : "statement");
-    const notices = new Set(statements.map(({ lineItems, accountType }) => extractionNotice(lineItems ?? [], data.currency, accountType)));
-    add(statements, [...notices].filter(Boolean).join(" "));
+    // A linked bank can hold accounts in other currencies. They are saved, but not added.
+    const usableNow = statements.filter(({ currency }) => currency === data.currency);
+    const left = statements.filter((statement) => !usableNow.includes(statement));
+    const notices = new Set(usableNow.map(({ lineItems, accountType }) => extractionNotice(lineItems ?? [], data.currency, accountType)));
+    if (left.length > 0) {
+      const names = left.map(({ accountName, institutionName }) => accountName || institutionName || "an account without a name");
+      const currencies = [...new Set(left.map(({ currency }) => getCurrencyName(currency)))];
+      notices.add(`We left out ${names.join(" and ")}, in ${currencies.join(" and ")}, because we don't convert amounts.`);
+    }
+    add(usableNow, [...notices].filter(Boolean).join(" "));
     if (!user) return;
     // One at a time, because the first one can create the portfolio. The amounts are already in the
     // calculator, so a failure to save them for next time does not interrupt the person.

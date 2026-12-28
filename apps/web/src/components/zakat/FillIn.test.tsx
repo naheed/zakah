@@ -76,6 +76,16 @@ it('fills in and saves every account of a linked bank', async () => {
     expect(trackEvent.mock.calls).toEqual([['FillIn', 'fill_in_source', 'plaid'], ['FillIn', 'fill_in_source', 'plaid']]);
 });
 
+it('leaves out linked accounts in another currency, says so, and still saves them', async () => {
+    mocks.openPlaidLink.mockResolvedValue([linked('1111', 100), { ...linked('2222', 250), accountName: 'Travel', currency: 'GBP' }]);
+    open();
+    fireEvent.click(screen.getByRole('button', { name: 'Link a bank or credit card' }));
+    await waitFor(() => expect(mocks.saveStatement).toHaveBeenCalledTimes(2));
+    expect(form.checkingAccounts).toBe(100);
+    expect(screen.getByRole('status')).toHaveTextContent("Added $100 to Cash and bank accounts. We left out Travel, in pounds, because we don't convert amounts.");
+    expect(screen.queryByText(/ending in 2222/)).toBeNull();
+});
+
 it('offers only the kind of company that the page is about', () => {
     open({ stepId: 'retirement' });
     expect(screen.getByRole('button', { name: 'Link a brokerage or retirement account' })).toBeInTheDocument();
