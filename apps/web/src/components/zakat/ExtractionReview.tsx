@@ -20,7 +20,7 @@ import { COUNTRIES, formatCurrency, getCategoriesGrouped, getCategoryLabel, toDa
 import { content } from '@/content';
 import { useCurrency } from '@/hooks/useCurrency';
 import { getCurrencyName, readCurrency } from '@/lib/donationCurrency';
-import { PENSION_CATEGORIES, getPensionCategory } from '@/lib/accountImportMapper';
+import { PENSION_CATEGORIES, SINGLE_FIELD_ACCOUNTS, getPensionCategory } from '@/lib/accountImportMapper';
 import { currencySymbol } from '@/lib/region';
 import type { ExtractionLineItem } from '@/hooks/useDocumentParsingV2';
 import { Button } from '@/components/ui/button';
@@ -47,8 +47,6 @@ interface ExtractionReviewProps {
 }
 
 const CATEGORIES = Object.entries(getCategoriesGrouped());
-/** All of the money in these accounts counts as that one kind, whatever it is invested in. */
-const RETIREMENT = ['RETIREMENT_401K', 'RETIREMENT_IRA', 'ROTH_IRA', 'HSA'];
 /** Such as "Pounds (£)" */
 const currencyLabel = (currency: string) => `${getCurrencyName(currency).replace(/^./, first => first.toUpperCase())} (${currencySymbol(currency)})`;
 const OLD_AFTER_MONTHS = 3;
@@ -148,8 +146,8 @@ export function ExtractionReview({ initialData, addTo, onConfirm, onCancel, isSa
                     This statement is in {getCurrencyName(initialData.currency!)}. We don't convert amounts, so enter each one below in {getCurrencyName(currency)}.
                 </p>
             )}
-            {RETIREMENT.includes(accountType) && (
-                <p className="text-sm text-muted-foreground">Every amount below counts towards this account, whatever it is invested in.</p>
+            {(SINGLE_FIELD_ACCOUNTS as string[]).includes(accountType) && (
+                <p className="text-sm text-muted-foreground">Every amount below counts towards this account, whatever it is invested in.{accountType === 'EDUCATION_529' && ' Leave out a custodial plan that belongs to your child.'}</p>
             )}
             {isPension && (
                 <p className="text-sm text-muted-foreground">Check the type of each fund, because it decides how much counts. Leave out final salary pensions and the State Pension.</p>

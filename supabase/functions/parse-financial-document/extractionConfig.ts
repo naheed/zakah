@@ -48,6 +48,7 @@ export const CATEGORY_TO_FORM_FIELD: Record<string, string | null> = {
   RETIREMENT_IRA: "traditionalIRABalance",
   RETIREMENT_ROTH: "rothIRAContributions",
   RETIREMENT_HSA: "hsaBalance",
+  EDUCATION_529: "educationSavings",
   PENSION_EQUITY: "pensionFunds.equity",
   PENSION_SHARIAH: "pensionFunds.shariah",
   PENSION_MIXED: "pensionFunds.mixed",
@@ -78,15 +79,16 @@ export function mapLineItemToLegacyField(item: ExtractionLineItem): string | nul
 
 /** The types that the model can choose from. Only these are counted. */
 export const ACCOUNT_TYPES = [
-  "CHECKING", "SAVINGS", "BROKERAGE", "RETIREMENT_401K", "RETIREMENT_IRA", "ROTH_IRA", "PENSION", "HSA", "CRYPTO_WALLET", "OTHER",
+  "CHECKING", "SAVINGS", "BROKERAGE", "RETIREMENT_401K", "RETIREMENT_IRA", "ROTH_IRA", "PENSION", "HSA", "EDUCATION_529", "CRYPTO_WALLET", "OTHER",
 ];
 
-// Account type override map: retirement wrappers override per-line mapping
+// Account type override map: retirement, HSA and 529 wrappers override per-line mapping
 export const ACCOUNT_TYPE_OVERRIDE: Record<string, string> = {
   RETIREMENT_401K: "fourOhOneKVestedBalance",
   RETIREMENT_IRA: "traditionalIRABalance",
   ROTH_IRA: "rothIRAContributions",
   HSA: "hsaBalance",
+  EDUCATION_529: "educationSavings",
 };
 
 // Aggregates granular line items into the flat legacy format
@@ -143,6 +145,7 @@ OUTPUT CATEGORIES (use EXACTLY these IDs for inferredCategory):
 - RETIREMENT_IRA: Traditional IRA, SEP IRA
 - RETIREMENT_ROTH: Roth IRA balances
 - RETIREMENT_HSA: Health Savings Account balances
+- EDUCATION_529: 529 plan balances (US college savings), but not ABLE (529A) or Coverdell accounts
 - PENSION_EQUITY: UK pension money in share (equity) funds
 - PENSION_SHARIAH: UK pension money in a Shariah or Islamic fund
 - PENSION_MIXED: UK pension money in a fund that mixes shares and bonds, such as multi-asset, balanced, lifestyle, target date or default funds
@@ -172,7 +175,11 @@ VESTING (401(k), 403(b), 457 and other US workplace plans):
 
 STATEMENTS THAT COVER SEVERAL ACCOUNTS:
 - Call the function once, with the line items of every account.
-- Everything held inside a retirement account or HSA gets the category of that account (RETIREMENT_401K, RETIREMENT_IRA, RETIREMENT_ROTH or RETIREMENT_HSA), also its funds, bonds and cash. The accountType is "OTHER".
+- Everything held inside a retirement account, HSA or 529 plan gets the category of that account (RETIREMENT_401K, RETIREMENT_IRA, RETIREMENT_ROTH, RETIREMENT_HSA or EDUCATION_529), also its funds, bonds and cash. The accountType is "OTHER".
+
+529 PLANS:
+- Extract what the plan is worth today. If the portfolios or funds are listed, extract each one and not the total.
+- Never extract contributions, earnings, growth or withdrawals. They are already in the balance or no longer in the plan.
 
 UK PENSIONS (workplace pension, personal pension, stakeholder pension, SIPP):
 - Every holding in the pension gets a PENSION_ category, also shares, bonds and cash. The accountType is "PENSION".
@@ -214,6 +221,7 @@ Determine the accountType — the type of CONTAINER this statement is from:
 - "Traditional IRA", "SEP IRA", "SIMPLE IRA", "IRA" -> accountType = "RETIREMENT_IRA"
 - UK workplace or personal pension, "SIPP" -> accountType = "PENSION"
 - "HSA", "Health Savings" -> accountType = "HSA"
+- "529", "529 plan", "529 college savings" -> accountType = "EDUCATION_529". An ABLE (529A) or Coverdell account is not one: accountType = "BROKERAGE"
 - "Brokerage", "Individual", "Joint", "Taxable", "Stocks and Shares ISA" -> accountType = "BROKERAGE"
 - "Checking", "Current account" -> accountType = "CHECKING"
 - "Savings", "Money Market", "Cash ISA" -> accountType = "SAVINGS"

@@ -22,7 +22,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { LockedError, getAccountKey, useAccountKeyVersion } from '@/lib/accountKey';
 import { getPersistenceMode } from '@/lib/CryptoService';
 import { readRows } from '@/lib/savedRows';
-import { LINKED_DEBT_CATEGORY } from '@/lib/accountImportMapper';
+import { LINKED_DEBT_CATEGORY, plaidSubtypeToAccountType } from '@/lib/accountImportMapper';
 import { sealRow } from '../../supabase/functions/_shared/savedData';
 import {
     AssetPortfolio,
@@ -398,13 +398,15 @@ export function useAssetPersistence() {
     const fetchAccountsWithItems = useCallback(() => load<AccountWithItems>('accounts', async userId => {
         const accounts = await loadAccounts(userId);
         const items = await loadLineItems(userId, accounts.flatMap(({ snapshotId }) => snapshotId ?? []));
-        // Linked credit cards and loans used to be saved as OTHER, which counts as cash
-        const unclear = accounts.flatMap(({ account }) => account.type === 'OTHER' ? account.id : []);
+        // Linked credit cards and loans used to be saved as OTHER, which counts as cash, and 529 plans as BROKERAGE
+        const unclear = accounts.flatMap(({ account }) => ['OTHER', 'BROKERAGE'].includes(account.type) ? account.id : []);
         const linked = await readRows('plaid_accounts', 'asset_account_id', unclear, userId);
         return accounts.map(({ account, snapshotId }) => {
-            const debt = LINKED_DEBT_CATEGORY[linked.find(row => row.asset_account_id === account.id)?.type ?? ''] as ZakatCategory | undefined;
+            const source = linked.find(row => row.asset_account_id === account.id);
+            const debt = LINKED_DEBT_CATEGORY[source?.type ?? ''] as ZakatCategory | undefined;
+            const is529 = !!source && plaidSubtypeToAccountType(source.type, source.subtype) === 'EDUCATION_529';
             const lineItems = items.filter(item => item.snapshot_id === snapshotId);
-            return { ...account, lineItems: debt ? lineItems.map(item => ({ ...item, inferred_category: debt, zakat_category: debt })) : lineItems };
+            return { ...account, type: is529 ? 'EDUCATION_529' : account.type, lineItems: debt ? lineItems.map(item => ({ ...item, inferred_category: debt, zakat_category: debt })) : lineItems };
         });
     }), [load, loadAccounts, loadLineItems]);
 

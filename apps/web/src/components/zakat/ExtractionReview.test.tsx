@@ -67,3 +67,8 @@ it('shows what a pension holds by the type of fund, and passes that on', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save these amounts' }));
     expect(onConfirm.mock.calls[0][0].lineItems.map((item: { inferredCategory: string }) => item.inferredCategory)).toEqual(['PENSION_EQUITY', 'PENSION_FIXED_INCOME']);
 });
+
+it('says which 529 plans to leave out', () => {
+    render(<ExtractionReview initialData={{ institutionName: 'Marigold Bank', accountType: 'EDUCATION_529', lineItems }} onConfirm={vi.fn()} onCancel={vi.fn()} />);
+    screen.getByText(/counts towards this account.*Leave out a custodial plan that belongs to your child/);
+});
