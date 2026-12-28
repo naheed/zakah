@@ -128,6 +128,20 @@ describe('the currency of an amount', () => {
         expect(data).toMatchObject({ currency: 'GBP', runningZakat: 283.5, details: [{ field: 'pension_shariah', unit: 'gbp' }] });
     });
 
+    it('names a pension that the method of a session has no rule for, even when nothing is left to ask', async () => {
+        const { data: { sessionId } } = await ok('start_session', { madhab: 'hanafi', currency: 'GBP' });
+        let expectedRevision = 0;
+        const set = (assetType: string, amount: number) => ok('add_asset', { sessionId, operation: 'set', assetType, amount, expectedRevision: expectedRevision++ });
+        for (const type of ['gold', 'silver', 'stocks', 'loans']) await set(type, 0);
+        expect((await set('cash', 20000)).data).not.toHaveProperty('unassessed');
+        const { data, text } = await set('pension_equity', 50000);
+        expect(data).toMatchObject({ runningZakat: 500, unansweredCategories: [], provisional: true, unassessed: [{ id: 'pension_equity', value: 50000 }] });
+        expect(text).toMatch(/^Provisional subtotal[^]*It leaves out Pension in share funds \(£50,000\)/);
+        const uk = await ok('add_asset', { sessionId, operation: 'change_method', madhab: 'uk_nzf', expectedRevision });
+        expect(uk.data).toMatchObject({ runningZakat: 837.5, provisional: false });
+        expect(uk.data).not.toHaveProperty('unassessed');
+    });
+
     it('can still be set with the first amount of a session', async () => {
         const { data: { sessionId } } = await ok('start_session', {});
         const { data } = await ok('add_asset', { sessionId, assetType: 'cash', amount: 9000, currency: 'GBP', expectedRevision: 0 });

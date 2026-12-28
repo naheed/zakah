@@ -110,15 +110,28 @@ export function educationNote(input: FinancialInput, data: ZakatFormData): strin
     return say(`An estimated ${percent(getIncomeTaxRate(data.estimatedTaxRate, ZAKAT_PRESETS[data.madhab]))} income tax and the ${percent(penalty)} penalty were taken off the growth in the 529 plan.`);
 }
 
+const nameToIdFor = (input: Pick<FinancialInput, 'retirement_total' | 'currency'>) => {
+    // One combined balance is in the country's main account, under that account's name.
+    const combined = input.retirement_total ? findCombinedName(countryOf(input.currency)) : undefined;
+    return (name: string) => name === combined ? 'retirement_total' : ASSET_IDS.get(name);
+};
+
+/** The amounts that the method has no rule for */
+export function findUnassessed(input: Pick<FinancialInput, 'retirement_total' | 'currency'>, result: ZakatCalculationResult): NonNullable<Breakdown['unassessed']> {
+    const nameToId = nameToIdFor(input);
+    return (result.unassessedAssets ?? []).map(({ name, value }) => {
+        const id = nameToId(name);
+        return { id: id ?? name, label: id ? categoryLabel(id) : name, value };
+    });
+}
+
 /** Project actual core amounts. Never use the PDF's illustrative liability entries for deductions. */
 export function explainResult(
     input: FinancialInput, data: ZakatFormData, result: ZakatCalculationResult,
 ): Breakdown {
     const items: Breakdown['items'] = [];
     let complete = true;
-    // One combined balance is in the country's main account, under that account's name.
-    const combined = input.retirement_total ? findCombinedName(countryOf(input.currency)) : undefined;
-    const nameToId = (name: string) => name === combined ? 'retirement_total' : ASSET_IDS.get(name);
+    const nameToId = nameToIdFor(input);
     const append = (asset: AssetItem, exempt = false) => {
         const id = nameToId(asset.name);
         const counted = exempt ? 0 : asset.zakatableAmount;
@@ -137,14 +150,11 @@ export function explainResult(
     const counted = items.reduce((sum, item) => sum + item.counted, 0);
     const reconciled = complete && cents(counted) === cents(result.totalAssets)
         && cents(Math.max(0, counted - result.totalLiabilities)) === cents(result.netZakatableWealth);
-    const unassessed = (result.unassessedAssets ?? []).map(({ name, value }) => {
-        const id = nameToId(name);
-        return { id: id ?? name, label: id ? categoryLabel(id) : name, value };
-    });
+    const unassessed = findUnassessed(input, result);
     const preset = ZAKAT_PRESETS[data.madhab];
     const overrides = calculateRateOverrides(data, preset);
     const assumptions: string[] = [];
-    const leftOut = unassessedNote(preset.meta.name, { unassessed } as Breakdown, input.currency);
+    const leftOut = unassessedNote(preset.meta.name, { unassessed }, input.currency);
     if (leftOut) assumptions.push(leftOut);
     if (retirementAccessNote(input, [data.madhab])) assumptions.push('Retirement calculation assumes you are under 59½.');
     if (input.gold_grams && input.gold_karat === undefined) assumptions.push('Gold by weight is valued as pure (24 karat).');
@@ -172,7 +182,7 @@ export function explainResult(
 }
 
 /** Says that an estimate is only a subtotal, and what it leaves out. */
-export function unassessedNote(name: string, { unassessed }: Breakdown, currency?: string): string | null {
+export function unassessedNote(name: string, { unassessed }: Pick<Breakdown, 'unassessed'>, currency?: string): string | null {
     if (!unassessed?.length) return null;
     const list = unassessed.map(({ label, value }) => `${label} (${formatMoney(value, currency)})`).join(', ');
     return `${name}: This is a subtotal, not the full Zakat. It leaves out ${list}, because this method has no rule for it.`;

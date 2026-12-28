@@ -66,6 +66,7 @@ export function SessionProgressCard({ session, send }: {session: SessionProgress
                 </dl>
                 <p className="zf-muted">These may already be part of a balance above.</p>
             </>}
+            {!!session.unassessed?.length && <p className="zf-muted">Left out, because this method has no rule for it · {session.unassessed.map(x=>x.label).join(', ')}</p>}
             {!!zeros?.length && <p className="zf-muted">Reviewed at zero · {zeros.map(k=>categories[k]).join(', ')}</p>}
             {!!skipped?.length && <p className="zf-muted">Skipped · {skipped.map(k=>categories[k]).join(', ')}</p>}
             {isAmount(session.runningZakat) &&

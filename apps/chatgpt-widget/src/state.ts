@@ -44,6 +44,9 @@ function validNisab(d: unknown): d is NisabDetails {
         && (d.basis === 'default' || d.basis === 'override');
 }
 
+const validUnassessed = (list: unknown) => list === undefined || (Array.isArray(list) &&
+    list.every(x => record(x) && named(x.id) && named(x.label) && isAmount(x.value)));
+
 function validBreakdown(b: unknown) {
     if (b === undefined) return true;
     return record(b) && typeof b.reconciled === 'boolean' && Array.isArray(b.items) &&
@@ -51,8 +54,7 @@ function validBreakdown(b: unknown) {
         Array.isArray(b.assumptions) && b.assumptions.every(named) && isAmount(b.deductions) &&
         (b.rateOverrides === undefined || (Array.isArray(b.rateOverrides) &&
             b.rateOverrides.every(x => record(x) && named(x.label) && isAmount(x.amount) && isAmount(x.rate)))) &&
-        (b.unassessed === undefined || (Array.isArray(b.unassessed) &&
-            b.unassessed.every(x => record(x) && named(x.id) && named(x.label) && isAmount(x.value))));
+        validUnassessed(b.unassessed);
 }
 
 const validEntry = (i: Record<string, unknown>) => named(i.label) && isAmount(i.value) &&
@@ -123,6 +125,7 @@ function readContent(result: unknown): View {
         }
         if (d.expiresAt !== undefined && (typeof d.expiresAt !== 'string' || !Number.isFinite(Date.parse(d.expiresAt)))) return malformed;
         if (d.details !== undefined && (!Array.isArray(d.details) || !d.details.every(i => record(i) && named(i.field) && validEntry(i)))) return malformed;
+        if (!validUnassessed(d.unassessed)) return malformed;
         if (d.handoff !== undefined && (!record(d.handoff) || !record(d.handoff.amounts) ||
             !Object.values(d.handoff.amounts).every(isAmount))) return malformed;
         if (d.revision !== undefined && (typeof d.revision !== 'number' || !Number.isSafeInteger(d.revision) || d.revision < 0)) return malformed;

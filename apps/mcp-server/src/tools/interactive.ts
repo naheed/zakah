@@ -25,6 +25,7 @@ import { CURRENCY_LIST, countryOf, currencyName, DEFAULT_CURRENCY, describeCurre
 import { getMetalPrices, type MetalPrices } from "../prices.js";
 import { financialFields, findConflict, MADHAB_IDS, NOT_ENDORSED, retirementAccessNote, toFormData } from "./financial_input.js";
 import { reviewInputs, reviewSchema } from "./review.js";
+import { breakdownSchema, findUnassessed, unassessedNote } from './explanation.js';
 import { changeSchema, describeChange, explainChange } from './change.js';
 import { WIDGET_URI } from "../widget/template.js";
 
@@ -375,12 +376,13 @@ export function registerInteractiveTools(server: McpServer) {
             assets: z.array(z.object({ type: category, amount: z.number() })),
             balances: z.record(category, z.number()),
             details: z.array(z.object({ field: z.enum(DETAIL_FIELDS), ...reviewSchema.shape.inputs.element.pick({ label: true, kind: true, unit: true, value: true }).shape }))
-                .describe("Counted amounts beyond the six basic categories. Edit each one by its field."),
+                .describe("Amounts beyond the six basic categories. Edit each one by its field."),
             reviewedCategories: z.array(category),
             skippedCategories: z.array(category),
             unansweredCategories: z.array(category).describe("Never mentioned, so not counted. Only cash is needed. The rest are optional, not a list of questions to ask."),
-            runningZakat: z.number().describe("Zakat on the balances and details listed here. Amounts in handoff are left out."),
-            provisional: z.boolean().describe("True while anything is unanswered, skipped or left out in handoff."),
+            runningZakat: z.number().describe("Zakat on the balances and details listed here. Amounts in handoff and unassessed are left out."),
+            provisional: z.boolean().describe("True while anything is unanswered, skipped, or left out in handoff or unassessed."),
+            unassessed: breakdownSchema.shape.unassessed,
             nextHint: z.string(),
             handoff: z.object({
                 tool: z.literal('calculate_zakat'),
@@ -419,13 +421,16 @@ export function registerInteractiveTools(server: McpServer) {
         // Repeating the optional question in a hint makes assistants repeat it to the user, so it is returned once.
         if (request.operation === 'finish' || state.nextHint.includes(OFFER)) SessionStore.note(current, { offeredMore: true });
         if (state.calculationInput) SessionStore.note(current, { finishedRevision: current.revision });
-        const { unanswered, skipped, provisional, nextHint, ...entries } = state;
+        const unassessed = findUnassessed(input, calculation);
+        const leftOut = unassessedNote(ZAKAT_PRESETS[current.madhab].meta.name, { unassessed }, current.currency);
+        const { unanswered, skipped, nextHint, provisional: isOpen, ...entries } = state;
+        const provisional = isOpen || unassessed.length > 0;
         const change = correction(session, current);
         const label = provisional ? 'Provisional subtotal, not a final estimate' : 'New Zakat Due';
         return {
             content: [{
                 type: "text" as const,
-                text: `${label}: ${countryOf(candidate.currency).currency.symbol}${calculation.zakatDue.toFixed(2)}\n${change ? describeChange(change, calculation.zakatDue, current.currency) + '\n' : ''}${sessionText(current, state)}\n${nextHint}${accessNote ? '\n\n' + accessNote : ''}`,
+                text: `${label}: ${countryOf(candidate.currency).currency.symbol}${calculation.zakatDue.toFixed(2)}\n${change ? describeChange(change, calculation.zakatDue, current.currency) + '\n' : ''}${sessionText(current, state)}\n${leftOut ? leftOut + '\n' : ''}${nextHint}${accessNote ? '\n\n' + accessNote : ''}`,
             }],
             structuredContent: {
                 type: 'session_progress' as const,
@@ -438,6 +443,7 @@ export function registerInteractiveTools(server: McpServer) {
                 runningZakat: calculation.zakatDue,
                 provisional,
                 nextHint,
+                ...(unassessed.length && { unassessed }),
                 ...entries,
                 ...(change && { change }),
             },

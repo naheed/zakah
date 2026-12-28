@@ -43,3 +43,9 @@ it('shows dollars for a result from before currencies, and no amount when the cu
     expect(show(estimate)).toContain('$892.50');
     for (const currency of ['£', 5]) expect(readView({ structuredContent: { ...estimate, currency } }).kind).toBe('error');
 });
+
+it('names a pension that the method has no rule for', () => {
+    const unassessed = [{ id: 'pension_shariah', label: 'Pension in Shariah funds', value: 9000 }];
+    expect(show({ ...session, currency: 'GBP', provisional: true, unassessed })).toContain('no rule for it · Pension in Shariah funds');
+    expect(readView({ structuredContent: { ...session, unassessed: [{}] } }).kind).toBe('error');
+});
