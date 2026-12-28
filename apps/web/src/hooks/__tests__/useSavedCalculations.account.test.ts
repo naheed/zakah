@@ -8,6 +8,8 @@ import { runtime } from '../../../tests/edge-functions/fakes/runtime';
 const state = vi.hoisted(() => ({ browserKey: null as CryptoKey | null, user: { id: 'user-me' }, toast: vi.fn(), prices: {} as Record<string, unknown>, isDown: false }));
 vi.mock('../useAuth', () => ({ useAuth: () => ({ user: state.user, loading: false }) }));
 vi.mock('../use-toast', () => ({ useToast: () => ({ toast: state.toast }) }));
+const unwrap = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/CryptoService', async importOriginal => ({ ...await importOriginal<typeof import('@/lib/CryptoService')>(), unwrapDEK: unwrap }));
 vi.mock('@/lib/encryption', async importOriginal => ({
     ...await importOriginal<typeof import('@/lib/encryption')>(),
     retrieveSymmetricKey: async () => state.browserKey,
@@ -28,7 +30,10 @@ vi.mock('@/integrations/supabase/runtimeClient', () => ({
 
 import { encryptData, generateSymmetricKey } from '@/lib/encryption';
 import { setPersistenceMode } from '@/lib/CryptoService';
+import { unlockAccountKey } from '@/lib/accountKey';
 import { moveReports } from '@/lib/savedReports';
+import { encryptEarlierData } from '@/lib/savedRows';
+import { importKey } from '../../../supabase/functions/_shared/savedData';
 import { stored } from '../../test/fakeIdb';
 import { useSavedCalculations } from '../useSavedCalculations';
 
@@ -195,6 +200,7 @@ describe('other devices', () => {
     it('save a report before the recovery phrase is entered, and give it the account\'s key afterwards', async () => {
         const first = await open();
         await act(async () => { await first.current.saveCalculation('First', 'gregorian', 2026, form); });
+        await encryptEarlierData('user-me'); // Has nothing to do yet
         // The account's key is now locked with a phrase
         const [profile] = db.rows('user_profiles');
         const key = profile.managed_key;
@@ -207,8 +213,9 @@ describe('other devices', () => {
         await act(async () => { await locked.current.saveCalculation('Second', 'gregorian', 2026, form); });
         expect(names(await open())).toEqual(['Second']);
 
-        stored.set('zakat-account-key', { userId: 'user-me', key, wrapped: 'locked' }); // They entered it
-        await moveReports('user-me');
+        unwrap.mockResolvedValueOnce(await importKey(key as string));
+        await unlockAccountKey('user-me', 'their phrase');
+        await encryptEarlierData('user-me');
         state.browserKey = null;
         expect(names(await open()).sort()).toEqual(['First', 'Second']);
     });

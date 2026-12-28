@@ -40,7 +40,8 @@ const listeners = new Set<() => void>();
 const changed = () => { version++; listeners.forEach(listener => listener()); };
 const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 /** Changes when saved data that could not be opened may now be readable, or the other way round. */
-export const useAccountKeyVersion = () => useSyncExternalStore(subscribe, () => version);
+export const getAccountKeyVersion = () => version;
+export const useAccountKeyVersion = () => useSyncExternalStore(subscribe, getAccountKeyVersion);
 
 /**
  * Finds the account's key. Throws when the server can't be reached, which never means that there is no key.
