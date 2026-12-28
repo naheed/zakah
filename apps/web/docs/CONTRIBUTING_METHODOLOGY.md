@@ -2,7 +2,7 @@
 
 ## Overview
 
-The **Zakat Methodology Configuration Standard (ZMCS)** allows ZakatFlow to support diverse fiqh opinions through a data-driven configuration system. Rather than hardcoding scholarly rulings, each methodology is defined as a JSON-compatible TypeScript configuration validated against a Zod schema.
+The **Zakat Methodology Configuration Standard (ZMCS)** allows ZakatFlow to support diverse fiqh opinions through a data-driven configuration system. Each methodology is a JSON file that is checked against a Zod schema. No ruling is written in the code.
 
 This guide details the steps to add a new methodology — whether a specific Madhab view, a scholar's opinion, or an institutional standard.
 
@@ -18,11 +18,15 @@ Create a JSON file in `packages/core/src/config/methods/`, such as `my_method.js
 
 - **Base Config**: Start from a copy of an existing method, such as `hanafi.json` or `amja.json`
 - **Metadata**: Define the `meta` section with a unique ID, descriptive name, author, ZMCS version, tier, and source attribution (`reference`)
-- **Kind**: Set `meta.follows` to `scholar`, `organization` or `school`. The lists of methods are grouped by it. Use `school` only for the general position of a classical school, not for one scholar who belongs to it
+- **Kind**: Set `meta.follows`, which every built-in method needs, to `scholar`, `organization` or `school`. The lists of methods are grouped by it. Use `school` only for the general position of a classical school, not for one scholar who belongs to it
 - **Rules**: Configure `thresholds`, `assets`, and `liabilities` sections according to scholarly references
 - **Documentation**: Every section must include `description` and `scholarly_basis` strings citing authoritative sources
-- **Reasons**: Add `guidance` with the reason for each rule in plain words, and its sources. The calculator shows it under "Why?". Don't write text for a methodology in the website's code
+- **Reasons**: Add `guidance` with the reason for each rule in plain words, and its sources. The calculator shows it under "Why?". Don't write text for a methodology in the website's code. The picture below shows where it appears
 - **Notes**: Put further sources, limits and open questions for maintainers in `meta.notes`. JSON has no comments, and no product shows the notes
+
+<img src="../../../docs/images/web-why.png" alt="The Hanafi rule for debts on the Methodology page, with Why? open. It shows the reason, what is our reading, and the sources" width="560">
+
+*The first sentence comes from the rules in the file. The reason and the sources come from `guidance`.*
 
 This is the start of a file. A complete one has every field that the [specification](ZMCS_SPECIFICATION.md) requires.
 
@@ -58,7 +62,8 @@ This is the start of a file. A complete one has every field that the [specificat
 {
   "default": "bradford",
   "website": ["bradford", "hanafi", "my_method"],
-  "chat_apps": ["bradford", "hanafi"]
+  "chat_apps": ["bradford", "hanafi"],
+  "...": "the lists of countries stay as they are"
 }
 ```
 
@@ -100,7 +105,7 @@ This validates:
 
 ## Scholar Audit Process
 
-ZakatFlow presets are authored based on published scholarly sources, but they carry greater authority when reviewed and certified by the relevant scholar or institution. We are actively seeking contributors to facilitate this process.
+ZakatFlow presets are authored based on published scholarly sources, but no scholar or institution has reviewed its own preset yet. If you can help with that, please do.
 
 ### How to Submit a Preset for Audit
 
@@ -116,12 +121,12 @@ ZakatFlow presets are authored based on published scholarly sources, but they ca
 
 When a scholar or institution endorses or publishes a primary ruling for a preset, the `meta.reference` and `meta.tier` fields are populated:
 
-```typescript
-tier: 'official',
-reference: {
-  authority: 'Scholar Name or Institution',
-  date: '2026-MM-DD',
-  url: 'https://link-to-endorsement-or-fatwa',
+```json
+"tier": "official",
+"reference": {
+  "authority": "Scholar or institution",
+  "date": "2026-12-28",
+  "url": "https://example.com/endorsement-or-fatwa"
 }
 ```
 
@@ -131,34 +136,16 @@ The preset's status in the verification table below is updated to "Verified."
 
 ## Preset Verification Status
 
-| Preset Key | Scholar / Institution | Verification Status | Reference Authority |
+| Preset file | Scholar / Institution | Verification Status | Reference Authority |
 |:---|:---|:---|:---|
-| `bradford` | Sheikh Joe Bradford | Awaiting scholarly audit (aligned with *Simple Zakat Guide*, 3rd Ed.) | Sheikh Joe Bradford |
-| `amja` | Assembly of Muslim Jurists of America | Awaiting audit | AMJA |
-| `tahir_anwar` | Imam Tahir Anwar (Hanafi) | Awaiting audit | Imam Tahir Anwar |
-| `qaradawi` | Dr. Yusuf Al-Qaradawi | Awaiting audit | Dr. Yusuf Al-Qaradawi |
-| `hanafi` | Hanafi | Awaiting audit | Hanafi fiqh, with ZakatFlow's readings |
-| `shafii` | Shafi'i | Awaiting audit | Shafi'i fiqh, with ZakatFlow's readings |
-| `maliki` | Maliki | Awaiting audit | Maliki fiqh, with ZakatFlow's readings |
-| `hanbali` | Hanbali | Awaiting audit | Hanbali fiqh, with ZakatFlow's readings |
-| `uk_nzf` | National Zakat Foundation (UK) | Awaiting audit. NZF has not reviewed or endorsed it | NZF's published guidance, with ZakatFlow's readings |
+| [`bradford`](../../../packages/core/src/config/methods/bradford.json) | Sheikh Joe Bradford | Awaiting scholarly audit (aligned with *Simple Zakat Guide*, 3rd Ed.) | Sheikh Joe Bradford |
+| [`amja`](../../../packages/core/src/config/methods/amja.json) | Assembly of Muslim Jurists of America | Awaiting audit | AMJA |
+| [`tahir_anwar`](../../../packages/core/src/config/methods/tahir_anwar.json) | Imam Tahir Anwar (Hanafi) | Awaiting audit | Imam Tahir Anwar |
+| [`qaradawi`](../../../packages/core/src/config/methods/qaradawi.json) | Dr. Yusuf Al-Qaradawi | Awaiting audit | Dr. Yusuf Al-Qaradawi |
+| [`hanafi`](../../../packages/core/src/config/methods/hanafi.json) | Hanafi | Awaiting audit | Hanafi fiqh, with ZakatFlow's readings |
+| [`shafii`](../../../packages/core/src/config/methods/shafii.json) | Shafi'i | Awaiting audit | Shafi'i fiqh, with ZakatFlow's readings |
+| [`maliki`](../../../packages/core/src/config/methods/maliki.json) | Maliki | Awaiting audit | Maliki fiqh, with ZakatFlow's readings |
+| [`hanbali`](../../../packages/core/src/config/methods/hanbali.json) | Hanbali | Awaiting audit | Hanbali fiqh, with ZakatFlow's readings |
+| [`uk_nzf`](../../../packages/core/src/config/methods/uk_nzf.json) | National Zakat Foundation (UK) | Awaiting audit. NZF has not reviewed or endorsed it | NZF's published guidance, with ZakatFlow's readings |
 
 If you are a scholar, student of knowledge, or representative of an Islamic body and would like to audit a preset, please contact [naheed@vora.dev](mailto:naheed@vora.dev) or open an issue on [GitHub](https://github.com/naheed/zakah/issues).
-
----
-
-## Existing Presets for Reference
-
-| Preset Key | File | Scholar/School |
-| :--- | :--- | :--- |
-| `bradford` | `packages/core/src/config/methods/bradford.json` | Sheikh Joe Bradford |
-| `amja` | `packages/core/src/config/methods/amja.json` | Assembly of Muslim Jurists of America |
-| `tahir_anwar` | `packages/core/src/config/methods/tahir_anwar.json` | Imam Tahir Anwar (Hanafi) |
-| `qaradawi` | `packages/core/src/config/methods/qaradawi.json` | Dr. Yusuf Al-Qaradawi (Fiqh al-Zakah) |
-| `hanafi` | `packages/core/src/config/methods/hanafi.json` | Hanafi |
-| `shafii` | `packages/core/src/config/methods/shafii.json` | Shafi'i |
-| `maliki` | `packages/core/src/config/methods/maliki.json` | Maliki |
-| `hanbali` | `packages/core/src/config/methods/hanbali.json` | Hanbali |
-| `uk_nzf` | `packages/core/src/config/methods/uk_nzf.json` | UK, based on NZF's published guidance (website only) |
-
-Study these presets to understand how different scholarly positions map to ZMCS fields.

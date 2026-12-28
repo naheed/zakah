@@ -11,7 +11,7 @@
 
 Traditional Zakat calculators hardcode scholarly rulings inside application code (`if (school === 'hanafi') ...`). That creates three fatal product problems:
 1. **Scholars cannot audit the rules:** An Imam or Shariah board member should not need to read TypeScript conditionals to verify whether jewelry is included, how retirement accounts are treated, or which debt rule applies.
-2. **Adding a new methodology requires rewriting engine logic:** Regional fatwa councils (for example, UK, Canada, South Africa, Malaysia) or individual scholars cannot publish their methodology without engineering forks.
+2. **Adding a new methodology requires rewriting engine logic:** Regional fatwa councils (for example, in Canada, South Africa or Malaysia) or individual scholars cannot publish their methodology without engineering forks.
 3. **Rule changes silently break trust:** Without versioned, schema-validated rules and explicit scholarly citations, subtle updates cause unexplained changes in a giver's Zakat obligation.
 
 **ZMCS solves this** by turning Islamic Zakat jurisprudence into a transparent, versioned, human-readable configuration standard (`v1.4.0`) that drives every ZakatFlow calculation across Web and AI assistants.

@@ -1,7 +1,9 @@
-// Capture the Claude directory carousel screenshots from a running ZakatFlow MCP server.
+// Capture the chat cards from a running ZakatFlow MCP server: the Claude directory carousel, or with --docs the
+// pictures in docs/images.
 //
-//   node apps/mcp-server/scripts/capture-listing-screenshots.mjs <output-dir> [mcp-url]
+//   node apps/mcp-server/scripts/capture-listing-screenshots.mjs <output-dir> [mcp-url] [--docs]
 //
+// Estimates on the live server are added to its usage totals. Use a local server to avoid that.
 // Renders the server's own widget with its own tool results in a minimal MCP Apps host.
 // Needs Playwright with Chromium (set CHROMIUM_PATH to use another build). Refuses to run on out-of-date metal prices unless
 // ALLOW_STALE_PRICES=1, because the nisab is visible in the pictures.
@@ -12,9 +14,10 @@ import path from "node:path";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 
-const [outDir, url = "https://mcp.zakatflow.org/mcp"] = process.argv.slice(2);
+const isForDocs = process.argv.includes("--docs");
+const [outDir, url = "https://mcp.zakatflow.org/mcp"] = process.argv.slice(2).filter((arg) => arg !== "--docs");
 if (!outDir) {
-    console.error("Usage: capture-listing-screenshots.mjs <output-dir> [mcp-url]");
+    console.error("Usage: capture-listing-screenshots.mjs <output-dir> [mcp-url] [--docs]");
     process.exit(1);
 }
 
@@ -38,16 +41,44 @@ if (ageDays > 3 && process.env.ALLOW_STALE_PRICES !== "1") {
 }
 
 // One household's amounts in every picture, so that the carousel reads as one story.
-const amounts = { cash: 25000, stocks: 40000, gold_jewelry: 5000 };
-const estimate = await call("calculate_zakat", { ...amounts, madhab: "bradford" });
-const shots = {
-    "1-estimate": estimate,
-    "2-what-counted": estimate,
-    "3-compare": await call("compare_madhabs", { ...amounts, methodologies: ["hanafi", "shafii", "bradford"] }),
-    "4-correction": await call("calculate_zakat", {
-        ...amounts, cash: 33000, madhab: "bradford", corrects: estimate.structuredContent.estimateRef,
-    }),
-};
+async function getDirectoryShots() {
+    const amounts = { cash: 25000, stocks: 40000, gold_jewelry: 5000 };
+    const estimate = await call("calculate_zakat", { ...amounts, madhab: "bradford" });
+    return {
+        "1-estimate": estimate,
+        "2-what-counted": estimate,
+        "3-compare": await call("compare_madhabs", { ...amounts, methodologies: ["hanafi", "shafii", "bradford"] }),
+        "4-correction": await call("calculate_zakat", {
+            ...amounts, cash: 33000, madhab: "bradford", corrects: estimate.structuredContent.estimateRef,
+        }),
+    };
+}
+
+/** One card of each kind. The first three use the amounts of the examples in the README and docs/claude-connector.md. */
+async function getDocsShots() {
+    const amounts = { cash: 25000, stocks: 40000, loans: 3000 };
+    const estimate = await call("calculate_zakat", { ...amounts, madhab: "bradford" });
+    const { sessionId } = (await call("start_session", { madhab: "bradford" })).structuredContent;
+    let session;
+    const entries = [["cash", 20000], ["gold", 10000], ["stocks", 10000], ["active_trading", 5000, true], ["crypto", 4000], ["gold_jewelry", 2500]];
+    for (const [assetType, amount, separateHolding] of entries) {
+        session = await call("add_asset", {
+            sessionId, assetType, amount, operation: "set", expectedRevision: session?.structuredContent.revision ?? 0, ...(separateHolding && { separateHolding }),
+        });
+    }
+    return {
+        estimate,
+        "review-inputs": estimate,
+        "corrected-estimate": await call("calculate_zakat", {
+            cash: 25000, active_trading: 40000, loans: 3000, madhab: "bradford", corrects: estimate.structuredContent.estimateRef,
+        }),
+        comparison: await call("compare_madhabs", { cash: 15000, stocks: 50000, gold_jewelry: 5000, methodologies: ["hanafi", "shafii", "bradford"] }),
+        "guided-session": session,
+        nisab: await call("get_nisab_info", { methodology_id: "hanafi" }),
+    };
+}
+
+const shots = await (isForDocs ? getDocsShots() : getDirectoryShots());
 const widget = (await rpc("resources/read", { uri: "ui://zakatflow/calculator-widget.html" })).contents[0].text;
 
 fs.mkdirSync(outDir, { recursive: true });
@@ -83,7 +114,7 @@ for (const [name, result] of Object.entries(shots)) {
 
     const card = page.frameLocator("iframe").locator(".zf-card");
     await card.waitFor({ timeout: 10_000 });
-    if (name === "2-what-counted") {
+    if (["2-what-counted", "review-inputs"].includes(name)) {
         await card.getByRole("button", { name: "Review inputs" }).click();
         await page.mouse.move(0, 0);
         await page.frameLocator("iframe").locator("body").evaluate(() => document.activeElement.blur());

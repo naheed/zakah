@@ -1,7 +1,7 @@
 # ZakatFlow — Product Strategy
 
 > **Status:** Living Strategy Document  
-> **Last Updated:** December 24, 2026  
+> **Last Updated:** December 28, 2026  
 > **Scope:** ZakatFlow Ecosystem (`zakatflow.org`, AI Assistants via `mcp.zakatflow.org`, and the Open ZMCS Standard)
 
 ZakatFlow exists to solve a specific, recurring problem: **millions of Muslims want to fulfill an obligatory pillar of worship with complete integrity, yet modern personal finance has outgrown every simple calculator and spreadsheet.**
@@ -15,7 +15,7 @@ This document establishes from first principles **who we are solving for**, our 
 Zakat is not a secular tax filing; it is an annual act of worship (*ʿibādah*) performed by people who care deeply about getting it right. Yet every year, thoughtful givers run into three structural failures:
 
 1. **Modern wealth is complex.** A contemporary household holds checking accounts, passive index ETFs, vested and unvested RSUs, 401(k) and Roth IRA accounts, HSAs, gold jewelry, crypto or staking positions, rental real estate, business inventory, and amortized mortgages. Simple "cash minus debt × 2.5%" forms either ignore these instruments or miscalculate them.
-2. **Valid scholarly differences are treated as black boxes.** Islamic jurisprudence (*fiqh*) contains legitimate, well-evidenced differences (*ikhtilāf*) across classical schools (Hanafi, Shafi'i, Maliki, Hanbali) and contemporary authorities (Sheikh Joe Bradford, AMJA, Imam Tahir Anwar, Dr. Yusuf Al-Qaradawi). Most calculators pick one undisclosed opinion and output a single unexplained number — forcing givers to either blindly trust the box or rebuild a fragile spreadsheet from scratch.
+2. **Valid scholarly differences are treated as black boxes.** Islamic jurisprudence (*fiqh*) contains legitimate, well-evidenced differences (*ikhtilāf*) across classical schools (Hanafi, Shafi'i, Maliki, Hanbali) and contemporary authorities (Sheikh Joe Bradford, AMJA, Imam Tahir Anwar, Dr. Yusuf Al-Qaradawi, NZF in the UK). Most calculators pick one undisclosed opinion and output a single unexplained number — forcing givers to either blindly trust the box or rebuild a fragile spreadsheet from scratch.
 3. **High-stakes financial privacy meets AI hallucination risk.** Asking people to enter their entire net worth into a closed-source website raises legitimate privacy concerns. Meanwhile, millions of people are now turning to general-purpose AI assistants (ChatGPT, Claude, Gemini) for Zakat help — where an ungrounded model routinely invents Nisab thresholds, conflates Hanafi and Shafi'i rulings, or makes silent arithmetic errors.
 
 ---
@@ -38,7 +38,7 @@ We design ZakatFlow around four distinct user groups, prioritized in order:
 - **Core Job to Be Done:** *"Let me inspect the exact rules, citations, and edge cases behind each methodology in plain language — without reading application code — so I can audit, challenge, or endorse it with integrity."*
 
 ### P2 — The Open-Source Contributor
-- **Context:** A developer, designer, or Islamic finance researcher who wants to add a regional methodology (for example, UK, Canada, or a local fatwa council) or improve accessibility and tooling for the Ummah.
+- **Context:** A developer, designer, or Islamic finance researcher who wants to add a regional methodology (for example, for Canada or a local fatwa council) or improve accessibility and tooling for the Ummah.
 
 ---
 
@@ -111,7 +111,7 @@ Non-goals are product spaces we consciously decline to enter (distinct from Cons
 1. **No payment processing, donation checkout, or charity commissions:** ZakatFlow calculates your obligation and helps you log your giving, but never touches money, brokers donations, or accepts referral fees. This keeps our incentives neutral and avoids financial custody risk.
 2. **No tax, legal, or investment advice:** We never advise on IRS deductibility, portfolio allocation, or Shariah stock screening beyond applying the user's selected Zakat methodology.
 3. **No collecting bank credentials, SSNs, or exact birthdates:** Bank sync uses read-only balances; chat asks only the yes/no 59½ threshold.
-4. **No training AI models on user financial data:** Statement extraction uses ephemeral enterprise calls; public MCP calculations and guided sessions stay in server memory.
+4. **No training AI models on user financial data:** Statement extraction uses the paid Gemini API, which does not train on it; public MCP calculations and guided sessions stay in server memory.
 5. **No premium tiers, paywalls, or ads:** Core accuracy and every methodology remain permanently free.
 
 ---

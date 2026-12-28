@@ -31,6 +31,46 @@ interface Release {
 
 const RELEASES: Release[] = [
     {
+        version: "0.35.0",
+        date: "2026-12-28",
+        title: "Method rules checked against more sources, and 529 plans",
+        corrected: {
+            check: "We checked the rules of every method against more sources, and changed some of them. If you use one of these methods, please check your calculation again. A saved report tells you when its total would now be different, and does not change the saved amount.",
+            byMethod: [
+                "Hanafi: Shares and funds that you keep long term count at 25%, not in full. For REITs, only the dividends count. Living costs that aren't due yet are no longer taken off",
+                "Hanafi and UK: If gold is all you have, the gold nisab of 87.48 g applies. With any cash or other wealth, the silver nisab applies, as before",
+                "Maliki: Shares, funds, REITs and land that you keep for their price to rise count once, when you sell them, not every year. Living costs that aren't due yet are no longer taken off",
+                "Hanbali: Shares and funds that you keep long term count at 30%, not in full. For REITs, only the dividends count. Living costs that aren't due yet are no longer taken off",
+                "Al-Qaradawi: Living costs that aren't due yet are no longer taken off",
+                "AMJA: The nisab is 85 g of gold, not 595 g of silver, so it is higher. For a solar year, the rate is 2.575%",
+                "UK: REITs and property funds count at 15%, not 25%",
+                "Sheikh Joe Bradford: For a solar year, the rate is 2.578%, the figure he publishes"
+            ],
+            anyMethod: [
+                "Quick estimate: Gold and silver have separate boxes. They shared one, and silver was counted as gold",
+                "529 plans: The balance of a 529 plan was counted as ordinary investments when it came from a statement or a linked bank. Upload the statement or link the account again to correct it",
+                "Statements: A 401(k) that isn't fully vested was read at its full balance. Only the vested balance is now filled in"
+            ]
+        },
+        added: [
+            "529 plans: The retirement page has a box for the plans that you own",
+            "Our reading: \"Why?\" and the Methodology page say which part of a rule is our own reading, and not a published ruling",
+            "Share a report: Send a saved report to your spouse. The key is only in the link, so we can't read it",
+            "In ChatGPT and Claude: You can use the UK method and calculate in pounds. Report links are encrypted, stop opening after 90 days, and can be turned off",
+            "UK pension statements: The calculator can read the statement of a workplace pension, a personal pension or a SIPP"
+        ],
+        changed: [
+            "Lists of methods: They are in three groups: scholars, organizations and classical schools",
+            "Methodology page: Choose your method and read only its rules, with the reason and sources of each. One section shows where the methods differ most",
+            "Reports from ChatGPT and Claude: A report from a link uses the prices of the chat, and is saved only if you choose \"Save report\"",
+            "Google Analytics: It no longer gets your method, your nisab or a range for your Zakat"
+        ],
+        fixed: [
+            "Where reports open: Some pages said that a saved report opens on any device. It opens only in the browser that saved it, so download the reports you need",
+            "Donations and accounts: They keep the currency they were saved in. Dollars and pounds are never added together"
+        ]
+    },
+    {
         version: "0.34.0",
         date: "2026-12-26",
         title: "Corrected amounts, a simpler website and a UK method",

@@ -71,11 +71,15 @@ export function getPageRule(stepId: string, data: ZakatFormData): string {
             const rent = assets.real_estate.rental_property.income_rate ? `For a rental, you pay ${percent(assets.real_estate.rental_property.income_rate)} of the net rent.` : 'For a rental, only the rent you still have counts.';
             return `Property you plan to sell counts at its full value. ${rent}`;
         }
-        case 'business':
-            return "Cash, goods for sale and unpaid invoices count. Equipment and furniture don't.";
+        case 'business': {
+            const { service_receivables_rate, cash_receivables_rate } = assets.business;
+            return (service_receivables_rate ?? cash_receivables_rate) === 0
+                ? "Cash, goods for sale and unpaid invoices for goods count. Invoices for services count once they are paid. Equipment and furniture don't count."
+                : "Cash, goods for sale and unpaid invoices count. Equipment and furniture don't.";
+        }
         case 'debt-owed-to-you':
             return isFieldUsed(data, 'goodDebtOwedToYou')
-                ? 'Money you expect to get back counts now. Money you may never see counts once it is repaid.'
+                ? `Money you expect to get back counts now. Money you may never see counts once it is repaid${assets.debts_owed_to_user.bad_debt_past_years ? ', for every year it was owed' : ''}.`
                 : 'A loan you gave counts once, when it is repaid.';
         case 'trusts':
             return 'A trust counts if you can take the money out.';

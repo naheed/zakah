@@ -11,10 +11,10 @@ Standards for `apps/mcp-server`, `packages/core`, and Supabase Edge Functions.
 - **Graceful degradation**: Handle AI hallucination or parsing edge-cases securely; log technical details internally via `console.error`.
 
 ## Security & Privacy Vault
-- **AES-256-GCM (Web Crypto API)**: ZakatFlow handles sensitive financial data. Plaid sync tokens and account balances are protected by a client-side Two-Tier Encryption key system (Sovereign vs. Managed modes).
+- **AES-256-GCM (Web Crypto API)**: ZakatFlow handles sensitive financial data. The server encrypts Plaid tokens. The browser encrypts account balances and donations with the key of the account (Managed or Sovereign mode), and Zakat reports with a key that never leaves the browser.
 - **Audit Requirement**: Any PR touching `usePrivacyVault` or Plaid sync edge functions must trigger an architecture review by the `/senior-tech-lead`.
 - **API Keys**: Never commit secrets. Always reference `process.env` (Node) or `Deno.env.get` (Edge Functions).
 
 ## Plaid Sync Integration
-- Edge functions handle `plaid-link-token`, `plaid-exchange-token`, `plaid-cleanup-all`, and `delete-account`.
+- Edge functions handle `plaid-link-token`, `plaid-exchange-token`, `plaid-cleanup-all`, `disconnect-banks`, and `delete-account`.
 - Sync results must map cleanly to `ZakatFormData` to ensure downstream asset calculations run predictably through the ZMCS methodology engine.

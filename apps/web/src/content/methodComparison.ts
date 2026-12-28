@@ -93,34 +93,14 @@ const RULES = {
             ? "What you put in doesn't count while you hold it. What it pays out counts, and so does the price when you sell."
             : 'What you could take out today counts.',
     },
-    rent: {
-        text: ({ assets: { real_estate: { rental_property } } }) => rental_property.income_rate
-            ? `You pay ${percent(rental_property.income_rate)} of the net rent.`
-            : 'The rent you still have counts like cash.',
-    },
     land: {
         text: ({ assets: { real_estate: { land_banking } } }, _, subject) =>
             `${subject} counts ${land_banking.zakatable ? 'every year, at its full value' : 'once, when you sell it'}.`,
     },
     undecided: {
-        text: ({ assets: { real_estate: { undecided } } }) => undecided?.zakatable
-            ? 'It counts every year, unless you bought it to live in.'
-            : 'We leave it out until you firmly intend to sell it.',
-    },
-    'service-invoices': {
-        text: ({ assets: { business } }) => (business.service_receivables_rate ?? business.cash_receivables_rate) === 0
-            ? 'Money that customers owe you for services counts once they pay.'
-            : 'Money that customers owe you counts, for goods and for services.',
-    },
-    'good-debt': {
-        text: ({ assets: { debts_owed_to_user } }) => debts_owed_to_user.good_debt_rate === 0
-            ? 'It counts once, when it is repaid.'
-            : 'It counts every year, like cash.',
-    },
-    'bad-debt': {
-        text: ({ assets: { debts_owed_to_user } }) => debts_owed_to_user.bad_debt_past_years
-            ? 'Once it is repaid, Zakat is due for every year it was owed.'
-            : 'Once it is repaid, it counts once, and not for every past year.',
+        text: ({ assets: { real_estate: { undecided } } }, _, subject) => undecided?.zakatable
+            ? `${subject} counts every year, unless you bought it to live in.`
+            : `${subject} doesn't count until you firmly intend to sell it.`,
     },
     debts: {
         text: ({ liabilities: { method, personal_debt } }) => {
@@ -165,9 +145,30 @@ function groupByText(getText: (method: Madhab) => string | undefined): MethodGro
 /** Each rule that the methods have for one question, and the methods that share it */
 export const groupMethods = (id: RuleId): MethodGroup[] => groupByText((method) => getMethodRule(id, method));
 
-/** What is our reading in one section of the configs, such as "assets.crypto", and in which methods */
-export const getSectionReadings = (section: string): MethodGroup[] => groupByText((method) => {
-    const reading = getOurReadings(ZAKAT_PRESETS[method]).find(({ rule }) => rule === section);
+/** From how many methods an answer is shown as the one of "all other methods", after the exceptions */
+const isMost = (count: number) => count > METHODS.length / 2 + 1;
+
+/** The same groups, with the answer that most methods share at the end. Its methods needn't be listed, because every other one is named above it. */
+export function groupWithMost(id: RuleId): { exceptions: MethodGroup[]; most?: MethodGroup } {
+    const groups = groupMethods(id);
+    const most = groups.length > 1 ? groups.find(({ methods }) => isMost(methods.length)) : undefined;
+    return { exceptions: groups.filter((group) => group !== most), most };
+}
+
+/** The config section of each question that a page compares, where its reason and our reading are */
+const SECTIONS = {
+    retirement: 'assets.retirement',
+    shares: 'assets.investments',
+    jewelry: 'assets.precious_metals',
+    'liquidity-pools': 'assets.crypto',
+    debts: 'liabilities',
+} satisfies Partial<Record<RuleId, string>>;
+
+export type ComparedQuestion = keyof typeof SECTIONS;
+
+/** Which part of the answers to a question is our reading, and in which methods */
+export const getReadingGroups = (id: ComparedQuestion): MethodGroup[] => groupByText((method) => {
+    const reading = getOurReadings(ZAKAT_PRESETS[method]).find(({ rule }) => rule === SECTIONS[id]);
     return reading && (reading.note ?? 'The whole rule. We found no published source that settles it.');
 });
 

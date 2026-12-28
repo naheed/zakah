@@ -87,10 +87,10 @@ export const termsSections: TermSection[] = [
         id: "encryption",
         number: 6,
         title: "Encryption and Data Loss",
-        content: "Your saved calculations are encrypted. With an account, we keep the key for you unless you choose to hold it yourself. Without an account, or if you hold the key yourself, you acknowledge that:",
+        content: "What you save is encrypted. The key to your Zakat reports stays in the browser that saved them. If you have an account, we keep the key to everything else, such as accounts and donations, unless you choose to hold it yourself. For your Zakat reports, and for everything else if you have no account or hold the key yourself, you acknowledge that:",
         listItems: [
             "Encryption keys are device-specific and not backed up by us",
-            "Clearing browser data, reinstalling your browser, or using a different device will result in loss of access to your encrypted calculations",
+            "Clearing browser data, reinstalling your browser, or using a different device will result in loss of access to that data",
             "We cannot recover encrypted data if you lose your encryption keys",
             "You are solely responsible for maintaining access to your encryption keys"
         ]
@@ -114,7 +114,7 @@ export const termsSections: TermSection[] = [
         listItems: [
             "Financial Disclaimer: ZakatFlow does not provide personalized financial advice, whether accessed through the web or AI assistants. The AI may help you gather and organize your financial information, but the calculation is performed by our engine using scholarly methodologies \u2014 not by AI judgment.",
             "Multi-Methodology: ZakatFlow supports several scholarly methodologies. The inclusion of any methodology does not constitute an endorsement, recommendation, or fatwa. Users should follow the guidance of their trusted Islamic scholars.",
-            "Data Handling: Our MCP server processes your financial inputs in memory and does not save the exact amounts to a database. Single calculations are discarded as soon as the response is sent, and step-by-step sessions expire 30 minutes after the last change. A report link contains the amounts you entered, so anyone who has it can read them. It is encrypted, and stops opening after 90 days or when someone turns it off. If you open that report on our website, it is saved to your ZakatFlow account only if you choose to save it, encrypted. For each estimate or comparison we store an anonymized usage record with rounded totals. See our Privacy Policy (Section 4a) for complete details.",
+            "Data Handling: Our MCP server processes your financial inputs in memory and does not save the exact amounts to a database. Single calculations are discarded as soon as the response is sent, and step-by-step sessions expire 30 minutes after the last change. A report link contains the amounts you entered, so anyone who has it can read them. It is encrypted, and stops opening after 90 days or when someone turns it off. If you open that report on our website, it is saved to your ZakatFlow account only if you choose to save it, encrypted. For each estimate or comparison we store an anonymized usage record with rounded totals. See our Privacy Policy (Section 5) for complete details.",
             "Age Restriction: You must be at least 13, or meet your AI assistant's minimum age if it is higher. Users under 18 should use ZakatFlow under parental supervision.",
             "Open Source: ZakatFlow's calculation engine and MCP server are open-source under AGPL v3. You may inspect the exact code that processes your data at github.com/naheed/zakah.",
             "Third-Party Platforms: When you use ZakatFlow through an AI assistant, you are also subject to its provider's terms and privacy policy, such as OpenAI's for ChatGPT or Anthropic's for Claude. ZakatFlow is not responsible for how the provider handles your data before it reaches or after it leaves our MCP server."

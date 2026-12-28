@@ -23,6 +23,7 @@
         "test:e2e:calc": "playwright test e2e/calculation-presets.spec.ts --project=chromium",
         "test:e2e:fast": "playwright test --project=chromium",
         "test:e2e:debug": "playwright test --ui --debug",
+        "capture:docs": "tsx --tsconfig tsconfig.app.json scripts/capture-docs-images.ts",
         "eval:extraction": "tsx evals/document-extraction/run-extraction-evals.ts"
     },
     "dependencies": {

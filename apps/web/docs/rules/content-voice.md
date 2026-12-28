@@ -15,13 +15,13 @@ Tone should be **Professional, Respectful, and Clear**.
 - **Rates**: Always use numerals, e.g., `2.5%` (not "two and a half percent").
 
 ## ZakatFlow Terminology Glossary
-Use these words perfectly. Never mix them.
+Use one word for each idea. Say what a thing is first, and give the Arabic term second.
 
 | Target Intent | **Must Use** | **Never Use** |
 |---------------|--------------|---------------|
-| Algorithmic Rulings | **Methodology** | Rules, School, Madhab |
+| A set of rules for calculating Zakat | **Methodology** in documents, **method** on the website | Madhab. Use "school" only for the four classical schools |
 | Wealth eligible for Zakat | **Zakatable** | Taxable, Dues |
 | Foundational Citation | **Scholarly basis** | Religious rule, Fatwa (in casual UI text) |
-| Holding Period | **Hawl** | Zakat year (acceptable in secondary, deep explanations only) |
-| Total Asset Control | **Milk Tām** | Full ownership |
-| Minimum Wealth Barrier | **Nisab** | Threshold (acceptable in secondary, deep explanations only) |
+| The year before Zakat is due | **Zakat year (Hawl)** | Holding period |
+| Owning something and being able to use it | **Full ownership (Milk Tām)** | The Arabic term alone |
+| The least wealth on which Zakat is due | **The minimum (Nisab)**, then Nisab | Barrier |

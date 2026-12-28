@@ -49,7 +49,7 @@ This document details the high-level infrastructure that powers ZakatFlow's calc
 The repository is organized around three primary packages (plus `apps/chatgpt-widget` and `apps/openai-plugin` for AI client integrations):
 
 ### `@zakatflow/core` (Calculation Library)
-- The Zakat Methodology Configuration Standard (ZMCS v1.1.0) JSON engine.
+- The Zakat Methodology Configuration Standard (ZMCS v1.4.0) JSON engine.
 - Contains all computation logic (`calculateZakat`, `calculateNisab`), 60+ parameters, and the 9 Scholarly Methodology Presets.
 - Evaluated independently of the UI framework.
 

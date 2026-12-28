@@ -21,7 +21,7 @@ ZakatFlow operates on a Serverless / Cloud-Native architecture. Security is mana
 | Party | Responsibility |
 | :--- | :--- |
 | **ZakatFlow** | Application logic, code security, IAM, data encryption configuration, API integration security |
-| **Platform Providers** (Supabase, Vercel) | OS patching, database availability, network firewalls, physical data center security |
+| **Platform Providers** (Supabase, Lovable) | OS patching, database availability, network firewalls, physical data center security |
 | **Infrastructure** (AWS / Google Cloud) | Physical hardware, power, environmental controls |
 
 ---
@@ -116,11 +116,13 @@ Plaid `access_tokens` allow withdrawal of data and are treated as critical secre
 - **Key:** 32-byte hex secret (`PLAID_ENCRYPTION_KEY`) injected as an environment variable into the Edge Runtime
 - **Salt:** Unique 16-byte random salt generated per token
 - **Algorithm:** AES-256-GCM with PBKDF2 key derivation (100,000 iterations)
-- **Decryption:** Occurs strictly within the `plaid-exchange-token` and `delete-account` Edge Functions. The database administrator cannot read tokens without the runtime env var
+- **Decryption:** Occurs only in the Edge Functions that end a connection: `disconnect-banks`, `plaid-cleanup-all` and `delete-account`. The database administrator cannot read tokens without the runtime env var
 
-### 6.5 Saved Assets, Bank Data and Donations (Client-Side)
+### 6.5 Saved Data (Client-Side)
 
-The browser encrypts these rows with the account's key before it saves them. In Managed Mode, the key is in `user_profiles.managed_key` under Row Level Security, so someone with full access to the database could read the data. In Sovereign Mode, they could not. See [Encryption of Saved Assets, Bank Data and Donations](PLAID_USER_KEY_ENCRYPTION.md).
+**Zakat reports:** The browser encrypts them with a key of their own, which it makes and keeps (`src/hooks/useEncryptionKeys.ts`). We never receive the key. The reports open only in that browser, and are lost if its data is cleared.
+
+**Assets, bank data and donations:** The browser encrypts these rows with the account's key before it saves them. In Managed Mode, the key is in `user_profiles.managed_key` under Row Level Security, so someone with full access to the database could read the data. In Sovereign Mode, they could not. See [Encryption of Saved Assets, Bank Data and Donations](PLAID_USER_KEY_ENCRYPTION.md).
 
 ### 6.6 Shared Reports (Client-Side)
 
@@ -149,7 +151,7 @@ We adhere to the **Principle of Least Privilege** and Zero Trust.
 
 ### 7.1 Authentication Standards
 
-- **Administrative Access:** MFA is mandatory for all accounts with administrative access to production environments (Supabase, GitHub, Vercel, Google Workspace)
+- **Administrative Access:** MFA is mandatory for all accounts with administrative access to production environments (Supabase, GitHub, Lovable, Google Workspace)
 - **Service Accounts:** Machine-to-machine communication uses scoped API tokens with rotation policies, never user credentials
 - **End-User Access:** Consumer authentication is delegated to Google OAuth 2.0 (OpenID Connect). ZakatFlow does not store, salt, or hash user passwords
 
@@ -223,9 +225,9 @@ Data may be retained beyond the standard schedule only for:
 
 ZakatFlow uses Google Gemini for document parsing. Privacy protections:
 
-- **Data Minimization:** Only specific document pages required for Zakat calculation are sent to the AI model
-- **No Training:** Enterprise APIs are used; customer data is not used to train foundation models
-- **Ephemeral Processing:** Data sent to the AI inference endpoint is processed in memory and not persistently stored by the provider
+- **What is sent:** The whole file that the person uploads
+- **No Training:** We use the paid Gemini API, and Google does not use its data to train models
+- **Retention:** We don't keep the file. Google keeps prompts and answers for 55 days to detect misuse
 
 ---
 

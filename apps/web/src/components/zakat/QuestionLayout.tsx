@@ -66,7 +66,7 @@ export function QuestionLayout({ title, stepId, content, data, updateData, child
           </div>
         )}
         <Link to={`${path}?methodology=${data.madhab}${section ? `#${section}` : ""}`} className="inline-block text-primary underline underline-offset-4 hover:no-underline">
-          Compare what each method says
+          All rules of this method
         </Link>
       </Why>
       <div className="space-y-6">{children}</div>

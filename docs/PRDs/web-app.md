@@ -32,13 +32,13 @@ It also serves **scholars and community leaders** who want to inspect, compare, 
 
 ### R2. Transparent Multi-Methodology Calculation & Exploration
 - **Nine Built-in Methodologies:** Sheikh Joe Bradford (default), AMJA, Imam Tahir Anwar, Dr. Yusuf Al-Qaradawi, Hanafi, Shafi'i, Maliki, Hanbali, and one for the UK based on NZF's published guidance — switchable at any time via a persistent indicator.
-- **Theory vs. Practice Explorer (`/methodology`):** Compare any two methodologies side-by-side — both scholarly principles and live calculated results on the canonical Ahmed Family case study.
+- **Methodology page (`/methodology`):** Choose a methodology and read only its rules, with their reasons and sources. One section shows the four questions on which methodologies differ most, and an example family shows the result of every methodology.
 - **Live Daily Nisab:** Applies the Nisab standard (`gold` or `silver`) of the selected methodology using daily metal prices, with an option to override in Settings.
 
 ### R3. "Show Your Work" Reports, Exports & Hawl Tracking
 - **Visual Flow Conservation:** Interactive Sankey diagram dividing gross assets into Zakat due, deducted liabilities, exempt holdings, and retained wealth.
 - **Standalone Annual Records:** Printer-ready PDF report and formula-friendly CSV worksheet carrying inline scholarly basis.
-- **Hawl & Donation Tracking:** Log payments across the lunar year (with optional receipt scanning) and maintain encrypted year-over-year history when signed in.
+- **Hawl & Donation Tracking:** Log payments across the lunar year (with optional receipt scanning) and maintain encrypted year-over-year history when signed in. A saved report opens only in the browser that saved it, because its key never leaves that browser.
 
 ---
 

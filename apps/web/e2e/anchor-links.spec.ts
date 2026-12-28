@@ -12,33 +12,34 @@ test.describe('Methodology page', () => {
     test('has every section the app links to', async ({ page }) => {
         expect(linkedSections.length).toBeGreaterThan(8);
         await page.goto('/methodology');
-        await expect(page.locator('#principles')).toBeAttached();
+        await expect(page.locator('#explorer')).toBeAttached();
         for (const id of linkedSections) await expect(page.locator(`#${id}`), `#${id}`).toHaveCount(1);
     });
 
-    test('"Compare what each method says" scrolls to its section', async ({ page }) => {
+    test('"All rules of this method" scrolls to its section', async ({ page }) => {
         await page.goto('/?step=investments');
         await page.getByRole('button', { name: 'Why? Investments' }).click();
-        await page.getByRole('link', { name: 'Compare what each method says' }).click();
+        await page.getByRole('link', { name: 'All rules of this method' }).click();
         await expect(page).toHaveURL(/\/methodology\?methodology=\w+#stocks$/);
         await expect(page.locator('#stocks')).toBeInViewport({ timeout: 10000 });
     });
 
-    test('compares two methods, and keeps them in the address', async ({ page }) => {
-        await page.goto('/methodology?methodology=hanafi&compare=shafii');
+    test('shows the rules of the method you choose, and keeps it in the address', async ({ page }) => {
+        await page.goto('/methodology?methodology=hanafi');
         const rules = page.locator('#explorer');
-        await expect(rules.getByRole('combobox', { name: 'Compare with' })).toContainText("Shafi'i");
         await rules.getByRole('button', { name: /^Why\? What you owe, Hanafi/ }).click();
         await expect(rules.getByText(/^Sources?:/).first()).toBeVisible();
-        await rules.getByRole('combobox', { name: 'Compare with' }).click();
-        await page.getByRole('option', { name: 'No other method' }).click();
-        await expect(page).toHaveURL(/\?methodology=hanafi$/);
+        await rules.getByRole('combobox').click();
+        await page.getByRole('option', { name: /^Maliki/ }).click();
+        await expect(page).toHaveURL(/\?methodology=maliki$/);
+        await expect(rules.getByRole('button', { name: /^Why\? What you owe, Maliki/ })).toBeVisible();
     });
 
     test('shows the Ahmed example, with their Zakat by each method', async ({ page }) => {
         await page.goto('/methodology');
         const example = page.locator('#case-study');
         await expect(example.locator('h2')).toContainText('The Ahmed Family');
+        await example.getByText('What they own and owe').click();
         await expect(example.getByRole('row', { name: /Total they own/ })).toContainText('$700,000');
         await expect(example.getByRole('row', { name: /Total they owe/ })).toContainText('$241,000');
         await expect(example.getByRole('table', { name: 'Their Zakat by each method' }).getByRole('row')).toHaveCount(9);
@@ -65,5 +66,5 @@ test('a link to a ZMCS field opens its tab at the field, and another tab can be 
 
 test('an unknown method in the address falls back to the first one', async ({ page }) => {
     await page.goto('/methodology?methodology=constructor&compare=toString');
-    await expect(page.locator('#explorer').getByRole('combobox', { name: 'Compare with' })).toContainText('No other method');
+    await expect(page.locator('#explorer').getByRole('combobox')).toContainText('Bradford');
 });
