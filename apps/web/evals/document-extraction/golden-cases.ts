@@ -10,7 +10,7 @@
 /**
  * Golden dataset for evaluating parse-financial-document accuracy across models.
  * Covers brokerage holdings, expense traps, 401(k) container override, mixed
- * asset/liability classes, real sample CSV & PDF reports, and donation receipts.
+ * asset/liability classes, example CSV & PDF reports with made-up amounts, and donation receipts.
  */
 
 export interface GoldenLineItemExpectation {
@@ -343,7 +343,7 @@ What you might get at age 67
   },
   {
     id: "sample-zakat-report-csv",
-    label: "Real CSV Sample (sample-zakat-report.csv, no double-counted totals)",
+    label: "Example CSV report, made-up amounts (sample-zakat-report.csv, no double-counted totals)",
     extractionType: "financial_statement",
     documentType: "CSV financial report",
     mimeType: "text/csv",
@@ -366,7 +366,7 @@ What you might get at age 67
   },
   {
     id: "sample-zakat-report-pdf",
-    label: "Real PDF Sample (zakat-report-january-2026.pdf, 1.1 MB)",
+    label: "Example PDF report, made-up amounts (zakat-report-january-2026.pdf, 1.1 MB)",
     extractionType: "financial_statement",
     documentType: "financial statement",
     mimeType: "application/pdf",
