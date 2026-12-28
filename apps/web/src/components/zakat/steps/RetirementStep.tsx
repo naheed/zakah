@@ -16,7 +16,7 @@
  */
 
 import { useState } from "react";
-import { type Country, type CountryAccount, COUNTRIES, type ZakatFormData, ZAKAT_PRESETS, answerAge, applyLaw, formatCurrency, getAccounts, getCountry, getRetirementAge, isFirstAccessAssessment, DEFAULT_CONFIG } from "@zakatflow/core";
+import { type Country, type CountryAccount, COUNTRIES, type ZakatFormData, ZAKAT_PRESETS, answerAge, applyLaw, formatCurrency, getAccounts, getCountry, getEducationCountry, getRetirementAge, isFirstAccessAssessment, DEFAULT_CONFIG } from "@zakatflow/core";
 import { retirementContent } from "@/content/steps";
 import { getFiqhExplanations } from "@/content/fiqhExplanations";
 import { doesAnswerMatter } from "@/lib/countedAmounts";
@@ -129,6 +129,22 @@ function CountryAccounts({ country, ...props }: AssetStepProps & { country: Coun
     ? (counted: string) => `${counted} counts${waitsForAge ? ". Only the plan of the employer you left counts." : ", after tax and penalties. The plan of the employer you left has no penalty."}`
     : describe(isFirstPlanAccess);
 
+  // The plan that the form holds is from one country
+  const education = country === getEducationCountry(data) ? country.education_savings : undefined;
+  const educationRule = config.assets.education_savings;
+  const asksGrowth = education && data.educationSavings > 0
+    && doesAnswerMatter(data, {}, { educationSavingsGrowth: data.educationSavings }, { educationSavingsGrowth: 0 });
+  const educationSpec: AmountFieldSpec[] = education ? [{
+    field: "educationSavings",
+    label: education.label,
+    help: education.help,
+    testId: "education-savings-input",
+    // Without a rule it is still asked for, because the result then says what it leaves out
+    isReminder: !educationRule,
+    getWarning: (value) => !educationRule && value > 0 ? "We found no ruling on this for your method. It will be left out, and your result will be a subtotal. Ask a scholar." : undefined,
+    describeCounted: (counted, value) => `${counted} of ${formatCurrency(value, data.currency)} counts, after tax and the penalty on the growth`,
+  }] : [];
+
   /** What the box of an account says, by its kind */
   const getSpec = (account: CountryAccount): Pick<AmountFieldSpec, "help" | "why" | "describeCounted"> => {
     switch (account.kind) {
@@ -230,13 +246,23 @@ function CountryAccounts({ country, ...props }: AssetStepProps & { country: Coun
 
       <AmountFields
         {...props}
-        fields={accounts.filter(({ kind }) => kind !== "fund_pension").map(account => ({
+        fields={[...accounts.filter(({ kind }) => kind !== "fund_pension").map(account => ({
           field: getAccountField(country, account),
           label: account.label,
           testId: `${account.id}-input`,
           ...getSpec(account),
-        }))}
+        })), ...educationSpec]}
       />
+      {asksGrowth && (
+        <CurrencyInput
+          label={education.growth.label}
+          help={education.growth.help}
+          value={data.educationSavingsGrowth ?? 0}
+          onChange={(value) => updateData({ educationSavingsGrowth: value || undefined })}
+          note={(data.educationSavingsGrowth ?? 0) > data.educationSavings && <span role="status" className="font-semibold text-tertiary">This is more than the balance of the plan.</span>}
+          testId="education-savings-growth-input"
+        />
+      )}
     </>
   );
 }

@@ -37,6 +37,7 @@ const FIELDS: Record<string, AssetField | LiabilityField> = {
     traditional_ira: 'traditionalIRABalance',
     four_oh_one_k: 'fourOhOneKVestedBalance',
     hsa_balance: 'hsaBalance',
+    plan_529_balance: 'educationSavings',
     revocable_trust: 'revocableTrustValue',
     irrevocable_trust: 'irrevocableTrustValue',
     real_estate_for_sale: 'realEstateForSale',
@@ -71,7 +72,7 @@ describe('calculate_zakat', () => {
     it('has a ruling here for every amount it accepts', async () => {
         const { tools } = await mcp.client.listTools();
         const properties = tools.find(tool => tool.name === 'calculate_zakat')!.inputSchema.properties as Record<string, { type?: string }>;
-        const amounts = Object.keys(properties).filter(field => properties[field].type === 'number' && field !== 'gold_karat');
+        const amounts = Object.keys(properties).filter(field => properties[field].type === 'number' && !['gold_karat', 'plan_529_growth'].includes(field));
         expect(amounts.sort()).toEqual([...Object.keys(FIELDS), 'bonds', ...WEIGHTS].sort());
     });
 

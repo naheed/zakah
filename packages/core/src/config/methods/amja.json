@@ -2,7 +2,7 @@
   "meta": {
     "id": "amja-standard",
     "name": "AMJA (Assembly of Muslim Jurists of America)",
-    "version": "1.3.1",
+    "version": "1.3.2",
     "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official (based on AMJA fatwas)",
     "description": "Based on separate fatwas of AMJA's scholars, whose answers differ on some points: what you could withdraw from a retirement account, only the dividends of long-term shares, no jewelry in ordinary use, and only debts that are due now. Where they have not answered, we use our own readings.",
@@ -192,7 +192,7 @@
     },
     "education_savings": {
       "zakatability": "net_accessible",
-      "description": "Count what you could withdraw from a 529 plan today, after penalties, taxes and fees.",
+      "description": "Count what you could withdraw from a 529 plan today, after penalties, taxes and fees. Tax and the penalty come off the growth only. If you don't enter the growth, the full balance counts.",
       "scholarly_basis": "AMJA fatwa 82415 rules on college savings plans.",
       "reference": {
         "authority": "AMJA fatwa 82415",

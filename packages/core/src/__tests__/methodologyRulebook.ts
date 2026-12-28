@@ -31,6 +31,8 @@ const LAND_BANKING = row(0.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0);
 const LIQUIDITY_POOL = row(0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0);
 // Hanafi, Shafi'i and Tahir Anwar: the full balance. Others: 25% tax, plus the 10% early withdrawal penalty under 59½. UK: 27% at any age, with no tax or penalty. NZF Australia: nothing while it is locked, then the full balance
 const RETIREMENT_UNDER = row(0.0, 1.0, 1.0, 0.65, 0.65, 0.65, 1.0, 0.65, 0.27, 0.0);
+// Bradford: only what is withdrawn. NZF and NZF Australia: we found no guidance, so it is left out as a subtotal. The growth isn't known here, so the others count all of it
+const EDUCATION_SAVINGS = row(0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0);
 const RETIREMENT_OVER = row(0.3, 1.0, 1.0, 0.75, 0.75, 0.75, 1.0, 0.75, 0.27, 1.0);
 
 /** Share of each asset that counts as zakatable wealth: [under 59½, over 59½]. */
@@ -62,6 +64,7 @@ export const ASSET_SHARES = {
     esaWithdrawals: [everyone(1), everyone(1)],
     fiveTwentyNineWithdrawals: [everyone(1), everyone(1)],
     hsaBalance: [everyone(1), everyone(1)],
+    educationSavings: [EDUCATION_SAVINGS, EDUCATION_SAVINGS],
     revocableTrustValue: [everyone(1), everyone(1)],
     irrevocableTrustValue: [everyone(1), everyone(1)],
     realEstateForSale: [everyone(1), everyone(1)],

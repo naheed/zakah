@@ -41,4 +41,14 @@ describe('getSubtotalNote', () => {
         expect(note('hanafi')).toContain('£70,000');
         expect(note('uk_nzf')).toBeNull();
     });
+
+    it('names each thing that is left out', () => {
+        const say = (updates: object) => {
+            const form = { ...defaultFormData, ...updates };
+            return getSubtotalNote(calculateZakat(form), form, amount => formatCurrency(amount, form.currency));
+        };
+        expect(say({ madhab: 'uk_nzf', educationSavings: 40_000 })).toBe('This is a subtotal. It leaves out $40,000 in your 529 college savings plan, because the chosen method has no rule for it.');
+        expect(say({ madhab: 'uk_nzf', educationSavings: 40_000, currency: 'GBP', pensionFunds: { equity: 5 } })).not.toContain('pension');
+        expect(say({ madhab: 'hanafi', educationSavings: 40_000, currency: 'GBP', pensionFunds: { equity: 5 } })).not.toContain('529');
+    });
 });

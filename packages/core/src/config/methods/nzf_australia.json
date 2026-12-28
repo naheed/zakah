@@ -24,7 +24,8 @@
       "thresholds.nisab: the guide for individuals (p. 4) and the calculator use silver. The weights are from https://www.nzf.org.au/blog/how-to-calculate-zakat-australia-2025.",
       "liabilities.personal_debt.types: the guide for individuals (p. 8) does not allow deducting a home mortgage or a HECS debt. The calculator allows a mortgage payment that is due, but not later ones. So this config deducts one payment, and nothing for HECS.",
       "NZF Australia counts the wealth of children (guide for individuals, p. 3). The website asks every method to leave it out and work it out separately.",
-      "Our reading, where NZF Australia gives no rule: REITs, gold funds, staking, trusts, upcoming living costs, US accounts and the solar rate."
+      "Our reading, where NZF Australia gives no rule: REITs, gold funds, staking, trusts, upcoming living costs, US accounts and the solar rate.",
+      "assets.education_savings is left out, because we found no NZF Australia guidance on US 529 plans. A 529 balance is left out of the total and the result is a subtotal."
     ]
   },
   "thresholds": {

@@ -16,7 +16,7 @@
  */
 
 
-import { COUNTRIES, type Country, type CountryAccount, FUND_TYPES, type ZakatCalculationResult, type ZakatFormData, getAccountAmount, getAccountKey, getAccounts, getCountry, getFundPensionCountry } from '@zakatflow/core';
+import { type AssetItem, COUNTRIES, type Country, type CountryAccount, FUND_TYPES, type ZakatCalculationResult, type ZakatFormData, getAccountAmount, getAccountKey, getAccounts, getCountry, getEducationCountry, getFundPensionCountry } from '@zakatflow/core';
 import { type AmountField, listAmounts } from './formAmounts';
 
 const getCurrency = (code: string) => getCountry({ currency: code }).currency;
@@ -50,7 +50,8 @@ export const getAccountField = (country: Country, account: CountryAccount): Amou
 
 /** Whether its accounts hold anything */
 export const hasAccountsIn = (country: Country, data: ZakatFormData) =>
-    country.retirement.accounts.some(account => getAccountAmount(data, country, account) > 0);
+    country.retirement.accounts.some(account => getAccountAmount(data, country, account) > 0)
+    || (data.educationSavings > 0 && country === getEducationCountry(data));
 
 /** Pensions counted by fund type follow other rules than the rest, and some methods have none for them. */
 export const hasOnlyFundPensions = (country: Country) =>
@@ -70,13 +71,26 @@ export const ACCOUNT_FIELDS: AmountField[] = [
 
 /** Whether any amount is filled in, to warn that a new currency does not convert it. */
 export function hasAmounts(data: ZakatFormData) {
-    const settings = new Set(['age', 'estimatedTaxRate', 'retirementWithdrawalLimit', 'dividendPurificationPercent', 'badDebtYears', 'employerSeparationAge']);
+    const settings = new Set(['age', 'estimatedTaxRate', 'retirementWithdrawalLimit', 'dividendPurificationPercent', 'badDebtYears', 'employerSeparationAge', 'educationSavingsGrowth']);
     return listAmounts(data).some(([field, value]) => value > 0 && !settings.has(field));
+}
+
+/** What the methodology had no rule for, in words such as "UK pensions", and the method that has one for all of it. */
+export function describeUnassessed(items: AssetItem[], data: Pick<ZakatFormData, 'country' | 'currency'>) {
+    const plan = getEducationCountry(data)?.education_savings;
+    const pensions = getFundPensionCountry(data);
+    const hasPlan = items.some(({ name }) => name === plan?.name);
+    const hasPensions = items.some(({ name }) => name !== plan?.name);
+    return {
+        total: items.reduce((sum, item) => sum + item.value, 0),
+        names: [hasPensions && pensions?.retirement.name, hasPlan && plan?.label].filter(Boolean).join(' and '),
+        suggested: hasPlan ? undefined : pensions?.suggested_method,
+    };
 }
 
 /** One sentence for reports when the methodology had no rule for some amounts, or null. */
 export function getSubtotalNote({ unassessedAssets }: Pick<ZakatCalculationResult, 'unassessedAssets'>, data: Pick<ZakatFormData, 'country' | 'currency'>, format: (amount: number) => string) {
     if (!unassessedAssets?.length) return null;
-    const total = unassessedAssets.reduce((sum, item) => sum + item.value, 0);
-    return `This is a subtotal. The chosen method has no rule for ${format(total)} of ${getFundPensionCountry(data)?.retirement.name}, so they are not included.`;
+    const { total, names } = describeUnassessed(unassessedAssets, data);
+    return `This is a subtotal. It leaves out ${format(total)} in your ${names}, because the chosen method has no rule for it.`;
 }

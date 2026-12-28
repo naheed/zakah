@@ -321,8 +321,8 @@ function getEducationRulings() {
     return [
         ...[...sources].map((url) => {
             const followers = configs.filter(({ assets }) => assets.education_savings?.reference.url === url);
-            const { description, reference } = followers[0].assets.education_savings!;
-            return { label: `529 Plans, ${names(followers)}`, text: `${description} Source: ${reference.authority}.${followers.length > 1 ? " For the methods here with no ruling of their own, following it is our reading." : ""}` };
+            const { description, reference, guidance } = followers[0].assets.education_savings!;
+            return { label: `529 Plans, ${names(followers)}`, text: `${description} Source: ${reference.authority}.${guidance?.our_reading ? ` ${guidance.our_reading}` : ""}${followers.length > 1 ? " For the methods here with no ruling of their own, following it is our reading." : ""}` };
         }),
         ...(missing.length ? [{ label: `529 Plans, ${names(missing)}`, text: "We found no ruling, so ask a scholar." }] : []),
     ];
