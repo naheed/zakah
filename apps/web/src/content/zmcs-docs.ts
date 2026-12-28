@@ -106,6 +106,18 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 required: true,
             },
             {
+                path: "meta.follows",
+                type: "enum",
+                description: "Whose rulings the method follows (v1.4.0). The lists of methods are grouped by it. It changes no amount.",
+                options: [
+                    { value: "scholar", label: "Scholar: the rulings of one named scholar." },
+                    { value: "organization", label: "Organization: the rulings or guidance that a council or charity publishes." },
+                    { value: "school", label: "School: the general position of a classical school (madhhab)." },
+                ],
+                required: false,
+                category: "metadata",
+            },
+            {
                 path: "meta.ui_label",
                 type: "string",
                 description: "Short label for methodology selector dropdowns (e.g., 'AMJA Compliant').",

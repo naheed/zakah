@@ -18,6 +18,7 @@ Create a JSON file in `packages/core/src/config/methods/`, such as `my_method.js
 
 - **Base Config**: Start from a copy of an existing method, such as `hanafi.json` or `amja.json`
 - **Metadata**: Define the `meta` section with a unique ID, descriptive name, author, ZMCS version, tier, and source attribution (`reference`)
+- **Kind**: Set `meta.follows` to `scholar`, `organization` or `school`. The lists of methods are grouped by it. Use `school` only for the general position of a classical school, not for one scholar who belongs to it
 - **Rules**: Configure `thresholds`, `assets`, and `liabilities` sections according to scholarly references
 - **Documentation**: Every section must include `description` and `scholarly_basis` strings citing authoritative sources
 - **Reasons**: Add `guidance` with the reason for each rule in plain words, and its sources. The calculator shows it under "Why?". Don't write text for a methodology in the website's code
@@ -34,6 +35,7 @@ This is the start of a file. A complete one has every field that the [specificat
     "zmcs_version": "1.4.0",
     "author": "Scholar or institution",
     "description": "The main positions, in a sentence or two.",
+    "follows": "scholar",
     "ui_label": "My Method",
     "ui_summary": "What sets this method apart, in one line.",
     "tier": "community",

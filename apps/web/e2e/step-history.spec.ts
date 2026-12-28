@@ -80,7 +80,7 @@ test('the first page works with the keyboard', async ({ page }) => {
     const bradford = page.getByRole('radio', { name: 'Sheikh Joe Bradford' });
     await tabTo(bradford);
     await page.keyboard.press('ArrowDown', { delay: 100 });
-    await expect(page.getByRole('radio', { name: 'AMJA Standard' })).toBeChecked();
+    await expect(page.getByRole('radio', { name: 'Imam Tahir Anwar' })).toBeChecked();
 });
 
 test('the results open on the amount, and show how it was worked out', async ({ page }) => {

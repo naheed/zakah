@@ -23,10 +23,9 @@ import { getRuleText } from "@/content/methodGuidance";
 import { EDUCATION_SAVINGS_LABEL, type RuleId, getMethodRule } from "@/content/methodComparison";
 import { getPageRule } from "@/content/pageRules";
 import { TOPICS, getTopicText } from "@/lib/topics";
-import { getMethodName, MethodSelect } from "./MethodPicker";
+import { getMethodName, MethodOptions, MethodSelect } from "./MethodPicker";
 import { MethodReason } from "./MethodReason";
 import { Why } from "./Why";
-import { METHODS } from "@/lib/methods";
 
 const NONE = "none";
 
@@ -98,7 +97,7 @@ export function MethodRules({ method, other, onChange }: MethodRulesProps) {
             <SelectTrigger aria-label="Compare with" className="h-12 bg-card"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value={NONE}>No other method</SelectItem>
-              {METHODS.map((name) => <SelectItem key={name} value={name}>{getMethodName(name)}</SelectItem>)}
+              <MethodOptions />
             </SelectContent>
           </Select>
         </div>

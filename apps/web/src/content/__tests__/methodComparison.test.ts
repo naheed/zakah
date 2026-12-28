@@ -76,7 +76,8 @@ describe('the documents on GitHub', () => {
 
         const readme = cells(row(read('../../../../../README.md'), method));
         const guide = cells(row(read('../../../../../.agents/skills/zakatflow-technical-writing/references/fiqh-terminology.md'), method));
-        expect(readme, 'README').toHaveLength(7);
+        expect(readme, 'README').toHaveLength(8);
+        expect(readme[7].toLowerCase()).toBe(ZAKAT_PRESETS[method].meta.follows);
         expect(readme[2]).toMatch(threshold);
         expect(readme[3].startsWith('Zakatable')).toBe(precious_metals.jewelry.zakatable);
         expect(readme[4]).toMatch(shares);

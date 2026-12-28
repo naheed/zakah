@@ -16,18 +16,16 @@
  */
 
 import { ArticleLayout } from "@/components/layout/ArticleLayout";
-import { Bullets, Section, TextLink } from "@/components/layout/ArticleParts";
-import { ZAKAT_PRESETS } from "@zakatflow/core";
-import { METHODS } from "@/lib/methods";
-
-const methods = METHODS.map((method) => ZAKAT_PRESETS[method].meta.ui_label ?? ZAKAT_PRESETS[method].meta.name);
+import { Bullets, Facts, Section, TextLink } from "@/components/layout/ArticleParts";
+import { getMethodName } from "@/components/zakat/MethodPicker";
+import { METHODS, METHOD_KINDS } from "@/lib/methods";
 
 export default function About() {
   return (
     <ArticleLayout
       title="About"
       heading="Zakat is worship. It deserves the same care you bring to your salah."
-      description={`ZakatFlow is a free Zakat calculator with ${methods.length} scholarly methods and open source code.`}
+      description={`ZakatFlow is a free Zakat calculator with ${METHODS.length} scholarly methods and open source code.`}
       urlPath="/about"
       summary={<p>ZakatFlow is a free Zakat calculator. You choose the method you follow, and the report shows how your Zakat was worked out.</p>}
     >
@@ -47,7 +45,8 @@ export default function About() {
       </Section>
 
       <Section id="accuracy" title="How the amounts are worked out">
-        <p>There are {methods.length} methods: {methods.join(", ")}.</p>
+        <p>There are {METHODS.length} methods. Some follow a modern scholar or an organization, and some a classical school:</p>
+        <Facts items={METHOD_KINDS.map(({ title, methods }) => ({ label: title, text: methods.map(getMethodName).join(", ") }))} />
         <p>
           The <TextLink href="/methodology">Methodology page</TextLink> says what each of them does, also for 401(k)s, crypto, stocks and REITs, and where each rule comes from. The rules are kept in an open format, <TextLink href="/methodology/zmcs">ZMCS</TextLink>, so that anyone can check them.
         </p>

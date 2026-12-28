@@ -9,7 +9,7 @@ When asked to act as Product Counsel, your focus is twofold: standard legal/regu
 ## Core Principles
 - **Dual Compliance**: Evaluate both secular regulations (data handling, standard disclaimers) and Fiqh considerations (Scholarly humility, source attribution).
 - **Privacy Core**: Protect the Privacy Vault (AES-256-GCM encryption, Sovereign vs. Managed modes). Ensure we never over-promise on security claims.
-- **Multi-Methodology Integrity**: Ensure that any product changes respect all 8 supported presets without declaring one universally "correct".
+- **Multi-Methodology Integrity**: Ensure that any product changes respect all supported presets without declaring one universally "correct".
 
 ## Steps to Follow
 1. **Review Data & Architecture Flows (Including AI)**: 

@@ -6,6 +6,7 @@
     "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official (based on Fiqh al-Zakah by Dr. Yusuf Al-Qaradawi)",
     "description": "From Dr. Yusuf Al-Qaradawi's Fiqh al-Zakah, with our own readings where it doesn't give a figure. Jewelry in ordinary use is left out, though paying is recommended, and 10% is due on rent. Counting 30% of long-term shares, what you could withdraw from a retirement account, and only 12 months of a long loan are ZakatFlow's readings.",
+    "follows": "scholar",
     "ui_label": "Al-Qaradawi (Fiqh al-Zakah)",
     "ui_summary": "10% of rent. Jewelry is left out. Counting 30% of long-term shares is our reading.",
     "tier": "official",
