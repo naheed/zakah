@@ -16,7 +16,7 @@
  */
 
 import { useCallback, useState } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { ZAKAT_PRESETS, ZakatFormData, calculateZakat, defaultFormData } from '@zakatflow/core';
@@ -48,17 +48,29 @@ const MADHABS = Object.keys(ZAKAT_PRESETS);
 const JEWELRY_EXEMPT = ['shafii', 'maliki', 'hanbali', 'amja', 'qaradawi'];
 
 describe('SimpleModeStep totals', () => {
-  it.each(MADHABS)('counts bullion under %s', (madhab) => {
-    expect(estimate(madhab, { cash: 20000, 'investment-metals': 10000 }).zakatDue).toBeCloseTo(750);
+  it.each(MADHABS.flatMap(madhab => ['gold', 'silver'].map(metal => [metal, madhab])))('counts %s bullion under %s', (metal, madhab) => {
+    expect(estimate(madhab, { cash: 20000, [`investment-${metal}`]: 10000 }).zakatDue).toBeCloseTo(750);
   });
 
   it('counts bullion when it is the only asset', () => {
-    expect(estimate('bradford', { 'investment-metals': 20000 }).zakatDue).toBeCloseTo(500);
+    expect(estimate('bradford', { 'investment-gold': 20000 }).zakatDue).toBeCloseTo(500);
   });
 
-  it.each(MADHABS)('applies the jewelry rule of %s', (madhab) => {
+  it.each(['investment', 'jewelry'])('uses the gold nisab only for people who own only gold: %s', (kind) => {
+    const id = (metal: string) => kind === 'jewelry' ? `${metal}-jewelry` : `investment-${metal}`;
+    const due = (amounts: Record<string, number>) => {
+      const { zakatDue } = estimate('hanafi', amounts);
+      cleanup();
+      return zakatDue;
+    };
+    expect(due({ [id('gold')]: 3000 })).toBe(0);
+    expect(due({ [id('silver')]: 3000 })).toBeCloseTo(75);
+    expect(due({ [id('gold')]: 2000, [id('silver')]: 1000 })).toBeCloseTo(75);
+  });
+
+  it.each(MADHABS.flatMap(madhab => ['gold', 'silver'].map(metal => [metal, madhab])))('applies the %s jewelry rule of %s', (metal, madhab) => {
     const expected = JEWELRY_EXEMPT.includes(madhab) ? 500 : 750;
-    expect(estimate(madhab, { cash: 20000, jewelry: 10000 }).zakatDue).toBeCloseTo(expected);
+    expect(estimate(madhab, { cash: 20000, [`${metal}-jewelry`]: 10000 }).zakatDue).toBeCloseTo(expected);
   });
 
   it.each([
@@ -91,9 +103,11 @@ describe('SimpleModeStep totals', () => {
   });
 
   it('replaces every field behind a box when it is edited', () => {
-    estimate('bradford', { 'investment-metals': 3000 }, { goldInvestmentValue: 1000, silverInvestmentValue: 500 });
+    estimate('bradford', { cash: 3000, 'investment-gold': 3000 }, { checkingAccounts: 1000, savingsAccounts: 500, silverInvestmentValue: 500 });
+    expect(latest.checkingAccounts).toBe(3000);
+    expect(latest.savingsAccounts).toBe(0);
     expect(latest.goldInvestmentValue).toBe(3000);
-    expect(latest.silverInvestmentValue).toBe(0);
+    expect(latest.silverInvestmentValue).toBe(500);
   });
 
   it('takes debts off and counts the share of the chosen method', () => {

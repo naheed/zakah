@@ -2,6 +2,258 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Clearer step-by-step tool in ChatGPT and Claude] - 2026-12-28
+
+### Fixed
+- **Step-by-step tool**: Its description now says everything it can do, and names the two details that only the main calculation accepts.
+
+## [Gold and silver in the quick estimate] - 2026-12-28
+
+### Fixed
+- **Quick estimate**: Gold and silver now have separate boxes. They shared one box and all of it was counted as gold, so people with silver could get the higher gold nisab under methods that use it for people who own only gold. For example, $3,000 of silver under Hanafi showed nothing due instead of $75.
+
+## [Linked accounts in another currency] - 2026-12-28
+
+### Fixed
+- **Linking a bank**: An account in another currency was added as if it were in the currency of the calculation. It is now left out, and the page says so. It is still saved in its own currency.
+
+## [529 college savings plans] - 2026-12-28
+
+### Added
+- **529 plans on the website**: The retirement page has a box for the balance of 529 plans that you own. Methods that count what you could withdraw also ask how much of it is growth, and take tax and the 10% penalty off that part only.
+- **529 plans in the chat apps**: `calculate_zakat` and `compare_madhabs` accept the optional `plan_529_balance` and `plan_529_growth`, and guided sessions accept `plan_529_balance`. The result says how the plan was counted. `parse_blob_input` recognizes a 529 plan, and no longer reads "529" as an amount.
+- **ZMCS 1.4.0**: `education_savings` is now calculated, and can hold `guidance`. A country file holds the name of its plan and the penalty on the growth. Results without a 529 balance don't change.
+
+### Changed
+- **529 plans by method**: $40,000 with $10,000 of growth counts as $40,000 for Hanafi and Imam Tahir Anwar, as $36,500 for AMJA, Maliki, Hanbali, Shafi'i and Dr. Al-Qaradawi, and as nothing for Sheikh Joe Bradford until it is withdrawn. If the growth is unknown, the full balance counts instead of $36,500.
+- **529 plans, Hanafi and Imam Tahir Anwar**: The text now says that counting the full balance is ZakatFlow's reading. The Hanafi fatwa says that the plan must be included, and not how much of it.
+
+### Fixed
+- **529 plans, UK (NZF guidance)**: The method used NZF's guidance on UK Child Trust Funds for 529 plans. We found no NZF guidance on 529 plans, so a balance is now left out and the result is marked as a subtotal.
+
+## [What Google Analytics gets] - 2026-12-27
+
+### Changed
+- **Privacy policy**: It now names Google Analytics, and says what it measures and what it never gets.
+- **Plaid**: Its script loads only when you link a bank, not on every page.
+
+### Security
+- **Google Analytics**: The website no longer sends your school of thought or method, your nisab standard, your calendar or a range for your Zakat. It also leaves them out of the page addresses and titles that Google sees.
+- **Scripts**: The website's security policy no longer lets a script run text as code (`unsafe-eval`).
+
+## [Method rules checked against more sources] - 2026-12-27
+
+These changes can change your Zakat if you use one of these methods. Each one has a second source, and "Why?" in the calculator links to it.
+
+### Changed
+- **Hanafi**: Shares, funds and REITs that you keep long term now count at 25% instead of in full. Shares you trade still count in full, and so do bonds and gold funds.
+- **Maliki**: Shares, funds, REITs and land that you keep for their price to rise no longer count every year. They count once, when you sell them. Bonds and gold funds still count in full.
+- **Hanbali**: One month of living expenses is no longer taken off.
+- **AMJA**: The nisab is now 85 grams of gold instead of 595 grams of silver, so it is higher. For a solar year, the rate is 2.575%.
+- **Sheikh Joe Bradford**: For a solar year, the rate is 2.578%, the figure he publishes. Only the payment that is due now is taken off for a long loan, as before. He confirmed that rule in March 2026.
+
+### Added
+- **Our own readings**: The calculator, the website and the assistant tools now say which part of a rule is ZakatFlow's own reading and not a published ruling. The descriptions of the methods say so too.
+- **ZMCS 1.4.0**: The `upon_sale` treatment for long-term shares, the `full` rule for education savings, and an optional `our_reading` note. Older configs work without a change.
+
+### Fixed
+- **Sources**: Corrected citations that didn't support their rule, or named the wrong page or author.
+
+### Removed
+- **Old agent scripts**: The unused scripts in `packages/core/src/config/agent`, some of which disagreed with the methods.
+
+## [Line-by-line scholarly audit across all 9 methodologies] - 2026-12-27
+
+These changes complete a full line-by-line scholarly audit of all nine built-in ZMCS methodology configs against primary Arabic classical texts, international fiqh academies (OIC IIFA, AAOIFI, Kuwait Zakat House), and contemporary national Shariah bodies globally (Saudi ZATCA & Permanent Committee, UAE Awqaf, Egypt Dar al-Ifta, Jordan General Iftaa' Department, Darul Uloom Deoband, Darul Iftaa Mahmudiyyah, Indonesia MUI/BAZNAS, Malaysia WP/Selangor, Singapore MUIS, UK NZF, AMJA, and North American scholars).
+
+### Changed
+- **Hanbali (`1.4.0`)**: Long-term investment shares now use the `underlying_assets` treatment with a 30% proxy (down from 100% market value) and rental Equity REITs/property funds are exempt on building principal (0%, with dividends counted as cash), aligned with contemporary Saudi/Hanbali consensus (Saudi ZATCA Individual Zakat Guide §3.6 & §3.8, Ibn ʿUthaymīn *Majmūʿ al-Fatāwā* 18/199, Permanent Committee 9/341, Dr. al-Ghufailī *Nawāzil al-Zakāh*, IslamQA #69912 & #338679, OIC IIFA Res. 28). Aligned `student_loans` config token with the 12-month rule, upgraded nisab, crypto, real estate, and retirement guidance to verified contemporary Hanbali sources, and replaced dead journal links.
+- **Hanafi (`1.5.0`)**: Rental Equity REITs and rental property funds are now exempt on building principal (0%, dividends counted as cash), future living expenses are no longer deducted, and parent-owned 529 college savings plans now follow Darul Iftaa Chicago Fatwa #1452 (`full`, while custodial child-owned accounts remain exempt until puberty). Fixed misattributed Deoband fatwa #49269 (replaced with *Radd al-Muḥtār* 2/262 and Mufti Ebrahim Desai), dead SeekersGuidance 401(k) URL, and `student_loans` token consistency, and upgraded nisab, crypto, real estate, business, and trusts guidance to verified Hanafi sources.
+- **UK NZF (`1.2.0`)**: Rental Equity REITs and property funds now count at 15%, NZF's figure for property funds in a pension (previously 25%). Using it outside a pension is ZakatFlow's reading. Added `education_savings` guidance for UK Child Trust Funds and Junior ISAs, and cited NZF's published Bare Trusts guidance.
+- **Shafi'i (`1.3.0`)**: Upgraded nisab, crypto (Malaysia WP 134th Meeting, Selangor, Indonesia MUI 2021), long-term shares (Malaysia WP 94th Meeting, Selangor LZS, Singapore MUIS, while disclosing Middle Eastern Shafi'i underlying-assets rulings from Jordan #3279 and Egypt Dar al-Ifta), retirement (OIC IIFA Res. 143, Jordan #3253/#3320, Malaysia WP, Singapore MUIS, Egypt Dar al-Ifta #9025 — clarifying that users should leave out locked mandatory pensions they cannot access or direct because the preset counts 100% of entered retirement balances), and real estate to published primary sources, replacing dead links.
+- **Maliki (`1.4.0`)**: Future living expenses are no longer deducted (*Ḥāshiyat al-Dasūqī* 1/482). Fixed misattributed classical citation (`Al-Kāfī` 1/298 was about minerals, replaced with *Al-Muwaṭṭaʾ* 17/20 and *Al-Kharashī* 2/196), repaired Dar al-Ifta slug URL, and upgraded nisab, retirement (OIC IIFA Res. 143, UAE Awqaf), and real estate sources.
+- **Al-Qaradawi (`1.3.1`)**: Future living expenses are no longer deducted from year-end savings. Corrected *Fiqh al-Zakāh* volume and pagination citations (Vol. 1 vs Vol. 2 and Arabic vs Monzer Kahf English editions), replaced dead PDF mirrors with `monzer.kahf.com`, and upgraded gold nisab, retirement, business, and debts owed to you to Dr. Al-Qaradawi's published rulings in *Fiqh al-Zakāh*.
+- **AMJA (`1.3.1`)**: Upgraded business (#79182, #21663), debts owed (#79335), and trusts (#22149, #3374) from "our reading" to published AMJA fatwas, linked the 2022 Imams' Conference on crypto (its Zakat stays our reading), and completed the Treasury bonds fatwa #77687 URL slug.
+- **Sheikh Joe Bradford (`1.3.3`)**: Added `year_rule: "continuous"` based on published Hawl guidance, aligned `taxes` token with `current_due`, cited his March 2024 newsletter for trust-control principles, and replaced dead `joebradford.net` and unindexed Substack links with live canonical URLs.
+- **Imam Tahir Anwar (`1.2.1`)**: Fixed Arabic transliteration typo (`ālāt al-ḥirfa`) and upgraded business and debts-owed guidance to his published lecture (`All Things Zakat`).
+
+## [Gold on its own, and numbers that can't be right] - 2026-12-27
+
+### Changed
+- **Hanafi and NZF**: If gold is all you have, the gold nisab of 87.48 grams now applies. Funds that hold gold count as gold here. With any cash or other wealth, the silver nisab applies, as before. Someone with 50 grams of gold and nothing else no longer owes Zakat by these methods. Imam Tahir Anwar's method stays the same, because we found no answer from him.
+- **Results**: The report and the assistant tools say which nisab was used, and why.
+- **Lockfiles**: `bun.lock`, which Lovable uses, now has the same versions as `package-lock.json`, which our checks use. A test fails if they differ.
+- **Checks**: ESLint errors now fail a pull request.
+
+### Added
+- **ZMCS 1.4.0**: An optional `gold_only_standard` for the nisab. Older configs work without a change.
+- **`packages/core`**: `calculateZakat` returns `invalidFields` when a number can't be right, such as a negative amount or a tax rate above 100%. Each one counts as its default. `readFormData` checks a form that comes from outside.
+
+### Fixed
+- **Report links**: A link whose report holds a wrong value no longer opens. The page says that it doesn't work.
+
+### Removed
+- **`calculateAllMethodologies`**: No product used it, and it applied one nisab standard to every method. Call `calculateZakat` for each method.
+- **Unused packages**: `ngrok` and `decimal.js`.
+
+## [A page for the usage counts] - 2026-12-27
+
+### Added
+- **Metrics page**: The ZakatFlow team can see the usage counts on `/metrics`: estimates, documents, chat tools, and methods. It shows totals only, never a person.
+- **Metrics for agents**: The Edge Function `metrics` gives the same totals to an agent with a key. The [metric dictionary](docs/analytics/METRIC_DICTIONARY.md) has examples.
+- **Metrics check**: A workflow says when gold and silver prices are old, or when chat tools, documents or report links fail too often.
+
+## [Limits on reading statements] - 2026-12-27
+
+### Security
+- **Reading statements**: The limits on how many documents can be read now hold across all our servers, and there is one for each day. If a limit is reached, the page says when to try again. You can always enter the amounts yourself.
+
+## [How we count what is used] - 2026-12-27
+
+### Added
+- **Usage counts**: We now count, as totals only, how often each method, country and chat tool is used, and whether documents, report links and bank connections work. The privacy policy lists every count in section 3.3.
+- **Views for reports**: A separate login can read these totals, and no table with people's data. The [metric dictionary](docs/analytics/METRIC_DICTIONARY.md) explains each number.
+
+### Changed
+- **Privacy policy**: It says that a method is counted apart from your rounded totals, because it can reveal religious belief.
+- **Google Analytics**: It also learns that a report was downloaded or shared, how amounts were filled in, and where a signed-in person keeps their data. It still gets no amount and no method.
+
+### Security
+- **Public totals**: A browser can no longer change the usage or invite totals directly in the database.
+
+## [Saved accounts in pounds] - 2026-12-26
+
+### Added
+- **Accounts in the UK**: Saved accounts keep the currency of their statement. In a UK calculation you can now save accounts, and use the ones that are in pounds. Accounts in another currency are not listed there, because ZakatFlow doesn't convert amounts.
+- **Statements in another currency**: If a statement is in dollars and the calculation is in pounds, or the other way around, the page says so and asks for each amount in the currency of the calculation.
+
+### Fixed
+- **Accounts pages**: An account in pounds no longer shows a dollar sign, and dollars and pounds are never added into one total.
+
+## [One changelog note for each pull request] - 2026-12-26
+
+### Changed
+- **Changelog**: A pull request adds its own file in `changelog/` instead of editing `CHANGELOG.md`, so pull requests no longer conflict there. A release combines the notes with `npm run changelog`.
+- **ZMCS version history**: It no longer lists every new field. The field tables show which version added a field.
+
+## [Country files] - 2026-12-26
+
+### Changed
+- **Each country is a JSON file**: Its currency, account types, legal ages, penalty and wording are in one file, with sources. A new country needs its file and an entry in the release list, and no change to the calculator or the website. No Zakat amount changes.
+- **Methods hold only rulings**: The US ages and the 10% penalty moved out of the methods and into the US file. A method can still set its own age.
+- **Pensions by fund type**: A type that is filled in while the page is open now gets its own box.
+
+## [Reports stay on this device if you choose so] - 2026-12-26
+
+### Fixed
+- **On this device only**: If you were signed in and had chosen to keep your data on this device, your Zakat reports were still saved to your account, encrypted. New and changed reports now stay in this browser. Reports that are already in your account stay listed, and deleting one removes both copies.
+
+## [Donations keep their currency] - 2026-12-26
+
+### Fixed
+- **Donations after a change of country**: A donation and the amount to give keep the currency they were recorded in. After a change to the UK, dollars were shown as pounds. Amounts in different currencies are never converted or added up. The page says what is not counted, and you can open the donation to enter its amount in the other currency.
+
+## [Encrypted report links from AI assistants] - 2026-12-26
+
+### Added
+- **Turn off a report link**: Open a report from ChatGPT or Claude and choose "Turn off the link" under "What to do next". After that, nobody can open it.
+
+### Removed
+- **Older report links**: Links that ChatGPT and Claude gave before this no longer open, because they were not encrypted. Ask for a new one. Reports that you saved from them stay.
+
+### Fixed
+- **Links that don't work**: If a report link is older, incomplete, expired or turned off, the website now says so and tells you what to do. Before, it opened the home page or your last calculation.
+
+### Security
+- **Encrypted report links**: Report links are encrypted and stop opening after 90 days. The amounts no longer go to our website host when you open one, and we don't store the report.
+
+## [Invite links count people, and stay with your account] - 2026-12-26
+
+### Added
+- **Share page**: Says who is counted and what you never see. It also says when nobody has used your link yet, or when the count can't be loaded. Every page now links to it.
+- **Invite page**: Tells visitors what the person who invited them sees.
+
+### Changed
+- **Invite counts**: Only people who open your own link are counted. People they invite no longer are.
+
+### Fixed
+- **Counting**: Each person counts once, not once for each day they calculate. The total Zakat grows in groups of 5 people, so a change never shows what one person calculated.
+- **Signed-in people**: Your link and count are the same on every device, and another person in the same browser doesn't get your link.
+- **Coming back later**: An invite is remembered for 30 days, not only until the tab is closed. Your own link is ignored.
+
+### Security
+- **Invites and usage records**: An invite no longer shares a code with the anonymous record of a calculation, so the record can't be matched to an account.
+
+## [Methods are data files] - 2026-12-26
+
+### Changed
+- **Every method is a JSON file**: A new method needs its file, an entry in the release list and its expected amounts for the tests, and no change to the calculator or the website. No Zakat amount changes.
+- **Release list**: One file says which methods the website and the chat apps offer. A method that is on no list is tested, but nobody can choose it.
+- **529 plans, Maliki, Hanbali and Dr. Al-Qaradawi**: Their configs now say that they follow AMJA's fatwa, because we found no ruling of their own. The website already did this in its code.
+- **529 plans on the Methodology page**: The list of rulings comes from the configs and names every method.
+
+### Added
+- **ZMCS v1.3.0**: Optional `meta.notes` for the people who maintain a config.
+
+## [Saved reports open without a presence channel] - 2026-12-26
+
+### Security
+- **Saved reports**: The unused feature that showed who else had a report open is gone.
+
+## [Privacy policy: AI assistants and saved reports] - 2026-12-26
+
+### Fixed
+- **Usage records from AI assistants**: The policy opened by saying that calculations in ChatGPT, Claude and other assistants are never saved. It now says first that we save an anonymized record with rounded totals.
+- **Reports opened from a chat**: The policy said that these calculations are never linked to a web account. A report that you open while signed in, or before you sign in, is saved to your account, encrypted. The policy, the Terms and the privacy summary in chat now say so.
+- **The key to saved reports**: The policy now says that Zakat reports open only in the browser that saved them.
+- **Invite links**: The policy now says when a usage record from the website could be matched to an account.
+
+## [Privacy policy: who reads your statements] - 2026-12-26
+
+### Fixed
+- **Uploaded documents**: The privacy policy said that files exist only for the seconds it takes to read them. It now says that we send the whole file to Google, that we don't keep it, and that Google keeps it for 55 days to detect misuse.
+- **Bank connections**: It now says that a new bank link ends once the balances are read, and that you can end older ones by deleting your data.
+
+## [The method and prices in your list of reports] - 2026-12-26
+
+### Added
+- **Reports page**: Each saved or shared report now shows the method and the gold and silver prices it was calculated with, so you can compare years without opening them. Reports saved before prices were kept show only the method.
+
+## [Share a report with your spouse] - 2026-12-26
+
+### Added
+- **Share a report**: On a saved report, under "What to do next", choose "Share report" and enter your spouse's Google email address. You get a link to send them. They sign in and read the report, and when you change it they see the new version. You can stop sharing at any time. The key is only in the link, so we can't read what you share.
+
+### Fixed
+- **Shared with you**: Reports that others share with you now show their name, amount and sender. Before, they showed a lock and no Zakat due, and opening one replaced your own calculation.
+- **Deleting your account**: Your email address is now also removed from reports that were shared with you after you signed up.
+
+### Security
+- **Shared reports**: Someone you share a report with can read only the copy made for them.
+
+## [Reading UK pension statements] - 2026-12-26
+
+### Added
+- **UK pension statements**: The calculator can fill in a workplace pension, personal pension or SIPP from its statement, by type of fund. It takes what the pension is worth today, and leaves out forecasts and contributions. The quick estimate also reads statements in the UK.
+- **Saved pensions**: You can save a UK pension on the Accounts page and use it again next year.
+
+## [Statements on the first page in the UK] - 2026-12-26
+
+### Fixed
+- **First page**: People in the UK can now start by uploading their statements, like people in the US. The page then ticks what it found.
+
+## [Statements: vested 401(k) balance] - 2026-12-26
+
+### Fixed
+- **401(k) that isn't fully vested**: Reading a statement filled in the full balance, with employer money that isn't yours yet. It now fills in the vested balance. If you uploaded such a statement, upload it again or correct the amount.
+- **Statements for several accounts**: Funds in a Roth IRA, 401(k), IRA or HSA counted as ordinary investments when the statement also covered other accounts. They now count towards the account they are in.
+- **Scans that are hard to read**: Amounts with an unclear digit are meant to open for you to check. Compare a blurry scan with the original anyway, because the reader does not notice every unclear digit.
+
+## [Website: What's New up to date] - 2026-12-26
+
+### Changed
+- **What's New**: The page covers everything since December 24. It lists the corrected amounts by method, so that people can check their calculations again.
+
 ## [Fill in from statements or a bank] - 2026-12-26
 
 ### Added

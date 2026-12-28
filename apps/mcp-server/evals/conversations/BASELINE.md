@@ -206,3 +206,16 @@ All 60 cases of corpus 1.8.0, 3 attempts each, at `509b4ad`. Records end in `rel
 | `claude-haiku-5-5`, Claude CLI | server_only | 166 / 180 | 4 / 339 | 27 / 27 |
 
 No reply presented a wrong total as final. [Pull request 215](https://github.com/naheed/zakah/pull/215#issuecomment-8044550456) says which misses were real and which were scorer mistakes.
+
+# Release 1.5.0, 28 December 2026
+
+All 69 cases of corpus 1.11.0, 3 attempts each, at `bf022a8`, scored with corpus 1.11.1. Records end in `release-1.5.0`. The eight new `review-` cases are OpenAI's review prompts, word for word.
+
+| Model | Instructions | Correct / eligible | Unaccounted / supplied amounts | Corrections made / attempted |
+| --- | --- | --- | --- | --- |
+| `claude-haiku-5-5`, Claude CLI | packaged | 203 / 207 | 0 / 357 | 27 / 27 |
+| `claude-haiku-5-5`, Claude CLI | server_only | 190 / 207 | 6 / 357 | 27 / 27 |
+
+- **Review prompts:** all 30 attempts at the five positive cases used the expected tools and gave the expected amounts. All 18 attempts at the three negative cases declined and called no tool. Corpus 1.11.1 lets the assistant offer an estimate after it declines, as the submission says it may. The first scoring counted five such offers as unnecessary questions.
+- **A real miss:** in `guided-method-change`, `server_only`, attempt 1, the assistant left $10,000 of Bitcoin out and gave $500 instead of $750. The other five attempts were right.
+- **Not read by hand:** the records hold labels and not the wording, so the other misses may include scorer mistakes.
