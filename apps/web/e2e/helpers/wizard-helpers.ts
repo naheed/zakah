@@ -50,3 +50,10 @@ function encryptReport(formData: Record<string, unknown>): string {
 /** A link like the ones ChatGPT and Claude give people, which opens a finished report. */
 export const reportLink = (formData: Record<string, unknown>, utm = '&utm_source=chatgpt&utm_medium=widget') =>
     `/?data=1${utm}#data=20261226.${LINK_POINT}.${encryptReport(formData)}`;
+
+/** A report from a link is saved only when the person asks. */
+export async function saveReport(page: Page): Promise<void> {
+    const save = page.getByRole('button', { name: 'Save report' });
+    await save.click({ timeout: 20000 });
+    await expect(save).toHaveCount(0);
+}

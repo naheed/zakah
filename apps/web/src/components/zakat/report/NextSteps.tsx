@@ -28,6 +28,8 @@ interface NextStepsProps {
   isSignedIn: boolean;
   /** Opens sharing, for a report that can be shared */
   share?: ReactNode;
+  /** Whether the report is in the person's Reports. One from a link waits until they save it. */
+  isSaved?: boolean;
   /** For a report that was opened from an AI assistant's link */
   link?: ReactNode;
 }
@@ -40,7 +42,7 @@ export function getNextZakatDate(calendar: ZakatFormData["calendarType"], from: 
 }
 
 /** What the amount asks of the person. */
-export function NextSteps({ data, result, format, isSignedIn, share, link }: NextStepsProps) {
+export function NextSteps({ data, result, format, isSignedIn, isSaved = true, share, link }: NextStepsProps) {
   const { zakatDue } = result;
   const next = getNextZakatDate(data.calendarType);
   const giveAway = getGiveAway(result, format);
@@ -61,7 +63,7 @@ export function NextSteps({ data, result, format, isSignedIn, share, link }: Nex
         </Step>
         {share && <Step title="Share it with your spouse">Your spouse, or someone else you choose, can read this report. {share}</Step>}
         {link && <Step title="This report came from a link">{link}</Step>}
-        {!isSignedIn && (
+        {!isSignedIn && isSaved && (
           <Step title="Keep this report">
             It is saved on this device only. <StepLink to="/auth">Sign in to keep it in your account and share it with your spouse</StepLink>
           </Step>

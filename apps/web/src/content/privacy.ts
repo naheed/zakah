@@ -180,7 +180,7 @@ export const privacySections: SectionContent[] = [
                     "Single calculations: Your financial inputs are discarded as soon as the response is sent",
                     "Step-by-step calculations: The amounts you enter are held temporarily in server memory so that you can add to them or correct them. See Section 4a.2 for when they are removed",
                     "In both cases, our MCP server never writes your raw financial inputs to a database. We do save an anonymized record with rounded totals for our usage statistics (see Section 4a.2)",
-                    "If you open the report link on our website, the report is handled like any other calculation there, and can be saved to your account (see Section 4a.7)"
+                    "If you open the report link on our website, the report is handled there, and you can save it to your account (see Section 4a.7)"
                 ],
                 note: "Important: When your assistant sends data to ZakatFlow, it leaves that provider's infrastructure. Our privacy protections (described below) apply to the data we receive, and the provider's own privacy policy applies to your conversation with the assistant. This is the 'privacy gap' you should be aware of."
             },
@@ -201,12 +201,12 @@ export const privacySections: SectionContent[] = [
                     "We do NOT use your data to train any AI models",
                     "We do NOT sell, share, or rent your data to third parties",
                     "We do NOT use IP addresses, browser, or device information to identify or profile you",
-                    "We do NOT ask your assistant for your name, email or ZakatFlow account, and we don't connect the usage records from chats to an account. A report that you open on our website while signed in is different: we save it to your account (see Section 4a.7)"
+                    "We do NOT ask your assistant for your name, email or ZakatFlow account, and we don't connect the usage records from chats to an account. A report that you open on our website is different: you can save it to your account there (see Section 4a.7)"
                 ]
             },
             {
                 title: "4a.4 Session Data Deletion",
-                content: "Our MCP server keeps no user record or saved calculations, so there is nothing to delete there after a session expires. If you opened a report on our website while signed in, or signed in afterwards, delete it from Reports or in Settings, like any other saved report. To delete the conversation itself, use your assistant's own settings. For any other request, contact privacy@vora.dev. We can't delete the anonymized usage records for one person, because they don't say whose they are."
+                content: "Our MCP server keeps no user record or saved calculations, so there is nothing to delete there after a session expires. If you opened a report on our website and saved it, delete it from Reports or in Settings, like any other saved report. To delete the conversation itself, use your assistant's own settings. For any other request, contact privacy@vora.dev. We can't delete the anonymized usage records for one person, because they don't say whose they are."
             },
             {
                 title: "4a.5 Source Tracking",
@@ -228,10 +228,10 @@ export const privacySections: SectionContent[] = [
                 title: "4a.7 Opening a Report and Signing In",
                 content: "When you open a report link, the calculation moves from the chat to our website, and the rest of this policy applies to it:",
                 listItems: [
-                    "Not signed in: The report, with its amounts, is saved in your browser only, encrypted (see Section 5.1)",
-                    "Signed in: The report is saved to your ZakatFlow account automatically, encrypted (see Section 5.2). You don't have to press a button. If you chose to keep your data on this device only, it is saved in your browser instead",
-                    "Signing in afterwards: The report that is open in your browser is saved to your account when you see it again after signing in. From then on it is part of your account, like a report you made on our website",
-                    "Someone else's link: If you open a link from another person while you are signed in, that report is saved to your account too. You can delete it from Reports",
+                    "Opening it: The report, with its amounts, stays open in your browser, encrypted, until you open another report or start over (see Section 5.1). We don't add it to your Reports or your account, also when you are signed in",
+                    "Saving it: If you press Save report while signed in, the report is saved to your ZakatFlow account, encrypted (see Section 5.2). If you are not signed in, or chose to keep your data on this device only, it is saved in your browser instead",
+                    "After you save it: It is handled like a report you made on our website. Later changes to it are saved too, and if you saved it before signing in, it is saved to your account when you see it again after signing in",
+                    "Someone else's link: A report from another person's link is added to your Reports only if you save it. You can delete it there",
                     "What we don't connect: Your account doesn't say that a report came from an assistant, and we don't add the usage record from the chat to it"
                 ]
             }
