@@ -16,14 +16,15 @@
  */
 
 import { useSearchParams } from "react-router-dom";
-import { type Madhab, ZAKAT_PRESETS, DEFAULT_METHOD } from "@zakatflow/core";
-import { METHODS, isMethod } from "@/lib/methods";
+import { type Madhab, DEFAULT_METHOD } from "@zakatflow/core";
+import { isMethod } from "@/lib/methods";
 import { ArticleLayout } from "@/components/layout/ArticleLayout";
 import { Bullets, Facts, Part, Section, TextLink } from "@/components/layout/ArticleParts";
 import { HistoricalNisabLookup } from "@/components/tools/HistoricalNisabLookup";
 import { CaseStudy } from "@/components/zakat/CaseStudy";
+import { MethodGroups, OurReadings } from "@/components/zakat/MethodGroups";
 import { MethodRules } from "@/components/zakat/MethodRules";
-import { GLOSSARY } from "@/content/glossary";
+import { EDUCATION_SAVINGS_LABEL } from "@/content/methodComparison";
 import {
   business, crypto, debts, hawl, header, liquid, metals, nisab, principles, realEstate, references, retirement, stocks, trusts,
 } from "@/content/methodology";
@@ -32,16 +33,8 @@ const SECTIONS = [
   { id: "explorer", title: "What each method does" },
   ...[principles, nisab, hawl, liquid, metals, stocks, retirement, crypto, realEstate, business, debts, trusts].map(({ id, title }) => ({ id, title })),
   { id: "case-study", title: "Example: The Ahmed Family" },
-  { id: "glossary", title: "Glossary" },
-  { id: "references", title: "Sources" },
+  { id: references.id, title: references.title },
 ];
-
-/** Every nisab weight the methods use, such as "85 or 87.48" */
-const nisabWeights = (metal: "gold_grams" | "silver_grams") =>
-  [...new Set(METHODS.map((method) => ZAKAT_PRESETS[method].thresholds.nisab[metal]))].sort((a, b) => a - b).join(" or ");
-
-/** Terms that have a section of their own above the glossary */
-const EXPLAINED_ABOVE = ["nisab", "hawl", "mal_dimar"];
 
 export default function Methodology() {
   const [params, setParams] = useSearchParams();
@@ -63,127 +56,110 @@ export default function Methodology() {
       heading={header.title}
       description="What each Zakat method counts, how the methods differ, and the sources behind every rule."
       urlPath="/methodology"
-      summary={<p>{header.intro}</p>}
+      summary={<><p>{header.intro}</p><p>{header.boundary}</p></>}
       sections={SECTIONS}
     >
-      <Section id="explorer" title="What each method does">
+      <Section id="explorer" title="What each method does" intro="Where no published source settles a rule, we had to decide. Those rules, or parts of them, are marked as our reading.">
         <MethodRules method={method} other={other} onChange={change} />
       </Section>
 
       <Section id={principles.id} title={principles.title} intro={principles.intro}>
-        {principles.conditions.map(({ title, description, example }) => (
-          <Part key={title} title={title}>
-            <p>{description}</p>
-            {example && <p>{example}</p>}
-          </Part>
-        ))}
-        <Part title={principles.malDimar.title}>
-          <p>{principles.malDimar.description}</p>
-          <p>{principles.malDimar.modern}</p>
-        </Part>
+        {principles.conditions.map(({ title, description }) => <Part key={title} title={title}><p>{description}</p></Part>)}
+        <Part title={principles.malDimar.title}><p>{principles.malDimar.description}</p></Part>
       </Section>
 
       <Section id={nisab.id} title={nisab.title} intro={nisab.intro}>
-        <Facts items={nisab.historical.items} />
-        <p>{nisab.historical.note}</p>
-        <p>The methods on this site use {nisabWeights("gold_grams")} grams of gold and {nisabWeights("silver_grams")} grams of silver.</p>
-        <p>{nisab.consensus.text}</p>
-        <p>{nisab.consensus.note}</p>
-        <Part title="The niṣāb on another day"><HistoricalNisabLookup /></Part>
+        <p>{nisab.history}</p>
+        <p>{nisab.choice}</p>
+        <MethodGroups title="Where each method starts" rule="nisab" />
+        <OurReadings section="thresholds.nisab" />
+        <p>{nisab.settings}</p>
+        <Part title="The nisab on another day"><HistoricalNisabLookup /></Part>
       </Section>
 
       <Section id={hawl.id} title={hawl.title} intro={hawl.intro}>
-        {[hawl.lunarSolar.lunar, hawl.lunarSolar.solar].map(({ title, points }) => <Part key={title} title={title}><Bullets items={points} /></Part>)}
-        <Part title={hawl.rateAdjustment.title}>
-          <p>{hawl.rateAdjustment.text}</p>
-          <p className="tabular-nums">{hawl.rateAdjustment.formula}</p>
+        <MethodGroups title="If you drop below the nisab during the year" rule="year" />
+        <Part title={hawl.calendar.title}>
+          <p>{hawl.calendar.text}</p>
+          <p className="tabular-nums">{hawl.calendar.formula}</p>
         </Part>
+        <MethodGroups title="How each method rounds it" rule="solar-rate" />
       </Section>
 
       <Section id={liquid.id} title={liquid.title} intro={liquid.intro}>
-        <Facts items={liquid.assets.list} />
-        <Part title={liquid.interest.title}>
-          <p>{liquid.interest.text1} {liquid.interest.text2}</p>
-        </Part>
+        <Facts items={liquid.list} />
+        <Part title={liquid.interest.title}><p>{liquid.interest.text}</p></Part>
       </Section>
 
       <Section id={metals.id} title={metals.title} intro={metals.intro}>
-        <Part title={metals.alwaysZakatable.title}><Bullets items={metals.alwaysZakatable.list.map(({ label, text }) => `${label}: ${text}`)} /></Part>
-        <Part title={metals.jewelry.title}>
-          <p>{metals.jewelry.intro}</p>
-          <p>{metals.jewelry.precaution.text}</p>
-        </Part>
+        <MethodGroups title="Jewelry you wear" rule="jewelry" />
+        <p>{metals.jewelry}</p>
       </Section>
 
       <Section id={stocks.id} title={stocks.title} intro={stocks.intro}>
-        <Part title={stocks.mudir.title}><p>{stocks.mudir.text} {stocks.mudir.calculation}</p></Part>
-        <Part title={stocks.muhtakir.title}><p>{stocks.muhtakir.text}</p></Part>
-        <Part title={stocks.rule30.title}>
-          <p>{stocks.rule30.description}</p>
-          <p className="tabular-nums">{stocks.rule30.formula}</p>
-          <p>{stocks.rule30.alternativeProxy}</p>
-          <p>{stocks.rule30.note}</p>
-        </Part>
+        <Part title={stocks.trading.title}><p>{stocks.trading.text}</p></Part>
+        <MethodGroups title="Shares you keep long term" rule="shares" />
+        <Part title={stocks.estimate.title}>{stocks.estimate.paragraphs.map((text) => <p key={text}>{text}</p>)}</Part>
+        <Part title={stocks.funds.title}><p>{stocks.funds.text}</p></Part>
+        <MethodGroups title="REITs" rule="reits" />
+        <OurReadings section="assets.investments" />
       </Section>
 
       <Section id={retirement.id} title={retirement.title} intro={retirement.intro}>
-        {retirement.approaches.map(({ title, description, basis, steps }) => (
-          <Part key={title} title={title}>
-            <p>{description}</p>
-            <Bullets items={steps} />
-            <p>{basis}</p>
-          </Part>
-        ))}
-        <Part title={retirement.education.title}><Bullets items={retirement.education.points.map(({ label, text }) => `${label}: ${text}`)} /></Part>
+        <MethodGroups title="401(k)s and IRAs" rule="retirement" />
+        <OurReadings section="assets.retirement" />
+        <p>{retirement.vested}</p>
+        {EDUCATION_SAVINGS_LABEL && (
+          <>
+            <MethodGroups title={`${EDUCATION_SAVINGS_LABEL}s`} rule="education-savings" />
+            <OurReadings section="assets.education_savings" />
+          </>
+        )}
+        <p>{retirement.custodial}</p>
       </Section>
 
       <Section id={crypto.id} title={crypto.title} intro={crypto.intro}>
-        {[crypto.classification, crypto.staking, crypto.defi, crypto.nfts].map(({ title, types }) => (
-          <Part key={title} title={title}><Bullets items={types.map(({ label, text }) => `${label}: ${text}`)} /></Part>
-        ))}
+        <Facts items={crypto.list} />
+        <MethodGroups title="Money in a liquidity pool" rule="liquidity-pools" />
+        <OurReadings section="assets.crypto" />
       </Section>
 
       <Section id={realEstate.id} title={realEstate.title} intro={realEstate.intro}>
         {realEstate.types.map(({ title, text }) => <Part key={title} title={title}><p>{text}</p></Part>)}
+        <MethodGroups title="Property you rent out" rule="rent" />
+        <MethodGroups title="Land you keep for its price to rise" rule="land" />
+        <MethodGroups title="Property you haven't decided about" rule="undecided" />
+        <OurReadings section="assets.real_estate" />
       </Section>
 
       <Section id={business.id} title={business.title} intro={business.intro}>
-        {[business.zakatable, business.notZakatable].map(({ title, list }) => (
-          <Part key={title} title={title}><Bullets items={list.map(({ label, text }) => `${label}: ${text}`)} /></Part>
-        ))}
+        {[business.zakatable, business.notZakatable].map(({ title, list }) => <Part key={title} title={title}><Bullets items={list} /></Part>)}
+        <MethodGroups title="Unpaid invoices for services" rule="service-invoices" />
+        <OurReadings section="assets.business" />
       </Section>
 
-      <Section id={debts.id} title={debts.title} intro={debts.intro}>
-        {[debts.receivables.good, debts.receivables.bad].map(({ title, text }) => <Part key={title} title={title}><p>{text}</p></Part>)}
-        <Part title={debts.liabilities.title}><p>{debts.liabilities.zakatFlowView}</p></Part>
-        {[debts.deductible, debts.notDeductible].map(({ title, list }) => <Part key={title} title={title}><Bullets items={list} /></Part>)}
+      <Section id={debts.id} title={debts.title}>
+        <MethodGroups title="A loan you expect back" rule="good-debt" />
+        <MethodGroups title="A loan you may never see again" rule="bad-debt" />
+        <OurReadings section="assets.debts_owed_to_user" />
+        <MethodGroups title="What you owe" rule="debts" />
+        <OurReadings section="liabilities" />
+        <Part title={debts.neverDeducted.title}><Bullets items={debts.neverDeducted.list} /></Part>
       </Section>
 
       <Section id={trusts.id} title={trusts.title} intro={trusts.intro}>
-        <Part title={trusts.revocable.title}><p>{trusts.revocable.text}</p></Part>
-        <Part title={trusts.irrevocable.title}>
-          <p>{trusts.irrevocable.intro}</p>
-          <Bullets items={trusts.irrevocable.list.map(({ label, text }) => `${label}: ${text}`)} />
-        </Part>
+        <Facts items={trusts.list} />
+        <OurReadings section="assets.trusts" />
       </Section>
 
       <CaseStudy />
 
-      <Section id="glossary" title="Glossary">
-        <Facts items={Object.entries(GLOSSARY)
-          .filter(([key]) => !EXPLAINED_ABOVE.includes(key))
-          .map(([, { term, definition, scholarly_note }]) => ({ label: term, text: [definition, scholarly_note].filter(Boolean).join(" ") }))
-          .sort((a, b) => a.label.localeCompare(b.label))} />
-      </Section>
-
-      <Section id="references" title="Sources" intro={header.primaryInfluences}>
-        <Facts items={references.primary.list.map(({ name, text, link }) => ({
+      <Section id={references.id} title={references.title} intro={references.intro}>
+        <Facts items={references.list.map(({ name, text, link }) => ({
           label: name,
           text: link ? <>{text} <TextLink href={link.url}>{link.display}</TextLink></> : text,
         }))} />
-        <Part title={references.classical.title}><Bullets items={references.classical.list.map(({ name, text }) => `${name}: ${text}`)} /></Part>
-        <p>{references.disclaimer.text}</p>
-        <p>The rules of every method are in an open format that anyone can check: <TextLink href="/methodology/zmcs">the ZMCS specification</TextLink>.</p>
+        <p>Every rule is also in an open format that anyone can check: <TextLink href="/methodology/zmcs">the ZMCS specification</TextLink>. If you are a scholar and see a mistake, or can settle a rule that is our reading, <TextLink href="https://github.com/naheed/zakah/issues">tell us on GitHub</TextLink>.</p>
       </Section>
     </ArticleLayout>
   );

@@ -45,6 +45,7 @@ export function MethodologyContributing() {
                     <>Start from a copy of an existing method, such as <Code>hanafi.json</Code>.</>,
                     <>In <Code>meta</Code>, give it a unique ID, a name, the <Code>zmcs_version</Code> (<Code>{DEFAULT_CONFIG.meta.zmcs_version}</Code>) and the source in <Code>reference</Code>.</>,
                     <>Set the rules in <Code>assets</Code>, <Code>liabilities</Code> and <Code>thresholds</Code>.</>,
+                    <>In the <Code>guidance</Code> of each section, give the reason in plain words and its sources. If no source settles a rule or a part of it, say so with <Code>our_reading</Code>. The Methodology page then marks it for readers.</>,
                 ]} />
             </Section>
 
@@ -58,6 +59,7 @@ export function MethodologyContributing() {
                 <CodeBlock label="Running the compliance tests">{`npm --workspace=packages/core run build
 npm --workspace=apps/web run test -- src/lib/__tests__/zmcs_compliance.test.ts`}</CodeBlock>
                 <p>They check that the config is valid, that the test profile owes Zakat, and that the calculator does not crash.</p>
+                <p>Then add the expected amounts, from the scholar&apos;s rulings and not from your config, to <Code>packages/core/src/__tests__/methodologyRulebook.ts</Code>. The tests fail until it covers the new method.</p>
                 <p>Run <Code>npm run dev</Code> to open the site on your computer. Your method is in the list of methods.</p>
             </Section>
 

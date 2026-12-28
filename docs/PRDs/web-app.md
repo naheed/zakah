@@ -11,7 +11,7 @@
 
 The ZakatFlow web application serves **modern Muslim households and individuals** who want a calm, private, auditable workspace to complete their annual Zakat obligation — especially when their wealth spans investments, retirement plans, real estate, metals, crypto, trusts, or a business.
 
-It also serves **scholars and community leaders** who want to inspect, compare, and audit how eight methodologies behave on a concrete family portfolio before recommending a tool to their congregation.
+It also serves **scholars and community leaders** who want to inspect, compare, and audit how nine methodologies behave on a concrete family portfolio before recommending a tool to their congregation.
 
 ---
 
@@ -48,7 +48,7 @@ Every major product decision on `zakatflow.org` traces directly to the **"Even O
 
 | Web Product Decision | Driving Principle | Trade-Off We Accepted |
 | :--- | :--- | :--- |
-| **8 full methodologies + progressive disclosure across 10+ asset classes + review-before-apply AI uploads** | **P1:** Scholarly fidelity *even over* effortless simplicity | More steps for complex portfolios and an explicit review step after uploads, rather than silently guessing or hiding valid scholarly differences. |
+| **Nine full methodologies + progressive disclosure across 10+ asset classes + review-before-apply AI uploads** | **P1:** Scholarly fidelity *even over* effortless simplicity | More steps for complex portfolios and an explicit review step after uploads, rather than silently guessing or hiding valid scholarly differences. |
 | **Sankey conservation chart, inline scholarly explanations, and neutral side-by-side comparisons** | **P2:** Neutral transparency *even over* conversion & optimization framing | No "lowest Zakat" badges, no playful gamification, and no embedded donation checkout — prioritizing spiritual integrity over growth hooks. |
 | **No login wall (browser Guest Vault), Privacy Shield blur mode, and immediate PDF disposal** | **P3:** Data minimization & anonymous entry *even over* rich personalization | Fewer registered accounts and no stored original statements for re-parsing later, in exchange for immediate trust and low-friction anonymous entry. |
 | **Two-tier cloud encryption: Managed default + Sovereign 12-word phrase opt-in** | **P4:** Recoverable safety *even over* mandatory zero-knowledge purity | Rather than forcing every family to manage a seed phrase (risking permanent data loss), Managed mode enables account recovery while encrypting data in the browser; privacy maximalists opt into Sovereign mode. |
