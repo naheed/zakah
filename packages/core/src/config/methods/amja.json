@@ -6,6 +6,7 @@
     "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official (based on AMJA fatwas)",
     "description": "Based on separate fatwas of AMJA's scholars, whose answers differ on some points: what you could withdraw from a retirement account, only the dividends of long-term shares, no jewelry in ordinary use, and only debts that are due now. Where they have not answered, we use our own readings.",
+    "follows": "organization",
     "ui_label": "AMJA Standard",
     "ui_summary": "From fatwas of the Assembly of Muslim Jurists of America. Long-term shares and jewelry are left out.",
     "tooltip": "Based on separate fatwas of AMJA's scholars, not on one joint resolution.",

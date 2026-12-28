@@ -15,11 +15,11 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { useId } from "react";
+import { type ReactNode, useId } from "react";
 import { type Madhab, ZAKAT_PRESETS, DEFAULT_CONFIG } from "@zakatflow/core";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { METHODS } from "@/lib/methods";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { METHOD_KINDS } from "@/lib/methods";
 
 interface MethodPickerProps {
   value: Madhab;
@@ -32,6 +32,18 @@ export const getMethodSummary = (method: Madhab) => {
   return ui_summary ?? description;
 };
 
+/** Every method under the kind it belongs to: a scholar, an organization or a classical school */
+export function MethodKinds({ children }: { children: (method: Madhab) => ReactNode }) {
+  const id = useId();
+  return METHOD_KINDS.map(({ title, description, methods }, index) => (
+    <div key={title} role="group" aria-labelledby={`${id}-${index}`} className="pt-4">
+      <h3 id={`${id}-${index}`} className="font-semibold text-foreground">{title}</h3>
+      <p className="text-sm text-muted-foreground">{description}</p>
+      {methods.map(children)}
+    </div>
+  ));
+}
+
 /** Every method, with what sets it apart */
 export function MethodPicker({ value, onChange }: MethodPickerProps) {
   const id = useId();
@@ -39,10 +51,10 @@ export function MethodPicker({ value, onChange }: MethodPickerProps) {
     <div className="space-y-2">
       <h2 id={id} className="font-semibold text-foreground">Method</h2>
       <p className="text-muted-foreground">
-        Scholars differ on some amounts. Choose the scholar or school you follow. You can compare them in the result.
+        Scholars differ on some amounts. Choose the scholar, organization or school you follow. You can compare them in the result.
       </p>
       <RadioGroup aria-labelledby={id} value={value} onValueChange={(method) => onChange(method as Madhab)} className="gap-0">
-        {METHODS.map((method) => (
+        <MethodKinds>{(method) => (
           <label key={method} htmlFor={method} className="flex min-h-14 cursor-pointer items-start gap-4 border-b border-border py-3">
             <RadioGroupItem value={method} id={method} className="mt-1 shrink-0" aria-labelledby={`${method}-name`} aria-describedby={`${method}-summary`} />
             <span>
@@ -50,10 +62,20 @@ export function MethodPicker({ value, onChange }: MethodPickerProps) {
               <span id={`${method}-summary`} className="block text-sm text-muted-foreground">{getMethodSummary(method)}</span>
             </span>
           </label>
-        ))}
+        )}</MethodKinds>
       </RadioGroup>
     </div>
   );
+}
+
+/** The options of a select, under the kind they belong to */
+export function MethodOptions() {
+  return METHOD_KINDS.map(({ title, methods }) => (
+    <SelectGroup key={title}>
+      <SelectLabel>{title}</SelectLabel>
+      {methods.map((method) => <SelectItem key={method} value={method}>{getMethodName(method)}</SelectItem>)}
+    </SelectGroup>
+  ));
 }
 
 /** The same choice where there is no room for the list */
@@ -62,7 +84,7 @@ export function MethodSelect({ value, onChange }: MethodPickerProps) {
     <Select value={value} onValueChange={(method) => onChange(method as Madhab)}>
       <SelectTrigger aria-label="Method" className="h-12 bg-card"><SelectValue /></SelectTrigger>
       <SelectContent>
-        {METHODS.map((method) => <SelectItem key={method} value={method}>{getMethodName(method)}</SelectItem>)}
+        <MethodOptions />
       </SelectContent>
     </Select>
   );

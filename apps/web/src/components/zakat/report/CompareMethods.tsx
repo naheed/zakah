@@ -21,7 +21,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useMetalPrices } from "@/hooks/useMetalPrices";
 import { compareMethods, isMissingAmounts } from "@/lib/compareMethods";
 import { getDebtConditions } from "@/lib/reportRows";
-import { getMethodName, getMethodSummary } from "../MethodPicker";
+import { getMethodName, getMethodSummary, MethodKinds } from "../MethodPicker";
 
 interface CompareMethodsProps {
   data: ZakatFormData;
@@ -32,14 +32,14 @@ interface CompareMethodsProps {
 /** The Zakat due with each method. Choosing one changes the report. */
 export function CompareMethods({ data, onChange, format }: CompareMethodsProps) {
   const { goldPrice, silverPrice } = useMetalPrices();
-  const results = useMemo(() => compareMethods(data, silverPrice, goldPrice), [data, silverPrice, goldPrice]);
+  const due = useMemo(() => new Map(compareMethods(data, silverPrice, goldPrice).map(({ method, zakatDue }) => [method, zakatDue])), [data, silverPrice, goldPrice]);
   const isIncomplete = useMemo(() => isMissingAmounts(data), [data]);
 
   return (
     <section className="space-y-2">
       <h2 id="compare-methods" className="text-lg font-semibold text-foreground">Compare methods</h2>
       <p className="text-muted-foreground">
-        Follow the scholar or school you trust, not the lowest amount. Choosing another method changes this report.
+        Follow the scholar, organization or school you trust, not the lowest amount. Choosing another method changes this report.
       </p>
       {isIncomplete && (
         <p className="text-muted-foreground">
@@ -47,7 +47,7 @@ export function CompareMethods({ data, onChange, format }: CompareMethodsProps) 
         </p>
       )}
       <RadioGroup aria-labelledby="compare-methods" value={data.madhab} onValueChange={(method) => onChange(method as Madhab)} className="gap-0">
-        {results.map(({ method, zakatDue }) => (
+        <MethodKinds>{(method) => (
           <label key={method} htmlFor={`compare-${method}`} className="flex min-h-14 cursor-pointer items-start gap-4 border-b border-border py-3">
             <RadioGroupItem value={method} id={`compare-${method}`} className="mt-1 shrink-0" aria-labelledby={`compare-${method}-name compare-${method}-due`} aria-describedby={`compare-${method}-summary`} />
             <span className="flex-1">
@@ -55,9 +55,9 @@ export function CompareMethods({ data, onChange, format }: CompareMethodsProps) 
               <span id={`compare-${method}-summary`} className="block text-sm text-muted-foreground">{getMethodSummary(method)}</span>
               {getDebtConditions(data, ZAKAT_PRESETS[method]).map((text) => <span key={text} className="mt-1 block text-sm text-foreground">{text}</span>)}
             </span>
-            <span id={`compare-${method}-due`} className="tabular-nums text-foreground">{format(zakatDue)}</span>
+            <span id={`compare-${method}-due`} className="tabular-nums text-foreground">{format(due.get(method)!)}</span>
           </label>
-        ))}
+        )}</MethodKinds>
       </RadioGroup>
     </section>
   );

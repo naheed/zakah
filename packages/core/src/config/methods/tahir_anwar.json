@@ -6,6 +6,7 @@
     "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official (based on Imam Tahir Anwar teachings)",
     "description": "From talks by Imam Tahir Anwar, with Hanafi sources and our own readings where he has not spoken. The full retirement balance counts at any age, jewelry counts, shares count at market value, and only debts due this month are taken off.",
+    "follows": "scholar",
     "ui_label": "Imam Tahir Anwar",
     "ui_summary": "Hanafi. Your full retirement balance counts at any age. Jewelry counts.",
     "tier": "official",

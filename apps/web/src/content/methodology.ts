@@ -26,7 +26,7 @@ interface Item { label: string; text: string }
 
 export const header = {
     title: "Methodology and sources",
-    intro: "What each method counts, why, and the sources behind it. The methods follow classical schools of law (madhabs) and contemporary scholars.",
+    intro: "What each method counts, why, and the sources behind it. Some methods follow one modern scholar or an organization. Others follow the general position of a classical school (madhhab).",
     boundary: "ZakatFlow calculates by published scholarly methods. It doesn't give fatwas. Ask a qualified scholar about your own situation.",
 };
 

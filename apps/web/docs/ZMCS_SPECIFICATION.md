@@ -107,6 +107,7 @@ Describes the configuration file itself. Required for versioning, attribution, a
 | `zmcs_version` | string | Yes | ZMCS schema version targeted (e.g., `1.4.0`; earlier `1.x` configs remain fully compatible). |
 | `author` | string | Yes | Scholar, organization, or author name. |
 | `description` | string | Yes | Brief summary of the methodology's approach. |
+| `follows` | `"scholar"` \| `"organization"` \| `"school"` | No | **v1.4.0**: Whose rulings the methodology follows: one named scholar, an organization that publishes rulings or guidance, or the general position of a classical school. Products group the methodologies by it. It changes no amount. |
 | `ui_label` | string | No | Short label for UI dropdowns. |
 | `ui_summary` | string | No | **v1.3.0**: One line for the list of methodologies: what sets this one apart. Falls back to `description`. |
 | `notes` | string[] | No | **v1.3.0**: For the people who maintain the config: further sources, limits and open questions. No product shows them. |

@@ -6,6 +6,7 @@
     "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official",
     "description": "The Hanafi school, with answers of today's Hanafi scholars and our own readings for modern assets. Jewelry counts, long-term shares count at 25%, rental REITs count only on their dividends, the full vested retirement balance counts, and debts are taken off, with 12 months of payments for a long loan.",
+    "follows": "school",
     "ui_label": "Hanafi",
     "ui_summary": "Jewelry counts. 25% of long-term shares. 12 months of mortgage and student loan payments are taken off.",
     "tier": "official",
