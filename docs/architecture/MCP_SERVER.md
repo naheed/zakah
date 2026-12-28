@@ -79,7 +79,7 @@ Every tool validates inputs strictly with Zod (`src/tools/financial_input.ts` re
 | `list_methodologies`, `get_nisab_info` | `tools/discovery.ts`, `nisab_details.ts` | Lists presets with their main rules and sources, and returns methodology-specific gold/silver Nisab thresholds (`NisabCard`). |
 | `get_agent_protocol` | `tools/agent_protocol.ts` | Returns a methodology's published rules and scholarly basis from its `@zakatflow/core` preset, and names the sections with no recorded basis. It leaves out behavioral instructions, which app directories do not allow in tool results. |
 | `get_market_prices` | `tools/market.ts` | Fetches daily gold/silver spot prices from Supabase `nisab_values` (cached 1 hour), falling back transparently to built-in reference prices if unreachable. |
-| `create_report_link` | `tools/reporting.ts`, `report_link.ts` | Makes a shareable `zakatflow.org` link from basic totals (cash, gold, silver, stocks, retirement, debts due now). The link carries the figures, encrypted. See [Report links](#report-links). |
+| `create_report_link` | `tools/reporting.ts`, `report_link.ts` | Makes a shareable `zakatflow.org` link from a guided session or from any amounts that `calculate_zakat` takes. Its fields come from the shared `financialFields`, so a new amount is never missing. The link carries the figures, encrypted. See [Report links](#report-links). |
 | `view_legal` | `tools/legal.ts` | Returns concise Privacy Policy and Terms of Service summaries with links to `zakatflow.org`. |
 | `delete_my_data` | `tools/delete_data.ts` | Registered **only** when persistent gateway storage (`MCP_GATEWAY_SECRET`) is configured. |
 

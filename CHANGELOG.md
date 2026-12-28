@@ -2,6 +2,68 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Ranges in pounds] - 2026-12-28
+
+### Fixed
+- **Pasted notes in ChatGPT and Claude**: "Between £10k and £15k in savings" was read as two balances, £25,000 in all. The tools now ask which amount to use, as they do for "$10k to $15k". The same goes for ranges written with "pounds" or "dollars" after each number.
+
+## [529 plans from statements and linked banks] - 2026-12-28
+
+### Fixed
+- **529 plans**: The calculator now fills in the 529 box when you upload the statement of a 529 plan or link its account. It used to count the balance as ordinary investments. If you saved a 529 plan before, upload its statement or link the account again, and check that the balance is in the 529 box.
+
+## [The UK method and pounds in the chat apps] - 2026-12-28
+
+### Added
+- **UK method in ChatGPT and Claude**: The chat apps can calculate with the UK method, which is based on NZF's published guidance. It takes pensions by type of fund, ISAs, monthly student loan repayments and money owed to a business for services.
+- **`currency`**: The chat tools take amounts in dollars or pounds, and use gold and silver prices in the same currency for the nisab. The cards and the report show that currency. Nothing is converted.
+
+### Changed
+- **No silent dollars**: An answer says when dollars were assumed. With the UK method or a UK pension, the tools ask for the currency instead of assuming it.
+- **Amounts a method has no rule for**: The result names them and calls the total a subtotal.
+- **Notes in pounds**: Reading pasted notes understands pounds, ISAs and workplace pensions, and "2 pounds of gold" is not read as money.
+
+## [Scholars and schools in the chat apps] - 2026-12-28
+
+### Added
+- **`follows` in `list_methodologies`**: Says whether each method follows a scholar, an organization or a classical school, so an assistant can list them in those groups. No amount changes.
+
+## [Current Hanafi amount in the Claude demo video] - 2026-12-28
+
+### Fixed
+- **Claude demo video**: The comparison showed $1,750 for Hanafi. It now shows $1,000, the amount that the chat server has returned for the same balances since version 1.5.0.
+
+## [Methods by whose rulings they follow] - 2026-12-28
+
+### Added
+- **Scholars, organizations and classical schools**: The website lists the methods in three groups, so you can tell a scholar's own rulings from the general position of a school such as Hanafi or Shafi'i. No amount changes.
+- **`meta.follows` in ZMCS**: An optional field that says whether a config follows a `scholar`, an `organization` or a `school`. The groups come from it.
+
+### Fixed
+- **Old counts**: The engineering design document still listed eight methods and left out the UK one.
+
+## [Methodology pages] - 2026-12-28
+
+### Added
+- **Comparison of the methods**: The Methodology page now shows what each method says about the nisab, long-term shares, real estate funds, retirement accounts, 529 plans, land, crypto and debts. The text comes from the rules that the calculator uses, so the two can't differ.
+- **Our reading**: Each section says which part of a rule no published source settles, and for which methods. You can also open all the reasons and sources of a method at once.
+- **Hanbali rulings**: The Jurisprudence page has a section on the Hanbali school.
+
+### Changed
+- **Methodology and Jurisprudence pages**: Shorter text in plain words, with the sources added this month. The Jurisprudence page says which questions still wait for a scholar.
+
+### Fixed
+- **Old rulings**: The Methodology page gave some rules as they were before the last updates of the methods. The README, the jurisprudence document and the ZMCS specification did too, and left out the UK method in places.
+
+## [Reports that match the chat] - 2026-12-28
+
+### Fixed
+- **Report links from ChatGPT and Claude**: `create_report_link` takes every amount that an estimate takes, such as jewelry, crypto and a mortgage payment, and a chosen nisab. It used to take only the basic balances, so a shared report could show a different total from the chat.
+
+### Added
+- **Reports from a step-by-step session**: `create_report_link` takes a `sessionId` and reads the balances and the method from the session. It makes no link while an amount might be counted twice.
+- **What a report includes**: The reply gives the total and the amounts in the report. For a session it also names what was skipped or not asked.
+
 ## [Clearer step-by-step tool in ChatGPT and Claude] - 2026-12-28
 
 ### Fixed

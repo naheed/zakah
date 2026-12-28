@@ -20,13 +20,14 @@ import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { z } from "zod";
 import { calculateZakat, getOurReadings, ZAKAT_PRESETS } from "@zakatflow/core";
 import { describeNisabStandard, nisabDetails, nisabDetailsSchema } from './nisab_details.js';
-import { describePrices, getMetalPrices } from "../prices.js";
-import { breakdownSchema, differenceSchema, explainDifferences, explainResult, educationNote, pastYearsNote } from './explanation.js';
+import { DEFAULT_CURRENCY, describeCurrency, findMissingCurrency, formatMoney } from "../currency.js";
+import { describePrices, getMetalPrices, metalPricesSchema, toDollars } from "../prices.js";
+import { breakdownSchema, differenceSchema, explainDifferences, explainResult, educationNote, pastYearsNote, unassessedNote } from './explanation.js';
 import { describeAdjustments, describeInputs, reviewInputs, reviewSchema } from './review.js';
 import { WIDGET_URI } from "../widget/template.js";
 import { countEstimate, COUNTING_NOTICE } from "../analytics.js";
 import type { McpClientSource } from "./report_link.js";
-import { financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toFormData, treatmentNotes, INPUT_RULES } from "./financial_input.js";
+import { debtNotes, financialFields, findConflict, MADHAB_IDS, METHOD_LIST, NOT_ENDORSED, retirementAccessNote, toFormData, treatmentNotes, INPUT_RULES } from "./financial_input.js";
 
 // This tool has always called the combined balance `retirement`, and callers cache tool schemas.
 const { retirement_total: retirement, ...sharedFields } = financialFields;
@@ -50,7 +51,7 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
                     z.enum(MADHAB_IDS)
                 ).min(2).max(4)
                     .refine((ids) => new Set(ids).size === ids.length, "Choose different methodologies to compare")
-                    .describe("List of different methodology IDs to compare (2-4). Available: bradford, hanafi, shafii, maliki, hanbali, amja, qaradawi, tahir_anwar"),
+                    .describe(`List of different methodology IDs to compare (2-4). Available: ${METHOD_LIST}. ${NOT_ENDORSED}`),
 
                 ...sharedFields,
                 retirement,
@@ -81,11 +82,8 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
                         error: z.string().optional(),
                     })
                 ),
-                metalPrices: z.object({
-                    gold: z.number(),
-                    silver: z.number(),
-                    asOf: z.string().nullable(),
-                }),
+                metalPrices: metalPricesSchema,
+                currency: z.string().describe('ISO 4217 code of every amount in this result.'),
             },
             _meta: {
                 ui: {
@@ -99,12 +97,13 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
             const { methodologies, retirement: retirementTotal, ...shared } = params;
             const input = { ...shared, retirement_total: retirementTotal };
 
-            const conflict = findConflict(input, 'retirement');
+            const conflict = findConflict(input, 'retirement') ?? findMissingCurrency(input, methodologies);
             if (conflict) {
                 return { isError: true, content: [{ type: "text" as const, text: conflict }] };
             }
 
-            const prices = await getMetalPrices();
+            const prices = await getMetalPrices(input.currency);
+            const money = (value = 0) => formatMoney(value, input.currency, { digits: 3 });
 
             const methodNotes: string[] = [];
             const comparisons = methodologies.map((madhabId) => {
@@ -119,7 +118,11 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
 
                 const formData = toFormData(input, prices, madhabId);
                 const result = calculateZakat(formData, prices.silver, prices.gold);
-                methodNotes.push(...[pastYearsNote(input, formData, result), educationNote(input, formData)].filter((note) => note !== null));
+                const breakdown = explainResult(input, formData, result);
+                methodNotes.push(
+                    ...[unassessedNote(preset.meta.name, breakdown, input.currency), pastYearsNote(input, formData, result), educationNote(input, formData)].filter((note) => note !== null),
+                    ...debtNotes(formData),
+                );
 
                 return {
                     methodologyId: madhabId,
@@ -132,7 +135,7 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
                     nisab: result.nisab,
                     nisabDetails: nisabDetails(preset, result.nisab, prices, undefined, result.nisabStandard),
                     isAboveNisab: result.isAboveNisab,
-                    breakdown: explainResult(input, formData, result),
+                    breakdown,
                     ourReadings: getOurReadings(preset),
                     keyRules: {
                         passiveInvestmentRate: preset.assets?.investments?.passive_investments?.rate ?? 1.0,
@@ -149,11 +152,11 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
             const textLines = comparisons.map((c) => {
                 if ('error' in c && c.error) return `${c.methodologyId}: ${c.error}`;
                 return `${c.methodologyName}:
-  Zakat Due: $${c.zakatDue?.toLocaleString()}
-  Counted differently: ${c.breakdown ? describeAdjustments(review, c.breakdown) : 'unavailable'}
-  Total deducted: $${c.totalLiabilities?.toLocaleString()}
-  Net Zakatable: $${c.netZakatableWealth?.toLocaleString()}
-  Nisab: $${c.nisab?.toLocaleString()} (${c.keyRules ? describeNisabStandard(c.keyRules, ZAKAT_PRESETS[c.methodologyId]) : ''})
+  Zakat Due${c.breakdown?.unassessed ? ' (SUBTOTAL)' : ''}: ${money(c.zakatDue)}
+  Counted differently: ${c.breakdown ? describeAdjustments(review, c.breakdown, input.currency) : 'unavailable'}
+  Total deducted: ${money(c.totalLiabilities)}
+  Net Zakatable: ${money(c.netZakatableWealth)}
+  Nisab: ${money(c.nisab)} (${c.keyRules ? describeNisabStandard(c.keyRules, ZAKAT_PRESETS[c.methodologyId]) : ''})
   Investment Rate: ${((c.keyRules?.passiveInvestmentRate ?? 1) * 100)}%
   Liability Method: ${c.keyRules?.liabilityMethod}`;
             });
@@ -173,8 +176,8 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
                     meta: extra._meta,
                     input,
                     isTest: options.isTest,
-                    totalAssets: firstValid.totalAssets,
-                    zakatDue: firstValid.zakatDue,
+                    totalAssets: await toDollars(firstValid.totalAssets, prices),
+                    zakatDue: await toDollars(firstValid.zakatDue, prices),
                     isAboveNisab: firstValid.isAboveNisab ?? false,
                 });
             }
@@ -183,7 +186,7 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
                 content: [
                     {
                         type: "text" as const,
-                        text: `Methodology Comparison:\n\n${describeInputs(review)}\n\n${textLines.join('\n\n')}\n\nMetal Prices: ${describePrices(prices)}${notes.map((note) => `\n\n${note}`).join('')}\n\nNote: ZakatFlow provides calculations based on scholarly methodologies, not fatwas. Consult a qualified scholar for personal rulings.`
+                        text: `Methodology Comparison:\n${describeCurrency(input.currency)}\n\n${describeInputs(review, undefined, input.currency)}\n\n${textLines.join('\n\n')}\n\nMetal Prices: ${describePrices(prices)}${notes.map((note) => `\n\n${note}`).join('')}\n\nNote: ZakatFlow provides calculations based on scholarly methodologies, not fatwas. Consult a qualified scholar for personal rulings.`
                     }
                 ],
                 structuredContent: {
@@ -192,6 +195,7 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
                     differences: explainDifferences(comparisons),
                     review,
                     metalPrices: prices,
+                    currency: input.currency ?? DEFAULT_CURRENCY,
                 },
             };
         }

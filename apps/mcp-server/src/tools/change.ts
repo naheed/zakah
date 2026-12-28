@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { calculateZakat, ZAKAT_PRESETS } from '@zakatflow/core';
+import { currencyName, DEFAULT_CURRENCY, formatMoney } from '../currency.js';
 import type { MetalPrices } from '../prices.js';
 import { financialFields, findConflict, MADHAB_IDS, toFormData, type FinancialInput } from './financial_input.js';
 import { formatEntry, reviewInputs, type Review } from './review.js';
@@ -24,7 +25,6 @@ export const changeSchema = z.object({
 export type Change = z.infer<typeof changeSchema>;
 
 const cents = (value: number) => Math.round(value * 100);
-const usd = (value: number) => '$' + value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 function evaluate({ input, madhab, nisabStandard, prices }: EstimateBasis) {
     return calculateZakat(toFormData(input, prices, madhab, nisabStandard), prices.silver, prices.gold);
@@ -78,7 +78,7 @@ export function readEstimateRef(ref: string): EstimateBasis | null {
     const { madhab, nisab_standard, gold_price, silver_price, prices_as_of, due, ...input } = parsed.data;
     const basis = {
         input, madhab, nisabStandard: nisab_standard,
-        prices: { gold: gold_price, silver: silver_price, asOf: prices_as_of ?? null },
+        prices: { gold: gold_price, silver: silver_price, asOf: prices_as_of ?? null, currency: input.currency },
     };
     return !findConflict(input) && cents(evaluate(basis).zakatDue) === cents(due) ? basis : null;
 }
@@ -98,11 +98,11 @@ function changedAmounts(before: Review, after: Review): string[] {
     if (pairs.length === 2) {
         const delta = ({ from, to }: typeof pairs[number]) => cents(to?.value ?? 0) - cents(from?.value ?? 0);
         const plain = pairs.every(({ from, to }) =>
-            [from, to].every(entry => !entry || (entry.kind === 'asset' && entry.unit === 'usd')));
+            [from, to].every(entry => !entry || (entry.kind === 'asset' && !entry.unit.endsWith('_per_month') && entry.unit !== 'grams')));
         if (plain && delta(pairs[0]) === -delta(pairs[1])) {
             const [source, target] = delta(pairs[0]) < 0 ? pairs : [pairs[1], pairs[0]];
             const label = ({ from, to }: typeof pairs[number]) => (from ?? to)!.label;
-            return [`${formatEntry({ value: delta(target) / 100, unit: 'usd' })} moved from ${label(source)} to ${label(target)}`];
+            return [`${formatEntry({ value: delta(target) / 100, unit: (target.from ?? target.to)!.unit })} moved from ${label(source)} to ${label(target)}`];
         }
     }
     return pairs.map(({ from, to }) => {
@@ -130,6 +130,13 @@ function changedAnswers(before: Review, after: Review): string[] {
 
 /** Compares two estimates that the server calculated itself. Every cause is listed, never ranked. */
 export function explainChange(before: EstimateBasis, after: EstimateBasis): Change {
+    const [earlier, current] = [before, after].map(({ input }) => input.currency ?? DEFAULT_CURRENCY);
+    if (earlier !== current) {
+        return {
+            verified: false, changed: [`Currency: ${currencyName(earlier)} to ${currencyName(current)}`],
+            notes: ['The two estimates are in different currencies, so no difference is shown.'],
+        };
+    }
     const from = evaluate(before), to = evaluate(after);
     const changed = [
         ...changedAmounts(reviewInputs(before.input), reviewInputs(after.input)),
@@ -143,7 +150,7 @@ export function explainChange(before: EstimateBasis, after: EstimateBasis): Chan
     if (before.input.bad_debt_recovered && after.input.bad_debt_recovered && years(before) !== years(after)) {
         changed.push(`Years the repaid debt was owed: ${years(before)} to ${years(after)}`);
     }
-    const growth = ({ input }: EstimateBasis) => input.plan_529_growth === undefined ? 'not given' : formatEntry({ value: input.plan_529_growth, unit: 'usd' });
+    const growth = ({ input }: EstimateBasis) => input.plan_529_growth === undefined ? 'not given' : formatMoney(input.plan_529_growth, input.currency);
     if (before.input.plan_529_balance && after.input.plan_529_balance && growth(before) !== growth(after)) {
         changed.push(`Growth in the 529 plan: ${growth(before)} to ${growth(after)}`);
     }
@@ -181,11 +188,12 @@ export const UNVERIFIED: Change = {
 };
 
 /** The same facts as the card, for clients that show or pass on only the text. */
-export function describeChange({ verified, previousZakatDue, zakatChange, changed, notes }: Change, zakatDue: number): string {
+export function describeChange({ verified, previousZakatDue, zakatChange, changed, notes }: Change, zakatDue: number, currency?: string): string {
+    const show = (value: number) => formatMoney(value, currency, { fixed: true });
     const sign = zakatChange ? (zakatChange > 0 ? '+' : '−') : '';
     return [
         'This result is current. It replaces the earlier one.',
-        ...(verified ? [`Earlier: ${usd(previousZakatDue!)}. Now: ${usd(zakatDue)}. Difference: ${zakatChange ? sign + usd(Math.abs(zakatChange)) : 'none'}.`] : []),
+        ...(verified ? [`Earlier: ${show(previousZakatDue!)}. Now: ${show(zakatDue)}. Difference: ${zakatChange ? sign + show(Math.abs(zakatChange)) : 'none'}.`] : []),
         ...changed.map(line => `- ${line}`),
         ...notes,
     ].join('\n');

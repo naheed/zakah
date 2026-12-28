@@ -1,6 +1,6 @@
 # Guided session coverage
 
-How each amount that `calculate_zakat` accepts is entered in a guided session (`start_session`, `add_asset`). The session converts amounts with the same `toFormData` function as the direct tools, so there is no second calculation. `guided_session.test.ts` compares every field with a direct calculation under all eight methods, and fails if a field is missing from this page.
+How each amount that `calculate_zakat` accepts is entered in a guided session (`start_session`, `add_asset`). The session converts amounts with the same `toFormData` function as the direct tools, so there is no second calculation. `guided_session.test.ts` compares every field with a direct calculation under every method, and fails if a field is missing from this page.
 
 <img src="../images/guided-session.png" alt="Session card listing cash, gold, stocks, active trading and cryptocurrency, with $2,500 of gold jewelry listed apart as not in the subtotal yet, and a provisional subtotal of $1,050.00" width="480">
 
@@ -12,9 +12,11 @@ How each amount that `calculate_zakat` accepts is entered in a guided session (`
 - **Details** are everything else, entered under the `calculate_zakat` field name. They count in the subtotal, appear in `details`, and are edited one at a time.
 - **Either, not both.** Two ways to enter one holding are rejected. The earlier amount is kept.
 - **May already be inside.** The detail stays out of the subtotal, in `handoff`, until the user says whether it is part of the basic balance. `separateHolding: true` records that it is not. Setting the basic balance to what remains, with the same flag, records that it was.
-- **Changing a classification** uses `reclassify`. It moves an amount from `fromType` to `assetType` in one revision. It only moves assets in USD, because debts, monthly payments and weights are measured differently.
+- **Changing a classification** uses `reclassify`. It moves an amount from `fromType` to `assetType` in one revision. It only moves assets entered by value, because debts, monthly payments and weights are measured differently.
+- **One currency.** `currency` is set by `start_session` or with the first amount, and every amount in the session is in it. Nothing is converted, so an edit in another currency is refused and the earlier amounts are kept. Without it the session is in dollars and says that this was assumed. A method or a field made for another country asks for the currency instead.
 - **A correction** to an entered amount or the method returns `change`: the earlier subtotal, the difference and what changed. A first entry does not.
 - **The final estimate** always comes from `calculate_zakat`, using `calculationInput` from `finish`.
+- **A report** comes from `create_report_link` with the `sessionId`. It has every settled balance and shows the session's subtotal, and names what was skipped or not asked. While an amount may be a double count, no link is made.
 - Nothing is kept after the session expires.
 
 ## What comes next
@@ -32,6 +34,7 @@ How each amount that `calculate_zakat` accepts is entered in a guided session (`
 
 | Field | In a session | Related basic category |
 | --- | --- | --- |
+| `currency` | Set in `start_session`, or in `add_asset` with the first amount | |
 | `cash` | Basic: `cash` | |
 | `gold_value` | Basic: `gold` | |
 | `gold_grams` | Detail, in grams | Either this or `gold` |
@@ -55,6 +58,11 @@ How each amount that `calculate_zakat` accepts is entered in a guided session (`
 | `roth_ira_earnings` | Detail | Either this or `retirement` |
 | `traditional_ira` | Detail | Either this or `retirement` |
 | `four_oh_one_k` | Detail | Either this or `retirement` |
+| `pension_equity` | Detail | Either this or `retirement` |
+| `pension_shariah` | Detail | Either this or `retirement` |
+| `pension_property` | Detail | Either this or `retirement` |
+| `pension_mixed` | Detail | Either this or `retirement` |
+| `pension_fixed_income` | Detail | Either this or `retirement` |
 | `hsa_balance` | Detail | |
 | `plan_529_balance` | Detail | |
 | `plan_529_growth` | Not in a session. Send it to `calculate_zakat` with the finished amounts | |
@@ -66,6 +74,7 @@ How each amount that `calculate_zakat` accepts is entered in a guided session (`
 | `land_banking` | Detail | |
 | `rental_income` | Detail | May already be inside `cash` |
 | `business_cash` | Detail | May already be inside `cash` |
+| `business_service_receivables` | Detail | |
 | `business_inventory` | Detail | |
 | `illiquid_assets` | Detail | |
 | `livestock` | Detail | |

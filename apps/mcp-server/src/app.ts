@@ -40,7 +40,7 @@ import type { McpClientSource } from "./tools/report_link.js";
 const SERVER_INSTRUCTIONS =
     "Estimates, not fatwas. For vague help, offer once: share approximate balances or go step by step. Given amounts, calculate without a menu. Explain rules without calculating. Never assume a school. " +
     "Clarify passive vs active trading, wearable jewelry vs bullion, debt currently due. Ask if under 59½, never their exact age. " +
-    "Sessions take each amount under its own field. State only totals a tool returned. Do not recommend a method: a scholar can. Never ask about unmentioned debts. Unknown is not zero.";
+    "Session amounts go under their own field. Set currency. State only totals a tool returned. Do not recommend a method: a scholar can. Never ask about unmentioned debts. Unknown is not zero.";
 
 const DEFAULT_RATE_LIMIT_PER_MIN = 120;
 const RATE_WINDOW_MS = 60 * 1000;

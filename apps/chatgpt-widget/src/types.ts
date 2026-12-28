@@ -73,9 +73,11 @@ export interface SessionProgress {
     balances?: Record<SessionAsset['type'],number>;
     reviewedCategories?: SessionAsset['type'][];
     skippedCategories?: SessionAsset['type'][];
-    /** Counted amounts beyond the six categories. */
+    /** Amounts beyond the six categories. */
     details?: (Pick<Review['inputs'][number], 'label' | 'kind' | 'value' | 'unit'> & { field: string })[];
-    /** True while anything is unanswered, skipped or left out in handoff. */
+    /** Amounts that the method has no rule for. The subtotal leaves them out. */
+    unassessed?: {id: string; label: string; value: number}[];
+    /** True while anything is unanswered, skipped or left out. */
     provisional?: boolean;
     /** Amounts left out of the subtotal, by calculate_zakat field, because they may already be in a balance. */
     handoff?: { amounts: Record<string, number> };
@@ -110,7 +112,11 @@ export interface Breakdown {
     rate: number | null;
     rateOverrides?: {label: string; amount: number; rate: number}[];
     assumptions: string[];
+    /** Amounts the method has no rule for. They are left out of the total. */
+    unassessed?: {id: string; label: string; value: number}[];
 }
+
+export const isMonthly = (unit: string) => unit.endsWith('_per_month');
 
 export interface Difference {
     from: string;
@@ -131,7 +137,8 @@ export interface Review {
         label: string;
         kind: 'asset' | 'deduction';
         value: number;
-        unit: 'usd' | 'usd_per_month' | 'grams';
+        /** The currency in lowercase, such as 'usd' or 'gbp_per_month', or 'grams' */
+        unit: string;
         provenance?: 'unknown';
     }[];
     qualifiers: {id: 'over_59_half' | 'first_retirement_access_year'; value: boolean; basis: 'entered' | 'assumed'}[];

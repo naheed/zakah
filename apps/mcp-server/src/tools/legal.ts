@@ -60,7 +60,7 @@ const TERMS_SUMMARY = `# ZakatFlow Terms of Service Summary
 **Full terms:** https://zakatflow.org/terms
 
 ## Service Description
-ZakatFlow is a web-based tool that helps estimate Zakat obligations based on user-provided financial data. It supports 8 scholarly methodologies.
+ZakatFlow is a web-based tool that helps estimate Zakat obligations based on user-provided financial data. It supports several scholarly methodologies.
 
 ## Guidance, Not Advice
 **Important:** ZakatFlow does NOT provide financial, tax, legal, or religious advice — whether accessed via the web or an AI assistant. All calculations are for educational and informational purposes only.
@@ -72,7 +72,7 @@ We recommend you:
 
 ## AI Assistant Integration (§8)
 - **Financial Disclaimer**: The AI may help organize your financial information, but calculations use scholarly methodologies — not AI judgment
-- **Multi-Methodology**: Supporting 8 methodologies does not constitute endorsement of any one approach
+- **Multi-Methodology**: Supporting several methodologies does not constitute endorsement of any one approach
 - **Data Handling**: Our server processes inputs in memory and does not save the exact amounts to a database. It saves an anonymized usage record with rounded totals. Single calculations are discarded after the response, and step-by-step sessions expire 30 minutes after the last change. Anyone who has a report link can read the amounts in it, for 90 days or until it is turned off. A report opened on zakatflow.org while signed in, or before signing in, is saved to the ZakatFlow account, encrypted (see Privacy Policy §4a)
 - **Age Restriction**: 13+, or your AI assistant's minimum age if higher. Under 18 requires parental supervision
 - **Open Source**: AGPL v3 — inspect the code at github.com/naheed/zakah

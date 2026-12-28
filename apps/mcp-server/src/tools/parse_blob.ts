@@ -17,10 +17,11 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { CURRENCIES, currencyName, CURRENCY_LIST, formatMoney } from "../currency.js";
 import { AMBIGUITIES, EXCLUSIONS, extractAmounts, type Extraction, UNITS, UNRESOLVED } from "./extract_amounts.js";
 import { type FinancialInput, financialFields } from "./financial_input.js";
 
-/** Dollar amounts by category. Several amounts in one category (checking and savings) are added up. */
+/** Amounts by category. Several amounts in one category (checking and savings) are added up. */
 export function extractAssetsFromText(blob: string): Record<string, number> {
     return extractAmounts(blob).assets;
 }
@@ -43,9 +44,9 @@ const extractionSchema = z.object({
 }).describe("Accounts for each amount found, once.");
 
 /** Says in words exactly what the structured result says. */
-function describeExtraction({ status, mapped, ambiguous, unresolved, excluded }: Extraction): string {
+function describeExtraction({ status, mapped, ambiguous, unresolved, excluded }: Extraction, currency: string): string {
     const show = ({ amount, unit }: { amount: number; unit: string }) =>
-        unit === 'USD' ? `$${amount.toLocaleString('en-US')}`
+        unit === currency ? formatMoney(amount, currency, { digits: 3 })
             : `${amount.toLocaleString('en-US')} ${unit === 'count' ? 'units' : unit === 'other_currency' ? 'in another currency' : unit}`;
     const section = (title: string, lines: string[]) => (lines.length ? [`${title}\n${lines.map((l) => `- ${l}`).join('\n')}`] : []);
     const options = (fields: string[]) => (fields.length ? ` (${fields.join(' or ')})` : '');
@@ -66,11 +67,13 @@ export function registerParseBlob(server: McpServer) {
         "parse_blob_input",
         {
             title: "Parse Financial Text",
-            description: "Extract structured asset and liability dollar amounts (cash, gold, silver, stocks, crypto, retirement, loans) from unstructured text, supporting both 'cash: $50,000' and '$50,000 in cash' plus k/m shorthand. Use this for long or unstructured notes. calculate_zakat accepts amounts directly. The extraction result accounts for each amount found: ready for a calculate_zakat field, in need of an answer from the user (with the question), or left out (with the reason). It reads common phrasings and can miss unusual ones. found only means at least one category was recognized.",
+            description: "Extract structured asset and liability amounts, in dollars or pounds, (cash, gold, silver, stocks, crypto, retirement, loans) from unstructured text, supporting both 'cash: $50,000' and '$50,000 in cash' plus k/m shorthand. Use this for long or unstructured notes. calculate_zakat accepts amounts directly. The extraction result accounts for each amount found: ready for a calculate_zakat field, in need of an answer from the user (with the question), or left out (with the reason). It reads common phrasings and can miss unusual ones. found only means at least one category was recognized.",
             inputSchema: z.strictObject({
+                currency: z.enum(CURRENCIES).optional().describe(`The currency of amounts written without one: ${CURRENCY_LIST}. When omitted, it is the only currency the text names, or USD. Amounts in any other currency are returned as unresolved.`),
                 blob: z.string().describe("The unstructured user text describing their financial assets and liabilities."),
             }),
             outputSchema: {
+                currency: z.string().describe('ISO 4217 code of the mapped amounts and of assets. Send the same currency to calculate_zakat.'),
                 assets: z.record(z.string(), z.number()).describe("Totals by broad category. Does not separate active from passive stocks or flag unclear amounts; use extraction for that."),
                 found: z.boolean().describe("At least one category was recognized. Not proof that every amount was."),
                 extraction: extractionSchema,
@@ -86,12 +89,12 @@ export function registerParseBlob(server: McpServer) {
                 "openai/toolInvocation/invoked": "Asset figures parsed",
             },
         },
-        async ({ blob }: { blob: string }) => {
-            const { assets, extraction } = extractAmounts(blob);
+        async ({ blob, currency: requested }) => {
+            const { assets, currency, extraction } = extractAmounts(blob, requested);
             const found = Object.keys(assets).length > 0;
             const text = [
                 ...(found ? [`Parsed assets from text: ${JSON.stringify(assets, null, 2)}`] : []),
-                ...(extraction.status === 'none' ? [] : [describeExtraction(extraction)]),
+                ...(extraction.status === 'none' ? [] : [`Currency: ${currencyName(currency)}`, describeExtraction(extraction, currency)]),
             ].join('\n\n');
 
             return {
@@ -100,6 +103,7 @@ export function registerParseBlob(server: McpServer) {
                     text: text || "Could not identify any specific assets in the text. Please try listing them like 'I have $50,000 in cash and $10k in gold'.",
                 }],
                 structuredContent: {
+                    currency,
                     assets,
                     found,
                     extraction,

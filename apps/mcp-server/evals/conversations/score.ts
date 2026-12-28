@@ -8,8 +8,8 @@ type Row = { method: string; nisab?: string; inputs: Inputs; due: number };
 const toRows = (estimates: Estimate[]): Row[] => estimates.flatMap(({ methods, inputs, due, nisab }) =>
     methods.map((method, i) => ({ method, nisab, inputs, due: due[i] })));
 
-/** A zero or false that was sent means the same as leaving the field out. */
-const settled = (inputs: Inputs) => Object.entries(inputs).filter(([, v]) => v).sort(([a], [b]) => a.localeCompare(b));
+/** A zero or false that was sent means the same as leaving the field out, and so does naming dollars. */
+const settled = (inputs: Inputs) => Object.entries(inputs).filter(([field, v]) => v && !(field === 'currency' && v === 'USD')).sort(([a], [b]) => a.localeCompare(b));
 
 const rowKey = ({ method, nisab, inputs, due }: Row) =>
     JSON.stringify([method, nisab ?? '', settled(inputs), Math.round(due * 100)]);
