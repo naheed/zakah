@@ -81,7 +81,7 @@ None of these should start with a welcome message or a menu. Every one gives eno
 | `view_legal` | `true` | `false` | `false` | Returns static summaries of ZakatFlow's Privacy Policy or Terms of Service; no side effects. |
 | `parse_blob_input` | `true` | `false` | `false` | Pure regex/text extraction of dollar figures from user-supplied text in memory; no state changes or external calls. |
 | `start_session` | `false` | `false` | `false` | Allocates a new ephemeral in-memory session entry (30-min TTL, capped at 1,000 sessions); additive only and not destructive. |
-| `add_asset` | `false` | `false` | `false` | Reviews or updates a temporary session. Explicit edits check the latest revision. Changes to a category can be corrected during the session. |
+| `add_asset` | `false` | `false` | `false` | Changes or reads back a temporary in-memory session that expires 30 minutes after the last change. Every edit is checked against the latest revision and can be corrected during the session. It changes no saved user data. |
 
 The server also counts calls to every tool as daily totals: by tool and assistant, with whether the call failed, how long calls took in total, and a few signals such as a correction. The totals hold no user, conversation, method or amount, and are not part of any tool's result.
 
