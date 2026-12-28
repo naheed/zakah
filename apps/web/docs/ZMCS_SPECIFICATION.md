@@ -15,16 +15,19 @@ Any institution, scholar, or community can author a ZMCS configuration to fully 
 
 ## Supported Methodologies
 
+The [Methodology page](https://zakatflow.org/methodology) shows the reason and the sources of each rule, and what is ZakatFlow's reading.
+
 | ID | Name | Key Features |
 |----|------|-------------|
-| `bradford` | Sheikh Joe Bradford | 30% proxy, retirement exempt <59.5 (one-time post-tax on first access, 30% thereafter), jewelry zakatable, immediately-due debts, inactive land & LP principal exempt while held |
-| `amja` | AMJA (Assembly of Muslim Jurists of America) | Net-withdrawable retirement, stocks as exploited assets, jewelry exempt, currently-due debts only |
-| `tahir_anwar` | Imam Tahir Anwar (Hanafi) | Full retirement balance (strong ownership), jewelry zakatable, 100% investments, full debt deduction |
+| `bradford` | Sheikh Joe Bradford | 30% proxy, retirement exempt <59½ (net of tax in the first year of access, 30% thereafter), jewelry zakatable, this month's debts and living costs, inactive land and LP principal exempt while held, 529 plans on withdrawal |
+| `amja` | AMJA (Assembly of Muslim Jurists of America) | Gold Nisab, net-accessible retirement and 529 plans, dividends only on long-term shares, jewelry exempt, this month's debts and living costs |
+| `tahir_anwar` | Imam Tahir Anwar (Hanafi) | Full retirement balance, jewelry zakatable, 100% investments, this month's payments of long loans and living costs |
 | `qaradawi` | Dr. Al-Qaradawi (Fiqh al-Zakah) | Jewelry exempt (paying recommended), 30% proxy, **10% rental income** (agricultural analogy), net-accessible retirement, 12-month debts, gold Nisab |
-| `hanafi` | Hanafi Classical | Jewelry zakatable, full debt deduction, full vested retirement balance |
-| `shafii` | Shafi'i Classical | Jewelry exempt, NO debt deduction, full vested retirement balance |
-| `maliki` | Maliki Classical | Jewelry exempt, 12-month debts, commercial debt ring-fenced |
-| `hanbali` | Hanbali Classical | Jewelry exempt, full debt deduction |
+| `hanafi` | Hanafi | Jewelry zakatable, 25% proxy, REITs 0%, 12 months of loan payments, full vested retirement balance, gold Nisab for gold on its own |
+| `shafii` | Shafi'i | Gold Nisab, jewelry exempt, no debt deduction, 100% investments, full vested retirement balance |
+| `maliki` | Maliki | Gold Nisab, jewelry exempt, long-term shares, REITs and land count once when sold, personal loans count once repaid, 12 months of loan payments after surplus property, commercial debt ring-fenced |
+| `hanbali` | Hanbali | Jewelry exempt, 30% proxy, REITs 0%, net-accessible retirement, 12 months of loan payments |
+| `uk_nzf` | UK, based on NZF's published guidance (website only, not reviewed by NZF) | Jewelry zakatable, 25% proxy, REITs 15%, pensions by fund type, 12 months of loan payments only in hardship, gold Nisab for gold on its own |
 
 ---
 
@@ -227,7 +230,7 @@ The website and the chat apps only ask whether someone is over 59½. A methodolo
 | `"net_accessible"` | Balance minus taxes and penalties | AMJA, Al-Qaradawi, Maliki, Hanbali |
 | `"conditional_age"` | Exempt below age, then `post_threshold_method` | Sheikh Joe Bradford |
 | `"deferred_upon_access"` | Zakat only when withdrawn | Māl ḍimār strict view |
-| `"underlying_assets"` | **v1.2.0**: Zakatable share of what the fund holds, at any age, with no tax or penalty deducted | No built-in methodology yet |
+| `"underlying_assets"` | **v1.2.0**: Zakatable share of what the fund holds, at any age, with no tax or penalty deducted | UK NZF |
 | `"exempt"` | Fully exempt | N/A |
 
 #### Fund types (v1.2.0)
@@ -258,8 +261,8 @@ Optional. It covers the balance of plans that the person owns, such as a US 529 
 | `rental_property.income_rate_after_debts` | boolean | No | **v1.3.0**: Whether debts larger than the person's other wealth also reduce the rent taxed at `income_rate`. Defaults to `false`. |
 | `for_sale.zakatable` | boolean | Yes | Property for sale. Usually `true` (trade goods). |
 | `for_sale.rate` | number (0-1) | Yes | Rate on for-sale property. |
-| `land_banking.zakatable` | boolean | Yes | Inactive/undeveloped land held for appreciation. Usually `true` (Bradford: `false` — exempt annually, paid once upon sale). |
-| `land_banking.rate` | number (0-1) | Yes | Rate on land banking (`1.0` in majority views; `0.0` in Bradford). |
+| `land_banking.zakatable` | boolean | Yes | Inactive/undeveloped land held for appreciation. Usually `true` (Bradford, Maliki: `false` — counts once, upon sale). |
+| `land_banking.rate` | number (0-1) | Yes | Rate on land banking (`1.0` if it counts every year; `0.0` in Bradford and Maliki). |
 | `undecided.zakatable` | boolean | No | **v1.3.0**: Whether property counts while the owner has not decided about it. The calculator explains this rule, because it has no box for it. Omit `undecided` to leave it out until there is a firm intention to sell. |
 | `undecided.reference` | object | With `undecided` | `authority` and `url` of the ruling. |
 
@@ -321,9 +324,9 @@ Defines how debts are deducted from wealth.
 **Deduction Methods:**
 | Value | Description | Used By |
 |-------|-------------|---------|
-| `"full_deduction"` | All debts fully deductible | Hanafi, Hanbali, Imam Tahir Anwar |
+| `"full_deduction"` | Debts reduce the wealth that counts. `personal_debt.types` sets how much of each debt | Hanafi, Hanbali, Imam Tahir Anwar |
 | `"no_deduction"` | Debts do NOT reduce Zakat | Shafi'i |
-| `"12_month_rule"` | Debts due within coming year | Maliki, Al-Qaradawi |
+| `"12_month_rule"` | Debts due within coming year | Maliki, Al-Qaradawi, UK NZF |
 | `"current_due_only"` | Only currently due payments | Sheikh Joe Bradford, AMJA |
 
 **Per-Category Rule Values:**
@@ -448,6 +451,7 @@ Defines how debts are deducted from wealth.
 | **Maliki** | No | Khalil: personal adornment exempt |
 | **Hanbali** | No | Ibn Qudama: majority view |
 | **Al-Qaradawi** | No (recommended) | Exempt but paying is "safer" (Ahwat) |
+| **UK NZF** | Yes | NZF: gold and silver count, also if worn |
 
 ### Passive Investment Treatment
 | Methodology | Rate | Treatment | Basis |
@@ -470,6 +474,7 @@ Defines how debts are deducted from wealth.
 | **Al-Qaradawi** | Net accessible | $65,000 (accessible = zakatable) |
 | **Maliki/Hanbali** | Net accessible | $65,000 |
 | **Hanafi/Shafi'i** | Full balance | $100,000 |
+| **UK NZF** | Share by fund type | $15,000 to $100,000; $27,000 if the type is unknown |
 | **Imam Tahir Anwar** | Full balance | $100,000 |
 
 ### Rental Income Treatment (v1.0.1)
@@ -489,6 +494,7 @@ Defines how debts are deducted from wealth.
 | **Maliki** | 12-month rule | 12 months | Full balance | None |
 | **AMJA** | Current due only | This month only | Full balance | One month |
 | **Shafi'i** | No deduction | None | None | None |
+| **UK NZF** | 12-month rule, loans only in hardship | 12 months, without interest | Full balance | None |
 
 ---
 

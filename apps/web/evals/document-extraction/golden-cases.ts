@@ -192,6 +192,43 @@ Roth IRA ...2202
     },
   },
   {
+    id: "529-plan",
+    label: "529 plan (today's value by portfolio, not the contributions or earnings)",
+    extractionType: "financial_statement",
+    documentType: "college savings statement",
+    mimeType: "text/plain",
+    textContent: `Northwind College Savings
+529 Plan Quarterly Statement
+July 1 - September 30, 2026
+Account owner: Sam Rivers
+Account number: ****6120
+
+Total account value: $24,600.00
+
+Your portfolios
+- Target Enrollment 2036 Portfolio: $20,100.00
+- Principal Plus Interest Portfolio: $4,500.00
+
+Since you opened the account
+- Contributions: $18,000.00
+- Earnings: $7,800.00
+- Withdrawals: $1,200.00
+`,
+    expected: {
+      documentDate: "2026-09-30",
+      accountType: "EDUCATION_529",
+      accountId: "6120",
+      currency: "USD",
+      exactLineItems: true,
+      lineItems: [
+        { category: "EDUCATION_529", amount: 20100 },
+        { category: "EDUCATION_529", amount: 4500 },
+      ],
+      forbiddenAmounts: [24600, 18000, 7800, 1200],
+      legacyTotals: { educationSavings: 24600 },
+    },
+  },
+  {
     id: "mixed-assets-and-liabilities",
     label: "Mixed Assets & Liabilities (Roth, crypto, staked, metals, credit card)",
     extractionType: "financial_statement",

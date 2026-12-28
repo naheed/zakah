@@ -1,19 +1,21 @@
 # The Jurisprudence of Zakat: A Diachronic and Synchronic Analysis
 
-> **Canonical Reference Document**
-> This document serves as the authoritative scholarly source for ZakatFlow's methodology and educational content. All calculation rules and UI copy should align with the positions documented here.
+> **Background to the rules**
+> This document explains the scholarship behind ZakatFlow's methodologies. The rules themselves are in the [preset files](../../../packages/core/src/config/methods/), and the [Methodology page](https://zakatflow.org/methodology) shows them with their reasons and sources. If this document and a preset differ, the preset is what the calculator uses.
+>
+> ZakatFlow gives calculations based on published scholarship, not fatwas. Where it says "ZakatFlow's reading", no published source settles the rule. Please ask a scholar you trust about your own case.
 
 ---
 
 ## 1. Introduction: The Epistemological and Historical Framework
 
-The study of Zakat (obligatory almsgiving) within Islamic jurisprudence (Fiqh) represents a sophisticated intersection of theology, law, sociology, and economics. Unlike voluntary charity (Sadaqah), Zakat is a codified fiscal obligation characterized by:
+The study of Zakat (obligatory almsgiving) within Islamic jurisprudence (Fiqh) represents a sophisticated intersection of theology, law, sociology, and economics. Unlike voluntary charity (Sadaqah), Zakat is a defined obligation characterized by:
 
 - **Nisab**: Precise thresholds
 - **Hawl**: Defined cycles (lunar year)
 - **Asnaf**: Strictly delineated categories of beneficiaries
 
-This report provides an exhaustive analysis anchored in the primary texts of the four canonical Sunni schools:
+This document compares the rulings of the four Sunni schools, starting from their classical texts:
 
 | School | Primary Text | Author | Era |
 |--------|-------------|--------|-----|
@@ -34,10 +36,10 @@ Originating in Kufa, Iraq—a bustling cosmopolitan trade center—the Hanafi sc
 > **Hanafi Position**: *Dayn yamna' wujub al-Zakat* — Debt prevents the obligation of Zakat.
 
 **Reasoning (Al-Hidayah)**:
-- Zakat is a levy on "surplus" wealth (*Fadl*)
+- Zakat is due on "surplus" wealth (*Fadl*)
 - A debtor's ownership is "defective" (*Mulk Naqis*) because creditor rights are attached
 - Only debts demanded by humans prevent Zakat (not debts to God like expiations)
-- This transforms Zakat from a **gross asset tax** into a **net worth tax**
+- So Zakat falls on **net wealth**, not on everything a person holds
 
 **Modern Application: The 12-Month Rule**
 - Classical application would exempt millionaires with large mortgages
@@ -48,6 +50,8 @@ Originating in Kufa, Iraq—a bustling cosmopolitan trade center—the Hanafi sc
 - Future living costs are not yet a debt. What is left when the year ends counts, even if you plan to spend it later ([*Radd al-Muhtar* 2/262](https://shamela.ws/book/21613/918), [Mufti Ebrahim Desai](https://islamqa.org/hanafi/askimam/11164/how-much-zakat-should-i-pay-on-cash-before-i-was-a-muslim-if-cash-is-intended-for-future-use-do-i-still-have-to-pay-zakat-on-that-cash-2/))
 - SeekersGuidance (Ustadh Tabraze Azam) differs: known upcoming expenses may be deducted [for the next month, "yet not beyond that"](https://seekersguidance.org/answers/hanafi-fiqh/to-what-extent-can-i-deduct-my-upcoming-expenses-before-paying-my-zakat/)
 - ZakatFlow's Hanafi method deducts only bills that are already due
+
+**Gold on Its Own**: If gold is all the wealth that a person has, the gold Nisab (87.48g) applies. With any cash, silver or other Zakatable wealth, the silver Nisab (612.36g) applies ([Darul Uloom Deoband #41452](https://darulifta-deoband.com/home/en/zakat-charity/41452), *Radd al-Muhtar* 2/295-303).
 
 ### 2.3 Hawl Continuity
 
@@ -67,7 +71,7 @@ Originating in Kufa, Iraq—a bustling cosmopolitan trade center—the Hanafi sc
 
 **Evidence**: The hadith of the woman whose daughter wore two gold bangles ([Sunan Abu Dawud 1563](https://sunnah.com/abudawud:1563)). *Tabyin al-Haqa'iq* 1/277 and *Fath al-Qadir* 2/215, as cited by [Dorar](https://dorar.net/feqhia/2134).
 
-**Sociological Factor**: In Iraqi commercial centers, gold was a primary store of value. Taxing substance (gold/silver) rather than form prevents hoarding loopholes.
+**Sociological Factor**: In Iraqi commercial centers, gold was a primary store of value. Counting the metal, whatever its form, leaves no room to hoard it.
 
 ---
 
@@ -84,8 +88,7 @@ This is **unique to the Maliki school** and addresses the concept of "velocity o
 
 **Economic Logic**:
 - Muhtakir may have no cash to pay annual Zakat on paper gains
-- Taxing only upon realization prevents forced distress sales
-- Mirrors modern distinction between income tax and capital gains tax
+- Paying once it is sold means that nobody has to sell in distress
 
 **In ZakatFlow**: The Maliki preset leaves out long-term shares and land kept for its price to rise. What they are sold for counts as cash. Egypt's Dar al-Ifta applies the rule to [shares](https://www.dar-alifta.org/ar/fatwa/details/17585) and to [property](https://www.dar-alifta.org/ar/fatwa/details/12697). Shares that are traded, crypto and goods for sale count in full every year.
 
@@ -93,11 +96,11 @@ This is **unique to the Maliki school** and addresses the concept of "velocity o
 
 > **Maliki Position**: Debt deductible from **monetary assets** (gold, silver, trade goods) but NOT from agricultural produce or livestock.
 
-**Crucial Condition**: Debt can only be deducted if the debtor has **no other fixed assets** (house, furniture) to cover it. This prevents the wealthy from using debt as a tax shield.
+**Crucial Condition**: Debt can only be deducted if the debtor has **no other fixed assets** (house, furniture) to cover it. A wealthy person can then not use a debt to avoid Zakat.
 
 **Sources**: Imam Malik in the [Muwatta, book 17](https://barakah.life/hadith/muwatta/17): someone whose goods cover the debt pays Zakat on their cash. [Islamweb fatwa 493495](https://www.islamweb.net/en/fatwa/493495/how-to-calculate-zakat-on-trade-goods-taking-into-account-debts-and-high-profit-items) gives the same rule for exempt property beyond one's needs.
 
-**In ZakatFlow**: The calculator asks people to set such property against their debts first, and to enter only what is left. Of a long loan, it deducts the next 12 months of payments. That limit is ZakatFlow's reading. The school counts a debt whether it is due now or later (*Minah al-Jalil* 2/45, as cited by [Dar al-Ifta](https://www.dar-alifta.org/ar/fatwa/details/15928)).
+**In ZakatFlow**: The calculator asks people to set such property against their debts first, and to enter only what is left. Of a long loan, it deducts the next 12 months of payments. That limit is ZakatFlow's reading. How much of a long loan to deduct is an open question that we want to ask a Maliki scholar ([#364](https://github.com/naheed/zakah/issues/364)). The school counts a debt whether it is due now or later (*Minah al-Jalil* 2/45, as cited by [Dar al-Ifta](https://www.dar-alifta.org/ar/fatwa/details/15928)).
 
 ### 3.3 Jewelry
 
@@ -164,11 +167,11 @@ Heavy emphasis on **Niyyah (Intention)**. An asset is only zakatable as trade go
 
 ### 6.1 Ontology of Wealth
 
-| Model | Schools | Philosophy | Modern Parallel |
-|-------|---------|------------|-----------------|
-| **Net Worth** | Hanafi, Hanbali | Zakat as tax on solvency; protective of middle class | Net worth tax |
-| **Gross Assets** | Shafi'i | Zakat as ritual purification of matter; protects rights of poor | Gross asset tax |
-| **Velocity** | Maliki | Fast-moving wealth taxed annually; slow-moving taxed at exit | Income tax vs. capital gains |
+| Model | Schools | Idea |
+|-------|---------|------|
+| **Net wealth** | Hanafi, Hanbali | Zakat is due on what is left after debts |
+| **All wealth held** | Shafi'i | Zakat purifies the wealth itself, and is a right of the poor in it |
+| **Turnover** | Maliki | Goods that sell quickly count every year. Goods held for a price rise count once, when sold |
 
 ### 6.2 Comparative Matrix
 
@@ -193,6 +196,21 @@ Heavy emphasis on **Niyyah (Intention)**. An asset is only zakatable as trade go
 - Modern Hanafi: 12-month rule
 - Dr. Al-Qaradawi: he prefers [no difference](https://fiqh.islamonline.net/ضوابط-خصم-الدين-من-الزكاة/) between a debt due now and a deferred one. ZakatFlow applies the 12-month limit to his method as its own reading
 - Maliki condition: Debt covered by fixed assets first
+
+---
+
+### 6.4 Nisab in Each Methodology
+
+| Methodology | Default Nisab | Nisab during the year |
+|-------------|---------------|-----------------------|
+| Hanafi | 612.36g of silver; 87.48g of gold if gold is all the wealth | At the start and the end |
+| Imam Tahir Anwar | 612.36g of silver (ZakatFlow's reading) | At the start and the end |
+| UK, based on NZF's published guidance | 612.36g of silver; 87.48g of gold if gold is all the wealth ([NZF](https://nzf.org.uk/nisab/)) | No rule stated |
+| Sheikh Joe Bradford | 595g of silver ([source](https://joebradford.substack.com/p/nisab-the-minimum-wealth-threshold)) | All year |
+| Hanbali | 595g of silver, the lower of the two ([IslamQA 370380](https://islamqa.info/en/answers/370380)) | All year |
+| AMJA | 85g of gold ([fatwa 79050](https://www.amjaonline.org/fatwa/en/79050/how-much-is-the-nisab-for-zakat-now)) | All year |
+| Dr. Al-Qaradawi | 85g of gold, because silver lost its value ([*Fiqh al-Zakah*, Vol. 1, ch. 3](https://monzer.kahf.com/books/english/fiqhalzakah_vol1.pdf)) | All year |
+| Shafi'i, Maliki | 85g of gold | All year |
 
 ---
 
@@ -231,7 +249,7 @@ Heavy emphasis on **Niyyah (Intention)**. An asset is only zakatable as trade go
 
 ### The Scholarly Debate
 
-Retirement accounts present a novel challenge: they represent wealth that is technically owned but practically inaccessible without significant legal and financial barriers. ZakatFlow supports five distinct approaches via the ZMCS `retirement.zakatability` field.
+Retirement accounts present a novel challenge: they represent wealth that is technically owned but practically inaccessible without significant legal and financial barriers. The nine methodologies use four rules for them, set in the ZMCS `retirement.zakatability` field: the net accessible value, the full balance, an exemption by age, and a share by type of fund.
 
 ### 7.5.1 Sheikh Joe Bradford — Conditional Age Exemption
 
@@ -273,13 +291,13 @@ Net Accessible Value = Vested Balance × (1 - Tax Rate - Penalty Rate)
 Zakat Due = Net Accessible Value × 2.5%
 ```
 
-### 7.5.3 Imam Tahir Anwar — Full Balance (Strong Ownership / Hanafi)
+### 7.5.3 Imam Tahir Anwar — Full Balance
 
-> **Position**: The **full vested balance** is zakatable regardless of age or penalties, based on the Hanafi principle of strong ownership (Milk Tām).
+> **Position**: The **full vested balance** is zakatable regardless of age or penalties, because the account holder owns it completely (*Milk Tām*).
 
 **ZMCS Config**: `zakatability: 'full'`
 
-**Scholarly Basis (Hanafi / Zaytuna College)**:
+**Basis**: Imam Tahir Anwar teaches that the full amount counts ([talk](https://www.youtube.com/watch?v=ZNBkJzQ9MPs)). The written answer that ZakatFlow cites is by another Hanafi scholar, [Mufti Ebrahim Desai](https://islamqa.org/hanafi/askimam/81435/how-do-i-pay-zakat-on-my-401k-plan/).
 
 1. **Ownership is Complete**: The account holder is the legal owner of the full vested balance
 2. **Penalties are Irrelevant**: Government-imposed penalties do not negate the Shariah reality of ownership
@@ -292,11 +310,11 @@ Zakat Due = Full Vested Balance × 2.5%
 
 ### 7.5.4 Dr. Al-Qaradawi — Net Accessible Value
 
-> **Position**: Zakat is due on the **net accessible value** of retirement accounts. Funds that are legally withdrawable (even with penalties) are zakatable. Defined benefit pensions not yet paid out are exempt until distribution.
+> **Position**: Savings from work count once the employee can take possession of them. ZakatFlow applies this to a US retirement account as its **net accessible value**.
 
 **ZMCS Config**: `zakatability: 'net_accessible'`
 
-**Basis**: This is ZakatFlow's reading. We found no ruling of Dr. Al-Qaradawi on these accounts. The [IslamOnline page](https://fiqh.islamonline.net/en/zakah-on-retirement-accounts) that this document used to cite gives the answers of two other scholars:
+**Basis**: In *Fiqh al-Zakah* ([Vol. 1, on employees' end-of-service payments and savings](https://qaradawibooks.com/read-30-1)), Dr. Al-Qaradawi rules that such savings count once the employee can take them, and not while they are out of reach. We found no ruling of his on a 401(k) or an IRA. Deducting today's tax and penalty is ZakatFlow's reading. The [IslamOnline page](https://fiqh.islamonline.net/en/zakah-on-retirement-accounts) that this document used to cite gives the answers of two other scholars:
 
 1. **Dr. Muzammil Siddiqi**: Zakat is due on wealth "that one owns and has the freedom to use". Money that an employee puts in by choice counts. Money that an employer or a government policy takes counts once it can be withdrawn.
 2. **Dr. Abdul-Azeez Al-Qassar**: Pension money counts once it is in the person's possession.
@@ -309,14 +327,30 @@ Zakat Due = Full Vested Balance × 2.5%
 
 **Basis**:
 
-- SeekersGuidance, [Hanafi](https://seekersguidance.org/uncategorized/zakat-on-401kretirement-plans/) and [citing Al-Nawawi's *Minhaj*](https://seekersguidance.org/answers/zakat/should-i-pay-zakat-on-a-401k-retirement-plan/): Zakat falls due when the owner has full access, for every past year, and paying each year is advised. Penalties or taxes may be deducted for an early withdrawal or cancellation. ZakatFlow counts the balance every year, as advised. For the Shafi'i school this is the only source we have.
+- SeekersGuidance, [Hanafi](https://seekersguidance.org/answers/hanafi-fiqh/zakat-on-401kretirement-plans/) and [citing Al-Nawawi's *Minhaj*](https://seekersguidance.org/answers/zakat/should-i-pay-zakat-on-a-401k-retirement-plan/): Zakat falls due when the owner has full access, for every past year, and paying each year is advised. Penalties or taxes may be deducted for an early withdrawal or cancellation. ZakatFlow counts the balance every year, as advised.
 - Mufti Ebrahim Desai, [Hanafi](https://islamqa.org/hanafi/askimam/81435/how-do-i-pay-zakat-on-my-401k-plan/): the full vested balance, before penalties and taxes.
+- Shafi'i, for accounts that the owner controls: the [International Islamic Fiqh Academy, Resolution 143](https://iifa-aifi.org/en/32897.html), Jordan's [General Iftaa' Department, 3253 and 3320](https://www.aliftaa.jo/research-fatwa-english/3320/Zakah-on-Severance-Pay-Retirement-and-Savings-Compensation-), Malaysia's [Al-Kafi 2030](https://muftiwp.gov.my/ms/artikel/al-kafi-li-al-fatawi/6243) and Singapore's [MUIS fatwa on CPF savings](https://www.muis.gov.sg/resources/khutbah-and-religious-advice/fatwa/fatwa-on-cpf-savings--english/).
+- Shafi'i, for locked pensions: these bodies say that money which the owner can't reach or direct waits until it is received, with nothing due for past years. The calculator doesn't ask about this, so leave such a pension out.
 
 ### 7.5.6 Maliki and Hanbali: Net Accessible Value
 
-> ZakatFlow counts the **net accessible value** for these two schools. This is our reading. We found no published answer for them.
+> **Position**: An account that the owner can direct and draw from counts every year, at its **net accessible value**. A locked pension waits until it is received.
 
 **ZMCS Config**: `zakatability: 'net_accessible'`
+
+**Basis**:
+
+- **Both schools**: The [International Islamic Fiqh Academy, Resolution 143](https://iifa-aifi.org/en/32897.html), counts accounts that the owner controls every year, and exempts locked funds until they are received.
+- **Maliki**: [IslamWeb 115971](https://www.islamweb.net/ar/fatwa/115971) and the Fatwa Committee of Awqaf Abu Dhabi, citing *Al-Mudawwana*, on locked funds.
+- **Hanbali**: Dr. al-Ghufaili, [*Nawazil al-Zakah*, p. 281](https://shamela.ws/book/17354/251), [IslamQA 480](https://islamqa.info/en/answers/480) and [IslamWeb 362746](https://www.islamweb.net/ar/fatwa/362746), which is about US 401(k) accounts.
+
+Counting the account every year and also deducting today's tax and penalty is ZakatFlow's reading. No source that we found says both.
+
+### 7.5.7 UK, Based on NZF's Published Guidance: Share of the Fund
+
+> **Position**: A pension counts at any age for the Zakatable share of what its fund holds: 15% for property funds, up to 100%. If the type is unknown, 27% counts. No tax or penalty is deducted ([NZF, Pensions](https://nzf.org.uk/knowledge/pensions/)).
+
+**ZMCS Config**: `zakatability: 'underlying_assets'`. NZF has not reviewed this preset.
 
 ### ZakatFlow Implementation Summary
 
@@ -328,6 +362,8 @@ Zakat Due = Full Vested Balance × 2.5%
 | **Imam Tahir Anwar** | `full` | 100% of vested balance | 100% of vested balance | 100% |
 | **Hanafi and Shafi'i** | `full` | 100% of vested balance | 100% of vested balance | 100% |
 | **Maliki and Hanbali** | `net_accessible` | Net accessible | Net accessible | 100% (accessible) |
+
+| **UK NZF** | `underlying_assets` | Share by fund type | Share by fund type | Not a UK account |
 
 ### 529 College Savings Plans
 
@@ -357,6 +393,17 @@ The calculator asks for the full balance of plans that the person owns. The meth
 
 > **Majority Contemporary Position**: Cryptocurrency is analogous to either **currency (thaman)** or **trade goods (ʿurūḍ al-tijārah)**, depending on usage.
 
+### Sources in Each Methodology
+
+| Methodology | Source |
+|-------------|--------|
+| **Hanafi** | [Mufti Faraz Adam](https://darulfiqh.com/shariah-interpretations-of-bitcoin/), [Darul Iftaa Mahmudiyyah](https://askimam.org/public/question_detail/39399) |
+| **Shafi'i** | [Malaysia, Federal Territories](https://www.zakat.com.my/info-zakat/jenis-jenis-zakat/zakat-aset-digital/), [Selangor](https://www.zakatselangor.com.my/zakat-kripto/) |
+| **Hanbali** | IslamQA [505892](https://islamqa.info/ar/answers/505892) and [563461](https://islamqa.info/ar/answers/563461) |
+| **Sheikh Joe Bradford** | [Zakat on Cryptocurrency](https://joebradford.substack.com/p/zakat-on-cryptocurrency) |
+| **UK NZF** | [Zakat on Cryptocurrencies](https://nzf.org.uk/knowledge/zakat-on-cryptocurrencies/) |
+| **Maliki, AMJA, Dr. Al-Qaradawi, Imam Tahir Anwar** | We found no ruling on the Zakat of crypto. Counting it in full is ZakatFlow's reading |
+
 ### Payment Tokens (BTC, ETH, Stablecoins)
 
 **Ruling**: Treated as currency (thaman). Fully Zakatable at market value on your Zakat date.
@@ -382,7 +429,7 @@ The calculator asks for the full balance of plans that the person owns. The meth
 
 ### DeFi and Liquidity Pools
 
-**Majority View**: Zakatable on the **current redeemable value** of your position (accounting for impermanent loss).
+**Most methodologies**: Zakatable on the **current redeemable value** of your position (accounting for impermanent loss). This is ZakatFlow's reading. The rulings that we cite cover coins that are held or traded.
 
 **Sheikh Joe Bradford (*Simple Zakat Guide*, pp. 75–76 & Feb 2026 Crypto Guide)**: Liquidity pool (LP) tokens represent an ongoing project stake rather than liquid currency — the locked principal is **exempt annually while held** (`assets.crypto.liquidity_pool_rate: 0.0` in ZMCS `v1.1.0`), and Zakat is due only on yield/dividends when received and on gross proceeds when sold.
 
@@ -404,7 +451,7 @@ The calculator asks for the full balance of plans that the person owns. The meth
 
 ---
 
-## 7.7 The 30% Proxy for Passive Investments
+## 7.7 The Estimate for Long-Term Shares
 
 ### The Problem
 
@@ -418,19 +465,19 @@ AAOIFI Shari'ah Standard No. 35 (4/2/4) lets the zakatable share of a company be
 
 > **Proxy**: Sheikh Joe Bradford reports [a market survey](https://joebradford.net/zakat-on-stocks-and-investments-a-complete-guide-for-brokerage-accounts/) in which a typical public company's zakatable assets are **25% to 30%** of its market value. He uses 30%, above the average, as a buffer.
 
-**Bonds and Gold Funds**: The proxy covers shares only. ZakatFlow counts bonds, bond funds and funds that hold gold in full under every methodology.
+**Bonds and Gold Funds**: The estimate covers shares only. ZakatFlow counts bonds, bond funds and funds that hold gold in full under every methodology.
 
 | Methodology | Source for bonds |
 |-------------|------------------|
 | **Sheikh Joe Bradford** | ["The principal value of the bond is zakatable as a receivable."](https://joebradford.substack.com/p/how-to-calculate-your-zakat) |
 | **AMJA** | [Fatwa #77687](https://www.amjaonline.org/fatwa/en/77687/are-treasury-bonds-halal-how-do-you-pay-zakat-on-them): 2.5% of the original capital, not of the interest |
-| **Dr. Al-Qaradawi** | *Fiqh al-Zakah*, as summarized in [a journal article](https://ejournal.uin-malang.ac.id/index.php/jurisdictie/article/download/1734/pdf): 2.5% of the face value, not of the interest |
+| **Dr. Al-Qaradawi** | [*Fiqh al-Zakah*, Vol. 1, ch. 10](https://monzer.kahf.com/books/english/fiqhalzakah_vol1.pdf): a bond is a debt expected to be repaid, so Zakat is due on its principal, not on its interest |
 
 For gold funds, the full rate is ZakatFlow's reading of each methodology's own rule that investment gold counts in full. A fund of mining companies holds ordinary shares. None of these sources gives a rule for sukuk or mixed funds, so they follow the rule for shares.
 
 **Research Basis**: NZF analyzed the FTSE 100 with scholars and accountants. For 66 companies, the zakatable share was [below 25%](https://nzf.org.uk/knowledge/zakat-on-share-investments-determining-a-proxy-for-calculation/), so NZF uses 25%.
 
-**Dr. Al-Qaradawi**: We found no source in which he gives 30%. ZakatFlow applies it to his method as its own reading. [A summary of *Fiqh al-Zakah*](https://ejournal.uin-malang.ac.id/index.php/jurisdictie/article/download/1734/pdf) (pp. 75-78) says that he rejects treating industrial and trading companies differently.
+**Dr. Al-Qaradawi**: We found no source in which he gives 30%. ZakatFlow applies it to his method as its own reading. In [*Fiqh al-Zakah*](https://monzer.kahf.com/books/english/fiqhalzakah_vol1.pdf) (Arabic edition 1/525-529), trading companies pay 2.5% on their Zakatable assets and factories pay 10% of net profits. For a person who owns shares, he leans toward 2.5% of the market value.
 
 ### Implementation
 
@@ -448,11 +495,13 @@ Zakat = Market Value × 30% × 2.5% = 0.75% effective rate
 
 | Situation | Approach |
 |-----------|----------|
-| Diversified portfolio (ETFs, index funds) | 30% proxy |
+| Diversified portfolio (ETFs, index funds) | The estimate of your methodology |
 | Individual stock with published financials | Calculate from balance sheet |
-| Day trading positions | 100% market value (Mudir treatment) |
+| Day trading positions | 100% market value (*Mudir* treatment) |
 
-### Traditional School Position
+The estimate applies only to the methodologies that count a company's Zakatable assets: Sheikh Joe Bradford, Hanbali and Al-Qaradawi (30%), and Hanafi and UK NZF (25%). Shafi'i and Imam Tahir Anwar count the full value, AMJA counts the dividends, and Maliki counts shares when they are sold.
+
+### Each School's Position
 
 > Classical books don't mention shares, so each school's rule is applied by today's scholars.
 
@@ -460,6 +509,8 @@ Zakat = Market Value × 30% × 2.5% = 0.75% effective rate
 - **Hanbali**: Contemporary Saudi and Hanbali authorities hold that long-term investment shares are zakatable only on the company's underlying zakatable assets, while rental-property REIT buildings are exempt on principal with Zakat due on distributed rent ([Saudi ZATCA Individual Zakat Guide §3.6 & §3.8](https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Zakat_Individual.pdf), Ibn ʿUthaymīn *Majmūʿ al-Fatāwā* 18/199, Permanent Committee *Fatāwā al-Lajnah* 9/341, Dr. al-Ghufailī *Nawāzil al-Zakāh* pp. 175–184, [IslamQA #69912](https://islamqa.info/en/answers/69912), [IslamQA #338679](https://islamqa.info/ar/answers/338679), OIC IIFA Res. 28). When the figures are not known, Res. 28 counts only the dividends. The 30% estimate that ZakatFlow uses instead is its own reading. Rental REITs count at 0% on the property. A fund that buys property to sell is trade goods, at full value (Ibn ʿUthaymīn 18/226, quoted in IslamQA #338679).
 - **Maliki**: Shares held until their price rises count once, when sold ([Dar al-Ifta](https://www.dar-alifta.org/ar/fatwa/details/17585)).
 - **Shafi'i**: Southeast Asian Shafi'i state fatwa councils assess market value of shares at 100% ([Pejabat Mufti Wilayah Persekutuan 94th Meeting](https://www.zakat.com.my/info-zakat/jenis-jenis-zakat/zakat-saham/), [Lembaga Zakat Selangor](https://www.zakatselangor.com.my/zakat-pelaburan/), [Singapore MUIS](https://www.zakat.sg/types-of-zakat/zakat-on-shares/)). Middle Eastern Shafi'i authorities ([Jordan General Iftaa' Department #3279](https://www.aliftaa.jo/research-fatwas/3279), [Egypt Dar al-Ifta](https://www.dar-alifta.org/ar/fatwa/details/22181)) count the underlying zakatable assets and the profits (Jordan), or only the dividends of companies that do not trade (Egypt). ZakatFlow's Shafi'i preset follows the published Southeast Asian 100% view.
+
+**AMJA**: Its scholars have given more than one answer on shares that are kept. ZakatFlow follows the one that counts only the dividends. Which answer AMJA stands by is an open question ([#365](https://github.com/naheed/zakah/issues/365)).
 
 ---
 
@@ -485,7 +536,7 @@ Zakat = Market Value × 30% × 2.5% = 0.75% effective rate
 | Intent | Treatment |
 |--------|-----------|
 | **Immediate Sale (Flipping)** | 100% market value (Mudir) |
-| **Long-term Holding** | 30% proxy or company's Net Current Assets |
+| **Long-term Holding** | The rule of your methodology for long-term shares |
 
 **Note on Discount**: The 15% purchase discount creates instant gain. If you immediately sell ESPP shares, the entire proceeds are cash and Zakatable.
 
@@ -524,7 +575,7 @@ The employer's matching contribution is a conditional promise. Only upon vesting
 | **Personal Residence** | Exempt (Qunya) | 0% |
 | **Rental Income** | Income Only | 2.5% on net rent (10% under Al-Qaradawi) |
 | **Trade/Flipping** | Full Market Value | 2.5% annually |
-| **Land Banking/Speculation** | Full Market Value (Majority); Exempt while held / once upon sale (Bradford) | 2.5% annually (0% annually under Bradford) |
+| **Land Banking/Speculation** | Full market value in most methodologies; once, when sold, under Maliki and Bradford | 2.5% annually, or 2.5% once |
 
 ### Rental Property: The Scholarly Debate
 
@@ -538,9 +589,11 @@ Dr. Yusuf Al-Qaradawi agrees that the rental building itself is an exempt produc
 
 ### Land Banking and Speculation
 
-**Majority / NZF UK Position**: If land was purchased with the clear intention of selling for profit or capital appreciation, Zakat is due annually at 2.5% of its approximate sale price.
+**Most methodologies, including UK NZF**: If land was purchased with the clear intention of selling for profit or capital appreciation, Zakat is due annually at 2.5% of its approximate sale price.
 
 **Sheikh Joe Bradford (*Simple Zakat Guide*, p. 64)**: Inactive or undeveloped land held passively as a long-term investment (not actively marketed/flipped) is **exempt annually while held** (`land_banking: { zakatable: false, rate: 0.0 }` in Bradford's ZMCS config); Zakat is paid once on the net proceeds when sold. Active flipping/properties listed for sale (`for_sale`) remain zakatable annually at 100% of market value.
+
+**Maliki**: Land held until its price rises counts once, when it is sold ([Dar al-Ifta](https://www.dar-alifta.org/ar/fatwa/details/12697)).
 
 **Alternative Timing**: Some scholars permit deferring payment until the land is sold, then paying for all prior years based on each year's value.
 
@@ -559,7 +612,7 @@ Each methodology sets its own share for REITs (`reits_rate`), which can differ f
 | **Mortgage REITs** | Impermissible—avoid entirely (interest-based) |
 | **Dividends** | Add to cash holdings for Zakat calculation |
 
-**Source**: ZakatFinance.com, Islamic Finance Guru
+For Hanafi, Hanbali and UK NZF, the share for REITs is partly ZakatFlow's reading. See each school's position in section 7.7.
 
 ---
 
@@ -617,6 +670,8 @@ For **pass-through entities**, the Zakat obligation falls on individual owners (
 ### The Ownership Principle (Milk Tām)
 
 > **Classical Rule**: Zakat is only obligatory on wealth that is **fully owned**. Promises of future wealth, conditional grants, and assets under another's control do not meet this criterion.
+
+**Sources**: AMJA fatwas [22149](https://www.amjaonline.org/fatwa/en/22149/is-it-obligatory-to-pay-zakat-on-money-held-in-trust) and [3374](https://www.amjaonline.org/fatwa/en/3374/paying-zakat-on-trust-funds), [Sheikh Joe Bradford](https://joebradford.net/newsletter/zakat-on-retirement-accounts/), [SeekersGuidance (Hanafi)](https://seekersguidance.org/answers/hanafi-fiqh/who-pays-zakat-on-a-trust-fund-if-the-beneficiary-has-no-access-to-it/) and [NZF, on bare trusts](https://nzf.org.uk/knowledge/debts-owed-to-you/). They give the principle. Except for AMJA, applying it to each kind of US trust below is ZakatFlow's reading.
 
 ### Revocable Trusts (Living Trusts)
 
@@ -713,7 +768,7 @@ The Quran (9:60) specifies eight categories of eligible Zakat recipients:
 
 ## 9. Conclusion
 
-The analysis reveals Zakat jurisprudence is not monolithic but a vibrant conversation spanning centuries:
+The schools answer the same questions in different ways, each with its own evidence:
 
 - **Hanafi (Al-Hidayah)**: Pragmatic, solvency-based approach from Silk Road merchants
 - **Maliki (Mukhtasar Khalil)**: Sophisticated economic theory of liquidity and velocity
@@ -722,14 +777,21 @@ The analysis reveals Zakat jurisprudence is not monolithic but a vibrant convers
 
 Modern scholars build on these foundations to address contemporary instruments:
 
-- **Dr. Yusuf Al-Qaradawi**: The most comprehensive modern treatise (*Fiqh al-Zakah*), combining classical scholarship with progressive ijtihad
-- **Sheikh Joe Bradford**: Precautionary, balanced synthesis adapted for Western contexts
-- **AMJA**: Institutional standard balancing accessibility with practical barriers
-- **Imam Tahir Anwar**: Hanafi-leaning strong ownership approach
+- **Dr. Yusuf Al-Qaradawi**: The most comprehensive modern treatise (*Fiqh al-Zakah*), comparing the schools and applying them to modern wealth
+- **Sheikh Joe Bradford**: Rulings for Muslims in the United States, with caution on jewelry and Nisab
+- **AMJA**: Separate fatwas for Muslims in North America, which count what a person can reach today
+- **Imam Tahir Anwar**: A Hanafi approach that counts everything a person owns
+- **NZF**: Published guidance for Muslims in the UK. NZF has not reviewed ZakatFlow's preset
 
-These texts provide the **source code** for solving 21st-century economic dilemmas. The evolution from "debts to humans" in 12th-century Kufa to "12 months of mortgage payments" in 21st-century London demonstrates the dynamic resilience of Islamic jurisprudence.
+### Open Questions
 
-ZakatFlow implements all these positions through the **Zakat Methodology Configuration Standard (ZMCS)**, ensuring each calculation is traceable to a specific scholarly ruling. See [ZMCS_SPECIFICATION.md](ZMCS_SPECIFICATION.md) for the full technical specification.
+ZakatFlow still needs an answer from a scholar on these:
+
+- How much of a long loan the Maliki school deducts ([#364](https://github.com/naheed/zakah/issues/364)).
+- Which of its answers on long-term shares AMJA stands by ([#365](https://github.com/naheed/zakah/issues/365)).
+- Which payments on a long loan Imam Tahir Anwar deducts, and which Nisab he uses for gold on its own ([#366](https://github.com/naheed/zakah/issues/366)).
+
+ZakatFlow implements these positions through the **Zakat Methodology Configuration Standard (ZMCS)**. Each rule names its source, or says that it is ZakatFlow's reading. See [ZMCS_SPECIFICATION.md](ZMCS_SPECIFICATION.md) for the full technical specification.
 
 ---
 
@@ -752,9 +814,7 @@ ZakatFlow implements all these positions through the **Zakat Methodology Configu
 - Islamic Finance Guru, *Zakat on Stocks and Shares*
 
 ### Digital Assets References
-- Dr. Monzer Kahf, Various Fatwas on Cryptocurrency
-- Mufti Faraz Adam, *Cryptocurrency and Zakat: A Contemporary Analysis*
-- AAOIFI Shariah Standards Committee, Guidance on Digital Assets (2020)
+- See the sources for each methodology in section 7.6
 
 ### Distribution and Recipient References
 - Ibn Qudamah, *Al-Mughni* — Fi Sabil Allah analysis

@@ -26,12 +26,14 @@ interface WhyProps {
   /** The explanation, opened in place */
   children: ReactNode;
   className?: string;
+  /** Whether it starts open */
+  defaultOpen?: boolean;
 }
 
 /** A sentence that everyone sees, with "Why?" after it for those who want the ruling. */
-export function Why({ text, about, children, className }: WhyProps) {
+export function Why({ text, about, children, className, defaultOpen = false }: WhyProps) {
   const id = useId();
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(defaultOpen);
   return (
     <div className={className}>
       <p>

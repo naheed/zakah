@@ -48,7 +48,7 @@ Goals are the measurable user and ecosystem outcomes we want to move:
 
 1. **Completed, confident obligations:** Increase the number of Muslims who reach a complete, verifiable Zakat calculation covering *everything* they own — across both `zakatflow.org` and AI assistants.
 2. **Accurate conversational assistance:** Raise end-to-end reliability when users ask ChatGPT, Claude, or Gemini about Zakat (zero silently dropped or double-counted assets, high-precision clarifying questions).
-3. **Scholarly auditability & adoption:** Earn independent review and verification from qualified Islamic scholars across all 8 official methodologies, making ZakatFlow a reference communities can recommend with confidence.
+3. **Scholarly auditability & adoption:** Earn independent review and verification from qualified Islamic scholars across all nine methodologies, making ZakatFlow a reference communities can recommend with confidence.
 
 ---
 
@@ -58,7 +58,7 @@ A product principle is an **opinionated tie-breaker between two genuinely strong
 
 ### P1. Scholarly fidelity *even over* effortless simplicity
 - **The strong alternative we reject:** Build a single-opinion, 60-second calculator (like most charity forms) that hides juristic complexity behind one opinionated default so more users finish fast.
-- **Why we choose this:** An easy calculation that contradicts the user's school of thought fails their actual obligation. We expose real distinctions across 8 methodologies, ask targeted clarifying questions when an input is materially ambiguous (such as passive ETFs vs. day trading or wearable jewelry vs. bullion), and model rules as auditable ZMCS data rather than quick hardcoded shortcuts.
+- **Why we choose this:** An easy calculation that contradicts the user's school of thought fails their actual obligation. We expose real distinctions across nine methodologies, ask targeted clarifying questions when an input is materially ambiguous (such as passive ETFs vs. day trading or wearable jewelry vs. bullion), and model rules as auditable ZMCS data rather than quick hardcoded shortcuts.
 
 ### P2. Neutral transparency *even over* conversion & optimization framing
 - **The strong alternative we reject:** Apply proven consumer-fintech growth playbooks — highlighting the methodology with the lowest obligation (*"See how much you could save"*), gamified streaks, playful copy, or embedded charity checkout.
@@ -96,7 +96,7 @@ Unlike Product Principles, these are **invariants and trust boundaries** — the
 | Product Decision | Driven By | Trade-Off Accepted |
 | :--- | :--- | :--- |
 | **Open, config-driven methodologies (`ZMCS v1.4.0`) instead of hardcoded logic** | **P1** (Scholarly fidelity over simplicity) | Slower schema evolution and strict backward-compatibility governance (`1.0.x` configs stay untouched) in exchange for scholar-readable, auditable rules. |
-| **8 switchable methodologies with neutral side-by-side comparisons (never "lowest Zakat" badges)** | **P1** + **P2** (Fidelity & neutral transparency) | Higher maintenance and testing burden across 8 full rulebooks; no "savings" hook for viral growth. |
+| **Nine switchable methodologies with neutral side-by-side comparisons (never "lowest Zakat" badges)** | **P1** + **P2** (Fidelity & neutral transparency) | Higher maintenance and testing burden across nine full rulebooks; no "savings" hook for viral growth. |
 | **Two-tier browser encryption (Managed default + Sovereign opt-in)** | **P4** (Recoverable safety over mandatory ZK purity) | Requires nuanced, transparent privacy copy explaining both tiers instead of a blanket "nobody holds any key" slogan. |
 | **Zero-account Guest Vault on web & stateless 30-minute MCP sessions in chat** | **P3** (Data minimization over personalization) | Fewer registered accounts, no persistent chat memory across days, and leaner behavioral analytics. |
 | **4 native interactive MCP cards + conversational eval harness for ChatGPT & Claude** | **P5** (Finish where users are over owning the web session) | Ongoing cross-host maintenance and eval investment across third-party AI surfaces we do not control. |

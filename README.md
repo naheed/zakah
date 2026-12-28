@@ -145,18 +145,24 @@ Every methodology is a validated JSON file in [`packages/core/src/config/methods
 | Methodology | Preset ID | Default Nisab | Personal Jewelry | Passive Stocks | Traditional Retirement | Debt Approach |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Sheikh Joe Bradford** *(Default)* | `bradford` | Silver (595g) | Zakatable | 30% proxy | Exempt <59½; 1st-year net-of-tax; 30% thereafter | Current due only |
-| **AMJA** *(from separate fatwas)* | `amja` | Gold (85g) | Exempt | Dividends only (`0%`) | Net accessible | Current due only |
-| **Imam Tahir Anwar** | `tahir_anwar` | Silver (612.36g) | Zakatable | 100% market | Full vested balance | Current due only |
+| **AMJA** *(from separate fatwas)* | `amja` | Gold (85g) | Exempt | Dividends only (`0%`) † | Net accessible | Current due only |
+| **Imam Tahir Anwar** | `tahir_anwar` | Silver (612.36g) † | Zakatable | 100% market † | Full vested balance † | This month's payments † |
 | **Dr. Yusuf Al-Qaradawi** | `qaradawi` | Gold (85g) | Exempt *(paying recommended)* | 30% proxy † *(10% on net rental income)* | Net accessible † | 12 months of loan payments † |
-| **Hanafi** | `hanafi` | Silver (612.36g) | Zakatable | 25% proxy | Full vested balance | 12 months of loan payments |
-| **Shafi'i** | `shafii` | Gold (85g) | Exempt | 100% market † | Full vested balance † | No deduction |
+| **Hanafi** | `hanafi` | Silver (612.36g) ‡ | Zakatable | 25% proxy † | Full vested balance | 12 months of loan payments |
+| **Shafi'i** | `shafii` | Gold (85g) | Exempt | 100% market | Full vested balance | No deduction |
 | **Maliki** | `maliki` | Gold (85g) | Exempt | Once, when sold | Net accessible † | 12 months of loan payments † |
-| **Hanbali** | `hanbali` | Silver (595g) | Exempt | 100% market † | Net accessible † | 12 months of loan payments |
-| **UK, based on NZF's published guidance** *(website only)* | `uk_nzf` | Silver (612.36g) | Zakatable | 25% proxy | Share of the fund: 15% to 100% by fund type | 12-month rule *(no upcoming living costs)* |
+| **Hanbali** | `hanbali` | Silver (595g) | Exempt | 30% proxy † | Net accessible † | 12 months of loan payments † |
+| **UK, based on NZF's published guidance** *(website only)* | `uk_nzf` | Silver (612.36g) ‡ | Zakatable | 25% proxy | Share of the fund: 15% to 100% by fund type | 12 months of loan payments, only in hardship |
 
-† ZakatFlow's reading, not a published ruling of that scholar or school. `getOurReadings` in the core package and `get_agent_protocol` on the MCP server list all of them.
+† All or part of this rule is ZakatFlow's reading, not a published ruling of that scholar or school. The [Methodology page](https://zakatflow.org/methodology) gives the reason and the sources of each rule, and says which part is our reading. `getOurReadings` in the core package and `get_agent_protocol` on the MCP server list all of them.
 
 Every methodology counts bonds, bond funds and funds that hold gold in full. The Passive Stocks column does not apply to them.
+
+‡ If gold is all the wealth that you have, the gold Nisab (87.48g) applies.
+
+Methodologies can count real estate funds (REITs) and US 529 plans differently from shares and retirement accounts. The Methodology page compares both.
+
+No scholar or institution has checked its own preset yet. ZakatFlow gives calculations based on published scholarship, not fatwas.
 
 `uk_nzf` is ZakatFlow's own reading of [guidance published by the National Zakat Foundation](https://nzf.org.uk/zakat-calculator/). NZF has not reviewed or endorsed it. The MCP server does not offer it yet.
 
