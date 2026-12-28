@@ -212,6 +212,12 @@ describe('pasted text', () => {
         expect(data.extraction.ambiguous).toEqual([expect.objectContaining({ reason: 'isa_type' })]);
     });
 
+    it.each(['between £10k and £15k', '£10,000 to £15,000', '£10k-£15k', '£10k – 15k', '10,000 pounds to 15,000 pounds'])('asks which amount to use from a range: %s', async blob => {
+        const { extraction } = await read(`${blob} in savings`);
+        expect(extraction.mapped).toEqual([]);
+        expect(extraction.ambiguous).toEqual([10000, 15000].map(amount => expect.objectContaining({ amount, reason: 'range' })));
+    });
+
     it('never mixes two currencies', async () => {
         const { currency, extraction } = await read('£12,000 in savings and $500 in checking');
         expect(currency).toBe('USD');

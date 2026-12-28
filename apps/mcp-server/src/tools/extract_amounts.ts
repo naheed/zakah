@@ -237,7 +237,7 @@ function findAmounts(clause: string, keywords: Keyword[], home: Unit): Amount[] 
                 && /^\s*(?:(?:white|yellow|rose)\s+)?gold(?!\w)/.test(after),
         };
         const prev = amounts.at(-1);
-        if (prev && /^\s*(?:-|–|—|to)\s*$/.test(clause.slice(prev.end, start)) && prev.raw * (prev.scale === 1 ? scale : prev.scale) < value) {
+        if (prev && /^\s*(?:dollars?|usd|pounds?|gbp)?\s*(?:-|–|—|to)\s*£?\s*$/.test(clause.slice(prev.end, start)) && prev.raw * (prev.scale === 1 ? scale : prev.scale) < value) {
             // "$10-15k" is one figure given as a range
             amounts[amounts.length - 1] = {
                 ...amount, start: prev.start, marked: marked || prev.marked,

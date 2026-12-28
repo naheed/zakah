@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Ranges in pounds] - 2026-12-28
+
+### Fixed
+- **Pasted notes in ChatGPT and Claude**: "Between £10k and £15k in savings" was read as two balances, £25,000 in all. The tools now ask which amount to use, as they do for "$10k to $15k". The same goes for ranges written with "pounds" or "dollars" after each number.
+
 ## [529 plans from statements and linked banks] - 2026-12-28
 
 ### Fixed
