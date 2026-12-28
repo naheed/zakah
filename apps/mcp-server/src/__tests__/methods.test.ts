@@ -78,6 +78,29 @@ describe('list_methodologies', () => {
             const share = await counted(id, 'stocks') / 100000;
             if (stated) expect(Number(stated[1]) / 100, id).toBe(share);
             else expect(rules.long_term_investments, id).toMatch(/NOT on market value|do not count while you hold them/);
+
+            // Retirement wording must match how calculate_zakat assesses a 401(k) under 59½
+            const retirementCounted = await counted(id, 'four_oh_one_k');
+            if (retirementCounted === 100000) {
+                expect(rules.retirement_accounts, id).toMatch(/full|100%/i);
+                // A full-balance preset does not filter locked pensions automatically; if it mentions them, it must tell the user to leave them out
+                if (/locked/i.test(rules.retirement_accounts)) expect(rules.retirement_accounts, id).toMatch(/leave it out|does not filter/i);
+            } else if (retirementCounted === 0) {
+                expect(rules.retirement_accounts, id).toMatch(/exempt under 59\.5/i);
+            } else {
+                expect(rules.retirement_accounts, id).toMatch(/net|taxes.*penalties|penalties.*taxes/i);
+            }
+
+            // Debt wording must agree with whether loans and living expenses are deducted
+            const withLoans = (await call('calculate_zakat', { cash: 100000, loans: 5000, madhab: id })).data.totalLiabilities;
+            const withLiving = (await call('calculate_zakat', { cash: 100000, living_expenses: 3000, madhab: id })).data.totalLiabilities;
+            if (withLoans === 0) {
+                expect(rules.debts, id).toMatch(/no debt deduction/i);
+            } else if (withLiving === 0) {
+                expect(rules.debts, id).toMatch(/living expenses.*not/i);
+            } else {
+                expect(rules.debts, id).not.toMatch(/living expenses.*not/i);
+            }
         }
     });
 
