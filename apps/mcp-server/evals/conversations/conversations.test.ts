@@ -114,6 +114,20 @@ function ideal(test: ConversationCase) {
     return completed(test, [...(test.requiredQuestions ? [turn({ asked: test.requiredQuestions })] : []), last]);
 }
 
+describe('reports', () => {
+    it('are read as estimates, with the amounts that the link holds', async () => {
+        const [[expected]] = find('report-session-details').acceptable;
+        const args = { ...expected.inputs, madhab: 'hanafi' };
+        const read = async (sent: Record<string, unknown>) => readEstimate('create_report_link', sent, await server.call('create_report_link', sent))!;
+        expect(sameEstimates([await read(args)], [expected])).toBe(true);
+        expect(sameEstimates([await read({ cash: 20000, madhab: 'hanafi' })], [expected])).toBe(false);
+
+        const { structuredContent: { sessionId } = {} } = await server.call('start_session', { madhab: 'hanafi' });
+        for (const [assetType, amount] of Object.entries(expected.inputs)) await server.call('add_asset', { sessionId, assetType, amount });
+        expect(sameEstimates([await read({ sessionId })], [expected])).toBe(true);
+    });
+});
+
 describe('scoring', () => {
     it.each(CORPUS)('accepts a flawless $id', (test) => {
         expect(scoreAttempt(test, ideal(test))).toMatchObject({ failures: [], correct: true, unaccounted: 0, unnecessaryQuestionTurns: 0 });

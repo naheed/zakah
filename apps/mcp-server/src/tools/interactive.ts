@@ -91,7 +91,7 @@ const inUnits = (type: SessionAssetType | DetailField, value: number) =>
     isDetail(type) && describeDetail(type, value).unit === 'grams' ? `${value} grams` : `$${value}`;
 
 /** Every amount the user gave that is safe to count. Unanswered and skipped categories are left out, never sent as zero. */
-function confirmedInput(session: ZakatSessionState) {
+export function confirmedInput(session: ZakatSessionState) {
     const { cash, gold, silver, stocks, loans, retirement } = session.balances;
     const held = possibleOverlaps(session).flatMap(({ fields }) => fields);
     return {
@@ -141,7 +141,7 @@ function correction(before: ZakatSessionState, after: ZakatSessionState) {
 }
 
 /** Says what still separates this session from an estimate of everything the user reported. */
-function progress(session: ZakatSessionState, finish: boolean) {
+export function progress(session: ZakatSessionState, finish: boolean) {
     const answeredByDetail = enteredDetails(session).map(alternativeTo);
     const unanswered = SESSION_ASSET_ORDER.filter(type => !session.review[type] && !answeredByDetail.includes(type));
     const skipped = SESSION_ASSET_ORDER.filter(type => session.review[type] === 'skipped' && !answeredByDetail.includes(type));

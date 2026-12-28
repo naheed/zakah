@@ -50,6 +50,17 @@ export function readEstimate(tool: string, args: Record<string, unknown>, result
             ...(nisab_standard ? { nisab: nisab_standard as 'gold' | 'silver' } : {}),
         };
     }
+    if (tool === 'create_report_link') {
+        // What the report holds, not what was sent, because the amounts can come from a session
+        const { over_59_half, first_retirement_access_year, gold_karat, bad_debt_years, plan_529_growth, nisab_standard } = args;
+        const answers = { over_59_half, first_retirement_access_year, gold_karat, bad_debt_years, plan_529_growth };
+        const amounts = Object.fromEntries((data.included as { id: string; value: number; unit: string }[])
+            .map(({ id, value, unit }) => [unit === 'grams' ? id.replace('_value', '_grams') : id, value]));
+        return {
+            tool, methods: [data.methodologyId], inputs: { ...answers, ...amounts } as Inputs, due: [data.zakatDue],
+            ...(nisab_standard ? { nisab: nisab_standard as 'gold' | 'silver' } : {}),
+        };
+    }
     if (tool === 'compare_madhabs') {
         const { methodologies: _methodologies, retirement, ...inputs } = args;
         const rows = data.comparisons as { methodologyId: Method; zakatDue: number }[];

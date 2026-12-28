@@ -77,7 +77,7 @@ None of these should start with a welcome message or a menu. Every one gives eno
 | `get_nisab_info` | `true` | `false` | `false` | Reads cached Nisab threshold data from ZakatFlow's bounded catalog; no state changes. |
 | `get_market_prices` | `true` | `false` | `false` | Reads cached gold/silver spot prices from ZakatFlow's bounded Nisab table; no state changes or open-web browsing. |
 | `get_agent_protocol` | `true` | `false` | `false` | Returns static scholarly calculation rules for a named methodology ID; no state changes or external calls. |
-| `create_report_link` | `true` | `false` | `false` | Encrypts caller-supplied numbers into a link to `zakatflow.org`; stores nothing about the user or the link. |
+| `create_report_link` | `true` | `false` | `false` | Calculates from caller-supplied numbers, or reads them from the caller's temporary session without changing it, and encrypts them into a link to `zakatflow.org`; stores nothing about the user or the link. |
 | `view_legal` | `true` | `false` | `false` | Returns static summaries of ZakatFlow's Privacy Policy or Terms of Service; no side effects. |
 | `parse_blob_input` | `true` | `false` | `false` | Pure regex/text extraction of dollar figures from user-supplied text in memory; no state changes or external calls. |
 | `start_session` | `false` | `false` | `false` | Allocates a new ephemeral in-memory session entry (30-min TTL, capped at 1,000 sessions); additive only and not destructive. |

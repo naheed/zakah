@@ -190,12 +190,6 @@ describe('create_report_link', () => {
         const { structuredContent } = await mcp.call('create_report_link', { cash: CASH, stocks: 10000, bonds: 10000, madhab: 'bradford' });
         expect(calculateZakat(openReportLink(structuredContent.reportLink)).totalAssets).toBeCloseTo(CASH + 13000, 2);
     });
-
-    it('takes every field its tool accepts', async () => {
-        const { tools } = await mcp.client.listTools();
-        expect(Object.keys(tools.find(tool => tool.name === 'create_report_link')!.inputSchema.properties!).sort())
-            .toEqual(['bonds', 'cash', 'first_retirement_access_year', 'gold_value', 'loans', 'madhab', 'over_59_half', 'retirement', 'silver_value', 'stocks']);
-    });
 });
 
 describe('a step-by-step session', () => {

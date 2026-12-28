@@ -242,7 +242,7 @@ describe('Streamable HTTP server', () => {
         const calls = [
             { name: 'calculate_zakat', arguments: { cash: 25000, stocks: 40000, credit_card_balance: 3000 } },
             { name: 'compare_madhabs', arguments: { methodologies: ['hanafi', 'shafii'], cash: 15000, credit_card_balance: 3000 } },
-            { name: 'create_report_link', arguments: { cash: 15000, crypto: 5000 } },
+            { name: 'create_report_link', arguments: { cash: 15000, credit_card_balance: 3000 } },
         ];
         for (const call of calls) {
             const result = await client.callTool(call);

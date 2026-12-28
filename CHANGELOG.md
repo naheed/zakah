@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Reports that match the chat] - 2026-12-28
+
+### Fixed
+- **Report links from ChatGPT and Claude**: `create_report_link` takes every amount that an estimate takes, such as jewelry, crypto and a mortgage payment, and a chosen nisab. It used to take only the basic balances, so a shared report could show a different total from the chat.
+
+### Added
+- **Reports from a step-by-step session**: `create_report_link` takes a `sessionId` and reads the balances and the method from the session. It makes no link while an amount might be counted twice.
+- **What a report includes**: The reply gives the total and the amounts in the report. For a session it also names what was skipped or not asked.
+
 ## [Clearer step-by-step tool in ChatGPT and Claude] - 2026-12-28
 
 ### Fixed

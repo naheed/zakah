@@ -1,5 +1,5 @@
 {
- "version": "1.5.1",
+ "version": "1.6.0",
  "resources": [
   "ui://zakatflow/calculator-widget.html"
  ],
@@ -2296,6 +2296,9 @@
    "inputSchema": {
     "type": "object",
     "properties": {
+     "sessionId": {
+      "type": "string"
+     },
      "cash": {
       "type": "number",
       "minimum": 0
@@ -2304,7 +2307,48 @@
       "type": "number",
       "minimum": 0
      },
+     "gold_grams": {
+      "type": "number",
+      "minimum": 0
+     },
+     "gold_karat": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 24
+     },
+     "gold_jewelry": {
+      "type": "number",
+      "minimum": 0
+     },
      "silver_value": {
+      "type": "number",
+      "minimum": 0
+     },
+     "silver_grams": {
+      "type": "number",
+      "minimum": 0
+     },
+     "silver_jewelry": {
+      "type": "number",
+      "minimum": 0
+     },
+     "crypto": {
+      "type": "number",
+      "minimum": 0
+     },
+     "crypto_trading": {
+      "type": "number",
+      "minimum": 0
+     },
+     "staked_assets": {
+      "type": "number",
+      "minimum": 0
+     },
+     "staked_rewards": {
+      "type": "number",
+      "minimum": 0
+     },
+     "liquidity_pool": {
       "type": "number",
       "minimum": 0
      },
@@ -2316,7 +2360,47 @@
       "type": "number",
       "minimum": 0
      },
-     "retirement": {
+     "active_trading": {
+      "type": "number",
+      "minimum": 0
+     },
+     "reits": {
+      "type": "number",
+      "minimum": 0
+     },
+     "dividends": {
+      "type": "number",
+      "minimum": 0
+     },
+     "retirement_total": {
+      "type": "number",
+      "minimum": 0
+     },
+     "roth_ira_contributions": {
+      "type": "number",
+      "minimum": 0
+     },
+     "roth_ira_earnings": {
+      "type": "number",
+      "minimum": 0
+     },
+     "traditional_ira": {
+      "type": "number",
+      "minimum": 0
+     },
+     "four_oh_one_k": {
+      "type": "number",
+      "minimum": 0
+     },
+     "hsa_balance": {
+      "type": "number",
+      "minimum": 0
+     },
+     "plan_529_balance": {
+      "type": "number",
+      "minimum": 0
+     },
+     "plan_529_growth": {
       "type": "number",
       "minimum": 0
      },
@@ -2326,7 +2410,80 @@
      "first_retirement_access_year": {
       "type": "boolean"
      },
+     "revocable_trust": {
+      "type": "number",
+      "minimum": 0
+     },
+     "irrevocable_trust": {
+      "type": "number",
+      "minimum": 0
+     },
+     "real_estate_for_sale": {
+      "type": "number",
+      "minimum": 0
+     },
+     "land_banking": {
+      "type": "number",
+      "minimum": 0
+     },
+     "rental_income": {
+      "type": "number",
+      "minimum": 0
+     },
+     "business_cash": {
+      "type": "number",
+      "minimum": 0
+     },
+     "business_inventory": {
+      "type": "number",
+      "minimum": 0
+     },
+     "illiquid_assets": {
+      "type": "number",
+      "minimum": 0
+     },
+     "livestock": {
+      "type": "number",
+      "minimum": 0
+     },
+     "good_debt_owed": {
+      "type": "number",
+      "minimum": 0
+     },
+     "bad_debt_recovered": {
+      "type": "number",
+      "minimum": 0
+     },
+     "bad_debt_years": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+     },
      "loans": {
+      "type": "number",
+      "minimum": 0
+     },
+     "unpaid_bills": {
+      "type": "number",
+      "minimum": 0
+     },
+     "monthly_mortgage": {
+      "type": "number",
+      "minimum": 0
+     },
+     "student_loans": {
+      "type": "number",
+      "minimum": 0
+     },
+     "property_tax": {
+      "type": "number",
+      "minimum": 0
+     },
+     "living_expenses": {
+      "type": "number",
+      "minimum": 0
+     },
+     "retirement": {
       "type": "number",
       "minimum": 0
      },
@@ -2341,6 +2498,13 @@
        "amja",
        "qaradawi",
        "tahir_anwar"
+      ]
+     },
+     "nisab_standard": {
+      "type": "string",
+      "enum": [
+       "silver",
+       "gold"
       ]
      }
     },
@@ -2361,12 +2525,93 @@
        "silver",
        "gold"
       ]
+     },
+     "methodology": {
+      "type": "string"
+     },
+     "zakatDue": {
+      "type": "number"
+     },
+     "included": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "label": {
+         "type": "string"
+        },
+        "kind": {
+         "type": "string",
+         "enum": [
+          "asset",
+          "deduction"
+         ]
+        },
+        "value": {
+         "type": "number"
+        },
+        "unit": {
+         "type": "string",
+         "enum": [
+          "usd",
+          "usd_per_month",
+          "grams"
+         ]
+        },
+        "provenance": {
+         "type": "string",
+         "const": "unknown"
+        }
+       },
+       "required": [
+        "id",
+        "label",
+        "kind",
+        "value",
+        "unit"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "skippedCategories": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "cash",
+        "gold",
+        "silver",
+        "stocks",
+        "retirement",
+        "loans"
+       ]
+      }
+     },
+     "unansweredCategories": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "cash",
+        "gold",
+        "silver",
+        "stocks",
+        "retirement",
+        "loans"
+       ]
+      }
      }
     },
     "required": [
      "reportLink",
      "methodologyId",
-     "nisabStandard"
+     "nisabStandard",
+     "methodology",
+     "zakatDue",
+     "included"
     ],
     "additionalProperties": false
    }
