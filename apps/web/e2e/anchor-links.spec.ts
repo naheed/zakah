@@ -1,3 +1,4 @@
+import { ZAKAT_PRESETS } from '@zakatflow/core';
 import { readFileSync } from 'node:fs';
 import { expect, test } from './fixtures';
 
@@ -42,7 +43,7 @@ test.describe('Methodology page', () => {
         await example.getByText('What they own and owe').click();
         await expect(example.getByRole('row', { name: /Total they own/ })).toContainText('$700,000');
         await expect(example.getByRole('row', { name: /Total they owe/ })).toContainText('$241,000');
-        await expect(example.getByRole('table', { name: 'Their Zakat by each method' }).getByRole('row')).toHaveCount(9);
+        await expect(example.getByRole('table', { name: 'Their Zakat by each method' }).getByRole('row')).toHaveCount(Object.keys(ZAKAT_PRESETS).length);
     });
 });
 

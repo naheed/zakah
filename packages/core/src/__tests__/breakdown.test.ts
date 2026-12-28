@@ -72,7 +72,7 @@ describe.each(MADHABS)('the itemized report for %s', (madhab) => {
     it.each([false, true])('shows every asset at its own share, over 59½: %s', (over59Half) => {
         const result = calculateZakat({ ...FULL, madhab, isOver59Half: over59Half });
         expectLines(result.enhancedBreakdown, result.netZakatableWealth, field => ASSET_SHARES[field][over59Half ? 1 : 0][madhab], result.unassessedAssets);
-        expect(result.unassessedAssets?.map(({ name }) => name)).toEqual(madhab === 'uk_nzf' ? ['529 Plan'] : undefined);
+        expect(result.unassessedAssets?.map(({ name }) => name)).toEqual(['uk_nzf', 'nzf_australia'].includes(madhab) ? ['529 Plan'] : undefined);
         expect(result.enhancedBreakdown.exempt.items).toEqual([]);
     });
 

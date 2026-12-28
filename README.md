@@ -7,7 +7,7 @@
 
 ZakatFlow is a free, open-source Zakat calculator. You choose the scholar, organization or school that you follow, and enter what you own and owe. ZakatFlow shows how much Zakat is due and how each amount was counted.
 
-It supports nine methodologies, and US and UK accounts in dollars and pounds. You can use it on [zakatflow.org](https://zakatflow.org), or in an AI assistant such as Claude.
+It supports the methodologies below. The website has US, UK and Australian accounts, and AI assistants have US and UK accounts. You can use it on [zakatflow.org](https://zakatflow.org), or in an AI assistant such as Claude.
 
 > ZakatFlow gives you calculations based on published scholarship, not fatwas, and not tax or legal advice. Please ask a qualified scholar about your own situation.
 
@@ -19,7 +19,7 @@ It supports nine methodologies, and US and UK accounts in dollars and pounds. Yo
 
 - [Use it on the web](#use-it-on-the-web)
 - [Use it in an AI assistant](#use-it-in-an-ai-assistant)
-- [The nine methodologies](#the-nine-methodologies)
+- [The methodologies](#the-methodologies)
 - [Privacy](#privacy)
 - [Run it on your computer](#run-it-on-your-computer)
 - [Contribute](#contribute)
@@ -67,9 +67,9 @@ Claude and ChatGPT show the result as a card. Other clients show the same amount
 
 The server has 11 tools. The [MCP server guide](apps/mcp-server/README.md) describes them, and explains how to run the server yourself.
 
-## The nine methodologies
+## The methodologies
 
-Three methodologies follow one scholar, two follow an organization, and four follow the general position of a classical school. The [Methodology page](https://zakatflow.org/methodology) shows the rules of each one, with their reasons and sources, and the four questions on which they differ most.
+Some methodologies follow one scholar, some follow an organization, and some follow the general position of a classical school. The [Methodology page](https://zakatflow.org/methodology) shows the rules of each one, with their reasons and sources, and the four questions on which they differ most.
 
 | Methodology | Preset ID | Default Nisab | Personal Jewelry | Passive Stocks | Traditional Retirement | Debt Approach | Follows |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -82,6 +82,7 @@ Three methodologies follow one scholar, two follow an organization, and four fol
 | **Maliki** | `maliki` | Gold (85g) | Exempt | Once, when sold | Net accessible † | 12 months of loan payments † | School |
 | **Hanbali** | `hanbali` | Silver (595g) | Exempt | 30% proxy † | Net accessible † | 12 months of loan payments † | School |
 | **UK, based on NZF's published guidance** | `uk_nzf` | Silver (612.36g) ‡ | Zakatable | 25% proxy | Share of the fund: 15% to 100% by fund type | 12 months of loan payments, only in hardship | Organization |
+| **Australia, based on NZF Australia's published guidance** *(website only)* | `nzf_australia` | Silver (595g) | Zakatable | Dividends only (`0%`) | Nothing while it is locked, then the full balance † | Current due only | Organization |
 
 † All or part of this rule is ZakatFlow's reading, not a published ruling of that scholar, organization or school.
 
@@ -89,7 +90,7 @@ Three methodologies follow one scholar, two follow an organization, and four fol
 
 The table covers the main differences. Bonds and funds that hold gold count in full in every methodology. Real estate funds (REITs) and 529 plans can have rules of their own, which the Methodology page shows.
 
-**No scholar or organization has checked its own methodology here yet.** The UK methodology is ZakatFlow's reading of [NZF's published guidance](https://nzf.org.uk/zakat-calculator/). NZF has not reviewed or endorsed it. If you are a scholar, or represent an Islamic body, please [help us check the rules](apps/web/docs/CONTRIBUTING_METHODOLOGY.md#scholar-audit-process).
+**No scholar or organization has checked its own methodology here yet.** The UK methodology is ZakatFlow's reading of [NZF's published guidance](https://nzf.org.uk/zakat-calculator/). NZF has not reviewed or endorsed it. The Australian methodology is ZakatFlow's reading of [NZF Australia's published guidance](https://www.nzf.org.au/), which NZF Australia has not reviewed or endorsed either. If you are a scholar, or represent an Islamic body, please [help us check the rules](apps/web/docs/CONTRIBUTING_METHODOLOGY.md#scholar-audit-process).
 
 ### Rules are data, not code
 

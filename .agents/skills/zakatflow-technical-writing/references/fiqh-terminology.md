@@ -61,6 +61,7 @@ Always cross-check against `packages/core/src/config/methods/*.json` if a preset
 | `maliki` | Maliki | **Gold (85g)** | Exempt | Once, when sold | Once, when sold | Net accessible † | Net accessible † | 2.5% net | Once, when sold | Redeemable (100%) † | Surplus property first, then 12 months of loan payments † | **Continuous** |
 | `hanbali` | Hanbali | Silver (595g) | Exempt | 30% proxy † | 0% (dividends count) † | Net accessible † | Net accessible † | 2.5% net | 100% yearly | Redeemable (100%) † | 12 months of loan payments † | **Continuous** |
 | `uk_nzf` | UK, based on NZF's published guidance | Silver (612.36g); gold (87.48g) if gold is all the wealth | **Zakatable** | 25% proxy | 15% † | 15% to 100% by fund type | No ruling found; left out | 2.5% net | 100% yearly | Redeemable (100%) † | 12 months of loan payments without interest, only in hardship | No rule stated |
+| `nzf_australia` | Australia, based on NZF Australia's published guidance | Silver (595g) | **Zakatable** | Dividends only (`0%` principal) | Dividends only † | Nothing while it is locked, then the full balance † | No ruling found; left out | 2.5% net | 100% yearly | Redeemable (100%) † | This month's payments, not HECS or living costs to come † | No rule stated |
 
 † All or part of the rule is ZakatFlow's reading. Look for `our_reading` in the preset, and say so wherever you state the rule.
 

@@ -28,6 +28,7 @@ The [Methodology page](https://zakatflow.org/methodology) shows the reason and t
 | `maliki` | Maliki | Gold Nisab, jewelry exempt, long-term shares, REITs and land count once when sold, personal loans count once repaid, 12 months of loan payments after surplus property, commercial debt ring-fenced |
 | `hanbali` | Hanbali | Jewelry exempt, 30% proxy, REITs 0%, net-accessible retirement, 12 months of loan payments |
 | `uk_nzf` | UK, based on NZF's published guidance (not reviewed by NZF) | Jewelry zakatable, 25% proxy, REITs 15%, pensions by fund type, 12 months of loan payments only in hardship, gold Nisab for gold on its own |
+| `nzf_australia` | Australia, based on NZF Australia's published guidance (not reviewed by NZF Australia) | Jewelry zakatable, dividends only for long-term shares and REITs, super once it is accessible, only debt payments that are due |
 
 ---
 

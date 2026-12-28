@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "code": "AU",
+    "name": "Australia",
+    "sources": [
+      {
+        "title": "Australian Taxation Office, Conditions of super release",
+        "url": "https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/withdrawing-and-using-your-super/super-withdrawal-options"
+      },
+      {
+        "title": "Australian Taxation Office, Payments from super",
+        "url": "https://ato.gov.au/tax-rates-and-codes/key-superannuation-rates-and-thresholds/payments-from-super"
+      }
+    ],
+    "notes": [
+      "The preservation age is 60 for everyone born from 1 July 1964, and everyone born before that is over 60. From 60 to 64 super opens to people who retire or start a transition to retirement income stream, and at 65 to everyone.",
+      "penalty_rate is 1 because super can't be taken out before then, except in cases such as severe hardship. default_tax_rate is 0 because a lump sum from a taxed fund is tax-free from 60. Untaxed funds, such as some public service funds, are taxed.",
+      "backup_prices: https://guardian-gold.com.au/market-updates/overnight-summary-precious-metals-prices-16-12-2026/"
+    ]
+  },
+  "currency": {
+    "code": "AUD",
+    "symbol": "A$",
+    "name": "Australian dollars",
+    "backup_prices": {
+      "gold": 5753,
+      "silver": 66.48,
+      "date": "2026-12-16"
+    }
+  },
+  "suggested_method": {
+    "id": "nzf_australia",
+    "name": "Australian method",
+    "why": "The Australian method is based on NZF Australia's published guidance, which covers super and HECS debts. NZF Australia has not reviewed or endorsed it."
+  },
+  "retirement": {
+    "name": "Australian super",
+    "household_reminder": "Include super for you and your spouse. Leave out children's super.",
+    "note": "Between 60 and 64, super opens once you retire or start a transition to retirement income stream. If yours is still locked, leave the question about your age off. Leave out defined benefit super and the Age Pension. They count only once they are paid to you.",
+    "quick_estimate": {
+      "label": "Super",
+      "help": "Your super balance."
+    },
+    "law": {
+      "penalty_free_age": 60,
+      "penalty_rate": 1,
+      "tax_free_growth_age": 60,
+      "default_tax_rate": 0
+    },
+    "tax_help": "Usually 0% from age 60. Some public service funds are taxed.",
+    "accounts": [
+      {
+        "id": "super",
+        "kind": "locked",
+        "name": "Superannuation",
+        "label": "Super balance",
+        "in_a_sentence": "super",
+        "help": "All your super funds, including a self-managed fund and an account-based pension."
+      }
+    ]
+  },
+  "wording": {
+    "topics": {
+      "liquid-assets": {
+        "label": "Cash and bank accounts",
+        "examples": "Everyday accounts, savings, cash at home, PayPal"
+      },
+      "investments": {
+        "label": "Investments",
+        "examples": "Shares, ETFs, managed funds, bonds"
+      },
+      "retirement": {
+        "label": "Super",
+        "examples": "Industry, retail and self-managed super funds"
+      }
+    },
+    "fields": {
+      "checkingAccounts": {
+        "label": "Everyday accounts"
+      },
+      "savingsAccounts": {
+        "help": "Leave out interest you earned."
+      },
+      "digitalWallets": {
+        "help": "PayPal, Beem and similar"
+      },
+      "passiveInvestmentsValue": {
+        "help": "Held for more than a year. Bonds and gold funds have their own boxes below."
+      },
+      "activeInvestments": {
+        "label": "Shares you trade"
+      },
+      "dividends": {
+        "help": "From this year. Leave them out if they are already in your everyday or savings account."
+      },
+      "studentLoansDue": {
+        "help": "HECS or HELP."
+      }
+    }
+  }
+}

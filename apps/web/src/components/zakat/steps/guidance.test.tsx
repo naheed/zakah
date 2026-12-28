@@ -97,7 +97,7 @@ afterEach(cleanup);
 /** Words that only belong to one method, if they are not its name */
 const NAMES: Partial<Record<Madhab, RegExp>> = {
     bradford: /Bradford/, hanafi: /Hanafi/, shafii: /Shafi'i/, maliki: /Maliki/, hanbali: /Hanbali|Imam Ahmad/,
-    amja: /AMJA/, qaradawi: /Qaradawi/, tahir_anwar: /Tahir Anwar/, uk_nzf: /NZF/,
+    amja: /AMJA/, qaradawi: /Qaradawi/, tahir_anwar: /Tahir Anwar/, uk_nzf: /NZF(?! Australia)/, nzf_australia: /NZF Australia/,
 };
 
 describe.each(METHODS)('every ruling of the %s method can be read in the calculator, and no other method is named', (madhab) => {

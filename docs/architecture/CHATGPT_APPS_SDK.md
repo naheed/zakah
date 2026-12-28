@@ -24,7 +24,7 @@ graph TB
 
 | Package | Responsibility | Key Dependencies |
 | :--- | :--- | :--- |
-| `packages/core` | ZMCS `v1.4.0` calculation engine, 9 presets, Zod schemas | `zod` (zero UI deps) |
+| `packages/core` | ZMCS `v1.4.0` calculation engine, method presets, Zod schemas | `zod` (zero UI deps) |
 | `apps/mcp-server` | Streamable HTTP & Stdio MCP tools, widget URI registration, ephemeral sessions, conversation evals | `@zakatflow/core`, `@modelcontextprotocol/sdk` |
 | `apps/chatgpt-widget` | Self-contained, unminified single-file widget + Playwright E2E/a11y suite | Preact (through the React API), Tailwind 4 |
 | `apps/openai-plugin` | OpenAI Portable Agent Plugin manifest (`plugin.json`), companion `SKILL.md`, ZIP builder | Zero runtime deps |

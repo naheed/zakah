@@ -246,7 +246,7 @@ See [section 8.2](#82-forgiving-debt-as-zakat).
 
 ### The Scholarly Debate
 
-Retirement accounts present a novel challenge: they represent wealth that is technically owned but practically inaccessible without significant legal and financial barriers. The nine methodologies use four rules for them, set in the ZMCS `retirement.zakatability` field: the net accessible value, the full balance, an exemption by age, and a share by type of fund.
+Retirement accounts present a novel challenge: they represent wealth that is technically owned but practically inaccessible without significant legal and financial barriers. The methodologies use four rules for them, set in the ZMCS `retirement.zakatability` field: the net accessible value, the full balance, an exemption by age, and a share by type of fund.
 
 ### 7.5.1 Sheikh Joe Bradford — Conditional Age Exemption
 

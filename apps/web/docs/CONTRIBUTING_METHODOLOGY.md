@@ -147,5 +147,6 @@ The preset's status in the verification table below is updated to "Verified."
 | [`maliki`](../../../packages/core/src/config/methods/maliki.json) | Maliki | Awaiting audit | Maliki fiqh, with ZakatFlow's readings |
 | [`hanbali`](../../../packages/core/src/config/methods/hanbali.json) | Hanbali | Awaiting audit | Hanbali fiqh, with ZakatFlow's readings |
 | [`uk_nzf`](../../../packages/core/src/config/methods/uk_nzf.json) | National Zakat Foundation (UK) | Awaiting audit. NZF has not reviewed or endorsed it | NZF's published guidance, with ZakatFlow's readings |
+| [`nzf_australia`](../../../packages/core/src/config/methods/nzf_australia.json) | National Zakat Foundation Australia | Awaiting audit. NZF Australia has not reviewed or endorsed it | NZF Australia's published guidance, with ZakatFlow's readings |
 
 If you are a scholar, student of knowledge, or representative of an Islamic body and would like to audit a preset, please contact [naheed@vora.dev](mailto:naheed@vora.dev) or open an issue on [GitHub](https://github.com/naheed/zakah/issues).

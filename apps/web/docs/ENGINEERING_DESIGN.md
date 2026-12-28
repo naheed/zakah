@@ -104,7 +104,7 @@ The calculation engine is powered by ZMCS `v1.4.0` (earlier `1.x` configs keep w
 **Key properties of ZMCS:**
 - **60+ configurable parameters** covering every calculation decision point
 - **Rich documentation fields** (`description`, `scholarly_basis`) embedded in each section
-- **9 shipped presets**: three follow a scholar (Sheikh Joe Bradford, Imam Tahir Anwar, Dr. Al-Qaradawi), two an organization (AMJA, and the UK method based on NZF's published guidance) and four a classical school (Hanafi, Shafi'i, Maliki, Hanbali). `meta.follows` in each preset says which
+- **Shipped presets**: some follow a scholar (Sheikh Joe Bradford, Imam Tahir Anwar, Dr. Al-Qaradawi), some an organization (AMJA, the UK method based on NZF's published guidance, and the Australian method based on NZF Australia's) and some a classical school (Hanafi, Shafi'i, Maliki, Hanbali). `meta.follows` in each preset says which
 - **Extensible**: Any scholar or institution can author a new preset
 
 ### 4.2 Pipeline Design
@@ -187,7 +187,7 @@ The `Tests` workflow runs every layer on each pull request. If you change a ruli
 
 ### 6.1 ZMCS Compliance Tests
 
-All 9 presets are validated against a comprehensive compliance suite (`zmcs_compliance.test.ts`):
+All presets are validated against a comprehensive compliance suite (`zmcs_compliance.test.ts`):
 
 - Schema validation (all presets pass Zod)
 - Metadata completeness

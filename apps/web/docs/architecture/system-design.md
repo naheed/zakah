@@ -14,7 +14,7 @@ This document details the high-level infrastructure that powers ZakatFlow's calc
 │                      ▼               ▼              ▼                   │
 │           ┌──────────────────────────────────────────────────┐          │
 │           │              @zakatflow/core                      │          │
-│           │   ZMCS Engine · 9 Presets · Types · Utilities     │          │
+│           │   ZMCS Engine · Presets · Types · Utilities       │          │
 │           └──────────────────────────────────────────────────┘          │
 │                      │                                                  │
 │  ┌───────────────────┼───────────────────────────────────────────────┐  │
