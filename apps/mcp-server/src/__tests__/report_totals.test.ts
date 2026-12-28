@@ -1,7 +1,8 @@
 // AGPL-3.0-or-later
-// A report has to show what the chat showed: every amount, under every method, from a session or not.
+// A report has to show what the chat showed: every amount, under every method, in every currency, from a session or not.
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { calculateZakat } from '@zakatflow/core';
+import { CURRENCIES } from '../currency.js';
 import { getMetalPrices } from '../prices.js';
 import { DETAIL_FIELDS } from '../session/coverage.js';
 import { SessionStore } from '../session/store.js';
@@ -27,22 +28,25 @@ const failed = async (args: ToolArgs) => {
 
 /** The total that someone who opens the link sees. */
 async function opened(link: string) {
-    const { silver, gold } = await getMetalPrices();
-    return calculateZakat(openReportLink(link), silver, gold).zakatDue;
+    const data = openReportLink(link);
+    const { silver, gold } = await getMetalPrices(data.currency);
+    return calculateZakat(data, silver, gold).zakatDue;
 }
 
 async function expectSameTotal(args: ToolArgs, reportArgs = args) {
     const [estimate, report] = [await ok('calculate_zakat', args), await ok('create_report_link', reportArgs)];
     const label = JSON.stringify(args);
     expect(report.zakatDue, label).toBe(estimate.zakatDue);
+    expect(report.currency, label).toBe(args.currency ?? 'USD');
+    expect(openReportLink(report.reportLink).currency, label).toBe(report.currency);
     expect(await opened(report.reportLink), label).toBeCloseTo(estimate.zakatDue, 2);
     expect(openReportLink(report.reportLink), label).toEqual(openReportLink(estimate.reportLink));
     return report;
 }
 
 /** Enters each amount step by step, and says that it is not part of another balance. */
-async function session(madhab: string, entries: Record<string, number>, separateHolding?: boolean) {
-    const { sessionId } = await ok('start_session', { madhab });
+async function session(madhab: string, entries: Record<string, number>, separateHolding?: boolean, currency?: string) {
+    const { sessionId } = await ok('start_session', { madhab, currency });
     let latest: Record<string, unknown> = { revision: 0 };
     for (const [assetType, amount] of Object.entries(entries)) {
         latest = await ok('add_asset', { sessionId, operation: 'set', assetType, amount, expectedRevision: latest.revision, separateHolding });
@@ -58,31 +62,32 @@ const WITH: Record<string, ToolArgs> = {
     over_59_half: { four_oh_one_k: 80000, over_59_half: true },
     first_retirement_access_year: { four_oh_one_k: 80000, over_59_half: true, first_retirement_access_year: true },
 };
-const FIELDS = Object.keys(financialFields).filter((field) => field !== 'cash');
+const FIELDS = Object.keys(financialFields).filter((field) => field !== 'cash' && field !== 'currency');
+const CASES = MADHAB_IDS.flatMap((madhab) => CURRENCIES.map((currency) => [madhab, currency] as const));
 
-describe.each(MADHAB_IDS)('a report under %s', (madhab) => {
+describe.each(CASES)('a report under %s in %s', (madhab, currency) => {
     it.each(FIELDS)('counts %s as calculate_zakat does', async (field) => {
-        await expectSameTotal({ cash: 100000, madhab, ...(WITH[field] ?? { [field]: 7000 }) });
+        await expectSameTotal({ cash: 100000, madhab, currency, ...(WITH[field] ?? { [field]: 7000 }) });
     });
 
     it.each(DETAIL_FIELDS)('takes %s from a session', async (field) => {
-        const { sessionId, latest } = await session(madhab, { cash: 100000, [field]: 7000 }, true);
-        const report = await expectSameTotal({ cash: 100000, madhab, [field]: 7000 }, { sessionId });
+        const { sessionId, latest } = await session(madhab, { cash: 100000, [field]: 7000 }, true, currency);
+        const report = await expectSameTotal({ cash: 100000, madhab, currency, [field]: 7000 }, { sessionId });
         expect(report.zakatDue).toBe(latest.runningZakat);
     });
 
     it('takes all six basic balances from a session', async () => {
-        const { sessionId } = await session(madhab, { cash: 90000, gold: 8000, silver: 7000, stocks: 60000, retirement: 50000, loans: 4000 });
+        const { sessionId } = await session(madhab, { cash: 90000, gold: 8000, silver: 7000, stocks: 60000, retirement: 50000, loans: 4000 }, undefined, currency);
         const report = await expectSameTotal({
-            cash: 90000, gold_value: 8000, silver_value: 7000, stocks: 60000, retirement_total: 50000, loans: 4000, madhab,
+            cash: 90000, gold_value: 8000, silver_value: 7000, stocks: 60000, retirement_total: 50000, loans: 4000, madhab, currency,
         }, { sessionId });
         expect(report).toMatchObject({ methodologyId: madhab, unansweredCategories: [], skippedCategories: [] });
     });
 
     it.each(['gold', 'silver'])('keeps a chosen %s nisab, with or without a session', async (nisab_standard) => {
-        const args = { cash: 5000, madhab, nisab_standard };
+        const args = { cash: 5000, madhab, currency, nisab_standard };
         await expectSameTotal(args);
-        const { sessionId } = await session(madhab, { cash: 5000 });
+        const { sessionId } = await session(madhab, { cash: 5000 }, undefined, currency);
         await expectSameTotal(args, { sessionId, nisab_standard });
     });
 });
@@ -110,6 +115,31 @@ describe('create_report_link', () => {
         expect(report.included.map(({ id, value }: { id: string; value: number }) => [id, value]))
             .toEqual([['cash', 20000], ['gold_jewelry', 10000], ['crypto', 50000], ['monthly_mortgage', 3000]]);
         expect(report).not.toHaveProperty('unansweredCategories');
+    });
+
+    it('shows pounds, the UK accounts and what a method has no rule for', async () => {
+        const amounts = { cash: 20000, pension_equity: 50000 };
+        const uk = await session('uk_nzf', amounts, undefined, 'GBP');
+        const report = await expectSameTotal({ ...amounts, madhab: 'uk_nzf', currency: 'GBP' }, { sessionId: uk.sessionId });
+        // 20,000 + 27% of 50,000 = 33,500. 2.5% is 837.50.
+        expect(report.text).toContain('Zakat due in this report: £837.50');
+        expect(report.text).toContain('Pension in share funds £50,000');
+        expect(report.text).not.toContain('$');
+        expect(report).not.toHaveProperty('unassessed');
+        const hanafi = await ok('create_report_link', { ...amounts, madhab: 'hanafi', currency: 'GBP' });
+        expect(hanafi).toMatchObject({ zakatDue: 500, unassessed: [{ id: 'pension_equity', value: 50000 }] });
+        expect(hanafi.text).toContain('Zakat due in this report (SUBTOTAL): £500.00');
+        expect(hanafi.text).toContain('It leaves out Pension in share funds (£50,000)');
+    });
+
+    it('never guesses the currency or reports a session in another one', async () => {
+        expect(await failed({ cash: 20000, madhab: 'uk_nzf' })).toContain('currency is missing');
+        expect((await ok('create_report_link', { cash: 20000 })).text).toContain('dollars (USD), assumed');
+        const pounds = await session('hanafi', { cash: 20000 }, undefined, 'GBP');
+        expect(await failed({ sessionId: pounds.sessionId, currency: 'USD' })).toContain('currency differs from the session');
+        const dollars = await session('hanafi', { cash: 20000 });
+        expect(await failed({ sessionId: dollars.sessionId, currency: 'GBP' })).toContain('currency differs from the session');
+        await ok('create_report_link', { sessionId: dollars.sessionId, currency: 'USD' });
     });
 
     it('says what a session left out', async () => {

@@ -4,7 +4,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createMcpServer } from '../app.js';
-import { readReportLink } from './helpers/client.js';
+import { currencyArgs, readReportLink } from './helpers/client.js';
 import { DETAIL_FIELDS } from '../session/coverage.js';
 import { SESSION_TTL_MS, SessionStore } from '../session/store.js';
 import { financialFields, MADHAB_IDS } from '../tools/financial_input.js';
@@ -32,8 +32,8 @@ afterEach(() => {
 });
 afterAll(async () => { await client.close(); });
 
-async function newSession(madhab?: string) {
-    const { sessionId, revision } = await ok('start_session', { madhab });
+async function newSession(madhab?: string, { currency }: { currency?: string } = {}) {
+    const { sessionId, revision } = await ok('start_session', { madhab, currency });
     expect(revision).toBe(0);
     const edit = (params: Args) => ok('add_asset', { sessionId, ...params });
     const review = () => edit({ operation: 'review' });
@@ -78,10 +78,10 @@ describe('guided sessions', () => {
         await edit({ assetType: 'loans', amount: 3000 });
         await edit({ assetType: 'retirement', amount: 100000, over_59_half: true, first_retirement_access_year: true });
         await edit({ assetType: 'silver', amount: -1000 });
-        await edit({ operation: 'change_method', expectedRevision: 6, madhab });
+        await edit({ operation: 'change_method', expectedRevision: 6, madhab, currency: 'USD' });
         const result = await edit({ operation: 'finish', expectedRevision: 7 });
         const expected = { cash: 20000, stocks: 50000, silver_value: 3000, retirement_total: 100000,
-            loans: 3000, madhab, over_59_half: true, first_retirement_access_year: true };
+            loans: 3000, madhab, currency: 'USD', over_59_half: true, first_retirement_access_year: true };
         expect(result.calculationInput).toMatchObject(expected);
         expect(result.methodologyId).toBe(madhab);
         const direct = await ok('calculate_zakat', expected);
@@ -163,15 +163,18 @@ const DETAILS: Record<string, [amount: number, related?: string]> = {
     crypto: [12000], crypto_trading: [4000], staked_assets: [7000], staked_rewards: [300], liquidity_pool: [6000],
     bonds: [25000, 'stocks'], active_trading: [40000, 'stocks'], reits: [9000, 'stocks'], dividends: [800, 'cash'],
     roth_ira_contributions: [15000, 'retirement'], roth_ira_earnings: [5000, 'retirement'],
+    pension_equity: [30000, 'retirement'], pension_shariah: [8000, 'retirement'], pension_property: [7000, 'retirement'],
+    pension_mixed: [6000, 'retirement'], pension_fixed_income: [5000, 'retirement'],
     traditional_ira: [60000, 'retirement'], four_oh_one_k: [80000, 'retirement'], hsa_balance: [3000], plan_529_balance: [40000],
     revocable_trust: [50000], irrevocable_trust: [20000],
     real_estate_for_sale: [250000], land_banking: [90000], rental_income: [6000, 'cash'],
-    business_cash: [11000, 'cash'], business_inventory: [22000], illiquid_assets: [4000], livestock: [3500],
+    business_cash: [11000, 'cash'], business_service_receivables: [2600], business_inventory: [22000], illiquid_assets: [4000], livestock: [3500],
     good_debt_owed: [2000], bad_debt_recovered: [1500, 'cash'],
     unpaid_bills: [700, 'loans'], monthly_mortgage: [1800, 'loans'], student_loans: [400, 'loans'],
     property_tax: [2500, 'loans'], living_expenses: [3000],
 };
-const ALTERNATIVES = ['gold_grams', 'silver_grams', 'roth_ira_contributions', 'roth_ira_earnings', 'traditional_ira', 'four_oh_one_k'];
+const ALTERNATIVES = ['gold_grams', 'silver_grams', 'roth_ira_contributions', 'roth_ira_earnings', 'traditional_ira', 'four_oh_one_k',
+    'pension_equity', 'pension_shariah', 'pension_property', 'pension_mixed', 'pension_fixed_income'];
 const BASIC_FIELDS: Record<string, string> = { gold: 'gold_value', silver: 'silver_value', retirement: 'retirement_total' };
 
 describe('the next step in a guided session', () => {
@@ -248,8 +251,8 @@ describe('the next step in a guided session', () => {
 
 describe('detailed amounts in a guided session', () => {
     const confirmed = { cash: 25000, loans: 3000 };
-    async function started(madhab = 'bradford') {
-        const session = await newSession(madhab);
+    async function started(madhab = 'bradford', currency: { currency?: string } = {}) {
+        const session = await newSession(madhab, currency);
         await session.edit({ assetType: 'cash', amount: 25000 });
         await session.edit({ assetType: 'loans', amount: 3000 });
         return session;
@@ -262,7 +265,7 @@ describe('detailed amounts in a guided session', () => {
 
     it('accounts for every calculate_zakat amount, as a basic category or a detail', () => {
         const basic = ['cash', 'gold_value', 'silver_value', 'stocks', 'retirement_total', 'loans'];
-        const answers = ['over_59_half', 'first_retirement_access_year', 'gold_karat', 'bad_debt_years', 'plan_529_growth'];
+        const answers = ['currency', 'over_59_half', 'first_retirement_access_year', 'gold_karat', 'bad_debt_years', 'plan_529_growth'];
         expect([...basic, ...answers, ...DETAIL_FIELDS].sort()).toEqual(Object.keys(financialFields).sort());
         expect(Object.keys(DETAILS).sort()).toEqual([...DETAIL_FIELDS].sort());
     });
@@ -275,14 +278,15 @@ describe('detailed amounts in a guided session', () => {
     describe.each(MADHAB_IDS)('under %s', madhab => {
         it.each(DETAIL_FIELDS)('counts %s exactly as a direct calculation does', async field => {
             const [amount] = DETAILS[field];
-            const { edit } = await newSession(madhab);
+            const currency = currencyArgs(madhab, field);
+            const { edit } = await newSession(madhab, currency);
             await edit({ assetType: 'cash', amount: 25000 });
             const after = await edit({ operation: 'set', assetType: field, amount, expectedRevision: 1, separateHolding: true });
-            const direct = await ok('calculate_zakat', { cash: 25000, madhab, [field]: amount });
+            const direct = await ok('calculate_zakat', { ...currency, cash: 25000, madhab, [field]: amount });
             expect(after).toMatchObject({ balances: { cash: 25000 }, details: [{ field, value: amount }], runningZakat: direct.zakatDue });
             expect(after).not.toHaveProperty('handoff');
             const { calculationInput } = await edit({ operation: 'finish' });
-            expect(calculationInput).toEqual({ cash: 25000, madhab, [field]: amount });
+            expect(calculationInput).toEqual({ ...currency, cash: 25000, madhab, [field]: amount });
             expect(await ok('calculate_zakat', calculationInput as Args)).toEqual(direct);
         });
 
@@ -306,13 +310,13 @@ describe('detailed amounts in a guided session', () => {
             await step({ operation: 'set', assetType: 'livestock', amount: 3500 });
             await step({ operation: 'remove', assetType: 'livestock' });
             await step({ operation: 'skip', assetType: 'silver' });
-            await step({ operation: 'change_method', madhab });
+            await step({ operation: 'change_method', madhab, currency: 'USD' });
             const before = await review();
             // A stale write is refused and nothing is lost.
             await refused({ sessionId, operation: 'set', assetType: 'crypto', amount: 1, expectedRevision: revision - 1 });
             expect(await review()).toEqual(before);
 
-            const input = { ...confirmed, madhab, stocks: 30000, active_trading: 10000, gold_grams: 100, gold_jewelry: 5000,
+            const input = { ...confirmed, madhab, currency: 'USD', stocks: 30000, active_trading: 10000, gold_grams: 100, gold_jewelry: 5000,
                 crypto: 4000, monthly_mortgage: 1800, four_oh_one_k: 80000, traditional_ira: 20000, over_59_half: true };
             const finished = await edit({ operation: 'finish' });
             expect(finished).toMatchObject({ calculationInput: input, skippedCategories: ['silver'], unansweredCategories: [], provisional: true });
@@ -412,7 +416,7 @@ describe('detailed amounts in a guided session', () => {
     it.each(ALTERNATIVES)('rejects %s next to the basic balance it replaces, in either order', async field => {
         const [amount, related] = DETAILS[field];
         for (const [first, second] of [[related!, field], [field, related!]]) {
-            const { edit, review, sessionId } = await started();
+            const { edit, review, sessionId } = await started('bradford', currencyArgs('bradford', field));
             await edit({ operation: 'set', assetType: first, amount: 700, expectedRevision: 2 });
             const before = await review();
             const entry = { sessionId, operation: 'set', assetType: second, amount, expectedRevision: 3 };

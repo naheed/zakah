@@ -76,8 +76,10 @@ function balanceCategory(plaidType: string, accountType: AccountType): string {
     return accountType;
 }
 
-const RETIREMENT_CATEGORY: Partial<Record<AccountType, string>> = {
+/** The category of everything held in an account that counts as one kind. */
+const ACCOUNT_CATEGORY: Partial<Record<AccountType, string>> = {
     RETIREMENT_401K: 'RETIREMENT_401K', RETIREMENT_IRA: 'RETIREMENT_IRA', ROTH_IRA: 'RETIREMENT_ROTH', HSA: 'RETIREMENT_HSA',
+    EDUCATION_529: 'EDUCATION_529',
 };
 
 /** One statement for each account, with today's balance or holdings. */
@@ -85,16 +87,16 @@ export function toStatements(accounts: PlaidAccountPayload[], holdings: PlaidHol
     return accounts.map(account => {
         const accountType = plaidSubtypeToAccountType(account.type, account.subtype);
         const accountName = account.official_name || account.name || 'Account';
-        const retirement = RETIREMENT_CATEGORY[accountType];
+        const wholeAccount = ACCOUNT_CATEGORY[accountType];
         const held = holdings.filter(holding => holding.account_id === account.account_id);
         const lineItems = held.length > 0
             ? held.map(holding => ({
                 description: holding.name || holding.ticker_symbol || 'Unknown holding',
                 amount: holding.institution_value,
-                inferredCategory: retirement ?? plaidSecurityToCategory(holding.security_type, holding.name),
+                inferredCategory: wholeAccount ?? plaidSecurityToCategory(holding.security_type, holding.name),
             }))
             : (account.balance_current ?? 0) > 0
-                ? [{ description: `${accountName} balance`, amount: account.balance_current!, inferredCategory: retirement ?? balanceCategory(account.type, accountType) }]
+                ? [{ description: `${accountName} balance`, amount: account.balance_current!, inferredCategory: wholeAccount ?? balanceCategory(account.type, accountType) }]
                 : [];
         return {
             fileName: accountName, institutionName, accountName, accountId: account.mask || undefined, accountType,

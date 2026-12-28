@@ -52,6 +52,11 @@
        "roth_ira_earnings",
        "traditional_ira",
        "four_oh_one_k",
+       "pension_equity",
+       "pension_shariah",
+       "pension_property",
+       "pension_mixed",
+       "pension_fixed_income",
        "gold_jewelry",
        "silver_jewelry",
        "crypto",
@@ -71,6 +76,7 @@
        "land_banking",
        "rental_income",
        "business_cash",
+       "business_service_receivables",
        "business_inventory",
        "illiquid_assets",
        "livestock",
@@ -98,6 +104,11 @@
        "roth_ira_earnings",
        "traditional_ira",
        "four_oh_one_k",
+       "pension_equity",
+       "pension_shariah",
+       "pension_property",
+       "pension_mixed",
+       "pension_fixed_income",
        "gold_jewelry",
        "silver_jewelry",
        "crypto",
@@ -117,6 +128,7 @@
        "land_banking",
        "rental_income",
        "business_cash",
+       "business_service_receivables",
        "business_inventory",
        "illiquid_assets",
        "livestock",
@@ -135,6 +147,13 @@
      "separateHolding": {
       "type": "boolean"
      },
+     "currency": {
+      "type": "string",
+      "enum": [
+       "USD",
+       "GBP"
+      ]
+     },
      "madhab": {
       "type": "string",
       "enum": [
@@ -145,7 +164,8 @@
        "hanbali",
        "amja",
        "qaradawi",
-       "tahir_anwar"
+       "tahir_anwar",
+       "uk_nzf"
       ]
      },
      "gold_karat": {
@@ -188,7 +208,18 @@
        "hanbali",
        "amja",
        "qaradawi",
-       "tahir_anwar"
+       "tahir_anwar",
+       "uk_nzf"
+      ]
+     },
+     "currency": {
+      "type": "string"
+     },
+     "currencyBasis": {
+      "type": "string",
+      "enum": [
+       "given",
+       "assumed"
       ]
      },
      "revision": {
@@ -263,6 +294,11 @@
           "roth_ira_earnings",
           "traditional_ira",
           "four_oh_one_k",
+          "pension_equity",
+          "pension_shariah",
+          "pension_property",
+          "pension_mixed",
+          "pension_fixed_income",
           "gold_jewelry",
           "silver_jewelry",
           "crypto",
@@ -282,6 +318,7 @@
           "land_banking",
           "rental_income",
           "business_cash",
+          "business_service_receivables",
           "business_inventory",
           "illiquid_assets",
           "livestock",
@@ -309,6 +346,8 @@
          "enum": [
           "usd",
           "usd_per_month",
+          "gbp",
+          "gbp_per_month",
           "grams"
          ]
         },
@@ -374,6 +413,29 @@
      "provisional": {
       "type": "boolean"
      },
+     "unassessed": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "label": {
+         "type": "string"
+        },
+        "value": {
+         "type": "number"
+        }
+       },
+       "required": [
+        "id",
+        "label",
+        "value"
+       ],
+       "additionalProperties": false
+      }
+     },
      "nextHint": {
       "type": "string"
      },
@@ -387,6 +449,13 @@
        "amounts": {
         "type": "object",
         "properties": {
+         "currency": {
+          "type": "string",
+          "enum": [
+           "USD",
+           "GBP"
+          ]
+         },
          "cash": {
           "type": "number",
           "minimum": 0
@@ -492,6 +561,26 @@
           "type": "number",
           "minimum": 0
          },
+         "pension_equity": {
+          "type": "number",
+          "minimum": 0
+         },
+         "pension_shariah": {
+          "type": "number",
+          "minimum": 0
+         },
+         "pension_property": {
+          "type": "number",
+          "minimum": 0
+         },
+         "pension_mixed": {
+          "type": "number",
+          "minimum": 0
+         },
+         "pension_fixed_income": {
+          "type": "number",
+          "minimum": 0
+         },
          "over_59_half": {
           "type": "boolean"
          },
@@ -519,6 +608,10 @@
           "minimum": 0
          },
          "business_cash": {
+          "type": "number",
+          "minimum": 0
+         },
+         "business_service_receivables": {
           "type": "number",
           "minimum": 0
          },
@@ -577,6 +670,13 @@
        "confirmedInput": {
         "type": "object",
         "properties": {
+         "currency": {
+          "type": "string",
+          "enum": [
+           "USD",
+           "GBP"
+          ]
+         },
          "cash": {
           "type": "number",
           "minimum": 0
@@ -682,6 +782,26 @@
           "type": "number",
           "minimum": 0
          },
+         "pension_equity": {
+          "type": "number",
+          "minimum": 0
+         },
+         "pension_shariah": {
+          "type": "number",
+          "minimum": 0
+         },
+         "pension_property": {
+          "type": "number",
+          "minimum": 0
+         },
+         "pension_mixed": {
+          "type": "number",
+          "minimum": 0
+         },
+         "pension_fixed_income": {
+          "type": "number",
+          "minimum": 0
+         },
          "over_59_half": {
           "type": "boolean"
          },
@@ -709,6 +829,10 @@
           "minimum": 0
          },
          "business_cash": {
+          "type": "number",
+          "minimum": 0
+         },
+         "business_service_receivables": {
           "type": "number",
           "minimum": 0
          },
@@ -771,7 +895,8 @@
            "hanbali",
            "amja",
            "qaradawi",
-           "tahir_anwar"
+           "tahir_anwar",
+           "uk_nzf"
           ]
          }
         },
@@ -804,6 +929,11 @@
              "roth_ira_earnings",
              "traditional_ira",
              "four_oh_one_k",
+             "pension_equity",
+             "pension_shariah",
+             "pension_property",
+             "pension_mixed",
+             "pension_fixed_income",
              "gold_jewelry",
              "silver_jewelry",
              "crypto",
@@ -823,6 +953,7 @@
              "land_banking",
              "rental_income",
              "business_cash",
+             "business_service_receivables",
              "business_inventory",
              "illiquid_assets",
              "livestock",
@@ -856,6 +987,13 @@
      "calculationInput": {
       "type": "object",
       "properties": {
+       "currency": {
+        "type": "string",
+        "enum": [
+         "USD",
+         "GBP"
+        ]
+       },
        "cash": {
         "type": "number",
         "minimum": 0
@@ -961,6 +1099,26 @@
         "type": "number",
         "minimum": 0
        },
+       "pension_equity": {
+        "type": "number",
+        "minimum": 0
+       },
+       "pension_shariah": {
+        "type": "number",
+        "minimum": 0
+       },
+       "pension_property": {
+        "type": "number",
+        "minimum": 0
+       },
+       "pension_mixed": {
+        "type": "number",
+        "minimum": 0
+       },
+       "pension_fixed_income": {
+        "type": "number",
+        "minimum": 0
+       },
        "over_59_half": {
         "type": "boolean"
        },
@@ -988,6 +1146,10 @@
         "minimum": 0
        },
        "business_cash": {
+        "type": "number",
+        "minimum": 0
+       },
+       "business_service_receivables": {
         "type": "number",
         "minimum": 0
        },
@@ -1050,7 +1212,8 @@
          "hanbali",
          "amja",
          "qaradawi",
-         "tahir_anwar"
+         "tahir_anwar",
+         "uk_nzf"
         ]
        }
       },
@@ -1098,6 +1261,8 @@
      "sessionId",
      "methodology",
      "methodologyId",
+     "currency",
+     "currencyBasis",
      "revision",
      "expiresAt",
      "assets",
@@ -1125,6 +1290,13 @@
    "inputSchema": {
     "type": "object",
     "properties": {
+     "currency": {
+      "type": "string",
+      "enum": [
+       "USD",
+       "GBP"
+      ]
+     },
      "cash": {
       "type": "number",
       "minimum": 0
@@ -1230,6 +1402,26 @@
       "type": "number",
       "minimum": 0
      },
+     "pension_equity": {
+      "type": "number",
+      "minimum": 0
+     },
+     "pension_shariah": {
+      "type": "number",
+      "minimum": 0
+     },
+     "pension_property": {
+      "type": "number",
+      "minimum": 0
+     },
+     "pension_mixed": {
+      "type": "number",
+      "minimum": 0
+     },
+     "pension_fixed_income": {
+      "type": "number",
+      "minimum": 0
+     },
      "over_59_half": {
       "type": "boolean"
      },
@@ -1257,6 +1449,10 @@
       "minimum": 0
      },
      "business_cash": {
+      "type": "number",
+      "minimum": 0
+     },
+     "business_service_receivables": {
       "type": "number",
       "minimum": 0
      },
@@ -1319,7 +1515,8 @@
        "hanbali",
        "amja",
        "qaradawi",
-       "tahir_anwar"
+       "tahir_anwar",
+       "uk_nzf"
       ]
      },
      "nisab_standard": {
@@ -1487,6 +1684,29 @@
         "items": {
          "type": "string"
         }
+       },
+       "unassessed": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "label": {
+           "type": "string"
+          },
+          "value": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "id",
+          "label",
+          "value"
+         ],
+         "additionalProperties": false
+        }
        }
       },
       "required": [
@@ -1510,6 +1730,13 @@
         "enum": [
          "requested",
          "default"
+        ]
+       },
+       "currencyBasis": {
+        "type": "string",
+        "enum": [
+         "given",
+         "assumed"
         ]
        },
        "inputs": {
@@ -1538,6 +1765,8 @@
            "enum": [
             "usd",
             "usd_per_month",
+            "gbp",
+            "gbp_per_month",
             "grams"
            ]
           },
@@ -1644,6 +1873,9 @@
          "string",
          "null"
         ]
+       },
+       "currency": {
+        "type": "string"
        }
       },
       "required": [
@@ -1652,6 +1884,9 @@
        "asOf"
       ],
       "additionalProperties": false
+     },
+     "currency": {
+      "type": "string"
      }
     },
     "required": [
@@ -1667,7 +1902,8 @@
      "reportLink",
      "breakdown",
      "estimateRef",
-     "metalPrices"
+     "metalPrices",
+     "currency"
     ],
     "additionalProperties": false
    }
@@ -1698,9 +1934,17 @@
         "hanbali",
         "amja",
         "qaradawi",
-        "tahir_anwar"
+        "tahir_anwar",
+        "uk_nzf"
        ]
       }
+     },
+     "currency": {
+      "type": "string",
+      "enum": [
+       "USD",
+       "GBP"
+      ]
      },
      "cash": {
       "type": "number",
@@ -1803,6 +2047,26 @@
       "type": "number",
       "minimum": 0
      },
+     "pension_equity": {
+      "type": "number",
+      "minimum": 0
+     },
+     "pension_shariah": {
+      "type": "number",
+      "minimum": 0
+     },
+     "pension_property": {
+      "type": "number",
+      "minimum": 0
+     },
+     "pension_mixed": {
+      "type": "number",
+      "minimum": 0
+     },
+     "pension_fixed_income": {
+      "type": "number",
+      "minimum": 0
+     },
      "over_59_half": {
       "type": "boolean"
      },
@@ -1830,6 +2094,10 @@
       "minimum": 0
      },
      "business_cash": {
+      "type": "number",
+      "minimum": 0
+     },
+     "business_service_receivables": {
       "type": "number",
       "minimum": 0
      },
@@ -1959,6 +2227,13 @@
          "default"
         ]
        },
+       "currencyBasis": {
+        "type": "string",
+        "enum": [
+         "given",
+         "assumed"
+        ]
+       },
        "inputs": {
         "type": "array",
         "items": {
@@ -1985,6 +2260,8 @@
            "enum": [
             "usd",
             "usd_per_month",
+            "gbp",
+            "gbp_per_month",
             "grams"
            ]
           },
@@ -2192,6 +2469,29 @@
            "items": {
             "type": "string"
            }
+          },
+          "unassessed": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "label": {
+              "type": "string"
+             },
+             "value": {
+              "type": "number"
+             }
+            },
+            "required": [
+             "id",
+             "label",
+             "value"
+            ],
+            "additionalProperties": false
+           }
           }
          },
          "required": [
@@ -2266,6 +2566,9 @@
          "string",
          "null"
         ]
+       },
+       "currency": {
+        "type": "string"
        }
       },
       "required": [
@@ -2274,13 +2577,17 @@
        "asOf"
       ],
       "additionalProperties": false
+     },
+     "currency": {
+      "type": "string"
      }
     },
     "required": [
      "type",
      "differences",
      "comparisons",
-     "metalPrices"
+     "metalPrices",
+     "currency"
     ],
     "additionalProperties": false
    }
@@ -2298,6 +2605,13 @@
     "properties": {
      "sessionId": {
       "type": "string"
+     },
+     "currency": {
+      "type": "string",
+      "enum": [
+       "USD",
+       "GBP"
+      ]
      },
      "cash": {
       "type": "number",
@@ -2404,6 +2718,26 @@
       "type": "number",
       "minimum": 0
      },
+     "pension_equity": {
+      "type": "number",
+      "minimum": 0
+     },
+     "pension_shariah": {
+      "type": "number",
+      "minimum": 0
+     },
+     "pension_property": {
+      "type": "number",
+      "minimum": 0
+     },
+     "pension_mixed": {
+      "type": "number",
+      "minimum": 0
+     },
+     "pension_fixed_income": {
+      "type": "number",
+      "minimum": 0
+     },
      "over_59_half": {
       "type": "boolean"
      },
@@ -2431,6 +2765,10 @@
       "minimum": 0
      },
      "business_cash": {
+      "type": "number",
+      "minimum": 0
+     },
+     "business_service_receivables": {
       "type": "number",
       "minimum": 0
      },
@@ -2497,7 +2835,8 @@
        "hanbali",
        "amja",
        "qaradawi",
-       "tahir_anwar"
+       "tahir_anwar",
+       "uk_nzf"
       ]
      },
      "nisab_standard": {
@@ -2529,6 +2868,9 @@
      "methodology": {
       "type": "string"
      },
+     "currency": {
+      "type": "string"
+     },
      "zakatDue": {
       "type": "number"
      },
@@ -2558,6 +2900,8 @@
          "enum": [
           "usd",
           "usd_per_month",
+          "gbp",
+          "gbp_per_month",
           "grams"
          ]
         },
@@ -2572,6 +2916,29 @@
         "kind",
         "value",
         "unit"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "unassessed": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "label": {
+         "type": "string"
+        },
+        "value": {
+         "type": "number"
+        }
+       },
+       "required": [
+        "id",
+        "label",
+        "value"
        ],
        "additionalProperties": false
       }
@@ -2610,6 +2977,7 @@
      "methodologyId",
      "nisabStandard",
      "methodology",
+     "currency",
      "zakatDue",
      "included"
     ],
@@ -2709,6 +3077,13 @@
     "properties": {
      "methodology_id": {
       "type": "string"
+     },
+     "currency": {
+      "type": "string",
+      "enum": [
+       "USD",
+       "GBP"
+      ]
      }
     },
     "additionalProperties": false
@@ -2801,6 +3176,9 @@
          "string",
          "null"
         ]
+       },
+       "currency": {
+        "type": "string"
        }
       },
       "required": [
@@ -2809,6 +3187,9 @@
        "asOf"
       ],
       "additionalProperties": false
+     },
+     "currency": {
+      "type": "string"
      }
     },
     "required": [
@@ -2819,7 +3200,8 @@
      "standard",
      "nisabValue",
      "gramsRequired",
-     "metalPrices"
+     "metalPrices",
+     "currency"
     ],
     "additionalProperties": false
    }
@@ -2852,6 +3234,14 @@
         },
         "description": {
          "type": "string"
+        },
+        "follows": {
+         "type": "string",
+         "enum": [
+          "scholar",
+          "organization",
+          "school"
+         ]
         },
         "default_nisab": {
          "type": "string",
@@ -2948,6 +3338,13 @@
    "inputSchema": {
     "type": "object",
     "properties": {
+     "currency": {
+      "type": "string",
+      "enum": [
+       "USD",
+       "GBP"
+      ]
+     },
      "blob": {
       "type": "string"
      }
@@ -2960,6 +3357,9 @@
    "outputSchema": {
     "type": "object",
     "properties": {
+     "currency": {
+      "type": "string"
+     },
      "assets": {
       "type": "object",
       "propertyNames": {
@@ -3016,6 +3416,7 @@
           "field": {
            "type": "string",
            "enum": [
+            "currency",
             "cash",
             "gold_value",
             "gold_grams",
@@ -3042,6 +3443,11 @@
             "hsa_balance",
             "plan_529_balance",
             "plan_529_growth",
+            "pension_equity",
+            "pension_shariah",
+            "pension_property",
+            "pension_mixed",
+            "pension_fixed_income",
             "over_59_half",
             "first_retirement_access_year",
             "revocable_trust",
@@ -3050,6 +3456,7 @@
             "land_banking",
             "rental_income",
             "business_cash",
+            "business_service_receivables",
             "business_inventory",
             "illiquid_assets",
             "livestock",
@@ -3123,6 +3530,8 @@
             "ira_type",
             "may_include_accounts",
             "personal_or_business",
+            "pension_fund_type",
+            "isa_type",
             "range",
             "possible_repeat"
            ]
@@ -3135,6 +3544,7 @@
            "items": {
             "type": "string",
             "enum": [
+             "currency",
              "cash",
              "gold_value",
              "gold_grams",
@@ -3161,6 +3571,11 @@
              "hsa_balance",
              "plan_529_balance",
              "plan_529_growth",
+             "pension_equity",
+             "pension_shariah",
+             "pension_property",
+             "pension_mixed",
+             "pension_fixed_income",
              "over_59_half",
              "first_retirement_access_year",
              "revocable_trust",
@@ -3169,6 +3584,7 @@
              "land_banking",
              "rental_income",
              "business_cash",
+             "business_service_receivables",
              "business_inventory",
              "illiquid_assets",
              "livestock",
@@ -3243,6 +3659,7 @@
            "items": {
             "type": "string",
             "enum": [
+             "currency",
              "cash",
              "gold_value",
              "gold_grams",
@@ -3269,6 +3686,11 @@
              "hsa_balance",
              "plan_529_balance",
              "plan_529_growth",
+             "pension_equity",
+             "pension_shariah",
+             "pension_property",
+             "pension_mixed",
+             "pension_fixed_income",
              "over_59_half",
              "first_retirement_access_year",
              "revocable_trust",
@@ -3277,6 +3699,7 @@
              "land_banking",
              "rental_income",
              "business_cash",
+             "business_service_receivables",
              "business_inventory",
              "illiquid_assets",
              "livestock",
@@ -3366,6 +3789,7 @@
      }
     },
     "required": [
+     "currency",
      "assets",
      "found",
      "extraction"
@@ -3394,7 +3818,15 @@
        "hanbali",
        "amja",
        "qaradawi",
-       "tahir_anwar"
+       "tahir_anwar",
+       "uk_nzf"
+      ]
+     },
+     "currency": {
+      "type": "string",
+      "enum": [
+       "USD",
+       "GBP"
       ]
      }
     },
@@ -3419,7 +3851,18 @@
        "hanbali",
        "amja",
        "qaradawi",
-       "tahir_anwar"
+       "tahir_anwar",
+       "uk_nzf"
+      ]
+     },
+     "currency": {
+      "type": "string"
+     },
+     "currencyBasis": {
+      "type": "string",
+      "enum": [
+       "given",
+       "assumed"
       ]
      },
      "revision": {
@@ -3461,6 +3904,8 @@
      "sessionId",
      "methodology",
      "methodologyId",
+     "currency",
+     "currencyBasis",
      "revision",
      "expiresAt",
      "expiresInMinutes",

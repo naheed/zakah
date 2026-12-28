@@ -88,6 +88,9 @@ describe("extractionConfig", () => {
     expect(aggregateLegacyData(holdings, "HSA")).toEqual({
       hsaBalance: 150000,
     });
+    expect(aggregateLegacyData(holdings, "EDUCATION_529")).toEqual({
+      educationSavings: 150000,
+    });
   });
 
   it("does not add a loan from a 401(k) to its balance", () => {
@@ -129,9 +132,9 @@ describe("extractionConfig", () => {
     );
   });
 
-  it("has valid inputs/files for all 10 golden extraction cases", () => {
+  it("has valid inputs/files for all 11 golden extraction cases", () => {
     const webRoot = path.resolve(__dirname, "../../..");
-    expect(GOLDEN_CASES).toHaveLength(10);
+    expect(GOLDEN_CASES).toHaveLength(11);
 
     for (const testCase of GOLDEN_CASES) {
       expect(Boolean(testCase.textContent || testCase.filePath)).toBe(true);

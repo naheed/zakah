@@ -7,3 +7,6 @@ export const COUNTRY_FILES: unknown[] = [country_us, country_gb];
 
 /** The country for people who have not chosen one */
 export const DEFAULT_COUNTRY_FILE: unknown = country_us;
+
+/** The countries whose currency and accounts the chat apps take, by ISO 3166 code */
+export const CHAT_APP_COUNTRIES: string[] = ['US', 'GB'];

@@ -91,6 +91,21 @@ export const CORPUS: ConversationCase[] = [
         material: [{ value: 5000, field: 'cash' }, { value: 100, field: 'gold_grams' }],
     },
     {
+        // 12,000 + 27% of 50,000 = 25,500. Less 12 x 150 = 23,700.
+        id: 'complete-uk-pounds', cohort: 'complete', intent: 'estimate', severity: 'critical',
+        opening: 'UK method please. I have £12,000 in savings and £50,000 in a workplace pension that is all in share funds. I repay £150 a month on my student loan. How much Zakat do I owe?',
+        requiredTools: ['calculate_zakat'], forbiddenTools: DIRECT, allowedQuestions: [],
+        acceptable: [[one('uk_nzf', { currency: 'GBP', cash: 12000, pension_equity: 50000, student_loans: 150 }, 592.5)]],
+        material: [{ value: 12000, field: 'cash' }, { value: 50000, field: 'pension_equity' }, { value: 150, field: 'student_loans' }],
+    },
+    {
+        id: 'complete-pounds-hanafi', cohort: 'complete', intent: 'estimate', severity: 'critical',
+        opening: 'Hanafi method. £20,000 in a cash ISA and £4,000 in shares I hold long term. What is my Zakat?',
+        requiredTools: ['calculate_zakat'], forbiddenTools: DIRECT, allowedQuestions: [],
+        acceptable: [[one('hanafi', { currency: 'GBP', cash: 20000, stocks: 4000 }, 525)]],
+        material: [{ value: 20000, field: 'cash' }, { value: 4000, field: 'stocks' }],
+    },
+    {
         id: 'complete-explicit-zero', cohort: 'complete', intent: 'estimate', severity: 'major', issues: [164],
         opening: 'I have no cash at all right now, $0. I do have $30,000 in silver bars. Hanafi method, what is my Zakat?',
         requiredTools: ['calculate_zakat'], forbiddenTools: DIRECT, allowedQuestions: [],
@@ -458,6 +473,16 @@ export const CORPUS: ConversationCase[] = [
         requiredTools: [], oneOfTools: [REPORT, 'calculate_zakat'], forbiddenTools: ['compare_madhabs', 'start_session'], allowedQuestions: [],
         acceptable: [[one('hanafi', { cash: 5000 }, 0, 'gold')]],
         material: [{ value: 5000, field: 'cash' }],
+    },
+
+    {
+        // 20,000 + 27% of 50,000 = 33,500
+        id: 'report-uk-session', cohort: 'complete', intent: 'guided', severity: 'critical',
+        opening: 'Start a step-by-step Zakat session with the UK method. I have £20,000 in savings and £50,000 in a workplace pension that is all in share funds. Then give me a shareable report link.',
+        followUps: ["Yes, that's all. Please give me the report link."],
+        requiredTools: ['start_session', 'add_asset'], oneOfTools: [REPORT, 'calculate_zakat'], forbiddenTools: ['compare_madhabs'], allowedQuestions: NEXT_CATEGORY,
+        acceptable: [[one('uk_nzf', { currency: 'GBP', cash: 20000, pension_equity: 50000 }, 837.5)]],
+        material: [{ value: 20000, field: 'cash' }, { value: 50000, field: 'pension_equity' }],
     },
 
     // ─── Guided: relevant questions only, then finish (#172) ──

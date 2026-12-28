@@ -52,6 +52,7 @@ export function plaidSubtypeToAccountType(
     if (['hsa'].includes(subtype)) {
         return 'HSA';
     }
+    if (subtype === '529') return 'EDUCATION_529';
 
     // Depository
     if (['checking'].includes(subtype)) return 'CHECKING';
@@ -75,7 +76,7 @@ export function plaidSubtypeToAccountType(
 
 /**
  * Account-type override map for Zakat field routing.
- * When an account container is a retirement/HSA type, ALL holdings inside
+ * When an account container is a retirement, HSA or 529 type, ALL holdings inside
  * roll up to a single wizard field regardless of individual asset class.
  * Shared between Plaid and PDF extraction flows.
  */
@@ -84,6 +85,7 @@ export const ACCOUNT_TYPE_ZAKAT_FIELD_OVERRIDE: Partial<Record<AccountType, Amou
     'RETIREMENT_IRA': 'traditionalIRABalance',
     'ROTH_IRA': 'rothIRAContributions',
     'HSA': 'hsaBalance',
+    'EDUCATION_529': 'educationSavings',
     'CHECKING': 'checkingAccounts',
     'SAVINGS': 'savingsAccounts',
 };
@@ -112,7 +114,8 @@ export function getPensionCategory(category: string): string {
     return field === 'reitsValue' ? 'PENSION_PROPERTY' : 'PENSION_EQUITY';
 }
 
-const RETIREMENT_CONTAINERS: AccountType[] = ['RETIREMENT_401K', 'RETIREMENT_IRA', 'ROTH_IRA', 'HSA'];
+/** All of the money in these accounts counts as that one kind, whatever it is invested in. */
+export const SINGLE_FIELD_ACCOUNTS: AccountType[] = ['RETIREMENT_401K', 'RETIREMENT_IRA', 'ROTH_IRA', 'HSA', 'EDUCATION_529'];
 
 /**
  * Question context types used in the wizard
@@ -148,6 +151,7 @@ const CATEGORY_TO_FIELDS: Record<string, AmountField | null> = {
     'RETIREMENT_IRA': 'traditionalIRABalance',
     'RETIREMENT_ROTH': 'rothIRAContributions',
     'RETIREMENT_HSA': 'hsaBalance',
+    'EDUCATION_529': 'educationSavings',
     ...PENSION_CATEGORIES,
     'CRYPTO': 'cryptoCurrency',
     'CRYPTO_STAKED': 'stakedAssets',
@@ -217,6 +221,7 @@ const CATEGORY_TO_FIELDS: Record<string, AmountField | null> = {
     'BROKERAGE': 'passiveInvestmentsValue',
     'CRYPTO_WALLET': 'cryptoCurrency',
     'HSA': 'hsaBalance',
+    '529': 'educationSavings',
 };
 // Categories missing from this list, such as TRUST and REAL_ESTATE, are reported by importNotice.
 // A property's value could be a home, a rental or land for sale, and only some of those count.
@@ -237,12 +242,12 @@ const CONTEXT_TO_CATEGORIES: Record<QuestionContext, string[]> = {
         'FIXED_INCOME', 'DIVIDENDS', 'ACTIVE_TRADING', 'OPTIONS', 'PROXY_30', 'PROXY_100',
         'BROKERAGE', 'SECURITIES',
         'RETIREMENT_401K', 'RETIREMENT_IRA', 'RETIREMENT_ROTH', 'RETIREMENT_HSA',
-        'RETIREMENT', '401K', 'IRA', 'ROTH_IRA', 'PENSION', 'HSA', '529',
+        'RETIREMENT', '401K', 'IRA', 'ROTH_IRA', 'PENSION', 'HSA', '529', 'EDUCATION_529',
     ],
     'retirement': [
         ...Object.keys(PENSION_CATEGORIES),
         'RETIREMENT_401K', 'RETIREMENT_IRA', 'RETIREMENT_ROTH', 'RETIREMENT_HSA',
-        'RETIREMENT', '401K', 'IRA', 'ROTH_IRA', 'PENSION', 'HSA', '529', '403B', '457',
+        'RETIREMENT', '401K', 'IRA', 'ROTH_IRA', 'PENSION', 'HSA', '529', 'EDUCATION_529', '403B', '457',
         'INVESTMENT_STOCK', 'INVESTMENT_MUTUAL_FUND', 'INVESTMENT_BOND',
         'STOCKS', 'EQUITY', 'ETF', 'MUTUAL_FUNDS', 'INDEX_FUNDS', 'BONDS', 'FIXED_INCOME',
         'BROKERAGE', 'SECURITIES',
@@ -333,14 +338,14 @@ const extractedItem = (item: ExtractionLineItem): ImportedItem => ({
 
 /**
  * The form field for a category: null when it is left out on purpose, undefined when the category
- * is unknown. Everything held inside a retirement account or HSA counts towards that account,
+ * is unknown. Everything held inside a retirement account, HSA or 529 plan counts towards that account,
  * whatever it is invested in.
  */
 function fieldFor(category: string, accountType?: string): AmountField | null | undefined {
     const id = category.toUpperCase();
     if (id === 'EXEMPT' || id === 'DEDUCTIBLE') return null;
     if (accountType === 'PENSION') return CATEGORY_TO_FIELDS[getPensionCategory(id)];
-    const container = RETIREMENT_CONTAINERS.includes(accountType as AccountType)
+    const container = SINGLE_FIELD_ACCOUNTS.includes(accountType as AccountType)
         ? ACCOUNT_TYPE_ZAKAT_FIELD_OVERRIDE[accountType as AccountType]
         : undefined;
     return (!id.startsWith('LIABILITY') && container) || CATEGORY_TO_FIELDS[id];
@@ -413,7 +418,7 @@ export function getAffectedQuestionLabels(lineItems: AssetLineItem[]): string[] 
             labels.add('Liquid Assets');
         } else if (['passiveInvestmentsValue', 'activeInvestments', 'dividends', 'reitsValue'].includes(field) || field.startsWith('investmentFunds.')) {
             labels.add('Investments');
-        } else if (['fourOhOneKVestedBalance', 'traditionalIRABalance', 'rothIRAContributions', 'hsaBalance'].includes(field) || field.startsWith('pensionFunds.')) {
+        } else if (['fourOhOneKVestedBalance', 'traditionalIRABalance', 'rothIRAContributions', 'hsaBalance', 'educationSavings'].includes(field) || field.startsWith('pensionFunds.')) {
             labels.add('Retirement');
         } else if (['cryptoCurrency', 'cryptoTrading', 'stakedAssets'].includes(field)) {
             labels.add('Crypto');

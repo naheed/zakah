@@ -1,9 +1,10 @@
 // AGPL-3.0-or-later
-import { money, signedMoney } from '../format';
+import { useMoney } from '../format';
 import type { Change } from '../types';
 
 /** Complete on its own, because an earlier card in the chat cannot be updated. */
 export function ChangeSummary({ change, now }: { change?: Change; now?: number }) {
+    const { money, signedMoney } = useMoney();
     if (!change) return null;
     return <section className="zf-surface p-3 my-3 space-y-2 text-sm">
         <h3>This replaces the earlier estimate</h3>

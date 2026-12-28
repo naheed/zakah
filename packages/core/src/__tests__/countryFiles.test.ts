@@ -60,6 +60,7 @@ describe('the release list', () => {
     it.each([
         ['a country without a file', ['us'], { default: 'us', website: ['us', 'gb'] }, /no countries\/gb\.json/],
         ['a default that is not offered', ['us', 'gb'], { default: 'us', website: ['gb'] }, /does not offer it/],
+        ['a country that only the chat apps offer', ['us', 'gb'], { default: 'us', website: ['us'], chat_apps: ['us', 'gb'] }, /not on the website/],
         ['a country listed twice', ['us'], { default: 'us', website: ['us', 'us'] }, /twice/],
         ['an id that is not a code', ['usa'], { default: 'usa', website: ['usa'] }, /can't be a country's id/],
     ])('refuses %s', (_case, files, countries, error) => {

@@ -38,6 +38,8 @@ import {
     type ZakatFormData,
 } from '@zakatflow/core';
 
+export { getDebtConditions } from '@zakatflow/core';
+
 /**
  * Rows shared by the report page, the PDF and the CSV, so that all three list every asset and
  * debt and add up to the totals above them.
@@ -291,22 +293,6 @@ export function getNothingDueText(
     }
     const after = totalLiabilities > 0 ? `, after ${format(totalLiabilities)} for debts and costs` : '';
     return `The zakatable wealth is ${format(netZakatableWealth)}${after}. That is below the nisab, ${format(nisab)}, so no Zakat is due.`;
-}
-
-/**
- * What must be true for the debts that a method took off. The calculator can't check it, and someone
- * who switches methods on the result has not seen the debts page of the new method.
- */
-export function getDebtConditions(data: ZakatFormData, config: ZakatMethodologyConfig = ZAKAT_PRESETS[data.madhab] ?? DEFAULT_CONFIG): string[] {
-    const { surplus_assets_first, loans_only_in_hardship, exclude_loan_interest } = config.liabilities.personal_debt;
-    const { monthlyMortgage, studentLoansDue } = data;
-    const takesOffDebts = calculateTotalLiabilities(data, config) > 0;
-    const takesOffLoans = calculateTotalLiabilities({ ...defaultFormData, monthlyMortgage, studentLoansDue }, { ...config, liabilities: { ...config.liabilities, personal_debt: { ...config.liabilities.personal_debt, cap: 'none' } } }) > 0;
-    return [
-        ...(surplus_assets_first && takesOffDebts ? ["If you own things beyond your needs, such as a second car, only the debts that their value can't cover are taken off."] : []),
-        ...(loans_only_in_hardship && takesOffLoans ? ['Loan payments are taken off only if paying Zakat would make them hard to afford.'] : []),
-        ...(exclude_loan_interest && takesOffLoans ? ["The interest in a loan payment can't be taken off."] : []),
-    ];
 }
 
 /** What the person gives away on top of the Zakat, or null if there is nothing. */

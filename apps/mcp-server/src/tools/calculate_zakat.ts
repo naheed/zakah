@@ -20,13 +20,14 @@ import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { z } from "zod";
 import { calculateZakat, ZAKAT_PRESETS, DEFAULT_METHOD } from "@zakatflow/core";
 import { describeNisabStandard, nisabDetails, nisabDetailsSchema } from './nisab_details.js';
-import { describePrices, getMetalPrices } from "../prices.js";
-import { breakdownSchema, educationNote, explainResult, pastYearsNote } from './explanation.js';
+import { DEFAULT_CURRENCY, describeCurrency, findMissingCurrency, formatMoney } from "../currency.js";
+import { describePrices, getMetalPrices, metalPricesSchema, toDollars } from "../prices.js";
+import { breakdownSchema, educationNote, explainResult, pastYearsNote, unassessedNote } from './explanation.js';
 import { describeInputs, reviewInputs, reviewSchema } from './review.js';
 import { changeSchema, describeChange, estimateRef, explainChange, readEstimateRef, UNVERIFIED } from './change.js';
 import { WIDGET_URI } from "../widget/template.js";
 import { countEstimate, COUNTING_NOTICE } from "../analytics.js";
-import { financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toFormData, treatmentNotes, INPUT_RULES } from "./financial_input.js";
+import { debtNotes, financialFields, findConflict, MADHAB_IDS, METHOD_LIST, NOT_ENDORSED, retirementAccessNote, toFormData, treatmentNotes, INPUT_RULES } from "./financial_input.js";
 import { buildReportLink, NO_REPORT_LINK_NOTE, REPORT_LINK_PRIVACY_NOTE, websiteLink, type McpClientSource } from "./report_link.js";
 
 export function registerCalculateZakat(server: McpServer, options: { utmSource?: McpClientSource; isTest?: boolean } = {}) {
@@ -47,7 +48,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 ...financialFields,
 
                 // ─── Preferences ─────────────────────────────────────────
-                madhab: z.enum(MADHAB_IDS).optional().describe("School of thought for calculation rules. Use the one the user named in this conversation, not one inferred from anything else about them. Defaults to bradford when omitted, and the result names the methodology used. Available: bradford (modern synthesis), hanafi, shafii, maliki, hanbali, amja, qaradawi, tahir_anwar."),
+                madhab: z.enum(MADHAB_IDS).optional().describe(`School of thought for calculation rules. Use the one the user named in this conversation, not one inferred from anything else about them. Defaults to bradford when omitted, and the result names the methodology used. Available: ${METHOD_LIST}. ${NOT_ENDORSED}`),
                 nisab_standard: z.enum(['silver', 'gold']).optional().describe("Nisab threshold standard. Silver = lower threshold (more people owe Zakat), Gold = higher threshold. Only set this if the user asks for a specific standard. Defaults to the selected methodology's own standard."),
                 corrects: z.string().max(4000).optional().describe("Only when the user's real numbers or method changed. Omit for a what-if ('what if I had…'), because the earlier estimate then stays current. The value is the estimateRef of the estimate this call replaces, copied exactly. The result then gives the earlier total, the difference and what changed. It does not fill in amounts, so this call still needs all of them."),
             }),
@@ -66,11 +67,8 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 review: reviewSchema.optional(),
                 estimateRef: z.string().describe("Identifies this estimate if it is really corrected later, not for a what-if. Contains the amounts entered."),
                 change: changeSchema.optional().describe("Only when this estimate corrects an earlier one."),
-                metalPrices: z.object({
-                    gold: z.number(),
-                    silver: z.number(),
-                    asOf: z.string().nullable(),
-                }),
+                metalPrices: metalPricesSchema,
+                currency: z.string().describe('ISO 4217 code of every amount in this result.'),
             },
             _meta: {
                 ui: {
@@ -83,12 +81,13 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
         async (params, extra) => {
             const { madhab, nisab_standard, corrects, ...input } = params;
 
-            const conflict = findConflict(input);
+            const conflict = findConflict(input) ?? findMissingCurrency(input, madhab ? [madhab] : []);
             if (conflict) {
                 return { isError: true, content: [{ type: "text" as const, text: conflict }] };
             }
 
-            const prices = await getMetalPrices();
+            const prices = await getMetalPrices(input.currency);
+            const money = (value: number) => formatMoney(value, input.currency, { digits: 3 });
             const selectedMadhab = madhab || DEFAULT_METHOD;
             const formData = toFormData(input, prices, selectedMadhab, nisab_standard);
 
@@ -128,6 +127,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 estimateRef: reference,
                 ...(change && { change }),
                 metalPrices: prices,
+                currency: input.currency ?? DEFAULT_CURRENCY,
             };
 
             await countEstimate({
@@ -136,8 +136,8 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 input,
                 isCorrection: corrects !== undefined,
                 isTest: options.isTest,
-                totalAssets: result.totalAssets,
-                zakatDue: result.zakatDue,
+                totalAssets: await toDollars(result.totalAssets, prices),
+                zakatDue: await toDollars(result.zakatDue, prices),
                 methodology: selectedMadhab,
                 isAboveNisab: result.isAboveNisab,
             });
@@ -161,7 +161,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                             : treatment === 'upon_sale'
                                 ? 'nothing is due until they are sold, then the proceeds count once'
                                 : `${pct}% of market value`;
-                    notes.push(`${methodologyName} values passive stock investments at ${pct}% (${reason}). Your $${inputVal.toLocaleString()} in stocks counts as $${zakatableVal.toLocaleString()} for Zakat purposes.`);
+                    notes.push(`${methodologyName} values passive stock investments at ${pct}% (${reason}). Your ${money(inputVal)} in stocks counts as ${money(zakatableVal)} for Zakat purposes.`);
                 }
             }
 
@@ -173,6 +173,9 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
             if (pastYears) notes.push(pastYears);
             const education = educationNote(input, formData);
             if (education) notes.push(education);
+            const leftOut = unassessedNote(methodologyName, breakdown, input.currency);
+            if (leftOut) notes.unshift(leftOut);
+            notes.push(...debtNotes(formData));
 
             const methodologyNote = notes.length > 0
                 ? `\nMethodology Notes:\n${notes.map(n => `• ${n}`).join('\n')}\n`
@@ -183,16 +186,17 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                     {
                         type: "text" as const,
                         text: `Zakat Calculation Results:
-${change ? describeChange(change, result.zakatDue) + '\n\n' : ''}Total Assets: $${result.totalAssets.toLocaleString()}
-Total Liabilities (Deductible): $${result.totalLiabilities.toLocaleString()}
-Net Zakatable Wealth: $${result.netZakatableWealth.toLocaleString()}
-Nisab Threshold: $${result.nisab.toLocaleString()} (${describeNisabStandard(result, preset, nisab_standard)})
+${describeCurrency(input.currency)}
+${change ? describeChange(change, result.zakatDue, input.currency) + '\n\n' : ''}Total Assets: ${money(result.totalAssets)}
+Total Liabilities (Deductible): ${money(result.totalLiabilities)}
+Net Zakatable Wealth: ${money(result.netZakatableWealth)}
+Nisab Threshold: ${money(result.nisab)} (${describeNisabStandard(result, preset, nisab_standard)})
 Metal Prices: ${describePrices(prices)}
 Exceeds Nisab: ${result.isAboveNisab ? 'Yes' : 'No'}
-Zakat Due: $${result.zakatDue.toLocaleString()}
+Zakat Due${breakdown.unassessed ? ' (SUBTOTAL)' : ''}: ${money(result.zakatDue)}
 Methodology: ${methodologyName}
 
-${describeInputs(review, breakdown)}
+${describeInputs(review, breakdown, input.currency)}
 ${methodologyNote}
 ${reportLink ? `Full Report: ${reportLink}\n${REPORT_LINK_PRIVACY_NOTE}` : NO_REPORT_LINK_NOTE}
 estimateRef, for a correction but not a what-if (contains the amounts entered): ${reference}

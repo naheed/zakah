@@ -19,11 +19,12 @@ interface Props {
 }
 
 import { Basis, PriceDate } from './Nisab';
-import { money } from '../format';
+import { useMoney } from '../format';
 
 export function ZakatResultCard({ result, onOpenExternal, send }: Props) {
+    const { money } = useMoney();
     const remaining = result.nisab - result.netZakatableWealth;
-    const gap = remaining < 0.01 ? 'Less than $0.01' : money(remaining);
+    const gap = remaining < 0.01 ? `Less than ${money(0.01)}` : money(remaining);
 
     return (
         <div className="zf-card animate-fade-in">

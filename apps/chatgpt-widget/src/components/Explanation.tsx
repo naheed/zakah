@@ -1,8 +1,9 @@
 // AGPL-3.0-or-later
-import { money, isAmount } from '../format';
+import { isAmount, useMoney, type Money } from '../format';
 import type { Breakdown, ComparisonResult, MethodologyEntry, Difference } from '../types';
 
 export function CountedAssets({ breakdown, reviewable }: { breakdown?: Breakdown; reviewable?: boolean }) {
+    const { money } = useMoney();
     if (!breakdown) return null;
     const items = breakdown.items.filter(item => money(item.gross) !== money(item.counted));
     return <div className="space-y-1 text-sm">
@@ -16,7 +17,7 @@ export function CountedAssets({ breakdown, reviewable }: { breakdown?: Breakdown
     </div>;
 }
 
-function reason(diff: Difference, a: MethodologyEntry, b: MethodologyEntry) {
+function reason(diff: Difference, a: MethodologyEntry, b: MethodologyEntry, money: Money) {
     if (diff.kind === 'threshold') return 'Only one estimate meets its nisab threshold.';
     if (diff.kind === 'rate') return 'The applicable rates differ.';
     if (diff.kind === 'deductions') return 'The methods allow different deductions.';
@@ -31,6 +32,7 @@ function reason(diff: Difference, a: MethodologyEntry, b: MethodologyEntry) {
 }
 
 export function Explanation({ result, referenceId }: { result: ComparisonResult; referenceId?:string }) {
+    const { money } = useMoney();
     const valid = result.comparisons.filter(x=>!x.error && isAmount(x.zakatDue));
     const base = referenceId || valid[0]?.methodologyId;
     const changes = result.differences?.filter(d=>d.from === base || d.to === base)
@@ -40,7 +42,7 @@ export function Explanation({ result, referenceId }: { result: ComparisonResult;
             if (!a || !b || !diff.zakatChange) return [];
             return [<p key={diff.from + '/' + diff.to} className="mt-2 text-sm">
                 <b>{a.methodologyName} vs {b.methodologyName} · {money(Math.abs(diff.zakatChange))} difference</b>
-                <br/>{reason(diff,a,b)}
+                <br/>{reason(diff,a,b,money)}
             </p>];
         });
     const assumptions = [...new Set(valid.flatMap(r=>r.breakdown?.assumptions ?? []))];

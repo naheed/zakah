@@ -57,7 +57,7 @@ export function readEstimate(tool: string, args: Record<string, unknown>, result
         const amounts = Object.fromEntries((data.included as { id: string; value: number; unit: string }[])
             .map(({ id, value, unit }) => [unit === 'grams' ? id.replace('_value', '_grams') : id, value]));
         return {
-            tool, methods: [data.methodologyId], inputs: { ...answers, ...amounts } as Inputs, due: [data.zakatDue],
+            tool, methods: [data.methodologyId], inputs: { ...answers, ...amounts, currency: data.currency } as Inputs, due: [data.zakatDue],
             ...(nisab_standard ? { nisab: nisab_standard as 'gold' | 'silver' } : {}),
         };
     }

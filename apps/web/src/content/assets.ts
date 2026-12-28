@@ -34,5 +34,6 @@ export const accountTypeLabels = {
     METALS: 'Precious metals',
     BUSINESS: 'Business',
     HSA: 'HSA',
+    EDUCATION_529: '529 plan',
     OTHER: 'Other',
 } as const;

@@ -5,6 +5,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { calculateZakat } from '@zakatflow/core';
 import { createMcpServer } from '../app.js';
 import { breakdownSchema, differenceSchema, explainDifferences, explainResult } from '../tools/explanation.js';
+import { currencyArgs, METHOD_GROUPS } from './helpers/client.js';
 import { financialFields, MADHAB_IDS, toFormData } from '../tools/financial_input.js';
 
 const prices = { silver: 42, gold: 3600, asOf: '2026-12-24' };
@@ -171,17 +172,18 @@ describe('calculation explanations', () => {
         expect(explainDifferences([row('a', 100), row('b', 200)])).toHaveLength(1);
     });
     it.each(MADHAB_IDS)('reconciles every exposed balance independently for %s', (method) => {
-        const fields = Object.keys(financialFields).filter(field => !['over_59_half', 'first_retirement_access_year', 'gold_karat', 'bad_debt_years', 'plan_529_growth'].includes(field));
+        const fields = Object.keys(financialFields).filter(field => !['currency', 'over_59_half', 'first_retirement_access_year', 'gold_karat', 'bad_debt_years', 'plan_529_growth'].includes(field));
         expect(fields.length).toBeGreaterThan(30);
         for (const field of fields) {
-            const args = { cash: 12345.67, [field]: 123.45 };
+            const args = { ...currencyArgs('uk_nzf'), cash: 12345.67, [field]: 123.45 };
             const data = toFormData(args, prices, method as Parameters<typeof toFormData>[2]);
             const result = calculateZakat(data, prices.silver, prices.gold);
             const projected = explainResult(args, data, result);
             expect(projected.reconciled, field).toBe(true);
             const id = field.replace('_grams', '_value');
             if (!['loans','unpaid_bills','monthly_mortgage','student_loans','property_tax','living_expenses'].includes(id)) {
-                expect(projected.items.some(item => item.id === id), id).toBe(true);
+                const listed = [...projected.items, ...projected.unassessed ?? []];
+                expect(listed.filter(item => item.id === id), id).toHaveLength(1);
             }
         }
     });
@@ -196,9 +198,9 @@ describe('a 529 plan', () => {
     };
 
     it('counts as each method says, with and without the growth', async () => {
-        const counted = async (args: object) => Object.fromEntries((await Promise.all([MADHAB_IDS.slice(0, 4), MADHAB_IDS.slice(4)].map(async methodologies => (await compare({ ...args, methodologies })).rows))).flat()
-            .map(row => [row.methodologyId, row.breakdown.items.find(({ id }) => id === 'plan_529_balance')!.counted]));
-        const full = { bradford: 0, hanafi: 40000, tahir_anwar: 40000, shafii: 40000, maliki: 40000, hanbali: 40000, amja: 40000, qaradawi: 40000 };
+        const counted = async (args: object) => Object.fromEntries((await Promise.all(METHOD_GROUPS.map(async methodologies => (await compare({ ...args, currency: 'USD', methodologies })).rows))).flat()
+            .map(row => [row.methodologyId, row.breakdown.items.find(({ id }) => id === 'plan_529_balance')?.counted]));
+        const full = { bradford: 0, hanafi: 40000, tahir_anwar: 40000, shafii: 40000, maliki: 40000, hanbali: 40000, amja: 40000, qaradawi: 40000, uk_nzf: undefined };
         expect(await counted(plan)).toEqual(full);
         const net = 36500;
         expect(await counted({ ...plan, plan_529_growth: 10000 })).toEqual({ ...full, shafii: net, maliki: net, hanbali: net, amja: net, qaradawi: net });

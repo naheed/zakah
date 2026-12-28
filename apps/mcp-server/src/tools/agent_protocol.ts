@@ -18,7 +18,7 @@
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { ZAKAT_PRESETS, applyLaw, getOurReadings } from "@zakatflow/core";
-import { MADHAB_IDS } from "./financial_input.js";
+import { MADHAB_IDS, METHOD_LIST } from "./financial_input.js";
 
 /** Accept both the tool IDs ("hanafi") and the ZMCS config IDs ("hanafi-standard"). */
 function findPreset(id: string) {
@@ -38,9 +38,9 @@ export function registerAgentProtocol(mcp: McpServer) {
         "get_agent_protocol",
         {
             title: "Get Methodology Protocol",
-            description: "Retrieve the full calculation rules for one Zakat methodology: how it treats each asset and liability type, its Nisab standard, and the scholarly basis where ZakatFlow has recorded one. our_readings lists the rules that are ZakatFlow's own reading, not a published ruling. Use this when the user asks how or why a methodology treats an asset or debt a certain way. Only the eight listed methods have rules here. Takes no amounts.",
+            description: "Retrieve the full calculation rules for one Zakat methodology: how it treats each asset and liability type, its Nisab standard, and the scholarly basis where ZakatFlow has recorded one. our_readings lists the rules that are ZakatFlow's own reading, not a published ruling. Use this when the user asks how or why a methodology treats an asset or debt a certain way. Only the listed methods have rules here. Takes no amounts.",
             inputSchema: z.strictObject({
-                methodology_id: z.string().describe("Methodology ID: bradford, hanafi, shafii, maliki, hanbali, amja, qaradawi, or tahir_anwar."),
+                methodology_id: z.string().describe(`Methodology ID, one of: ${METHOD_LIST}.`),
             }),
             annotations: {
                 readOnlyHint: true,
@@ -68,7 +68,7 @@ export function registerAgentProtocol(mcp: McpServer) {
             // Only the published rules. The core package's interview scripts tell a model how to
             // behave, which app directories do not allow in tool results.
             const [id, preset] = match;
-            // With the US ages and rates, because the chat apps only ask about US accounts
+            // With the US ages and rates, because the UK pensions that the chat apps take have no law to fill in
             const { meta, thresholds, assets, liabilities } = applyLaw(preset);
             const rules = {
                 methodology_id: id,

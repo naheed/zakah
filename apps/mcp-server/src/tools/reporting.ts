@@ -19,8 +19,10 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { calculateZakat, DEFAULT_METHOD, ZAKAT_PRESETS } from "@zakatflow/core";
 
+import { DEFAULT_CURRENCY, describeCurrency, findMissingCurrency, formatMoney } from "../currency.js";
 import { getMetalPrices } from "../prices.js";
 import { SESSION_ASSET_ORDER, SessionStore, type ZakatSessionState } from "../session/store.js";
+import { breakdownSchema, findUnassessed, unassessedNote } from "./explanation.js";
 import { type FinancialInput, financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toFormData } from "./financial_input.js";
 import { confirmedInput, progress } from "./interactive.js";
 import { buildReportLink, NO_REPORT_LINK_NOTE, REPORT_LINK_PRIVACY_NOTE } from "./report_link.js";
@@ -33,23 +35,22 @@ const briefFields = Object.fromEntries(Object.entries(financialFields).map(([nam
     [name, field.describe(firstSentence(field.description))])) as typeof financialFields;
 
 const reportInput = z.strictObject({
-    sessionId: z.string().optional().describe("The session ID from start_session, when the amounts were entered step by step. The report then takes every balance and the method from the session, so no amounts are needed here."),
+    sessionId: z.string().optional().describe("The session ID from start_session, when the amounts were entered step by step. The report then takes every balance, the currency and the method from the session, so no amounts are needed here."),
     ...briefFields,
-    cash: z.number().nonnegative().optional().describe("Total liquid cash in USD."),
-    gold_value: z.number().nonnegative().optional().describe("Value of gold investment in USD."),
-    silver_value: z.number().nonnegative().optional().describe("Value of silver investment in USD."),
-    stocks: z.number().nonnegative().optional().describe("Value of stocks, index funds, or ETFs in USD. Bonds belong in bonds."),
+    currency: financialFields.currency,
+    cash: z.number().nonnegative().optional().describe("Total liquid cash."),
+    gold_value: z.number().nonnegative().optional().describe("Value of gold investment."),
+    silver_value: z.number().nonnegative().optional().describe("Value of silver investment."),
+    stocks: z.number().nonnegative().optional().describe("Value of stocks, index funds, or ETFs. Bonds belong in bonds."),
     bonds: financialFields.bonds,
-    retirement: z.number().nonnegative().optional().describe("Total vested retirement balance in USD."),
+    retirement: z.number().nonnegative().optional().describe("Total vested balance of all retirement accounts or pensions, combined."),
     retirement_total: financialFields.retirement_total.describe("The same as retirement, under its calculate_zakat name. Send one of them."),
     over_59_half: financialFields.over_59_half,
     first_retirement_access_year: financialFields.first_retirement_access_year,
-    loans: z.number().nonnegative().optional().describe("Immediate deductible debts due now in USD."),
+    loans: z.number().nonnegative().optional().describe("Immediate deductible debts due now."),
     madhab: z.enum(MADHAB_IDS).optional().describe("Methodology ID. Defaults to 'bradford', or to the method of the session."),
     nisab_standard: z.enum(["silver", "gold"]).optional().describe("Only if the user asked for a specific nisab. Defaults to the method's own."),
 });
-
-const dollars = (value: number) => value.toLocaleString("en-US", { style: "currency", currency: "USD" });
 
 const failure = (text: string) => ({ isError: true, content: [{ type: "text" as const, text }] });
 
@@ -61,7 +62,7 @@ function findSessionProblem(session: ZakatSessionState, sent: Partial<FinancialI
     if (madhab && madhab !== method) {
         return `No link was made, because the session uses ${method}. To report another method, first use add_asset with operation change_method.`;
     }
-    const entered: Partial<FinancialInput> = confirmed;
+    const entered: Partial<FinancialInput> = { currency: DEFAULT_CURRENCY, ...confirmed };
     // A zero means the same as leaving the amount out
     const different = (Object.keys(sent) as (keyof FinancialInput)[]).filter((field) => sent[field] && sent[field] !== entered[field]);
     if (different.length) {
@@ -83,8 +84,10 @@ export function registerReportingTools(server: McpServer) {
                 methodologyId: z.string(),
                 nisabStandard: z.enum(["silver", "gold"]),
                 methodology: z.string(),
-                zakatDue: z.number().describe("The total that the report shows, in USD."),
+                currency: z.string().describe("ISO 4217 code of every amount in the report."),
+                zakatDue: z.number().describe("The total that the report shows."),
                 included: reviewSchema.shape.inputs.describe("Every amount in the report. Anything else is not in it."),
+                unassessed: breakdownSchema.shape.unassessed.describe("Amounts that the method has no rule for. They are left out, so zakatDue is a subtotal."),
                 skippedCategories: z.array(z.enum(SESSION_ASSET_ORDER)).optional().describe("Left out of the session by choice."),
                 unansweredCategories: z.array(z.enum(SESSION_ASSET_ORDER)).optional().describe("Never mentioned in the session, so not in the report."),
             },
@@ -112,10 +115,10 @@ export function registerReportingTools(server: McpServer) {
 
             const { madhab: selectedMadhab = DEFAULT_METHOD, ...given } = session ? confirmedInput(session) : { ...sent, madhab };
             const input: FinancialInput = { cash: 0, ...given };
-            const problem = findConflict(input, "retirement");
+            const problem = findConflict(input, "retirement") ?? findMissingCurrency(input, madhab || session ? [selectedMadhab] : []);
             if (problem) return failure(problem);
 
-            const prices = await getMetalPrices();
+            const prices = await getMetalPrices(input.currency);
             const formData = toFormData(input, prices, selectedMadhab, nisab_standard);
             const result = calculateZakat(formData, prices.silver, prices.gold);
             if (!Number.isFinite(result.zakatDue)) return failure("Check the amounts before making a link.");
@@ -125,12 +128,15 @@ export function registerReportingTools(server: McpServer) {
 
             const { name } = ZAKAT_PRESETS[selectedMadhab].meta;
             const included = reviewInputs(input).inputs.filter(({ value }) => value);
+            const unassessed = findUnassessed(input, result);
             const { skipped = [], unanswered = [] } = session ? progress(session, false) : {};
             const lines = [
-                `Zakat due in this report: ${dollars(result.zakatDue)} (${name}, estimate)`,
+                `Zakat due in this report${unassessed.length ? " (SUBTOTAL)" : ""}: ${formatMoney(result.zakatDue, input.currency, { fixed: true })} (${name}, estimate)`,
                 `Amounts in this report: ${included.map((entry) => `${entry.label} ${formatEntry(entry)}`).join(", ") || "none"}. Anything else is not in it.`,
                 ...(skipped.length ? [`Left out by choice: ${skipped.join(", ")}.`] : []),
                 ...(unanswered.length ? [`Not asked: ${unanswered.join(", ")}.`] : []),
+                describeCurrency(input.currency),
+                unassessedNote(name, { unassessed }, input.currency),
                 retirementAccessNote(input, [selectedMadhab]),
             ].filter((line) => line !== null);
 
@@ -149,8 +155,10 @@ ${REPORT_LINK_PRIVACY_NOTE} The report can be saved or printed from the website.
                     methodologyId: selectedMadhab,
                     nisabStandard: formData.nisabStandard,
                     methodology: name,
+                    currency: input.currency ?? DEFAULT_CURRENCY,
                     zakatDue: result.zakatDue,
                     included,
+                    ...(unassessed.length && { unassessed }),
                     ...(session && { skippedCategories: skipped, unansweredCategories: unanswered }),
                 },
             };

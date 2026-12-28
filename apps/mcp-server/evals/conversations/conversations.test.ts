@@ -125,6 +125,9 @@ describe('reports', () => {
         const { structuredContent: { sessionId } = {} } = await server.call('start_session', { madhab: 'hanafi' });
         for (const [assetType, amount] of Object.entries(expected.inputs)) await server.call('add_asset', { sessionId, assetType, amount });
         expect(sameEstimates([await read({ sessionId })], [expected])).toBe(true);
+
+        const [[pounds]] = find('report-uk-session').acceptable;
+        expect(sameEstimates([await read({ ...pounds.inputs, madhab: 'uk_nzf' })], [pounds])).toBe(true);
     });
 });
 

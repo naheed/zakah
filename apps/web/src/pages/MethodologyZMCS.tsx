@@ -19,7 +19,7 @@ import { useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { saveAs } from "file-saver";
 import { ZAKAT_PRESETS, DEFAULT_METHOD } from "@zakatflow/core";
-import { METHODS, isMethod } from "@/lib/methods";
+import { METHODS, METHOD_KINDS, isMethod } from "@/lib/methods";
 import { ArticleLayout } from "@/components/layout/ArticleLayout";
 import { Bullets, Code, Facts, Part, Section, TextLink } from "@/components/layout/ArticleParts";
 import { Button } from "@/components/ui/button";
@@ -146,13 +146,18 @@ export function MethodologyZMCS() {
                 <p>A new method is a new config file. It needs no new code, because every decision in the calculation has a field in the schema.</p>
             </Section>
 
-            <Section {...registry} intro="Each of these configs is tested against its source texts.">
-                <Facts items={PRESETS.map(({ meta }) => ({
-                    label: meta.name,
-                    text: `${meta.author}, version ${meta.version}${meta.tier === "official" ? "" : ", from the community"}`,
-                }))} />
+            <Section {...registry} intro="Each config names its sources, and says where a rule is our reading. No scholar or institution has checked its own config yet.">
+                {METHOD_KINDS.map(({ title, description, methods }) => (
+                    <Part key={title} title={title}>
+                        <p>{description}</p>
+                        <Facts items={methods.map((id) => ZAKAT_PRESETS[id]).map(({ meta }) => ({
+                            label: meta.name,
+                            text: `${meta.author}, version ${meta.version}${meta.tier === "official" ? "" : ", from the community"}`,
+                        }))} />
+                    </Part>
+                ))}
                 <p>
-                    We are looking for scholars and Islamic bodies to check the existing methods. To add a method or send a verification, see the <TextLink href="/methodology/zmcs/contributing">contributor guide</TextLink> and <TextLink href="https://www.github.com/naheed/zakah">GitHub</TextLink>.
+                    If you are a scholar or represent an Islamic body, please help us check them. To add a method or send a correction, see the <TextLink href="/methodology/zmcs/contributing">contributor guide</TextLink> and <TextLink href="https://www.github.com/naheed/zakah">GitHub</TextLink>.
                 </p>
             </Section>
 

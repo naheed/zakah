@@ -13,7 +13,7 @@ import { MADHAB_IDS } from '../tools/financial_input.js';
 import { ASSET_SHARES, FUND_SHARES, RENTAL_RATE, expectedZakat, type AssetField, type LiabilityField } from '../../../../packages/core/src/__tests__/methodologyRulebook.js';
 import * as gateway from '../gateway.js';
 import { registerDeleteData } from '../tools/delete_data.js';
-import { connectClient, openReportLink, type ToolArgs } from './helpers/client.js';
+import { connectClient, currencyArgs, openReportLink, type ToolArgs } from './helpers/client.js';
 
 /** The form field each tool input stands for, written by hand so a wrong mapping can't agree with itself. */
 const FIELDS: Record<string, AssetField | LiabilityField> = {
@@ -58,6 +58,8 @@ const FIELDS: Record<string, AssetField | LiabilityField> = {
 };
 /** Converted at the metal price, so tested on their own. */
 const WEIGHTS = ['gold_grams', 'silver_grams'];
+/** Tested in currency.test.ts. */
+const IN_CURRENCY_TEST = ['pension_equity', 'pension_shariah', 'pension_property', 'pension_mixed', 'pension_fixed_income', 'business_service_receivables'];
 
 /** Enough cash to stay above every nisab with any single debt deducted. */
 const CASH = 100000;
@@ -73,7 +75,7 @@ describe('calculate_zakat', () => {
         const { tools } = await mcp.client.listTools();
         const properties = tools.find(tool => tool.name === 'calculate_zakat')!.inputSchema.properties as Record<string, { type?: string }>;
         const amounts = Object.keys(properties).filter(field => properties[field].type === 'number' && !['gold_karat', 'plan_529_growth'].includes(field));
-        expect(amounts.sort()).toEqual([...Object.keys(FIELDS), 'bonds', ...WEIGHTS].sort());
+        expect(amounts.sort()).toEqual([...Object.keys(FIELDS), 'bonds', ...WEIGHTS, ...IN_CURRENCY_TEST].sort());
     });
 
     describe.each(MADHAB_IDS)('%s', (madhab) => {
@@ -82,7 +84,7 @@ describe('calculate_zakat', () => {
                 const amount = field === 'cash' ? CASH : 4321;
                 const amounts = { checkingAccounts: CASH, [formField]: amount };
                 const expected = expectedZakat(madhab, amounts, { over59Half });
-                const result = await calculate({ cash: CASH, [field]: amount, over_59_half: over59Half, madhab });
+                const result = await calculate({ ...currencyArgs(madhab), cash: CASH, [field]: amount, over_59_half: over59Half, madhab });
                 expect(result.totalAssets).toBeCloseTo(expected.assets, 2);
                 expect(result.totalLiabilities).toBeCloseTo(expected.liabilities, 2);
                 expect(result.zakatDue).toBeCloseTo(expected.zakatDue, 2);
@@ -90,7 +92,7 @@ describe('calculate_zakat', () => {
         });
 
         it('counts bonds in full, and only the usual share of stocks', async () => {
-            const result = await calculate({ cash: CASH, bonds: 10000, stocks: 10000, madhab });
+            const result = await calculate({ ...currencyArgs(madhab), cash: CASH, bonds: 10000, stocks: 10000, madhab });
             const share = FUND_SHARES.fixed_income[madhab] + ASSET_SHARES.passiveInvestmentsValue[0][madhab];
             expect(result.totalAssets).toBeCloseTo(CASH + 10000 * share, 2);
             expect(result.breakdown.items).toContainEqual({ id: 'bonds', label: 'Bonds and bond funds', gross: 10000, counted: 10000 });
@@ -99,7 +101,7 @@ describe('calculate_zakat', () => {
         it('opens a report that shows the same Zakat', async () => {
             const everything = Object.fromEntries([...Object.keys(FIELDS), 'bonds']
                 .filter(field => field !== 'retirement_total').map((field, i) => [field, 1000 + 37 * i]));
-            const result = await calculate({ ...everything, cash: 500000, over_59_half: true, madhab });
+            const result = await calculate({ ...currencyArgs(madhab), ...everything, cash: 500000, over_59_half: true, madhab });
             const { gold, silver } = result.metalPrices;
             expect(calculateZakat(openReportLink(result.reportLink), silver, gold)).toMatchObject({
                 zakatDue: result.zakatDue, totalAssets: result.totalAssets, totalLiabilities: result.totalLiabilities, nisab: result.nisab,
@@ -107,9 +109,9 @@ describe('calculate_zakat', () => {
         });
 
         it('uses its own nisab unless told otherwise', async () => {
-            const own = await calculate({ cash: 1000, madhab });
+            const own = await calculate({ ...currencyArgs(madhab), cash: 1000, madhab });
             const other = ZAKAT_PRESETS[madhab].thresholds.nisab.default_standard === 'gold' ? 'silver' : 'gold';
-            const chosen = await calculate({ cash: 1000, madhab, nisab_standard: other });
+            const chosen = await calculate({ ...currencyArgs(madhab), cash: 1000, madhab, nisab_standard: other });
             expect(own.nisab > chosen.nisab).toBe(other === 'silver');
             expect(openReportLink(chosen.reportLink).nisabStandard).toBe(other);
         });

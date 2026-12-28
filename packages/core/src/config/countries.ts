@@ -19,7 +19,7 @@
 import { z } from 'zod';
 import type { FundAmounts, ZakatFormData } from '../zakatTypes';
 import type { ZakatMethodologyConfig } from './types';
-import { COUNTRY_FILES, DEFAULT_COUNTRY_FILE } from './countries.generated';
+import { CHAT_APP_COUNTRIES, COUNTRY_FILES, DEFAULT_COUNTRY_FILE } from './countries.generated';
 
 // =============================================================================
 // Country files
@@ -159,6 +159,8 @@ export type RetirementLaw = z.infer<typeof LawSchema>;
 /** The countries that the website offers. countryFiles.test.ts checks every file against the schema. */
 export const COUNTRIES = COUNTRY_FILES as Country[];
 export const DEFAULT_COUNTRY = DEFAULT_COUNTRY_FILE as Country;
+/** The countries whose currency and accounts the chat apps take. */
+export const CHAT_COUNTRIES = COUNTRIES.filter(({ meta }) => CHAT_APP_COUNTRIES.includes(meta.code));
 
 /** The country a person chose. Older reports only have its currency. */
 export function getCountry({ country, currency }: Pick<ZakatFormData, 'country' | 'currency'>): Country {

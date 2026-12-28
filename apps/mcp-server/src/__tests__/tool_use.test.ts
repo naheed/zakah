@@ -39,7 +39,7 @@ beforeEach(() => {
     resetPrices();
     invoke.mockReset().mockResolvedValue({ error: null });
     const row = { date: new Date().toISOString().slice(0, 10), gold_price: 4000, silver_price: 50 };
-    const query = new Proxy({}, { get: (_target, name) => name === 'maybeSingle' ? async () => ({ data: row }) : () => query }) as never;
+    const query = new Proxy({}, { get: (_target, name) => name === 'abortSignal' ? async () => ({ data: [row] }) : () => query }) as never;
     vi.spyOn(supabase, 'getSupabase').mockReturnValue({ functions: { invoke }, from: () => query } as never);
     logged = (['log', 'info', 'warn', 'error'] as const).map(level => vi.spyOn(console, level).mockImplementation(() => {}));
 });
