@@ -10,6 +10,7 @@ Thank you for helping. A clear bug report, a corrected source, a better sentence
 - [Getting Started](#getting-started)
 - [Rules & Standards Index](#rules--standards-index)
 - [Contributing a Methodology Preset (ZMCS)](#contributing-a-methodology-preset-zmcs)
+- [Pictures and the Sample Report](#pictures-and-the-sample-report)
 - [Pull Request Process & Local Testing Principle](#pull-request-process--local-testing-principle)
 - [Community](#community)
 
@@ -104,6 +105,18 @@ A methodology is a JSON file, so you don't change the calculator. In short:
 6. **Open a pull request** with a title such as `fiqh: add [name] methodology`.
 
 [Contributing a methodology](apps/web/docs/CONTRIBUTING_METHODOLOGY.md) explains each step.
+
+---
+
+## Pictures and the Sample Report
+
+The pictures in [`docs/images`](docs/images) come from the running product, so don't edit them by hand. If you change a page or a card that they show, make them again:
+
+1. **Website and sample PDF:** Run `npm run build`, and then `npm run preview -- --port 4173`. In another terminal, run `npm --workspace=apps/web run capture:docs`.
+2. **Chat cards:** Run `node apps/mcp-server/scripts/capture-listing-screenshots.mjs docs/images <mcp-url> --docs`. If you use the live server, these estimates are added to its usage totals.
+3. **Look at each picture**, and check that its description in the document is still true.
+
+Use only the example amounts in the scripts, never real balances.
 
 ---
 

@@ -164,7 +164,7 @@ A corrected estimate says what it replaces, because an earlier card can stay vis
 
 ## Claude connector
 
-Setup and usage for Claude users is in [docs/claude-connector.md](../../docs/claude-connector.md). To retake the directory screenshots from the live server, run `node apps/mcp-server/scripts/capture-listing-screenshots.mjs <output-dir>`.
+Setup and usage for Claude users is in [docs/claude-connector.md](../../docs/claude-connector.md). To retake the directory screenshots from the live server, run `node apps/mcp-server/scripts/capture-listing-screenshots.mjs <output-dir>`. Add `--docs` for the pictures in `docs/images`.
 
 ---
 

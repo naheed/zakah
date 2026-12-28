@@ -21,8 +21,12 @@ Create a JSON file in `packages/core/src/config/methods/`, such as `my_method.js
 - **Kind**: Set `meta.follows`, which every built-in method needs, to `scholar`, `organization` or `school`. The lists of methods are grouped by it. Use `school` only for the general position of a classical school, not for one scholar who belongs to it
 - **Rules**: Configure `thresholds`, `assets`, and `liabilities` sections according to scholarly references
 - **Documentation**: Every section must include `description` and `scholarly_basis` strings citing authoritative sources
-- **Reasons**: Add `guidance` with the reason for each rule in plain words, and its sources. The calculator shows it under "Why?". Don't write text for a methodology in the website's code
+- **Reasons**: Add `guidance` with the reason for each rule in plain words, and its sources. The calculator shows it under "Why?". Don't write text for a methodology in the website's code. The picture below shows where it appears
 - **Notes**: Put further sources, limits and open questions for maintainers in `meta.notes`. JSON has no comments, and no product shows the notes
+
+<img src="../../../docs/images/web-why.png" alt="The Hanafi rule for debts on the Methodology page, with Why? open. It shows the reason, what is our reading, and the sources" width="560">
+
+*The first sentence comes from the rules in the file. The reason and the sources come from `guidance`.*
 
 This is the start of a file. A complete one has every field that the [specification](ZMCS_SPECIFICATION.md) requires.
 

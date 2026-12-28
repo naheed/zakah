@@ -14,15 +14,19 @@ Technical reference for how `apps/web` renders calculation results, persists enc
 2. **PDF Report** (`ZakatPDFDocumentV2`)
 3. **CSV Worksheet Export**
 
+<img src="../images/web-worked-out.png" alt="The list of what counts and what is taken off: $137,000 counts, $8,000 of debts is taken off, and $129,000 is Zakatable" width="480">
+
+*The same rows are in the report, the PDF and the CSV file. This is the Ahmed family of the Methodology page, by Sheikh Joe Bradford's method.*
+
 ---
 
 ## 2. The Sankey Chart (Flow Conservation)
 
 `ZakatSankeyChart` renders a visual conservation proof so users can audit where every gross asset dollar goes.
 
-<img src="../images/web-report.png" alt="Web report with a flow chart from four asset classes to Zakat due, retained wealth, liabilities and exempt assets" width="560">
+<img src="../images/web-flow-chart.png" alt="Flow chart from five kinds of assets, $700,000 in all, to $3.2K of Zakat, $125.8K retained, $8K of liabilities and $563K that is not Zakatable" width="560">
 
-*Example portfolio under Sheikh Joe Bradford: $135,000 of gross assets, of which $1,050 is due.*
+*The same family. $3,225 + $125,775 + $8,000 + $563,000 = $700,000.*
 
 ### Conservation Invariant
 ```text

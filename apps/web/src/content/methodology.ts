@@ -213,6 +213,7 @@ export const references = {
         { name: "Al-Mughni and Al-Insaf", text: "Ibn Qudamah and Al-Mardawi, on the Hanbali school." },
         { name: "Fiqh al-Zakah", text: "Dr. Yusuf Al-Qaradawi's comparative study.", link: { url: "https://monzer.kahf.com/books/english/fiqhalzakah_vol1.pdf", display: "English translation, volume 1 (PDF)" } },
         { name: "Simple Zakat Guide", text: "Sheikh Joe Bradford, 3rd edition, 2022.", link: { url: "https://simplezakatguide.com/", display: "simplezakatguide.com" } },
+        { name: "Recommendations of AMJA's 16th Imams' Conference", text: "On retirement accounts, shares, bonds and the solar year. AMJA says that they are not its final resolutions.", link: { url: "https://www.amjaonline.org/declaration-articles/recommendations-of-the-16-th-annual-imams-conference-on-contemporary-financial-issues-real-estate-and-retirement-accounts", display: "Items 34 to 38, 2019" } },
         { name: "Fatwas of the Assembly of Muslim Jurists of America (AMJA)", text: "Answers of its scholars, which differ on some points.", link: { url: "https://www.amjaonline.org", display: "amjaonline.org" } },
         { name: "Guidance of the National Zakat Foundation (NZF)", text: "For Zakat in the UK. NZF has not reviewed or endorsed ZakatFlow.", link: { url: "https://nzf.org.uk", display: "nzf.org.uk" } },
         { name: "Resolutions of the International Islamic Fiqh Academy", text: "On shares, rented property and retirement funds.", link: { url: "https://iifa-aifi.org/en/32294.html", display: "Resolution 28, on shares" } },

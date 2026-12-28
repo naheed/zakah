@@ -1,6 +1,7 @@
 ## [Documentation audit and a clearer Methodology page] - 2026-12-28
 
 ### Changed
+- **Pictures and sample report**: The pictures of the website, the chat cards and the sample PDF now show the current design and real metal prices. Two scripts make them again.
 - **Methodology page**: It now starts with a list of the methods. Choose one to see its rules. In each comparison, the methods that differ come first, followed by the answer that the others share. On a wide screen, the list of sections stays beside the text.
 - **README**: Rewritten to match what ZakatFlow does today, with all nine methods, the AI assistants and how your data is protected.
 - **Calculator help**: The explanations of cash, trusts, businesses, things you plan to sell and the Zakat year use plain words.
