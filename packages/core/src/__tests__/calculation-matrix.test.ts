@@ -16,7 +16,7 @@ import { ZakatFormData } from '../zakatTypes';
 // CALCULATION PERMUTATION MATRIX
 // =============================================================================
 // Replaces the 96-scenario Playwright E2E matrix with sub-second Vitest assertions.
-// Tests 8 madhabs × 4 asset mixes × 3 liability states = 96 cases.
+// Tests 9 madhabs × 4 asset mixes × 3 liability states = 108 cases.
 //
 // This validates that calculateZakat() produces correct results across the full
 // methodology × asset × debt permutation space — the same verification that
@@ -29,9 +29,13 @@ type Madhab = keyof typeof ZAKAT_PRESETS;
 // ---------------------------------------------------------------------------
 const STOCK_RATES: Partial<Record<Madhab, number>> = {
     bradford: 0.30,    // underlying_assets proxy
+    hanbali: 0.30,     // underlying_assets proxy (Saudi/ZATCA & contemporary Hanbali consensus)
     qaradawi: 0.30,    // underlying_assets proxy
     amja: 0.0,         // income_only — passive investments NOT zakatable
+    hanafi: 0.25,      // underlying_assets proxy
+    maliki: 0.0,       // upon_sale — counted once, when sold
     // All others: 1.0 (market_value)
+    uk_nzf: 0.25,      // NZF's published shortcut for long-term shares
 };
 
 // Liability handling: Shafii = no_deduction; all others deduct credit card
@@ -80,7 +84,7 @@ function calculateExpected(
 // ---------------------------------------------------------------------------
 const MADHABS: Madhab[] = [
     'bradford', 'hanafi', 'shafii', 'maliki',
-    'hanbali', 'amja', 'tahir_anwar', 'qaradawi'
+    'hanbali', 'amja', 'tahir_anwar', 'qaradawi', 'uk_nzf'
 ];
 
 const ASSET_MIXES = [
@@ -134,11 +138,11 @@ for (const madhab of MADHABS) {
 // ---------------------------------------------------------------------------
 // Matrix Runner
 // ---------------------------------------------------------------------------
-describe('Calculation Permutation Matrix (8×4×3 = 96 cases)', () => {
+describe('Calculation Permutation Matrix (9×4×3 = 108 cases)', () => {
 
-    // Sanity: we have exactly 96 cases
-    it('has 96 permutation cases', () => {
-        expect(MATRIX.length).toBe(96);
+    // Sanity: we have exactly 108 cases
+    it('has 108 permutation cases', () => {
+        expect(MATRIX.length).toBe(108);
     });
 
     it.each(MATRIX)(
@@ -209,8 +213,45 @@ describe('Bradford Passive Investment Rate = 30% (underlying_assets)', () => {
     });
 });
 
-describe('Classical Madhabs use 100% market value for passive investments', () => {
-    for (const madhab of ['hanafi', 'shafii', 'maliki', 'hanbali', 'tahir_anwar'] as Madhab[]) {
+describe('Hanafi Passive Investment Rate = 25% (underlying_assets)', () => {
+    it('counts an estimate of the companies\' own zakatable assets', () => {
+        const data: ZakatFormData = { ...defaultFormData, cashOnHand: 5000, passiveInvestmentsValue: 100000 };
+        const result = calculateZakat(data, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE, ZAKAT_PRESETS['hanafi']);
+        // Cash 5000 + Passive 100000*0.25=25000 = 30000 * 0.025 = 750
+        expect(result.zakatDue).toBe(750);
+    });
+});
+
+describe('Maliki Passive Investment Rate = 0% until sale (upon_sale)', () => {
+    it('leaves long-term shares and land out while they are held, and counts bonds, gold funds and the sale money', () => {
+        const due = (data: Partial<ZakatFormData>) => calculateZakat(
+            { ...defaultFormData, cashOnHand: 5000, hasRealEstate: true, ...data }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE, ZAKAT_PRESETS['maliki']).zakatDue;
+        // Cash 5000 * 0.025 = 125
+        expect(due({ passiveInvestmentsValue: 100000, reitsValue: 40000, landBankingValue: 60000 })).toBe(125);
+        // Cash 5000 + 20000 in bonds and a gold fund = 25000 * 0.025 = 625
+        expect(due({ investmentFunds: { equity: 80000, fixed_income: 10000, gold: 10000 } })).toBe(625);
+        // Cash 5000 + 100000 from the sale = 105000 * 0.025 = 2625
+        expect(due({ checkingAccounts: 100000 })).toBe(2625);
+    });
+});
+
+describe('Hanbali Passive Investment Rate = 30% (underlying_assets) and 0% Rental REITs', () => {
+    it('Hanbali applies 30% proxy to passive stocks and exempts rental REIT property principal', () => {
+        const config = ZAKAT_PRESETS['hanbali'];
+        const data: ZakatFormData = {
+            ...defaultFormData,
+            cashOnHand: 5000,
+            passiveInvestmentsValue: 100000,
+            reitsValue: 40000,
+        };
+        const result = calculateZakat(data, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE, config);
+        // Cash 5000 + Passive 100000*0.30=30000 + Rental REITs 0 = 35000 * 0.025 = 875
+        expect(result.zakatDue).toBe(875);
+    });
+});
+
+describe('The remaining market-value methods use 100% for passive investments', () => {
+    for (const madhab of ['shafii', 'tahir_anwar'] as Madhab[]) {
         it(`${madhab} uses 100% passive investment rate`, () => {
             const config = ZAKAT_PRESETS[madhab];
             const data: ZakatFormData = {

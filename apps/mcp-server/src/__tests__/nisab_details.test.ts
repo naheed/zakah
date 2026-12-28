@@ -106,3 +106,32 @@ it('does not present invalid dates as current or accept inherited dictionary key
     expect(result.isError).toBe(true);
     expect(getMetalPrices).not.toHaveBeenCalled();
 });
+
+it('refuses a methodology it does not know, and names the ones it does', async () => {
+    const response = await client.callTool({ name: 'get_nisab_info', arguments: { methodology_id: 'balanced' } });
+    expect(response.isError).toBe(true);
+    expect(JSON.stringify(response.content)).toMatch(/Unknown methodology ID: balanced.*bradford.*hanafi/);
+});
+
+it('uses the gold nisab for someone with only gold, and says why', async () => {
+    const reason = 'gold standard, because this method uses it when gold is the only wealth that counts';
+    const alone = await call('calculate_zakat', { cash: 0, gold_grams: 50, madhab: 'hanafi' });
+    expect(alone.data).toMatchObject({
+        zakatDue: 0, isAboveNisab: false, nisabDetails: { basis: 'default', standard: 'gold', gramsRequired: 87.48 },
+    });
+    expect(alone.text).toContain(reason);
+
+    const { data, text } = await call('compare_madhabs', { cash: 0, gold_grams: 50, methodologies: ['hanafi', 'bradford'] });
+    const [hanafi, bradford] = data.comparisons as Record<string, unknown>[];
+    expect(hanafi).toMatchObject({ zakatDue: 0, nisabDetails: { standard: 'gold' }, keyRules: { nisabStandard: 'gold' } });
+    expect(bradford).toMatchObject({ isAboveNisab: true, nisabDetails: { standard: 'silver' } });
+    expect(text).toContain(reason);
+
+    // Adding cash brings back silver, and the correction names that as a cause
+    const mixed = await call('calculate_zakat', { gold_grams: 50, cash: 10, madhab: 'hanafi', corrects: alone.data.estimateRef });
+    expect(mixed.data).toMatchObject({ isAboveNisab: true, nisabDetails: { standard: 'silver' } });
+    expect((mixed.data.change as { changed: string[] }).changed).toContain('Nisab basis: gold to silver');
+
+    expect((await call('get_nisab_info', { methodology_id: 'hanafi' })).text)
+        .toContain('When gold is the only wealth that counts: the gold standard, 87.48g');
+});

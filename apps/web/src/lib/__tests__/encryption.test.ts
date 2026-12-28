@@ -14,7 +14,7 @@ vi.mock('idb-keyval', () => {
 import * as own from '../encryption';
 import { clearSessionKey, decryptSession, encryptSession } from '../sessionEncryption';
 import { decryptData, encryptData, reEncryptWithVault, shouldUpgradeToVault } from '../unifiedEncryption';
-import { generateDEK, vault } from '../CryptoService';
+import { cacheDEK, generateDEK, vault } from '../CryptoService';
 
 const data = { name: 'Jane زكاة', checkingAccounts: 12345.67, nested: [1, null, 'x'] };
 const readable = /Jane|12345/;
@@ -58,17 +58,6 @@ describe('data saved to an account', () => {
     });
 });
 
-it('a shared key opens only for the person it was made for', async () => {
-    const [recipient, stranger] = await Promise.all([own.generateKeyPair(), own.generateKeyPair()]);
-    const shareKey = await own.generateSymmetricKey();
-    const encrypted = await own.encryptData(data, shareKey);
-    const sentKey = await own.encryptSymmetricKeyForRecipient(shareKey, await own.importPublicKey(await own.exportPublicKey(recipient)));
-
-    const recipientKey = await own.importPrivateKey(await own.exportPrivateKey(recipient));
-    expect(await own.decryptData(encrypted, await own.decryptSymmetricKeyFromSender(sentKey, recipientKey))).toEqual(data);
-    await expect(own.decryptSymmetricKeyFromSender(sentKey, stranger.privateKey)).rejects.toThrow();
-}, 60_000);
-
 describe('data kept for one browser session', () => {
     it('comes back the same in that session', async () => {
         const encrypted = await encryptSession(data);
@@ -110,4 +99,15 @@ describe('choosing between the vault and the session', () => {
         expect(await decryptData(JSON.stringify(data))).toEqual(data);
         expect(await decryptData('not data')).toBeNull();
     });
+});
+
+it('opens calculator data on startup, before anything else has opened the vault', async () => {
+    const key = await generateDEK();
+    await vault.setRawKey(key);
+    const stored = await encryptData(data);
+    await vault.lock();
+    expect(await decryptData(stored)).toBeNull();
+    await cacheDEK(key);
+    expect(vault.isUnlocked).toBe(false);
+    expect(await decryptData(stored)).toEqual(data);
 });

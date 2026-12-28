@@ -43,6 +43,7 @@ Gross Assets = Zakat Due + Retained Wealth + Deducted Liabilities + Exempt Asset
 `apps/web` computes all Zakat calculations locally in the browser and encrypts persisted user data client-side before it reaches cloud storage:
 
 - **Wizard & Guest Vault:** Active form state is managed in React and stored in a session-encrypted browser vault (AES-256-GCM via Web Crypto `SubtleCrypto`) so users can calculate without creating an account.
+- **Saved report prices:** A report is stored with the gold and silver prices it was calculated with. Opening it uses those prices and saves nothing. It is saved again only when an answer changes or the person selects **Update to today's prices**. Reports saved without prices use the prices of the day they were last saved.
 - **Signed-In Cloud Persistence (Two-Tier Encryption):** All saved calculations, portfolios, and Plaid account metadata are encrypted in the browser with AES-256-GCM before being written to Postgres:
   - **Managed Mode (Default):** User's symmetric key is stored in `user_profiles` under Postgres Row Level Security so account recovery works across devices.
   - **Sovereign Mode (Opt-in):** User's symmetric key is wrapped with a 12-word BIP-39 recovery phrase (`@scure/bip39` with the English wordlist — no Node `Buffer` polyfill required).

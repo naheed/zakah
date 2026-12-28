@@ -16,12 +16,13 @@
  */
 
 import { useCallback, useState } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ZAKAT_PRESETS, ZakatFormData, calculateZakat, defaultFormData } from '@zakatflow/core';
 import { applyFormUpdates } from '@/lib/formUpdates';
 import { SimpleModeStep } from './SimpleModeStep';
+vi.mock('../FillIn', () => ({ FillIn: () => null }));
 
 let latest: ZakatFormData;
 
@@ -32,7 +33,7 @@ function Harness({ initial }: { initial: Partial<ZakatFormData> }) {
     [],
   );
   latest = data;
-  return <SimpleModeStep data={data} updateData={updateData} />;
+  return <SimpleModeStep uploadedDocuments={[]} onStatementsAdded={() => 0} onRemoveDocument={() => undefined} data={data} updateData={updateData} />;
 }
 
 function estimate(madhab: string, amounts: Record<string, number>, initial: Partial<ZakatFormData> = {}) {
@@ -47,24 +48,37 @@ const MADHABS = Object.keys(ZAKAT_PRESETS);
 const JEWELRY_EXEMPT = ['shafii', 'maliki', 'hanbali', 'amja', 'qaradawi'];
 
 describe('SimpleModeStep totals', () => {
-  it.each(MADHABS)('counts bullion under %s', (madhab) => {
-    expect(estimate(madhab, { cash: 20000, 'investment-metals': 10000 }).zakatDue).toBeCloseTo(750);
+  it.each(MADHABS.flatMap(madhab => ['gold', 'silver'].map(metal => [metal, madhab])))('counts %s bullion under %s', (metal, madhab) => {
+    expect(estimate(madhab, { cash: 20000, [`investment-${metal}`]: 10000 }).zakatDue).toBeCloseTo(750);
   });
 
   it('counts bullion when it is the only asset', () => {
-    expect(estimate('bradford', { 'investment-metals': 20000 }).zakatDue).toBeCloseTo(500);
+    expect(estimate('bradford', { 'investment-gold': 20000 }).zakatDue).toBeCloseTo(500);
   });
 
-  it.each(MADHABS)('applies the jewelry rule of %s', (madhab) => {
+  it.each(['investment', 'jewelry'])('uses the gold nisab only for people who own only gold: %s', (kind) => {
+    const id = (metal: string) => kind === 'jewelry' ? `${metal}-jewelry` : `investment-${metal}`;
+    const due = (amounts: Record<string, number>) => {
+      const { zakatDue } = estimate('hanafi', amounts);
+      cleanup();
+      return zakatDue;
+    };
+    expect(due({ [id('gold')]: 3000 })).toBe(0);
+    expect(due({ [id('silver')]: 3000 })).toBeCloseTo(75);
+    expect(due({ [id('gold')]: 2000, [id('silver')]: 1000 })).toBeCloseTo(75);
+  });
+
+  it.each(MADHABS.flatMap(madhab => ['gold', 'silver'].map(metal => [metal, madhab])))('applies the %s jewelry rule of %s', (metal, madhab) => {
     const expected = JEWELRY_EXEMPT.includes(madhab) ? 500 : 750;
-    expect(estimate(madhab, { cash: 20000, jewelry: 10000 }).zakatDue).toBeCloseTo(expected);
+    expect(estimate(madhab, { cash: 20000, [`${metal}-jewelry`]: 10000 }).zakatDue).toBeCloseTo(expected);
   });
 
   it.each([
     ['bradford', 850],
     ['qaradawi', 850],
     ['amja', 550],
-    ['hanafi', 1550],
+    ['hanafi', 800],
+    ['maliki', 550],
   ])('applies the long-term investment rate of %s', (madhab, expected) => {
     expect(estimate(madhab, { cash: 25000, 'passive-investments': 40000, debts: 3000 }).zakatDue).toBeCloseTo(expected);
   });
@@ -74,11 +88,11 @@ describe('SimpleModeStep totals', () => {
   });
 
   it('exempts retirement under 59½ for Bradford', () => {
-    expect(estimate('bradford', { cash: 25000, retirement: 40000, debts: 3000 }).zakatDue).toBeCloseTo(550);
+    expect(estimate('bradford', { cash: 25000, 'retirement-us': 40000, debts: 3000 }).zakatDue).toBeCloseTo(550);
   });
 
   it('counts retirement when the over-59½ switch was turned on in detailed mode', () => {
-    expect(estimate('bradford', { retirement: 100000 }, { isOver59Half: true }).zakatDue).toBeCloseTo(750);
+    expect(estimate('bradford', { 'retirement-us': 100000 }, { isOver59Half: true }).zakatDue).toBeCloseTo(750);
     expect(screen.queryByText(/Assumes you are under 59½/)).not.toBeInTheDocument();
   });
 
@@ -89,14 +103,15 @@ describe('SimpleModeStep totals', () => {
   });
 
   it('replaces every field behind a box when it is edited', () => {
-    estimate('bradford', { 'investment-metals': 3000 }, { goldInvestmentValue: 1000, silverInvestmentValue: 500 });
+    estimate('bradford', { cash: 3000, 'investment-gold': 3000 }, { checkingAccounts: 1000, savingsAccounts: 500, silverInvestmentValue: 500 });
+    expect(latest.checkingAccounts).toBe(3000);
+    expect(latest.savingsAccounts).toBe(0);
     expect(latest.goldInvestmentValue).toBe(3000);
-    expect(latest.silverInvestmentValue).toBe(0);
+    expect(latest.silverInvestmentValue).toBe(500);
   });
 
-  it('shows the same net wealth as the results page', () => {
+  it('takes debts off and counts the share of the chosen method', () => {
     const result = estimate('bradford', { cash: 25000, 'passive-investments': 40000, debts: 3000 });
     expect(result.netZakatableWealth).toBe(34000);
-    expect(screen.getByText('$34,000')).toBeInTheDocument();
   });
 });

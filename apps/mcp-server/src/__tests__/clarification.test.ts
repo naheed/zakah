@@ -46,9 +46,9 @@ describe('an unclear investment under Bradford', () => {
     }
 
     it.each([
-        ['passive', { stocks: 40000, active_trading: 0 }, 850, 1550],
+        ['passive', { stocks: 40000, active_trading: 0 }, 850, 800],
         ['active', { stocks: 0, active_trading: 40000 }, 1550, 1550],
-        ['evenly split', { stocks: 20000, active_trading: 20000 }, 1200, 1550],
+        ['evenly split', { stocks: 20000, active_trading: 20000 }, 1200, 1175],
     ])('%s: estimates, survives a failed correction and compares the same holdings', async (_, answer, bradford, hanafi) => {
         const inputs = await settled(answer);
         expect((await call('calculate_zakat', { ...inputs, madhab: 'bradford' })).data.zakatDue).toBe(bradford);
@@ -85,16 +85,19 @@ describe('assumptions stated in results', () => {
     });
 
     it('are left out when they could not change the amount', async () => {
-        const { text } = await call('calculate_zakat', { cash: 25000, stocks: 40000, madhab: 'hanafi' });
+        const { text } = await call('calculate_zakat', { cash: 25000, stocks: 40000, madhab: 'shafii' });
         expect(text).not.toContain('was treated as');
     });
 });
 
 it.each([
     ['bradford', '30% (underlying zakatable company assets (an estimate)). Your $40,000 in stocks counts as $12,000'],
+    ['hanbali', '30% (underlying zakatable company assets (an estimate)). Your $40,000 in stocks counts as $12,000'],
     ['qaradawi', '30% (underlying zakatable company assets (an estimate)). Your $40,000 in stocks counts as $12,000'],
     ['amja', '0% (income/dividends only). Your $40,000 in stocks counts as $0'],
-    ...['hanafi', 'shafii', 'maliki', 'hanbali', 'tahir_anwar'].map(madhab => [madhab, null] as const),
+    ['hanafi', '25% (underlying zakatable company assets (an estimate)). Your $40,000 in stocks counts as $10,000'],
+    ['maliki', '0% (nothing is due until they are sold, then the proceeds count once). Your $40,000 in stocks counts as $0'],
+    ...['shafii', 'tahir_anwar'].map(madhab => [madhab, null] as const),
 ] as const)('explains how %s counts stocks held long term', async (madhab, sentence) => {
     const { text } = await call('calculate_zakat', { cash: 25000, stocks: 40000, madhab });
     if (sentence) expect(text).toContain(`values passive stock investments at ${sentence} for Zakat purposes.`);

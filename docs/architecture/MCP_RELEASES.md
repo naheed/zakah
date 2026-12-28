@@ -46,12 +46,13 @@ Do not edit `released.json` to make the tests pass. It changes only in a release
 
 ## Release
 
-1. Make a release branch from `main`, so that later merges to `main` can't change what you test. Raise the version and record the tools:
+1. Make a release branch from `main`, so that later merges to `main` can't change what you test. Raise the version, record the tools and combine the [changelog notes](../../changelog/README.md):
 
    ```bash
    npm version minor --no-git-tag-version --workspace=apps/mcp-server
    npm run build --workspace=packages/core
    npm run contract --workspace=apps/mcp-server -- write
+   npm run changelog
    ```
 
 2. Deploy the release branch to the test server. Connect its address privately in Claude and ChatGPT, and run the [host checks](../../apps/chatgpt-widget/HOST_CHECKS.md) in both.
@@ -66,7 +67,7 @@ While a directory is reviewing ZakatFlow, release only what that review needs.
 ## Fix one assistant
 
 1. Branch from `production`, not `main`, and make only the fix.
-2. Raise the patch version and record the tools, as above.
+2. Raise the patch version, record the tools and combine the changelog notes, as above.
 3. Test it in both Claude and ChatGPT. They share the tools and the cards.
 4. Open the pull request against `production`, merge it and check `/health`.
 5. Merge a copy of `production` back to `main`, as in step 5 above, so that the next release keeps the fix.

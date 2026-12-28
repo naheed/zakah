@@ -15,66 +15,51 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { useEffect } from "react";
-import { ZakatFormData, calculateZakat, formatCurrency, getRetirementAge } from "@zakatflow/core";
+import { formatAge, hasAccountsIn, hasLinkedBanks } from "@/lib/region";
+import { SubtotalNotice } from "../SubtotalNotice";
+import { useEffect, useState } from "react";
+import { COUNTRIES, calculateZakat, getAccounts, getCountry, getRetirementAge } from "@zakatflow/core";
+import type { AssetStepProps } from "@/hooks/useDocumentExtraction";
 import { CurrencyInput } from "../CurrencyInput";
-import { motion } from "framer-motion";
-import { Wallet, TrendUp, Diamond, CreditCard } from "@phosphor-icons/react";
-import { cn } from "@/lib/utils";
+import { FillIn } from "../FillIn";
 import {
   SimpleModeInput,
   getMissingCategoryFlags,
+  getRetirementInput,
   getSimpleModeUpdates,
   getSimpleModeValue,
   simpleModeInputs,
 } from "@/lib/simpleMode";
 
-interface SimpleModeStepProps {
-  data: ZakatFormData;
-  updateData: (updates: Partial<ZakatFormData>) => void;
-  questionNumber?: number;
-}
-
 const simpleSections: {
   id: string;
-  icon: typeof Wallet;
   title: string;
-  description: string;
   inputs: SimpleModeInput[];
-  isLiability?: boolean;
 }[] = [
   {
     id: 'cash',
-    icon: Wallet,
-    title: 'Cash & Savings',
-    description: 'Bank accounts, cash on hand, digital wallets',
+    title: 'Cash and bank accounts',
     inputs: simpleModeInputs.cash,
   },
   {
     id: 'investments',
-    icon: TrendUp,
-    title: 'Investments & Retirement',
-    description: 'Each type can be treated differently by your methodology',
+    title: 'Investments and retirement',
     inputs: simpleModeInputs.investments,
   },
   {
     id: 'gold',
-    icon: Diamond,
-    title: 'Gold & Silver',
-    description: 'Bullion, coins, jewelry (melt value)',
+    title: 'Gold and silver',
     inputs: simpleModeInputs.metals,
   },
   {
     id: 'debts',
-    icon: CreditCard,
-    title: 'Money You Owe',
-    description: 'Credit cards, bills, loans due now',
+    title: 'What you owe',
     inputs: simpleModeInputs.debts,
-    isLiability: true,
   },
 ];
 
-export function SimpleModeStep({ data, updateData, questionNumber }: SimpleModeStepProps) {
+export function SimpleModeStep(props: AssetStepProps) {
+  const { data, updateData } = props;
   // Data saved before the flags were set here, or carried over from detailed mode, can hold
   // amounts whose category is off. They show in the boxes, so they need to count.
   const missingFlags = getMissingCategoryFlags(data);
@@ -84,96 +69,45 @@ export function SimpleModeStep({ data, updateData, questionNumber }: SimpleModeS
   }, [hasMissingFlags, data, updateData]);
 
   // Same engine as the results page, so the two always agree
-  const { netZakatableWealth } = calculateZakat({ ...data, ...missingFlags });
+  const { unassessedAssets } = calculateZakat({ ...data, ...missingFlags });
 
-  const getDescription = (input: SimpleModeInput) =>
-    input.id === 'retirement' && getRetirementAge(data) < 59.5
-      ? `${input.description}. Assumes you are under 59½.`
-      : input.description;
+  // Accounts in another country stay visible, because they still count after a move
+  const own = getCountry(data);
+  const [before] = useState(() => COUNTRIES.filter(country => hasAccountsIn(country, data)));
+  const retirement = COUNTRIES.filter(country => country === own || before.includes(country)).flatMap(country => {
+    const input = getRetirementInput(country);
+    const { law } = country.retirement;
+    const isEarly = !!law && getAccounts(country, 'locked').length > 0 && getRetirementAge(data) < law.penalty_free_age;
+    return input ? [{ ...input, description: `${input.description}${isEarly ? ` Assumes you are under ${formatAge(law.penalty_free_age)}.` : ''}` }] : [];
+  });
 
   return (
-    <div className="w-full max-w-2xl mx-auto space-y-8">
-      {/* Header */}
-      <div className="space-y-3">
-        {questionNumber && (
-          <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-primary/10 text-primary text-sm font-medium">
-            {questionNumber}
-          </span>
-        )}
-        <h2 className="text-2xl font-serif font-semibold text-foreground">
-          Quick Zakat Calculation
-        </h2>
-        <p className="text-muted-foreground">
-          Enter your approximate totals for each category.
-        </p>
+    <div className="max-w-xl">
+      <h1 className="text-xl font-semibold text-foreground">Quick estimate</h1>
+      <p className="mb-8 mt-2 text-muted-foreground">
+        Enter rough totals. Leave a box empty if you have none. For an exact amount, go back and tick what you have.
+      </p>
+      <div className="mb-8">
+        <FillIn {...props} openLabel={hasLinkedBanks(data) ? "Fill in from a statement or bank" : "Fill in from a statement"} />
       </div>
-
-      {/* Simple Input Cards */}
-      <div className="space-y-4">
-        {simpleSections.map((section, index) => {
-          const Icon = section.icon;
-
-          return (
-            <motion.div
-              key={section.id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
-              className={cn(
-                "p-4 rounded-xl border transition-colors",
-                section.isLiability
-                  ? "bg-destructive/5 border-destructive/20"
-                  : "bg-card border-border"
-              )}
-            >
-              <div className="flex items-start gap-3 mb-3">
-                <div className={cn(
-                  "p-2 rounded-lg",
-                  section.isLiability ? "bg-destructive/10" : "bg-primary/10"
-                )}>
-                  <Icon
-                    weight="duotone"
-                    className={cn(
-                      "w-5 h-5",
-                      section.isLiability ? "text-destructive" : "text-primary"
-                    )}
-                  />
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-medium text-foreground">{section.title}</h3>
-                  <p className="text-sm text-muted-foreground">{section.description}</p>
-                </div>
-              </div>
-
-              <div className="mt-2 space-y-4">
-                {section.inputs.map(input => (
-                  <CurrencyInput
-                    key={input.id}
-                    label={input.label}
-                    description={getDescription(input)}
-                    value={getSimpleModeValue(data, input)}
-                    onChange={(value) => updateData(getSimpleModeUpdates(data, input, value))}
-                    testId={`simple-${input.id}-input`}
-                  />
-                ))}
-              </div>
-            </motion.div>
-          );
-        })}
+      <div className="space-y-12">
+        {simpleSections.map((section) => (
+          <section key={section.id} className="space-y-6">
+            <h2 className="text-lg font-semibold text-foreground">{section.title}</h2>
+            {[...section.inputs, ...(section.id === 'investments' ? retirement : [])].map(input => (
+              <CurrencyInput
+                key={input.id}
+                label={input.label}
+                help={input.description}
+                value={getSimpleModeValue(data, input)}
+                onChange={(value) => updateData(getSimpleModeUpdates(data, input, value))}
+                testId={`simple-${input.id}-input`}
+              />
+            ))}
+          </section>
+        ))}
+        <SubtotalNotice items={unassessedAssets} data={data} />
       </div>
-
-      {/* Summary */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.4 }}
-        className="p-4 rounded-xl bg-surface-container-low border border-border"
-      >
-        <p className="text-sm text-muted-foreground mb-2">Estimated Net Zakatable Wealth</p>
-        <p className="text-2xl font-semibold text-foreground">
-          {formatCurrency(netZakatableWealth, data.currency)}
-        </p>
-      </motion.div>
     </div>
   );
 }

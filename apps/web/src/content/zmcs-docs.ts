@@ -19,7 +19,7 @@
 import { Coins, Bank, Gavel, Scales, Calculator, Scroll, Buildings, Wallet, UserMinus, Icon, CurrencyBtc, HouseLine, Briefcase, ChartLineUp, PiggyBank, HandCoins } from "@phosphor-icons/react";
 
 // =============================================================================
-// ZMCS UI Documentation Content (v1.2.0)
+// ZMCS UI Documentation Content (v1.4.0)
 // =============================================================================
 //
 // This file defines the structured content for the ZMCS specification page
@@ -42,7 +42,7 @@ export interface ZMCSField {
     required: boolean;
     group?: string;
     groupIcon?: Icon;
-    /** Key in fiqhExplanations linking this config field to its user-facing WhyTooltip. */
+    /** Key in fiqhExplanations linking this config field to its user-facing Why?. */
     helpText?: string;
     /** Field category: 'calculation' (default), 'content' (UI-facing text like tooltips), or 'metadata'. */
     category?: 'calculation' | 'content' | 'metadata';
@@ -55,6 +55,8 @@ export interface ZMCSSection {
     description: string;
     fields: ZMCSField[];
 }
+
+const GUIDANCE_DESCRIPTION = "Why the rule is what it is (v1.3.0): `why` in plain words, `sources` as a list of `{ title, url }`, `basis`, and `our_reading` for a part that no source settles (v1.4.0). The basis 'published' needs a source. The basis 'our_reading' tells readers that the author explains the rule. The calculator shows it under 'Why?'.";
 
 export const ZMCS_DOCS: ZMCSSection[] = [
     // ─────────────────────────────────────────────────────────────────────
@@ -87,7 +89,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "meta.zmcs_version",
                 type: "string",
-                description: "ZMCS schema version this config targets (e.g., '1.2.0'; earlier '1.x' configs remain fully compatible).",
+                description: "ZMCS schema version this config targets (e.g., '1.4.0'; earlier '1.x' configs remain fully compatible).",
                 default: "1.0.0",
                 required: true,
             },
@@ -107,6 +109,18 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 path: "meta.ui_label",
                 type: "string",
                 description: "Short label for methodology selector dropdowns (e.g., 'AMJA Compliant').",
+                required: false,
+            },
+            {
+                path: "meta.ui_summary",
+                type: "string",
+                description: "One line for the list of methodologies: what sets this one apart. Falls back to the description.",
+                required: false,
+            },
+            {
+                path: "meta.notes",
+                type: "string[]",
+                description: "For the people who maintain the config: further sources, limits and open questions (v1.3.0). No product shows them.",
                 required: false,
             },
             {
@@ -179,9 +193,26 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 helpText: "silverNisab",
             },
             {
+                path: "thresholds.nisab.gold_only_standard",
+                type: "enum",
+                description: "The standard for someone whose only counted wealth is gold (v1.4.0). Any other counted wealth, even a little cash, brings back `default_standard`. Omit it to use `default_standard` for everyone.",
+                options: [
+                    { value: "gold", label: "Gold. Hanafi and NZF rule: gold on its own is measured by its own weight." },
+                    { value: "silver", label: "Silver." },
+                ],
+                required: false,
+            },
+            {
                 path: "thresholds.nisab.tooltip",
                 type: "string",
                 description: "User-facing guidance text displayed in the calculator UI for the Nisab section. Config authors should write clear, concise summaries that help end-users understand the ruling.",
+                required: false,
+                category: "content",
+            },
+            {
+                path: "thresholds.nisab.guidance",
+                type: "object",
+                description: GUIDANCE_DESCRIPTION,
                 required: false,
                 category: "content",
             },
@@ -198,6 +229,16 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 description: "Nisab threshold in grams of silver. Classical consensus: 595g (200 Dirhams). Some scholars use 612.36g.",
                 default: "595.0",
                 required: true,
+            },
+            {
+                path: "thresholds.nisab.year_rule",
+                type: "enum",
+                description: "What a drop below the Nisab during the year does. Omit it if the methodology has no published position.",
+                options: [
+                    { value: "start_and_end", label: "Only the start and the end of the year matter." },
+                    { value: "continuous", label: "The year ends, and a new one starts when the Nisab is reached again." },
+                ],
+                required: false,
             },
             {
                 path: "thresholds.nisab.description",
@@ -271,6 +312,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 group: "Cash",
                 category: "content",
             },
+            {
+                path: "assets.cash.guidance",
+                type: "object",
+                description: GUIDANCE_DESCRIPTION,
+                required: false,
+                category: "content",
+            },
 
 
             // ── Precious Metals / Jewelry ──
@@ -335,6 +383,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 description: "User-facing guidance text displayed in the calculator UI for the Precious Metals section. Config authors should write clear, concise summaries that help end-users understand the ruling.",
                 required: false,
                 group: "Precious Metals",
+                category: "content",
+            },
+            {
+                path: "assets.precious_metals.guidance",
+                type: "object",
+                description: GUIDANCE_DESCRIPTION,
+                required: false,
                 category: "content",
             },
 
@@ -414,6 +469,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 group: "Cryptocurrency",
                 category: "content",
             },
+            {
+                path: "assets.crypto.guidance",
+                type: "object",
+                description: GUIDANCE_DESCRIPTION,
+                required: false,
+                category: "content",
+            },
 
 
             // ── Investments ──
@@ -431,7 +493,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 path: "assets.investments.passive_investments.rate",
                 type: "number (0-1)",
                 description: "Zakatable portion of passive investment market value.",
-                detail: "1.0 = classical (full market value as trade goods). 0.30 = Bradford/AAOIFI proxy for underlying zakatable company assets. 0.0 = AMJA income-only view (only dividends zakatable, not principal).",
+                detail: "1.0 = classical (full market value as trade goods). 0.30 = Sheikh Joe Bradford's proxy for underlying zakatable company assets. 0.0 = AMJA income-only view (only dividends zakatable, not principal).",
                 required: true,
                 group: "Investments",
                 helpText: "thirtyPercentRule",
@@ -441,9 +503,10 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 type: "enum",
                 description: "Treatment philosophy for passive (long-term, buy-and-hold) investments.",
                 options: [
-                    { value: "market_value", label: "Market Value — Full market value is zakatable (Classical Hanafi/Shafi'i/Maliki/Hanbali)." },
-                    { value: "underlying_assets", label: "Underlying Assets — Proxy % represents zakatable company assets (Bradford 30% / AAOIFI Standard 35)." },
+                    { value: "market_value", label: "Market Value — Full market value is zakatable (Shafi'i/Hanbali)." },
+                    { value: "underlying_assets", label: "Underlying Assets — Proxy % represents zakatable company assets (for example, Sheikh Joe Bradford's 30%)." },
                     { value: "income_only", label: "Income Only — Only dividends/distributions are zakatable, NOT principal (AMJA exploited-asset view)." },
+                    { value: "upon_sale", label: "Upon Sale — Nothing is due while held. What it is sold for counts as cash (Maliki, v1.4.0)." },
                 ],
                 required: true,
                 group: "Investments",
@@ -461,6 +524,14 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 type: "boolean",
                 description: "If true, the haram purification percentage is deducted from dividends before Zakat calculation.",
                 required: true,
+                group: "Investments",
+            },
+            {
+                path: "assets.investments.dividends.rate",
+                type: "number (0-1)",
+                description: "Share of dividends that counts, after any purification (v1.3.0).",
+                default: "1.0",
+                required: false,
                 group: "Investments",
             },
             {
@@ -485,6 +556,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 group: "Investments",
                 category: "content",
             },
+            {
+                path: "assets.investments.guidance",
+                type: "object",
+                description: GUIDANCE_DESCRIPTION,
+                required: false,
+                category: "content",
+            },
 
             // ── Retirement ──
             {
@@ -493,8 +571,8 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 description: "Primary method for calculating the zakatable amount of retirement accounts (401k, IRA).",
                 detail: "This is the most divergent parameter across methodologies. Options range from full balance (strong ownership) to complete exemption, with net-accessible and conditional-age approaches in between.",
                 options: [
-                    { value: "full", label: "Full Balance — 100% of vested balance (Strong Ownership / Imam Tahir Anwar)." },
-                    { value: "net_accessible", label: "Net Accessible — Balance minus taxes and penalties (AMJA / Classical majority)." },
+                    { value: "full", label: "Full Balance — 100% of vested balance (Imam Tahir Anwar, Hanafi, Shafi'i)." },
+                    { value: "net_accessible", label: "Net Accessible — Balance minus taxes and penalties (AMJA, Al-Qaradawi, Maliki, Hanbali)." },
                     { value: "conditional_age", label: "Conditional Age — Exempt below threshold (e.g., 59.5), then post_threshold_method applies (Bradford)." },
                     { value: "deferred_upon_access", label: "Deferred — Zakat due only when funds are actually withdrawn (Māl ḍimār strict view)." },
                     { value: "underlying_assets", label: "Underlying Assets — Zakatable share of what the fund holds, at any age, with no tax or penalty deducted (v1.2.0)." },
@@ -522,7 +600,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.retirement.exemption_age",
                 type: "number",
-                description: "Age threshold for 'conditional_age' rule. Below this age, retirement funds are exempt. US standard: 59.5.",
+                description: "Age threshold for 'conditional_age' rule. Below this age, retirement funds are exempt. Omit it to use the law of the account's country (US: 59.5).",
                 required: false,
                 group: "Retirement",
             },
@@ -567,8 +645,21 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.retirement.penalty_rate",
                 type: "number (0-1)",
-                description: "Early withdrawal penalty rate deducted from net-accessible calculation. US standard: 0.10 (10%).",
-                default: "0.10",
+                description: "Early withdrawal penalty rate deducted from net-accessible calculation. Omit it to use the law of the account's country (US: 0.10).",
+                required: false,
+                group: "Retirement",
+            },
+            {
+                path: "assets.retirement.penalty_free_age",
+                type: "number",
+                description: "Age from which penalty_rate no longer applies (v1.3.0). Omit it to use the law of the account's country (US: 59.5).",
+                required: false,
+                group: "Retirement",
+            },
+            {
+                path: "assets.retirement.separation_age",
+                type: "number",
+                description: "Age from which leaving an employer makes its plan penalty-free (v1.3.0). IRAs are not affected. Omit it to use the law of the account's country (US: 55).",
                 required: false,
                 group: "Retirement",
             },
@@ -580,6 +671,14 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                     { value: "user_input", label: "User Input — User enters their marginal tax rate." },
                     { value: "flat_rate", label: "Flat Rate — Config specifies a fixed tax rate." },
                 ],
+                required: false,
+                group: "Retirement",
+            },
+            {
+                path: "assets.retirement.flat_tax_rate",
+                type: "number (0-1)",
+                description: "Tax rate used when tax_rate_source is 'flat_rate' (v1.3.0).",
+                default: "0.30",
                 required: false,
                 group: "Retirement",
             },
@@ -600,11 +699,49 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 helpText: "rothEarnings",
             },
             {
+                path: "assets.retirement.roth_earnings_rate",
+                type: "number (0-1)",
+                description: "Share of Roth earnings that counts when they do not follow the traditional rules (v1.3.0).",
+                default: "1.0",
+                required: false,
+                group: "Retirement",
+            },
+            {
+                path: "assets.retirement.roth_earnings_tax_free_age",
+                type: "number",
+                description: "Age from which no income tax is deducted from Roth earnings (v1.3.0). Omit it to use the law of the account's country (US: 59.5).",
+                required: false,
+                group: "Retirement",
+            },
+            {
                 path: "assets.retirement.distributions_always_zakatable",
                 type: "boolean",
                 description: "Whether retirement distributions already taken (cash in hand) are always zakatable. Universally true.",
                 default: "true",
                 required: true,
+                group: "Retirement",
+            },
+            {
+                path: "assets.retirement.distributions_rate",
+                type: "number (0-1)",
+                description: "Share of withdrawn money that counts, when distributions are zakatable (v1.3.0).",
+                default: "1.0",
+                required: false,
+                group: "Retirement",
+            },
+            {
+                path: "assets.retirement.hsa_rate",
+                type: "number (0-1)",
+                description: "Share of a Health Savings Account that counts (v1.3.0). Omit to treat it like distributions.",
+                required: false,
+                group: "Retirement",
+            },
+            {
+                path: "assets.retirement.unvested_match_rate",
+                type: "number (0-1)",
+                description: "Share of an unvested employer match that counts (v1.3.0).",
+                default: "0.0",
+                required: false,
                 group: "Retirement",
             },
             {
@@ -615,7 +752,34 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 group: "Retirement",
                 category: "content",
             },
+            {
+                path: "assets.retirement.guidance",
+                type: "object",
+                description: GUIDANCE_DESCRIPTION,
+                required: false,
+                category: "content",
+            },
 
+            // ── Education Savings ──
+            {
+                path: "assets.education_savings.zakatability",
+                type: "enum",
+                description: "Rule for the balance of education savings such as a US 529 plan (v1.3.0, calculated since v1.4.0). Omit the section if the methodology has no published ruling. A balance is then left out, and the result is a subtotal.",
+                options: [
+                    { value: "full", label: "Full — Count the whole balance (v1.4.0)." },
+                    { value: "net_accessible", label: "Net Accessible — Count what could be withdrawn today. Tax and the country's penalty come off the growth." },
+                    { value: "deferred_upon_access", label: "Deferred — Nothing is due until money is withdrawn." },
+                ],
+                required: false,
+                group: "Retirement",
+            },
+            {
+                path: "assets.education_savings.guidance",
+                type: "object",
+                description: GUIDANCE_DESCRIPTION,
+                required: false,
+                category: "content",
+            },
 
             // ── Real Estate ──
             {
@@ -650,6 +814,14 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 group: "Real Estate",
             },
             {
+                path: "assets.real_estate.rental_property.income_rate_after_debts",
+                type: "boolean",
+                description: "If true, debts larger than the person's other wealth also reduce the rent taxed at income_rate (v1.3.0).",
+                default: "false",
+                required: false,
+                group: "Real Estate",
+            },
+            {
                 path: "assets.real_estate.for_sale.zakatable",
                 type: "boolean",
                 description: "Whether property listed for sale is zakatable (trade goods).",
@@ -680,11 +852,25 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 group: "Real Estate",
             },
             {
+                path: "assets.real_estate.undecided",
+                type: "object",
+                description: "Whether property counts while the owner has not decided what to do with it, with the ruling it comes from. Omit it to leave the property out until there is a firm intention to sell.",
+                required: false,
+                group: "Real Estate",
+            },
+            {
                 path: "assets.real_estate.tooltip",
                 type: "string",
                 description: "User-facing guidance text displayed in the calculator UI for the Real Estate section. Config authors should write clear, concise summaries that help end-users understand the ruling.",
                 required: false,
                 group: "Real Estate",
+                category: "content",
+            },
+            {
+                path: "assets.real_estate.guidance",
+                type: "object",
+                description: GUIDANCE_DESCRIPTION,
+                required: false,
                 category: "content",
             },
 
@@ -730,6 +916,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 group: "Business",
                 category: "content",
             },
+            {
+                path: "assets.business.guidance",
+                type: "object",
+                description: GUIDANCE_DESCRIPTION,
+                required: false,
+                category: "content",
+            },
 
 
             // ── Debts Owed ──
@@ -758,11 +951,34 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 group: "Debts Owed",
             },
             {
+                path: "assets.debts_owed_to_user.bad_debt_recovery_rate",
+                type: "number (0-1)",
+                description: "Share of a recovered bad debt that counts when bad_debt_on_recovery is true (v1.3.0).",
+                default: "1.0",
+                required: false,
+                group: "Debts Owed",
+            },
+            {
+                path: "assets.debts_owed_to_user.bad_debt_past_years",
+                type: "boolean",
+                description: "If true, a recovered bad debt is due for every year it was owed, not only the year of recovery. Each earlier year's Zakat reduces the amount the next year counts.",
+                default: "false",
+                required: false,
+                group: "Debts Owed",
+            },
+            {
                 path: "assets.debts_owed_to_user.tooltip",
                 type: "string",
                 description: "User-facing guidance text displayed in the calculator UI for the Debts Owed section. Config authors should write clear, concise summaries that help end-users understand the ruling.",
                 required: false,
                 group: "Debts Owed",
+                category: "content",
+            },
+            {
+                path: "assets.debts_owed_to_user.guidance",
+                type: "object",
+                description: GUIDANCE_DESCRIPTION,
+                required: false,
                 category: "content",
             },
 
@@ -798,11 +1014,34 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 helpText: "irrevocableTrust",
             },
             {
+                path: "assets.trusts.inaccessible_irrevocable_rate",
+                type: "number (0-1)",
+                description: "Rate on irrevocable trusts the person can't take money from (v1.3.0).",
+                default: "0.0",
+                required: false,
+                group: "Trusts",
+            },
+            {
+                path: "assets.trusts.clat_rate",
+                type: "number (0-1)",
+                description: "Rate on a charitable lead annuity trust (CLAT) while the charity is paid (v1.3.0).",
+                default: "0.0",
+                required: false,
+                group: "Trusts",
+            },
+            {
                 path: "assets.trusts.tooltip",
                 type: "string",
                 description: "User-facing guidance text displayed in the calculator UI for the Trusts section. Config authors should write clear, concise summaries that help end-users understand the ruling.",
                 required: false,
                 group: "Trusts",
+                category: "content",
+            },
+            {
+                path: "assets.trusts.guidance",
+                type: "object",
+                description: GUIDANCE_DESCRIPTION,
+                required: false,
                 category: "content",
             },
         ],
@@ -853,6 +1092,30 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 required: true,
                 group: "Personal Debt",
                 groupIcon: Bank,
+            },
+            {
+                path: "liabilities.personal_debt.surplus_assets_first",
+                type: "boolean",
+                description: "If true, debts are first set against belongings beyond the owner's needs, such as a second home, and only the rest is deducted.",
+                default: "false",
+                required: false,
+                group: "Personal Debt",
+            },
+            {
+                path: "liabilities.personal_debt.loans_only_in_hardship",
+                type: "boolean",
+                description: "If true, loan payments are deducted only if paying Zakat would make them hard to afford. Results that deduct them say so.",
+                default: "false",
+                required: false,
+                group: "Personal Debt",
+            },
+            {
+                path: "liabilities.personal_debt.exclude_loan_interest",
+                type: "boolean",
+                description: "If true, the interest in a loan payment can't be deducted, and the calculator asks for the payment without it.",
+                default: "false",
+                required: false,
+                group: "Personal Debt",
             },
             {
                 path: "liabilities.personal_debt.cap",
@@ -960,6 +1223,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 description: "User-facing guidance text displayed in the calculator UI for the Liabilities section. Config authors should write clear, concise summaries that help end-users understand the ruling.",
                 required: false,
                 group: "Liabilities",
+                category: "content",
+            },
+            {
+                path: "liabilities.guidance",
+                type: "object",
+                description: GUIDANCE_DESCRIPTION,
+                required: false,
                 category: "content",
             },
         ],

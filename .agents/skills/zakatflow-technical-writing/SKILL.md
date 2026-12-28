@@ -83,10 +83,10 @@ Follow [apps/web/docs/COPY_FRAMING.md](../../../apps/web/docs/COPY_FRAMING.md) s
 
 - **Be specific about encryption**: Say **"encrypted in your browser before storage"** or **"end-to-end encrypted"**, never vague phrases like "fully secure" or "military-grade."
 - **Distinguish the two encryption tiers**:
-  - **Managed (Default)**: Your symmetric key is stored in the database under Row Level Security so your account can recover it; ZakatFlow does not read or use your decrypted data.
+  - **Managed (Default)**: For accounts, bank connections and donations, your symmetric key is stored in the database under Row Level Security so your account can recover it; ZakatFlow does not read or use your decrypted data.
   - **Sovereign (Opt-in)**: Your key is wrapped with a 12-word BIP-39 recovery phrase (`@scure/bip39`); only you hold the recovery phrase.
 - **Avoid overclaiming**: Do not say "not even our team could ever access your key" when describing Managed mode. Say **"We don't have access to your decrypted data."**
-- **AI / MCP privacy boundaries**: Say that single calculations are processed in memory and discarded after the response, and that guided sessions (`start_session`/`add_asset`) stay in server memory and expire 30 minutes after the last change. Say that report links, from `calculate_zakat` or `create_report_link`, contain the amounts, so anyone with the link can read them. Do not call the whole server "stateless" or say that all inputs are "immediately discarded".
+- **AI / MCP privacy boundaries**: Say that single calculations are processed in memory and discarded after the response, and that guided sessions (`start_session`/`add_asset`) stay in server memory and expire 30 minutes after the last change. Say that report links, from `calculate_zakat` or `create_report_link`, contain the amounts, encrypted, so anyone with the link can read them for 90 days or until it is turned off. Say that each estimate or comparison saves an anonymized usage record, and that a report opened on the website is saved to the account of a signed-in person. Do not say that chat calculations are "never saved" or "never linked to an account" without these two facts. Do not call the whole server "stateless" or say that all inputs are "immediately discarded".
 - **Plaid boundaries**: Explicitly state that Plaid accesses **account balances and holdings only** — never login credentials.
 
 ---
@@ -123,13 +123,13 @@ Every methodology overview, jurisprudence reference, and AI/MCP documentation pa
 When auditing or documenting a scholar's position, verify against **primary published texts and formal rulings** — never copy quirks or bugs from third-party calculator UIs:
 - **Sheikh Joe Bradford**: *Simple Zakat Guide* (3rd Ed., March 2022; `simplezakatguide.com`) and official ruling articles (`joebradford.net`).
 - **Dr. Yusuf Al-Qaradawi**: *Fiqh al-Zakah* (2 vols.).
-- **AMJA**: Published fatwas (e.g., Fatwa #77832 on retirement accounts).
+- **AMJA**: Published fatwas (e.g., fatwa 82475 on retirement accounts). Open the fatwa and check that it says this before you cite it.
 - **Institutional Standards**: AAOIFI Shari'ah Standard No. 35 (*Zakah*) and AAOIFI FAS 39 (superseding FAS 9). Note: never cite "AAOIFI Standard No. 9" for equity Zakat.
 - **Classical Schools**: *Al-Hidayah* (Hanafi), *Mukhtasar Khalil* (Maliki), *Al-Majmu'* (Shafi'i), *Al-Mughni* (Hanbali).
 
 ### 4.7 Code-First Truth Check (Zero-Drift Rule)
 Never write fiqh summaries from memory. Before stating how ZakatFlow calculates any rule, verify it directly against:
-1. The live presets in `packages/core/src/config/presets/*.ts`
+1. The live presets in `packages/core/src/config/methods/*.json`
 2. The Zod schema in `packages/core/src/config/schema.ts`
 3. The registered MCP tools in `apps/mcp-server/src/app.ts`
 4. The quick-reference matrix in [references/fiqh-terminology.md](./references/fiqh-terminology.md)

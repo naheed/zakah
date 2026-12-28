@@ -18,6 +18,9 @@
 import { useState, useEffect, createContext, useContext, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/runtimeClient';
+import { forgetAccountKey } from '@/lib/accountKey';
+import { forgetMyInvite } from '@/lib/invites';
+import { forgetSharedKeys } from '@/lib/reportShares';
 
 interface AuthContextType {
   user: User | null;
@@ -81,7 +84,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
 
       // Clear any app-specific cached data tied to user
-      localStorage.removeItem('zakat_my_referral_code');
+      forgetMyInvite();
+      forgetSharedKeys();
+      await forgetAccountKey().catch(error => console.error('Could not clear the encryption key:', error));
 
       // Reset state immediately
       setUser(null);

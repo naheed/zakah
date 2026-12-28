@@ -23,9 +23,8 @@ vi.mock('@/lib/sessionEncryption', () => ({
     decryptSession: mocks.decryptSession,
     encryptSession: vi.fn(),
 }));
-vi.mock('@zakatflow/core', () => ({
-    SILVER_PRICE_PER_OUNCE: 73,
-    GOLD_PRICE_PER_OUNCE: 4900,
+vi.mock('@zakatflow/core', async (importOriginal) => ({
+    ...await importOriginal<typeof import('@zakatflow/core')>(),
     calculateZakat: vi.fn(),
 }));
 

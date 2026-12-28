@@ -46,20 +46,20 @@ Introduce the plain-English concept first, then cite the term below. Use consist
 
 ---
 
-## 3. Canonical 8-Methodology Truth Matrix (ZMCS v1.1.0)
+## 3. Canonical 8-Methodology Truth Matrix (ZMCS v1.4.0)
 
-Always cross-check against `packages/core/src/config/presets/*.ts` if a preset changes.
+Always cross-check against `packages/core/src/config/methods/*.json` if a preset changes.
 
 | Preset ID | Name | ZMCS | Default Nisab | Personal Jewelry | Passive Stocks | Retirement (Traditional) | Rental Income | Land Banking | DeFi LP Principal | Debt Deduction | Hawl Continuity |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `bradford` | Sheikh Joe Bradford | `1.1.0` | Silver (595g) | **Zakatable** | 30% proxy | Exempt <59½; 1st-year net-of-tax; 30% thereafter | 2.5% net | **Exempt** annually (once on sale) | **Exempt** (`0.0`; yield/sale zakatable) | **Current due only** | Annual check |
-| `amja` | AMJA | `1.0.0` | Silver (595g) | Exempt | Income only (`0%` principal) | Net accessible | 2.5% net | Zakatable (100%) | Redeemable (100%) | **Current due only** | Continuous |
+| `amja` | AMJA | `1.0.0` | **Gold (85g)** | Exempt | Income only (`0%` principal) | Net accessible | 2.5% net | Zakatable (100%) | Redeemable (100%) | **Current due only** | Continuous |
 | `tahir_anwar` | Imam Tahir Anwar | `1.0.0` | Silver (595g) | **Zakatable** | 100% market | **Full vested balance** | 2.5% net | Zakatable (100%) | Redeemable (100%) | **Full deduction** (this month's payments, not 12 months) | Start & end |
 | `qaradawi` | Dr. Yusuf Al-Qaradawi | `1.0.0` | **Gold (85g)** | Exempt (paying recommended) | 30% proxy | Net accessible | **10% net** (`income_rate: 0.10`) | Zakatable (100%) | Redeemable (100%) | **12-month rule** | Continuous |
-| `hanafi` | Hanafi Classical | `1.0.0` | Silver (595g) | **Zakatable** | 100% market | Net accessible | 2.5% net | Zakatable (100%) | Redeemable (100%) | **Full deduction** | **Start & end only** |
-| `shafii` | Shafi'i Classical | `1.0.0` | **Gold (85g)** | Exempt | 100% market | Net accessible | 2.5% net | Zakatable (100%) | Redeemable (100%) | **No deduction** | **Continuous** |
-| `maliki` | Maliki Classical | `1.0.0` | **Gold (85g)** | Exempt | 100% market | Net accessible | 2.5% net | Zakatable (100%) | Redeemable (100%) | **12-month rule** (commercial ring-fenced) | **Continuous** |
-| `hanbali` | Hanbali Classical | `1.0.0` | Silver (595g) | Exempt | 100% market | Net accessible | 2.5% net | Zakatable (100%) | Redeemable (100%) | **Full deduction** | **Continuous** |
+| `hanafi` | Hanafi | `1.0.0` | Silver (612.36g) | **Zakatable** | 25% proxy | **Full vested balance** | 2.5% net | Zakatable (100%) | Redeemable (100%) | **12 months of loan payments** | **Start & end only** |
+| `shafii` | Shafi'i | `1.0.0` | **Gold (85g)** | Exempt | 100% market | **Full vested balance** | 2.5% net | Zakatable (100%) | Redeemable (100%) | **No deduction** | **Continuous** |
+| `maliki` | Maliki | `1.0.0` | **Gold (85g)** | Exempt | Once, when sold | Net accessible | 2.5% net | Once, when sold | Redeemable (100%) | **12-month rule** (commercial ring-fenced) | **Continuous** |
+| `hanbali` | Hanbali | `1.0.0` | Silver (595g) | Exempt | 100% market | Net accessible | 2.5% net | Zakatable (100%) | Redeemable (100%) | **12 months of loan payments** | **Continuous** |
 
 ---
 
@@ -68,5 +68,5 @@ Always cross-check against `packages/core/src/config/presets/*.ts` if a preset c
 - **AAOIFI Equity Zakat**: Cite **AAOIFI Shari'ah Standard No. 35 (*Zakah*)** (never Standard No. 9).
 - **AAOIFI Corporate/Business Accounting**: Cite **AAOIFI Financial Accounting Standard (FAS) 39** (supersedes FAS 9, 2021).
 - **Sheikh Joe Bradford**: Cite *Simple Zakat Guide* (3rd Ed., March 2022; `https://simplezakatguide.com/`) with page numbers where applicable (e.g., p. 64 for inactive land, pp. 75–76 for DeFi LP tokens, pp. 96–99 for debt deduction, pp. 63 & 79–82 for bad debt recovery).
-- **AMJA Retirement**: Cite **AMJA Fatwa #77832**.
+- **AMJA Retirement**: Cite **AMJA fatwas 82475 and 82216**.
 - **Dr. Yusuf Al-Qaradawi**: Cite *Fiqh al-Zakah* (1973, 2 vols.).

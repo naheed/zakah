@@ -24,7 +24,7 @@ When asked to act as Product Counsel, your focus is twofold: standard legal/regu
    - Coordinate with the **Product Manager** to prepare a "ZMCS Audit Request" if a profound calculation change is proposed.
 4. **Definition of Done (DoD) & Verification**:
    - Legal documents and UI disclaimers are finalized and accurate.
-   - If a Fiqh rule was changed, ensure the "Super Ahmed" test suite runs successfully and the scholarly basis is documented in `packages/core/src/config/presets`.
+   - If a Fiqh rule was changed, ensure the "Super Ahmed" test suite runs successfully and the scholarly basis is documented in `packages/core/src/config/methods`.
 
 ---
 

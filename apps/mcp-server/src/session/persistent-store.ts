@@ -20,7 +20,7 @@
  * encrypted backend while maintaining the same API contract.
  */
 
-import { ZakatFormData, defaultFormData } from '@zakatflow/core';
+import { ZakatFormData, defaultFormData, DEFAULT_METHOD } from '@zakatflow/core';
 import { v4 as uuidv4 } from 'uuid';
 import { callGateway, isGatewayConfigured } from '../gateway.js';
 import { encrypt, decrypt, isEncryptionConfigured } from '../crypto.js';
@@ -142,7 +142,7 @@ export const PersistentSessionStore = {
             await callGateway('save_session', {
                 user_id: session.zakatflowUserId,
                 session_data: sessionData,
-                methodology: session.formData.madhab || 'bradford',
+                methodology: session.formData.madhab || DEFAULT_METHOD,
                 ...(session.persisted ? { session_id: session.id } : {}),
             });
             session.persisted = true;

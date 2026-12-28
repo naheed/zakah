@@ -15,17 +15,16 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { afterEach, describe, it, expect, vi } from 'vitest';
+import { cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { PlaidMethod } from '../PlaidMethod';
 
-// Mock the hooks
+afterEach(cleanup);
+
 const mockOpenPlaidLink = vi.fn();
-const mockReset = vi.fn();
 const mockUsePlaidLink = vi.fn(() => ({
     openPlaidLink: mockOpenPlaidLink,
-    reset: mockReset,
     isLoading: false,
     error: null as string | null,
     status: 'idle'
@@ -35,82 +34,32 @@ vi.mock('@/hooks/usePlaidLink', () => ({
     usePlaidLink: () => mockUsePlaidLink()
 }));
 
-// Mock react-router
-const mockNavigate = vi.fn();
-vi.mock('react-router-dom', () => ({
-    useNavigate: () => mockNavigate,
-    onDataExtracted: (data: unknown) => {
-        // This is an example of how onDataExtracted might be used
-        // In a real scenario, this would likely be part of the Plaid hook mock
-        console.log('Data extracted:', data);
-    }
-}));
+const statement = { institutionName: 'First Bank' };
 
 describe('PlaidMethod', () => {
-    it('renders correctly', () => {
-        render(<PlaidMethod onSuccess={() => { }} onCancel={() => { }} />);
-        expect(screen.getByText('Connect Bank')).toBeInTheDocument();
-        expect(screen.getByText('Connect Your Bank')).toBeInTheDocument();
+    it('lets the person say which kind of company it is, and passes on the accounts', async () => {
+        mockOpenPlaidLink.mockResolvedValue([statement]);
+        const onLinked = vi.fn();
+        render(<PlaidMethod mustSave onLinked={onLinked} />);
+        expect(screen.getByText(/never see your bank password.*then disconnect/)).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Link a bank or credit card' })).toBeEnabled();
+        fireEvent.click(screen.getByRole('button', { name: 'Link a brokerage or retirement account' }));
+        await waitFor(() => expect(onLinked).toHaveBeenCalledWith([statement]));
+        expect(mockOpenPlaidLink).toHaveBeenCalledWith('investments', { mustSave: true });
     });
 
-    it('handles connect button click', async () => {
-        mockOpenPlaidLink.mockResolvedValue({ success: true });
-        const onSuccess = vi.fn();
-
-        render(<PlaidMethod onSuccess={onSuccess} onCancel={() => { }} />);
-
-        const button = screen.getByText('Connect Your Bank');
-        fireEvent.click(button);
-
-        expect(mockOpenPlaidLink).toHaveBeenCalled();
-        // Note: We need to wait for the promise to resolve in the component
-        // Since the effect is async, we might need waitFor or similar if checking onSuccess check
+    it('adds nothing when the window was closed, and offers only the kind of its page', async () => {
+        mockOpenPlaidLink.mockResolvedValue(null);
+        const onLinked = vi.fn();
+        render(<PlaidMethod kind="bank" onLinked={onLinked} />);
+        fireEvent.click(screen.getByRole('button'));
+        await waitFor(() => expect(screen.getByRole('button')).toBeEnabled());
+        expect(onLinked).not.toHaveBeenCalled();
     });
 
-    it('shows loading state properly', () => {
-        mockUsePlaidLink.mockReturnValue({
-            openPlaidLink: mockOpenPlaidLink,
-            reset: mockReset,
-            isLoading: true,
-            error: null,
-            status: 'exchanging'
-        });
-
-        render(<PlaidMethod onSuccess={() => { }} onCancel={() => { }} />);
-
-        expect(screen.getByText('Connecting...')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: /connecting/i })).toBeDisabled();
-    });
-
-    it('displays error message', () => {
-        mockUsePlaidLink.mockReturnValue({
-            openPlaidLink: mockOpenPlaidLink,
-            reset: mockReset,
-            isLoading: false,
-            error: 'Test Error Message',
-            status: 'idle'
-        });
-
-        render(<PlaidMethod onSuccess={() => { }} onCancel={() => { }} />);
-
-        expect(screen.getByText('Test Error Message')).toBeInTheDocument();
-    });
-
-    it('calls onCancel when back button is clicked', () => {
-        mockUsePlaidLink.mockReturnValue({
-            openPlaidLink: mockOpenPlaidLink,
-            reset: mockReset,
-            isLoading: false,
-            error: null,
-            status: 'idle'
-        });
-
-        const onCancel = vi.fn();
-        render(<PlaidMethod onSuccess={() => { }} onCancel={onCancel} />);
-
-        const backButton = screen.getByText('← Back to options');
-        fireEvent.click(backButton);
-
-        expect(onCancel).toHaveBeenCalled();
+    it('displays the error', () => {
+        mockUsePlaidLink.mockReturnValue({ openPlaidLink: mockOpenPlaidLink, isLoading: false, error: 'Test Error Message', status: 'error' });
+        render(<PlaidMethod onLinked={() => {}} />);
+        expect(screen.getByRole('alert')).toHaveTextContent('Test Error Message');
     });
 });

@@ -66,4 +66,27 @@ describe('fetchSpotPrices', () => {
             meta: { source: 'swissquote' },
         });
     });
+
+    const pounds = (silver: object | null) => vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+        const { hostname, pathname } = new URL(url);
+        if (hostname === 'api.gold-api.com') return new Response(JSON.stringify(quotes[pathname.split('/').pop() as keyof typeof quotes]));
+        const quote = pathname.endsWith('/XAU/GBP') ? { spreadProfile: 'prime', bid: 2839, ask: 2841 } : pathname.endsWith('/XAG/GBP') ? silver : null;
+        return quote ? new Response(JSON.stringify([{ spreadProfilePrices: [quote], ts: Date.now() }])) : new Response('', { status: 503 });
+    }));
+
+    it('adds pound prices beside unchanged dollar prices', async () => {
+        pounds({ spreadProfile: 'prime', bid: 33, ask: 34 });
+        expect(await fetchSpotPrices()).toMatchObject({
+            gold_price: 3602.87, silver_price: 41.222, currency: 'USD',
+            meta: { source: 'gold-api.com', gbp: { gold_price: 2840, silver_price: 33.5 } },
+        });
+    });
+
+    it('still gives dollar prices when a pound price is missing', async () => {
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
+        pounds(null);
+        const row = await fetchSpotPrices();
+        expect(row.gold_price).toBe(3602.87);
+        expect(row.meta).not.toHaveProperty('gbp');
+    });
 });

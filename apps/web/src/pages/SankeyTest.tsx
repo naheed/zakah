@@ -202,7 +202,7 @@ export default function SankeyTest() {
     };
 
     return (
-        <div className="min-h-screen bg-background">
+        <div className="min-h-[calc(100dvh-4rem)] bg-background">
             <Helmet>
                 <title>Sankey Test | DevTools</title>
                 <meta name="robots" content="noindex, nofollow" />
@@ -218,7 +218,7 @@ export default function SankeyTest() {
                             </Button>
                         </Link>
                         <div className="flex items-center gap-2">
-                            <ChartLineUp className="h-5 w-5 text-emerald-500" weight="duotone" />
+                            <ChartLineUp className="h-5 w-5 text-primary" weight="duotone" />
                             <h1 className="text-lg font-semibold text-foreground">Sankey Chart Test</h1>
                         </div>
                     </div>
@@ -289,7 +289,7 @@ export default function SankeyTest() {
                                 if (!cat || cat.total === 0) return null;
                                 return (
                                     <div key={key} className="p-3 rounded-lg bg-muted">
-                                        <div className="font-medium" style={{ color: cat.color }}>{cat.label}</div>
+                                        <div className="font-semibold" style={{ color: cat.color }}>{cat.label}</div>
                                         <div className="text-muted-foreground">
                                             ${cat.total.toLocaleString()} → {Math.round(cat.zakatablePercent * 100)}% = ${cat.zakatableAmount.toLocaleString()}
                                         </div>
@@ -300,9 +300,9 @@ export default function SankeyTest() {
                         <div className="mt-4 pt-4 border-t border-border flex justify-between items-center">
                             <div>
                                 <span className="text-muted-foreground mr-2">Net Zakatable: </span>
-                                <span className="font-bold">${netZakatableWealth.toLocaleString()}</span>
+                                <span className="font-semibold">${netZakatableWealth.toLocaleString()}</span>
                             </div>
-                            <div className="font-bold text-lg text-primary">
+                            <div className="font-semibold text-lg text-primary">
                                 Zakat Due: ${zakatDue.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                             </div>
                         </div>

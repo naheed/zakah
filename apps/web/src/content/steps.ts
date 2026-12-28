@@ -32,4 +32,4 @@
 export * from './zakatGuide';
 
 // Type re-exports for convenience
-export type { StepContent, FieldContent } from './zakatGuide';
+export type { StepContent } from './zakatGuide';

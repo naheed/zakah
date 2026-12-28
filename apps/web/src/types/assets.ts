@@ -22,6 +22,7 @@ export type AccountType =
     | 'RETIREMENT_401K'
     | 'RETIREMENT_IRA'
     | 'ROTH_IRA'
+    | 'PENSION' // Counted by the type of fund it holds
     | 'CRYPTO_WALLET'
     | 'REAL_ESTATE'
     | 'TRUST'
@@ -52,6 +53,8 @@ export interface AssetAccount {
     type: AccountType;
     metadata?: Record<string, unknown>;
     balance?: number; // Computed from latest snapshot
+    currency?: string; // Of the balance
+    statement_date?: string; // Of the latest snapshot
     created_at: string;
     updated_at: string;
 }
@@ -64,6 +67,7 @@ export interface AssetSnapshot {
     method: ExtractionMethod;
     source_document_path?: string; // Path to PDF in Supabase Storage
     total_value: number; // Verification sum
+    currency: string; // Of the total and of every line item
     status: 'DRAFT' | 'CONFIRMED';
 }
 
@@ -72,7 +76,6 @@ export interface AssetLineItem {
     snapshot_id: string;
     description: string; // "Apple Inc (AAPL)"
     amount: number;
-    currency: string;
 
     // Classification
     raw_category: string; // AI's guess: "EQUITY"

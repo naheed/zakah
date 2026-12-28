@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "code": "GB",
+    "name": "United Kingdom"
+  },
+  "currency": {
+    "code": "GBP",
+    "symbol": "£",
+    "name": "pounds",
+    "backup_prices": {
+      "gold": 2840,
+      "silver": 33.26,
+      "date": "2026-12-25"
+    }
+  },
+  "suggested_method": {
+    "id": "uk_nzf",
+    "name": "UK method",
+    "why": "The UK method has rules for UK pensions. Other methods leave them out. It is based on NZF's published guidance. NZF has not reviewed or endorsed it."
+  },
+  "retirement": {
+    "name": "UK pensions",
+    "household_reminder": "Include pensions for you and your spouse. Leave out children's pensions.",
+    "note": "Your statement or app shows the type of fund. Not sure? Choose Shares. Leave out final salary (defined benefit) pensions and the State Pension. They count only once they are paid to you.",
+    "quick_estimate": {
+      "label": "UK pensions",
+      "help": "Workplace and personal pensions, counted as share funds. For other types of fund, go back and tick Pensions."
+    },
+    "accounts": [
+      {
+        "id": "pension",
+        "kind": "fund_pension",
+        "field": "pensionFunds",
+        "name": "Pension",
+        "label": "Pension value",
+        "in_a_sentence": "a pension"
+      }
+    ]
+  },
+  "wording": {
+    "topics": {
+      "liquid-assets": {
+        "label": "Cash and bank accounts",
+        "examples": "Current accounts, savings, cash ISAs, cash at home, PayPal"
+      },
+      "investments": {
+        "label": "Investments",
+        "examples": "Shares, funds, bonds, stocks and shares ISAs"
+      },
+      "retirement": {
+        "label": "Pensions",
+        "examples": "Workplace pensions, personal pensions, SIPPs"
+      }
+    },
+    "fields": {
+      "checkingAccounts": {
+        "label": "Current accounts"
+      },
+      "savingsAccounts": {
+        "help": "Include cash ISAs. Leave out interest you earned."
+      },
+      "digitalWallets": {
+        "help": "PayPal, Revolut and similar"
+      },
+      "passiveInvestmentsValue": {
+        "help": "More than a year. Include stocks and shares ISAs. Cash ISAs go under cash."
+      },
+      "activeInvestments": {
+        "label": "Shares you bought to resell"
+      },
+      "dividends": {
+        "help": "From this year. Leave them out if they are already in your current or savings account."
+      },
+      "studentLoansDue": {
+        "help": "Only if you are repaying it now."
+      }
+    }
+  }
+}

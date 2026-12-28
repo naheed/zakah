@@ -78,12 +78,12 @@ describe('Zakat Calculations - Super Ahmed Benchmark', () => {
         },
         {
             madhab: 'hanafi',
-            // Assets: Cash(10k) + Jewelry(5k) + 401k(100k) + Stock(50k) = 165,000
-            // Liabil: CC(2k) + 12mo Mortgage(24k) + 1mo Living(1k) = 27k
-            expectedAssets: 165000,
-            expectedLiabilities: 27000,
-            expectedNet: 138000,
-            breakdown: { jewelry: 5000, retirement: 100000, investments: 50000 }
+            // Assets: Cash(10k) + Jewelry(5k) + 401k(100k) + Stock(50k * 0.25 = 12.5k) = 127,500
+            // Liabil: CC(2k) + 12mo Mortgage(24k) = 26k. Future living expenses are not deducted
+            expectedAssets: 127500,
+            expectedLiabilities: 26000,
+            expectedNet: 101500,
+            breakdown: { jewelry: 5000, retirement: 100000, investments: 12500 }
         },
         {
             madhab: 'shafii',
@@ -96,22 +96,21 @@ describe('Zakat Calculations - Super Ahmed Benchmark', () => {
         },
         {
             madhab: 'maliki',
-            // Assets: Same as Shafii (125k) - Note: Maliki usually shares rules w/ Shafii on assets, logic from test E
-            // Liabil: 12-Month Rule for debts, BUT living expenses are "current due" (1 month) = 1k
-            // Total Liab: CC(2k) + Mortgage(24k) + Living(1k) = 27k
-            expectedAssets: 125000,
-            expectedLiabilities: 27000,
-            expectedNet: 98000,
-            breakdown: { jewelry: 0, retirement: 65000, investments: 50000 }
+            // Assets: Cash(10k) + 401k after tax and penalty(65k) = 75k. Long-term stock counts once, when sold
+            // Liabil: CC(2k) + 12mo Mortgage(24k) = 26k. Future living expenses are not deducted
+            expectedAssets: 75000,
+            expectedLiabilities: 26000,
+            expectedNet: 49000,
+            breakdown: { jewelry: 0, retirement: 65000, investments: 0 }
         },
         {
             madhab: 'hanbali',
-            // Assets: Same as Shafii (125k) - Jewelry Exempt
-            // Liabil: 27k, like Hanafi
-            expectedAssets: 125000,
-            expectedLiabilities: 27000,
-            expectedNet: 98000,
-            breakdown: { jewelry: 0, retirement: 65000, investments: 50000 }
+            // Assets: Cash(10k) + 401k after tax and penalty(65k) + Stock(50k * 0.30 = 15k) = 90k
+            // Liabil: CC(2k) + 12mo Mortgage(24k) = 26k. Coming living costs are not deducted
+            expectedAssets: 90000,
+            expectedLiabilities: 26000,
+            expectedNet: 64000,
+            breakdown: { jewelry: 0, retirement: 65000, investments: 15000 }
         }
     ] as const;
 

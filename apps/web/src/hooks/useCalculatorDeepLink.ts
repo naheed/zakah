@@ -1,16 +1,38 @@
-import { useEffect, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { useZakatPersistence } from '@/hooks/useZakatPersistence';
 import { ZAKAT_PRESETS, defaultFormData } from '@zakatflow/core';
 import { trackEvent, AnalyticsEvents } from '@/lib/analytics';
 import { Madhab } from '@zakatflow/core';
-import { getResultsStepIndex, getStepLink } from '@/lib/wizardSteps';
+import { getResultsStepIndex, getNearestStepIndex, getStepLink } from '@/lib/wizardSteps';
+import { isMethod } from '@/lib/methods';
+import { takeOpenedLink, type LinkProblem } from '@/lib/reportLink';
+import { toast } from '@/hooks/use-toast';
+
+const LINK_PROBLEMS: Record<LinkProblem, { title: string; description: string }> = {
+    damaged: {
+        title: "This report link doesn't work",
+        description: 'It is an older link, or part of it is missing. Ask your assistant for a new one.',
+    },
+    expired: {
+        title: 'This report link has expired',
+        description: 'Links open for 90 days. Ask your assistant for a new one.',
+    },
+    off: {
+        title: 'This report link was turned off',
+        description: 'Ask the person who sent it, or your assistant, for a new one.',
+    },
+    unreachable: {
+        title: "The report can't be opened right now",
+        description: 'Check your connection, then open the link again.',
+    },
+};
 
 /**
  * Validates if the provided string is a known ZMCS preset ID
  */
 function isValidPreset(id: string | null): boolean {
-    return !!(id && ZAKAT_PRESETS[id]);
+    return isMethod(id);
 }
 
 /**
@@ -20,21 +42,28 @@ function isValidPreset(id: string | null): boolean {
  * - ?methodology=preset_id (e.g. tahir_anwar)
  * - ?step=step_id (e.g. liquid-assets)
  * - ?step=index (e.g. 2)
+ * - a report link, see lib/reportLink.ts
  */
 export function useCalculatorDeepLink() {
     const [searchParams, setSearchParams] = useSearchParams();
     const {
         formData,
         updateFormData,
+        setDocuments,
         setStepIndex,
         isLoaded,
     } = useZakatPersistence();
 
     // Use a ref to track if we've already applied deep link logic to prevent double-firing
     const processedRef = useRef(false);
+    const [isReady, setIsReady] = useState(false);
+    const location = useLocation();
 
     useEffect(() => {
         if (!isLoaded || processedRef.current) return;
+        // Only the address the calculator opened with counts. Later ones come from its own steps.
+        processedRef.current = true;
+        setIsReady(true);
 
         let paramsChanged = false;
         const methodology = searchParams.get('methodology');
@@ -48,7 +77,7 @@ export function useCalculatorDeepLink() {
             console.log(`[DeepLink] Applying methodology: ${methodology}`);
             updateFormData({ madhab: methodology as Madhab });
 
-            trackEvent('DeepLink', AnalyticsEvents.WIZARD.DEEP_LINK, methodology!);
+            trackEvent('DeepLink', AnalyticsEvents.WIZARD.DEEP_LINK);
 
             // SEO Update: Dynamically update document title for shareable links
             const presetName = ZAKAT_PRESETS[methodology!].meta.name;
@@ -60,7 +89,10 @@ export function useCalculatorDeepLink() {
         }
 
         // 2. Handle Step Navigation
-        if (stepParam) {
+        if (stepParam && location.state?.calculatorStep) {
+            // Back, Forward or a reload: return to the step without changing any choices
+            setStepIndex(getNearestStepIndex(stepParam, formData));
+        } else if (stepParam) {
             let stepIndex: number | null = null;
 
             // Try parsing as number first
@@ -89,37 +121,27 @@ export function useCalculatorDeepLink() {
         }
 
         // 3. Handle Full Data Hydration (Report View)
-        const encodedData = searchParams.get('data');
-        if (encodedData) {
-            try {
-                const jsonString = atob(encodedData);
-                const loadedData = JSON.parse(jsonString);
+        const link = takeOpenedLink();
+        if (link && 'report' in link) {
+            // Report links leave out the nisab standard when it is the form default
+            updateFormData({ nisabStandard: defaultFormData.nisabStandard, ...link.report });
+            setDocuments([]); // They filled in the amounts that were there before
 
-                // TODO: Add Zod schema validation here for safety
+            // If data provided, assume they want to see results
+            setStepIndex(getResultsStepIndex({ ...defaultFormData, ...link.report }));
 
-                console.log(`[DeepLink] Hydrating full state from URL`);
-                // Report links leave out the nisab standard when it is the form default
-                updateFormData({ nisabStandard: defaultFormData.nisabStandard, ...loadedData });
-
-                // If data provided, assume they want to see results
-                setStepIndex(getResultsStepIndex({ ...defaultFormData, ...loadedData }));
-
-                trackEvent('DeepLink', AnalyticsEvents.WIZARD.HYDRATE, 'success');
-                newParams.delete('data');
-                paramsChanged = true;
-            } catch (e) {
-                console.error('[DeepLink] Failed to parse data param', e);
-            }
+            trackEvent('DeepLink', AnalyticsEvents.WIZARD.HYDRATE, 'success');
+        } else if (link) {
+            setStepIndex(0); // The person's own last report must not look like the one in the link
+            toast({ ...LINK_PROBLEMS[link.problem], variant: 'destructive' });
         }
 
-        // Mark as processed so we don't re-run on every render
-        // This prevents sticky params if cleanup fails or during strict mode double-invocations
         if (paramsChanged) {
-            processedRef.current = true;
             setSearchParams(newParams, { replace: true });
         }
 
-    }, [isLoaded, searchParams, setSearchParams, updateFormData, setStepIndex, formData]);
+    }, [isLoaded, searchParams, setSearchParams, updateFormData, setDocuments, setStepIndex, formData, location.state]);
 
-    return {};
+    /** True once the step, method or report that the address asked for is open. */
+    return { isReady };
 }

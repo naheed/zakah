@@ -15,13 +15,17 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import React, { useContext, useState, useEffect, useLayoutEffect, useCallback, useRef, ReactNode } from 'react';
 import { ZakatFormData, defaultFormData } from '@zakatflow/core';
-import { UploadedDocument, generateDocumentId, sanitizeDocumentForStorage } from '@zakatflow/core';
+import { UploadedDocument, sanitizeDocumentForStorage } from '@zakatflow/core';
 import { encryptData, decryptData, isVaultEncrypted, shouldUpgradeToVault, reEncryptWithVault } from '@/lib/unifiedEncryption';
 import { isSessionEncrypted, deobfuscateLegacy } from '@/lib/sessionEncryption';
 import { applyFormUpdates } from '@/lib/formUpdates';
-import { getResultsStepIndex } from '@/lib/wizardSteps';
+import { addStatements as addStatementsTo, type NewStatement } from '@/lib/statements';
+import { getActiveSteps, getNearestStepIndex, getResultsStepIndex } from '@/lib/wizardSteps';
+import type { PriceSource } from '@/lib/reportPrices';
+import { openReportLink, type LinkRef } from '@/lib/reportLink';
+import { ZakatPersistenceContext } from './zakatPersistenceStore';
 
 const STORAGE_KEY = 'zakat-calculator-data';
 const HISTORY_STORAGE_KEY = 'zakat-guest-history';
@@ -30,36 +34,15 @@ const HISTORY_STORAGE_KEY = 'zakat-guest-history';
 interface PersistedData {
     formData: ZakatFormData;
     stepIndex: number;
+    /** Missing in data saved before the steps were reordered, when stepIndex meant other steps. */
+    stepId?: string;
     lastUpdated: string;
     uploadedDocuments: UploadedDocument[];
     reportReady?: boolean;
     savedCalculationId?: string;
+    priceSource?: PriceSource;
+    reportLink?: LinkRef;
 }
-
-interface ZakatPersistenceContextType {
-    formData: ZakatFormData;
-    setFormData: React.Dispatch<React.SetStateAction<ZakatFormData>>;
-    stepIndex: number;
-    updateFormData: (updates: Partial<ZakatFormData>) => void;
-    setStepIndex: React.Dispatch<React.SetStateAction<number>>;
-    uploadedDocuments: UploadedDocument[];
-    addDocument: (doc: Omit<UploadedDocument, 'id' | 'uploadedAt'>) => UploadedDocument;
-    removeDocument: (docId: string) => void;
-    hasExistingSession: boolean;
-    lastUpdated: Date | null;
-    continueSession: () => void;
-    startFresh: () => void;
-    resetCalculator: () => void;
-    isLoaded: boolean;
-    reportReady: boolean;
-    markReportReady: () => void;
-    savedCalculationId?: string;
-    setSavedCalculationId: React.Dispatch<React.SetStateAction<string | undefined>>;
-    loadCalculation: (data: ZakatFormData, id: string) => void;
-    saveToLocalHistory: (currentFormData: ZakatFormData, currentId?: string) => Promise<string>;
-}
-
-const ZakatPersistenceContext = createContext<ZakatPersistenceContextType | null>(null);
 
 export function ZakatPersistenceProvider({ children }: { children: ReactNode }) {
     const [formData, setFormData] = useState<ZakatFormData>(defaultFormData);
@@ -71,6 +54,8 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
     const [isLoaded, setIsLoaded] = useState(false);
     const [sessionDismissed, setSessionDismissed] = useState(false);
     const [savedCalculationId, setSavedCalculationId] = useState<string | undefined>();
+    const [priceSource, setPriceSource] = useState<PriceSource | undefined>();
+    const [reportLink, setReportLink] = useState<LinkRef | undefined>();
 
     // Load from localStorage on mount (async due to encryption)
     useEffect(() => {
@@ -79,29 +64,17 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
 
                 // 0. Intercept Deep Link (Report Mode) - Priority 1
                 // This ensures we bypass "Welcome Back" logic if a report is being loaded
-                const searchParams = new URLSearchParams(window.location.search);
-                const deepLinkData = searchParams.get('data');
-
-                if (deepLinkData) {
-                    try {
-                        console.debug('[Persistence] Deep Link detected. Attempting hydration.');
-                        const jsonString = atob(deepLinkData);
-                        const loadedData = JSON.parse(jsonString);
-
-                        // Validate/Safety check? (Basic check)
-                        if (loadedData && typeof loadedData === 'object') {
-                            const reportData = { ...defaultFormData, ...loadedData };
-                            setFormData(reportData);
-                            setStepIndex(getResultsStepIndex(reportData));
-                            setReportReady(true);
-                            setIsLoaded(true);
-                            setHasExistingSession(false); // Disable welcome back
-                            setSavedCalculationId(undefined); // Treat as new/unsaved unless we want to link it
-                            return; // SKIP Local Storage loading
-                        }
-                    } catch (e) {
-                        console.error('[Persistence] Deep link hydration failed, falling back to storage:', e);
-                    }
+                const linked = await openReportLink();
+                if (linked && 'report' in linked) {
+                    const reportData = { ...defaultFormData, ...linked.report };
+                    setFormData(reportData);
+                    setStepIndex(getResultsStepIndex(reportData));
+                    setReportReady(true);
+                    setReportLink(linked.ref);
+                    setIsLoaded(true);
+                    setHasExistingSession(false); // Disable welcome back
+                    setSavedCalculationId(undefined); // Treat as new/unsaved unless we want to link it
+                    return; // SKIP Local Storage loading
                 }
 
                 const stored = localStorage.getItem(STORAGE_KEY);
@@ -133,10 +106,16 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
                         setLastUpdated(new Date(parsed.lastUpdated));
                     }
                     setFormData(parsed.formData);
-                    setStepIndex(parsed.stepIndex);
+                    setStepIndex(
+                        parsed.stepId ? getNearestStepIndex(parsed.stepId, parsed.formData)
+                            : parsed.reportReady ? getResultsStepIndex(parsed.formData)
+                                : Math.min(parsed.stepIndex, 1)
+                    );
                     setUploadedDocuments(parsed.uploadedDocuments || []);
                     setReportReady(parsed.reportReady || false);
                     setSavedCalculationId(parsed.savedCalculationId);
+                    setPriceSource(parsed.priceSource);
+                    setReportLink(parsed.reportLink);
                 } else {
                     // Data couldn't be decrypted (likely session key was cleared)
                     // Start fresh - this is a privacy feature
@@ -164,10 +143,13 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
             const data: PersistedData = {
                 formData,
                 stepIndex,
+                stepId: getActiveSteps(formData)[stepIndex]?.id,
                 lastUpdated: new Date().toISOString(),
                 uploadedDocuments: sanitizedDocuments,
                 reportReady,
-                savedCalculationId
+                savedCalculationId,
+                priceSource,
+                reportLink
             };
 
             try {
@@ -180,24 +162,35 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
         }
 
         saveData();
-    }, [formData, stepIndex, uploadedDocuments, isLoaded, reportReady, savedCalculationId]);
+    }, [formData, stepIndex, uploadedDocuments, isLoaded, reportReady, savedCalculationId, priceSource, reportLink]);
 
     const updateFormData = useCallback((updates: Partial<ZakatFormData>) => {
         setFormData(prev => applyFormUpdates(prev, updates));
     }, []);
 
-    const addDocument = useCallback((doc: Omit<UploadedDocument, 'id' | 'uploadedAt'>) => {
-        const newDoc: UploadedDocument = {
-            ...doc,
-            id: generateDocumentId(),
-            uploadedAt: new Date().toISOString(),
-        };
-        setUploadedDocuments(prev => [...prev, newDoc]);
-        return newDoc;
+    // A bank can answer after the person has changed amounts or gone to another page, so this always
+    // starts from the latest state instead of the state that a page had when it asked.
+    const latest = useRef({ formData, uploadedDocuments, stepIndex });
+    useLayoutEffect(() => { latest.current = { formData, uploadedDocuments, stepIndex }; }, [formData, uploadedDocuments, stepIndex]);
+
+    const addStatements = useCallback((statements: NewStatement[]) => {
+        const { formData, uploadedDocuments, stepIndex } = latest.current;
+        const added = addStatementsTo(formData, uploadedDocuments, statements);
+        const next = applyFormUpdates(formData, added.updates);
+        // Turning on a topic moves the pages after it, so stay on the page that is open
+        const openStep = getActiveSteps(formData)[stepIndex]?.id;
+        const index = getActiveSteps(next).findIndex(step => step.id === openStep);
+        latest.current = { formData: next, uploadedDocuments: added.documents, stepIndex: index >= 0 ? index : stepIndex };
+        setFormData(next);
+        setUploadedDocuments(added.documents);
+        setStepIndex(latest.current.stepIndex);
+        return added.replaced;
     }, []);
 
-    const removeDocument = useCallback((docId: string) => {
-        setUploadedDocuments(prev => prev.filter(d => d.id !== docId));
+    const openFormData = useCallback((data: ZakatFormData) => {
+        setFormData(data);
+        setUploadedDocuments([]);
+        setReportLink(undefined);
     }, []);
 
     const continueSession = useCallback(() => {
@@ -214,6 +207,8 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
         setSessionDismissed(true);
         setReportReady(false);
         setSavedCalculationId(undefined); // Clear ID to start new report
+        setPriceSource(undefined);
+        setReportLink(undefined);
         localStorage.removeItem(STORAGE_KEY);
     }, []);
 
@@ -223,6 +218,8 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
         setUploadedDocuments([]);
         setReportReady(false);
         setSavedCalculationId(undefined);
+        setPriceSource(undefined);
+        setReportLink(undefined);
         localStorage.removeItem(STORAGE_KEY);
     }, []);
 
@@ -300,23 +297,23 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
 
     // Explicitly load a calculation into the active session
     const loadCalculation = useCallback((data: ZakatFormData, id: string) => {
-        setFormData(data);
+        openFormData(data);
         setSavedCalculationId(id);
         setStepIndex(0);
         setReportReady(true);
         setHasExistingSession(false);
         setSessionDismissed(true);
-    }, []);
+    }, [openFormData]);
 
     const value = {
         formData,
-        setFormData,
+        openFormData,
         stepIndex,
         updateFormData,
         setStepIndex,
         uploadedDocuments,
-        addDocument,
-        removeDocument,
+        addStatements,
+        setDocuments: setUploadedDocuments,
         hasExistingSession: showSessionDialog,
         lastUpdated,
         continueSession,
@@ -327,6 +324,9 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
         markReportReady,
         savedCalculationId,
         setSavedCalculationId,
+        priceSource,
+        setPriceSource,
+        reportLink,
         loadCalculation,
         saveToLocalHistory
     };

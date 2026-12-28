@@ -1,0 +1,337 @@
+{
+  "meta": {
+    "id": "amja-standard",
+    "name": "AMJA (Assembly of Muslim Jurists of America)",
+    "version": "1.3.2",
+    "zmcs_version": "1.4.0",
+    "author": "ZakatFlow Official (based on AMJA fatwas)",
+    "description": "Based on separate fatwas of AMJA's scholars, whose answers differ on some points: what you could withdraw from a retirement account, only the dividends of long-term shares, no jewelry in ordinary use, and only debts that are due now. Where they have not answered, we use our own readings.",
+    "ui_label": "AMJA Standard",
+    "ui_summary": "From fatwas of the Assembly of Muslim Jurists of America. Long-term shares and jewelry are left out.",
+    "tooltip": "Based on separate fatwas of AMJA's scholars, not on one joint resolution.",
+    "scholar_url": "https://www.amjaonline.org/fatwa/en/",
+    "tier": "official",
+    "reference": {
+      "authority": "Fatwas of AMJA's scholars",
+      "url": "https://www.amjaonline.org/fatwa/en/82475/zakat-on-401k-shares"
+    },
+    "notes": [
+      "Other AMJA sources: fatwas 1699 (stocks), 87102 (IRA), 3171 (jewelry) and 23235 (gold), at https://www.amjaonline.org/fatwa/en/. The Fiqh Council of North America also ruled on retirement accounts in February 2024.",
+      "Dr. Hatem al-Haj has given an estimate of about 20% for mixed stock and restricted accounts. This config does not use it.",
+      "thresholds.nisab.year_rule: see ZAKAT_JURISPRUDENCE.md, section 2.3.",
+      "assets.investments.fund_rates.fixed_income: https://www.amjaonline.org/fatwa/en/77687/are-treasury-bonds-halal-how-do-you-pay-zakat-on-them",
+      "assets.investments.fund_rates.gold: our reading of the full rate on investment gold.",
+      "Nisab: fatwa 80593 also names 595g of silver, for someone who chooses to pay Zakat on jewelry.",
+      "Conference: https://www.amjaonline.org/declaration-articles/recommendations-of-the-16-th-annual-imams-conference-on-contemporary-financial-issues-real-estate-and-retirement-accounts"
+    ]
+  },
+  "thresholds": {
+    "nisab": {
+      "default_standard": "gold",
+      "gold_grams": 85,
+      "silver_grams": 595,
+      "year_rule": "continuous",
+      "description": "85 grams of gold. AMJA fatwas 79050 and 82216 give this threshold for savings and salaries.",
+      "tooltip": "85 grams of gold, as in AMJA fatwas 79050 and 82216.",
+      "guidance": {
+        "why": "The threshold is what that much gold costs on the day your Zakat is due, so it moves with the price of gold.",
+        "sources": [
+          {
+            "title": "AMJA fatwa 79050, How Much Is the Nisab for Zakat Now?",
+            "url": "https://www.amjaonline.org/fatwa/en/79050/how-much-is-the-nisab-for-zakat-now"
+          },
+          {
+            "title": "AMJA fatwa 82216, Zakat Details",
+            "url": "https://www.amjaonline.org/fatwa/en/82216/zakat-details"
+          }
+        ],
+        "basis": "published"
+      }
+    },
+    "zakat_rate": {
+      "lunar": 0.025,
+      "solar": 0.02575,
+      "description": "Standard 2.5% lunar rate. For a solar year, the recommendations of AMJA's 16th Imams' Conference give 2.575% (item 35).",
+      "tooltip": "Standard 2.5% lunar rate. 2.575% for a solar year."
+    }
+  },
+  "assets": {
+    "cash": {
+      "zakatable": true,
+      "rate": 1,
+      "description": "All liquid cash holdings are fully zakatable.",
+      "scholarly_basis": "Unanimous consensus (Ijma').",
+      "tooltip": "All liquid cash holdings are fully zakatable.",
+      "guidance": {
+        "why": "Money does today what gold and silver coins did, and scholars agree that Zakat is due on those.",
+        "sources": [
+          {
+            "title": "Quran 9:34-35"
+          }
+        ],
+        "basis": "published"
+      }
+    },
+    "precious_metals": {
+      "investment_gold_rate": 1,
+      "investment_silver_rate": 1,
+      "jewelry": {
+        "zakatable": false,
+        "rate": 1,
+        "conditions": [
+          "personal_use"
+        ],
+        "description": "Personal-use jewelry is EXEMPT, within what is usual in your society. Zakat is required on gold/silver kept for trading, savings, or hoarding.",
+        "scholarly_basis": "AMJA fatwa 80593: no Zakat is due on jewelry that is for personal use and was not bought to store value. AMJA fatwa 82216 adds that it should stay within what is usual in your society."
+      },
+      "description": "Investment metals are zakatable. Personal jewelry exempt (majority view).",
+      "tooltip": "Investment metals are zakatable. Personal jewelry EXEMPT (majority view).",
+      "guidance": {
+        "why": "Jewelry for personal use, that wasn't bought to store money, is like clothes and other things you use. Gold and silver that you keep as savings, or jewelry beyond what is usual in your society, are wealth.",
+        "sources": [
+          {
+            "title": "AMJA fatwa 80593, Zakat on Silver and Gold",
+            "url": "https://www.amjaonline.org/fatwa/en/80593/zakat-on-silver-and-gold"
+          },
+          {
+            "title": "AMJA fatwa 82216, Zakat Details",
+            "url": "https://www.amjaonline.org/fatwa/en/82216/zakat-details"
+          }
+        ],
+        "basis": "published"
+      }
+    },
+    "crypto": {
+      "currency_rate": 1,
+      "trading_rate": 1,
+      "staking": {
+        "principal_rate": 1,
+        "rewards_rate": 1,
+        "vested_only": true
+      },
+      "description": "Cryptocurrency treated as zakatable asset based on thamaniyya (monetary value) principle.",
+      "scholarly_basis": "AMJA's 18th Annual Imams' Conference (Sept 2022, https://www.amjaonline.org/declaration-articles/amja-18th-annual-imams-conference-2022-shareeah-rulings-for-contemporary-issues-related-to-technological-advancements) allows dealing in cryptocurrencies that meet its conditions, applies the rules of currency exchange to them, and covers mining. It says nothing about their Zakat. Counting them like currency, at market value, is ZakatFlow's reading, also for staking and liquidity pools.",
+      "tooltip": "Cryptocurrency treated as zakatable asset based on thamaniyya (monetary value) principle.",
+      "guidance": {
+        "why": "AMJA has not ruled on the Zakat of crypto. Its Imams' Conference applies the rules of currency exchange to it, so this method counts it like money, at its market value on your Zakat date.",
+        "sources": [
+          {
+            "title": "AMJA 18th Annual Imams' Conference (Sept 2022), Dealing with & Mining Cryptocurrency",
+            "url": "https://www.amjaonline.org/declaration-articles/amja-18th-annual-imams-conference-2022-shareeah-rulings-for-contemporary-issues-related-to-technological-advancements"
+          }
+        ],
+        "basis": "our_reading",
+        "our_reading": "AMJA's 2022 declaration does not mention the Zakat of crypto. Counting coins, staked coins, vested rewards and liquidity pools at full market value is ZakatFlow's reading."
+      }
+    },
+    "investments": {
+      "active_trading_rate": 1,
+      "passive_investments": {
+        "rate": 0,
+        "treatment": "income_only",
+        "description": "Long-term stocks treated as EXPLOITED ASSETS (like rental property): Zakat due only on dividends/profits received, NOT on market value of the shares themselves.",
+        "scholarly_basis": "AMJA fatwa 82475: long-term stocks are treated as \"exploited assets\" (mustaghallāt) like rental property, so Zakat is due on the income and not on the market value. AMJA's answers differ. Fatwa 1699 and the 16th Imams' Conference (items 36 and 37) count the company's zakatable assets, and only the dividends when it has none. Dr. Hatem al-Haj estimates about 20% of the total (fatwa 87102)."
+      },
+      "fund_rates": {
+        "fixed_income": 1,
+        "gold": 1
+      },
+      "reits_rate": 0,
+      "dividends": {
+        "zakatable": true,
+        "deduct_purification": true,
+        "description": "Dividend income is zakatable. This is the primary channel through which long-term investments generate Zakat liability."
+      },
+      "description": "Active trading: full market value (trade goods). Long-term/passive: exploited-asset view — only dividends/income zakatable. Bonds, bond funds and funds that hold gold: full value.",
+      "scholarly_basis": "AMJA distinguishes between trading stocks (trade goods = market value) and long-term investment stocks (exploited assets = income only). This mirrors the classical distinction between 'urūḍ al-tijāra and al-māl al-mustaghall. AMJA Fatwa #77687: Zakat is due on the original capital of a bond at 2.5%, not on its interest.",
+      "tooltip": "Long-term stocks: Exploited assets (only dividends zakatable). Active trading: Market value. Bonds and gold funds: Full value.",
+      "guidance": {
+        "why": "Shares you keep are like a rental property: Zakat is due on what they earn, not on what they are worth. Shares you trade are goods for sale.",
+        "sources": [
+          {
+            "title": "AMJA fatwa 82475, Zakat on 401K & Shares",
+            "url": "https://www.amjaonline.org/fatwa/en/82475/zakat-on-401k-shares"
+          },
+          {
+            "title": "AMJA 16th Annual Imams' Conference (2019), Items 36-38 (Stocks & Bonds)",
+            "url": "https://www.amjaonline.org/declaration-articles/recommendations-of-the-16-th-annual-imams-conference-on-contemporary-financial-issues-real-estate-and-retirement-accounts"
+          }
+        ],
+        "basis": "published",
+        "our_reading": "AMJA's scholars differ on shares that you keep. Others among them count your part of the company's cash and goods. We follow the answer that counts only the dividends."
+      }
+    },
+    "retirement": {
+      "zakatability": "net_accessible",
+      "pension_vested_rate": 1,
+      "tax_rate_source": "user_input",
+      "roth_contributions_rate": 1,
+      "roth_earnings_follow_traditional": true,
+      "distributions_always_zakatable": true,
+      "description": "Zakat on the NET WITHDRAWABLE amount: balance minus prescribed penalties minus taxes. You do not need to actually withdraw — it only needs to be legally withdrawable. Roth contributions always fully zakatable (accessible tax-free).",
+      "scholarly_basis": "AMJA Fatwa #82216: \"Zakah is mandated on the withdrawable amount after deducting all taxes, interest, administrative fees, penalty.\"",
+      "tooltip": "Zakat on the NET WITHDRAWABLE amount: balance minus prescribed penalties minus taxes.",
+      "guidance": {
+        "why": "It is enough that you could take the money out, even if you leave it in. What you would lose to tax and penalties isn't yours to count.",
+        "sources": [
+          {
+            "title": "AMJA fatwa 82475, Zakat on 401K & Shares",
+            "url": "https://www.amjaonline.org/fatwa/en/82475/zakat-on-401k-shares"
+          },
+          {
+            "title": "AMJA fatwa 82216, Zakat Details",
+            "url": "https://www.amjaonline.org/fatwa/en/82216/zakat-details"
+          },
+          {
+            "title": "AMJA 16th Annual Imams' Conference (2019), Item 34 (Retirement Accounts)",
+            "url": "https://www.amjaonline.org/declaration-articles/recommendations-of-the-16-th-annual-imams-conference-on-contemporary-financial-issues-real-estate-and-retirement-accounts"
+          }
+        ],
+        "basis": "published"
+      }
+    },
+    "education_savings": {
+      "zakatability": "net_accessible",
+      "description": "Count what you could withdraw from a 529 plan today, after penalties, taxes and fees. Tax and the penalty come off the growth only. If you don't enter the growth, the full balance counts.",
+      "scholarly_basis": "AMJA fatwa 82415 rules on college savings plans.",
+      "reference": {
+        "authority": "AMJA fatwa 82415",
+        "url": "https://www.amjaonline.org/fatwa/en/82415/college-savings-plan-and-zakat"
+      }
+    },
+    "real_estate": {
+      "primary_residence": {
+        "zakatable": false,
+        "description": "Personal home exempt. Unanimous consensus."
+      },
+      "rental_property": {
+        "zakatable": false,
+        "income_zakatable": true,
+        "description": "Property value NOT zakatable. Rental revenue is zakatable once it reaches Nisab and has been held for a full lunar year."
+      },
+      "for_sale": {
+        "zakatable": true,
+        "rate": 1,
+        "description": "Property for sale: zakatable as trade goods."
+      },
+      "land_banking": {
+        "zakatable": true,
+        "rate": 1,
+        "description": "Land held for appreciation: zakatable annually (trade goods by intent)."
+      },
+      "undecided": {
+        "zakatable": true,
+        "reference": {
+          "authority": "AMJA fatwa 76477",
+          "url": "https://www.amjaonline.org/fatwa/en/76477/paying-zakat-on-land-when-i-am-unsure-what-i-intend-to-do-with-it"
+        }
+      },
+      "description": "AMJA: Rental property value NOT zakatable; rental income IS. Property for sale or land banking is trade goods.",
+      "tooltip": "Rental property value NOT zakatable; rental income IS. Property for sale is trade goods.",
+      "guidance": {
+        "why": "A rental property is there to earn, so Zakat is due on its rent and not on its value. Property bought to sell is trade goods.",
+        "sources": [
+          {
+            "title": "AMJA fatwa 82475, Zakat on 401K & Shares (Rental Property)",
+            "url": "https://www.amjaonline.org/fatwa/en/82475/zakat-on-401k-shares"
+          },
+          {
+            "title": "AMJA fatwa 2061 & 22168 (Zakat on Investment Land at Market Value)",
+            "url": "https://www.amjaonline.org/fatwa/en/2061/zakat-on-land"
+          }
+        ],
+        "basis": "published"
+      }
+    },
+    "business": {
+      "cash_receivables_rate": 1,
+      "inventory_rate": 1,
+      "fixed_assets_rate": 0,
+      "description": "Business cash, receivables, and inventory are zakatable. Fixed assets exempt.",
+      "scholarly_basis": "AMJA fatwa 79182 (Dr. Salah Al-Sawy, https://www.amjaonline.org/fatwa/en/79182/traders-zakat) rules that a trader evaluates merchandise at current market value plus liquid cash and expected receivables minus debts at 2.5%. AMJA fatwa 21663 (Dr. Main Al-Qudah, https://www.amjaonline.org/fatwa/en/21663/zakat-paid-on-yearly-profit) confirms fixed assets used in service businesses are exempt, with Zakat due on net revenue.",
+      "tooltip": "Business cash, receivables, and inventory are zakatable. Fixed assets exempt.",
+      "guidance": {
+        "why": "Merchandise for sale counts at its current value together with business cash and collectible receivables. Equipment and fixed assets are tools of the trade, not goods for sale.",
+        "sources": [
+          {
+            "title": "AMJA fatwa 79182, Trader's Zakat (Dr. Salah Al-Sawy)",
+            "url": "https://www.amjaonline.org/fatwa/en/79182/traders-zakat"
+          },
+          {
+            "title": "AMJA fatwa 21663, Zakat Paid on Yearly Profit (Dr. Main Al-Qudah)",
+            "url": "https://www.amjaonline.org/fatwa/en/21663/zakat-paid-on-yearly-profit"
+          }
+        ],
+        "basis": "published"
+      }
+    },
+    "debts_owed_to_user": {
+      "good_debt_rate": 1,
+      "bad_debt_rate": 0,
+      "bad_debt_on_recovery": true,
+      "description": "Good debts zakatable. Bad debts only upon recovery.",
+      "scholarly_basis": "AMJA fatwa 79335 (Dr. Salah Al-Sawy, https://www.amjaonline.org/fatwa/en/79335/the-zakat-obligatory-alms-giving): Zakat on collectible debts owed by a solvent, admitting debtor is paid yearly; if insolvent or denying, Zakat is due only upon collection for one year. (Note: Dr. Main Al-Qudah in fatwas 81891 and 76499 held lent money is not strictly obligatory until recovered, though paying yearly on guaranteed loans is preferred.)",
+      "tooltip": "Good debts zakatable. Bad debts only upon recovery.",
+      "guidance": {
+        "why": "A loan owed by someone able and willing to repay counts every year like cash you hold. A doubtful loan waits until you collect it, and then counts for one year.",
+        "sources": [
+          {
+            "title": "AMJA fatwa 79335, The Zakat Obligatory Alms-Giving (Dr. Salah Al-Sawy)",
+            "url": "https://www.amjaonline.org/fatwa/en/79335/the-zakat-obligatory-alms-giving"
+          }
+        ],
+        "basis": "published"
+      }
+    },
+    "trusts": {
+      "revocable_rate": 1,
+      "irrevocable_rate": 1,
+      "description": "Trusts are look-through entities. Zakat is due on the underlying assets if the beneficiary has ownership and access. AMJA applies the principle of milk tām (complete ownership).",
+      "tooltip": "Trusts are look-through entities. Zakat on underlying assets if ownership/access exists.",
+      "guidance": {
+        "why": "Zakat requires full possession and control (tamam al-mulk). Money in a trust counts if you can freely access and dispose of it, and does not count while your access is legally restricted.",
+        "sources": [
+          {
+            "title": "AMJA fatwa 22149, Is It Obligatory to Pay Zakat on Money Held in Trust?",
+            "url": "https://www.amjaonline.org/fatwa/en/22149/is-it-obligatory-to-pay-zakat-on-money-held-in-trust"
+          },
+          {
+            "title": "AMJA fatwa 3374, Paying Zakat on Trust Funds",
+            "url": "https://www.amjaonline.org/fatwa/en/3374/paying-zakat-on-trust-funds"
+          }
+        ],
+        "basis": "published"
+      }
+    }
+  },
+  "liabilities": {
+    "method": "current_due_only",
+    "commercial_debt": "fully_deductible",
+    "personal_debt": {
+      "deductible": true,
+      "types": {
+        "housing": "current_due",
+        "student_loans": "current_due",
+        "credit_cards": "full",
+        "living_expenses": "current_due",
+        "insurance": "current_due",
+        "unpaid_bills": "full",
+        "taxes": "current_due"
+      },
+      "description": "Only payments CURRENTLY DUE are deductible. Monthly mortgage payment (not total balance), current month's bills, credit card balance (due immediately). Future debt obligations are NOT deducted.",
+      "scholarly_basis": "AMJA fatwa 76458: only the debt that is due now is deducted, not the whole loan or later payments. Future income isn't counted before it is received, so future debt isn't either."
+    },
+    "description": "AMJA strict interpretation: only currently due payments reduce zakatable wealth. Future obligations do not affect current Zakat liability.",
+    "tooltip": "Only currently due payments (this month) are deductible. Future debt obligations are NOT deducted.",
+    "guidance": {
+      "why": "What you must pay now already belongs to someone else. A later payment isn't owed yet, just as income you expect isn't yours yet.",
+      "sources": [
+        {
+          "title": "AMJA fatwa 76458, Zakat & Mortgage Deduction",
+          "url": "https://www.amjaonline.org/fatwa/en/76458/zakat-mortgage-deduction"
+        }
+      ],
+      "basis": "published"
+    }
+  }
+}

@@ -63,7 +63,7 @@ describe('Ahmed Benchmark - Madhab Comparisons', () => {
         expect(result.zakatDue).toBe(625);
     });
 
-    it('Ahmed - Hanafi: Includes everything = high zakat', () => {
+    it('Ahmed - Hanafi: Full retirement and jewelry, 25% of stocks', () => {
         const formData: ZakatFormData = {
             ...defaultFormData,
             ...ahmedBase,
@@ -72,10 +72,10 @@ describe('Ahmed Benchmark - Madhab Comparisons', () => {
 
         const result = calculateZakat(formData);
 
-        // Liabilities: $2K card + $24K mortgage (12 months) + $1K living (1 month) = $27K
-        // Assets $165K - Liabilities $27K = $138K
-        expect(result.netZakatableWealth).toBe(138000);
-        expect(result.zakatDue).toBe(3450);
+        // Liabilities: $2K card + $24K mortgage (12 months) = $26K (future living expenses not deducted)
+        // Assets $127.5K - Liabilities $26K = $101.5K
+        expect(result.netZakatableWealth).toBe(101500);
+        expect(result.zakatDue).toBe(2537.5);
     });
 
     it('Ahmed - Shafii: No debt deduction = highest zakat', () => {
@@ -101,13 +101,13 @@ describe('Ahmed Benchmark - Madhab Comparisons', () => {
 
         const result = calculateZakat(formData);
 
-        // Updated after living expenses bug fix: $27K liabilities (CC + Mortgage + 1 mo Living)
-        // Assets $125K - Liabilities $27K = $98K
-        expect(result.netZakatableWealth).toBe(98000);
-        expect(result.zakatDue).toBeGreaterThan(2000); // Should be ~$2,450
+        // Liabilities: $26K (CC + 12mo Mortgage; future living expenses not deducted)
+        // Assets $75K (long-term stocks count once, when sold) - Liabilities $26K = $49K
+        expect(result.netZakatableWealth).toBe(49000);
+        expect(result.zakatDue).toBe(1225);
     });
 
-    it('Ahmed - Qaradawi: Net Access Ret (65k) + 30% Stocks (15k) - 12mo Liab (27k)', () => {
+    it('Ahmed - Qaradawi: Net Access Ret (65k) + 30% Stocks (15k) - 12mo Liab (26k)', () => {
         const formData: ZakatFormData = {
             ...defaultFormData,
             ...ahmedBase,
@@ -126,12 +126,12 @@ describe('Ahmed Benchmark - Madhab Comparisons', () => {
         // Liabilities Breakdown (12-Month Rule):
         // CC: 2k (Full)
         // Mortgage: 2k * 12 = 24k
-        // Living: 1k (one month)
-        // Total Liabilities: 27k
+        // Living: 0 (future living expenses not deducted from year-end savings)
+        // Total Liabilities: 26k
 
-        // Net Zakatable Wealth: 90k - 27k = 63k
-        expect(result.netZakatableWealth).toBe(63000);
-        expect(result.zakatDue).toBe(1575); // 63k * 0.025
+        // Net Zakatable Wealth: 90k - 26k = 64k
+        expect(result.netZakatableWealth).toBe(64000);
+        expect(result.zakatDue).toBe(1600); // 64k * 0.025
     });
 });
 
@@ -188,7 +188,7 @@ describe('Focused Variations - Testing Specific Rules', () => {
         expect(bradfordResult.zakatDue).toBe(250); // ($5K + $5K) * 2.5%
     });
 
-    it('Passive Stocks: Balanced 30%, others 100%', () => {
+    it('Passive Stocks: Bradford 30%, Hanafi 25%', () => {
         const baseData = {
             ...defaultFormData,
             cashOnHand: 10000,
@@ -199,9 +199,9 @@ describe('Focused Variations - Testing Specific Rules', () => {
         const bradfordResult = calculateZakat({ ...baseData, madhab: 'bradford' });
         expect(bradfordResult.zakatDue).toBe(400); // ($10K + $6K) * 2.5%
 
-        // Hanafi: 100% of stocks
+        // Hanafi: 25% of stocks
         const hanafiResult = calculateZakat({ ...baseData, madhab: 'hanafi' });
-        expect(hanafiResult.zakatDue).toBe(750); // ($10K + $20K) * 2.5%
+        expect(hanafiResult.zakatDue).toBe(375); // ($10K + $5K) * 2.5%
     });
 
     it('Debt: Shafii never deducts, others do', () => {

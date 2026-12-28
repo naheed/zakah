@@ -73,7 +73,7 @@ Data privacy is the paramount requirement for a financial application. ZakatFlow
 
 - **Managed Mode** (Default): User's symmetric key stored in database under RLS. Frictionless — no recovery phrase needed. We store the key but do not access decrypted data.
 - **Sovereign Mode** (Opt-in): Key wrapped with a 12-word recovery phrase known only to the user. True zero-knowledge — server never sees the unencrypted key.
-- **Both modes**: AES-256-GCM via `SubtleCrypto` (Web Crypto API). All saved calculations, Plaid account data, and metadata blobs are encrypted client-side before storage.
+- **Both modes**: AES-256-GCM via `SubtleCrypto` (Web Crypto API). All saved calculations, assets, Plaid account data, donations, and metadata blobs are encrypted client-side before storage.
 
 ### 3.3 Guest Vault Encryption
 
@@ -162,11 +162,11 @@ We use **TanStack Query** for data synchronization:
 
 ### 5.3 Analytics (GA4)
 
-ZakatFlow uses Google Analytics 4 with privacy-safe segmentation:
+Google Analytics 4 measures what only the browser knows, such as the step where people stop. Everything else is counted in our own database. See the [metric dictionary](../../../docs/analytics/METRIC_DICTIONARY.md).
 
 - **Measurement ID**: Configured via `VITE_GOOGLE_ANALYTICS_ID` environment variable
-- **User Properties**: `madhab` (methodology), `simple_mode` (boolean), `wealth_tier` (privacy-safe bucket)
-- **No PII**: Financial amounts are never sent to analytics
+- **Events**: Listed in `apps/web/src/lib/analytics.ts`
+- **Never sent**: The method, the nisab, an amount or a range of amounts, names of accounts, and the part of an address that could hold them
 
 ---
 
@@ -186,13 +186,13 @@ The `Tests` workflow runs every layer on each pull request. If you change a ruli
 
 ### 6.1 ZMCS Compliance Tests
 
-All 8 presets are validated against a comprehensive compliance suite (`zmcs_compliance.test.ts`):
+All 9 presets are validated against a comprehensive compliance suite (`zmcs_compliance.test.ts`):
 
 - Schema validation (all presets pass Zod)
 - Metadata completeness
 - Jewelry rules per methodology
 - Debt deduction behavior
-- Retirement rules (Bradford exemption, Tahir Anwar full, AMJA net-accessible)
+- Retirement rules (Bradford exemption, Tahir Anwar, Hanafi and Shafi'i full, AMJA net-accessible)
 - Passive investment rates
 - Cross-methodology comparison (ensures distinct Zakat amounts)
 

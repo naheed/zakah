@@ -73,7 +73,6 @@
         "date-fns": "^3.6.0",
         "dompurify": "^3.3.1",
         "embla-carousel-react": "^8.6.0",
-        "expr-eval": "^2.0.2",
         "file-saver": "^2.0.5",
         "framer-motion": "^12.23.26",
         "idb-keyval": "^6.2.2",
@@ -86,7 +85,6 @@
         "react": "^18.3.1",
         "react-day-picker": "^8.10.1",
         "react-dom": "^18.3.1",
-        "react-dropzone": "^14.4.0",
         "react-ga4": "^2.1.0",
         "react-helmet-async": "^2.0.5",
         "react-hook-form": "^7.61.1",
@@ -103,6 +101,7 @@
     },
     "devDependencies": {
         "@axe-core/playwright": "^4.11.0",
+        "@electric-sql/pglite": "^0.6.4",
         "@eslint/js": "^9.32.0",
         "@playwright/test": "^1.57.0",
         "@tailwindcss/typography": "^0.5.16",

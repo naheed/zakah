@@ -15,47 +15,26 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ZakatFormData } from "@zakatflow/core";
 import { taxContent } from "@/content/steps";
+import type { AssetStepProps } from "@/hooks/useDocumentExtraction";
+import { AmountFields } from "../AmountFields";
 import { AssetStepWrapper } from "../AssetStepWrapper";
-import { CurrencyInput } from "../CurrencyInput";
-import { UploadedDocument } from "@zakatflow/core";
-import { AssetStepProps, getDocumentContributionsForField } from "@/hooks/useDocumentExtraction";
 
-export function TaxStep({ data, updateData, uploadedDocuments, onDocumentAdded, onRemoveDocument, questionNumber }: AssetStepProps) {
-  const isHousehold = data.isHousehold;
-
+export function TaxStep(props: AssetStepProps) {
   return (
     <AssetStepWrapper
+      {...props}
       content={taxContent}
       stepId="tax"
-      questionNumber={questionNumber}
-      data={data}
-      updateData={updateData}
-      uploadedDocuments={uploadedDocuments}
-      onDocumentAdded={onDocumentAdded}
-      onRemoveDocument={onRemoveDocument}
       showUpload={false}
-      householdReminder="Include taxes due for your entire household."
+      householdReminder="Include taxes that you and your spouse owe. Leave out children's taxes."
     >
-      <CurrencyInput
-        label="Property Tax Due"
-        description="Property taxes currently due"
-        householdDescription="Combined property taxes for your household"
-        isHousehold={isHousehold}
-        value={data.propertyTax}
-        onChange={(value) => updateData({ propertyTax: value })}
-        documentContributions={getDocumentContributionsForField(uploadedDocuments, 'propertyTax')}
-      />
-      
-      <CurrencyInput
-        label="Late Tax Payments or Fines"
-        description="Overdue taxes, penalties, or fines"
-        householdDescription="Combined late taxes for all family members"
-        isHousehold={isHousehold}
-        value={data.lateTaxPayments}
-        onChange={(value) => updateData({ lateTaxPayments: value })}
-        documentContributions={getDocumentContributionsForField(uploadedDocuments, 'lateTaxPayments')}
+      <AmountFields
+        {...props}
+        fields={[
+          { field: "propertyTax", label: "Property tax due now", help: "Leave out tax you expect to owe later." },
+          { field: "lateTaxPayments", label: "Late tax and fines" },
+        ]}
       />
     </AssetStepWrapper>
   );

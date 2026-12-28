@@ -1,14 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { ZAKAT_PRESETS } from '@zakatflow/core';
 import { createMcpServer } from '../app.js';
+import { MADHAB_IDS } from '../tools/financial_input.js';
 import { readReportLink } from './helpers/client.js';
 
 type Args = Record<string, unknown>;
 type ToolResult = { isError?: boolean; content: { text: string }[]; structuredContent: Record<string, never> };
 
-const METHODOLOGIES = Object.keys(ZAKAT_PRESETS);
+const METHODOLOGIES = MADHAB_IDS;
 
 let client: Client;
 
@@ -54,7 +54,7 @@ describe('calculate_zakat and compare_madhabs', () => {
     it('agree on every amount field, one at a time', async () => {
         const { tools } = await client.listTools();
         const properties = tools.find((tool) => tool.name === 'calculate_zakat')!.inputSchema.properties as Record<string, { type?: string }>;
-        const amounts = Object.keys(properties).filter((field) => properties[field].type === 'number' && !['cash', 'retirement_total', 'gold_karat', 'bad_debt_years'].includes(field));
+        const amounts = Object.keys(properties).filter((field) => properties[field].type === 'number' && !['cash', 'retirement_total', 'gold_karat', 'bad_debt_years', 'plan_529_growth'].includes(field));
         expect(amounts.length).toBeGreaterThan(30);
         for (const field of amounts) {
             const args = { cash: 100000, [field]: 1234 };

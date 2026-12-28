@@ -2,7 +2,7 @@
 // What the server says about the methods, checked against what the calculator does with them.
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { ZAKAT_PRESETS } from '@zakatflow/core';
+import { getOurReadings, ZAKAT_PRESETS } from '@zakatflow/core';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { MADHAB_IDS } from '../tools/financial_input.js';
 
@@ -74,10 +74,46 @@ describe('list_methodologies', () => {
         const { data } = await call('list_methodologies');
         for (const { id, rules } of data.methodologies) {
             expect(/exempt/i.test(rules.worn_jewelry) && !/no exemption/i.test(rules.worn_jewelry), id).toBe(await counted(id, 'gold_jewelry') === 0);
-            const stated = rules.long_term_investments.match(/(\d+)% (?:of market|proxy)/);
+            const stated = rules.long_term_investments.match(/(\d+)% (?:of (?:their )?market|proxy)/);
             const share = await counted(id, 'stocks') / 100000;
             if (stated) expect(Number(stated[1]) / 100, id).toBe(share);
-            else expect(rules.long_term_investments, id).toMatch(/NOT on market value/);
+            else expect(rules.long_term_investments, id).toMatch(/NOT on market value|do not count while you hold them/);
+
+            // Retirement wording must match how calculate_zakat assesses a 401(k) under 59½
+            const retirementCounted = await counted(id, 'four_oh_one_k');
+            if (retirementCounted === 100000) {
+                expect(rules.retirement_accounts, id).toMatch(/full|100%/i);
+                // A full-balance preset does not filter locked pensions automatically; if it mentions them, it must tell the user to leave them out
+                if (/locked/i.test(rules.retirement_accounts)) expect(rules.retirement_accounts, id).toMatch(/leave it out|does not filter/i);
+            } else if (retirementCounted === 0) {
+                expect(rules.retirement_accounts, id).toMatch(/exempt under 59\.5/i);
+            } else {
+                expect(rules.retirement_accounts, id).toMatch(/net|taxes.*penalties|penalties.*taxes/i);
+            }
+
+            // Debt wording must agree with whether loans and living expenses are deducted
+            const withLoans = (await call('calculate_zakat', { cash: 100000, loans: 5000, madhab: id })).data.totalLiabilities;
+            const withLiving = (await call('calculate_zakat', { cash: 100000, living_expenses: 3000, madhab: id })).data.totalLiabilities;
+            if (withLoans === 0) {
+                expect(rules.debts, id).toMatch(/no debt deduction/i);
+            } else if (withLiving === 0) {
+                expect(rules.debts, id).toMatch(/living expenses.*not/i);
+            } else {
+                expect(rules.debts, id).not.toMatch(/living expenses.*not/i);
+            }
+        }
+    });
+
+    it('names the rules that are our own reading, in every tool that explains a method', async () => {
+        const { data } = await call('list_methodologies');
+        const compared = [MADHAB_IDS.slice(0, 4), MADHAB_IDS.slice(4)].map(methodologies => call('compare_madhabs', { cash: 10000, methodologies }));
+        const comparisons = (await Promise.all(compared)).flatMap(({ data: { comparisons } }) => comparisons);
+        for (const id of MADHAB_IDS) {
+            const expected = JSON.parse(JSON.stringify(getOurReadings(ZAKAT_PRESETS[id])));
+            expect(expected.length, id).toBeGreaterThan(0);
+            expect(data.methodologies.find((m: { id: string }) => m.id === id).our_readings, id).toEqual(expected);
+            expect(comparisons.find((c: { methodologyId: string }) => c.methodologyId === id).ourReadings, id).toEqual(expected);
+            expect(JSON.parse((await call('get_agent_protocol', { methodology_id: id })).text).our_readings, id).toEqual(expected);
         }
     });
 
@@ -92,6 +128,7 @@ describe('get_agent_protocol', () => {
     it.each(MADHAB_IDS)('%s names each section that has no source recorded', async (id) => {
         const rules = JSON.parse((await call('get_agent_protocol', { methodology_id: id })).text);
         const sections = { ...rules.assets, liabilities: rules.liabilities };
+        expect(JSON.stringify(rules)).not.toContain('"guidance":');
         expect(rules.no_scholarly_basis_recorded_for).toEqual(['real_estate', 'trusts']);
         for (const [name, section] of Object.entries(sections)) {
             expect(JSON.stringify(section).includes('scholarly_basis'), name).toBe(!rules.no_scholarly_basis_recorded_for.includes(name));
@@ -103,6 +140,25 @@ describe('get_agent_protocol', () => {
         expect(isError).toBe(true);
         expect(text).toContain('holds no rules for "jafari"');
         for (const id of MADHAB_IDS) expect(text).toContain(id);
+    });
+});
+
+describe('the UK method, which is on the website only', () => {
+    it('is not described in the tool list or the instructions', async () => {
+        const { tools } = await client.listTools();
+        expect(JSON.stringify(tools) + client.getInstructions()).not.toMatch(/nzf/i);
+        const { text, data } = await call('list_methodologies');
+        expect(text + JSON.stringify(data)).not.toMatch(/nzf/i);
+    });
+
+    it.each([
+        ['get_agent_protocol', { methodology_id: 'uk_nzf' }],
+        ['get_agent_protocol', { methodology_id: ZAKAT_PRESETS.uk_nzf.meta.id }],
+        ['get_nisab_info', { methodology_id: 'uk_nzf' }],
+        ['calculate_zakat', { cash: 10000, madhab: 'uk_nzf' }],
+        ['compare_madhabs', { cash: 10000, methodologies: ['bradford', 'uk_nzf'] }],
+    ])('is refused by %s %o', async (name, args) => {
+        expect((await call(name, args)).isError).toBe(true);
     });
 });
 

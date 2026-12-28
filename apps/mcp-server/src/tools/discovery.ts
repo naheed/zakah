@@ -19,18 +19,15 @@ import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { WIDGET_URI } from "../widget/template.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import {
-    ZAKAT_PRESETS,
-    calculateNisab
-} from "@zakatflow/core";
+import { ZAKAT_PRESETS, calculateNisab, DEFAULT_METHOD, getOurReadings } from "@zakatflow/core";
 import { nisabDetails, nisabDetailsSchema } from './nisab_details.js';
 import { describePrices, getMetalPrices } from "../prices.js";
+import { MADHAB_IDS } from "./financial_input.js";
 
-const VALID_METHODOLOGY_IDS = Object.keys(ZAKAT_PRESETS);
 
 /** Returned with the rules, so every client has it and not only those that read SKILL.md. */
 const METHOD_SCOPE =
-    "These are the rules ZakatFlow calculates with, not every opinion within a school. A method that is not listed is not supported, and ZakatFlow holds no rules for it. " +
+    "These are the rules ZakatFlow calculates with, not every opinion within a school. our_readings names the rules that are ZakatFlow's own reading, not a published ruling. Say so when you explain one. A method that is not listed is not supported, and ZakatFlow holds no rules for it. " +
     "ZakatFlow does not rank the methods. Where a person lives, what they own and how much they would owe do not decide between them. Which one to follow is a question for a qualified scholar.";
 
 export function registerDiscoveryTools(server: McpServer) {
@@ -53,6 +50,7 @@ export function registerDiscoveryTools(server: McpServer) {
                             retirement_accounts: z.string(),
                             debts: z.string(),
                         }).optional(),
+                        our_readings: z.array(z.object({ rule: z.string(), note: z.string().optional() })).optional(),
                         source: z.object({ authority: z.string(), url: z.string().optional() }).optional(),
                     })
                 ),
@@ -70,7 +68,7 @@ export function registerDiscoveryTools(server: McpServer) {
             },
         },
         async () => {
-            const list = Object.entries(ZAKAT_PRESETS).map(([id, p]) => ({
+            const list = MADHAB_IDS.map((id) => [id, ZAKAT_PRESETS[id]] as const).map(([id, p]) => ({
                 id,
                 name: p.meta.name,
                 description: p.meta.description,
@@ -81,6 +79,7 @@ export function registerDiscoveryTools(server: McpServer) {
                     retirement_accounts: p.assets.retirement.description,
                     debts: p.liabilities.description,
                 },
+                our_readings: getOurReadings(p),
                 source: p.meta.reference,
             }));
 
@@ -134,19 +133,20 @@ export function registerDiscoveryTools(server: McpServer) {
             },
         },
         async ({ methodology_id }) => {
-            const requestedId = methodology_id ? methodology_id.trim().toLowerCase() : 'bradford';
-            const preset = ZAKAT_PRESETS[requestedId];
-            if (!VALID_METHODOLOGY_IDS.includes(requestedId) || !preset) {
+            const requestedId = methodology_id ? methodology_id.trim().toLowerCase() : DEFAULT_METHOD;
+            const methodologyId = MADHAB_IDS.find((id) => id === requestedId);
+            const preset = methodologyId && ZAKAT_PRESETS[methodologyId];
+            if (!preset) {
                 return {
                     isError: true,
                     content: [{
                         type: "text" as const,
-                        text: `Unknown methodology ID: ${methodology_id}. Available: ${VALID_METHODOLOGY_IDS.join(', ')}`,
+                        text: `Unknown methodology ID: ${methodology_id}. Available: ${MADHAB_IDS.join(', ')}`,
                     }],
                 };
             }
 
-            const standard = preset.thresholds.nisab.default_standard;
+            const { default_standard: standard, gold_only_standard: goldOnly } = preset.thresholds.nisab;
 
             const prices = await getMetalPrices();
             const nisabValue = calculateNisab(
@@ -164,7 +164,7 @@ export function registerDiscoveryTools(server: McpServer) {
                     text: `Nisab Information for ${preset.meta.name}:
 - Standard: ${standard.toUpperCase()}
 - Threshold: $${nisabValue.toFixed(2)} USD
-- Grams Required: ${details.gramsRequired}g
+- Grams Required: ${details.gramsRequired}g${goldOnly && goldOnly !== standard ? `\n- When gold is the only wealth that counts: the ${goldOnly} standard, ${preset.thresholds.nisab[`${goldOnly}_grams`]}g` : ''}
 - Market Data: ${describePrices(prices)}`,
                 }],
                 structuredContent: {

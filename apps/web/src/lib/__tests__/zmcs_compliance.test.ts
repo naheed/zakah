@@ -20,7 +20,8 @@ import { ZAKAT_PRESETS } from "@zakatflow/core";
 import { calculateZakat, defaultFormData, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE } from '@zakatflow/core';
 import { ZakatMethodologyConfig } from '@zakatflow/core';
 import { ZakatMethodologySchema } from "@zakatflow/core";
-import { loadMethodologyConfig, validateConfig } from "@zakatflow/core";
+import { loadMethodologyConfig, validateConfig, type Madhab } from "@zakatflow/core";
+import { NISAB_GRAMS } from '../../../../../packages/core/src/__tests__/methodologyRulebook';
 
 // =============================================================================
 // ZMCS v1.0 COMPLIANCE SUITE
@@ -101,16 +102,15 @@ describe('ZMCS Metadata Completeness', () => {
 
             it('has compatible ZMCS 1.x version', () => {
                 expect(config.meta.zmcs_version).toMatch(/^1\.\d+\.\d+$/);
-                // The other presets use no later optional fields and remain 1.0.0-compatible
-                const later: Record<string, string> = { bradford: '1.2.0', amja: '1.2.0', qaradawi: '1.2.0' };
-                expect(config.meta.zmcs_version).toEqual(later[id] ?? '1.0.0');
+                // Every preset uses `guidance`, which is new in 1.3.0. 1.4.0 added `our_reading` and `upon_sale`
+                const uses14 = /"our_reading":|"upon_sale"/.test(JSON.stringify(config));
+                expect(uses14 ? ['1.4.0'] : ['1.3.0', '1.4.0']).toContain(config.meta.zmcs_version);
             });
 
             it('has standard thresholds', () => {
                 expect(config.thresholds.zakat_rate.lunar).toBe(0.025);
-                const usesHeavierWeights = ['hanafi', 'tahir_anwar'].includes(id);
-                expect(config.thresholds.nisab.gold_grams).toBe(usesHeavierWeights ? 87.48 : 85.0);
-                expect(config.thresholds.nisab.silver_grams).toBe(usesHeavierWeights ? 612.36 : 595.0);
+                const { gold_grams, silver_grams } = config.thresholds.nisab;
+                expect([gold_grams, silver_grams]).toEqual(NISAB_GRAMS[id as Madhab]);
             });
         });
     });
@@ -296,11 +296,11 @@ describe('ZMCS Passive Investment Rules', () => {
         expect(result.zakatDue).toBe(950);
     });
 
-    it('"hanafi" uses 100% market value (5000 + 100000 + 3000)', () => {
+    it('"hanafi" uses 25% proxy (5000 + 25000 + 3000)', () => {
         const config = ZAKAT_PRESETS['hanafi'];
         const result = calculateZakat(INVESTMENT_CASE, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE, config);
-        // Cash 5000 + Passive 100000*1.0=100000 + Dividends 3000 = 108000 * 0.025 = 2700
-        expect(result.zakatDue).toBe(2700);
+        // Cash 5000 + Passive 100000*0.25=25000 + Dividends 3000 = 33000 * 0.025 = 825
+        expect(result.zakatDue).toBe(825);
     });
 });
 
@@ -505,7 +505,7 @@ describe('ZMCS Documentation Completeness', () => {
 // 13. Cross-Methodology Comparison — Canonical Ahmed produces different results
 // =============================================================================
 describe('ZMCS Cross-Methodology Comparison', () => {
-    it('all 8 methodologies produce distinct Zakat amounts for Canonical Ahmed', () => {
+    it('the methodologies produce distinct Zakat amounts for Canonical Ahmed', () => {
         const results: Record<string, number> = {};
 
         Object.entries(ZAKAT_PRESETS).forEach(([id, config]) => {

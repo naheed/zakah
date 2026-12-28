@@ -17,14 +17,17 @@ const EXPECTED = {
     amja: 9800,
     // (45,000 + 87,000 + 54,000 + 268,000 - 41,000) at 2.5%, with rent at 10%
     qaradawi: 11225,
-    // 45,000 + 87,000 + 180,000 + 268,000 - 41,000
-    maliki: 13475,
-    hanbali: 13475,
-    // as above with the full 380,000 of retirement, plus 8,000 jewelry
-    hanafi: 16475,
-    // no debts deducted
+    // 45,000 + 12,000 rent + 268,000 - 41,000 (75,000 land and 180,000 long-term shares exempt until sale)
+    maliki: 7100,
+    // 45,000 + 87,000 + 30% of 150,000 ETFs (30,000 rental REITs exempt on principal) + 268,000 net retirement - 41,000
+    hanbali: 10100,
+    // 45,000 + 87,000 + 25% of 150,000 ETFs (30,000 rental REITs exempt on principal) + 380,000 full retirement + 8,000 jewelry - 41,000
+    hanafi: 12912.5,
+    // 45,000 + 12,000 rent + 75,000 land + 8,000 jewelry + 25% of 150,000 ETFs + 15% of 30,000 rental REITs + 27% of 380,000 retirement - 41,000 (12 mortgage payments + card)
+    uk_nzf: 6090,
+    // 700,000 - 8,000 jewelry, no debts deducted
     shafii: 17300,
-    // 700,000 - 8,000
+    // 700,000 - 8,000 debts
     tahir_anwar: 17300,
 };
 

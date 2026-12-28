@@ -15,142 +15,41 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow
-} from '@/components/ui/table';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { example } from '@/content/methodology';
-import { AHMED_ASSETS, AHMED_LIABILITIES, AHMED_PROFILE_ITEMS, getAhmedSummary } from '@/lib/caseStudyData';
-import { formatCurrency } from '@zakatflow/core';
-import {
-    Users,
-    Briefcase,
-    Receipt,
-    Calculator,
-    Info
-} from '@phosphor-icons/react';
-import { motion } from 'framer-motion';
+import { formatCurrency } from "@zakatflow/core";
+import { Section } from "@/components/layout/ArticleParts";
+import { AHMED_ASSETS, AHMED_LIABILITIES, type CaseStudyRow, getAhmedResults } from "@/lib/caseStudyData";
 
-const summary = getAhmedSummary();
+function Amounts({ title, rows }: { title: string; rows: CaseStudyRow[] }) {
+  return (
+    <table className="w-full text-left">
+      <caption className="pb-2 text-left font-semibold text-foreground">{title}</caption>
+      <tbody>
+        {rows.map(({ label, amount, note }) => (
+          <tr key={label} className="border-b border-border">
+            <th scope="row" className={`py-3 pr-4 ${label.startsWith("Total") ? "font-semibold text-foreground" : "font-normal"}`}>
+              {label}
+              {note && <span className="block text-sm">{note}</span>}
+            </th>
+            <td className="py-3 text-right tabular-nums text-foreground">{formatCurrency(amount)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
 
-export const CaseStudy = () => {
-    return (
-        <section id="case-study" className="py-12 scroll-mt-20">
-            <div className="space-y-8">
-                <div className="flex items-center gap-3 mb-6">
-                    <div className="p-2 rounded-lg bg-primary/10 text-primary">
-                        <Users size={28} weight="duotone" />
-                    </div>
-                    <div>
-                        <h2 className="text-3xl font-bold tracking-tight">{example.title}</h2>
-                        <p className="text-muted-foreground">{example.intro}</p>
-                    </div>
-                </div>
-
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    {/* Left: Profile & Context */}
-                    <div className="lg:col-span-1 space-y-6">
-                        <Card className="h-full border-primary/20 bg-primary/5">
-                            <CardHeader>
-                                <CardTitle className="flex items-center gap-2">
-                                    <Users size={20} />
-                                    Profile
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <ul className="space-y-4">
-                                    {AHMED_PROFILE_ITEMS.map((item, i) => (
-                                        <li key={i} className="flex gap-3 text-sm leading-relaxed">
-                                            <div className="mt-1.5 w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0" />
-                                            {item}
-                                        </li>
-                                    ))}
-                                </ul>
-                            </CardContent>
-                        </Card>
-                    </div>
-
-                    {/* Right: Assets & Liabilities Tables */}
-                    <div className="lg:col-span-2 space-y-6">
-                        <Tabs defaultValue="assets" className="w-full">
-                            <TabsList className="grid w-full grid-cols-2">
-                                <TabsTrigger value="assets" className="flex items-center gap-2">
-                                    <Briefcase size={18} />
-                                    Assets
-                                </TabsTrigger>
-                                <TabsTrigger value="liabilities" className="flex items-center gap-2">
-                                    <Receipt size={18} />
-                                    Liabilities
-                                </TabsTrigger>
-                            </TabsList>
-
-                            <TabsContent value="assets" className="mt-4">
-                                <Card>
-                                    <Table>
-                                        <TableHeader>
-                                            <TableRow>
-                                                <TableHead>Asset Description</TableHead>
-                                                <TableHead className="text-right">Value</TableHead>
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {AHMED_ASSETS.map((item, i) => (
-                                                <TableRow key={i}>
-                                                    <TableCell>
-                                                        <div className="font-medium">{item.label}</div>
-                                                        {item.note && <div className="text-xs text-muted-foreground italic">{item.note}</div>}
-                                                    </TableCell>
-                                                    <TableCell className="text-right font-mono">{formatCurrency(item.amount)}</TableCell>
-                                                </TableRow>
-                                            ))}
-                                        </TableBody>
-                                    </Table>
-                                </Card>
-                            </TabsContent>
-
-                            <TabsContent value="liabilities" className="mt-4">
-                                <Card>
-                                    <Table>
-                                        <TableHeader>
-                                            <TableRow>
-                                                <TableHead>Liability Description</TableHead>
-                                                <TableHead className="text-right">Amount</TableHead>
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {AHMED_LIABILITIES.map((item, i) => (
-                                                <TableRow key={i}>
-                                                    <TableCell>
-                                                        <div className="font-medium">{item.label}</div>
-                                                        {item.note && <div className="text-xs text-muted-foreground italic">{item.note}</div>}
-                                                    </TableCell>
-                                                    <TableCell className="text-right font-mono text-red-500">{formatCurrency(item.amount)}</TableCell>
-                                                </TableRow>
-                                            ))}
-                                        </TableBody>
-                                    </Table>
-                                </Card>
-                            </TabsContent>
-                        </Tabs>
-                    </div>
-                </div>
-
-                <Card className="bg-primary/5 border-primary/10">
-                    <CardContent className="py-4 flex items-start gap-3">
-                        <Info size={20} className="text-primary mt-0.5" />
-                        <p className="text-sm text-balance">
-                            <span className="font-bold">Interpretation Breakdown:</span> {summary}
-                        </p>
-                    </CardContent>
-                </Card>
-            </div>
-        </section>
-    );
-};
+/** The same family by every method */
+export function CaseStudy() {
+  const results = getAhmedResults();
+  return (
+    <Section
+      id="case-study"
+      title="Example: The Ahmed Family"
+      intro={`Ahmed is 42 and Fatima is 40. With the same amounts, their Zakat goes from ${formatCurrency(results[0].zakatDue)} to ${formatCurrency(results[results.length - 1].zakatDue)}, depending on how a method treats retirement accounts, shares, jewelry and debts.`}
+    >
+      <Amounts title="What they own" rows={AHMED_ASSETS} />
+      <Amounts title="What they owe" rows={AHMED_LIABILITIES} />
+      <Amounts title="Their Zakat by each method" rows={results.map(({ label, zakatDue }) => ({ label, amount: zakatDue }))} />
+    </Section>
+  );
+}

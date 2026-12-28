@@ -1,5 +1,5 @@
 {
- "version": "1.4.4",
+ "version": "1.5.0",
  "resources": [
   "ui://zakatflow/calculator-widget.html"
  ],
@@ -64,6 +64,7 @@
        "reits",
        "dividends",
        "hsa_balance",
+       "plan_529_balance",
        "revocable_trust",
        "irrevocable_trust",
        "real_estate_for_sale",
@@ -109,6 +110,7 @@
        "reits",
        "dividends",
        "hsa_balance",
+       "plan_529_balance",
        "revocable_trust",
        "irrevocable_trust",
        "real_estate_for_sale",
@@ -273,6 +275,7 @@
           "reits",
           "dividends",
           "hsa_balance",
+          "plan_529_balance",
           "revocable_trust",
           "irrevocable_trust",
           "real_estate_for_sale",
@@ -481,6 +484,14 @@
           "type": "number",
           "minimum": 0
          },
+         "plan_529_balance": {
+          "type": "number",
+          "minimum": 0
+         },
+         "plan_529_growth": {
+          "type": "number",
+          "minimum": 0
+         },
          "over_59_half": {
           "type": "boolean"
          },
@@ -663,6 +674,14 @@
           "type": "number",
           "minimum": 0
          },
+         "plan_529_balance": {
+          "type": "number",
+          "minimum": 0
+         },
+         "plan_529_growth": {
+          "type": "number",
+          "minimum": 0
+         },
          "over_59_half": {
           "type": "boolean"
          },
@@ -797,6 +816,7 @@
              "reits",
              "dividends",
              "hsa_balance",
+             "plan_529_balance",
              "revocable_trust",
              "irrevocable_trust",
              "real_estate_for_sale",
@@ -930,6 +950,14 @@
         "minimum": 0
        },
        "hsa_balance": {
+        "type": "number",
+        "minimum": 0
+       },
+       "plan_529_balance": {
+        "type": "number",
+        "minimum": 0
+       },
+       "plan_529_growth": {
         "type": "number",
         "minimum": 0
        },
@@ -1191,6 +1219,14 @@
       "minimum": 0
      },
      "hsa_balance": {
+      "type": "number",
+      "minimum": 0
+     },
+     "plan_529_balance": {
+      "type": "number",
+      "minimum": 0
+     },
+     "plan_529_growth": {
       "type": "number",
       "minimum": 0
      },
@@ -1759,6 +1795,14 @@
       "type": "number",
       "minimum": 0
      },
+     "plan_529_balance": {
+      "type": "number",
+      "minimum": 0
+     },
+     "plan_529_growth": {
+      "type": "number",
+      "minimum": 0
+     },
      "over_59_half": {
       "type": "boolean"
      },
@@ -2179,6 +2223,24 @@
          ],
          "additionalProperties": false
         },
+        "ourReadings": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "rule": {
+            "type": "string"
+           },
+           "note": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "rule"
+          ],
+          "additionalProperties": false
+         }
+        },
         "error": {
          "type": "string"
         }
@@ -2577,6 +2639,24 @@
          ],
          "additionalProperties": false
         },
+        "our_readings": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "rule": {
+            "type": "string"
+           },
+           "note": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "rule"
+          ],
+          "additionalProperties": false
+         }
+        },
         "source": {
          "type": "object",
          "properties": {
@@ -2715,6 +2795,8 @@
             "traditional_ira",
             "four_oh_one_k",
             "hsa_balance",
+            "plan_529_balance",
+            "plan_529_growth",
             "over_59_half",
             "first_retirement_access_year",
             "revocable_trust",
@@ -2832,6 +2914,8 @@
              "traditional_ira",
              "four_oh_one_k",
              "hsa_balance",
+             "plan_529_balance",
+             "plan_529_growth",
              "over_59_half",
              "first_retirement_access_year",
              "revocable_trust",
@@ -2938,6 +3022,8 @@
              "traditional_ira",
              "four_oh_one_k",
              "hsa_balance",
+             "plan_529_balance",
+             "plan_529_growth",
              "over_59_half",
              "first_retirement_access_year",
              "revocable_trust",

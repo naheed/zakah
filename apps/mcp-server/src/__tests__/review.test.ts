@@ -132,7 +132,7 @@ describe('review data', () => {
 
     it('stays small and keeps field names out of the text result, even with every field and four methods', async () => {
         const amounts = Object.fromEntries(Object.keys(financialFields)
-            .filter(field => !['over_59_half', 'first_retirement_access_year', 'gold_karat', 'bad_debt_years', 'gold_grams', 'silver_grams', 'retirement_total'].includes(field))
+            .filter(field => !['over_59_half', 'first_retirement_access_year', 'gold_karat', 'bad_debt_years', 'plan_529_growth', 'gold_grams', 'silver_grams', 'retirement_total'].includes(field))
             .map((field, index) => [field, 1234.56 + index]));
         const { content, text } = await call('compare_madhabs', { ...amounts, methodologies: ['hanafi', 'bradford', 'shafii', 'amja'] });
         const size = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).length;
@@ -169,7 +169,7 @@ describe('review data', () => {
         const summary = JSON.parse(text)[0].text as string;
         expect(summary.match(/- Passive stocks: \$50,000/g)).toHaveLength(1);
         expect(summary.match(/Counted differently: .*/g)).toEqual([
-            'Counted differently: none, all assets counted in full',
+            'Counted differently: Passive stocks $12,500 counted',
             'Counted differently: Gold jewelry excluded by this method',
             'Counted differently: Passive stocks $15,000 counted',
         ]);
@@ -184,7 +184,7 @@ describe('review data', () => {
     });
 
     it.each(MADHAB_IDS)('joins every entered asset to the breakdown and leaves the engine result alone: %s', async madhab => {
-        const fields = Object.keys(financialFields).filter(field => !['over_59_half', 'first_retirement_access_year', 'gold_karat', 'bad_debt_years'].includes(field));
+        const fields = Object.keys(financialFields).filter(field => !['over_59_half', 'first_retirement_access_year', 'gold_karat', 'bad_debt_years', 'plan_529_growth'].includes(field));
         for (const field of fields) {
             const input = { cash: 12345.67, [field]: 123.45 };
             const estimate = await calculate({ ...input, madhab });

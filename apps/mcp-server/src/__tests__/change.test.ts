@@ -1,4 +1,5 @@
 // AGPL-3.0-or-later
+import { createHash } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SESSION_TTL_MS } from '../session/store.js';
 
@@ -51,7 +52,9 @@ describe('a corrected estimate', () => {
         ['a dropped amount', passive, { ...passive, loans: undefined }, 75, ['Debts due now removed: was $3,000']],
         ['an amount set to zero', passive, { ...passive, loans: 0 }, 75, ['Debts due now: $3,000 to $0']],
         ['the nisab basis, without an effect', passive, { ...passive, nisab_standard: 'silver' }, 0, undefined],
-        ['the method', passive, { ...passive, madhab: 'hanafi' }, 700, ['Method: Sheikh Joe Bradford to Hanafi']],
+        ['the method', passive, { ...passive, madhab: 'hanafi' }, -50, ['Method: Sheikh Joe Bradford to Hanafi']],
+        // Hanafi goes by silver and Shafi'i by gold, which is part of the method and not a second change.
+        ['a method with another nisab', { madhab: 'hanafi', cash: 5000 }, { madhab: 'shafii', cash: 5000 }, -125, [expect.stringMatching(/^Method: Hanafi to Shafi/)]],
     ])('explains %s', async (_, from, to, zakatChange, changed) => {
         const { change, zakatDue } = await correct(from, to);
         expect(change).toMatchObject({ verified: true, zakatChange, ...(changed && { changed }) });
@@ -136,6 +139,10 @@ describe('an earlier estimate that cannot be verified', () => {
         ['an edited amount', (ref: string) => ref.replace('cash:25000', 'cash:26000')],
         ['an edited total', (ref: string) => ref.replace('due:850', 'due:900')],
         ['a cut-off copy', (ref: string) => ref.slice(0, -3)],
+        ['another version, although it is intact', (ref: string) => {
+            const body = ref.slice(0, ref.lastIndexOf(',')).replace('zf1', 'zf2');
+            return `${body},${createHash('sha256').update(body).digest('hex').slice(0, 12)}`;
+        }],
         ['a report link', () => 'https://zakatflow.org?data=eyJjYXNoIjoxfQ=='],
         ['nothing', () => ''],
     ])('gives the new estimate without a difference: %s', async (_, damage) => {
@@ -195,8 +202,8 @@ describe('a guided session', () => {
         expect(corrected.text).toContain('Earlier: $925.00. Now: $800.00. Difference: −$125.00.');
         expect((await edit({ operation: 'review' })).change).toBeUndefined();
         expect((await edit({ operation: 'change_method', madhab: 'hanafi' })).change)
-            .toMatchObject({ previousZakatDue: 800, zakatChange: 700 });
-        expect((await edit({ operation: 'remove', assetType: 'stocks' })).change).toMatchObject({ zakatChange: -1000 });
+            .toMatchObject({ previousZakatDue: 800, zakatChange: -50 });
+        expect((await edit({ operation: 'remove', assetType: 'stocks' })).change).toMatchObject({ zakatChange: -250 });
     });
 
     it('explains reclassified and detailed holdings', async () => {

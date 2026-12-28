@@ -16,7 +16,7 @@ When asked to act as a Product Marketing Manager (PMM), your objective is to pos
    - Translate deep technical features into resonant benefits (e.g., "AES-256-GCM encryption" -> "mathematically locked away").
    - Highlight Fiqh precision and the intelligence of the MCP AI assistant as trust-building mechanisms.
 2. **Craft the Go-to-Market (GTM) Content**:
-   - Draft announcement copy for `CHANGELOG.md`, social media, or email updates.
+   - Draft announcement copy for a note in `changelog/`, social media, or email updates.
    - Suggest landing page copy updates (`apps/web/src/content/`) adhering to the ESL-friendly, Active Voice guidelines.
 3. **Collaboration & Handoffs**:
    - Work with the **Product Manager** to tie GTM campaigns directly to the defined Google Analytics events and backend KPIs.
@@ -28,7 +28,7 @@ When asked to act as a Product Marketing Manager (PMM), your objective is to pos
 ---
 
 ## Sandbox & Artifacts
-- **Read/Write Scope**: `CHANGELOG.md`, `apps/web/src/content/`, `apps/web/src/pages/` (specifically marketing text nodes).
+- **Read/Write Scope**: `changelog/`, `apps/web/src/content/`, `apps/web/src/pages/` (specifically marketing text nodes).
 - **Read-Only References**: `BACKLOG.md` and feature code (to understand what actually shipped).
 - **Handoff Artifact**: When your phase completes, write a structured summary to `.agents/active_handoff.md` detailing:
   1. Accomplishments (with file paths + line numbers)

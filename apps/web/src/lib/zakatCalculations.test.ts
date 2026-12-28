@@ -23,7 +23,6 @@ import {
     calculateTotalLiabilities,
     defaultFormData,
     ZakatFormData,
-    SOLAR_ZAKAT_RATE,
     ZAKAT_RATE,
     calculateNisab,
     SILVER_PRICE_PER_OUNCE,
@@ -41,11 +40,11 @@ describe('Zakat Calculation Engine', () => {
             expect(result.zakatDue).toBe(10000 * 0.025);
         });
 
-        it('should use 2.577% rate for Solar calendar', () => {
+        it('should use the solar rate Joe Bradford publishes, 2.578%, by default', () => {
             const data: ZakatFormData = { ...defaultFormData, calendarType: 'solar', cashOnHand: 10000 };
             const result = calculateZakat(data);
-            expect(result.zakatRate).toBe(SOLAR_ZAKAT_RATE);
-            expect(result.zakatDue).toBe(10000 * 0.02577);
+            expect(result.zakatRate).toBe(0.02578);
+            expect(result.zakatDue).toBeCloseTo(257.8);
         });
 
         it('should result in 0 Zakat if Net Wealth < Nisab', () => {
@@ -95,8 +94,8 @@ describe('Zakat Calculation Engine', () => {
         it('Calculates correctly for hanafi', () => {
             const data: ZakatFormData = { ...superAhmed, madhab: 'hanafi' };
             const result = calculateZakat(data);
-            // 100k + 100k + 100k = 300k
-            expect(result.netZakatableWealth).toBe(300000);
+            // 100k + 25% of 100k + 100k = 225k
+            expect(result.netZakatableWealth).toBe(225000);
         });
 
         it('Calculates correctly for shafii', () => {
@@ -109,13 +108,15 @@ describe('Zakat Calculation Engine', () => {
         it('Calculates correctly for maliki', () => {
             const data: ZakatFormData = { ...superAhmed, madhab: 'maliki' };
             const result = calculateZakat(data);
-            expect(result.netZakatableWealth).toBe(265000);
+            // 100k + 65k net 401k. Long-term shares count once, when sold
+            expect(result.netZakatableWealth).toBe(165000);
         });
 
         it('Calculates correctly for hanbali', () => {
             const data: ZakatFormData = { ...superAhmed, madhab: 'hanbali' };
             const result = calculateZakat(data);
-            expect(result.netZakatableWealth).toBe(265000);
+            // 100k cash + 65k net 401k + 30k (30% proxy on 100k passive stocks) = 195k
+            expect(result.netZakatableWealth).toBe(195000);
         });
     });
 
@@ -153,10 +154,10 @@ describe('Zakat Calculation Engine', () => {
             expect(assets).toBe(30000); // Bradford uses 30% rule
         });
 
-        it('Hanafi Mode: 100% Zakatable', () => {
+        it('Hanafi Mode: 25% Zakatable (Estimate of underlying assets)', () => {
             const data: ZakatFormData = { ...investData, madhab: 'hanafi' };
             const assets = calculateZakat(data).totalAssets;
-            expect(assets).toBe(100000); // Hanafi uses 100%
+            expect(assets).toBe(25000); // Hanafi uses 25%
         });
     });
 
@@ -176,10 +177,10 @@ describe('Zakat Calculation Engine', () => {
             expect(liabilities).toBe(6000);
         });
 
-        it('should deduct 1 month of living expenses and 12 months of mortgage for Hanafi', () => {
+        it('should deduct 12 months of mortgage and credit cards (but not future living expenses) for Hanafi', () => {
             const liabilities = calculateTotalLiabilities({ ...liabData, madhab: 'hanafi' }, ZAKAT_PRESETS.hanafi);
-            // 2000 (living) + 1000 (CC) + (3000 * 12) (Mortgage) = 39000
-            expect(liabilities).toBe(39000);
+            // 1000 (CC) + (3000 * 12) (Mortgage) = 37000
+            expect(liabilities).toBe(37000);
         });
     });
 });

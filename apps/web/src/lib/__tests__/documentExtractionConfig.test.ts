@@ -15,6 +15,7 @@ import {
   aggregateLegacyData,
   anonymizedLogEntry,
   buildGeminiExtractionRequest,
+  readCurrencyCode,
 } from "../../../supabase/functions/parse-financial-document/extractionConfig";
 import {
   GOLDEN_CASES,
@@ -37,6 +38,10 @@ it("logs only a rounded total and counts for a document", () => {
     { description: "VTI", amount: 40210, inferredCategory: "INVESTMENT_STOCK" },
   ], "BROKERAGE");
   expect(entry).toEqual({ accountType: "BROKERAGE", amountsFound: 2, totalToNearest1000: 53000 });
+});
+
+it("keeps only a currency code", () => {
+  expect(["GBP", " usd", "£", "pounds", "", undefined, 5].map(readCurrencyCode)).toEqual(["GBP", "USD", undefined, undefined, undefined, undefined, undefined]);
 });
 
 describe("extractionConfig", () => {
@@ -85,6 +90,13 @@ describe("extractionConfig", () => {
     });
   });
 
+  it("does not add a loan from a 401(k) to its balance", () => {
+    expect(aggregateLegacyData([
+      { description: "Vested balance", amount: 104182.77, inferredCategory: "RETIREMENT_401K" },
+      { description: "Outstanding loan balance", amount: 6300, inferredCategory: "LIABILITY_LOAN" },
+    ], "RETIREMENT_401K").fourOhOneKVestedBalance).toBe(104182.77);
+  });
+
   it("builds statement and receipt Gemini payloads accurately", () => {
     const pdfPayload = buildGeminiExtractionRequest({
       documentType: "financial statement",
@@ -117,9 +129,9 @@ describe("extractionConfig", () => {
     );
   });
 
-  it("has valid inputs/files for all 6 golden extraction cases", () => {
+  it("has valid inputs/files for all 10 golden extraction cases", () => {
     const webRoot = path.resolve(__dirname, "../../..");
-    expect(GOLDEN_CASES).toHaveLength(6);
+    expect(GOLDEN_CASES).toHaveLength(10);
 
     for (const testCase of GOLDEN_CASES) {
       expect(Boolean(testCase.textContent || testCase.filePath)).toBe(true);
@@ -138,6 +150,7 @@ describe("extractionConfig", () => {
       documentDate: "2026-10-31",
       accountType: "BROKERAGE",
       accountId: "5678",
+      currency: "USD",
       lineItems: [
         { description: "Cash Sweep", amount: 4250, inferredCategory: "CASH_SAVINGS" },
         { description: "Vanguard ETF (VTI)", amount: 42000, inferredCategory: "INVESTMENT_STOCK" },

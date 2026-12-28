@@ -15,27 +15,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import type { PresetId } from './config/presets';
 import type { FUND_TYPES } from './config/schema';
 
 export type CalendarType = 'lunar' | 'solar';
 export type NisabStandard = 'silver' | 'gold';
-/**
- * Supported Zakat calculation methodologies.
- *
- * Classical madhabs:
- *   - 'hanafi'    — Classical Hanafi (Abu Hanifa, Al-Kasani, Al-Marghinani)
- *   - 'shafii'    — Classical Shafi'i (Al-Nawawi, Al-Shirazi)
- *   - 'maliki'    — Classical Maliki (Khalil, Al-Dardir)
- *   - 'hanbali'   — Classical Hanbali (Ibn Qudama, Al-Mardawi)
- *
- * Modern scholarly methodologies:
- * Modern scholarly methodologies:
- *   - 'bradford'      — Sheikh Joe Bradford's modern synthesis (30% proxy, age-conditional retirement)
- *   - 'amja'          — AMJA (Assembly of Muslim Jurists of America) rulings
- *   - 'tahir_anwar'   — Imam Tahir Anwar's Hanafi-leaning approach (strong ownership)
- *   - 'qaradawi'      — Dr. Yusuf Al-Qaradawi's Fiqh al-Zakah (progressive ijtihād, most influential modern text)
- */
-export type Madhab = 'bradford' | 'hanafi' | 'shafii' | 'maliki' | 'hanbali' | 'amja' | 'tahir_anwar' | 'qaradawi';
+/** Identifier of a methodology. The methodologies are the files in config/methods that a product offers. */
+export type Madhab = PresetId;
 
 // Legacy alias for backward compatibility during migration
 // No alias needed, Madhab is the single source of truth
@@ -56,6 +42,8 @@ export interface HouseholdMember {
 
 export interface ZakatFormData {
     // Preferences
+    /** ISO 3166 code. Older reports leave it out and only have the currency. */
+    country?: string;
     currency: string;
     calendarType: CalendarType;
     nisabStandard: NisabStandard;
@@ -79,6 +67,10 @@ export interface ZakatFormData {
     hasTaxPayments: boolean;
     hasCrypto: boolean;
     hasTrusts: boolean;
+    // These three only decide which pages the website shows. Their amounts always count.
+    hasCash?: boolean;
+    hasInvestments?: boolean;
+    hasRetirement?: boolean;
 
     // Liquid Assets
     checkingAccounts: number;
@@ -119,14 +111,19 @@ export interface ZakatFormData {
     fourOhOneKVestedBalance: number; // Vested balance
     fourOhOneKUnvestedMatch: number; // Not Zakatable
     pensionFunds?: FundAmounts; // Defined contribution pensions by fund type
+    countryAccounts?: Record<string, number>; // Accounts from the country files that have no field of their own, by getAccountKey
     iraWithdrawals: number;
     esaWithdrawals: number;
     fiveTwentyNineWithdrawals: number;
     hsaBalance: number;
+    educationSavings: number; // Balance of education savings plans the person owns, such as a US 529 plan
+    educationSavingsGrowth?: number; // The part of educationSavings that is growth. Omitted when unknown
     // Retirement Access Settings
     retirementWithdrawalAllowed: boolean; // Does employer allow early withdrawal?
     retirementWithdrawalLimit: number; // Max % allowed to withdraw (0-1)
     isOver59Half: boolean;
+    employerSeparationAge?: number; // Age at which they left the job that the 401(k) or 403(b) is from. Omitted while still employed there
+    separatedPlanBalance?: number; // The part of fourOhOneKVestedBalance that is from that job. Omitted or 0 means all of it
     isFirstRetirementAccessYear?: boolean; // First Zakat year since the accounts became penalty-free
 
     // Trusts
@@ -229,6 +226,7 @@ export interface ZakatCalculationResult {
     totalLiabilities: number;
     netZakatableWealth: number;
     nisab: number;
+    nisabStandard: NisabStandard; // The metal behind `nisab`. It can differ from the form's when gold is all the person has
     isAboveNisab: boolean;
     zakatDue: number;
     zakatRate: number;
@@ -238,6 +236,7 @@ export interface ZakatCalculationResult {
     enhancedBreakdown: EnhancedAssetBreakdown;
     pastYears?: { years: number; zakat: number }; // Zakat on a recovered bad debt for earlier years, already in zakatDue
     unassessedAssets?: AssetItem[]; // Present when the methodology has no rule for an amount, so the result is a subtotal
+    invalidFields?: (keyof ZakatFormData)[]; // Present when a number couldn't be right, such as a negative amount. It counted as its default
 }
 
 export interface ZakatReport {

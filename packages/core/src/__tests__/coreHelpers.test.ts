@@ -1,9 +1,9 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     ASSET_CATEGORIES, DEFAULT_CONFIG, DifferenceEngine, MADHAB_RULES, ZAKAT_PRESETS,
     calculateEnhancedAssetBreakdown, calculateTotalAssets, calculateZakat, defaultFormData, formatCount, formatHijri, formatLargeNumber,
     fromHijri, getAssetRuleExplanations, getCategoryById, getDaysInHijriMonth, loadMethodologyConfig, mergeConfig, parseMathExpression,
-    toHijri, validateConfig, type ZakatFormData, type ZakatMethodologyConfig,
+    addYears, parseDay, toDay, toHijri, validateConfig, type ZakatFormData, type ZakatMethodologyConfig,
 } from '../index';
 import { MADHABS } from './methodologyRulebook';
 
@@ -82,20 +82,24 @@ describe('loading a methodology', () => {
 });
 
 describe('describing a methodology', () => {
-    const METHODS: Record<string, string> = {
-        full_deduction: 'full', no_deduction: 'none', '12_month_rule': 'twelve_month', current_due_only: 'current_due',
-    };
-    const RETIREMENT: Record<string, string> = { conditional_age: 'bradford_exempt', full: 'full', net_accessible: 'net_accessible' };
-
-    it.each(MADHABS)('%s summary matches its rules', (madhab) => {
-        const { assets, liabilities } = ZAKAT_PRESETS[madhab];
-        const passive = assets.investments.passive_investments;
-        expect(MADHAB_RULES[madhab]).toMatchObject({
-            jewelryZakatable: assets.precious_metals.jewelry.zakatable,
-            debtDeductionMethod: METHODS[liabilities.method],
-            retirementMethod: RETIREMENT[assets.retirement.zakatability],
-            passiveInvestmentRate: passive.treatment === 'income_only' ? 0 : passive.rate,
+    it.each(MADHABS)('takes the name and rate of %s from its preset', (madhab) => {
+        const { meta, assets: { investments: { passive_investments: passive } } } = ZAKAT_PRESETS[madhab];
+        expect(MADHAB_RULES[madhab]).toEqual({
+            name: madhab, displayName: meta.name, description: meta.description,
+            passiveInvestmentRate: ['income_only', 'upon_sale'].includes(passive.treatment) ? 0 : passive.rate,
         });
+    });
+
+    it('says what a methodology leaves out of a category, instead of 100%', () => {
+        expect(getAssetRuleExplanations('bradford')).toMatchObject({
+            crypto: { ruling: 'Mixed', sub: 'Digital Currency & Tokens (Liquidity Pools Exempt)' },
+            realEstate: { ruling: 'Mixed', sub: 'Trade Goods & Inventory (Undeveloped Land Exempt)' },
+        });
+        expect(getAssetRuleExplanations('maliki').debtOwedToYou).toEqual({ ruling: 'Mixed', sub: 'Strong/Collectible Debts (Loans Not Yet Repaid Exempt)' });
+        expect(getAssetRuleExplanations('uk_nzf').business).toEqual({ ruling: 'Mixed', sub: 'Cash, Receivables & Inventory (Service Receivables Exempt)' });
+        for (const category of ['liquidAssets', 'crypto', 'realEstate', 'business', 'debtOwedToYou', 'trusts', 'illiquidAssets'] as const) {
+            expect(getAssetRuleExplanations('hanafi')[category].ruling, category).toBe('100%');
+        }
     });
 
     it.each([
@@ -112,7 +116,7 @@ describe('describing a methodology', () => {
             .filter(({ isDifferent }) => isDifferent).map(({ category }) => category);
         for (const madhab of MADHABS) expect(differing(madhab, madhab)).toEqual([]);
         expect(differing('bradford', 'hanafi')).toEqual(['Retirement', 'Investments', 'Debt']);
-        expect(differing('hanafi', 'shafii')).toEqual(['Jewelry', 'Debt']);
+        expect(differing('hanafi', 'shafii')).toEqual(['Jewelry', 'Investments', 'Debt']);
         for (const { verdictA, verdictB, isDifferent } of DifferenceEngine.compare(ZAKAT_PRESETS.amja, ZAKAT_PRESETS.tahir_anwar)) {
             expect(verdictA !== verdictB).toBe(isDifferent);
         }
@@ -127,8 +131,12 @@ describe('describing a methodology', () => {
 
 describe('typed amounts', () => {
     it.each([
-        ['1000', 1000], ['1000 + 500', 1500], ['2 * (300 + 50)', 700], ['100 / 4', 25], ['12.5', 12.5], ['', 0], ['abc', 0], ['1 +', 0],
+        ['1000', 1000], ['1000 + 500', 1500], ['2 * (300 + 50)', 700], ['100 / 4', 25], ['12.5', 12.5], ['', 0], ['abc', 0], ['1 +', 0], ['   ', 0], ['"a" || "b"', 0], ['5 / 0', 0], ['0 / 0', 0],
+        ['10 - 4 - 3', 3], ['100 / 10 / 2', 5], ['2 + 3 * 4', 14], ['5 * -2', -10], ['5 - -2', 7], ['-(1 + 2)', -3], ['.5', 0.5], ['5.', 5], ['((2))', 2],
+        ['1.2.3', 0], ['.', 0], ['1 000', 0], ['2(3)', 0], ['(1', 0], ['1)', 0], ['()', 0], ['2 */ 3', 0], ['sqrt(4)', 0], ['constructor', 0], ['(', 0],
     ])('reads %j as %d', (text, value) => expect(parseMathExpression(text)).toBe(value));
+
+    it('reads very deep brackets as 0 instead of failing', () => expect(parseMathExpression('('.repeat(100_000))).toBe(0));
 });
 
 describe('Hijri dates', () => {
@@ -154,6 +162,11 @@ describe('Hijri dates', () => {
     it('rejects impossible dates', () => {
         expect(() => fromHijri(1, 12, 1446)).toThrow();
         expect(() => fromHijri(31, 0, 1446)).toThrow();
+        expect(() => fromHijri(0, 0, 1446)).toThrow();
+        expect(() => fromHijri(1, -1, 1446)).toThrow();
+        // The first and last day of a month are possible
+        expect(toHijri(fromHijri(1, 8, 1446))).toMatchObject({ year: 1446 });
+        expect(toHijri(fromHijri(30, 8, 1446))).toMatchObject({ year: 1446 });
     });
 
     it('has years of 354 or 355 days, with 11 leap years in every 30', () => {
@@ -168,9 +181,50 @@ describe('Hijri dates', () => {
     });
 });
 
+describe.each(['America/Los_Angeles', 'America/New_York', 'UTC', 'Asia/Karachi', 'Pacific/Auckland'])('stored days in %s', (zone) => {
+    beforeEach(() => { vi.stubEnv('TZ', zone); });
+    afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
+
+    it('are the same day when they are shown', async () => {
+        vi.resetModules(); // The formatter is kept, with the zone it was made in
+        const { formatHijri } = await import('../dateUtils');
+        expect(parseDay('2026-03-15').toLocaleDateString('en-US')).toBe('3/15/2026');
+        expect(formatHijri('2025-03-01')).toBe('Ramadan 1, 1446 AH');
+        for (let i = 0; i < 400; i++) {
+            const day = new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
+            expect(toDay(parseDay(day))).toBe(day);
+        }
+        // A moment in time keeps its time
+        expect(parseDay('2026-03-15T20:00:00Z').getTime()).toBe(Date.UTC(2026, 2, 15, 20));
+    });
+
+    it('call it today until midnight where the person is', () => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        for (const hour of [0, 12, 23]) {
+            vi.setSystemTime(new Date(2026, 2, 15, hour, 30));
+            expect(toDay()).toBe('2026-03-15');
+        }
+    });
+
+    it('move a whole year, also across the clock change and a leap day', () => {
+        expect(addYears('2026-03-08', 1)).toBe('2027-03-08');
+        expect(addYears('2026-03-09', 1)).toBe('2027-03-09');
+        expect(addYears('2026-11-01', -1)).toBe('2025-11-01');
+        expect(addYears('2028-02-29', 1)).toBe('2029-03-01');
+    });
+
+    it('keep the Hijri date that was picked', () => {
+        for (let month = 0; month < 12; month++) {
+            for (const day of [1, 15, 29]) {
+                expect(toHijri(parseDay(toDay(fromHijri(day, month, 1447))))).toEqual({ day, month, year: 1447 });
+            }
+        }
+    });
+});
+
 describe('short numbers', () => {
-    it.each([[950, '$950'], [45000, '$45K+'], [1_200_000, '$1.2M+'], [3_400_000_000, '$3.4B+']])('%d as %s', (value, text) => {
+    it.each([[950, '$950'], [1_000, '$1K+'], [1_000_000, '$1.0M+'], [1_000_000_000, '$1.0B+'], [45000, '$45K+'], [1_200_000, '$1.2M+'], [3_400_000_000, '$3.4B+']])('%d as %s', (value, text) => {
         expect(formatLargeNumber(value)).toBe(text);
     });
-    it.each([[950, '950'], [4500, '4.5K+'], [1_200_000, '1.2M+']])('count %d as %s', (value, text) => expect(formatCount(value)).toBe(text));
+    it.each([[950, '950'], [1_000, '1.0K+'], [1_000_000, '1.0M+'], [4500, '4.5K+'], [1_200_000, '1.2M+']])('count %d as %s', (value, text) => expect(formatCount(value)).toBe(text));
 });

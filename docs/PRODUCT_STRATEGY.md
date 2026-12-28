@@ -66,7 +66,7 @@ A product principle is an **opinionated tie-breaker between two genuinely strong
 
 ### P3. Data minimization & anonymous entry *even over* rich personalization
 - **The strong alternative we reject:** Require accounts up front and retain financial profiles, birthdates, statements, and chat histories (the Mint / Monarch / Copilot model) to power persistent AI memory, proactive reminders, and deep funnel analytics.
-- **Why we choose this:** Asking for a household's full net worth demands radical restraint. Anyone can complete a calculation anonymously (Guest Vault on web; stateless, zero-account MCP in chat), uploaded PDFs are discarded immediately after parsing, and chat assistants ask only *"Are you under 59½, or not?"* rather than a date of birth — even though this limits cross-session memory and retention analytics.
+- **Why we choose this:** Asking for a household's full net worth demands radical restraint. Anyone can complete a calculation anonymously (Guest Vault on web; stateless, zero-account MCP in chat), we do not keep uploaded PDFs after they are read (Google keeps them for 55 days to detect misuse), and chat assistants ask only *"Are you under 59½, or not?"* rather than a date of birth — even though this limits cross-session memory and retention analytics.
 
 ### P4. Recoverable safety *even over* mandatory zero-knowledge purity
 - **The strong alternative we reject:** Enforce mandatory 12-word recovery phrases for every signed-in user (like Signal or crypto wallets) so the server never holds key material under any tier.
@@ -84,8 +84,8 @@ Unlike Product Principles, these are **invariants and trust boundaries** — the
 
 - **Cross-surface calculation parity:** `zakatflow.org`, PDF/CSV exports, and every AI assistant (ChatGPT, Claude, Gemini) must produce the exact same dollar figure for the exact same inputs and methodology.
 - **Calculations, never fatwas:** ZakatFlow applies published scholarly methodologies mathematically and cites its sources. It never claims religious authority and always reminds users to consult a qualified scholar for personal rulings.
-- **Primary-source fidelity:** Rules are verified against primary scholarly texts and official rulings (for example, *Simple Zakat Guide* 3rd Ed., *Fiqh al-Zakah*, AMJA Fatwa #77832, AAOIFI Standard No. 35 & FAS 39) — never copied blindly from third-party calculator bugs.
-- **Privacy & encryption honesty:** Copy must accurately distinguish Managed vs. Sovereign encryption, state Plaid's read-only balance boundary, and warn users before opening URL-encoded report links.
+- **Primary-source fidelity:** Rules are verified against primary scholarly texts and official rulings (for example, *Simple Zakat Guide* 3rd Ed., *Fiqh al-Zakah*, AMJA fatwa 82475, AAOIFI Standard No. 35 & FAS 39) — never copied blindly from third-party calculator bugs.
+- **Privacy & encryption honesty:** Copy must accurately distinguish Managed vs. Sovereign encryption, state Plaid's read-only balance boundary, and warn users before opening report links.
 - **Accessibility & voice bar:** WCAG 2.1 AA compliance across web pages and chat widgets; plain, ESL-friendly, "Dignified Guide" English throughout.
 - **Open-source & permanently free:** AGPL-3.0 licensed with zero ads, zero paywalls, and zero data monetization.
 
@@ -95,7 +95,7 @@ Unlike Product Principles, these are **invariants and trust boundaries** — the
 
 | Product Decision | Driven By | Trade-Off Accepted |
 | :--- | :--- | :--- |
-| **Open, config-driven methodologies (`ZMCS v1.2.0`) instead of hardcoded logic** | **P1** (Scholarly fidelity over simplicity) | Slower schema evolution and strict backward-compatibility governance (`1.0.x` configs stay untouched) in exchange for scholar-readable, auditable rules. |
+| **Open, config-driven methodologies (`ZMCS v1.4.0`) instead of hardcoded logic** | **P1** (Scholarly fidelity over simplicity) | Slower schema evolution and strict backward-compatibility governance (`1.0.x` configs stay untouched) in exchange for scholar-readable, auditable rules. |
 | **8 switchable methodologies with neutral side-by-side comparisons (never "lowest Zakat" badges)** | **P1** + **P2** (Fidelity & neutral transparency) | Higher maintenance and testing burden across 8 full rulebooks; no "savings" hook for viral growth. |
 | **Two-tier browser encryption (Managed default + Sovereign opt-in)** | **P4** (Recoverable safety over mandatory ZK purity) | Requires nuanced, transparent privacy copy explaining both tiers instead of a blanket "nobody holds any key" slogan. |
 | **Zero-account Guest Vault on web & stateless 30-minute MCP sessions in chat** | **P3** (Data minimization over personalization) | Fewer registered accounts, no persistent chat memory across days, and leaner behavioral analytics. |
@@ -130,4 +130,4 @@ Non-goals are product spaces we consciously decline to enter (distinct from Cons
 - **Canonical Master PRD:** [ZakatFlow Master PRD](PRDs/ZAKATFLOW_PRD.md)
 - **Sub-Product PRDs:** [Web App](PRDs/web-app.md) · [AI Assistants (MCP)](PRDs/mcp-ai-assistants.md) · [ZMCS Standard](PRDs/zmcs-standard.md) · [Conversational & Multi-Host Evaluation](PRDs/eval-infrastructure.md)
 - **Architecture & Technical Design:** [System Design](../apps/web/docs/architecture/system-design.md) · [ZMCS Architecture](architecture/ZMCS.md) · [Compute Pipeline](architecture/COMPUTE_PIPELINE.md) · [Presentation & Export](architecture/PRESENTATION_DATA.md) · [MCP Server Architecture](architecture/MCP_SERVER.md) · [Interactive Chat Widgets Architecture](architecture/CHATGPT_APPS_SDK.md)
-- **Jurisprudence & Specification:** [ZMCS v1.2.0 Specification](../apps/web/docs/ZMCS_SPECIFICATION.md) · [Zakat Jurisprudence](../apps/web/docs/ZAKAT_JURISPRUDENCE.md)
+- **Jurisprudence & Specification:** [ZMCS v1.4.0 Specification](../apps/web/docs/ZMCS_SPECIFICATION.md) · [Zakat Jurisprudence](../apps/web/docs/ZAKAT_JURISPRUDENCE.md)

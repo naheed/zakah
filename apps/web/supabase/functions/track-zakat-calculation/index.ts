@@ -1,6 +1,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/domainConfig.ts";
+import { COUNTRY_IDS, METHOD_IDS } from "../_shared/releases.generated.ts";
+import { addCounts, oneOf } from "../_shared/usageCounts.ts";
 
 // Maximum reasonable values for validation
 const MAX_TOTAL_ASSETS = 100_000_000_000; // $100 billion
@@ -19,7 +21,7 @@ serve(async (req) => {
   }
 
   try {
-    const { sessionHash, totalAssets, zakatDue, referredBy, source } = await req.json();
+    const { sessionHash, totalAssets, zakatDue, referredBy, inviteVisitor, source, methodology, country, isAboveNisab } = await req.json();
 
     // Validate input
     if (!sessionHash || typeof sessionHash !== "string" || sessionHash.length !== 64) {
@@ -68,6 +70,8 @@ serve(async (req) => {
     const currentMonth = today.substring(0, 7); // YYYY-MM
     const currentYear = today.substring(0, 4); // YYYY
 
+    const surface = SOURCES.includes(source) ? source : "web";
+
     // Insert event (with deduplication via unique constraint)
     const { error: insertError, data: insertData } = await supabase
       .from("zakat_anonymous_events")
@@ -77,7 +81,7 @@ serve(async (req) => {
           event_date: today,
           total_assets: roundedAssets,
           zakat_due: roundedZakat,
-          source: SOURCES.includes(source) ? source : "web",
+          source: surface,
         },
         { onConflict: "session_hash,event_date", ignoreDuplicates: true }
       )
@@ -90,9 +94,20 @@ serve(async (req) => {
 
     // Check if this was a new insert (not a duplicate)
     const isNewEvent = insertData && insertData.length > 0;
-    console.log("Event insert result:", { isNewEvent, insertData });
+    console.log("Event insert result:", { isNewEvent });
 
     if (isNewEvent) {
+      // A method can reveal religious belief. It is only added to a total for the month, never to the record above,
+      // and apart from the country and the nisab. Older websites and chat servers don't send them.
+      const choices = [
+        methodology !== undefined && ["estimate_method", oneOf(METHOD_IDS, methodology)],
+        country !== undefined && ["estimate_country", oneOf(COUNTRY_IDS, country)],
+        typeof isAboveNisab === "boolean" && ["estimate_nisab", isAboveNisab ? "reached" : "not_reached"],
+      ].filter((choice): choice is string[] => choice !== false);
+      if (choices.length > 0) {
+        await addCounts(() => supabase, choices.map(([metric_name, dim_1]) => ({ event_date: `${currentMonth}-01`, surface, metric_name, dim_1 })));
+      }
+
       // Update all aggregate periods atomically
       const periods = [
         { period_type: "monthly", period_value: currentMonth },
@@ -144,59 +159,58 @@ serve(async (req) => {
           }
         }
       }
+    }
 
-      // Handle referral tracking if referredBy code is provided
-      if (referredBy && typeof referredBy === "string" && referredBy.length > 0 && referredBy.length <= 20) {
-        console.log("Processing referral from code:", referredBy);
-        
-        // Get the referral aggregate to find the referrer
-        const { data: referralAggregate } = await supabase
-          .from("referral_aggregates")
-          .select("referrer_session_hash, referrer_user_id")
-          .eq("referral_code", referredBy)
-          .maybeSingle();
+    // Outside the check above: a person can open an invite after today's calculation was already counted
+    let referralSettled = true; // Nothing is left to record for the invite, so the browser can forget it
+    if (typeof referredBy === "string" && referredBy.length > 0 && referredBy.length <= 20) {
+      // The browser's own code for this invite, the same in every tab. Websites opened before it existed don't send one.
+      const visitor = typeof inviteVisitor === "string" && inviteVisitor.length === 64 ? inviteVisitor : sessionHash;
+      const { data: invite, error: inviteError } = await supabase
+        .from("referral_aggregates")
+        .select("referrer_session_hash, referrer_user_id")
+        .eq("referral_code", referredBy)
+        .maybeSingle();
+      const { data: earlier, error: earlierError } = await supabase
+        .from("referrals")
+        .select("id")
+        .eq("referral_code", referredBy)
+        .eq("referred_session_hash", visitor)
+        .limit(1);
 
-        if (referralAggregate) {
-          // Insert the referral record
-          const { error: referralInsertError } = await supabase
-            .from("referrals")
-            .insert({
-              referrer_session_hash: referralAggregate.referrer_session_hash,
-              referrer_user_id: referralAggregate.referrer_user_id,
-              referral_code: referredBy,
-              referred_session_hash: sessionHash,
-              total_assets: roundedAssets,
-              zakat_due: roundedZakat,
-              converted_at: new Date().toISOString(),
-            });
+      if (inviteError || earlierError) {
+        console.error("Error reading referral:", inviteError ?? earlierError);
+        referralSettled = false;
+      } else if (invite && earlier.length === 0) {
+        const { error: referralError } = await supabase.from("referrals").insert({
+          referrer_session_hash: invite.referrer_session_hash,
+          referrer_user_id: invite.referrer_user_id,
+          referral_code: referredBy,
+          referred_session_hash: visitor,
+          total_assets: roundedAssets,
+          zakat_due: roundedZakat,
+          converted_at: new Date().toISOString(),
+        });
 
-          if (referralInsertError) {
-            console.error("Error inserting referral:", referralInsertError);
-          } else {
-            // Update the referral aggregate
-            const { error: aggregateError } = await supabase.rpc("increment_referral_aggregate", {
-              p_referral_code: referredBy,
-              p_referrer_session_hash: referralAggregate.referrer_session_hash,
-              p_referrer_user_id: referralAggregate.referrer_user_id,
-              p_assets: roundedAssets,
-              p_zakat: roundedZakat,
-            });
-
-            if (aggregateError) {
-              console.error("Error updating referral aggregate:", aggregateError);
-            } else {
-              console.log("Referral tracked successfully");
-            }
-          }
+        if (referralError) {
+          console.error("Error inserting referral:", referralError);
+          referralSettled = false;
         } else {
-          console.log("Referral code not found:", referredBy);
+          const { error: aggregateError } = await supabase.rpc("increment_referral_aggregate", {
+            p_referral_code: referredBy,
+            p_referrer_session_hash: invite.referrer_session_hash,
+            p_referrer_user_id: invite.referrer_user_id,
+            p_assets: roundedAssets,
+            p_zakat: roundedZakat,
+          });
+          if (aggregateError) console.error("Error updating referral aggregate:", aggregateError);
         }
       }
     }
 
     console.log("Successfully tracked calculation");
     return new Response(
-      JSON.stringify({ success: true }),
+      JSON.stringify({ success: true, referralSettled }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error) {

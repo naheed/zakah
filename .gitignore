@@ -27,10 +27,11 @@ dist-ssr
 *.p12
 *.pfx
 
-# Test artifacts
+# Test & scratch artifacts
 playwright-report/
 test-results/
 coverage/
+tmp/
 
 # Tool / host-specific (may contain project IDs or internal notes)
 .lovable/

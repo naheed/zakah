@@ -57,7 +57,7 @@ export const SankeyNode: React.FC<SankeyNodeProps> = ({ node, currency, chartWid
                                 y={node.y + node.height + 16}
                                 textAnchor="middle"
                                 dominantBaseline="middle"
-                                className="fill-foreground text-xs font-semibold pointer-events-none"
+                                className="fill-foreground text-sm font-semibold pointer-events-none"
                                 style={{ fontSize: '10px' }}
                             >
                                 {node.name}
@@ -67,7 +67,7 @@ export const SankeyNode: React.FC<SankeyNodeProps> = ({ node, currency, chartWid
                                 y={node.y + node.height + 28}
                                 textAnchor="middle"
                                 dominantBaseline="middle"
-                                className="fill-muted-foreground text-xs pointer-events-none"
+                                className="fill-muted-foreground text-sm pointer-events-none"
                                 style={{ fontSize: '9px' }}
                             >
                                 {formatCurrency(node.value, currency)}
@@ -80,7 +80,7 @@ export const SankeyNode: React.FC<SankeyNodeProps> = ({ node, currency, chartWid
                                 y={node.y + node.height / 2 - 6}
                                 textAnchor={isLeftSide ? "end" : "start"}
                                 dominantBaseline="middle"
-                                className="fill-foreground text-xs font-semibold pointer-events-none"
+                                className="fill-foreground text-sm font-semibold pointer-events-none"
                                 style={{ fontSize: '11px' }}
                             >
                                 {node.name}
@@ -90,7 +90,7 @@ export const SankeyNode: React.FC<SankeyNodeProps> = ({ node, currency, chartWid
                                 y={node.y + node.height / 2 + 8}
                                 textAnchor={isLeftSide ? "end" : "start"}
                                 dominantBaseline="middle"
-                                className="fill-muted-foreground text-xs pointer-events-none"
+                                className="fill-muted-foreground text-sm pointer-events-none"
                                 style={{ fontSize: '10px' }}
                             >
                                 {formatCurrency(node.value, currency)}

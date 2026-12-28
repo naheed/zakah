@@ -16,20 +16,21 @@
  */
 
 /**
- * CryptoService - Zero Knowledge Privacy Vault
+ * CryptoService - Privacy Vault
  * 
  * Client-side encryption using:
  * - jose: JWE encryption (AES-256-GCM)
  * - bip39: Recovery phrase generation
  * - PBES2-HS512+A256KW: Key wrapping with high iteration count
  * 
- * The server NEVER sees plaintext data or unencrypted keys.
+ * The server never gets readable data from here. By default it keeps the key, so that the person can open their
+ * data on every device. It has no key only if they chose to hold it with a recovery phrase (accountKey.ts).
  */
 
 import * as jose from 'jose';
 import { generateMnemonic, validateMnemonic } from '@scure/bip39';
 import { wordlist } from '@scure/bip39/wordlists/english.js';
-import { get, set, del } from 'idb-keyval';
+import { get, set, del, update } from 'idb-keyval';
 
 // Constants
 const DEK_STORAGE_KEY = 'zakat-vault-dek';
@@ -342,6 +343,16 @@ export class CryptoVault {
             return true;
         }
         return false;
+    }
+
+    /**
+     * Open with a key that only this browser has. Never the account's key, which must not stay after sign-out.
+     * The first tab to store a key wins, so that every tab reads the same data.
+     */
+    async openForDevice(): Promise<void> {
+        const created = new Uint8Array(await crypto.subtle.exportKey('raw', await generateDEK()));
+        await update<Uint8Array>(DEK_STORAGE_KEY, existing => existing ?? created);
+        await this.restoreFromCache();
     }
 
     /**

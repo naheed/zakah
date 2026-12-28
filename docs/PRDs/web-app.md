@@ -27,11 +27,11 @@ It also serves **scholars and community leaders** who want to inspect, compare, 
 
 ### R1. Three Entry Paths (Start However You Are Comfortable)
 - **Manual Guided Entry (Quick Estimate or Detailed Wizard):** Walk step-by-step through only the asset categories relevant to your household (progressive disclosure), or enter high-level totals for a fast estimate.
-- **Statement Upload (AI-Assisted Extraction):** Upload bank or brokerage statements to extract balances automatically. Raw files are discarded immediately; users review and confirm every extracted figure before it counts.
+- **Statement Upload (AI-Assisted Extraction):** Upload bank or brokerage statements to extract balances automatically. We do not keep raw files, and Google keeps them for 55 days to detect misuse; users review and confirm every extracted figure before it counts.
 - **Bank Sync (Read-Only):** Connect financial accounts to pull current balances and holdings — read-only access, never login credentials.
 
 ### R2. Transparent Multi-Methodology Calculation & Exploration
-- **Eight Official Methodologies:** Sheikh Joe Bradford (default), AMJA, Imam Tahir Anwar, Dr. Yusuf Al-Qaradawi, Hanafi, Shafi'i, Maliki, and Hanbali — switchable at any time via a persistent indicator.
+- **Nine Built-in Methodologies:** Sheikh Joe Bradford (default), AMJA, Imam Tahir Anwar, Dr. Yusuf Al-Qaradawi, Hanafi, Shafi'i, Maliki, Hanbali, and one for the UK based on NZF's published guidance — switchable at any time via a persistent indicator.
 - **Theory vs. Practice Explorer (`/methodology`):** Compare any two methodologies side-by-side — both scholarly principles and live calculated results on the canonical Ahmed Family case study.
 - **Live Daily Nisab:** Applies the Nisab standard (`gold` or `silver`) of the selected methodology using daily metal prices, with an option to override in Settings.
 
@@ -69,7 +69,7 @@ Every major product decision on `zakatflow.org` traces directly to the **"Even O
 
 - **No donation checkout or payment rails:** Users calculate and log their obligation here and donate directly to recipients or charities they choose.
 - **No "optimize for lowest Zakat" nudges:** Methodology comparisons never highlight a cheaper obligation as better.
-- **No storing uploaded PDFs or training AI on user finances:** Statements are extracted ephemerally and discarded.
+- **No storing uploaded PDFs or training AI on user finances:** We do not keep the file. Google Gemini (paid service) keeps it for 55 days to detect misuse, and does not train on it.
 - **No paywalls, premium tiers, or charity affiliate commissions.**
 
 ---
@@ -77,5 +77,5 @@ Every major product decision on `zakatflow.org` traces directly to the **"Even O
 ## Related Documents
 
 - **Master & Sibling PRDs:** [Canonical Master PRD](ZAKATFLOW_PRD.md) · [AI Assistants (MCP) Sub-PRD](mcp-ai-assistants.md) · [ZMCS Standard Sub-PRD](zmcs-standard.md)
-- **Methodology & Jurisprudence:** [ZMCS v1.2.0 Specification](../../apps/web/docs/ZMCS_SPECIFICATION.md) · [Zakat Jurisprudence](../../apps/web/docs/ZAKAT_JURISPRUDENCE.md) · [Contributing a Methodology](../../apps/web/docs/CONTRIBUTING_METHODOLOGY.md)
+- **Methodology & Jurisprudence:** [ZMCS v1.4.0 Specification](../../apps/web/docs/ZMCS_SPECIFICATION.md) · [Zakat Jurisprudence](../../apps/web/docs/ZAKAT_JURISPRUDENCE.md) · [Contributing a Methodology](../../apps/web/docs/CONTRIBUTING_METHODOLOGY.md)
 - **Engineering & Security:** [Engineering Design](../../apps/web/docs/ENGINEERING_DESIGN.md) · [Security Policy](../../apps/web/docs/SECURITY.md) · [Privacy Copy Framing](../../apps/web/docs/COPY_FRAMING.md)

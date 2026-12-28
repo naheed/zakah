@@ -15,39 +15,44 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import type { ZakatFormData } from "@zakatflow/core";
-
-type NumericField = {
-  [K in keyof ZakatFormData]-?: ZakatFormData[K] extends number ? K : never;
-}[keyof ZakatFormData];
+import { type Country, FUND_TYPES, type ZakatFormData, getAccounts } from "@zakatflow/core";
+import { getAccountField } from "./region";
+import { AmountField, getAmount, setAmount } from "./formAmounts";
 
 export interface SimpleModeInput {
   id: string;
   label: string;
   description?: string;
   /** The box shows the sum of these fields. Typing in it writes to the first and clears the rest. */
-  fields: readonly [NumericField, ...NumericField[]];
+  fields: readonly [AmountField, ...AmountField[]];
 }
 
 export const simpleModeInputs = {
   cash: [
     {
       id: 'cash',
-      label: 'Total Cash & Savings',
+      label: 'All your cash and savings',
+      description: 'Bank accounts, cash at home, payment apps',
       fields: ['checkingAccounts', 'savingsAccounts', 'cashOnHand', 'digitalWallets', 'foreignCurrency'],
     },
   ],
   investments: [
     {
       id: 'passive-investments',
-      label: 'Long-Term Stocks & Funds',
-      description: 'Stocks, index funds and ETFs you buy and hold',
-      fields: ['passiveInvestmentsValue', 'reitsValue'],
+      label: 'Shares and funds you keep long term',
+      description: 'Stocks, index funds and ETFs',
+      fields: ['passiveInvestmentsValue', 'investmentFunds.equity', 'investmentFunds.shariah', 'investmentFunds.property', 'investmentFunds.mixed', 'reitsValue'],
+    },
+    {
+      id: 'bonds',
+      label: 'Bonds and bond funds',
+      description: 'At what you would get back, without the interest',
+      fields: ['investmentFunds.fixed_income'],
     },
     {
       id: 'active-investments',
-      label: 'Active Trading',
-      description: 'Stocks you hold short-term to sell for a gain',
+      label: 'Shares you trade',
+      description: 'Held for a short time to sell for a gain',
       fields: ['activeInvestments'],
     },
     {
@@ -55,38 +60,54 @@ export const simpleModeInputs = {
       label: 'Crypto',
       fields: ['cryptoCurrency', 'cryptoTrading', 'stakedAssets', 'stakedRewardsVested', 'liquidityPoolValue'],
     },
-    {
-      id: 'retirement',
-      label: 'Retirement Accounts',
-      description: 'Vested 401(k) and IRA balances',
-      fields: ['fourOhOneKVestedBalance', 'traditionalIRABalance', 'rothIRAContributions', 'rothIRAEarnings'],
-    },
   ],
+  // One box per metal, because a method can use the gold nisab for people who own only gold
   metals: [
     {
-      id: 'investment-metals',
-      label: 'Gold & Silver Bullion',
-      description: 'Bars, coins and other metal held as an investment',
-      fields: ['goldInvestmentValue', 'silverInvestmentValue'],
+      id: 'investment-gold',
+      label: 'Gold coins and bars',
+      description: 'Also funds that hold gold',
+      fields: ['goldInvestmentValue', 'investmentFunds.gold'],
     },
     {
-      id: 'jewelry',
-      label: 'Gold & Silver Jewelry',
-      description: 'Jewelry you wear, at melt value. Some methodologies exempt it.',
-      fields: ['goldJewelryValue', 'silverJewelryValue'],
+      id: 'gold-jewelry',
+      label: 'Gold jewelry',
+      description: 'The value of the gold only. Some methods leave out jewelry you wear.',
+      fields: ['goldJewelryValue'],
+    },
+    {
+      id: 'investment-silver',
+      label: 'Silver coins and bars',
+      description: 'Also funds that hold silver',
+      fields: ['silverInvestmentValue'],
+    },
+    {
+      id: 'silver-jewelry',
+      label: 'Silver jewelry',
+      description: 'The value of the silver only. Some methods leave out jewelry you wear.',
+      fields: ['silverJewelryValue'],
     },
   ],
   debts: [
     {
       id: 'debts',
-      label: 'Total Debts Due Now',
+      label: 'All debts due now',
+      description: 'Credit cards, bills, this month\'s loan payments',
       fields: ['creditCardBalance', 'unpaidBills', 'monthlyLivingExpenses'],
     },
   ],
 } satisfies Record<string, SimpleModeInput[]>;
 
+/** One box for all retirement accounts of a country. Savings that are open, such as an HSA, are too different to add up with them. */
+export function getRetirementInput(country: Country): SimpleModeInput | undefined {
+  const accounts = getAccounts(country, 'locked', 'contributions', 'growth', 'fund_pension');
+  const [first, ...rest] = accounts.flatMap(account => account.kind === 'fund_pension' ? FUND_TYPES.map(type => `pensionFunds.${type}` as const) : [getAccountField(country, account)]);
+  const { label, help } = country.retirement.quick_estimate;
+  return first && { id: `retirement-${country.meta.code.toLowerCase()}`, label, description: help, fields: [first, ...rest] };
+}
+
 export function getSimpleModeValue(data: ZakatFormData, input: SimpleModeInput): number {
-  return input.fields.reduce((sum, field) => sum + (data[field] || 0), 0);
+  return input.fields.reduce((sum, field) => sum + getAmount(data, field), 0);
 }
 
 /**
@@ -105,7 +126,7 @@ export function getMissingCategoryFlags(data: ZakatFormData): Partial<ZakatFormD
 export function getSimpleModeUpdates(data: ZakatFormData, input: SimpleModeInput, value: number): Partial<ZakatFormData> {
   const updates: Partial<ZakatFormData> = {};
   input.fields.forEach((field, index) => {
-    updates[field] = index === 0 ? value : 0;
+    Object.assign(updates, setAmount({ ...data, ...updates }, field, index === 0 ? value : 0));
   });
   return { ...updates, ...getMissingCategoryFlags({ ...data, ...updates }) };
 }

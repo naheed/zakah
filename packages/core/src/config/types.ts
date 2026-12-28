@@ -44,8 +44,9 @@ export type MethodologyThresholds = z.infer<typeof ThresholdsSchema>;
  * - 'market_value': Classical view — rate applies to full market value.
  * - 'underlying_assets': Proxy view — rate estimates underlying zakatable company assets (for example, Sheikh Joe Bradford's 30%).
  * - 'income_only': Exploited-asset view — only dividends/income are zakatable, not principal (AMJA).
+ * - 'upon_sale': Nothing is due while held; the proceeds count once sold (Maliki, goods held until their price rises).
  */
-export type PassiveInvestmentTreatment = 'market_value' | 'underlying_assets' | 'income_only';
+export type PassiveInvestmentTreatment = 'market_value' | 'underlying_assets' | 'income_only' | 'upon_sale';
 
 /**
  * Retirement zakatability method.
@@ -61,3 +62,6 @@ export type PostThresholdMethod = 'net_accessible' | 'proxy_rate' | 'full';
  * Global debt deduction philosophy.
  */
 export type DebtMethod = 'full_deduction' | 'no_deduction' | '12_month_rule' | 'current_due_only';
+
+/** The reason for a rule, with its sources. */
+export type MethodologyGuidance = NonNullable<MethodologyThresholds['nisab']['guidance']>;

@@ -25,7 +25,7 @@
 import { formatCurrency, type ZakatFormData } from '@zakatflow/core';
 import { AssetLineItem, AccountType } from '@/types/assets';
 import type { ExtractionLineItem } from '@/hooks/useDocumentParsingV2';
-import { getCategoryFlags } from '@/lib/categoryFlags';
+import { getAmount, setAmount, type AmountField } from '@/lib/formAmounts';
 
 /**
  * Maps Plaid account subtype strings to our internal AccountType enum.
@@ -79,7 +79,7 @@ export function plaidSubtypeToAccountType(
  * roll up to a single wizard field regardless of individual asset class.
  * Shared between Plaid and PDF extraction flows.
  */
-export const ACCOUNT_TYPE_ZAKAT_FIELD_OVERRIDE: Partial<Record<AccountType, keyof ZakatFormData>> = {
+export const ACCOUNT_TYPE_ZAKAT_FIELD_OVERRIDE: Partial<Record<AccountType, AmountField>> = {
     'RETIREMENT_401K': 'fourOhOneKVestedBalance',
     'RETIREMENT_IRA': 'traditionalIRABalance',
     'ROTH_IRA': 'rothIRAContributions',
@@ -93,6 +93,24 @@ export const LINKED_DEBT_CATEGORY: Record<string, string> = {
     credit: 'LIABILITY_CREDIT_CARD',
     loan: 'LIABILITY_LOAN',
 };
+
+/** What a pension can hold, for the methods that count it by the type of fund */
+export const PENSION_CATEGORIES = {
+    PENSION_EQUITY: 'pensionFunds.equity',
+    PENSION_SHARIAH: 'pensionFunds.shariah',
+    PENSION_MIXED: 'pensionFunds.mixed',
+    PENSION_PROPERTY: 'pensionFunds.property',
+    PENSION_FIXED_INCOME: 'pensionFunds.fixed_income',
+} as const satisfies Record<string, AmountField>;
+
+/** The type of fund of something held in a pension. What is not clear counts as shares, as the page for pensions says. */
+export function getPensionCategory(category: string): string {
+    const id = category.toUpperCase();
+    if (id in PENSION_CATEGORIES || id.startsWith('LIABILITY')) return id;
+    const field = CATEGORY_TO_FIELDS[id];
+    if (field === 'investmentFunds.fixed_income' || id.startsWith('CASH') || field === 'savingsAccounts' || field === 'checkingAccounts') return 'PENSION_FIXED_INCOME';
+    return field === 'reitsValue' ? 'PENSION_PROPERTY' : 'PENSION_EQUITY';
+}
 
 const RETIREMENT_CONTAINERS: AccountType[] = ['RETIREMENT_401K', 'RETIREMENT_IRA', 'ROTH_IRA', 'HSA'];
 
@@ -114,7 +132,7 @@ export type QuestionContext =
  * Unified mapping from category IDs to ZakatFormData fields.
  * Category IDs match those in src/lib/assetCategories.ts and the Gemini prompt.
  */
-const CATEGORY_TO_FIELDS: Record<string, keyof ZakatFormData | null> = {
+const CATEGORY_TO_FIELDS: Record<string, AmountField | null> = {
     // Unified category IDs (primary)
     'CASH_CHECKING': 'checkingAccounts',
     'CASH_SAVINGS': 'savingsAccounts',
@@ -122,7 +140,7 @@ const CATEGORY_TO_FIELDS: Record<string, keyof ZakatFormData | null> = {
     'CASH_DIGITAL_WALLET': 'digitalWallets',
     'INVESTMENT_STOCK': 'passiveInvestmentsValue',
     'INVESTMENT_MUTUAL_FUND': 'passiveInvestmentsValue',
-    'INVESTMENT_BOND': 'passiveInvestmentsValue',
+    'INVESTMENT_BOND': 'investmentFunds.fixed_income',
     'INVESTMENT_ACTIVE': 'activeInvestments',
     'INVESTMENT_REIT': 'reitsValue',
     'INCOME_DIVIDEND': 'dividends',
@@ -130,6 +148,7 @@ const CATEGORY_TO_FIELDS: Record<string, keyof ZakatFormData | null> = {
     'RETIREMENT_IRA': 'traditionalIRABalance',
     'RETIREMENT_ROTH': 'rothIRAContributions',
     'RETIREMENT_HSA': 'hsaBalance',
+    ...PENSION_CATEGORIES,
     'CRYPTO': 'cryptoCurrency',
     'CRYPTO_STAKED': 'stakedAssets',
     'COMMODITY_GOLD': 'goldInvestmentValue',
@@ -142,7 +161,7 @@ const CATEGORY_TO_FIELDS: Record<string, keyof ZakatFormData | null> = {
 
     // Legacy category IDs (backward compat with old extractions)
     'INVESTMENT_EQUITY': 'passiveInvestmentsValue',
-    'INVESTMENT_FIXED_INCOME': 'passiveInvestmentsValue',
+    'INVESTMENT_FIXED_INCOME': 'investmentFunds.fixed_income',
     'INCOME_INTEREST': null,
     'EXPENSE_UTILITY': null,
     'EXPENSE_GROCERY': null,
@@ -161,8 +180,8 @@ const CATEGORY_TO_FIELDS: Record<string, keyof ZakatFormData | null> = {
     'ETF': 'passiveInvestmentsValue',
     'MUTUAL_FUNDS': 'passiveInvestmentsValue',
     'INDEX_FUNDS': 'passiveInvestmentsValue',
-    'BONDS': 'passiveInvestmentsValue',
-    'FIXED_INCOME': 'passiveInvestmentsValue',
+    'BONDS': 'investmentFunds.fixed_income',
+    'FIXED_INCOME': 'investmentFunds.fixed_income',
     'DIVIDENDS': 'dividends',
     'ACTIVE_TRADING': 'activeInvestments',
     'OPTIONS': 'activeInvestments',
@@ -221,6 +240,7 @@ const CONTEXT_TO_CATEGORIES: Record<QuestionContext, string[]> = {
         'RETIREMENT', '401K', 'IRA', 'ROTH_IRA', 'PENSION', 'HSA', '529',
     ],
     'retirement': [
+        ...Object.keys(PENSION_CATEGORIES),
         'RETIREMENT_401K', 'RETIREMENT_IRA', 'RETIREMENT_ROTH', 'RETIREMENT_HSA',
         'RETIREMENT', '401K', 'IRA', 'ROTH_IRA', 'PENSION', 'HSA', '529', '403B', '457',
         'INVESTMENT_STOCK', 'INVESTMENT_MUTUAL_FUND', 'INVESTMENT_BOND',
@@ -316,9 +336,10 @@ const extractedItem = (item: ExtractionLineItem): ImportedItem => ({
  * is unknown. Everything held inside a retirement account or HSA counts towards that account,
  * whatever it is invested in.
  */
-function fieldFor(category: string, accountType?: string): keyof ZakatFormData | null | undefined {
+function fieldFor(category: string, accountType?: string): AmountField | null | undefined {
     const id = category.toUpperCase();
     if (id === 'EXEMPT' || id === 'DEDUCTIBLE') return null;
+    if (accountType === 'PENSION') return CATEGORY_TO_FIELDS[getPensionCategory(id)];
     const container = RETIREMENT_CONTAINERS.includes(accountType as AccountType)
         ? ACCOUNT_TYPE_ZAKAT_FIELD_OVERRIDE[accountType as AccountType]
         : undefined;
@@ -327,14 +348,10 @@ function fieldFor(category: string, accountType?: string): keyof ZakatFormData |
 
 /** Sum categorized amounts into form fields. */
 function sumIntoFields(items: ImportedItem[], accountType?: string): Partial<ZakatFormData> {
-    const updates: Partial<Record<keyof ZakatFormData, number>> = {};
-
-    for (const { category, amount } of items) {
+    return items.reduce<Partial<ZakatFormData>>((updates, { category, amount }) => {
         const field = fieldFor(category, accountType);
-        if (field) updates[field] = (updates[field] ?? 0) + amount;
-    }
-
-    return updates as Partial<ZakatFormData>;
+        return field ? { ...updates, ...setAmount(updates, field, getAmount(updates, field) + amount) } : updates;
+    }, {});
 }
 
 /** Form fields filled by the line items of a saved account. */
@@ -350,44 +367,22 @@ export function mapExtractionToFormData(lineItems: ExtractionLineItem[], account
 const LOAN_BALANCE_NOTICE = "Loan balances aren't added for you. Enter your monthly payment in the debts step.";
 
 /** What the person still has to enter themselves, or undefined if nothing was left out unexpectedly. */
-function importNotice(items: ImportedItem[], accountType?: string): string | undefined {
+function importNotice(items: ImportedItem[], currency: string, accountType?: string): string | undefined {
     const unknown = items.filter(({ category, amount }) => amount && fieldFor(category, accountType) === undefined);
     const notices = [
         ...(unknown.length
-            ? [`Not added: ${unknown.map(({ description, category, amount }) => `${description || category} (${formatCurrency(amount)})`).join(', ')}. Enter it in the step it belongs to.`]
+            ? [`Not added: ${unknown.map(({ description, category, amount }) => `${description || category} (${formatCurrency(amount, currency)})`).join(', ')}. Enter it in the step it belongs to.`]
             : []),
         ...(items.some(({ category }) => ['LIABILITY_LOAN', 'LOAN'].includes(category.toUpperCase())) ? [LOAN_BALANCE_NOTICE] : []),
     ];
     return notices.join(' ') || undefined;
 }
 
-export const extractionNotice = (lineItems: ExtractionLineItem[], accountType?: string) =>
-    importNotice(lineItems.map(extractedItem), accountType);
+export const extractionNotice = (lineItems: ExtractionLineItem[], currency: string, accountType?: string) =>
+    importNotice(lineItems.map(extractedItem), currency, accountType);
 
-export const savedAccountNotice = (lineItems: AssetLineItem[], accountType?: string) =>
-    importNotice(lineItems.map(savedItem), accountType);
-
-/**
- * Merge imported account data into existing form data
- */
-export function mergeAccountIntoFormData(
-    currentFormData: ZakatFormData,
-    lineItems: AssetLineItem[],
-    accountType?: string
-): ZakatFormData {
-    const updates = mapLineItemsToFormData(lineItems, accountType);
-
-    const merged = { ...currentFormData };
-
-    for (const [key, value] of Object.entries(updates)) {
-        if (typeof value === 'number') {
-            const currentValue = (merged[key as keyof ZakatFormData] as number) || 0;
-            (merged as any)[key as keyof ZakatFormData] = currentValue + value;
-        }
-    }
-
-    return { ...merged, ...getCategoryFlags(updates) };
-}
+export const savedAccountNotice = (lineItems: AssetLineItem[], currency: string, accountType?: string) =>
+    importNotice(lineItems.map(savedItem), currency, accountType);
 
 /**
  * Get all form fields that would be updated by an account's line items
@@ -416,9 +411,9 @@ export function getAffectedQuestionLabels(lineItems: AssetLineItem[]): string[] 
     for (const field of fields) {
         if (['checkingAccounts', 'savingsAccounts', 'cashOnHand', 'digitalWallets'].includes(field)) {
             labels.add('Liquid Assets');
-        } else if (['passiveInvestmentsValue', 'activeInvestments', 'dividends', 'reitsValue'].includes(field)) {
+        } else if (['passiveInvestmentsValue', 'activeInvestments', 'dividends', 'reitsValue'].includes(field) || field.startsWith('investmentFunds.')) {
             labels.add('Investments');
-        } else if (['fourOhOneKVestedBalance', 'traditionalIRABalance', 'rothIRAContributions', 'hsaBalance'].includes(field)) {
+        } else if (['fourOhOneKVestedBalance', 'traditionalIRABalance', 'rothIRAContributions', 'hsaBalance'].includes(field) || field.startsWith('pensionFunds.')) {
             labels.add('Retirement');
         } else if (['cryptoCurrency', 'cryptoTrading', 'stakedAssets'].includes(field)) {
             labels.add('Crypto');

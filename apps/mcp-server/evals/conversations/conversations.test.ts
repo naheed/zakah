@@ -43,6 +43,13 @@ describe('corpus', () => {
         for (const test of CORPUS) expect(names).toEqual(expect.arrayContaining([...test.requiredTools, ...test.oneOfTools ?? [], ...test.forbiddenTools]));
     });
 
+    it("has every case that OpenAI's reviewers run, word for word", () => {
+        const manifest = JSON.parse(fs.readFileSync(new URL('../../../openai-plugin/package/plugin.json', import.meta.url), 'utf-8'));
+        const { positive, negative } = manifest.extensions['com.openai'].review.test_cases;
+        expect(CORPUS.filter((c) => c.id.startsWith('review-')).map((c) => c.opening))
+            .toEqual([...positive, ...negative].map((c: { prompt: string }) => c.prompt));
+    });
+
     it('can satisfy its own questions', () => {
         for (const test of CORPUS) {
             for (const topic of test.requiredQuestions ?? []) expect(test.allowedQuestions, test.id).toContain(topic);

@@ -128,9 +128,6 @@ function changedAnswers(before: Review, after: Review): string[] {
     });
 }
 
-const nisabBasis = ({ madhab, nisabStandard }: EstimateBasis) =>
-    nisabStandard ?? ZAKAT_PRESETS[madhab].thresholds.nisab.default_standard;
-
 /** Compares two estimates that the server calculated itself. Every cause is listed, never ranked. */
 export function explainChange(before: EstimateBasis, after: EstimateBasis): Change {
     const from = evaluate(before), to = evaluate(after);
@@ -146,13 +143,17 @@ export function explainChange(before: EstimateBasis, after: EstimateBasis): Chan
     if (before.input.bad_debt_recovered && after.input.bad_debt_recovered && years(before) !== years(after)) {
         changed.push(`Years the repaid debt was owed: ${years(before)} to ${years(after)}`);
     }
+    const growth = ({ input }: EstimateBasis) => input.plan_529_growth === undefined ? 'not given' : formatEntry({ value: input.plan_529_growth, unit: 'usd' });
+    if (before.input.plan_529_balance && after.input.plan_529_balance && growth(before) !== growth(after)) {
+        changed.push(`Growth in the 529 plan: ${growth(before)} to ${growth(after)}`);
+    }
     if (before.madhab !== after.madhab) {
         changed.push(`Method: ${ZAKAT_PRESETS[before.madhab].meta.name} to ${ZAKAT_PRESETS[after.madhab].meta.name}`);
     }
     // A method brings its own default basis, which is part of the method change.
-    if (nisabBasis(before) !== nisabBasis(after)
+    if (from.nisabStandard !== to.nisabStandard
         && (before.madhab === after.madhab || before.nisabStandard || after.nisabStandard)) {
-        changed.push(`Nisab basis: ${nisabBasis(before)} to ${nisabBasis(after)}`);
+        changed.push(`Nisab basis: ${from.nisabStandard} to ${to.nisabStandard}`);
     }
 
     const notes: string[] = [];

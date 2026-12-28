@@ -100,6 +100,8 @@ serve(async (req: Request) => {
         // Shares that the user made, and shares that others made with the user, which hold the user's email
         await run("delete shares", supabaseAdmin.from("zakat_calculation_shares").delete().eq("owner_id", user.id));
         await run("delete received shares", supabaseAdmin.from("zakat_calculation_shares").delete().eq("shared_with_user_id", user.id));
+        // The id is empty when the report was shared after the user signed up
+        if (user.email) await run("delete received shares", supabaseAdmin.from("zakat_calculation_shares").delete().eq("shared_with_email", user.email.toLowerCase()));
         await run("delete zakat_calculations", supabaseAdmin.from("zakat_calculations").delete().eq("user_id", user.id));
 
         // Anonymized usage records and referral counts stay. Remove what could lead from them to the user:

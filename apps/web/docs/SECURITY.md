@@ -42,7 +42,7 @@ ZakatFlow is designed with a **zero-trust, secrets-never-in-code** architecture:
 | Zone | Data Type | Storage | Encryption | Access |
 | :--- | :--- | :--- | :--- | :--- |
 | **Guest Vault** | Asset values, PII | `localStorage` | AES-256-GCM (Client-Side) | Device Only |
-| **Cloud (User)** | Asset values, calculations, Plaid metadata | Postgres | TLS (Transit) + RLS + **Two-tier user-key encryption** (Managed Key or Sovereign zero-knowledge) | Authenticated User Only (client decrypts) |
+| **Cloud (User)** | Asset values, calculations, Plaid metadata, donations | Postgres | TLS (Transit) + RLS + **Two-tier user-key encryption** (Managed Key or Sovereign zero-knowledge) | Authenticated User Only (client decrypts) |
 | **Secure Enclave** | Plaid access tokens | Postgres | AES-256-GCM (per-user PBKDF2 key, Server-Side) | Edge Function Only |
 
 ---
@@ -82,6 +82,7 @@ All sensitive secrets are managed through **Supabase Secrets** (edge function en
 | Secret | Purpose | Source |
 | :--- | :--- | :--- |
 | `GEMINI_API_KEY` | AI document parsing | [Google AI Studio](https://aistudio.google.com/) |
+| `DOCUMENT_READS_PER_DAY` | Most documents that the AI reads in a day, for everyone together (optional) | Your choice. 1000 if you leave it out |
 | `PLAID_CLIENT_ID` | Bank connections | [Plaid Dashboard](https://dashboard.plaid.com/) |
 | `PLAID_SECRET` | Bank connections | [Plaid Dashboard](https://dashboard.plaid.com/) |
 | `PLAID_ENV` | Plaid environment | `sandbox`, `development`, or `production` |
@@ -117,18 +118,28 @@ Plaid `access_tokens` allow withdrawal of data and are treated as critical secre
 - **Algorithm:** AES-256-GCM with PBKDF2 key derivation (100,000 iterations)
 - **Decryption:** Occurs strictly within the `plaid-exchange-token` and `delete-account` Edge Functions. The database administrator cannot read tokens without the runtime env var
 
-### 6.5 Plaid Table Data (User-Key / Client-Side)
+### 6.5 Saved Assets, Bank Data and Donations (Client-Side)
 
-Plaid account and holding metadata (account names, balances, holding details) are encrypted with the **user’s client-held symmetric key** (same model as `zakat_calculations`):
+The browser encrypts these rows with the account's key before it saves them. In Managed Mode, the key is in `user_profiles.managed_key` under Row Level Security, so someone with full access to the database could read the data. In Sovereign Mode, they could not. See [Encryption of Saved Assets, Bank Data and Donations](PLAID_USER_KEY_ENCRYPTION.md).
 
-- **Storage:** `plaid_accounts.encrypted_payload`, `plaid_holdings.encrypted_payload` (and optionally `plaid_items.encrypted_metadata`). Plaintext columns are retained for legacy rows and for join keys (`account_id`, `security_id`, `plaid_item_id`).
-- **Flow:** After the edge function exchanges the Plaid token, it stores only the encrypted access token and item id; it returns accounts and holdings to the client. The client encrypts each payload with the user’s key and inserts rows. The server never sees the user’s key or plaintext account/holding data.
-- **Reading:** Any client that reads these tables must decrypt `encrypted_payload` (or `encrypted_metadata`) when present; if null, fall back to legacy plaintext columns for backward compatibility.
-- **Reference:** See `docs/PLAID_USER_KEY_ENCRYPTION.md` for full design and flow
+### 6.6 Shared Reports (Client-Side)
 
-### 6.6 Application Secrets
+A share in `zakat_calculation_shares` holds a copy of one report, encrypted with its own AES-256-GCM key.
 
-API keys (e.g., `PLAID_SECRET`, `SUPABASE_SERVICE_ROLE`) are managed exclusively via environment variables. Secrets are never committed to version control.
+- **Key:** Only in the link that the owner sends, after the `#`, which browsers don't send to a server. A script at the top of `index.html` moves it to `localStorage` before other scripts load. The owner's copy of the key is in `encrypted_symmetric_key`, locked with the key that encrypts their reports
+- **Access:** Row Level Security returns the row only to the owner and to the recipient's confirmed email address. Recipients can read and remove a share, not change it. Owners can change only the encrypted copy and its locked key
+- **Code:** `src/lib/reportShares.ts`
+
+### 6.7 Report Links from AI Assistants
+
+A link holds the report itself, encrypted with its own AES-256-GCM key. We store neither.
+
+- **Key:** The `report-link` function derives it from the link's public point and the private key of the day the link was made (X25519, HKDF-SHA256). It never receives the encrypted report
+- **Expiry:** 90 days. The function refuses older links and deletes their private key, so they can't be decrypted afterwards
+- **Turning off:** Everyone who has a link can turn it off
+- **Access:** `report_link_keys` and `report_links_off` have Row Level Security without policies, so only the function's service role can use them
+- **Limits:** Having the link is enough to open it until then.
+- **Code:** `src/lib/reportLink.ts`, `supabase/functions/_shared/reportLinks.ts` and `apps/mcp-server/src/link_keys.ts`. See [MCP server architecture](../../../docs/architecture/MCP_SERVER.md#report-links)
 
 ---
 
@@ -168,9 +179,9 @@ ZakatFlow adheres to the principle of **Data Minimization**. We collect only the
 | Data Domain | Specific Data | Retention Period | Rationale |
 | :--- | :--- | :--- | :--- |
 | **User Identity** | Name, email, OAuth ID | Duration of account | Required for authentication |
-| **Banking Connectivity** | Plaid access tokens, item IDs | Duration of account | Tokens allow ongoing balance fetching |
+| **Banking Connectivity** | Plaid access tokens, item IDs | Seconds for new links. Duration of account for older ones | Balances are read once, then the connection is ended |
 | **Financial Records** | Transactions, asset valuations | Duration of account | Required for year-over-year comparison |
-| **Raw Documents** | Uploaded PDFs/images | Not retained | Processed in memory by AI, typically for seconds, then discarded. Logs keep only the document and account type, the number of amounts and their total to the nearest $1,000 |
+| **Raw Documents** | Uploaded PDFs/images | Not retained by us. 55 days at Google | Google Gemini reads them, and keeps prompts and answers to detect misuse. Logs keep only the document and account type, the number of amounts and their total to the nearest $1,000 |
 | **Audit Logs** | API logs, access logs | 1 year | Security auditing and forensics |
 
 ### 8.2 Deletion Protocols

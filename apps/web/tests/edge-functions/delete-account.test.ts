@@ -42,6 +42,16 @@ describe("deleting an account", () => {
     expect(fn.db.deletedUsers).toEqual([ME]);
   });
 
+  it("deletes a report that was shared with the person after they signed up, which has only their email address", async () => {
+    fn.db.users["my-token"] = { id: ME, email: "Me@example.com" };
+    fn.db.tables.zakat_calculation_shares = [
+      { owner_id: OTHER, shared_with_user_id: null, shared_with_email: "me@example.com" },
+      { owner_id: OTHER, shared_with_user_id: null, shared_with_email: "someone@example.com" },
+    ];
+    expect((await fn.send({}, { headers })).status).toBe(200);
+    expect(fn.db.rows("zakat_calculation_shares").map(row => row.shared_with_email)).toEqual(["someone@example.com"]);
+  });
+
   it("keeps every anonymized usage record and total", async () => {
     const kept = {
       zakat_anonymous_events: [{ session_hash: "a".repeat(64), event_date: "2026-03-15", total_assets: 123_000, zakat_due: 3_100, source: "web" }],
@@ -85,7 +95,8 @@ describe("deleting an account", () => {
 
     const invite = await loadFunction("generate-referral-code");
     invite.db.tables.referral_aggregates = fn.db.rows("referral_aggregates");
-    const { code } = await (await invite.send({ sessionHash: session, userId: "user-new" })).json();
+    invite.db.users["new-token"] = { id: "user-new" };
+    const { code } = await (await invite.send({ sessionHash: session }, { headers: { authorization: "Bearer new-token" } })).json();
     expect(code).toMatch(/^[a-z0-9]{8}$/);
     expect(invite.db.rows("referral_aggregates")).toEqual([
       expect.objectContaining({ referrer_user_id: null, total_referrals: 6 }),

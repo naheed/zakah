@@ -15,32 +15,23 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { useState, useEffect } from 'react';
-import { CalendarBlank, ArrowsClockwise, Check, Info } from '@phosphor-icons/react';
-import { Button } from '@/components/ui/button';
+import { useId, useState } from 'react';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { cn } from '@/lib/utils';
+import { addZakatYears, formatDay } from '@/lib/zakatYear';
 import { CalendarType } from '@/types/donations';
-import { toHijri, fromHijri, formatHijri, HIJRI_MONTHS, getDaysInHijriMonth } from '@zakatflow/core';
+import { toHijri, fromHijri, parseDay, toDay, HIJRI_MONTHS, getDaysInHijriMonth } from '@zakatflow/core';
 
 interface HawlDatePickerProps {
-    /** Current Hawl start date (ISO string) */
+    /** The first day, such as 2026-03-01 */
     value?: string;
-    /** Calendar type */
     calendarType?: CalendarType;
-    /** Called when date or calendar type changes */
     onChange: (date: string, calendarType: CalendarType) => void;
-    /** Compact mode for inline display */
-    compact?: boolean;
-    /** Show the "days remaining" calculation */
-    showCountdown?: boolean;
-    className?: string;
 }
 
 function HijriDateInput({ value, onChange }: { value: string, onChange: (date: string) => void }) {
-    const date = new Date(value);
+    const date = parseDay(value);
     const hijri = toHijri(date);
 
     const currentYear = hijri.year;
@@ -54,11 +45,7 @@ function HijriDateInput({ value, onChange }: { value: string, onChange: (date: s
     const updateDate = (d: number, m: number, y: number) => {
         try {
             const newGregorian = fromHijri(d, m, y);
-            // Adjust for timezone offset to keep date string consistent "YYYY-MM-DD"
-            // The fromHijri returns a date at 00:00 local time usually
-            // We want ISO YYYY-MM-DD part
-            const isoDate = newGregorian.toLocaleDateString('en-CA'); // 'en-CA' is YYYY-MM-DD
-            onChange(isoDate);
+            onChange(toDay(newGregorian));
         } catch (e) {
             console.error("Invalid Hijri Date", e);
         }
@@ -71,7 +58,7 @@ function HijriDateInput({ value, onChange }: { value: string, onChange: (date: s
                 value={hijri.day.toString()}
                 onValueChange={(v) => updateDate(parseInt(v), hijri.month, hijri.year)}
             >
-                <SelectTrigger className="w-[70px]">
+                <SelectTrigger aria-label="Day" className="h-12 w-20">
                     <SelectValue placeholder="Day" />
                 </SelectTrigger>
                 <SelectContent>
@@ -86,7 +73,7 @@ function HijriDateInput({ value, onChange }: { value: string, onChange: (date: s
                 value={hijri.month.toString()}
                 onValueChange={(v) => updateDate(hijri.day, parseInt(v), hijri.year)}
             >
-                <SelectTrigger className="flex-1">
+                <SelectTrigger aria-label="Month" className="h-12 flex-1">
                     <SelectValue placeholder="Month" />
                 </SelectTrigger>
                 <SelectContent>
@@ -101,7 +88,7 @@ function HijriDateInput({ value, onChange }: { value: string, onChange: (date: s
                 value={hijri.year.toString()}
                 onValueChange={(v) => updateDate(hijri.day, hijri.month, parseInt(v))}
             >
-                <SelectTrigger className="w-[90px]">
+                <SelectTrigger aria-label="Year" className="h-12 w-28">
                     <SelectValue placeholder="Year" />
                 </SelectTrigger>
                 <SelectContent>
@@ -114,174 +101,39 @@ function HijriDateInput({ value, onChange }: { value: string, onChange: (date: s
     );
 }
 
-/**
- * Calculate days remaining until next Hawl
- */
-function calculateDaysRemaining(hawlStart: string): number {
-    const start = new Date(hawlStart);
-    const now = new Date();
+const CALENDARS: [CalendarType, string][] = [['gregorian', 'Gregorian'], ['hijri', 'Hijri']];
 
-    // Calculate the end of the current Hawl year
-    const hawlEnd = new Date(start);
-    hawlEnd.setFullYear(hawlEnd.getFullYear() + 1);
+/** The day a Zakat year starts, in either calendar, and when the Zakat for it is due */
+export function HawlDatePicker({ value, calendarType = 'gregorian', onChange }: HawlDatePickerProps) {
+    const id = useId();
+    const [day, setDay] = useState(value || toDay());
 
-    // If we're past the end, calculate for next year
-    if (now > hawlEnd) {
-        hawlEnd.setFullYear(hawlEnd.getFullYear() + 1);
-    }
-
-    const diffMs = hawlEnd.getTime() - now.getTime();
-    return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
-}
-
-/**
- * HawlDatePicker - Set your Zakat year start date
- * 
- * Material 3 Expressive design with:
- * - Gregorian ↔ Hijri toggle
- * - Days remaining countdown
- * - Inline and modal modes
- */
-export function HawlDatePicker({
-    value,
-    calendarType = 'gregorian',
-    onChange,
-    compact = false,
-    showCountdown = true,
-    className,
-}: HawlDatePickerProps) {
-    const [selectedDate, setSelectedDate] = useState(value || new Date().toISOString().split('T')[0]);
-    const [activeCalendar, setActiveCalendar] = useState<CalendarType>(calendarType);
-
-    // Update when props change
-    useEffect(() => {
-        if (value) setSelectedDate(value);
-        setActiveCalendar(calendarType);
-    }, [value, calendarType]);
-
-    const daysRemaining = calculateDaysRemaining(selectedDate);
-
-    const handleDateChange = (newDate: string) => {
-        setSelectedDate(newDate);
-        onChange(newDate, activeCalendar);
+    const choose = (newDay: string, calendar: CalendarType) => {
+        if (!newDay) return; // The browser's date box can be emptied
+        setDay(newDay);
+        onChange(newDay, calendar);
     };
-
-    const handleCalendarToggle = (type: CalendarType) => {
-        setActiveCalendar(type);
-        onChange(selectedDate, type);
-    };
-
-    // Compact inline display
-    if (compact) {
-        return (
-            <div className={cn("flex items-center gap-2 text-sm", className)}>
-                <CalendarBlank className="w-4 h-4 text-muted-foreground" />
-                <span className="text-muted-foreground">
-                    Hawl: {activeCalendar === 'hijri' ? formatHijri(selectedDate) : new Date(selectedDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                </span>
-                {showCountdown && (
-                    <span className="text-xs text-primary font-medium">
-                        ({daysRemaining}d left)
-                    </span>
-                )}
-            </div>
-        );
-    }
 
     return (
-        <div className={cn("space-y-4", className)}>
-            {/* Header */}
-            <div className="space-y-1">
-                <Label className="text-sm font-medium">Your Hawl Start Date</Label>
-                <p className="text-xs text-muted-foreground">
-                    The date you first became eligible to pay Zakat (owned nisab for a lunar year)
-                </p>
-            </div>
-
-            {/* Calendar Type Toggle */}
-            <div className="flex items-center gap-2 p-1 bg-muted rounded-lg w-fit">
-                <button
-                    type="button"
-                    onClick={() => handleCalendarToggle('gregorian')}
-                    className={cn(
-                        "px-3 py-1.5 text-sm font-medium rounded-md transition-all",
-                        activeCalendar === 'gregorian'
-                            ? "bg-background text-foreground shadow-sm"
-                            : "text-muted-foreground hover:text-foreground"
-                    )}
-                >
-                    Gregorian
-                </button>
-                <button
-                    type="button"
-                    onClick={() => handleCalendarToggle('hijri')}
-                    className={cn(
-                        "px-3 py-1.5 text-sm font-medium rounded-md transition-all",
-                        activeCalendar === 'hijri'
-                            ? "bg-background text-foreground shadow-sm"
-                            : "text-muted-foreground hover:text-foreground"
-                    )}
-                >
-                    Hijri
-                </button>
-            </div>
-
-            {/* Date Input */}
-            <div className="space-y-2">
-                <div className="relative">
-                    {activeCalendar === 'gregorian' ? (
-                        <>
-                            <CalendarBlank className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                            <Input
-                                type="date"
-                                value={selectedDate}
-                                onChange={(e) => handleDateChange(e.target.value)}
-                                className="pl-10"
-                            />
-                            {/* Hijri Preview */}
-                            <div className="flex items-center gap-2 text-xs text-muted-foreground mt-2">
-                                <ArrowsClockwise className="w-3 h-3" />
-                                <span>≈ {formatHijri(selectedDate)}</span>
-                            </div>
-                        </>
-                    ) : (
-                        <HijriDateInput value={selectedDate} onChange={handleDateChange} />
-                    )}
-                </div>
-            </div>
-
-            {/* Countdown */}
-            {showCountdown && (
-                <div className={cn(
-                    "flex items-center gap-3 p-3 rounded-lg",
-                    daysRemaining <= 30 ? "bg-amber-50 dark:bg-amber-950/20" : "bg-primary/5"
-                )}>
-                    <div className={cn(
-                        "w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg",
-                        daysRemaining <= 30
-                            ? "bg-amber-100 dark:bg-amber-900 text-amber-700 dark:text-amber-300"
-                            : "bg-primary/10 text-primary"
-                    )}>
-                        {daysRemaining}
-                    </div>
-                    <div>
-                        <p className="font-medium text-foreground text-sm">days until your next Zakat is due</p>
-                        <p className="text-xs text-muted-foreground">
-                            Hawl ends {new Date(new Date(selectedDate).setFullYear(new Date(selectedDate).getFullYear() + 1)).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
-                        </p>
-                    </div>
-                </div>
-            )}
-
-            {/* Info */}
-            <div className="flex items-start gap-2 text-xs text-muted-foreground">
-                <Info className="w-3 h-3 mt-0.5 shrink-0" />
-                <span>
-                    {activeCalendar === 'hijri'
-                        ? "Note: Hijri dates may vary by ±1 day based on moon sighting. We use the Umm al-Qura approximate."
-                        : "If unsure, use the date you first started earning income or the start of Ramadan."}
-                </span>
-            </div>
+        <div className="space-y-4">
+            <RadioGroup
+                aria-label="Calendar"
+                value={calendarType}
+                onValueChange={(calendar) => choose(day, calendar as CalendarType)}
+                className="flex gap-6"
+            >
+                {CALENDARS.map(([calendar, label]) => (
+                    <label key={calendar} htmlFor={`${id}-${calendar}`} className="flex min-h-11 cursor-pointer items-center gap-2">
+                        <RadioGroupItem id={`${id}-${calendar}`} value={calendar} /> {label}
+                    </label>
+                ))}
+            </RadioGroup>
+            {calendarType === 'gregorian'
+                ? <Input type="date" aria-label="First day" value={day} onChange={(e) => choose(e.target.value, calendarType)} className="h-12" />
+                : <HijriDateInput value={day} onChange={(newDay) => choose(newDay, calendarType)} />}
+            <p className="text-muted-foreground">
+                Zakat for this year is due on {formatDay(addZakatYears(day, 1, calendarType), calendarType)}.
+            </p>
         </div>
     );
 }

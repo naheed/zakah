@@ -16,15 +16,26 @@
  */
 
 import { z } from "zod";
-import { defaultFormData, ZAKAT_PRESETS, ZakatFormData } from "@zakatflow/core";
+import { DEFAULT_COUNTRY, defaultFormData, getPassiveRate, ZAKAT_PRESETS, ZakatFormData, RELEASES } from "@zakatflow/core";
 import { type MetalPrices, perGram } from "../prices.js";
 
-export const MADHAB_IDS = ['bradford', 'hanafi', 'shafii', 'maliki', 'hanbali', 'amja', 'qaradawi', 'tahir_anwar'] as const;
+/**
+ * The methods this server offers, from config/releases.json in the core package. uk_nzf is on the
+ * website only: the server takes US dollars and US accounts, and its app review covers these eight.
+ * Every tool must list methods from here, not from ZAKAT_PRESETS.
+ */
+export const MADHAB_IDS = RELEASES.chat_apps;
 
 const methodsWhere = (counted: boolean) =>
     MADHAB_IDS.filter((id) => ZAKAT_PRESETS[id].assets.precious_metals.jewelry.zakatable === counted).join(', ');
 /** Built from the presets, so it always names every method and cannot disagree with the result. */
 const WORN_JEWELRY_RULE = `Counted in full by ${methodsWhere(true)}. Not counted by ${methodsWhere(false)}.`;
+
+const percent = (rate: number) => `${Math.round(rate * 100)}%`;
+const { bradford: { assets: BRADFORD } } = ZAKAT_PRESETS;
+
+const methodsCounting529 = (rule: string) => MADHAB_IDS.filter((id) => ZAKAT_PRESETS[id].assets.education_savings?.zakatability === rule).join(', ');
+const GROWTH_PENALTY = percent(DEFAULT_COUNTRY.education_savings?.law.growth_penalty_rate ?? 0);
 
 /**
  * The amounts a user can report. calculate_zakat and compare_madhabs both build their input
@@ -48,13 +59,13 @@ export const financialFields = {
     crypto_trading: z.number().nonnegative().optional().describe("Value of altcoins, meme coins, NFTs held for active trading. 100% zakatable."),
     staked_assets: z.number().nonnegative().optional().describe("Principal value of staked crypto (e.g., staked ETH). Zakatable at market value."),
     staked_rewards: z.number().nonnegative().optional().describe("Vested staking rewards that can be claimed. Zakatable when vested."),
-    liquidity_pool: z.number().nonnegative().optional().describe("Current redeemable value of liquidity pool positions (e.g., Uniswap LP tokens; 100% in most methodologies, 0% principal while held under Bradford where only yield/sale proceeds are zakatable)."),
+    liquidity_pool: z.number().nonnegative().optional().describe(`Current redeemable value of liquidity pool positions (e.g., Uniswap LP tokens; 100% in most methodologies, ${percent(BRADFORD.crypto.liquidity_pool_rate ?? 1)} principal while held under Bradford where only yield/sale proceeds are zakatable).`),
 
     // ─── Investments ─────────────────────────────────────────
-    stocks: z.number().nonnegative().optional().describe("Value of stocks, index funds, ETFs, mutual funds, or other equity investments HELD LONG TERM. Bonds and bond funds belong in bonds, and funds that hold gold in gold_value. Unspecified stocks or investments may belong here, in active_trading or partly in each. Only the user knows which. This is the most common investment type. Subject to methodology-specific rates (e.g., Bradford 30%, Hanafi 100%)."),
+    stocks: z.number().nonnegative().optional().describe(`Value of stocks, index funds, ETFs, mutual funds, or other equity investments HELD LONG TERM. Bonds and bond funds belong in bonds, and funds that hold gold in gold_value. Unspecified stocks or investments may belong here, in active_trading or partly in each. Only the user knows which. This is the most common investment type. Subject to methodology-specific rates (e.g., Bradford ${percent(getPassiveRate(ZAKAT_PRESETS.bradford))}, Hanafi ${percent(getPassiveRate(ZAKAT_PRESETS.hanafi))}).`),
     bonds: z.number().nonnegative().optional().describe("Principal of bonds, Treasuries and bond funds, without the interest. 100% zakatable, unlike stocks. An amount counted here is not also in stocks."),
     active_trading: z.number().nonnegative().optional().describe("Value of day-trading portfolios or short-term speculative investments. 100% zakatable. An amount counted here is not also in stocks."),
-    reits: z.number().nonnegative().optional().describe("Value of equity REIT investments (avoid mortgage REITs). Treated like passive stock investments."),
+    reits: z.number().nonnegative().optional().describe("Value of equity REIT investments (avoid mortgage REITs). Each methodology has its own share for REITs."),
     dividends: z.number().nonnegative().optional().describe("Dividends received and still held. They are added to cash, so cash must exclude any amount entered here. May require purification if from non-halal sources."),
 
     // ─── Retirement ──────────────────────────────────────────
@@ -64,8 +75,10 @@ export const financialFields = {
     traditional_ira: z.number().nonnegative().optional().describe("Traditional IRA vested balance."),
     four_oh_one_k: z.number().nonnegative().optional().describe("401(k) vested balance (employer-matched portion that has vested)."),
     hsa_balance: z.number().nonnegative().optional().describe("Health Savings Account balance. Zakatable if accessible."),
+    plan_529_balance: z.number().nonnegative().optional().describe(`Full balance of 529 college savings plans that the user owns, including the growth. A custodial 529 that legally belongs to a child is not included. It is separate from stocks and retirement balances. Counted in full by ${methodsCounting529('full')}. Counted after estimated tax and penalty on the growth by ${methodsCounting529('net_accessible')}. Not counted while it stays in the plan by ${methodsCounting529('deferred_upon_access')}.`),
+    plan_529_growth: z.number().nonnegative().optional().describe(`The part of plan_529_balance that is growth, above what was put in. It is never more than the balance and is not added to it. It only changes the result for ${methodsCounting529('net_accessible')}, which take ${percent(defaultFormData.estimatedTaxRate)} estimated tax and the ${GROWTH_PENALTY} penalty off the growth. Omit it if unknown. The full balance then counts with those methods, and the result says so.`),
     over_59_half: z.boolean().optional().describe("Whether the user is 59½ or older. Needed when there is a 401(k) or IRA balance, because penalty-free access changes the rules. Ask only \"Are you under 59½, or not?\". Never ask for an exact age or date of birth. Omit it if the user prefers not to say. Under 59½ is then assumed."),
-    first_retirement_access_year: z.boolean().optional().describe("True only if this is the user's first Zakat year since their 401(k)/IRA became penalty-free (usually the year they turn 59½). Bradford assesses the full after-tax balance once that year, then 30% yearly. Ask before setting it. Tax is estimated at 25%."),
+    first_retirement_access_year: z.boolean().optional().describe(`True only if this is the user's first Zakat year since their 401(k)/IRA became penalty-free (usually the year they turn 59½). Bradford assesses the full after-tax balance once that year, then ${percent(BRADFORD.retirement.post_threshold_rate ?? 1)} yearly. Ask before setting it. Tax is estimated at ${percent(defaultFormData.estimatedTaxRate)}.`),
 
     // ─── Trusts ──────────────────────────────────────────────
     revocable_trust: z.number().nonnegative().optional().describe("Value of revocable (living) trusts. Grantor retains control — zakatable."),
@@ -95,7 +108,7 @@ export const financialFields = {
     monthly_mortgage: z.number().nonnegative().optional().describe("ONE month's payment for the primary residence mortgage. The calculator multiplies it by 12 where the methodology allows that."),
     student_loans: z.number().nonnegative().optional().describe("ONE month's student loan payment, never the total balance or a yearly sum. Some methodologies deduct 12 of these payments, and the calculator multiplies for you."),
     property_tax: z.number().nonnegative().optional().describe("Property tax payments due."),
-    living_expenses: z.number().nonnegative().optional().describe("ONE month of basic living expenses. The calculator multiplies it by 12 where the methodology allows that."),
+    living_expenses: z.number().nonnegative().optional().describe("ONE month of basic living expenses. Each methodology decides whether it is deducted."),
 };
 
 const financialSchema = z.object(financialFields);
@@ -103,6 +116,9 @@ export type FinancialInput = z.infer<typeof financialSchema>;
 
 /** Names two overlapping amounts, if both were sent. Counting only one would silently understate Zakat. */
 export function findConflict(input: FinancialInput, retirementTotalField = 'retirement_total'): string | null {
+    if ((input.plan_529_growth || 0) > (input.plan_529_balance || 0)) {
+        return 'plan_529_growth is the part of plan_529_balance that is growth, so it cannot be more than plan_529_balance. Send the full balance in plan_529_balance.';
+    }
     const detailedRetirement = (input.roth_ira_contributions || 0) + (input.roth_ira_earnings || 0) + (input.traditional_ira || 0) + (input.four_oh_one_k || 0);
     const conflict =
         input.gold_value && input.gold_grams ? 'gold_value or gold_grams'
@@ -152,7 +168,7 @@ export const UNDER_59_HALF_ASSUMED =
 
 /** Whether a method treats retirement accounts differently from 59½. A method that counts the full balance doesn't. */
 const dependsOnAge = (madhab: string) =>
-    ['net_accessible', 'conditional_age'].includes((ZAKAT_PRESETS[madhab] ?? ZAKAT_PRESETS.bradford).assets.retirement.zakatability);
+    ['net_accessible', 'conditional_age'].includes(ZAKAT_PRESETS[madhab].assets.retirement.zakatability);
 
 /**
  * Tells the model that a retirement balance was assessed without knowing which side of 59½ the user is on.
@@ -206,6 +222,8 @@ export function toFormData(
         rothIRAEarnings: input.roth_ira_earnings || 0,
         traditionalIRABalance: input.traditional_ira || 0,
         hsaBalance: input.hsa_balance || 0,
+        educationSavings: input.plan_529_balance || 0,
+        ...(input.plan_529_growth !== undefined && { educationSavingsGrowth: input.plan_529_growth }),
         ...retirementAccess(input),
 
         // Trusts

@@ -29,11 +29,11 @@ export const reviewSchema = z.object({
 });
 
 export type Review = z.infer<typeof reviewSchema>;
-type AmountField = Exclude<keyof FinancialInput, 'over_59_half' | 'first_retirement_access_year' | 'gold_karat' | 'bad_debt_years'>;
+type AmountField = Exclude<keyof FinancialInput, 'over_59_half' | 'first_retirement_access_year' | 'gold_karat' | 'bad_debt_years' | 'plan_529_growth'>;
 
 const QUALIFIERS = ['over_59_half', 'first_retirement_access_year'] as const;
 const AMOUNT_FIELDS = Object.keys(financialFields)
-    .filter(field => field !== 'gold_karat' && field !== 'bad_debt_years' && !(QUALIFIERS as readonly string[]).includes(field)) as AmountField[];
+    .filter(field => field !== 'gold_karat' && field !== 'bad_debt_years' && field !== 'plan_529_growth' && !(QUALIFIERS as readonly string[]).includes(field)) as AmountField[];
 const DEDUCTIONS = new Set<AmountField>([
     'loans', 'unpaid_bills', 'monthly_mortgage', 'student_loans', 'property_tax', 'living_expenses',
 ]);
@@ -50,7 +50,8 @@ export function reviewInputs(input: FinancialInput, methodologyBasis?: Review['m
         const item: Review['inputs'][number] = {
             id,
             label: categoryLabel(id) + (field === 'gold_grams' && value && input.gold_karat ? ` (${input.gold_karat} karat)` : '')
-                + (field === 'bad_debt_recovered' && value && input.bad_debt_years ? ` (owed for ${input.bad_debt_years} ${input.bad_debt_years === 1 ? 'year' : 'years'})` : ''),
+                + (field === 'bad_debt_recovered' && value && input.bad_debt_years ? ` (owed for ${input.bad_debt_years} ${input.bad_debt_years === 1 ? 'year' : 'years'})` : '')
+                + (field === 'plan_529_balance' && value && input.plan_529_growth !== undefined ? ` (${usd(input.plan_529_growth)} of it is growth)` : ''),
             kind: DEDUCTIONS.has(field) ? 'deduction' : 'asset',
             value,
             unit: WEIGHTS[field] ? 'grams' : MONTHLY.has(field) ? 'usd_per_month' : 'usd',

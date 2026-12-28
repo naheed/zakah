@@ -15,15 +15,21 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { getMetalPrices } from '@/lib/region';
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/runtimeClient';
 import type { Json } from '@/integrations/supabase/types';
 import { useAuth } from './useAuth';
 import { useEncryptionKeys } from './useEncryptionKeys';
-import { ZakatFormData, Madhab, defaultFormData, calculateZakat, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE } from '@zakatflow/core';
+import { ZakatFormData, Madhab, defaultFormData, calculateZakat } from '@zakatflow/core';
 import { useNisab } from './useNisab';
+import { useCurrency } from './useCurrency';
+import { useMetalPrices } from './useMetalPrices';
+import type { ReportPrices } from '@/lib/reportPrices';
+import { updateShares } from '@/lib/reportShares';
 import { useToast } from './use-toast';
 import { encryptData as encryptHistory, decryptData as decryptHistory } from '@/lib/unifiedEncryption';
+import { getPersistenceMode, vault } from '@/lib/CryptoService';
 // UUID removed in favor of crypto.randomUUID()
 
 const HISTORY_STORAGE_KEY = 'zakat-guest-history';
@@ -40,9 +46,11 @@ export interface SavedCalculation {
   updated_at: string;
   version: number;
   encryption_version?: number;
+  /** Missing in reports saved before 26 December 2026. */
+  prices?: ReportPrices;
 }
 
-// Encrypted payload structure for zero-knowledge storage
+// Encrypted payload structure
 interface EncryptedPayload {
   formData: ZakatFormData;
   name: string;
@@ -50,6 +58,7 @@ interface EncryptedPayload {
   isAboveNisab: boolean;
   yearType: 'lunar' | 'gregorian';
   yearValue: number;
+  prices?: ReportPrices;
 }
 
 // Local storage decrypted item shape (session-encrypted)
@@ -61,9 +70,13 @@ interface LocalHistoryItem {
   isAboveNisab?: boolean;
   yearType?: 'lunar' | 'gregorian';
   yearValue?: number;
+  prices?: ReportPrices;
   createdAt: string;
   updatedAt: string;
 }
+
+/** Whether a signed-in person chose "On this device only". Asked each time, because the choice can change on another page. */
+const keepsOnDevice = async () => await getPersistenceMode() === 'local';
 
 const ENCRYPTION_VERSION = 3; // Bumped to indicate full metadata encryption including year
 
@@ -72,8 +85,14 @@ export function useSavedCalculations() {
   const { toast } = useToast();
   const { isReady, encrypt, decrypt } = useEncryptionKeys();
   const { data: nisabData } = useNisab();
-  const liveSilverPrice = nisabData?.silver_price ?? SILVER_PRICE_PER_OUNCE;
-  const liveGoldPrice = nisabData?.gold_price ?? GOLD_PRICE_PER_OUNCE;
+  const calculate = useCallback((formData: ZakatFormData) => {
+    const { silver, gold } = getMetalPrices(nisabData, formData.currency);
+    return calculateZakat(formData, silver, gold);
+  }, [nisabData]);
+  // Save what the report shows
+  const { goldPrice, silverPrice, lastUpdated, isLoading: pricesLoading } = useMetalPrices();
+  const currency = useCurrency();
+  const shownPrices: ReportPrices = { gold: goldPrice, silver: silverPrice, currency, asOf: lastUpdated };
   const [calculations, setCalculations] = useState<SavedCalculation[]>([]);
   const [loading, setLoading] = useState(false);
   // Whose calculations have loaded: a user ID, or 'guest'
@@ -83,68 +102,70 @@ export function useSavedCalculations() {
   const isFetchingRef = useRef(false);
   const hasFetchedRef = useRef(false);
 
+  /** Reports kept in this browser */
+  const readDeviceReports = useCallback(async (): Promise<SavedCalculation[]> => {
+    const historyRaw = localStorage.getItem(HISTORY_STORAGE_KEY);
+    if (!historyRaw) {
+      return [];
+    }
+
+    const encryptedItems: string[] = JSON.parse(historyRaw);
+
+    const decryptedItems = await Promise.all(
+      encryptedItems.map(async (item) => {
+        try {
+          // Local history stores { id, name, formData, createdAt, updatedAt }
+          // We need to map it to SavedCalculation
+          const decrypted = await decryptHistory<LocalHistoryItem>(item);
+          // Saved in another tab, whose session key we don't have
+          if (!decrypted?.formData) return null;
+
+          // Reconstruct calculation struct
+          // We might not have zakat_due stored explicitly in local history payload in previous contexts?
+          // In my plan, I said we'd store it.
+          // Let's assume the payload matches what saveCalculation stores.
+
+          // Determine zakat_due if missing (recalc)
+          let zakatDue = decrypted?.zakatDue;
+          let isAboveNisab = decrypted?.isAboveNisab;
+
+          if (zakatDue === undefined && decrypted?.formData) {
+            const res = calculate(decrypted.formData);
+            zakatDue = res.zakatDue;
+            isAboveNisab = res.isAboveNisab;
+          }
+
+          return {
+            id: decrypted?.id,
+            name: decrypted?.name,
+            year_type: decrypted?.yearType || 'gregorian',
+            year_value: decrypted?.yearValue || new Date().getFullYear(),
+            form_data: decrypted?.formData,
+            zakat_due: zakatDue,
+            is_above_nisab: isAboveNisab,
+            created_at: decrypted?.createdAt,
+            updated_at: decrypted?.updatedAt,
+            version: 1,
+            encryption_version: 3,
+            prices: decrypted?.prices
+          } as SavedCalculation;
+        } catch (e) {
+          console.error("Failed to decrypt local item", e);
+          return null;
+        }
+      })
+    );
+
+    return decryptedItems.filter((c): c is SavedCalculation => c !== null);
+  }, [calculate]);
+
   const fetchCalculations = useCallback(async () => {
     // 1. Guest Mode: Fetch from Local Storage
     if (!user) {
       setLoading(true);
       try {
-        const historyRaw = localStorage.getItem(HISTORY_STORAGE_KEY);
-        if (!historyRaw) {
-          setCalculations([]);
-          setLoadedFor('guest');
-          setLoading(false);
-          return;
-        }
-
-        const encryptedItems: string[] = JSON.parse(historyRaw);
-
-        const decryptedItems = await Promise.all(
-          encryptedItems.map(async (item) => {
-            try {
-              // Local history stores { id, name, formData, createdAt, updatedAt }
-              // We need to map it to SavedCalculation
-              const decrypted = await decryptHistory<LocalHistoryItem>(item);
-              // Saved in another tab, whose session key we don't have
-              if (!decrypted?.formData) return null;
-
-              // Reconstruct calculation struct
-              // We might not have zakat_due stored explicitly in local history payload in previous contexts?
-              // In my plan, I said we'd store it.
-              // Let's assume the payload matches what saveCalculation stores.
-
-              // Determine zakat_due if missing (recalc)
-              let zakatDue = decrypted?.zakatDue;
-              let isAboveNisab = decrypted?.isAboveNisab;
-
-              if (zakatDue === undefined && decrypted?.formData) {
-                const res = calculateZakat(decrypted.formData, liveSilverPrice, liveGoldPrice);
-                zakatDue = res.zakatDue;
-                isAboveNisab = res.isAboveNisab;
-              }
-
-              return {
-                id: decrypted?.id,
-                name: decrypted?.name,
-                year_type: decrypted?.yearType || 'gregorian',
-                year_value: decrypted?.yearValue || new Date().getFullYear(),
-                form_data: decrypted?.formData,
-                zakat_due: zakatDue,
-                is_above_nisab: isAboveNisab,
-                created_at: decrypted?.createdAt,
-                updated_at: decrypted?.updatedAt,
-                version: 1,
-                encryption_version: 3
-              } as SavedCalculation;
-            } catch (e) {
-              console.error("Failed to decrypt local item", e);
-              return null;
-            }
-          })
-        );
-
-        setCalculations(decryptedItems.filter((c): c is SavedCalculation => c !== null));
+        setCalculations(await readDeviceReports());
         setLoadedFor('guest');
-
       } catch (e) {
         console.error("Error loading local history", e);
       } finally {
@@ -167,6 +188,12 @@ export function useSavedCalculations() {
     isFetchingRef.current = true;
     setLoading(true);
 
+    const isOnDevice = await keepsOnDevice();
+    const onDevice = isOnDevice ? await readDeviceReports().catch(e => {
+      console.error("Error loading local history", e);
+      return [];
+    }) : [];
+
     const { data, error } = await supabase
       .from('zakat_calculations')
       .select('*')
@@ -180,6 +207,11 @@ export function useSavedCalculations() {
         description: 'Could not load saved calculations.',
         variant: 'destructive',
       });
+      // Reports in this browser open, and new ones are saved here, without the account
+      if (isOnDevice) {
+        setCalculations(onDevice);
+        setLoadedFor(user.id);
+      }
       setLoading(false);
       isFetchingRef.current = false;
       return;
@@ -194,10 +226,11 @@ export function useSavedCalculations() {
         let isAboveNisab: boolean;
         let yearType: 'lunar' | 'gregorian';
         let yearValue: number;
+        let prices: ReportPrices | undefined;
 
         // Check encryption version to determine decryption strategy
         if (calc.encryption_version && calc.encryption_version >= 3) {
-          // V3: Full zero-knowledge encryption including year metadata
+          // V3: Everything is encrypted, also the year
           try {
             const decrypted = await decrypt(calc.form_data as unknown as string) as EncryptedPayload;
             formData = decrypted.formData;
@@ -206,12 +239,13 @@ export function useSavedCalculations() {
             isAboveNisab = decrypted.isAboveNisab;
             yearType = decrypted.yearType;
             yearValue = decrypted.yearValue;
+            prices = decrypted.prices;
           } catch (err) {
             console.error('Failed to decrypt calculation:', calc.id, err);
             return null;
           }
         } else if (calc.encryption_version === 2) {
-          // V2: Zero-knowledge but year in plaintext
+          // V2: Everything is encrypted except the year
           try {
             const decrypted = await decrypt(calc.form_data as unknown as string) as Omit<EncryptedPayload, 'yearType' | 'yearValue'>;
             formData = decrypted.formData;
@@ -260,17 +294,20 @@ export function useSavedCalculations() {
           updated_at: calc.updated_at,
           version: calc.version ?? 1,
           encryption_version: calc.encryption_version,
+          prices,
         } as SavedCalculation;
       })
     );
 
     // Filter out null values (failed decryptions)
-    setCalculations(decryptedData.filter((c): c is SavedCalculation => c !== null));
+    const inAccount = decryptedData.filter((c): c is SavedCalculation => c !== null);
+    // A report that was in the account before the person chose this device stays listed, unless a newer copy is here
+    setCalculations([...onDevice, ...inAccount.filter(({ id }) => !onDevice.some(report => report.id === id))]);
     setLoadedFor(user.id);
     setLoading(false);
     isFetchingRef.current = false;
     hasFetchedRef.current = true;
-  }, [user, toast, isReady, decrypt, liveSilverPrice, liveGoldPrice]);
+  }, [user, toast, isReady, decrypt, readDeviceReports]);
 
   // Trigger initial fetch when user state is resolved or guest mode
   // This ensures the calculations list is populated on mount
@@ -290,13 +327,17 @@ export function useSavedCalculations() {
     yearType: 'lunar' | 'gregorian',
     yearValue: number,
     formData: ZakatFormData,
-    existingId?: string // Optional ID for updates/local logic
+    existingId?: string, // Optional ID for updates/local logic
+    prices: ReportPrices = shownPrices
   ) => {
-    const result = calculateZakat(formData, liveSilverPrice, liveGoldPrice);
+    const result = calculateZakat(formData, prices.silver, prices.gold);
 
-    // 1. Guest Mode: Save to Local History
-    if (!user) {
+    // 1. Guest, or a person who chose "On this device only": save in this browser
+    const onDevice = !!user && await keepsOnDevice();
+    if (!user || onDevice) {
       try {
+        // Without the lasting key, the report could not be opened after the browser closes
+        if (onDevice && !vault.isUnlocked && !await vault.restoreFromCache()) await vault.openForDevice();
         // Generate ID if missing
         const id = existingId || crypto.randomUUID();
         const now = new Date().toISOString();
@@ -310,6 +351,7 @@ export function useSavedCalculations() {
           isAboveNisab: result.isAboveNisab,
           yearType,
           yearValue,
+          prices,
           createdAt: now,
           updatedAt: now // In a real update, we'd preserve created? Yes, but simplicity first.
         };
@@ -341,7 +383,7 @@ export function useSavedCalculations() {
         const existingIndex = cleanItems.findIndex((i) => i.id === id);
 
         if (existingIndex >= 0) {
-          cleanItems[existingIndex] = { ...cleanItems[existingIndex], ...payload };
+          cleanItems[existingIndex] = { ...payload, createdAt: cleanItems[existingIndex].createdAt };
         } else {
           cleanItems.unshift(payload);
         }
@@ -360,7 +402,8 @@ export function useSavedCalculations() {
           created_at: now,
           updated_at: now,
           version: 1,
-          encryption_version: 3
+          encryption_version: 3,
+          prices
         };
 
         localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(updatedHistory));
@@ -385,7 +428,7 @@ export function useSavedCalculations() {
       return null;
     }
 
-    // Create zero-knowledge payload with ALL sensitive data including year
+    // Encrypt everything, also the year
     const payload: EncryptedPayload = {
       formData,
       name,
@@ -393,6 +436,7 @@ export function useSavedCalculations() {
       isAboveNisab: result.isAboveNisab,
       yearType,
       yearValue,
+      prices,
     };
 
     // Encrypt the entire payload
@@ -406,7 +450,7 @@ export function useSavedCalculations() {
       return null;
     }
 
-    // Store with placeholder values in plaintext columns (zero-knowledge)
+    // Store with placeholder values in the readable columns
     // Upsert, because an ID can come from a report made as a guest, which the account doesn't have yet
     const { data, error } = await supabase
       .from('zakat_calculations')
@@ -439,6 +483,17 @@ export function useSavedCalculations() {
       description: `Your calculation has been encrypted and saved.`,
     });
 
+    try {
+      await updateShares(user.id, data.id, { name, formData, zakatDue: result.zakatDue, isAboveNisab: result.isAboveNisab, prices, savedAt: data.updated_at }, { encrypt, decrypt });
+    } catch (cause) {
+      console.error('Could not update the shared copies:', cause);
+      toast({
+        title: 'Your report is saved, but not where you shared it',
+        description: 'People you shared it with still see the earlier version. Share it with them again to update it.',
+        variant: 'destructive',
+      });
+    }
+
     await fetchCalculations();
     return data;
   };
@@ -448,7 +503,8 @@ export function useSavedCalculations() {
   const updateCalculation = async (
     id: string,
     formData: ZakatFormData,
-    name?: string
+    name?: string,
+    prices?: ReportPrices
   ) => {
     // Find existing metadata to preserve
     const existing = calculations.find(c => c.id === id);
@@ -456,17 +512,18 @@ export function useSavedCalculations() {
     const calcYearType = existing?.year_type || 'gregorian';
     const calcYearValue = existing?.year_value || new Date().getFullYear();
 
-    return saveCalculation(calcName, calcYearType, calcYearValue, formData, id);
+    return saveCalculation(calcName, calcYearType, calcYearValue, formData, id, prices);
   };
 
   const deleteCalculation = async (id: string) => {
-    // 1. Guest Mode
-    if (!user) {
+    // 1. In this browser
+    const isOnDevice = !!user && await keepsOnDevice();
+    if (!user || isOnDevice) {
       try {
         const historyRaw = localStorage.getItem(HISTORY_STORAGE_KEY);
-        if (!historyRaw) return false;
+        if (!historyRaw && !user) return false;
 
-        const history = JSON.parse(historyRaw);
+        const history = JSON.parse(historyRaw ?? '[]');
         // Decrypt to check ID? 
         // Or can we store ID in plaintext alongside encrypted blob?
         // "Encrypted session" usually returns a string.
@@ -482,8 +539,11 @@ export function useSavedCalculations() {
         const reEncrypted = await Promise.all(filtered.map(i => encryptHistory(i)));
 
         localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(reEncrypted));
-        await fetchCalculations();
-        return true;
+        // An older copy can still be in the account
+        if (!user) {
+          await fetchCalculations();
+          return true;
+        }
       } catch (e) {
         return false;
       }
@@ -498,11 +558,17 @@ export function useSavedCalculations() {
 
     if (error) {
       console.error('Error deleting calculation:', error);
-      toast({
+      toast(isOnDevice ? {
+        title: 'Deleted from this device',
+        description: 'We could not reach your account. If an older copy is there, it shows in Reports again.',
+        variant: 'destructive',
+      } : {
         title: 'Error',
         description: 'Could not delete calculation.',
         variant: 'destructive',
       });
+      // The copy in this browser is gone
+      if (isOnDevice) await fetchCalculations();
       return false;
     }
 
@@ -518,8 +584,10 @@ export function useSavedCalculations() {
   return {
     calculations,
     loading,
-    // Saving earlier than this can miss the account or its encryption keys, or lose a calculation's name and year
-    canSave: !authLoading && loadedFor === (user?.id ?? 'guest'),
+    // Saving earlier than this can miss the account or its encryption keys, lose a calculation's name and year,
+    // or store a total at backup prices
+    canSave: !authLoading && !pricesLoading && loadedFor === (user?.id ?? 'guest'),
+    shownPrices,
     saveCalculation,
     updateCalculation,
     deleteCalculation,

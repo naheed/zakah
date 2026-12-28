@@ -14,7 +14,7 @@ This document details the high-level infrastructure that powers ZakatFlow's calc
 │                      ▼               ▼              ▼                   │
 │           ┌──────────────────────────────────────────────────┐          │
 │           │              @zakatflow/core                      │          │
-│           │   ZMCS Engine · 8 Presets · Types · Utilities     │          │
+│           │   ZMCS Engine · 9 Presets · Types · Utilities     │          │
 │           └──────────────────────────────────────────────────┘          │
 │                      │                                                  │
 │  ┌───────────────────┼───────────────────────────────────────────────┐  │
@@ -50,7 +50,7 @@ The repository is organized around three primary packages (plus `apps/chatgpt-wi
 
 ### `@zakatflow/core` (Calculation Library)
 - The Zakat Methodology Configuration Standard (ZMCS v1.1.0) JSON engine.
-- Contains all computation logic (`calculateZakat`, `calculateNisab`), 60+ parameters, and the 8 Scholarly Methodology Presets.
+- Contains all computation logic (`calculateZakat`, `calculateNisab`), 60+ parameters, and the 9 Scholarly Methodology Presets.
 - Evaluated independently of the UI framework.
 
 ### `apps/web` (Frontend Wizard)

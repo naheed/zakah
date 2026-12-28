@@ -16,6 +16,7 @@
  */
 
 import { useQuery } from '@tanstack/react-query';
+import { toDay } from '@zakatflow/core';
 import { supabase } from '@/integrations/supabase/runtimeClient';
 
 interface NisabData {
@@ -24,15 +25,15 @@ interface NisabData {
     silver_price: number;
     currency: string;
     updated_at?: string;
-    meta?: { source?: string; ratio?: number; fetched_at?: string } | null;
+    meta?: { source?: string; ratio?: number; fetched_at?: string; gbp?: { gold_price: number; silver_price: number } } | null;
 }
 
 const REFRESH_CACHE_MS = 60 * 60 * 1000;
 
 export function useNisab(date?: Date) {
     const isLiveLookup = !date;
-    // ISO date string YYYY-MM-DD
-    const dateStr = (date || new Date()).toISOString().split('T')[0];
+    // A chosen day is the person's own. Today's prices are stored under the server's day.
+    const dateStr = date ? toDay(date) : new Date().toISOString().split('T')[0];
 
     return useQuery({
         queryKey: ['nisab', dateStr, isLiveLookup ? 'live' : 'historical'],

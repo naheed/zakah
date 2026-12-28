@@ -37,6 +37,28 @@ export interface HijriDate {
 }
 
 /**
+ * Reads a stored day (YYYY-MM-DD) as that day where the person is. `new Date('2026-03-15')` is
+ * midnight in London, which is still the 14th everywhere in America. Other strings are moments in time.
+ */
+export function parseDay(value: string): Date {
+    const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    return day ? new Date(+day[1], +day[2] - 1, +day[3]) : new Date(value);
+}
+
+/** The day where the person is, as stored (YYYY-MM-DD). `toISOString` gives tomorrow on an American evening. */
+export function toDay(date: Date = new Date()): string {
+    const pad = (value: number, length: number) => String(value).padStart(length, '0');
+    return `${pad(date.getFullYear(), 4)}-${pad(date.getMonth() + 1, 2)}-${pad(date.getDate(), 2)}`;
+}
+
+/** The same day in another year. 29 February becomes 1 March when that year has none. */
+export function addYears(day: string, years: number): string {
+    const date = parseDay(day);
+    date.setFullYear(date.getFullYear() + years);
+    return toDay(date);
+}
+
+/**
  * Converts a Gregorian Date object to Hijri
  * Uses Intl.DateTimeFormat for accurate browser-native conversion (Umm al-Qura usually)
  */
@@ -62,7 +84,8 @@ export function toHijri(date: Date): HijriDate {
  * For robustness without heavy libraries, we use the Kuwaiti Algorithm (Tabular) approximation
  * which is standard for most Islamic software when Umm al-Qura API is not available implementation-side.
  * 
- * Note: This may vary by +/- 1 day from local sighting.
+ * The estimate can be a day or two off the calendar that toHijri uses, so a nearby day that reads as the
+ * requested date there is preferred. Note: This may vary by +/- 1 day from local sighting.
  */
 export function fromHijri(day: number, month: number, year: number): Date {
     // Basic validity check
@@ -97,7 +120,12 @@ export function fromHijri(day: number, month: number, year: number): Date {
     const mm = j + 2 - 12 * l;
     const yy = 100 * (n - 49) + i + l;
 
-    return new Date(yy, mm - 1, d);
+    for (const offset of [0, 1, -1, 2, -2]) {
+        const candidate = new Date(yy, mm - 1, d + offset);
+        const hijri = toHijri(candidate);
+        if (hijri.day === day && hijri.month === month && hijri.year === year) return candidate;
+    }
+    return new Date(yy, mm - 1, d); // The 30th of a month that has 29 days
 }
 
 const formatters: Record<string, Intl.DateTimeFormat> = {};
@@ -107,7 +135,7 @@ const formatters: Record<string, Intl.DateTimeFormat> = {};
  * string: "18 Rajab 1447 AH"
  */
 export function formatHijri(date: Date | string): string {
-    const d = typeof date === 'string' ? new Date(date) : date;
+    const d = typeof date === 'string' ? parseDay(date) : date;
 
     // Cache formatter
     if (!formatters['hijri']) {

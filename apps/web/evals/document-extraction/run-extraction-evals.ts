@@ -11,7 +11,7 @@
  * Live Golden Document Extraction Eval Runner
  *
  * Benchmarks parse-financial-document's exact prompts & tool schemas against
- * any Gemini model using the 6 golden cases.
+ * any Gemini model using the golden cases.
  *
  * Usage:
  *   GEMINI_API_KEY=... npm run eval:extraction --workspace=apps/web
@@ -64,6 +64,9 @@ export function checkStatementCase(
   }
   if (expected.accountId && String(args.accountId ?? "") !== expected.accountId) {
     failures.push(`accountId: expected "${expected.accountId}", got "${args.accountId}"`);
+  }
+  if (expected.currency && args.currency !== expected.currency) {
+    failures.push(`currency: expected "${expected.currency}", got "${args.currency}"`);
   }
   if (expected.minLineItems !== undefined && lineItems.length < expected.minLineItems) {
     failures.push(`lineItems.length: expected >= ${expected.minLineItems}, got ${lineItems.length}`);

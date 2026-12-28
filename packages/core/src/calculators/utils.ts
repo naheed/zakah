@@ -16,7 +16,10 @@
  */
 
 import { NisabStandard, ZakatFormData, ZakatCalculationResult, ZakatReport } from '../zakatTypes';
-import { Parser } from 'expr-eval';
+import { evaluateArithmetic } from './arithmetic';
+import { DEFAULT_CONFIG } from '../config/defaults';
+import { DEFAULT_COUNTRY } from '../config/countries';
+import { DEFAULT_METHOD } from '../config/presets';
 
 export function createZakatReport(data: ZakatFormData, calculations: ZakatCalculationResult, referralCode?: string): ZakatReport {
     return {
@@ -32,28 +35,31 @@ export function createZakatReport(data: ZakatFormData, calculations: ZakatCalcul
 }
 
 // --- Constants ---
-export const SILVER_NISAB_GRAMS = 595;
-export const GOLD_NISAB_GRAMS = 85;
-// Backup prices, used only when the day's prices can't be loaded. Rounded from 2026-12-25.
-export const SILVER_PRICE_PER_OUNCE = 42.60;
-export const GOLD_PRICE_PER_OUNCE = 3640;
+// The default methodology's own numbers, for callers without a methodology
+export const SILVER_NISAB_GRAMS = DEFAULT_CONFIG.thresholds.nisab.silver_grams;
+export const GOLD_NISAB_GRAMS = DEFAULT_CONFIG.thresholds.nisab.gold_grams;
+/** The age the website and the MCP tools ask about ("Are you over 59½?"). It is a question, not a methodology's rule. */
+export const RETIREMENT_QUESTION_AGE = 59.5;
+// Backup prices, used only when the day's prices can't be loaded
+export const SILVER_PRICE_PER_OUNCE = DEFAULT_COUNTRY.currency.backup_prices.silver;
+export const GOLD_PRICE_PER_OUNCE = DEFAULT_COUNTRY.currency.backup_prices.gold;
 export const GRAMS_PER_OUNCE = 31.1035;
 
-export const ZAKAT_RATE = 0.025; // 2.5% for lunar year
-export const SOLAR_ZAKAT_RATE = 0.02577; // Adjusted for solar year (2.5% * 365.25/354.37)
+export const ZAKAT_RATE = DEFAULT_CONFIG.thresholds.zakat_rate.lunar;
+export const SOLAR_ZAKAT_RATE = DEFAULT_CONFIG.thresholds.zakat_rate.solar;
 
 export const defaultFormData: ZakatFormData = {
-    currency: 'USD',
+    currency: DEFAULT_COUNTRY.currency.code,
     calendarType: 'lunar',
-    nisabStandard: 'silver',
-    madhab: 'bradford',
+    nisabStandard: DEFAULT_CONFIG.thresholds.nisab.default_standard,
+    madhab: DEFAULT_METHOD,
     entryMethod: 'manual',
     isHousehold: false,
     isSimpleMode: false,
     householdMembers: [{ id: 'self', name: 'You', relationship: 'self' }],
     email: '',
     age: 30,
-    estimatedTaxRate: 0.25,
+    estimatedTaxRate: DEFAULT_COUNTRY.retirement.law!.default_tax_rate,
     hasPreciousMetals: false,
     hasRealEstate: false,
     hasBusiness: false,
@@ -92,6 +98,7 @@ export const defaultFormData: ZakatFormData = {
     esaWithdrawals: 0,
     fiveTwentyNineWithdrawals: 0,
     hsaBalance: 0,
+    educationSavings: 0,
     retirementWithdrawalAllowed: true, // Asset usually accessible by default (with penalty) unless restricted
     retirementWithdrawalLimit: 1.0, // Default to 100% accessible
     isOver59Half: false,
@@ -168,14 +175,11 @@ export function formatPercent(value: number): string {
 
 // --- Math Helpers ---
 
-const mathParser = new Parser();
-
 export function parseMathExpression(expression: string): number {
     if (!expression || expression.trim() === '') return 0;
     try {
-        // Use expr-eval for safe math expression parsing (no code execution risk)
-        const result = mathParser.evaluate(expression);
-        return typeof result === 'number' && !isNaN(result) ? result : 0;
+        const result = evaluateArithmetic(expression);
+        return Number.isFinite(result) ? result : 0;
     } catch {
         return 0;
     }

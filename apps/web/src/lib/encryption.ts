@@ -16,21 +16,16 @@
  */
 
 /**
- * Client-side encryption utilities for E2EE
- * Uses Web Crypto API for AES-GCM (symmetric) and RSA-OAEP (asymmetric)
+ * Encryption of reports in the browser, with AES-GCM from the Web Crypto API
  */
 
 const SYMMETRIC_ALGORITHM = 'AES-GCM';
-const ASYMMETRIC_ALGORITHM = 'RSA-OAEP';
-const HASH_ALGORITHM = 'SHA-256';
 const KEY_LENGTH = 256;
-const RSA_KEY_LENGTH = 4096;
 
 // IndexedDB database name and store
 const DB_NAME = 'zakat-encryption-keys';
 const STORE_NAME = 'keys';
 const SYMMETRIC_KEY_ID = 'symmetric-key';
-const KEY_PAIR_ID = 'key-pair';
 
 /**
  * Open IndexedDB connection
@@ -54,7 +49,7 @@ function openDB(): Promise<IDBDatabase> {
 /**
  * Store a value in IndexedDB
  */
-async function storeInDB(id: string, value: string | { publicKey: string; privateKey: string }): Promise<void> {
+async function storeInDB(id: string, value: string): Promise<void> {
   const db = await openDB();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, 'readwrite');
@@ -71,7 +66,7 @@ async function storeInDB(id: string, value: string | { publicKey: string; privat
 /**
  * Retrieve a value from IndexedDB
  */
-async function getFromDB(id: string): Promise<string | { publicKey: string; privateKey: string } | null> {
+async function getFromDB(id: string): Promise<string | null> {
   const db = await openDB();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, 'readonly');
@@ -80,23 +75,6 @@ async function getFromDB(id: string): Promise<string | { publicKey: string; priv
     
     request.onerror = () => reject(request.error);
     request.onsuccess = () => resolve(request.result?.value ?? null);
-    
-    tx.oncomplete = () => db.close();
-  });
-}
-
-/**
- * Clear all keys from IndexedDB
- */
-export async function clearAllKeys(): Promise<void> {
-  const db = await openDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite');
-    const store = tx.objectStore(STORE_NAME);
-    const request = store.clear();
-    
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => resolve();
     
     tx.oncomplete = () => db.close();
   });
@@ -187,114 +165,6 @@ export async function decryptData(encryptedBase64: string, key: CryptoKey): Prom
   return JSON.parse(decoded);
 }
 
-// ============ ASYMMETRIC ENCRYPTION (for sharing) ============
-
-/**
- * Generate RSA key pair for sharing
- */
-export async function generateKeyPair(): Promise<CryptoKeyPair> {
-  return crypto.subtle.generateKey(
-    {
-      name: ASYMMETRIC_ALGORITHM,
-      modulusLength: RSA_KEY_LENGTH,
-      publicExponent: new Uint8Array([1, 0, 1]), // 65537
-      hash: HASH_ALGORITHM,
-    },
-    true,
-    ['encrypt', 'decrypt']
-  );
-}
-
-/**
- * Export public key to base64 (for storing in database)
- */
-export async function exportPublicKey(keyPair: CryptoKeyPair): Promise<string> {
-  const exported = await crypto.subtle.exportKey('spki', keyPair.publicKey);
-  return arrayBufferToBase64(exported);
-}
-
-/**
- * Import public key from base64
- */
-export async function importPublicKey(base64Key: string): Promise<CryptoKey> {
-  const keyData = base64ToArrayBuffer(base64Key);
-  return crypto.subtle.importKey(
-    'spki',
-    keyData,
-    {
-      name: ASYMMETRIC_ALGORITHM,
-      hash: HASH_ALGORITHM,
-    },
-    true,
-    ['encrypt']
-  );
-}
-
-/**
- * Export private key to base64 (for backup/storage)
- */
-export async function exportPrivateKey(keyPair: CryptoKeyPair): Promise<string> {
-  const exported = await crypto.subtle.exportKey('pkcs8', keyPair.privateKey);
-  return arrayBufferToBase64(exported);
-}
-
-/**
- * Import private key from base64
- */
-export async function importPrivateKey(base64Key: string): Promise<CryptoKey> {
-  const keyData = base64ToArrayBuffer(base64Key);
-  return crypto.subtle.importKey(
-    'pkcs8',
-    keyData,
-    {
-      name: ASYMMETRIC_ALGORITHM,
-      hash: HASH_ALGORITHM,
-    },
-    true,
-    ['decrypt']
-  );
-}
-
-/**
- * Encrypt a symmetric key with recipient's public key
- * Used for sharing data with another user
- */
-export async function encryptSymmetricKeyForRecipient(
-  symmetricKey: CryptoKey,
-  recipientPublicKey: CryptoKey
-): Promise<string> {
-  const exportedKey = await crypto.subtle.exportKey('raw', symmetricKey);
-  const encrypted = await crypto.subtle.encrypt(
-    { name: ASYMMETRIC_ALGORITHM },
-    recipientPublicKey,
-    exportedKey
-  );
-  return arrayBufferToBase64(encrypted);
-}
-
-/**
- * Decrypt a symmetric key with own private key
- * Used when receiving shared data
- */
-export async function decryptSymmetricKeyFromSender(
-  encryptedKeyBase64: string,
-  privateKey: CryptoKey
-): Promise<CryptoKey> {
-  const encryptedKey = base64ToArrayBuffer(encryptedKeyBase64);
-  const decrypted = await crypto.subtle.decrypt(
-    { name: ASYMMETRIC_ALGORITHM },
-    privateKey,
-    encryptedKey
-  );
-  return crypto.subtle.importKey(
-    'raw',
-    decrypted,
-    { name: SYMMETRIC_ALGORITHM, length: KEY_LENGTH },
-    true,
-    ['encrypt', 'decrypt']
-  );
-}
-
 // ============ KEY MANAGEMENT (IndexedDB) ============
 
 /**
@@ -311,38 +181,7 @@ export async function storeSymmetricKey(key: CryptoKey): Promise<void> {
 export async function retrieveSymmetricKey(): Promise<CryptoKey | null> {
   const exported = await getFromDB(SYMMETRIC_KEY_ID);
   if (!exported) return null;
-  return importSymmetricKey(exported as string);
-}
-
-/**
- * Store key pair in IndexedDB
- */
-export async function storeKeyPair(keyPair: CryptoKeyPair): Promise<void> {
-  const publicKey = await exportPublicKey(keyPair);
-  const privateKey = await exportPrivateKey(keyPair);
-  await storeInDB(KEY_PAIR_ID, { publicKey, privateKey });
-}
-
-/**
- * Retrieve key pair from IndexedDB
- */
-export async function retrieveKeyPair(): Promise<CryptoKeyPair | null> {
-  const stored = await getFromDB(KEY_PAIR_ID);
-  if (!stored) return null;
-  
-  const publicKey = await importPublicKey((stored as any).publicKey);
-  const privateKey = await importPrivateKey((stored as any).privateKey);
-  
-  return { publicKey, privateKey };
-}
-
-/**
- * Get exportable public key string from stored key pair
- */
-export async function getStoredPublicKey(): Promise<string | null> {
-  const stored = await getFromDB(KEY_PAIR_ID);
-  if (!stored || typeof stored === 'string') return null;
-  return stored.publicKey ?? null;
+  return importSymmetricKey(exported);
 }
 
 // ============ UTILITY FUNCTIONS ============

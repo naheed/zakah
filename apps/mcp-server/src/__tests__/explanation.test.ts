@@ -2,10 +2,10 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { calculateZakat, ZAKAT_PRESETS } from '@zakatflow/core';
+import { calculateZakat } from '@zakatflow/core';
 import { createMcpServer } from '../app.js';
-import { breakdownSchema, differenceSchema, explainResult } from '../tools/explanation.js';
-import { financialFields, toFormData } from '../tools/financial_input.js';
+import { breakdownSchema, differenceSchema, explainDifferences, explainResult } from '../tools/explanation.js';
+import { financialFields, MADHAB_IDS, toFormData } from '../tools/financial_input.js';
 
 const prices = { silver: 42, gold: 3600, asOf: '2026-12-24' };
 vi.mock('../prices.js', async importOriginal => ({
@@ -83,10 +83,10 @@ describe('calculation explanations', () => {
     it('reports assessed amounts and exemptions, with pair changes matching direct calculations', async () => {
         const args = { cash: 15000, stocks: 50000, gold_jewelry: 5000 };
         const { rows, differences } = await compare({ ...args, methodologies: ['hanafi', 'shafii', 'bradford'] });
-        expect(rows.map(r => [r.netZakatableWealth, r.zakatDue])).toEqual([[70000, 1750], [65000, 1625], [35000, 875]]);
+        expect(rows.map(r => [r.netZakatableWealth, r.zakatDue])).toEqual([[32500, 812.5], [65000, 1625], [35000, 875]]);
         expect(differences).toEqual([
-            { from: 'hanafi', to: 'shafii', kind: 'assets', itemIds: ['gold_jewelry'], netChange: -5000, zakatChange: -125 },
-            { from: 'hanafi', to: 'bradford', kind: 'assets', itemIds: ['stocks'], netChange: -35000, zakatChange: -875 },
+            { from: 'hanafi', to: 'shafii', kind: 'combined', itemIds: ['gold_jewelry', 'stocks'], netChange: 32500, zakatChange: 812.5 },
+            { from: 'hanafi', to: 'bradford', kind: 'assets', itemIds: ['stocks'], netChange: 2500, zakatChange: 62.5 },
             { from: 'shafii', to: 'bradford', kind: 'combined', itemIds: ['gold_jewelry', 'stocks'], netChange: -30000, zakatChange: -750 },
         ]);
         expect(rows[1].breakdown.items.find(x => x.id === 'gold_jewelry')).toMatchObject({ gross: 5000, counted: 0 });
@@ -136,8 +136,42 @@ describe('calculation explanations', () => {
         result.enhancedBreakdown.liquidAssets.items[0].zakatableAmount = 1;
         expect(explainResult(input, data, result)).toMatchObject({ reconciled: false, items: [] });
     });
-    it.each(Object.keys(ZAKAT_PRESETS))('reconciles every exposed balance independently for %s', (method) => {
-        const fields = Object.keys(financialFields).filter(field => !['over_59_half', 'first_retirement_access_year', 'gold_karat', 'bad_debt_years'].includes(field));
+    it('withholds the items when one of them is not known', () => {
+        const input = { cash: 45000 };
+        const data = toFormData(input, prices, 'bradford');
+        const result = calculateZakat(data, prices.silver, prices.gold);
+        // It counts for nothing, so only the unknown name can show that something is missing.
+        result.enhancedBreakdown.exempt.items.push({ ...result.enhancedBreakdown.liquidAssets.items[0], name: 'Something new' });
+        expect(explainResult(input, data, result)).toMatchObject({ reconciled: false, items: [] });
+    });
+    it('names no single cause unless both estimates list the same holdings', () => {
+        const row = (methodologyId: string, items: { id: 'cash' | 'stocks'; gross: number; counted: number }[], reconciled = true) => {
+            const net = items.reduce((sum, item) => sum + item.counted, 0);
+            return { methodologyId, netZakatableWealth: net, zakatDue: net * 0.025, isAboveNisab: true, breakdown: {
+                reconciled, items: items.map(item => ({ ...item, label: item.id })), deductions: 0, rate: 0.025, assumptions: [],
+            } };
+        };
+        const cash = { id: 'cash' as const, gross: 20000, counted: 20000 };
+        const stocks = (gross: number, counted: number) => ({ id: 'stocks' as const, gross, counted });
+        const full = row('a', [cash, stocks(10000, 10000)]);
+        const pair = (other: ReturnType<typeof row>) => explainDifferences([full, other])[0];
+        expect(pair(row('b', [cash, stocks(10000, 3000)]))).toMatchObject({ kind: 'assets', itemIds: ['stocks'], netChange: -7000, zakatChange: -175 });
+        for (const other of [
+            row('b', [cash, stocks(10000, 3000)], false),
+            row('b', [cash, stocks(9000, 3000)]),
+            row('b', [{ ...cash, counted: 13000 }]),
+        ]) expect(pair(other)).toMatchObject({ kind: 'combined', itemIds: [] });
+    });
+    it.each(['netZakatableWealth', 'zakatDue', 'breakdown'] as const)('skips an estimate without its %s', missing => {
+        const row = (methodologyId: string, net: number) => ({ methodologyId, netZakatableWealth: net, zakatDue: net / 40, isAboveNisab: true,
+            breakdown: { reconciled: true, items: [], deductions: 0, rate: 0.025, assumptions: [] } });
+        const partial = { ...row('a', 100), [missing]: undefined };
+        expect(explainDifferences([partial, row('b', 200)])).toEqual([]);
+        expect(explainDifferences([row('b', 200), partial])).toEqual([]);
+        expect(explainDifferences([row('a', 100), row('b', 200)])).toHaveLength(1);
+    });
+    it.each(MADHAB_IDS)('reconciles every exposed balance independently for %s', (method) => {
+        const fields = Object.keys(financialFields).filter(field => !['over_59_half', 'first_retirement_access_year', 'gold_karat', 'bad_debt_years', 'plan_529_growth'].includes(field));
         expect(fields.length).toBeGreaterThan(30);
         for (const field of fields) {
             const args = { cash: 12345.67, [field]: 123.45 };
@@ -150,5 +184,50 @@ describe('calculation explanations', () => {
                 expect(projected.items.some(item => item.id === id), id).toBe(true);
             }
         }
+    });
+});
+
+describe('a 529 plan', () => {
+    const plan = { cash: 100000, plan_529_balance: 40000 };
+    const failed = async (args: Record<string, unknown>) => {
+        const response = await client.callTool({ name: 'calculate_zakat', arguments: args });
+        expect(response.isError).toBe(true);
+        return (response.content as { text: string }[])[0].text;
+    };
+
+    it('counts as each method says, with and without the growth', async () => {
+        const counted = async (args: object) => Object.fromEntries((await Promise.all([MADHAB_IDS.slice(0, 4), MADHAB_IDS.slice(4)].map(async methodologies => (await compare({ ...args, methodologies })).rows))).flat()
+            .map(row => [row.methodologyId, row.breakdown.items.find(({ id }) => id === 'plan_529_balance')!.counted]));
+        const full = { bradford: 0, hanafi: 40000, tahir_anwar: 40000, shafii: 40000, maliki: 40000, hanbali: 40000, amja: 40000, qaradawi: 40000 };
+        expect(await counted(plan)).toEqual(full);
+        const net = 36500;
+        expect(await counted({ ...plan, plan_529_growth: 10000 })).toEqual({ ...full, shafii: net, maliki: net, hanbali: net, amja: net, qaradawi: net });
+    });
+
+    it('says what was assumed and what is our reading, on the card and in the text', async () => {
+        const said = async (madhab: string, args: object = {}) => {
+            const response = await client.callTool({ name: 'calculate_zakat', arguments: { ...plan, ...args, madhab } });
+            const { breakdown } = response.structuredContent as { breakdown: Row['breakdown'] };
+            const text = (response.content as { text: string }[])[0].text;
+            for (const assumption of breakdown.assumptions) expect(text).toContain(assumption);
+            return breakdown.assumptions.join(' ');
+        };
+        expect(await said('hanafi')).toMatch(/does not say how much counts.*ZakatFlow's reading/);
+        expect(await said('amja')).toContain('its growth was not given');
+        expect(await said('amja', { plan_529_growth: 0 })).toBe('');
+        expect(await said('amja', { plan_529_growth: 10000 })).toContain('An estimated 25% income tax and the 10% penalty');
+        expect(await said('bradford')).toContain('until it is withdrawn');
+        expect(await said('hanafi', { plan_529_balance: 0 })).toBe('');
+    });
+
+    it('refuses a growth that is more than the balance', async () => {
+        expect(await failed({ ...plan, plan_529_growth: 40001 })).toContain('cannot be more than plan_529_balance');
+        expect(await failed({ cash: 5, plan_529_growth: 1 })).toContain('cannot be more than plan_529_balance');
+    });
+
+    it('explains a correction of the growth', async () => {
+        const first = await call('calculate_zakat', { ...plan, madhab: 'amja' });
+        const { change } = await call('calculate_zakat', { ...plan, plan_529_growth: 10000, madhab: 'amja', corrects: first.estimateRef });
+        expect(change).toMatchObject({ verified: true, zakatChange: -87.5, changed: expect.arrayContaining(['Growth in the 529 plan: not given to $10,000']) });
     });
 });

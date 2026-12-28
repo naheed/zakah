@@ -16,7 +16,7 @@ import { ZakatFormData } from '../zakatTypes';
 // THE AHMED MASTER MATRIX
 // =============================================================================
 // Ground Truth JSON for Agentic & Native Evaluation.
-// This parameterized test suite ensures that across all 8 supported Fiqh
+// This parameterized test suite ensures that across the supported Fiqh
 // presets, every major edge case translates to exact, proven mathematical
 // outputs. When LLM evaluations run, they must match these outputs.
 
@@ -56,7 +56,7 @@ export const COMMON_AHMED_INPUTS: Partial<ZakatFormData> = {
 
 export const MASTER_MATRIX: AhmedMatrixCase[] = [
     // -------------------------------------------------------------------------
-    // 1. Hanafi Presets (Full deductions, jewelry zakatable, full retirement, full equities)
+    // 1. Hanafi Presets (Full deductions, jewelry zakatable, full retirement, 25% of long-term equities)
     // -------------------------------------------------------------------------
     {
         caseId: 'AHMED-HANAFI-01',
@@ -64,12 +64,13 @@ export const MASTER_MATRIX: AhmedMatrixCase[] = [
         madhab: 'hanafi',
         inputs: COMMON_AHMED_INPUTS,
         expected: {
-            totalAssets: 460000,
-            // Liabilities: CC(5k) + 12mo Mort(24k) + 1mo Living(3k) = 32,000
-            totalLiabilities: 32000,
-            netZakatableWealth: 428000,
-            zakatDue: 428000 * 0.025, // 10700
-            breakdown: { jewelry: 10000, retirement: 200000, investments: 150000 }
+            // Assets: Cash(100k) + Jewelry(10k) + Retirement(200k) + Stocks(150k * 0.25 = 37.5k) = 347,500
+            totalAssets: 347500,
+            // Liabilities: CC(5k) + 12mo Mort(24k) = 29,000 (future living expenses not deducted)
+            totalLiabilities: 29000,
+            netZakatableWealth: 318500,
+            zakatDue: 318500 * 0.025, // 7962.50
+            breakdown: { jewelry: 10000, retirement: 200000, investments: 37500 }
         }
     },
     // -------------------------------------------------------------------------
@@ -152,9 +153,11 @@ export const MASTER_MATRIX: AhmedMatrixCase[] = [
         },
         expected: {
             totalAssets: 299000,
-            totalLiabilities: 32000,
-            netZakatableWealth: 267000,
-            zakatDue: 8475
+            // Liabilities: CC(5k) + 12mo Mort(24k) = 29,000 (future living expenses not deducted)
+            totalLiabilities: 29000,
+            netZakatableWealth: 270000,
+            // Standard pool: (270,000 - 24,000) * 0.025 = 6,150; Rental pool: 24,000 * 0.10 = 2,400 -> 8,550
+            zakatDue: 8550
         }
     }
 ];

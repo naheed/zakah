@@ -31,6 +31,7 @@ export interface GoldenStatementCase {
     documentDate?: string;
     accountType?: string;
     accountId?: string;
+    currency?: string;
     minLineItems?: number;
     exactLineItems?: boolean;
     lineItems: GoldenLineItemExpectation[];
@@ -83,6 +84,7 @@ Recent Activity (Do not include in holdings):
       documentDate: "2026-10-31",
       accountType: "BROKERAGE",
       accountId: "5678",
+      currency: "USD",
       exactLineItems: true,
       lineItems: [
         { category: "CASH_SAVINGS", amount: 4250, descriptionIncludes: "Sweep" },
@@ -126,6 +128,70 @@ Vested Investments:
     },
   },
   {
+    id: "401k-partly-vested",
+    label: "401(k) that is partly vested (vested balance, not the funds or the total)",
+    extractionType: "financial_statement",
+    documentType: "401k retirement statement",
+    mimeType: "text/plain",
+    textContent: `Harborline Retirement
+Acme Widgets 401(k) Savings Plan
+July 1 - September 30, 2026
+
+Total account balance: $128,436.52
+Vested balance: $104,182.77
+
+Balance by source (balance, vested %, vested balance)
+- Employee pre-tax: $79,929.02, 100%, $79,929.02
+- Employer match: $48,507.50, 50%, $24,253.75
+
+Investments
+- Target Retirement 2050 Trust: $90,000.00
+- Large Company Index Trust: $38,436.52
+`,
+    expected: {
+      documentDate: "2026-09-30",
+      accountType: "RETIREMENT_401K",
+      exactLineItems: true,
+      lineItems: [{ category: "RETIREMENT_401K", amount: 104182.77 }],
+      forbiddenAmounts: [128436.52, 90000, 38436.52, 79929.02, 48507.5, 24253.75],
+      legacyTotals: { fourOhOneKVestedBalance: 104182.77 },
+    },
+  },
+  {
+    id: "several-accounts-with-roth",
+    label: "One statement for a brokerage and a Roth IRA (funds count towards their account)",
+    extractionType: "financial_statement",
+    documentType: "consolidated statement",
+    mimeType: "text/plain",
+    textContent: `Marigold Wealth
+Consolidated Statement, as of September 30, 2026
+Total portfolio: $126,080.00
+
+Joint Brokerage ...2201
+- Northwind 500 Index Fund: $63,120.00
+- Northwind Treasury Bond ETF: $17,600.00
+- Cash: $4,000.00
+
+Roth IRA ...2202
+- Northwind International Index Fund: $33,360.00
+- Northwind Corporate Bond Fund: $8,000.00
+`,
+    expected: {
+      documentDate: "2026-09-30",
+      accountType: "OTHER",
+      exactLineItems: true,
+      lineItems: [
+        { category: "INVESTMENT_MUTUAL_FUND", amount: 63120 },
+        { category: "INVESTMENT_BOND", amount: 17600 },
+        { category: "CASH_SAVINGS", amount: 4000 },
+        { category: "RETIREMENT_ROTH", amount: 33360 },
+        { category: "RETIREMENT_ROTH", amount: 8000 },
+      ],
+      forbiddenAmounts: [126080],
+      legacyTotals: { passiveInvestmentsValue: 63120, "investmentFunds.fixed_income": 17600, savingsAccounts: 4000, rothIRAContributions: 41360 },
+    },
+  },
+  {
     id: "mixed-assets-and-liabilities",
     label: "Mixed Assets & Liabilities (Roth, crypto, staked, metals, credit card)",
     extractionType: "financial_statement",
@@ -166,6 +232,79 @@ Balances:
     },
   },
   {
+    id: "uk-bank-account",
+    label: "UK current account and cash ISA (pounds, with payments to leave out)",
+    extractionType: "financial_statement",
+    documentType: "bank statement",
+    mimeType: "text/plain",
+    textContent: `Marigold Bank plc
+Statement date: 30 November 2026
+Sort code 00-00-00
+
+Current Account ****2020
+Closing balance: £2,480.15
+
+Cash ISA ****3131
+Balance: £11,300.00
+
+Payments this month (Do not include in balances):
+- 04 Nov Direct Debit, council tax: £164.00
+- 12 Nov Card payment: £38.20
+`,
+    expected: {
+      documentDate: "2026-11-30",
+      currency: "GBP",
+      exactLineItems: true,
+      lineItems: [
+        { category: "CASH_CHECKING", amount: 2480.15 },
+        { category: "CASH_SAVINGS", amount: 11300 },
+      ],
+      forbiddenAmounts: [164, 38.2],
+      legacyTotals: { checkingAccounts: 2480.15, savingsAccounts: 11300 },
+    },
+  },
+  {
+    id: "uk-pension-yearly-statement",
+    label: "UK workplace pension (today's value by fund, not the forecast or contributions)",
+    extractionType: "financial_statement",
+    documentType: "pension statement",
+    mimeType: "text/plain",
+    textContent: `Marigold Pensions
+Your yearly statement: Workplace Pension Plan
+Plan number: ****7788
+Value of your plan on 5 April 2026: £48,250.00
+Value last year: £41,900.00
+
+Where your money is invested
+- Marigold Lifestyle Balanced Fund: £30,000.00
+- Marigold Global Equity Index Fund: £12,250.00
+- Marigold Islamic Global Equity Fund: £4,000.00
+- Marigold Corporate Bond Fund: £2,000.00
+
+Paid in this year
+- You: £2,400.00
+- Your employer: £1,800.00
+- Tax relief: £600.00
+
+What you might get at age 67
+- A pot of £212,000.00, or £9,300.00 a year
+`,
+    expected: {
+      documentDate: "2026-04-05",
+      accountType: "PENSION",
+      accountId: "7788",
+      currency: "GBP",
+      exactLineItems: true,
+      lineItems: [
+        { category: "PENSION_MIXED", amount: 30000 },
+        { category: "PENSION_EQUITY", amount: 12250 },
+        { category: "PENSION_SHARIAH", amount: 4000 },
+        { category: "PENSION_FIXED_INCOME", amount: 2000 },
+      ],
+      forbiddenAmounts: [48250, 41900, 2400, 1800, 600, 212000, 9300],
+    },
+  },
+  {
     id: "sample-zakat-report-csv",
     label: "Real CSV Sample (sample-zakat-report.csv, no double-counted totals)",
     extractionType: "financial_statement",
@@ -190,11 +329,11 @@ Balances:
   },
   {
     id: "sample-zakat-report-pdf",
-    label: "Real PDF Sample (sample-zakat-report.pdf, 1.1 MB)",
+    label: "Real PDF Sample (zakat-report-january-2026.pdf, 1.1 MB)",
     extractionType: "financial_statement",
     documentType: "financial statement",
     mimeType: "application/pdf",
-    filePath: "public/samples/sample-zakat-report.pdf",
+    filePath: "evals/document-extraction/fixtures/zakat-report-january-2026.pdf",
     expected: {
       documentDate: "2026-01-19",
       minLineItems: 7,

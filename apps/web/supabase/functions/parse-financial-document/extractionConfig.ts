@@ -40,7 +40,7 @@ export const CATEGORY_TO_FORM_FIELD: Record<string, string | null> = {
   CASH_DIGITAL_WALLET: "digitalWallets",
   INVESTMENT_STOCK: "passiveInvestmentsValue",
   INVESTMENT_MUTUAL_FUND: "passiveInvestmentsValue",
-  INVESTMENT_BOND: "passiveInvestmentsValue",
+  INVESTMENT_BOND: "investmentFunds.fixed_income",
   INVESTMENT_ACTIVE: "activeInvestments",
   INVESTMENT_REIT: "reitsValue",
   INCOME_DIVIDEND: "dividends",
@@ -48,6 +48,11 @@ export const CATEGORY_TO_FORM_FIELD: Record<string, string | null> = {
   RETIREMENT_IRA: "traditionalIRABalance",
   RETIREMENT_ROTH: "rothIRAContributions",
   RETIREMENT_HSA: "hsaBalance",
+  PENSION_EQUITY: "pensionFunds.equity",
+  PENSION_SHARIAH: "pensionFunds.shariah",
+  PENSION_MIXED: "pensionFunds.mixed",
+  PENSION_PROPERTY: "pensionFunds.property",
+  PENSION_FIXED_INCOME: "pensionFunds.fixed_income",
   CRYPTO: "cryptoCurrency",
   CRYPTO_STAKED: "stakedAssets",
   COMMODITY_GOLD: "goldInvestmentValue",
@@ -58,7 +63,7 @@ export const CATEGORY_TO_FORM_FIELD: Record<string, string | null> = {
 
   // Legacy category IDs (backward compat with old extractions in DB)
   INVESTMENT_EQUITY: "passiveInvestmentsValue",
-  INVESTMENT_FIXED_INCOME: "passiveInvestmentsValue",
+  INVESTMENT_FIXED_INCOME: "investmentFunds.fixed_income",
   INCOME_INTEREST: null,
   EXPENSE_UTILITY: null,
   EXPENSE_GROCERY: null,
@@ -70,6 +75,11 @@ export function mapLineItemToLegacyField(item: ExtractionLineItem): string | nul
   const cat = item.inferredCategory.toUpperCase();
   return CATEGORY_TO_FORM_FIELD[cat] ?? null;
 }
+
+/** The types that the model can choose from. Only these are counted. */
+export const ACCOUNT_TYPES = [
+  "CHECKING", "SAVINGS", "BROKERAGE", "RETIREMENT_401K", "RETIREMENT_IRA", "ROTH_IRA", "PENSION", "HSA", "CRYPTO_WALLET", "OTHER",
+];
 
 // Account type override map: retirement wrappers override per-line mapping
 export const ACCOUNT_TYPE_OVERRIDE: Record<string, string> = {
@@ -88,7 +98,9 @@ export function aggregateLegacyData(
   const overrideField = accountType ? ACCOUNT_TYPE_OVERRIDE[accountType] : null;
 
   for (const item of lineItems) {
-    const field = overrideField || mapLineItemToLegacyField(item);
+    // A loan from a 401(k) is not part of its balance
+    const isDebt = item.inferredCategory.toUpperCase().startsWith("LIABILITY");
+    const field = (!isDebt && overrideField) || mapLineItemToLegacyField(item);
     if (field) {
       legacyData[field] = (legacyData[field] || 0) + item.amount;
     }
@@ -96,6 +108,10 @@ export function aggregateLegacyData(
 
   return legacyData;
 }
+
+/** An ISO currency code, or undefined when the model gave none or something else. */
+export const readCurrencyCode = (value: unknown): string | undefined =>
+  typeof value === "string" && /^[A-Z]{3}$/.test(value.trim().toUpperCase()) ? value.trim().toUpperCase() : undefined;
 
 /** What the logs may keep about a document: no exact amounts, names, account details or text. */
 export function anonymizedLogEntry(lineItems: ExtractionLineItem[], accountType: string) {
@@ -113,13 +129,13 @@ Extract every financial line item (holdings, balances, positions) from the docum
 IMPORTANT: Only extract ASSET HOLDINGS and BALANCES. Do NOT extract expenses, transactions, or payment activity. Focus on what the person OWNS, not what they spent.
 
 OUTPUT CATEGORIES (use EXACTLY these IDs for inferredCategory):
-- CASH_CHECKING: Checking account balances
-- CASH_SAVINGS: Savings accounts, Money Market accounts, CDs
+- CASH_CHECKING: Checking and current account balances
+- CASH_SAVINGS: Savings accounts, Money Market accounts, CDs, cash ISAs
 - CASH_ON_HAND: Physical cash
 - CASH_DIGITAL_WALLET: PayPal, Venmo, Apple Cash balances
-- INVESTMENT_STOCK: Individual stocks, ETFs (e.g. AAPL, VTI, SPY)
+- INVESTMENT_STOCK: Individual stocks, stock ETFs, sukuk (e.g. AAPL, VTI, SPY)
 - INVESTMENT_MUTUAL_FUND: Mutual funds (e.g. VFIAX, FXAIX)
-- INVESTMENT_BOND: Bonds, fixed income, sukuk
+- INVESTMENT_BOND: Bonds, Treasuries, bond funds and bond ETFs (e.g. BND, AGG, VBTLX), but not sukuk
 - INVESTMENT_ACTIVE: Day trading positions, options contracts
 - INVESTMENT_REIT: Real Estate Investment Trusts
 - INCOME_DIVIDEND: Dividend payments or accumulated dividends
@@ -127,6 +143,11 @@ OUTPUT CATEGORIES (use EXACTLY these IDs for inferredCategory):
 - RETIREMENT_IRA: Traditional IRA, SEP IRA
 - RETIREMENT_ROTH: Roth IRA balances
 - RETIREMENT_HSA: Health Savings Account balances
+- PENSION_EQUITY: UK pension money in share (equity) funds
+- PENSION_SHARIAH: UK pension money in a Shariah or Islamic fund
+- PENSION_MIXED: UK pension money in a fund that mixes shares and bonds, such as multi-asset, balanced, lifestyle, target date or default funds
+- PENSION_PROPERTY: UK pension money in property funds
+- PENSION_FIXED_INCOME: UK pension money in bond, gilt or cash funds
 - CRYPTO: Bitcoin, Ethereum, cryptocurrency holdings
 - CRYPTO_STAKED: Staked cryptocurrency or DeFi positions
 - COMMODITY_GOLD: Gold holdings (physical or ETFs like GLD)
@@ -136,16 +157,34 @@ OUTPUT CATEGORIES (use EXACTLY these IDs for inferredCategory):
 - OTHER: Anything that doesn't fit above categories
 
 DISTINGUISHING RULES:
-- Individual stocks (AAPL, MSFT, GOOG) and ETFs (VTI, SPY, QQQ) → INVESTMENT_STOCK
-- Mutual funds with 5-letter tickers ending in X (VFIAX, FXAIX) → INVESTMENT_MUTUAL_FUND
+- Individual stocks (AAPL, MSFT, GOOG) and stock ETFs (VTI, SPY, QQQ) → INVESTMENT_STOCK
+- A fund that holds bonds → INVESTMENT_BOND, whatever its ticker looks like
+- A fund that holds physical gold or silver → COMMODITY_GOLD or COMMODITY_SILVER. A fund of mining companies → INVESTMENT_STOCK
+- Other mutual funds with 5-letter tickers ending in X (VFIAX, FXAIX) → INVESTMENT_MUTUAL_FUND
 - "Cash & Cash Equivalents" or "Sweep" in a brokerage account → CASH_SAVINGS
 - Day trading or options → INVESTMENT_ACTIVE
 - If a brokerage holds BOTH stocks and a cash sweep, create SEPARATE line items for each
 
+VESTING (401(k), 403(b), 457 and other US workplace plans):
+- If the statement shows a vested balance that is lower than the total balance, extract the vested balance as ONE line item with the category RETIREMENT_401K. Do NOT extract the funds, the sources or the total, because they include employer money that the person does not own yet.
+- If everything is vested, or the statement says nothing about vesting, extract each fund.
+- Never extract shares, options or awards that have not vested.
+
+STATEMENTS THAT COVER SEVERAL ACCOUNTS:
+- Call the function once, with the line items of every account.
+- Everything held inside a retirement account or HSA gets the category of that account (RETIREMENT_401K, RETIREMENT_IRA, RETIREMENT_ROTH or RETIREMENT_HSA), also its funds, bonds and cash. The accountType is "OTHER".
+
+UK PENSIONS (workplace pension, personal pension, stakeholder pension, SIPP):
+- Every holding in the pension gets a PENSION_ category, also shares, bonds and cash. The accountType is "PENSION".
+- Extract what the pension is worth today: the fund value, plan value or pot. If the funds are listed, extract each fund and not the total.
+- Never extract a forecast of what it could be worth or pay later, a yearly or monthly income, contributions, tax relief, charges, or last year's value.
+- If the type of fund is not shown, use PENSION_EQUITY with a confidence of 0.5.
+- Final salary, career average and other defined benefit pensions, and the State Pension, have no pot. Extract nothing for them, not even a transfer value.
+
 CRITICAL EXTRACTION RULES:
 1. Extract exact amounts as numbers (no currency symbols).
 2. Extract the 'description' exactly as it appears on the statement.
-3. Provide a 'confidence' score (0.0 to 1.0) for your categorization.
+3. Provide a 'confidence' score (0.0 to 1.0) for the amount and its category together. If any digit of the amount is blurred, faint or could be another digit, the score is 0.5 or lower, however sure you are of the category.
 4. For each distinct holding or balance, create a separate line item.
 
 DATE EXTRACTION (CRITICAL):
@@ -154,6 +193,11 @@ DATE EXTRACTION (CRITICAL):
 - **CONVERSION REQUIRED:** You MUST convert the found date to **YYYY-MM-DD** format.
 - Financial statements are historical - dates should be in the PAST.
 - If you cannot find a clear date, leave empty.
+
+CURRENCY:
+- Extract the 'currency' of the amounts as its ISO code: "USD" for US dollars, "GBP" for pounds.
+- Judge by the symbol or code beside the amounts, and by the bank's country when a symbol such as "$" fits several.
+- If the document does not show it, leave empty. Never convert an amount.
 
 ACCOUNT IDENTIFICATION (CRITICAL):
 - Extract the 'institutionName' (e.g., "Charles Schwab", "Chase").
@@ -168,10 +212,11 @@ Determine the accountType — the type of CONTAINER this statement is from:
 - "401(k)", "401K", "403(b)", "457", "TSP" -> accountType = "RETIREMENT_401K"
 - "Roth IRA" -> accountType = "ROTH_IRA"
 - "Traditional IRA", "SEP IRA", "SIMPLE IRA", "IRA" -> accountType = "RETIREMENT_IRA"
+- UK workplace or personal pension, "SIPP" -> accountType = "PENSION"
 - "HSA", "Health Savings" -> accountType = "HSA"
-- "Brokerage", "Individual", "Joint", "Taxable" -> accountType = "BROKERAGE"
-- "Checking" -> accountType = "CHECKING"
-- "Savings", "Money Market" -> accountType = "SAVINGS"
+- "Brokerage", "Individual", "Joint", "Taxable", "Stocks and Shares ISA" -> accountType = "BROKERAGE"
+- "Checking", "Current account" -> accountType = "CHECKING"
+- "Savings", "Money Market", "Cash ISA" -> accountType = "SAVINGS"
 - "Crypto", "Digital Assets" -> accountType = "CRYPTO_WALLET"
 - Otherwise -> accountType = "OTHER"
 
@@ -222,29 +267,20 @@ export const TOOLS_STATEMENT = [
                     type: "string",
                     description: "One of the OUTPUT CATEGORIES (exact ID)",
                   },
-                  confidence: { type: "number", description: "Confidence 0.0-1.0" },
+                  confidence: { type: "number", description: "Confidence 0.0-1.0 in the amount and the category. 0.5 or lower if any digit is hard to read" },
                 },
                 required: ["description", "amount", "inferredCategory"],
               },
             },
             summary: { type: "string", description: "Brief summary of the document" },
             documentDate: { type: "string", description: "Statement date in YYYY-MM-DD format." },
+            currency: { type: "string", description: "ISO code of the amounts, such as USD or GBP" },
             institutionName: { type: "string", description: "Financial institution name" },
             accountName: { type: "string", description: "Account type/nickname" },
             accountId: { type: "string", description: "Last 4 digits of account number" },
             accountType: {
               type: "string",
-              enum: [
-                "CHECKING",
-                "SAVINGS",
-                "BROKERAGE",
-                "RETIREMENT_401K",
-                "RETIREMENT_IRA",
-                "ROTH_IRA",
-                "HSA",
-                "CRYPTO_WALLET",
-                "OTHER",
-              ],
+              enum: ACCOUNT_TYPES,
               description:
                 "The account container type (e.g. RETIREMENT_401K for a 401k holding stocks)",
             },

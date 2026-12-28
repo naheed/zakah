@@ -9,7 +9,8 @@
 
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { GRAMS_PER_OUNCE, ZAKAT_PRESETS, calculateZakat } from '@zakatflow/core';
-import { ASSET_SHARES, FUND_SHARES, MADHABS, RENTAL_RATE, expectedZakat, type AssetField, type LiabilityField } from '../../../../packages/core/src/__tests__/methodologyRulebook.js';
+import { MADHAB_IDS } from '../tools/financial_input.js';
+import { ASSET_SHARES, FUND_SHARES, RENTAL_RATE, expectedZakat, type AssetField, type LiabilityField } from '../../../../packages/core/src/__tests__/methodologyRulebook.js';
 import * as gateway from '../gateway.js';
 import { registerDeleteData } from '../tools/delete_data.js';
 import { connectClient, openReportLink, type ToolArgs } from './helpers/client.js';
@@ -36,6 +37,7 @@ const FIELDS: Record<string, AssetField | LiabilityField> = {
     traditional_ira: 'traditionalIRABalance',
     four_oh_one_k: 'fourOhOneKVestedBalance',
     hsa_balance: 'hsaBalance',
+    plan_529_balance: 'educationSavings',
     revocable_trust: 'revocableTrustValue',
     irrevocable_trust: 'irrevocableTrustValue',
     real_estate_for_sale: 'realEstateForSale',
@@ -70,11 +72,11 @@ describe('calculate_zakat', () => {
     it('has a ruling here for every amount it accepts', async () => {
         const { tools } = await mcp.client.listTools();
         const properties = tools.find(tool => tool.name === 'calculate_zakat')!.inputSchema.properties as Record<string, { type?: string }>;
-        const amounts = Object.keys(properties).filter(field => properties[field].type === 'number' && field !== 'gold_karat');
+        const amounts = Object.keys(properties).filter(field => properties[field].type === 'number' && !['gold_karat', 'plan_529_growth'].includes(field));
         expect(amounts.sort()).toEqual([...Object.keys(FIELDS), 'bonds', ...WEIGHTS].sort());
     });
 
-    describe.each(MADHABS)('%s', (madhab) => {
+    describe.each(MADHAB_IDS)('%s', (madhab) => {
         it.each(Object.entries(FIELDS))('counts %s as the rulebook says', async (field, formField) => {
             for (const over59Half of [false, true]) {
                 const amount = field === 'cash' ? CASH : 4321;
@@ -166,7 +168,8 @@ describe('compare_madhabs', () => {
     it('describes each methodology by the rules it applied', async () => {
         const { structuredContent } = await mcp.call('compare_madhabs', { cash: 5000, stocks: 10000, methodologies: ['bradford', 'hanafi', 'shafii', 'amja'] });
         const due = Object.fromEntries(structuredContent.comparisons.map((c: { methodologyId: string; zakatDue: number }) => [c.methodologyId, c.zakatDue]));
-        expect(due).toMatchObject({ bradford: 200, hanafi: 375, amja: 125 });
+        // AMJA counts only the cash, which is below its gold nisab
+        expect(due).toMatchObject({ bradford: 200, hanafi: 187.5, amja: 0 });
         for (const { methodologyId, methodologyName } of structuredContent.comparisons) {
             expect(methodologyName).toBe(ZAKAT_PRESETS[methodologyId].meta.name);
         }
@@ -219,8 +222,8 @@ describe('a step-by-step session', () => {
 describe('list_methodologies', () => {
     it('lists all of them, with the special rental rate in the rulebook', async () => {
         const text = JSON.stringify(await mcp.call('list_methodologies'));
-        for (const madhab of MADHABS) expect(text).toContain(ZAKAT_PRESETS[madhab].meta.name);
-        for (const madhab of MADHABS) {
+        for (const madhab of MADHAB_IDS) expect(text).toContain(ZAKAT_PRESETS[madhab].meta.name);
+        for (const madhab of MADHAB_IDS) {
             expect(ZAKAT_PRESETS[madhab].assets.real_estate.rental_property.income_rate).toBe(RENTAL_RATE[madhab]);
         }
     });
@@ -240,6 +243,9 @@ describe('view_legal', () => {
         expect(content[0].text).toMatch(/30 minutes after (its|the) last change/);
         expect(content[0].text).toMatch(/anyone who has (the|a report) link can read/i);
         expect(content[0].text).not.toMatch(/inputs[^\n]*immediately discarded/i);
+        // The website saves an opened report to the account: see autosave-signed-in.spec.ts
+        expect(content[0].text).toMatch(/saved to (your|the) ZakatFlow account, encrypted/);
+        expect(content[0].text).toMatch(/anonymized usage record/i);
     });
 });
 

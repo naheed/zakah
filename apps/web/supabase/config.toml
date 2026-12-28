@@ -7,6 +7,14 @@ verify_jwt = false
 [functions.track-zakat-calculation]
 verify_jwt = false
 
+# Keys for report links from AI assistants. Works without an account.
+[functions.report-link]
+verify_jwt = false
+
+# Usage counts from the chat server. Works without an account.
+[functions.count-tool-use]
+verify_jwt = false
+
 [functions.get-usage-metrics]
 verify_jwt = false
 
@@ -28,9 +36,17 @@ verify_jwt = false
 [functions.plaid-exchange-token]
 verify_jwt = false
 
+# Encrypts older readable rows. Run by hand. Protected by x-encrypt-secret.
+[functions.encrypt-saved-data]
+verify_jwt = false
+
 # One-time cleanup: revoke all Plaid tokens and delete plaid_* rows. Protected by x-plaid-cleanup-secret.
 [functions.plaid-cleanup-all]
 verify_jwt = false
 
 [functions.fetch-daily-nisab]
+verify_jwt = false
+
+# Checks the person or the x-metrics-key itself.
+[functions.metrics]
 verify_jwt = false

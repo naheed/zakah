@@ -6,11 +6,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ZakatFlow</title>
 
+  <!-- Takes the key of a shared report out of the address before any other script can read it. See reportShares.ts -->
+  <script>
+    (function () {
+      var share = /^\/shared\/([\w-]+)$/.exec(location.pathname);
+      if (!share || location.hash.length < 2) return;
+      try {
+        var keys = JSON.parse(localStorage.getItem('zakat-shared-keys') || '{}');
+        keys[share[1]] = location.hash.slice(1);
+        localStorage.setItem('zakat-shared-keys', JSON.stringify(keys));
+      } catch (error) { /* The page asks for the link again */ }
+      history.replaceState(null, '', location.pathname);
+    })();
+  </script>
+
+  <!-- Does the same for a report link, and also for a link of the old kind, which held the amounts in the query. See reportLink.ts -->
+  <script>
+    (function () {
+      var query = new URLSearchParams(location.search);
+      if (location.pathname !== '/' || !query.has('data')) return;
+      window.zakatReportLink = new URLSearchParams(location.hash.slice(1)).get('data') || '';
+      query.delete('data');
+      history.replaceState(null, '', '/' + (query.toString() && '?' + query));
+    })();
+  </script>
+
   <!-- Security Headers -->
 
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self';
-      script-src 'self' https://cdn.plaid.com https://www.googletagmanager.com https://www.google-analytics.com https://cdn.gpteng.co 'unsafe-inline' 'wasm-unsafe-eval' 'unsafe-eval';
+      script-src 'self' https://cdn.plaid.com https://www.googletagmanager.com https://www.google-analytics.com https://cdn.gpteng.co 'unsafe-inline' 'wasm-unsafe-eval';
       worker-src 'self' blob:;
       style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
       font-src 'self' https://fonts.gstatic.com;
@@ -21,12 +46,10 @@
       base-uri 'self';
       form-action 'self';" />
 
-  <!-- Plaid Link SDK -->
-  <link rel="preconnect" href="https://cdn.plaid.com">
-  <script src="https://cdn.plaid.com/link/v2/stable/link-initialize.js"></script>
   <meta name="description"
     content="Calculate your Zakat with our comprehensive calculator based on authentic Islamic scholarship. Covers stocks, crypto, retirement accounts, and more." />
   <meta name="author" content="ZakatFlow" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />

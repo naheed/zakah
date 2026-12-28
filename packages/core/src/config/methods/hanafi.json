@@ -1,0 +1,353 @@
+{
+  "meta": {
+    "id": "hanafi-standard",
+    "name": "Hanafi",
+    "version": "1.5.1",
+    "zmcs_version": "1.4.0",
+    "author": "ZakatFlow Official",
+    "description": "The Hanafi school, with answers of today's Hanafi scholars and our own readings for modern assets. Jewelry counts, long-term shares count at 25%, rental REITs count only on their dividends, the full vested retirement balance counts, and debts are taken off, with 12 months of payments for a long loan.",
+    "ui_label": "Hanafi",
+    "ui_summary": "Jewelry counts. 25% of long-term shares. 12 months of mortgage and student loan payments are taken off.",
+    "tier": "official",
+    "tooltip": "Hanafi: jewelry counts, long-term shares at 25%, rental REITs on dividends only, full vested retirement balance, and debts taken off with 12 months of payments for a long loan.",
+    "reference": {
+      "authority": "Al-Kasani (Badai' al-Sanai'), Al-Marghinani (Al-Hidaya), Al-Sarakhsi (Al-Mabsut)"
+    },
+    "notes": [
+      "thresholds.nisab: weights (87.48g gold / 612.36g silver) from Darul Uloom Deoband Fatwa #41452 (https://darulifta-deoband.com/home/en/zakat-charity/41452) and Radd al-Muhtar 2/295-303.",
+      "thresholds.nisab.year_rule: see ZAKAT_JURISPRUDENCE.md, section 2.3.",
+      "Difference from Imam Tahir Anwar's config: this one takes off the coming year of loan payments, his only this month's."
+    ]
+  },
+  "thresholds": {
+    "nisab": {
+      "default_standard": "silver",
+      "gold_only_standard": "gold",
+      "gold_grams": 87.48,
+      "silver_grams": 612.36,
+      "year_rule": "start_and_end",
+      "description": "87.48g of gold (20 mithqal) or 612.36g of silver (200 dirhams). These are the standard weights used by South Asian and UK Hanafi scholars. Silver is the default for cash and mixed wealth as the more cautious threshold for the poor; if your only zakatable wealth is gold, the gold Nisab applies.",
+      "tooltip": "Hanafi Nisab: 87.48g gold (20 Mithqal) or 612.36g silver (200 Dirhams).",
+      "guidance": {
+        "why": "The silver standard is lower, so more people give and more people are helped. If gold is all you have, the gold standard applies. With any cash or other wealth, silver applies again.",
+        "sources": [
+          {
+            "title": "Darul Uloom Deoband, Gold and Silver Nisab (Fatwa #41452)",
+            "url": "https://darulifta-deoband.com/home/en/zakat-charity/41452"
+          },
+          {
+            "title": "Ibn Abidin, Radd al-Muhtar (2/295-303) — Nisab of Gold, Silver, and Combined Wealth"
+          }
+        ],
+        "basis": "published"
+      }
+    },
+    "zakat_rate": {
+      "lunar": 0.025,
+      "solar": 0.02577,
+      "description": "Standard 2.5% (1/40th) for a lunar year. Solar rate adjusted to 2.577% for the Gregorian calendar (365.25/354.37 correction).",
+      "tooltip": "Standard 2.5% lunar rate. Solar rate adjusted for 365-day year (2.577%)."
+    }
+  },
+  "assets": {
+    "cash": {
+      "zakatable": true,
+      "rate": 1,
+      "description": "All cash holdings are fully zakatable.",
+      "scholarly_basis": "Quran 9:34-35: \"Those who hoard gold and silver and do not spend them in the way of Allah — give them tidings of a painful punishment.\" Hadith in Sahih Muslim (Book of Zakat): The Prophet ﷺ prescribed Zakat on gold and silver. Cash is the modern equivalent of gold and silver coinage (thaman). Consensus (ijma') of all four schools.",
+      "tooltip": "All cash holdings are fully zakatable.",
+      "guidance": {
+        "why": "Money does today what gold and silver coins did, and scholars agree that Zakat is due on those.",
+        "sources": [
+          {
+            "title": "Quran 9:34-35"
+          }
+        ],
+        "basis": "published"
+      }
+    },
+    "precious_metals": {
+      "investment_gold_rate": 1,
+      "investment_silver_rate": 1,
+      "jewelry": {
+        "zakatable": true,
+        "rate": 1,
+        "conditions": [],
+        "description": "Gold and silver jewelry is zakatable regardless of whether it is worn for adornment.",
+        "scholarly_basis": "The Hanafi school counts jewelry that is worn: Ibn al-Humam, Fath al-Qadir 2/215-216 (https://www.islamweb.net/ar/library/content/23/916/%D9%81%D8%B5%D9%84-%D9%81%D9%8A-%D8%A7%D9%84%D8%B0%D9%87%D8%A8) and Al-Zayla'i, Tabyin al-Haqa'iq 1/277. In Sunan Abu Dawud 1563, the Prophet ﷺ asked a woman whose daughter wore two gold bangles whether she paid Zakat on them. When she said no, he warned her of two bangles of fire. Al-Albani graded it hasan (https://sunnah.com/abudawud:1563)."
+      },
+      "description": "All gold and silver is zakatable — investment and personal jewelry alike.",
+      "tooltip": "All gold and silver is zakatable — investment and personal jewelry alike.",
+      "guidance": {
+        "why": "Gold and silver are money by nature, and making jewelry from them doesn't change that.",
+        "sources": [
+          {
+            "title": "Ibn al-Humam, Fath al-Qadir 2/215-216 (IslamWeb Library)",
+            "url": "https://www.islamweb.net/ar/library/content/23/916/%D9%81%D8%B5%D9%84-%D9%81%D9%8A-%D8%A7%D9%84%D8%B0%D9%87%D8%A8"
+          },
+          {
+            "title": "Sunan Abu Dawud 1563",
+            "url": "https://sunnah.com/abudawud:1563"
+          }
+        ],
+        "basis": "published"
+      }
+    },
+    "crypto": {
+      "currency_rate": 1,
+      "trading_rate": 1,
+      "staking": {
+        "principal_rate": 1,
+        "rewards_rate": 1,
+        "vested_only": true
+      },
+      "description": "Crypto classified as trade goods or currency — fully zakatable at market value on the assessment date.",
+      "scholarly_basis": "Contemporary Hanafi authorities rule that cryptocurrencies held as currency or for resale are zakatable at 2.5% of full market value on the Zakat date: Mufti Faraz Adam (Darul Fiqh, https://darulfiqh.com/shariah-interpretations-of-bitcoin/) and Darul Iftaa Mahmudiyyah (AskImam #39399, https://askimam.org/public/question_detail/39399).",
+      "tooltip": "Crypto classified as trade goods or currency — fully zakatable.",
+      "guidance": {
+        "why": "Contemporary Hanafi scholars treat major cryptocurrencies as currency or trade goods, so they count at their market value on your Zakat date.",
+        "sources": [
+          {
+            "title": "Mufti Faraz Adam (Darul Fiqh), Shariah Interpretations of Bitcoin & Crypto Zakat",
+            "url": "https://darulfiqh.com/shariah-interpretations-of-bitcoin/"
+          },
+          {
+            "title": "Darul Iftaa Mahmudiyyah, Zakat on Bitcoin (AskImam #39399)",
+            "url": "https://askimam.org/public/question_detail/39399"
+          }
+        ],
+        "basis": "published",
+        "our_reading": "The cited Hanafi rulings cover spot and traded crypto holdings; treating staked principal, vested staking rewards, and liquidity pools at 100% is ZakatFlow's reading."
+      }
+    },
+    "investments": {
+      "active_trading_rate": 1,
+      "passive_investments": {
+        "rate": 0.25,
+        "treatment": "underlying_assets",
+        "description": "Shares held for the long term count at 25% of their market value, an estimate of the companies' zakatable assets. Shares bought to resell count in full.",
+        "scholarly_basis": "Shares bought to keep are zakatable only for the owner's share of the company's zakatable assets (cash, trade stock, receivables): Darul Uloom Deoband #15178 (https://islamqa.org/hanafi/darulifta-deoband/22635/how-do-we-calculate-zakah-for-money-invested-in-and-earned-from-share-trading/), Mufti Taqi Usmani, and SeekersGuidance (https://seekersguidance.org/answers/hanafi-fiqh/how-is-zakat-calculated-on-long-term-investments/). When exact company figures are unavailable, AAOIFI Shariah Standard 35 and Kuwait Zakat House (https://www.zakathouse.org.kw/pdfencyclopedia/shares2013.pdf) permit estimation; Mufti Faraz Adam (Darul Fiqh, https://darulfiqh.com/research/zakat-on-share-investments-determining-a-proxy-for-calculation/), and FatwaCentre (https://islamqa.org/hanafi/fatwacentre/179045/zakat-on-share-price/) use 25%, Darul Iftaa Mahmudiyyah #1106 (https://daruliftaazambia.com/fatwa?id=1106) points to Mufti Faraz Adam's estimate, while Mufti Muhammad ibn Adam counts full market value (https://islamqa.org/hanafi/daruliftaa/8498/zakat-on-shares/). For rental Equity REITs and property funds, Mufti Faraz Adam (2021, https://darulfiqh.com/qa/worship/is-it-permissible-to-invest-in-a-property-fund-and-what-is-the-zakat-liability-on-such-a-fund/) and Darul Iftaa Mahmudiyyah #1106 rule the rental building principal exempt (0%), with distributed rental dividends zakatable as cash."
+      },
+      "reits_rate": 0,
+      "dividends": {
+        "zakatable": true,
+        "deduct_purification": true,
+        "description": "Dividend income is zakatable."
+      },
+      "description": "Shares bought to resell count in full. Long-term shares count at 25%. Bonds and gold funds count in full. Rental Equity REITs and rental property funds are exempt on their real estate value; dividends you hold count as cash (if a REIT holds significant cash or flips property for resale, include that share).",
+      "scholarly_basis": "Trade goods are valued at their market price when Zakat is due (Al-Mawsu'a al-Fiqhiyya 23/274-276). For rental Equity REITs and property funds, rental buildings are exempt exploited assets (al-mal al-mustaghall): Mufti Faraz Adam rules Zakat applies only to the fund's liquid cash element (https://darulfiqh.com/qa/worship/is-it-permissible-to-invest-in-a-property-fund-and-what-is-the-zakat-liability-on-such-a-fund/), Darul Iftaa Mahmudiyyah (fatwa 1106, on ETFs and REITs) rules that shares in a company that only deals in rentals are zakatable only on dividends, and Saudi ZATCA's 2022 Investment Fund Rules (Ministerial Decision 29791/1444, Art. 6(2)(e), https://www.uqn.gov.sa/details?p=21103) treat long-term rental properties inside REITs as exempt fixed assets.",
+      "tooltip": "Shares bought to resell: 100%. Long-term shares: 25%. Rental REITs: dividends only.",
+      "guidance": {
+        "why": "If you keep shares, you are a part owner of the company. Zakat is due on your part of what it has that is Zakatable, such as cash and goods, and not on its buildings and machines. For rental REITs, the buildings earn rent rather than being for sale, so Zakat is due on the dividends you keep (and any significant cash the fund holds), not the property value. Shares you bought to resell are trade goods.",
+        "sources": [
+          {
+            "title": "Darul Uloom Deoband, Fatwa 15178 (Zakat on Shares)",
+            "url": "https://islamqa.org/hanafi/darulifta-deoband/22635/how-do-we-calculate-zakah-for-money-invested-in-and-earned-from-share-trading/"
+          },
+          {
+            "title": "Mufti Faraz Adam (Darul Fiqh), Zakat on Share Investments (25% Proxy)",
+            "url": "https://darulfiqh.com/research/zakat-on-share-investments-determining-a-proxy-for-calculation/"
+          },
+          {
+            "title": "Mufti Faraz Adam (Darul Fiqh), Zakat Liability on a Property Fund",
+            "url": "https://darulfiqh.com/qa/worship/is-it-permissible-to-invest-in-a-property-fund-and-what-is-the-zakat-liability-on-such-a-fund/"
+          },
+          {
+            "title": "Darul Iftaa Mahmudiyyah, Fatwa 1106 (ETFs and REITs)",
+            "url": "https://daruliftaazambia.com/fatwa?id=1106"
+          },
+          {
+            "title": "Kuwait Zakat House, Dalil Zakat al-Ashum (Estimation When Figures Are Unavailable)",
+            "url": "https://www.zakathouse.org.kw/pdfencyclopedia/shares2013.pdf"
+          }
+        ],
+        "basis": "published",
+        "our_reading": "The 25% estimate comes from a UK FTSE 100 study (accepted outside the UK as an estimate when company figures are unavailable, while US averages sit near 30% and some Hanafi scholars count full market value). Rental REITs are set to 0% on property principal because ZakatFlow counts their dividends separately; if a REIT holds substantial liquid cash or trades properties for resale, add that portion."
+      },
+      "fund_rates": {
+        "property": 0,
+        "fixed_income": 1,
+        "gold": 1
+      }
+    },
+    "retirement": {
+      "zakatability": "full",
+      "pension_vested_rate": 1,
+      "roth_contributions_rate": 1,
+      "roth_earnings_follow_traditional": true,
+      "distributions_always_zakatable": true,
+      "description": "The full vested balance is zakatable at any age. Taxes and early withdrawal penalties are not deducted.",
+      "scholarly_basis": "An answer approved by Mufti Ebrahim Desai counts the full vested balance, before penalties and taxes (https://islamqa.org/hanafi/askimam/81435/how-do-i-pay-zakat-on-my-401k-plan/). SeekersGuidance (Shaykh Faraz A. Khan, 2013) differs on the timing: Zakat falls due when you have full access, for each past year, and paying every year is advised; it allows penalties or taxes to be deducted on early withdrawal or cancellation (https://seekersguidance.org/answers/hanafi-fiqh/zakat-on-401kretirement-plans/).",
+      "tooltip": "The full vested balance is zakatable at any age. Taxes and penalties are not deducted.",
+      "guidance": {
+        "why": "The money is legally yours even while it is hard to reach. Taxes and penalties are due only if you take it out early, so they don't lower what you own today.",
+        "sources": [
+          {
+            "title": "Mufti Ebrahim Desai, How do I pay Zakat on my 401(k) plan?",
+            "url": "https://islamqa.org/hanafi/askimam/81435/how-do-i-pay-zakat-on-my-401k-plan/"
+          }
+        ],
+        "basis": "published"
+      }
+    },
+    "education_savings": {
+      "zakatability": "full",
+      "description": "For a parent-owned 529 plan, count the full balance. A custodial 529 plan that legally belongs to a minor child is exempt in Hanafi fiqh until puberty.",
+      "scholarly_basis": "Darul Iftaa Chicago fatwa 1452 (Mufti Abrar Mirza, March 2026, https://daruliftaa.us/fatwa/1452/) rules that a traditional 529 plan remains owned by the parent and is included in their annual Zakat, whereas a custodial 529 owned by a minor child is exempt until puberty (bulugh). It says that the account must be included, and not how much of it. It does not discuss taxes, penalties or growth. Counting the full balance is ZakatFlow's reading, as for a 401(k). On money invested for a child's tuition, see ShariahBoard fatwa 176538 (https://islamqa.org/hanafi/shariahboard/176538/zakat-questions-3/) and Mufti Faraz Adam on Child Trust Funds (https://darulfiqh.com/qa/worship/is-zakat-due-on-child-trust-funds/).",
+      "reference": {
+        "authority": "Darul Iftaa Chicago, Fatwa 1452 (March 2026)",
+        "url": "https://daruliftaa.us/fatwa/1452/"
+      },
+      "guidance": {
+        "why": "The parent stays the owner of the plan, so it is part of their Zakat every year.",
+        "sources": [
+          {
+            "title": "Darul Iftaa Chicago, fatwa 1452",
+            "url": "https://daruliftaa.us/fatwa/1452/"
+          }
+        ],
+        "basis": "published",
+        "our_reading": "The fatwa says that the plan is included in your Zakat every year. It does not say how much counts, or mention tax, penalties or growth. Counting the full balance is ZakatFlow's reading, until a scholar answers."
+      }
+    },
+    "real_estate": {
+      "primary_residence": {
+        "zakatable": false,
+        "description": "Exempt. Unanimous consensus — personal-use assets (hawā'ij asliyya) are not zakatable."
+      },
+      "rental_property": {
+        "zakatable": false,
+        "income_zakatable": true,
+        "description": "Property value exempt (exploited asset). Rental income zakatable at standard 2.5% rate once received."
+      },
+      "for_sale": {
+        "zakatable": true,
+        "rate": 1,
+        "description": "Trade goods ('urūḍ al-tijāra) — full market value zakatable."
+      },
+      "land_banking": {
+        "zakatable": true,
+        "rate": 1,
+        "description": "Held for appreciation — trade goods by intent (niyyat al-tijāra)."
+      },
+      "description": "Personal property exempt. Rental income zakatable. Trade property at full value.",
+      "tooltip": "Personal property exempt. Rental income zakatable. Trade property at full value.",
+      "guidance": {
+        "why": "A personal home is a basic need, and a rental property is there to earn rather than be sold, so its rent counts and its value does not. Property bought with the intention to resell is trade goods.",
+        "sources": [
+          {
+            "title": "OIC International Islamic Fiqh Academy, Resolution No. 2 (2/2) (Leased Real Estate)",
+            "url": "https://iifa-aifi.org/en/32196.html"
+          },
+          {
+            "title": "Darul Uloom Deoband, Zakat on Plots, Shops, Offices and Shares",
+            "url": "https://islamqa.org/hanafi/darulifta-deoband/24713/is-zakat-applicable-on-car-plots-shop-office-shares-and-mutual-funds/"
+          }
+        ],
+        "basis": "published"
+      }
+    },
+    "business": {
+      "cash_receivables_rate": 1,
+      "inventory_rate": 1,
+      "fixed_assets_rate": 0,
+      "description": "Cash, receivables, and inventory are fully zakatable. Fixed assets (machinery, buildings) are exempt.",
+      "scholarly_basis": "Zakat is due on trade inventory (valued at selling/market price), cash, and collectible receivables, while fixed assets (machinery, buildings) used in production are exempt: Al-Hidayah 1/97, Al-Fatawa al-Hindiyyah 1/179, Darul Uloom Deoband #40494 (https://darulifta-deoband.com/home/en/zakat-charity/40494), and Darul Uloom Deoband #15178 (https://islamqa.org/hanafi/darulifta-deoband/22635/how-do-we-calculate-zakah-for-money-invested-in-and-earned-from-share-trading/).",
+      "tooltip": "Cash, receivables, and inventory are fully zakatable. Fixed assets (machinery, buildings) are exempt.",
+      "guidance": {
+        "why": "Goods for sale count at the price they would sell for. Equipment is a tool of the trade, not something to sell.",
+        "sources": [
+          {
+            "title": "Al-Fatawa al-Hindiyyah 1/179 & Al-Hidayah 1/97 (Trade Goods vs. Fixed Assets)"
+          },
+          {
+            "title": "Darul Uloom Deoband, Zakat on Goods Purchased for Sale (Fatwa #40494)",
+            "url": "https://darulifta-deoband.com/home/en/zakat-charity/40494"
+          },
+          {
+            "title": "Darul Uloom Deoband, Business & Share Assets (Fatwa #15178)",
+            "url": "https://islamqa.org/hanafi/darulifta-deoband/22635/how-do-we-calculate-zakah-for-money-invested-in-and-earned-from-share-trading/"
+          }
+        ],
+        "basis": "published"
+      }
+    },
+    "debts_owed_to_user": {
+      "good_debt_rate": 1,
+      "bad_debt_rate": 0,
+      "bad_debt_on_recovery": true,
+      "description": "Good debts (dayn qawī — owed by a willing, solvent debtor) are fully zakatable. Bad debts (dayn ḍa'īf) are not zakatable until actually recovered.",
+      "scholarly_basis": "A debt owed by someone who is able and willing to pay is zakatable every year (Ibn Nujaym, Al-Bahr al-Ra'iq 2/223, https://www.islamweb.net/ar/library/content/29/1006/%D8%B4%D8%B1%D9%88%D8%B7-%D9%88%D8%AC%D9%88%D8%A8-%D8%A7%D9%84%D8%B2%D9%83%D8%A7%D8%A9). For a debt that is not expected back (mal al-dimar), nothing is due for the past years, and a new year starts when it is received (Al-Bahr al-Ra'iq 2/223 and Ibn al-Humam, Fath al-Qadir 2/167, https://www.islamweb.net/ar/library/content/23/872/%D9%83%D8%AA%D8%A7%D8%A8-%D8%A7%D9%84%D8%B2%D9%83%D8%A7%D8%A9). The school divides debts into strong, medium and weak; ZakatFlow only asks whether the debt is expected back.",
+      "tooltip": "Good debts zakatable. Bad debts upon recovery only.",
+      "guidance": {
+        "why": "A loan that will be repaid is as good as money you hold. Money you may never see isn't in your control, so nothing is due for the past years. Once it is repaid, it counts with your other wealth.",
+        "sources": [
+          {
+            "title": "Ibn Nujaym, Al-Bahr al-Ra'iq 2/223 (IslamWeb Library)",
+            "url": "https://www.islamweb.net/ar/library/content/29/1006/%D8%B4%D8%B1%D9%88%D8%B7-%D9%88%D8%AC%D9%88%D8%A8-%D8%A7%D9%84%D8%B2%D9%83%D8%A7%D8%A9"
+          },
+          {
+            "title": "Ibn al-Humam, Fath al-Qadir 2/167 (IslamWeb Library)",
+            "url": "https://www.islamweb.net/ar/library/content/23/872/%D9%83%D8%AA%D8%A7%D8%A8-%D8%A7%D9%84%D8%B2%D9%83%D8%A7%D8%A9"
+          }
+        ],
+        "basis": "published"
+      }
+    },
+    "trusts": {
+      "revocable_rate": 1,
+      "irrevocable_rate": 1,
+      "description": "Revocable trusts: grantor retains ownership (milk tām), so assets are fully zakatable. Irrevocable trusts: zakatable if you own the money and can reach it. For a trust you own but cannot reach yet, Zakat may wait until you have access, and then covers the past years. Leaving out a trust in which you own nothing yet is ZakatFlow's reading.",
+      "tooltip": "Trusts are look-through entities. Zakat on underlying assets if ownership/access exists.",
+      "guidance": {
+        "why": "Zakat follows complete ownership. Money in a revocable trust or a bare trust where you have vested access counts; for money that is yours but out of reach, you can pay each year, or wait until you have access and then pay for the past years.",
+        "sources": [
+          {
+            "title": "SeekersGuidance (Hanafi), Who Pays Zakat on a Trust Fund If the Beneficiary Has No Access to It?",
+            "url": "https://seekersguidance.org/answers/hanafi-fiqh/who-pays-zakat-on-a-trust-fund-if-the-beneficiary-has-no-access-to-it/"
+          }
+        ],
+        "basis": "published",
+        "our_reading": "The source is about a child trust fund. Applying it to revocable, irrevocable and discretionary trusts is ZakatFlow's reading."
+      }
+    }
+  },
+  "liabilities": {
+    "method": "full_deduction",
+    "commercial_debt": "fully_deductible",
+    "personal_debt": {
+      "deductible": true,
+      "types": {
+        "housing": "12_months",
+        "student_loans": "12_months",
+        "credit_cards": "full",
+        "living_expenses": "none",
+        "insurance": "full",
+        "unpaid_bills": "full",
+        "taxes": "full"
+      },
+      "description": "Debts reduce zakatable wealth. \"Debt weakens ownership\" (al-dayn yunqiṣ al-milk). Of a long-term loan, the next 12 monthly payments are deducted, not the balance. Already-due unpaid bills are deducted, while future living expenses are not.",
+      "scholarly_basis": "Someone whose debts cover their wealth owes no Zakat (Al-Hidaya 1/95, as cited by Egypt's Dar al-Ifta, https://www.dar-alifta.org/ar/fatwa/details/15928; see also Badai' al-Sanai' 2/6). This is about debts to people, not vows or expiations. For living expenses, Al-Bahr al-Ra'iq, Mi'raj al-Dirayah and Badai' al-Sanai' hold that cash is zakatable even if it is kept for spending. Ibn 'Abidin (Radd al-Muhtar 2/262, https://shamela.ws/book/21613/918) reads them to mean that what is left when the year ends counts even if you plan to spend it later, but not cash that a basic need calls for at that time. Mufti Ebrahim Desai also says that Zakat is due on cash \"intended for future use\" (https://islamqa.org/hanafi/askimam/11164/how-much-zakat-should-i-pay-on-cash-before-i-was-a-muslim-if-cash-is-intended-for-future-use-do-i-still-have-to-pay-zakat-on-that-cash-2/). So only bills that are already due are deducted. SeekersGuidance (2017) differs and lets you deduct known expenses of the next month, and Egypt's Dar al-Ifta (fatwa 7039, https://www.dar-alifta.org/ar/fatwa/details/17733) adopts Ibn Malak's view for cash earmarked for an urgent basic need."
+    },
+    "description": "Hanafi: debts are taken off zakatable wealth. Of a long-term loan, only the next 12 monthly payments are. Already-due unpaid bills are deducted; future living expenses are not.",
+    "tooltip": "Debts are taken off. Of a long-term loan, the next 12 monthly payments are. Future living expenses are not.",
+    "guidance": {
+      "why": "Zakat is due from people who have more than they need, and someone in debt has less than it seems. Cash kept for future living expenses is not yet a debt, so only bills already due are taken off.",
+      "sources": [
+        {
+          "title": "Al-Marghinani, Al-Hidaya 1/95, as cited by Dar al-Ifta",
+          "url": "https://www.dar-alifta.org/ar/fatwa/details/15928"
+        },
+        {
+          "title": "Ibn 'Abidin, Radd al-Muhtar 2/262 (citing Al-Bahr al-Ra'iq & Badai' al-Sanai')",
+          "url": "https://shamela.ws/book/21613/918"
+        },
+        {
+          "title": "AskImam (Mufti Ebrahim Desai), Zakat on Cash Intended for Future Use",
+          "url": "https://islamqa.org/hanafi/askimam/11164/how-much-zakat-should-i-pay-on-cash-before-i-was-a-muslim-if-cash-is-intended-for-future-use-do-i-still-have-to-pay-zakat-on-that-cash-2/"
+        }
+      ],
+      "basis": "published"
+    }
+  }
+}

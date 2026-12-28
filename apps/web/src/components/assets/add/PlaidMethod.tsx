@@ -14,72 +14,54 @@
  * You should have received a copy of the GNU Affero General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-
-import { useNavigate } from 'react-router-dom';
-import { Link, Spinner } from '@phosphor-icons/react';
-import { usePlaidLink } from '@/hooks/usePlaidLink';
+import { Spinner } from '@phosphor-icons/react';
+import { useState } from 'react';
+import { type LinkKind, usePlaidLink } from '@/hooks/usePlaidLink';
+import type { NewStatement } from '@/lib/statements';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+
+const KINDS: Record<LinkKind, string> = { bank: 'Link a bank or credit card', investments: 'Link a brokerage or retirement account' };
 
 interface PlaidMethodProps {
-    onSuccess: () => void;
-    onCancel: () => void;
+    /** Leave out to let the person choose */
+    kind?: LinkKind;
+    /** The accounts are only for saving, so do not link a bank when they could not be saved */
+    mustSave?: boolean;
+    onLinked: (statements: NewStatement[]) => void | Promise<void>;
 }
 
-export function PlaidMethod({ onSuccess, onCancel }: PlaidMethodProps) {
-    const navigate = useNavigate();
-    const plaidLink = usePlaidLink();
+export function PlaidMethod({ kind, mustSave, onLinked }: PlaidMethodProps) {
+    const { openPlaidLink, status, isLoading, error } = usePlaidLink();
+    const [chosen, setChosen] = useState<LinkKind>();
+    const [isSaving, setIsSaving] = useState(false);
+    const isBusy = isLoading || isSaving;
 
-    const handleConnect = async () => {
-        const result = await plaidLink.openPlaidLink();
-        if (result.success) {
-            onSuccess();
+    const link = async (choice: LinkKind) => {
+        setChosen(choice);
+        const statements = await openPlaidLink(choice, { mustSave });
+        if (!statements) return;
+        setIsSaving(true);
+        try {
+            await onLinked(statements);
+        } finally {
+            setIsSaving(false);
         }
     };
 
     return (
-        <Card>
-            <CardHeader>
-                <CardTitle>Connect Bank</CardTitle>
-                <CardDescription>
-                    Securely link your bank or brokerage to automatically import account data
-                </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                <div className="text-center py-8">
-                    <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary mx-auto mb-4">
-                        <Link className="w-8 h-8" />
-                    </div>
-                    <p className="text-muted-foreground mb-6 max-w-sm mx-auto">
-                        ZakatFlow uses Plaid to securely connect to your financial institution.
-                        Your login credentials are never stored on our servers.
-                    </p>
-                    <Button
-                        size="lg"
-                        onClick={handleConnect}
-                        disabled={plaidLink.isLoading}
-                    >
-                        {plaidLink.isLoading ? (
-                            <Spinner className="w-4 h-4 mr-2 animate-spin" />
-                        ) : null}
-                        {plaidLink.status === 'loading_token' && 'Preparing...'}
-                        {plaidLink.status === 'exchanging' && 'Connecting...'}
-                        {(plaidLink.status === 'idle' || plaidLink.status === 'ready') && 'Connect Your Bank'}
+        <div className="space-y-4">
+            {error && <p role="alert" className="text-destructive">{error}</p>}
+            <div className="flex flex-wrap gap-4">
+                {(kind ? [kind] : Object.keys(KINDS) as LinkKind[]).map(choice => (
+                    <Button key={choice} variant="outline" className="h-auto min-h-12 whitespace-normal" onClick={() => link(choice)} disabled={isBusy}>
+                        {isBusy && chosen === choice && <Spinner className="animate-spin" />}
+                        {isBusy && chosen === choice ? (status === 'loading_token' ? 'Opening Plaid...' : 'Reading your accounts...') : KINDS[choice]}
                     </Button>
-                </div>
-
-                {plaidLink.error && (
-                    <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
-                        <p className="text-sm text-red-800 dark:text-red-200">
-                            {plaidLink.error}
-                        </p>
-                    </div>
-                )}
-
-                <Button variant="ghost" onClick={onCancel} className="w-full">
-                    ← Back to options
-                </Button>
-            </CardContent>
-        </Card>
+                ))}
+            </div>
+            <p className="text-sm text-muted-foreground">
+                You sign in through Plaid, so we never see your bank password. We read your balances once and then disconnect.
+            </p>
+        </div>
     );
 }

@@ -30,14 +30,14 @@ const LOAD_MORE_INCREMENT = 50;
 // Category badge colors
 const getCategoryColor = (category: string): string => {
     const cat = category.toUpperCase();
-    if (cat.includes('CASH') || cat.includes('SAVINGS') || cat.includes('CHECKING')) return 'bg-green-100 text-green-800';
-    if (cat.includes('EQUITY') || cat.includes('STOCK') || cat.includes('ETF')) return 'bg-blue-100 text-blue-800';
-    if (cat.includes('RETIREMENT') || cat.includes('401K') || cat.includes('IRA')) return 'bg-purple-100 text-purple-800';
-    if (cat.includes('CRYPTO')) return 'bg-orange-100 text-orange-800';
-    if (cat.includes('FIXED_INCOME') || cat.includes('BOND')) return 'bg-cyan-100 text-cyan-800';
-    if (cat.includes('EXPENSE') || cat.includes('LIABILITY')) return 'bg-red-100 text-red-800';
-    if (cat.includes('INCOME')) return 'bg-yellow-100 text-yellow-800';
-    return 'bg-gray-100 text-gray-800';
+    if (cat.includes('CASH') || cat.includes('SAVINGS') || cat.includes('CHECKING')) return 'bg-primary/10 text-primary';
+    if (cat.includes('EQUITY') || cat.includes('STOCK') || cat.includes('ETF')) return 'bg-muted text-muted-foreground';
+    if (cat.includes('RETIREMENT') || cat.includes('401K') || cat.includes('IRA')) return 'bg-muted text-muted-foreground';
+    if (cat.includes('CRYPTO')) return 'bg-tertiary/10 text-tertiary';
+    if (cat.includes('FIXED_INCOME') || cat.includes('BOND')) return 'bg-primary/10 text-primary';
+    if (cat.includes('EXPENSE') || cat.includes('LIABILITY')) return 'bg-destructive/10 text-destructive';
+    if (cat.includes('INCOME')) return 'bg-tertiary/10 text-tertiary';
+    return 'bg-muted text-muted-foreground';
 };
 
 // Group line items by category for summary view
@@ -122,10 +122,10 @@ export default function ExtractionTestPage() {
                 <CardContent className="space-y-6">
 
                     {/* Auth Status */}
-                    <div className="p-3 border rounded-md bg-slate-50 dark:bg-slate-900">
+                    <div className="p-3 border rounded-lg bg-muted">
                         <div className="text-sm font-mono">
-                            <span className="text-slate-500 mr-2">Auth:</span>
-                            <span className={user ? 'text-green-600 font-bold' : 'text-red-500 font-bold'}>
+                            <span className="text-muted-foreground mr-2">Auth:</span>
+                            <span className={user ? 'text-primary font-semibold' : 'text-destructive font-semibold'}>
                                 {user ? `Logged in (${user.email})` : 'NOT LOGGED IN - Edge Function requires auth'}
                             </span>
                         </div>
@@ -139,13 +139,13 @@ export default function ExtractionTestPage() {
                                 type="file"
                                 accept=".pdf,.png,.jpg,.jpeg,.webp"
                                 onChange={handleFileSelect}
-                                className="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-primary-foreground hover:file:bg-primary/80"
+                                className="block w-full text-sm text-muted-foreground file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-primary-foreground hover:file:bg-primary/80"
                             />
                         </div>
 
                         {selectedFile && (
                             <div className="text-sm text-muted-foreground">
-                                Selected: <span className="font-medium">{selectedFile.name}</span> ({(selectedFile.size / 1024).toFixed(1)} KB)
+                                Selected: <span className="font-semibold">{selectedFile.name}</span> ({(selectedFile.size / 1024).toFixed(1)} KB)
                             </div>
                         )}
 
@@ -164,7 +164,7 @@ export default function ExtractionTestPage() {
 
                     {/* Error Display */}
                     {error && (
-                        <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-800">
+                        <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-lg text-destructive">
                             <strong>Error:</strong> {error}
                         </div>
                     )}
@@ -178,26 +178,26 @@ export default function ExtractionTestPage() {
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                                 <div>
                                     <span className="text-muted-foreground">Institution:</span>
-                                    <p className="font-medium">{result.institutionName || 'N/A'}</p>
+                                    <p className="font-semibold">{result.institutionName || 'N/A'}</p>
                                 </div>
                                 <div>
                                     <span className="text-muted-foreground">Date:</span>
-                                    <p className="font-medium">{result.documentDate || 'N/A'}</p>
+                                    <p className="font-semibold">{result.documentDate || 'N/A'}</p>
                                 </div>
                                 <div>
                                     <span className="text-muted-foreground">Line Items:</span>
-                                    <p className="font-medium">{result.lineItems.length}</p>
+                                    <p className="font-semibold">{result.lineItems.length}</p>
                                 </div>
                                 <div>
                                     <span className="text-muted-foreground">Summary:</span>
-                                    <p className="font-medium line-clamp-2">{result.summary}</p>
+                                    <p className="font-semibold line-clamp-2">{result.summary}</p>
                                 </div>
                             </div>
 
                             {/* V2 Line Items Table */}
                             <div>
                                 <div className="flex items-center justify-between mb-3">
-                                    <h3 className="font-bold text-lg">V2 Line Items (Granular)</h3>
+                                    <h3 className="font-semibold text-lg">V2 Line Items (Granular)</h3>
                                     {isLargeDataset && (
                                         <span className="text-sm text-muted-foreground">
                                             Showing {displayedItems.length} of {totalItems} items
@@ -207,15 +207,15 @@ export default function ExtractionTestPage() {
 
                                 {/* Category Summary for Large Datasets */}
                                 {isLargeDataset && (
-                                    <div className="mb-4 p-4 bg-slate-50 dark:bg-slate-900 rounded-lg border">
+                                    <div className="mb-4 p-4 bg-muted rounded-lg border">
                                         <h4 className="text-sm font-semibold mb-2 text-muted-foreground">Category Summary</h4>
                                         <div className="flex flex-wrap gap-2">
                                             {Object.entries(categorySummary).map(([cat, data]) => (
-                                                <div key={cat} className="flex items-center gap-2 px-3 py-1.5 rounded-full border bg-white dark:bg-slate-800">
+                                                <div key={cat} className="flex items-center gap-2 px-3 py-1.5 rounded-full border bg-white">
                                                     <Badge variant="secondary" className={getCategoryColor(cat)}>
                                                         {cat}
                                                     </Badge>
-                                                    <span className="text-xs font-mono">
+                                                    <span className="text-sm font-mono">
                                                         {data.count} items • {formatCurrency(data.total)}
                                                     </span>
                                                 </div>
@@ -227,7 +227,7 @@ export default function ExtractionTestPage() {
                                 <div className="border rounded-lg overflow-hidden">
                                     <div className="max-h-[500px] overflow-auto">
                                         <table className="w-full text-sm">
-                                            <thead className="bg-slate-100 dark:bg-slate-800 sticky top-0">
+                                            <thead className="bg-muted sticky top-0">
                                                 <tr>
                                                     <th className="text-left p-3">Description</th>
                                                     <th className="text-left p-3">Category</th>
@@ -237,8 +237,8 @@ export default function ExtractionTestPage() {
                                             </thead>
                                             <tbody>
                                                 {displayedItems.map((item, idx) => (
-                                                    <tr key={idx} className="border-t hover:bg-slate-50 dark:hover:bg-slate-900">
-                                                        <td className="p-3 font-medium max-w-[300px] truncate" title={item.description}>
+                                                    <tr key={idx} className="border-t hover:bg-muted">
+                                                        <td className="p-3 font-semibold max-w-[300px] truncate" title={item.description}>
                                                             {item.description}
                                                         </td>
                                                         <td className="p-3">
@@ -265,7 +265,7 @@ export default function ExtractionTestPage() {
 
                                     {/* Pagination Controls */}
                                     {hasMore && (
-                                        <div className="p-3 border-t bg-slate-50 dark:bg-slate-900 flex items-center justify-between">
+                                        <div className="p-3 border-t bg-muted flex items-center justify-between">
                                             <span className="text-sm text-muted-foreground">
                                                 {totalItems - displayLimit} more items not shown
                                             </span>
@@ -284,11 +284,11 @@ export default function ExtractionTestPage() {
 
                             {/* Legacy Aggregated Data */}
                             <div>
-                                <h3 className="font-bold text-lg mb-3">Legacy Aggregated Data</h3>
+                                <h3 className="font-semibold text-lg mb-3">Legacy Aggregated Data</h3>
                                 <p className="text-sm text-muted-foreground mb-3">
                                     This is the backward-compatible format used by the existing UI.
                                 </p>
-                                <div className="p-4 bg-slate-950 text-green-400 rounded-md font-mono text-xs overflow-auto max-h-64">
+                                <div className="p-4 bg-muted-foreground text-primary rounded-lg font-mono text-sm overflow-auto max-h-64">
                                     <pre>{JSON.stringify(result.extractedData, null, 2)}</pre>
                                 </div>
                             </div>
@@ -296,7 +296,7 @@ export default function ExtractionTestPage() {
                             {/* Notes */}
                             {result.notes && (
                                 <div>
-                                    <h3 className="font-bold text-lg mb-2">Notes</h3>
+                                    <h3 className="font-semibold text-lg mb-2">Notes</h3>
                                     <p className="text-sm text-muted-foreground">{result.notes}</p>
                                 </div>
                             )}
@@ -318,7 +318,7 @@ export default function ExtractionTestPage() {
                         <li><strong>Verify Line Items:</strong> Check that the V2 table shows individual holdings (e.g., "Apple Inc (AAPL)" with category "INVESTMENT_EQUITY").</li>
                         <li><strong>Verify Legacy Data:</strong> Confirm the legacy JSON contains aggregated fields like <code>passiveInvestmentsValue</code>.</li>
                     </ol>
-                    <div className="mt-4 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
+                    <div className="mt-4 p-3 bg-tertiary/10 border border-tertiary/30 rounded-lg">
                         <strong>Note:</strong> The Edge Function uses the Gemini API. Make sure <code>GEMINI_API_KEY</code> is set in your Supabase secrets.
                     </div>
                 </CardContent>

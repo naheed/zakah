@@ -121,6 +121,22 @@ export function mergeConfig(
 }
 
 /**
+ * Lists the fields that the schema does not know, which validation ignores. A misspelled optional
+ * field looks like one that was left out, so check this for a config that you maintain.
+ */
+export function findUnknownFields(input: unknown): string[] {
+    const result = ZakatMethodologySchema.safeParse(input);
+    if (!result.success) return [];
+    const compare = (given: unknown, known: unknown, path: string[]): string[] => {
+        if (typeof given !== 'object' || given === null || typeof known !== 'object' || known === null) return [];
+        return Object.entries(given).flatMap(([key, value]) => key in known
+            ? compare(value, (known as Record<string, unknown>)[key], [...path, key])
+            : [[...path, key].join('.')]);
+    };
+    return compare(input, result.data, []);
+}
+
+/**
  * Validates a configuration without loading it.
  * Useful for validating user-authored configs before persisting.
  *

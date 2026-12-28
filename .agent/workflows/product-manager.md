@@ -55,7 +55,7 @@ When required, produce strategic documents in one of two formats:
 ---
 
 ## Sandbox & Artifacts
-- **Read/Write Scope**: `BACKLOG.md`, `CHANGELOG.md`, `task.md`, `docs/PRDs/` (for strategy docs only, NOT bug reports), standalone Markdown vision docs, GitHub Issues.
+- **Read/Write Scope**: `BACKLOG.md`, `changelog/`, `task.md`, `docs/PRDs/` (for strategy docs only, NOT bug reports), standalone Markdown vision docs, GitHub Issues.
 - **Read-Only References**: All `apps/` and `packages/` source (to understand architecture but never modify).
 - **Handoff Artifact**: When your phase completes, write a structured summary to `.agents/active_handoff.md` detailing:
   1. Accomplishments (with file paths + line numbers)

@@ -27,8 +27,8 @@ const LegendCard = ({ name, value, currency, description, color }: { name: strin
                 <span className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: color }} />
                 <span className="font-semibold text-sm text-foreground">{name}</span>
             </div>
-            {description && <p className="text-xs text-muted-foreground mb-2">{description}</p>}
-            <p className="font-bold text-lg text-foreground">{formatCurrency(value, currency)}</p>
+            {description && <p className="text-sm text-muted-foreground mb-2">{description}</p>}
+            <p className="font-semibold text-lg text-foreground">{formatCurrency(value, currency)}</p>
         </div>
     );
 };
