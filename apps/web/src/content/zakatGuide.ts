@@ -238,7 +238,11 @@ function getRetirementGuide(method: ZakatMethodologyConfig, country: Country): s
       rate < 1 ? `Money in it that you invested long term counts at ${percent(rate)}.` : 'So does money in it that you invested.',
     ].filter(Boolean).join(' ')}`),
     ...(country.education_savings && education_savings
-      ? [`**${country.education_savings}:**\n${education_savings.description} [Source](${education_savings.reference.url}).${education_savings.zakatability === 'net_accessible' ? ' Enter it with your cash.' : ''}`]
+      ? [`**${country.education_savings.label}:**\n${[
+        education_savings.description,
+        `[Source](${education_savings.reference.url}).`,
+        education_savings.guidance?.basis === 'our_reading' ? `This is ZakatFlow's reading. ${education_savings.guidance.why}` : education_savings.guidance?.our_reading,
+      ].filter(Boolean).join(' ')}`]
       : []),
   ];
   if (!sections.length) return '';

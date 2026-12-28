@@ -16,7 +16,7 @@
  */
 
 import { z } from "zod";
-import { defaultFormData, getPassiveRate, ZAKAT_PRESETS, ZakatFormData, RELEASES } from "@zakatflow/core";
+import { DEFAULT_COUNTRY, defaultFormData, getPassiveRate, ZAKAT_PRESETS, ZakatFormData, RELEASES } from "@zakatflow/core";
 import { type MetalPrices, perGram } from "../prices.js";
 
 /**
@@ -33,6 +33,9 @@ const WORN_JEWELRY_RULE = `Counted in full by ${methodsWhere(true)}. Not counted
 
 const percent = (rate: number) => `${Math.round(rate * 100)}%`;
 const { bradford: { assets: BRADFORD } } = ZAKAT_PRESETS;
+
+const methodsCounting529 = (rule: string) => MADHAB_IDS.filter((id) => ZAKAT_PRESETS[id].assets.education_savings?.zakatability === rule).join(', ');
+const GROWTH_PENALTY = percent(DEFAULT_COUNTRY.education_savings?.law.growth_penalty_rate ?? 0);
 
 /**
  * The amounts a user can report. calculate_zakat and compare_madhabs both build their input
@@ -72,6 +75,8 @@ export const financialFields = {
     traditional_ira: z.number().nonnegative().optional().describe("Traditional IRA vested balance."),
     four_oh_one_k: z.number().nonnegative().optional().describe("401(k) vested balance (employer-matched portion that has vested)."),
     hsa_balance: z.number().nonnegative().optional().describe("Health Savings Account balance. Zakatable if accessible."),
+    plan_529_balance: z.number().nonnegative().optional().describe(`Full balance of 529 college savings plans that the user owns, including the growth. A custodial 529 that legally belongs to a child is not included. It is separate from stocks and retirement balances. Counted in full by ${methodsCounting529('full')}. Counted after estimated tax and penalty on the growth by ${methodsCounting529('net_accessible')}. Not counted while it stays in the plan by ${methodsCounting529('deferred_upon_access')}.`),
+    plan_529_growth: z.number().nonnegative().optional().describe(`The part of plan_529_balance that is growth, above what was put in. It is never more than the balance and is not added to it. It only changes the result for ${methodsCounting529('net_accessible')}, which take ${percent(defaultFormData.estimatedTaxRate)} estimated tax and the ${GROWTH_PENALTY} penalty off the growth. Omit it if unknown. The full balance then counts with those methods, and the result says so.`),
     over_59_half: z.boolean().optional().describe("Whether the user is 59½ or older. Needed when there is a 401(k) or IRA balance, because penalty-free access changes the rules. Ask only \"Are you under 59½, or not?\". Never ask for an exact age or date of birth. Omit it if the user prefers not to say. Under 59½ is then assumed."),
     first_retirement_access_year: z.boolean().optional().describe(`True only if this is the user's first Zakat year since their 401(k)/IRA became penalty-free (usually the year they turn 59½). Bradford assesses the full after-tax balance once that year, then ${percent(BRADFORD.retirement.post_threshold_rate ?? 1)} yearly. Ask before setting it. Tax is estimated at ${percent(defaultFormData.estimatedTaxRate)}.`),
 
@@ -111,6 +116,9 @@ export type FinancialInput = z.infer<typeof financialSchema>;
 
 /** Names two overlapping amounts, if both were sent. Counting only one would silently understate Zakat. */
 export function findConflict(input: FinancialInput, retirementTotalField = 'retirement_total'): string | null {
+    if ((input.plan_529_growth || 0) > (input.plan_529_balance || 0)) {
+        return 'plan_529_growth is the part of plan_529_balance that is growth, so it cannot be more than plan_529_balance. Send the full balance in plan_529_balance.';
+    }
     const detailedRetirement = (input.roth_ira_contributions || 0) + (input.roth_ira_earnings || 0) + (input.traditional_ira || 0) + (input.four_oh_one_k || 0);
     const conflict =
         input.gold_value && input.gold_grams ? 'gold_value or gold_grams'
@@ -214,6 +222,8 @@ export function toFormData(
         rothIRAEarnings: input.roth_ira_earnings || 0,
         traditionalIRABalance: input.traditional_ira || 0,
         hsaBalance: input.hsa_balance || 0,
+        educationSavings: input.plan_529_balance || 0,
+        ...(input.plan_529_growth !== undefined && { educationSavingsGrowth: input.plan_529_growth }),
         ...retirementAccess(input),
 
         // Trusts

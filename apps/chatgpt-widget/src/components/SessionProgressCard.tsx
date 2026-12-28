@@ -12,7 +12,7 @@ const categories = {
 
 // Names for amounts that are not counted yet, where a plain reading of the calculate_zakat field would be wrong.
 const outsideLabels: Record<string,string> = {
-    four_oh_one_k: '401(k)', traditional_ira: 'Traditional IRA', hsa_balance: 'HSA', reits: 'REITs',
+    four_oh_one_k: '401(k)', traditional_ira: 'Traditional IRA', hsa_balance: 'HSA', plan_529_balance: '529 plan', reits: 'REITs',
     roth_ira_contributions: 'Roth IRA contributions', roth_ira_earnings: 'Roth IRA earnings',
     gold_grams: 'Gold by weight', silver_grams: 'Silver by weight',
 };

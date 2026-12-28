@@ -2,7 +2,7 @@
   "meta": {
     "id": "uk-nzf-guidance-v1",
     "name": "UK (based on NZF's published guidance)",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "zmcs_version": "1.4.0",
     "author": "ZakatFlow (based on the National Zakat Foundation's published guidance, not reviewed or endorsed by NZF)",
     "description": "For Zakat in the UK, based on guidance published by the National Zakat Foundation (NZF). Jewelry is counted, long-term shares count at 25%, pensions count by fund type, and up to 12 months of debt repayments are deducted. Staking and liquidity pools follow our own reading. NZF has not reviewed or endorsed this version.",
@@ -21,7 +21,8 @@
       "Our reading, where NZF gives no rule: US accounts and pensions with no fund type count like an equity fund. REITs and property funds outside a pension count at 15%, like property funds in a pension. Bonds and gold funds outside a pension count in full, like bond pensions and gold. Staking, liquidity pools, and the solar rate follow ZakatFlow's usual treatment.",
       "assets.investments.fund_rates: NZF counts gold in any form, counts all of a bond pension, and uses 15% for Direct Property Funds (while noting pure rental property funds may owe 0%).",
       "Open question: the 2025 Business Zakat Guide (p. 3) leaves out service receivables and (p. 6) limits long-term business debt deduction to 12 months' non-interest instalments.",
-      "liabilities.personal_debt.loans_only_in_hardship and exclude_loan_interest: https://nzf.org.uk/knowledge/payment-of-zakat-deductible-liabilities/"
+      "liabilities.personal_debt.loans_only_in_hardship and exclude_loan_interest: https://nzf.org.uk/knowledge/payment-of-zakat-deductible-liabilities/",
+      "assets.education_savings is left out, because we found no NZF guidance on US 529 plans. A 529 balance is left out of the total and the result is a subtotal. NZF's guidance on UK Child Trust Funds and Junior ISAs gives two views. In one, a child's wealth is exempt until puberty. In the other, it counts too (https://nzf.org.uk/knowledge/is-zakat-due-on-a-child-trust-fund/). The calculator asks for no child's account."
     ]
   },
   "thresholds": {
@@ -275,15 +276,6 @@
         ],
         "basis": "published",
         "our_reading": "NZF's published guidance covers UK Bare Trusts; applying that principle to US revocable, accessible irrevocable, and charitable lead trusts is ZakatFlow's mapping."
-      }
-    },
-    "education_savings": {
-      "zakatability": "deferred_upon_access",
-      "description": "UK Child Trust Funds and Junior ISAs legally owned by a minor child are exempt until the child reaches puberty (bulugh), in one of the views that NZF gives. In the other view, a child's wealth counts too.",
-      "scholarly_basis": "NZF UK, Is Zakat due on a Child Trust Fund? (https://nzf.org.uk/knowledge/is-zakat-due-on-a-child-trust-fund/) and Calculating your Zakat (pp. 4-5).",
-      "reference": {
-        "authority": "NZF UK, Is Zakat due on a Child Trust Fund?",
-        "url": "https://nzf.org.uk/knowledge/is-zakat-due-on-a-child-trust-fund/"
       }
     }
   },

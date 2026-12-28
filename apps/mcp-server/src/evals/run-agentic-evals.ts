@@ -167,6 +167,8 @@ const mcpToolSchema = {
             traditional_ira: { type: "number", description: "Traditional IRA balance." },
             four_oh_one_k: { type: "number", description: "401k vested balance." },
             hsa_balance: { type: "number", description: "Health Savings Account balance." },
+            plan_529_balance: { type: "number", description: "Full balance of 529 college savings plans the user owns, including the growth." },
+            plan_529_growth: { type: "number", description: "The part of plan_529_balance that is growth. Omit it if unknown." },
             over_59_half: { type: "boolean", description: "Whether the user is 59½ or older. CRITICAL for Bradford retirement exemption (under = exempt, over = proxy rate)." },
             revocable_trust: { type: "number", description: "Revocable trust value (fully zakatable)." },
             irrevocable_trust: { type: "number", description: "Irrevocable trust value (zakatable if accessible)." },

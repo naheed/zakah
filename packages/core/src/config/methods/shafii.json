@@ -2,7 +2,7 @@
   "meta": {
     "id": "shafii-standard",
     "name": "Shafi'i",
-    "version": "1.3.0",
+    "version": "1.3.1",
     "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official",
     "description": "The Shafi'i school, with published rulings of contemporary Shafi'i state fatwa bodies and our own readings where they are silent. Jewelry in ordinary use is left out, debts are not taken off, shares count in full (Southeast Asian Shafi'i fatwas), and entered retirement balances count every year in full (leave out locked mandatory pensions you cannot access or direct).",
@@ -210,11 +210,15 @@
     },
     "education_savings": {
       "zakatability": "net_accessible",
-      "description": "Count what you could withdraw from a 529 plan today, after penalties, taxes, and fees. Custodial accounts legally owned by a minor child are also zakatable annually by the guardian under the school's rule for minors' wealth.",
+      "description": "Count what you could withdraw from a 529 plan today, after penalties, taxes, and fees. Custodial accounts legally owned by a minor child are also zakatable annually by the guardian under the school's rule for minors' wealth. Tax and the penalty come off the growth only. If you don't enter the growth, the full balance counts.",
       "scholarly_basis": "ZakatFlow's reading for US 529 penalty/tax deductions, following AMJA fatwa 82415. On minor children's savings generally, Shafi'i fiqh obligates Zakat on a minor's wealth (Malaysia Mufti WP, Al-Kafi 1564, https://www.muftiwp.gov.my/en/artikel/al-kafi-li-al-fatawi/4066-al-kafi-1564-adakah-wajib-zakat-ke-atas-harta-orang-gila-dan-kanak-kanak, citing Al-Hawi al-Kabir 3/329 and Al-Iqna' 1/212-213).",
       "reference": {
         "authority": "AMJA fatwa 82415",
         "url": "https://www.amjaonline.org/fatwa/en/82415/college-savings-plan-and-zakat"
+      },
+      "guidance": {
+        "why": "We found no Shafi'i ruling on 529 plans. What you could withdraw today is the part that you can use, so that is what we count.",
+        "basis": "our_reading"
       }
     },
     "real_estate": {

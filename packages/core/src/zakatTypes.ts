@@ -116,6 +116,8 @@ export interface ZakatFormData {
     esaWithdrawals: number;
     fiveTwentyNineWithdrawals: number;
     hsaBalance: number;
+    educationSavings: number; // Balance of education savings plans the person owns, such as a US 529 plan
+    educationSavingsGrowth?: number; // The part of educationSavings that is growth. Omitted when unknown
     // Retirement Access Settings
     retirementWithdrawalAllowed: boolean; // Does employer allow early withdrawal?
     retirementWithdrawalLimit: number; // Max % allowed to withdraw (0-1)

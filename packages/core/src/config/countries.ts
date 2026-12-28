@@ -76,6 +76,23 @@ const LawSchema = z.strictObject({
     default_tax_rate: rate,
 });
 
+/** A savings plan for education. The method's `education_savings` rule applies, and this law on what a withdrawal costs. */
+const EducationSavingsSchema = z.strictObject({
+    /** Its name in results. Unique in all countries. */
+    name: text,
+    /** The title of its box */
+    label: text,
+    /** With an article, such as "a 529 plan" */
+    in_a_sentence: text,
+    help: text.optional(),
+    /** The box for the part of the balance that is growth */
+    growth: z.strictObject({ label: text, help: text }),
+    law: z.strictObject({
+        /** Share of the growth lost, on top of income tax, when money is taken out for something else. What was put in comes back untaxed. */
+        growth_penalty_rate: rate,
+    }),
+});
+
 const topic = z.strictObject({ label: text, examples: text });
 
 export const CountrySchema = z.strictObject({
@@ -115,8 +132,8 @@ export const CountrySchema = z.strictObject({
         const needsLaw = accounts.find(({ kind }) => kind === 'locked' || kind === 'growth');
         if (needsLaw && !law) context.addIssue({ code: 'custom', path: ['law'], message: `"${needsLaw.id}" needs the law on when it opens` });
     }),
-    /** What a savings plan for education is called, for the methods with a ruling on it */
-    education_savings: text.optional(),
+    /** Left out: the country has no such plan, and the calculator doesn't ask for one */
+    education_savings: EducationSavingsSchema.optional(),
     wording: z.strictObject({
         /** The boxes to tick, and the titles of their pages */
         topics: z.strictObject({ 'liquid-assets': topic, investments: topic, retirement: topic }),
@@ -130,8 +147,8 @@ export const CountrySchema = z.strictObject({
             studentLoansDue: z.strictObject({ help: text }).optional(),
         }),
     }),
-}).superRefine(({ meta, retirement }, context) => {
-    if (retirement.law && !meta.sources) context.addIssue({ code: 'custom', path: ['meta', 'sources'], message: 'A law needs at least one source' });
+}).superRefine(({ meta, retirement, education_savings }, context) => {
+    if ((retirement.law || education_savings) && !meta.sources) context.addIssue({ code: 'custom', path: ['meta', 'sources'], message: 'A law needs at least one source' });
 });
 
 export type Country = z.infer<typeof CountrySchema>;
@@ -169,6 +186,14 @@ export function findAccountByName(name: string): { country: Country; account: Co
         if (account) return { country, account };
     }
 }
+
+/** The country whose education savings plan the form holds: the person's own if it has one. An amount still counts after they moved. */
+export function getEducationCountry(data: Pick<ZakatFormData, 'country' | 'currency'>): Country | undefined {
+    return [getCountry(data), ...COUNTRIES].find(country => country.education_savings);
+}
+
+/** The education savings plan behind a name in a result */
+export const findEducationPlanByName = (name: string) => COUNTRIES.find(country => country.education_savings?.name === name)?.education_savings;
 
 /**
  * A methodology with the legal ages and rates of a country filled in where its rule needs them and it has

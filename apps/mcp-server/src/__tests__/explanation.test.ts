@@ -171,7 +171,7 @@ describe('calculation explanations', () => {
         expect(explainDifferences([row('a', 100), row('b', 200)])).toHaveLength(1);
     });
     it.each(MADHAB_IDS)('reconciles every exposed balance independently for %s', (method) => {
-        const fields = Object.keys(financialFields).filter(field => !['over_59_half', 'first_retirement_access_year', 'gold_karat', 'bad_debt_years'].includes(field));
+        const fields = Object.keys(financialFields).filter(field => !['over_59_half', 'first_retirement_access_year', 'gold_karat', 'bad_debt_years', 'plan_529_growth'].includes(field));
         expect(fields.length).toBeGreaterThan(30);
         for (const field of fields) {
             const args = { cash: 12345.67, [field]: 123.45 };
@@ -184,5 +184,50 @@ describe('calculation explanations', () => {
                 expect(projected.items.some(item => item.id === id), id).toBe(true);
             }
         }
+    });
+});
+
+describe('a 529 plan', () => {
+    const plan = { cash: 100000, plan_529_balance: 40000 };
+    const failed = async (args: Record<string, unknown>) => {
+        const response = await client.callTool({ name: 'calculate_zakat', arguments: args });
+        expect(response.isError).toBe(true);
+        return (response.content as { text: string }[])[0].text;
+    };
+
+    it('counts as each method says, with and without the growth', async () => {
+        const counted = async (args: object) => Object.fromEntries((await Promise.all([MADHAB_IDS.slice(0, 4), MADHAB_IDS.slice(4)].map(async methodologies => (await compare({ ...args, methodologies })).rows))).flat()
+            .map(row => [row.methodologyId, row.breakdown.items.find(({ id }) => id === 'plan_529_balance')!.counted]));
+        const full = { bradford: 0, hanafi: 40000, tahir_anwar: 40000, shafii: 40000, maliki: 40000, hanbali: 40000, amja: 40000, qaradawi: 40000 };
+        expect(await counted(plan)).toEqual(full);
+        const net = 36500;
+        expect(await counted({ ...plan, plan_529_growth: 10000 })).toEqual({ ...full, shafii: net, maliki: net, hanbali: net, amja: net, qaradawi: net });
+    });
+
+    it('says what was assumed and what is our reading, on the card and in the text', async () => {
+        const said = async (madhab: string, args: object = {}) => {
+            const response = await client.callTool({ name: 'calculate_zakat', arguments: { ...plan, ...args, madhab } });
+            const { breakdown } = response.structuredContent as { breakdown: Row['breakdown'] };
+            const text = (response.content as { text: string }[])[0].text;
+            for (const assumption of breakdown.assumptions) expect(text).toContain(assumption);
+            return breakdown.assumptions.join(' ');
+        };
+        expect(await said('hanafi')).toMatch(/does not say how much counts.*ZakatFlow's reading/);
+        expect(await said('amja')).toContain('its growth was not given');
+        expect(await said('amja', { plan_529_growth: 0 })).toBe('');
+        expect(await said('amja', { plan_529_growth: 10000 })).toContain('An estimated 25% income tax and the 10% penalty');
+        expect(await said('bradford')).toContain('until it is withdrawn');
+        expect(await said('hanafi', { plan_529_balance: 0 })).toBe('');
+    });
+
+    it('refuses a growth that is more than the balance', async () => {
+        expect(await failed({ ...plan, plan_529_growth: 40001 })).toContain('cannot be more than plan_529_balance');
+        expect(await failed({ cash: 5, plan_529_growth: 1 })).toContain('cannot be more than plan_529_balance');
+    });
+
+    it('explains a correction of the growth', async () => {
+        const first = await call('calculate_zakat', { ...plan, madhab: 'amja' });
+        const { change } = await call('calculate_zakat', { ...plan, plan_529_growth: 10000, madhab: 'amja', corrects: first.estimateRef });
+        expect(change).toMatchObject({ verified: true, zakatChange: -87.5, changed: expect.arrayContaining(['Growth in the 529 plan: not given to $10,000']) });
     });
 });

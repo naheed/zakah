@@ -2,7 +2,7 @@
   "meta": {
     "id": "hanafi-standard",
     "name": "Hanafi",
-    "version": "1.5.0",
+    "version": "1.5.1",
     "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official",
     "description": "The Hanafi school, with answers of today's Hanafi scholars and our own readings for modern assets. Jewelry counts, long-term shares count at 25%, rental REITs count only on their dividends, the full vested retirement balance counts, and debts are taken off, with 12 months of payments for a long loan.",
@@ -192,11 +192,22 @@
     },
     "education_savings": {
       "zakatability": "full",
-      "description": "For a traditional parent-owned 529 plan, count the full balance. Not taking off tax or penalties is ZakatFlow's reading. A custodial 529 legally owned by a minor child is exempt in Hanafi fiqh until puberty.",
-      "scholarly_basis": "Darul Iftaa Chicago fatwa 1452 (Mufti Abrar Mirza, March 2026, https://daruliftaa.us/fatwa/1452/) rules that a traditional 529 plan remains owned by the parent and is included in their annual Zakat, whereas a custodial 529 owned by a minor child is exempt until puberty (bulugh). It does not discuss taxes or penalties. Not deducting them is ZakatFlow's reading, as for a 401(k). On money invested for a child's tuition, see ShariahBoard fatwa 176538 (https://islamqa.org/hanafi/shariahboard/176538/zakat-questions-3/) and Mufti Faraz Adam on Child Trust Funds (https://darulfiqh.com/qa/worship/is-zakat-due-on-child-trust-funds/).",
+      "description": "For a parent-owned 529 plan, count the full balance. A custodial 529 plan that legally belongs to a minor child is exempt in Hanafi fiqh until puberty.",
+      "scholarly_basis": "Darul Iftaa Chicago fatwa 1452 (Mufti Abrar Mirza, March 2026, https://daruliftaa.us/fatwa/1452/) rules that a traditional 529 plan remains owned by the parent and is included in their annual Zakat, whereas a custodial 529 owned by a minor child is exempt until puberty (bulugh). It says that the account must be included, and not how much of it. It does not discuss taxes, penalties or growth. Counting the full balance is ZakatFlow's reading, as for a 401(k). On money invested for a child's tuition, see ShariahBoard fatwa 176538 (https://islamqa.org/hanafi/shariahboard/176538/zakat-questions-3/) and Mufti Faraz Adam on Child Trust Funds (https://darulfiqh.com/qa/worship/is-zakat-due-on-child-trust-funds/).",
       "reference": {
         "authority": "Darul Iftaa Chicago, Fatwa 1452 (March 2026)",
         "url": "https://daruliftaa.us/fatwa/1452/"
+      },
+      "guidance": {
+        "why": "The parent stays the owner of the plan, so it is part of their Zakat every year.",
+        "sources": [
+          {
+            "title": "Darul Iftaa Chicago, fatwa 1452",
+            "url": "https://daruliftaa.us/fatwa/1452/"
+          }
+        ],
+        "basis": "published",
+        "our_reading": "The fatwa says that the plan is included in your Zakat every year. It does not say how much counts, or mention tax, penalties or growth. Counting the full balance is ZakatFlow's reading, until a scholar answers."
       }
     },
     "real_estate": {

@@ -24,6 +24,7 @@ import {
     calculateTotalLiabilities,
     defaultFormData,
     findAccountByName,
+    findEducationPlanByName,
     formatCurrency,
     getCountry,
     applyLaw,
@@ -162,7 +163,7 @@ function getItemLabel(name: string, data: ZakatFormData) {
     const { fields } = getCountry(data).wording;
     if (name === 'Checking Accounts') return fields.checkingAccounts.label;
     if (name === 'Active Investments') return fields.activeInvestments.label;
-    return findAccountByName(name)?.account.label ?? ITEM_LABELS[name] ?? name;
+    return findAccountByName(name)?.account.label ?? findEducationPlanByName(name)?.label ?? ITEM_LABELS[name] ?? name;
 }
 
 export interface ReportRow {
@@ -193,6 +194,7 @@ function getReason({ name, value, zakatablePercent: percent = 0 }: AssetItem, da
     if (name === 'Collectible Loans') return 'A loan counts once, when it is repaid.';
     if (name === 'Service Receivables') return 'It counts once you are paid.';
     if (name === 'Passive Investments') return percent === 0 ? 'Only the dividends count with your method.' : SHARE_OF_COMPANIES;
+    if (findEducationPlanByName(name)) return percent === 0 ? 'Zakat is due on what you take out of it.' : 'It is what you could take out today, after tax and the penalty on the growth.';
     const { account, country } = findAccountByName(name) ?? {};
     if (account?.kind === 'contributions') return SHARE_OF_COMPANIES;
     const isRestricted = account?.kind === 'locked' || account?.kind === 'growth';
@@ -238,7 +240,7 @@ export function getReportRows(
     return [
         ...rows,
         ...(enhancedBreakdown.exempt?.items ?? []).map(item => toRow(getItemLabel(item.name, data), [item], format, getReason(item, data))),
-        ...unassessedAssets.map(item => toRow(item.name, [item], format, 'Your method has no rule for it.')),
+        ...unassessedAssets.map(item => toRow(getItemLabel(item.name, data), [item], format, 'Your method has no rule for it.')),
     ];
 }
 

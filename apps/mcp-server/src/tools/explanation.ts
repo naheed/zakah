@@ -1,7 +1,7 @@
 /* Copyright (C) 2026 ZakatFlow · AGPL-3.0-or-later */
 import { z } from 'zod';
 import {
-    calculateRateOverrides, getRetirementAge, isFirstAccessAssessment, ZAKAT_PRESETS,
+    calculateRateOverrides, getEducationCountry, getIncomeTaxRate, getRetirementAge, isFirstAccessAssessment, ZAKAT_PRESETS,
     type AssetItem, type ZakatCalculationResult, type ZakatFormData,
 } from '@zakatflow/core';
 import { retirementAccessNote, type FinancialInput } from './financial_input.js';
@@ -44,7 +44,7 @@ const ASSET_IDS = new Map<string, keyof FinancialInput>([
     ['Dividends', 'dividends'], ['REITs (Equity)', 'reits'],
     ['Roth IRA Contributions', 'roth_ira_contributions'], ['Roth IRA Earnings', 'roth_ira_earnings'],
     ['401(k) Vested', 'four_oh_one_k'], ['Traditional IRA', 'traditional_ira'],
-    ['HSA Balance', 'hsa_balance'], ['Revocable Trust', 'revocable_trust'],
+    ['HSA Balance', 'hsa_balance'], ['529 Plan', 'plan_529_balance'], ['Revocable Trust', 'revocable_trust'],
     ['Irrevocable Trust (Accessible)', 'irrevocable_trust'], ['Irrevocable Trust', 'irrevocable_trust'],
     ['Property for Sale (Flipping)', 'real_estate_for_sale'], ['Land Banking / Appreciation', 'land_banking'],
     ['Rental Income', 'rental_income'], ['Cash & Receivables', 'business_cash'],
@@ -56,7 +56,7 @@ const LABELS: Partial<Record<keyof FinancialInput, string>> = {
     cash: 'Cash', stocks: 'Passive stocks', gold_jewelry: 'Gold jewelry', silver_jewelry: 'Silver jewelry',
     crypto: 'Cryptocurrency', retirement_total: 'Retirement balance', active_trading: 'Active trading', bonds: 'Bonds and bond funds',
     loans: 'Debts due now', unpaid_bills: 'Unpaid bills', monthly_mortgage: 'Mortgage payment',
-    student_loans: 'Student loan payments', property_tax: 'Property tax', living_expenses: 'Living expenses',
+    student_loans: 'Student loan payments', plan_529_balance: '529 plan', property_tax: 'Property tax', living_expenses: 'Living expenses',
 };
 const ASSET_NAMES = new Map([...ASSET_IDS].map(([name, id]) => [id, name]));
 /** One name per category, so entered and counted amounts always read the same. */
@@ -80,6 +80,22 @@ export function pastYearsNote(input: FinancialInput, data: ZakatFormData, { past
     return isAboveNisab && input.bad_debt_recovered && !input.bad_debt_years && assets.debts_owed_to_user.bad_debt_past_years
         ? `${meta.name}: The repaid debt was counted for one year. Zakat is also due for each earlier year it was owed.`
         : null;
+}
+
+/** How a method counted a 529 plan, and what is our own reading or an estimate in it. */
+export function educationNote(input: FinancialInput, data: ZakatFormData): string | null {
+    const { meta, assets: { education_savings: rule } } = ZAKAT_PRESETS[data.madhab];
+    if (!input.plan_529_balance || !rule) return null;
+    const say = (text: string) => `${meta.name}: ${text}`;
+    if (rule.zakatability === 'deferred_upon_access') return say('Money in a 529 plan does not count until it is withdrawn.');
+    if (rule.zakatability === 'full') return say(rule.guidance?.our_reading ?? 'The full balance of the 529 plan counts.');
+    if (input.plan_529_growth === undefined) {
+        return say('The full balance of the 529 plan was counted, because its growth was not given. Tax and the penalty on the growth would lower it.');
+    }
+    if (!input.plan_529_growth) return null;
+    const percent = (rate: number) => `${Math.round(rate * 100)}%`;
+    const penalty = getEducationCountry(data)?.education_savings?.law.growth_penalty_rate ?? 0;
+    return say(`An estimated ${percent(getIncomeTaxRate(data.estimatedTaxRate, ZAKAT_PRESETS[data.madhab]))} income tax and the ${percent(penalty)} penalty were taken off the growth in the 529 plan.`);
 }
 
 /** Project actual core amounts. Never use the PDF's illustrative liability entries for deductions. */
@@ -118,6 +134,8 @@ export function explainResult(
     }
     const pastYears = pastYearsNote(input, data, result);
     if (pastYears) assumptions.push(pastYears);
+    const education = educationNote(input, data);
+    if (education) assumptions.push(education);
     const deductsTax = preset.assets.retirement.zakatability === 'net_accessible' || isFirstAccess;
     if (data.rothIRAEarnings && deductsTax && getRetirementAge(data) >= 59.5) {
         assumptions.push('Roth earnings are counted without income tax, which assumes your first Roth IRA is at least 5 years old. If it is newer, you would owe tax on them.');

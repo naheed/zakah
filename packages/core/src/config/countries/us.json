@@ -10,6 +10,10 @@
       {
         "title": "26 U.S.C. § 408A(d): tax on withdrawals from a Roth IRA",
         "url": "https://www.law.cornell.edu/uscode/text/26/408A"
+      },
+      {
+        "title": "26 U.S.C. § 529(c): tax and the additional 10% tax on the growth in a 529 plan, by the rule in § 530(d)(4)",
+        "url": "https://www.law.cornell.edu/uscode/text/26/529"
       }
     ]
   },
@@ -89,7 +93,19 @@
       }
     ]
   },
-  "education_savings": "529 college savings plan",
+  "education_savings": {
+    "name": "529 Plan",
+    "label": "529 college savings plan",
+    "in_a_sentence": "a 529 plan",
+    "help": "The full balance of plans that you own. Leave out a custodial plan that belongs to your child.",
+    "growth": {
+      "label": "529 plan: growth",
+      "help": "The part of that balance above what you put in. Leave it empty if you don't know, and the full balance counts."
+    },
+    "law": {
+      "growth_penalty_rate": 0.1
+    }
+  },
   "wording": {
     "topics": {
       "liquid-assets": {
@@ -102,7 +118,7 @@
       },
       "retirement": {
         "label": "Retirement accounts",
-        "examples": "401(k), 403(b), IRA, Roth IRA, HSA"
+        "examples": "401(k), 403(b), IRA, Roth IRA, HSA, 529 plan"
       }
     },
     "fields": {
