@@ -28,8 +28,8 @@ export async function isolate(context: BrowserContext) {
 }
 
 export const test = base.extend({
-    context: async ({ context }, use) => {
+    context: async ({ context }, provide) => {
         await isolate(context);
-        await use(context);
+        await provide(context);
     },
 });

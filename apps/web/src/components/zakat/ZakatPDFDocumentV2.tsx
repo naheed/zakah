@@ -141,7 +141,7 @@ export function ZakatPDFDocumentV2({ report, metalPrices, userName, date = new D
                     </View>
                     <Text>{format(result.netZakatableWealth)}</Text>
                 </View>
-                <Text style={[styles.reason, { marginTop: 8 }]}>{getPricesText(data, result.nisab, metalPrices)}</Text>
+                <Text style={[styles.reason, { marginTop: 8 }]}>{getPricesText(data, result, metalPrices)}</Text>
 
                 {conditions.length > 0 && (
                     <View wrap={false}>

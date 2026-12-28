@@ -44,10 +44,10 @@ Originating in Kufa, Iraq—a bustling cosmopolitan trade center—the Hanafi sc
 - **AAOIFI and Mufti Taqi Usmani** introduced restriction: only deduct payments due within the coming **lunar year**
 - Harmonizes classical principle with modern amortized debt
 
-**Living Expenses: One Month**
-- Future living costs are not yet a debt, so the 12-month rule does not extend to them
-- SeekersGuidance (Ustadh Tabraze Azam): known upcoming expenses may be deducted [for the next month, "yet not beyond that"](https://seekersguidance.org/answers/hanafi-fiqh/to-what-extent-can-i-deduct-my-upcoming-expenses-before-paying-my-zakat/)
-- ZakatFlow's Hanafi method deducts one month
+**Living Expenses: Not Deducted**
+- Future living costs are not yet a debt. What is left when the year ends counts, even if you plan to spend it later ([*Radd al-Muhtar* 2/262](https://shamela.ws/book/21613/918), [Mufti Ebrahim Desai](https://islamqa.org/hanafi/askimam/11164/how-much-zakat-should-i-pay-on-cash-before-i-was-a-muslim-if-cash-is-intended-for-future-use-do-i-still-have-to-pay-zakat-on-that-cash-2/))
+- SeekersGuidance (Ustadh Tabraze Azam) differs: known upcoming expenses may be deducted [for the next month, "yet not beyond that"](https://seekersguidance.org/answers/hanafi-fiqh/to-what-extent-can-i-deduct-my-upcoming-expenses-before-paying-my-zakat/)
+- ZakatFlow's Hanafi method deducts only bills that are already due
 
 ### 2.3 Hawl Continuity
 
@@ -331,7 +331,9 @@ Zakat Due = Full Vested Balance × 2.5%
 
 ### 529 College Savings Plans
 
-**AMJA**: Zakat is due every year on the amount that could be withdrawn, after penalties, taxes and fees ([fatwa 82415](https://www.amjaonline.org/fatwa/en/82415/college-savings-plan-and-zakat)). ZakatFlow gives this guidance for every methodology that uses the net accessible value, and for Hanafi and Shafi'i, because we found no ruling of these schools on 529 plans. Sheikh Joe Bradford and Imam Tahir Anwar have their own rules, in the table below.
+- **Hanafi**: Parent-owned 529 accounts belong to the parent and are zakatable on the full balance (`full`), while custodial accounts owned by a minor child are exempt until puberty ([Darul Iftaa Chicago Fatwa #1452](https://daruliftaa.us/fatwa/1452/)). Not deducting tax or penalties is ZakatFlow's reading.
+- **AMJA**: Zakat is due every year on the amount that could be withdrawn today, after penalties, taxes, and fees ([fatwa 82415](https://www.amjaonline.org/fatwa/en/82415/college-savings-plan-and-zakat)). ZakatFlow uses this guidance for AMJA, Maliki, Hanbali, Shafi'i, and Al-Qaradawi (noting the fallback where a school has no dedicated 529 ruling).
+- **Sheikh Joe Bradford** and **Imam Tahir Anwar** have their own rules, and **UK NZF** covers UK Child Trust Funds and Junior ISAs (deferred until the child reaches puberty).
 
 ### Account Type Nuances
 
@@ -340,7 +342,7 @@ Zakat Due = Full Vested Balance × 2.5%
 | **Roth IRA/401k Contributions** | Always accessible without penalty. Bradford: 30% proxy. Others: 100% |
 | **Roth Earnings** | Subject to tax and penalty if under 59½. Follows the methodology's retirement rules. From 59½ no tax is deducted, because a withdrawal is tax-free once the first Roth IRA is 5 years old ([26 U.S.C. § 408A(d)](https://www.govinfo.gov/content/pkg/USCODE-2021-title26/html/USCODE-2021-title26-subtitleA-chap1-subchapD-partI-subpartA-sec408A.htm)). The calculator assumes that it is |
 | **HSA** | Accessible for medical expenses at any age → Cash balances 100% zakatable; invested portions follow the methodology's investment rule (e.g., 30% proxy under Bradford). FSAs and HRAs are employer-controlled and exempt. |
-| **529 plans** (`education_savings`) | AMJA: count what you could withdraw today, after penalties, taxes and fees ([fatwa 82415](https://www.amjaonline.org/fatwa/en/82415/college-savings-plan-and-zakat)). Sheikh Joe Bradford: nothing until you withdraw, then the amount withdrawn ([March 7, 2026](https://joebradford.substack.com/p/zakat-on-retirement-accounts-a-complete)). His article of [February 28, 2026](https://joebradford.substack.com/p/zakat-on-retirement-health-and-education) instead counts about 30% of an invested plan every year, and nothing for prepaid tuition. We follow the newer one. Imam Tahir Anwar: count the full balance ([talk](https://www.youtube.com/watch?v=ZNBkJzQ9MPs), at about 38:00, from automatic captions). The calculator does not ask for a 529 balance |
+| **529 plans & youth education savings** (`education_savings`) | Hanafi: count the full balance on parent-owned 529 accounts ([Darul Iftaa Chicago #1452](https://daruliftaa.us/fatwa/1452/)). AMJA: count what you could withdraw today, after penalties, taxes, and fees ([fatwa 82415](https://www.amjaonline.org/fatwa/en/82415/college-savings-plan-and-zakat)). Sheikh Joe Bradford: nothing until you withdraw, then the amount withdrawn ([March 7, 2026](https://joebradford.substack.com/p/zakat-on-retirement-accounts-a-complete)). Imam Tahir Anwar: count the full balance ([talk](https://www.youtube.com/watch?v=ZNBkJzQ9MPs), at about 38:00). UK NZF (Child Trust Funds / Junior ISAs): nothing until the child reaches puberty, in the Hanafi view ([NZF UK](https://nzf.org.uk/knowledge/is-zakat-due-on-a-child-trust-fund/)). The calculator does not ask for a 529 balance |
 | **457(b) Governmental** | No 10% penalty → May be more accessible |
 | **Defined Benefit Pension** | Apply vested amount; inaccessible until retirement triggers exemption |
 
@@ -417,7 +419,7 @@ AAOIFI Shari'ah Standard No. 35 (4/2/4) lets the zakatable share of a company be
 
 | Methodology | Source for bonds |
 |-------------|------------------|
-| **Sheikh Joe Bradford** | ["The principal value of the bond is zakatable as a receivable."](https://joebradford.net/how-to-calculate-your-zakat-a-complete-step-by-step-guide/) |
+| **Sheikh Joe Bradford** | ["The principal value of the bond is zakatable as a receivable."](https://joebradford.substack.com/p/how-to-calculate-your-zakat) |
 | **AMJA** | [Fatwa #77687](https://www.amjaonline.org/fatwa/en/77687/are-treasury-bonds-halal-how-do-you-pay-zakat-on-them): 2.5% of the original capital, not of the interest |
 | **Dr. Al-Qaradawi** | *Fiqh al-Zakah*, as summarized in [a journal article](https://ejournal.uin-malang.ac.id/index.php/jurisdictie/article/download/1734/pdf): 2.5% of the face value, not of the interest |
 
@@ -451,9 +453,10 @@ Zakat = Market Value × 30% × 2.5% = 0.75% effective rate
 
 > Classical books don't mention shares, so each school's rule is applied by today's scholars.
 
-- **Hanafi**: Shares bought to keep count only for the owner's part of the company's zakatable assets ([SeekersGuidance](https://seekersguidance.org/answers/hanafi-fiqh/how-is-zakat-calculated-on-long-term-investments/)). When the figures are not known, FatwaCentre estimates 25%, and [Mufti Muhammad ibn Adam](https://islamqa.org/hanafi/daruliftaa/8498/zakat-on-shares/) counts the full price. ZakatFlow uses 25%.
+- **Hanafi**: Shares bought to keep count only for the owner's part of the company's zakatable assets ([Darul Uloom Deoband #15178](https://islamqa.org/hanafi/darulifta-deoband/22635/how-do-we-calculate-zakah-for-money-invested-in-and-earned-from-share-trading/), Mufti Taqi Usmani, [SeekersGuidance](https://seekersguidance.org/answers/hanafi-fiqh/how-is-zakat-calculated-on-long-term-investments/)). When company figures are unavailable, AAOIFI Standard 35 and [Kuwait Zakat House](https://www.zakathouse.org.kw/pdfencyclopedia/shares2013.pdf) permit estimation: [Mufti Faraz Adam / NZF UK](https://darulfiqh.com/research/zakat-on-share-investments-determining-a-proxy-for-calculation/) and FatwaCentre use 25%, while [Mufti Muhammad ibn Adam](https://islamqa.org/hanafi/daruliftaa/8498/zakat-on-shares/) counts full market value. ZakatFlow uses 25% for long-term shares and 0% on rental Equity REIT property principal (dividends count as cash), following [Mufti Faraz Adam (2021)](https://darulfiqh.com/qa/worship/is-it-permissible-to-invest-in-a-property-fund-and-what-is-the-zakat-liability-on-such-a-fund/) and [Darul Iftaa Mahmudiyyah #1106](https://daruliftaazambia.com/fatwa?id=1106).
+- **Hanbali**: Contemporary Saudi and Hanbali authorities hold that long-term investment shares are zakatable only on the company's underlying zakatable assets, while rental-property REIT buildings are exempt on principal with Zakat due on distributed rent ([Saudi ZATCA Individual Zakat Guide §3.6 & §3.8](https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Zakat_Individual.pdf), Ibn ʿUthaymīn *Majmūʿ al-Fatāwā* 18/199, Permanent Committee *Fatāwā al-Lajnah* 9/341, Dr. al-Ghufailī *Nawāzil al-Zakāh* pp. 175–184, [IslamQA #69912](https://islamqa.info/en/answers/69912), [IslamQA #338679](https://islamqa.info/ar/answers/338679), OIC IIFA Res. 28). When the figures are not known, Res. 28 counts only the dividends. The 30% estimate that ZakatFlow uses instead is its own reading. Rental REITs count at 0% on the property. A fund that buys property to sell is trade goods, at full value (Ibn ʿUthaymīn 18/226, quoted in IslamQA #338679).
 - **Maliki**: Shares held until their price rises count once, when sold ([Dar al-Ifta](https://www.dar-alifta.org/ar/fatwa/details/17585)).
-- **Shafi'i and Hanbali**: The full market value, which is ZakatFlow's reading.
+- **Shafi'i**: Southeast Asian Shafi'i state fatwa councils assess market value of shares at 100% ([Pejabat Mufti Wilayah Persekutuan 94th Meeting](https://www.zakat.com.my/info-zakat/jenis-jenis-zakat/zakat-saham/), [Lembaga Zakat Selangor](https://www.zakatselangor.com.my/zakat-pelaburan/), [Singapore MUIS](https://www.zakat.sg/types-of-zakat/zakat-on-shares/)). Middle Eastern Shafi'i authorities ([Jordan General Iftaa' Department #3279](https://www.aliftaa.jo/research-fatwas/3279), [Egypt Dar al-Ifta](https://www.dar-alifta.org/ar/fatwa/details/22181)) count the underlying zakatable assets and the profits (Jordan), or only the dividends of companies that do not trade (Egypt). ZakatFlow's Shafi'i preset follows the published Southeast Asian 100% view.
 
 ---
 
@@ -545,11 +548,11 @@ Dr. Yusuf Al-Qaradawi agrees that the rental building itself is an exempt produc
 
 ### REITs (Real Estate Investment Trusts)
 
-REIT shares are treated like stock shares, not direct property. The methodology's rule for shares decides how much counts:
+Each methodology sets its own share for REITs (`reits_rate`), which can differ from its share for stocks:
 
 | REIT Type | Ruling |
 |-----------|--------|
-| **Equity REITs** | Zakatable by the rule for shares (ensure Shariah-compliance) |
+| **Equity REITs** | Hanafi and Hanbali: 0% of the property value. NZF: 15%. Sheikh Joe Bradford and Al-Qaradawi: 30%. Shafi'i and Imam Tahir Anwar: 100%. Maliki: when sold. AMJA: dividends only. Ensure Shariah-compliance |
 | **Mortgage REITs** | Impermissible—avoid entirely (interest-based) |
 | **Dividends** | Add to cash holdings for Zakat calculation |
 

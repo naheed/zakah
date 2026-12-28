@@ -17,7 +17,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { type ZakatCalculationResult, type ZakatFormData, createZakatReport, formatCurrency, toDay } from "@zakatflow/core";
+import { type ZakatCalculationResult, type ZakatFormData, createZakatReport, formatCurrency, getCountry, toDay } from "@zakatflow/core";
 import { useAuth } from "@/hooks/useAuth";
 import { useMetalPrices } from "@/hooks/useMetalPrices";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -27,6 +27,7 @@ import { useSavedCalculations } from "@/hooks/useSavedCalculations";
 import { useToast } from "@/hooks/use-toast";
 import { useTrackCalculation } from "@/hooks/useTrackCalculation";
 import { useZakatPersistence } from "@/hooks/useZakatPersistence";
+import { AnalyticsEvents, trackEvent } from "@/lib/analytics";
 import { generateCSV } from "@/lib/csvExport";
 import { getMetalPrices, toDollars } from "@/lib/region";
 import { hasSameAnswers, priceSourceOf, type ReportPrices } from "@/lib/reportPrices";
@@ -77,6 +78,7 @@ export function ResultsStep({ data, updateData, calculations, calculationName, s
   const { data: priceRow, isLoading: pricesLoading } = useNisab();
   const metalPrices = useMetalPrices();
   const { currency } = data;
+  const country = getCountry(data).meta.code.toLowerCase();
   const { totalAssets, totalLiabilities, netZakatableWealth, nisab, isAboveNisab, zakatDue, zakatRate, assetBreakdown, enhancedBreakdown } = calculations;
   const format = (amount: number) => formatCurrency(amount, currency, 0);
 
@@ -86,8 +88,11 @@ export function ResultsStep({ data, updateData, calculations, calculationName, s
     trackCalculation({
       totalAssets: toDollars(totalAssets, priceRow, currency),
       zakatDue: toDollars(zakatDue, priceRow, currency),
+      methodology: data.madhab,
+      country,
+      isAboveNisab,
     });
-  }, [totalAssets, zakatDue, priceRow, pricesLoading, currency, trackCalculation]);
+  }, [totalAssets, zakatDue, isAboveNisab, data.madhab, country, priceRow, pricesLoading, currency, trackCalculation]);
 
   useEffect(() => {
     if (user) refreshCalculations();
@@ -172,6 +177,7 @@ export function ResultsStep({ data, updateData, calculations, calculationName, s
     try {
       const { generateZakatPDFV2 } = await import("../ZakatPDFDocumentV2");
       await generateZakatPDFV2(createZakatReport(data, calculations), metalPrices, user?.email?.split('@')[0]);
+      trackEvent("Export", AnalyticsEvents.EXPORT.PDF);
       toast({ title: "Report downloaded" });
     } catch (error) {
       console.error("PDF generation error:", error);
@@ -194,6 +200,7 @@ export function ResultsStep({ data, updateData, calculations, calculationName, s
 
   const handleDownloadCSV = () => {
     generateCSV(createZakatReport(data, calculations), `zakat-report-${toDay()}.csv`, metalPrices);
+    trackEvent("Export", AnalyticsEvents.EXPORT.CSV);
     toast({ title: "Spreadsheet downloaded" });
   };
 
@@ -257,7 +264,7 @@ export function ResultsStep({ data, updateData, calculations, calculationName, s
       <div className="space-y-4">
         <WorkedOut data={data} result={calculations} format={format} />
         <p className="text-sm text-muted-foreground" data-testid="prices">
-          {getPricesText(data, nisab, metalPrices)}
+          {getPricesText(data, calculations, metalPrices)}
         </p>
       </div>
 

@@ -21,15 +21,18 @@ import ReactGA from "react-ga4";
 const IS_PROD = import.meta.env.PROD;
 const GA_ID = import.meta.env.VITE_GOOGLE_ANALYTICS_ID;
 
-/** Report links carry the user's amounts in `data`, and links to a shared report its key. Neither may reach analytics. */
-export const withoutReportData = (url: string): string =>
-    url
-        .replace(/\/shared\/.*$/, "/shared")
-        .replace(/#data=.*$/, "")
-        .replace(/([?&])data=[^&#]*/g, "$1")
-        .replace(/&{2,}/g, "&")
-        .replace("?&", "?")
-        .replace(/[?&](?=#|$)/, "");
+/**
+ * The part of an address that analytics may learn: the page, and the campaign that led to it.
+ * The rest can hold the user's amounts, the key of a shared report, or their school of thought.
+ */
+export const publicAddress = (url: string): string => {
+    const [, page, query = ""] = /^([^?#]*)(?:\?([^#]*))?/.exec(url)!;
+    const campaign = query.split("&").filter((param) => param.startsWith("utm_")).join("&");
+    return page.replace(/\/shared\/.*$/, "/shared") + (campaign && `?${campaign}`);
+};
+
+/** The titles of some pages name a method, and Google Analytics would read them by itself. */
+const PAGE_TITLE = "ZakatFlow";
 
 /**
  * Initialize Google Analytics
@@ -37,9 +40,9 @@ export const withoutReportData = (url: string): string =>
  */
 export const initAnalytics = () => {
     if (IS_PROD && GA_ID) {
-        // GA reads the full address by default, before the app removes `data` from it
+        // By default, GA reads the full address and title by itself
         ReactGA.initialize(GA_ID, {
-            gtagOptions: { page_location: withoutReportData(window.location.href) },
+            gtagOptions: { page_location: publicAddress(window.location.href), page_title: PAGE_TITLE },
         });
         console.log("[Analytics] Initialized GA4");
     } else {
@@ -52,16 +55,17 @@ export const initAnalytics = () => {
  * Automatically handled by usePageTracking hook, but exposed if needed.
  */
 export const trackPageView = (rawPath: string) => {
-    const path = withoutReportData(rawPath);
+    const path = publicAddress(rawPath);
     if (IS_PROD && GA_ID) {
-        ReactGA.send({ hitType: "pageview", page: path, location: window.location.origin + path });
+        ReactGA.send({ hitType: "pageview", page: path, location: window.location.origin + path, title: PAGE_TITLE });
     } else {
         console.log(`[Analytics] Page View: ${path}`);
     }
 };
 
 /**
- * Track a custom event
+ * Track a custom event. Never pass the school of thought, the method, the nisab, an amount or a range of amounts,
+ * because a school of thought can reveal religious belief.
  * @param category - The feature component (e.g., "Wizard", "Report")
  * @param action - The action performed (e.g., "Step Completed", "Feedback Given")
  * @param label - Optional details
@@ -88,37 +92,30 @@ export const trackEvent = (
     }
 };
 
-/**
- * Set User Properties (Segmentation)
- * @param properties - Key/value pairs of user attributes
- */
-export const setUserProperties = (properties: Record<string, string | number | boolean>) => {
-    if (IS_PROD && GA_ID) {
-        // react-ga4 exposes .set() but types may lag behind — cast is safe
-        (ReactGA as unknown as { set: (props: Record<string, unknown>) => void }).set(properties);
-    } else {
-        console.log(`[Analytics] Set User Properties:`, properties);
-    }
-};
-
 export const AnalyticsEvents = {
     WIZARD: {
         STEP_VIEW: "view_step",
         COMPLETE: "calculation_complete",
-        ERROR: "calculation_error",
         DEEP_LINK: "deep_link_landed",
         JUMP_TO_STEP: "jump_to_step",
         HYDRATE: "deep_link_hydrate",
     },
     FEEDBACK: {
-        REACTION: "feedback_reaction",
         SURVEY_CLICK: "survey_link_click",
     },
     SETTINGS: {
         CURRENCY_CHANGED: "currency_changed",
+        STORAGE_MODE: "storage_mode_selected",
     },
     SHARE: {
         METHODOLOGY_LINK: "share_methodology_link",
-        CONFIG_JSON: "share_config_json"
-    }
+        REPORT: "share_report",
+    },
+    EXPORT: {
+        PDF: "export_pdf",
+        CSV: "export_csv",
+    },
+    FILL_IN: {
+        SOURCE: "fill_in_source",
+    },
 } as const;

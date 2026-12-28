@@ -10,7 +10,8 @@ export default defineConfig({
         include: [
             'src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}',
             'tests/integration/**/*.{test,spec}.{ts,tsx}',
-            'tests/edge-functions/**/*.test.ts'
+            'tests/edge-functions/**/*.test.ts',
+            'tests/database/**/*.test.ts'
         ], // Logic and integration tests within src/
         css: false, // Disable CSS processing
         alias: [

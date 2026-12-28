@@ -19,7 +19,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { z } from "zod";
 import { calculateZakat, ZAKAT_PRESETS, DEFAULT_METHOD } from "@zakatflow/core";
-import { nisabDetails, nisabDetailsSchema } from './nisab_details.js';
+import { describeNisabStandard, nisabDetails, nisabDetailsSchema } from './nisab_details.js';
 import { describePrices, getMetalPrices } from "../prices.js";
 import { breakdownSchema, explainResult, pastYearsNote } from './explanation.js';
 import { describeInputs, reviewInputs, reviewSchema } from './review.js';
@@ -29,7 +29,7 @@ import { countEstimate, COUNTING_NOTICE } from "../analytics.js";
 import { financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toFormData, treatmentNotes, INPUT_RULES } from "./financial_input.js";
 import { buildReportLink, NO_REPORT_LINK_NOTE, REPORT_LINK_PRIVACY_NOTE, websiteLink, type McpClientSource } from "./report_link.js";
 
-export function registerCalculateZakat(server: McpServer, options: { utmSource?: McpClientSource } = {}) {
+export function registerCalculateZakat(server: McpServer, options: { utmSource?: McpClientSource; isTest?: boolean } = {}) {
     registerAppTool(
         server,
         "calculate_zakat",
@@ -118,7 +118,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 totalLiabilities: result.totalLiabilities,
                 netZakatableWealth: result.netZakatableWealth,
                 nisab: result.nisab,
-                nisabDetails: nisabDetails(preset, result.nisab, prices, nisab_standard),
+                nisabDetails: nisabDetails(preset, result.nisab, prices, nisab_standard, result.nisabStandard),
                 isAboveNisab: result.isAboveNisab,
                 methodology: methodologyName,
                 methodologyId: selectedMadhab,
@@ -135,8 +135,11 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
                 meta: extra._meta,
                 input,
                 isCorrection: corrects !== undefined,
+                isTest: options.isTest,
                 totalAssets: result.totalAssets,
                 zakatDue: result.zakatDue,
+                methodology: selectedMadhab,
+                isAboveNisab: result.isAboveNisab,
             });
 
             // Build methodology notes for the model narration
@@ -181,7 +184,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
 ${change ? describeChange(change, result.zakatDue) + '\n\n' : ''}Total Assets: $${result.totalAssets.toLocaleString()}
 Total Liabilities (Deductible): $${result.totalLiabilities.toLocaleString()}
 Net Zakatable Wealth: $${result.netZakatableWealth.toLocaleString()}
-Nisab Threshold: $${result.nisab.toLocaleString()} (${formData.nisabStandard} standard, ${nisab_standard ? 'user override' : 'method default'})
+Nisab Threshold: $${result.nisab.toLocaleString()} (${describeNisabStandard(result, preset, nisab_standard)})
 Metal Prices: ${describePrices(prices)}
 Exceeds Nisab: ${result.isAboveNisab ? 'Yes' : 'No'}
 Zakat Due: $${result.zakatDue.toLocaleString()}

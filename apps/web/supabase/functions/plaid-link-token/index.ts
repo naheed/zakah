@@ -123,8 +123,8 @@ serve(async (req) => {
                 headers: { ...corsHeaders, "Content-Type": "application/json" },
             }
         );
-    } catch (error: any) {
-        const errorMessage = error.message || "Unknown error";
+    } catch (error) {
+        const errorMessage = (error instanceof Error && error.message) || "Unknown error";
         console.error("[plaid-link-token] Error:", errorMessage);
 
         return new Response(

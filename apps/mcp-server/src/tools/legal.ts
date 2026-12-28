@@ -30,6 +30,7 @@ When you use ZakatFlow through ChatGPT, Claude or another AI assistant:
 - **Opening a report and signing in**: If you open a report link on zakatflow.org while signed in, or sign in afterwards, the report is saved to your ZakatFlow account, encrypted. If you are not signed in, it is saved in your browser only
 - We do **NOT** save the exact amounts from the chat to a database or write them to our logs
 - **Anonymized usage records**: For each estimate or comparison we save the date and time, which assistant it came from, your total assets rounded to the nearest $1,000 and your Zakat due rounded to the nearest $100. A one-way code stops the same conversation from being counted twice in a day. If your assistant sends no conversation ID, an estimate with different amounts can be counted again
+- **Usage counts**: Apart from those records, we keep totals of how often each tool is used, and per month how many estimates used each method or reached the nisab. They hold nothing from the conversation
 - We do **NOT** use your data to train AI models
 - We do **NOT** sell, share, or rent your data
 

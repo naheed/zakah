@@ -52,13 +52,11 @@ export function JsonViewer({ data, title = "JSON Data", className }: JsonViewerP
                     code={jsonString}
                     language="json"
                 >
-                    {({ style, tokens, getLineProps, getTokenProps }: any) => (
+                    {({ style, tokens, getLineProps, getTokenProps }) => (
                         <pre style={{ ...style, margin: 0, padding: '1rem', fontFamily: 'monospace', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                            {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                            {tokens.map((line: any, i: number) => (
+                            {tokens.map((line, i) => (
                                 <div key={i} {...getLineProps({ line })}>
-                                    {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                                    {line.map((token: any, key: number) => (
+                                    {line.map((token, key) => (
                                         <span key={key} {...getTokenProps({ token })} />
                                     ))}
                                 </div>

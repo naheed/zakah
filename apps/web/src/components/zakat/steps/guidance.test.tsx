@@ -158,7 +158,7 @@ describe('the first page', () => {
 
     it.each([
         ['hanafi', /A dip in between is ignored/], ['shafii', /the year ends/], ['maliki', /the year ends/], ['hanbali', /the year ends/],
-        ['amja', /the year ends/], ['qaradawi', /the year ends/], ['tahir_anwar', /A dip in between is ignored/], ['bradford', /ask a scholar/],
+        ['amja', /the year ends/], ['qaradawi', /the year ends/], ['tahir_anwar', /A dip in between is ignored/], ['bradford', /the year ends/],
     ] as [Madhab, RegExp][])('says what a dip below the nisab means with the %s method, and nothing else', (madhab, rule) => {
         const text = readAll(start({ madhab }));
         const rules = [/A dip in between is ignored/, /the year ends/, /ask a scholar/];

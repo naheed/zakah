@@ -98,23 +98,66 @@ describe("refusing a file", () => {
 });
 
 describe("limiting requests", () => {
-  const from = (ip: string) => fn.send(statement, { headers: { "x-forwarded-for": `${ip}, 10.0.0.1` } });
+  const from = (ip: string, headers: Record<string, string> = {}) => fn.send(statement, { headers: { "cf-connecting-ip": ip, ...headers } });
+  const counted = () => vi.mocked(fn.db.rpcs.count_document_read).mock.calls.map(([args]) => args as Record<string, unknown>);
+  beforeEach(() => { fn.db.rpcs.count_document_read = vi.fn(() => "ok"); });
 
-  it("allows 30 documents an hour from one address, without affecting others", async () => {
-    for (let i = 0; i < 30; i++) expect((await from("203.0.113.5")).status).toBe(200);
-    const refused = await from("203.0.113.5");
-    expect(refused.status).toBe(429);
-    expect(refused.headers.get("retry-after")).toBe("3600");
-    expect((await from("203.0.113.6")).status).toBe(200);
-
+  it("counts in the database, where every instance sees it, and never sends an address there", async () => {
+    await from("203.0.113.5");
+    await from("203.0.113.5", { "x-forwarded-for": "198.51.100.1" });
+    await from("203.0.113.6");
     vi.setSystemTime(new Date("2026-03-15T13:00:01Z"));
-    expect((await from("203.0.113.5")).status).toBe(200);
+    await from("203.0.113.5");
+    const readers = counted().map(({ p_reader }) => p_reader as string);
+    expect(readers[0]).toMatch(/^[0-9a-f]{64}$/);
+    expect(readers[1]).toBe(readers[0]); // Written by the sender, so it must not matter
+    expect(new Set(readers).size).toBe(3); // Another address, and another hour
+    expect(counted()[0]).toMatchObject({ p_reader_limit: 30, p_daily_limit: 1000 });
   });
 
-  it("does not log a full address", async () => {
-    for (let i = 0; i < 31; i++) await from("203.0.113.55");
-    expect(fn.logs()).toContain("Rate limit exceeded");
+  it.each([
+    ["the last address of the list, when Cloudflare's is missing", { "x-forwarded-for": "203.0.113.5" }, { "x-forwarded-for": "1.2.3.4, 203.0.113.5" }],
+    ["one IPv6 network", { "cf-connecting-ip": "2001:db8:0:7::1" }, { "cf-connecting-ip": "2001:db8::7:aaaa:bbbb:cccc:dddd" }],
+  ])("counts %s as one reader", async (_name, first, second) => {
+    await fn.send(statement, { headers: first });
+    await fn.send(statement, { headers: second });
+    await fn.send(statement, { headers: { "cf-connecting-ip": "2001:db8:0:8::1" } });
+    const [a, b, other] = counted().map(({ p_reader }) => p_reader);
+    expect(b).toBe(a);
+    expect(other).not.toBe(a);
+  });
+
+  it.each([
+    ["reader", "3600", /try again in an hour/],
+    ["everyone", "43200", /try again tomorrow/],
+  ])("refuses when the limit for %s is reached, before it costs anything", async (limit, wait, message) => {
+    fn.db.rpcs.count_document_read = vi.fn(() => limit);
+    const refused = await from("203.0.113.5");
+    expect(refused.status).toBe(429);
+    expect(refused.headers.get("retry-after")).toBe(wait);
+    expect((await refused.json()).error).toMatch(message);
+    expect(fn.fetch).not.toHaveBeenCalled();
+  });
+
+  it("does not count a file that it refuses", async () => {
+    await fn.send({ ...statement, mimeType: "text/html" });
+    expect(counted()).toEqual([]);
+  });
+
+  it("takes the limit for a day from the settings", async () => {
+    fn.env.DOCUMENT_READS_PER_DAY = "50";
+    await from("203.0.113.5");
+    expect(counted()[0]).toMatchObject({ p_daily_limit: 50 });
+  });
+
+  it("still allows 30 documents an hour from one address when the database can't count, and logs no address", async () => {
+    fn.db.failing.add("rpc count_document_read");
+    for (let i = 0; i < 30; i++) expect((await from("203.0.113.55")).status).toBe(200);
+    expect((await from("203.0.113.55")).status).toBe(429);
+    expect((await from("203.0.113.6")).status).toBe(200);
     expect(fn.logs()).not.toContain("203.0.113.55");
+    vi.setSystemTime(new Date("2026-03-15T13:00:01Z"));
+    expect((await from("203.0.113.55")).status).toBe(200);
   });
 });
 
@@ -137,5 +180,52 @@ describe("when the model fails", () => {
   it("answers 500 when the model cannot be reached", async () => {
     fn.fetch.mockRejectedValue(new Error("offline"));
     expect((await fn.send(statement)).status).toBe(500);
+  });
+});
+
+describe("the usage counts", () => {
+  const reads = () => fn.db.counted.filter(({ metric_name }) => metric_name === "document_read");
+
+  it("have the type of account, the result and the time, and nothing from the document", async () => {
+    fn.fetch.mockImplementation(async () => {
+      vi.setSystemTime(Date.now() + 1500);
+      return reply({ ...await answer(extracted).json(), usageMetadata: { totalTokenCount: 4321 } });
+    });
+    await fn.send(statement);
+    await vi.waitFor(() => expect(fn.db.counted).toEqual([
+      { event_date: "2026-03-15", surface: "web", metric_name: "document_tokens", dim_1: "from_2k_to_10k" },
+      { event_date: "2026-03-15", surface: "web", metric_name: "document_read", dim_1: "checking", dim_2: "ok", error_count: 0, total_ms: 1500 },
+    ]));
+  });
+
+  it("never have a type that the model made up", async () => {
+    fn.fetch.mockImplementation(async () => answer({ ...extracted, accountType: "Jane Doe 4417" }));
+    await fn.send(statement);
+    await vi.waitFor(() => expect(reads()).toEqual([expect.objectContaining({ dim_1: "other", dim_2: "ok" })]));
+  });
+
+  it.each([
+    ["google_busy", 1, async () => reply({}, 429)],
+    ["google_error", 1, async () => reply({}, 500)],
+    ["unreadable", 1, async () => reply({ candidates: [] })],
+    ["error", 1, async () => { throw new Error("offline"); }],
+  ])("have the result %s", async (outcome, errors, response) => {
+    fn.fetch.mockImplementation(response);
+    await fn.send(statement);
+    await vi.waitFor(() => expect(reads()).toEqual([expect.objectContaining({ dim_1: "statement", dim_2: outcome, error_count: errors })]));
+  });
+
+  it("have a reached limit, which is not a failure, and a receipt", async () => {
+    await fn.send({ ...statement, extractionType: "donation_receipt" });
+    fn.db.rpcs.count_document_read = () => "reader";
+    await fn.send(statement);
+    await vi.waitFor(() => expect(reads().map(({ dim_1, dim_2, error_count }) => [dim_1, dim_2, error_count])).toEqual([["donation_receipt", "ok", 0], ["statement", "limit", 0]]));
+  });
+
+  it("don't have a file that was refused, and never stop a reading", async () => {
+    await fn.send({ ...statement, mimeType: "text/html" });
+    fn.db.rpcs.increment_counters = () => { throw new Error("down"); };
+    expect((await fn.send(statement)).status).toBe(200);
+    expect(fn.db.counted).toEqual([]);
   });
 });

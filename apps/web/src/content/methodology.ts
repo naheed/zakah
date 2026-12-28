@@ -143,7 +143,7 @@ export const madhahSchools = {
                 evidence: "Settling debts takes precedence."
             }
         ],
-        zakatFlowApproach: "Sheikh Joe Bradford and AMJA deduct only currently due obligations (this month's mortgage/living/student-loan payments plus immediately due bills and credit cards). Maliki, Al-Qaradawi, Hanafi, Hanbali and NZF deduct 12 months of mortgage and student loan payments. Maliki, Hanafi and Al-Qaradawi also deduct one month of living expenses; Imam Tahir Anwar deducts what is due this month; and Shafi'i applies no debt deduction."
+        zakatFlowApproach: "Sheikh Joe Bradford and AMJA deduct only currently due obligations (this month's mortgage/living/student-loan payments plus immediately due bills and credit cards). Maliki, Al-Qaradawi, Hanafi, Hanbali and NZF deduct 12 months of mortgage and student loan payments and do not deduct future living expenses; Imam Tahir Anwar deducts what is due this month; and Shafi'i applies no debt deduction."
     },
     practicalGuidance: {
         title: "Choosing Your Mode",
@@ -190,7 +190,7 @@ export const nisab = {
             { label: "Anfa' li'l-fuqara", text: "Most beneficial for the poor." },
             { label: "Ahwat", text: "Precautionary principle." }
         ],
-        note: "ZakatFlow starts with the standard your chosen methodology uses: gold for AMJA, Shafi'i, Maliki, and Al-Qaradawi, and silver for the others. You can change it in Settings."
+        note: "ZakatFlow starts with the standard your chosen methodology uses: gold for AMJA, Shafi'i, Maliki, and Al-Qaradawi, and silver for the others. In the Hanafi and NZF methods, someone who has only gold uses the gold standard. You can change it in Settings."
     },
     guidance: "If you possess wealth exceeding the silver niṣāb, you are considered wealthy enough to contribute."
 };
@@ -270,7 +270,7 @@ export const stocks = {
         formula: "Market Value × 30% Proxy × 2.5% Rate = 0.75% effective rate",
         effectiveRate: "Effective rate: 0.75% of the value of your shares",
         alternativeProxy: "NZF UK uses a 25% proxy (0.625% effective rate). Both are scholarly approximations.",
-        note: "The Hanafi method uses 25% for long-term shares. The Shafi'i and Hanbali methods count them in full, and the Maliki method counts them when you sell them. The proxy covers shares only: every methodology counts bonds, bond funds and funds that hold gold in full."
+        note: "The Hanafi and NZF UK methods use 25% for long-term shares, and the Bradford, Hanbali, and Al-Qaradawi methods use 30%. The Shafi'i (Southeast Asian state fatwas) and Imam Tahir Anwar methods count them in full, while the Maliki method counts them once when sold and AMJA counts dividends only. The proxy covers shares only: every methodology counts bonds, bond funds and funds that hold gold in full."
     },
     employeeCompensation: {
         title: "Employee Compensation Plans",
@@ -555,7 +555,7 @@ export const realEstate = {
         title: "REITs (Real Estate Investment Trusts)",
         intro: "REIT shares are treated like stock shares, not direct property ownership:",
         types: [
-            { label: "Equity REITs", text: "Zakatable by your methodology's rule for shares. Ensure the REIT is Shariah-compliant (avoids interest-based income)." },
+            { label: "Equity REITs", text: "Treatment varies by methodology: Hanafi and Hanbali exempt rental property principal (0%, dividends count as cash); NZF UK uses a 15% direct property fund proxy; Bradford and Al-Qaradawi use 30%; Shafi'i (SEA) and Imam Tahir Anwar count 100%; Maliki counts upon sale; AMJA counts dividends only." },
             { label: "Mortgage REITs", text: "Generally impermissible (invest in interest-bearing loans). Avoid these entirely." },
             { label: "Dividends", text: "Add accumulated REIT dividends to your cash holdings for Zakat calculation." }
         ],
@@ -674,7 +674,7 @@ export const debts = {
         title: "Owed BY You",
         intro: "Deduct immediate debts according to your methodology.",
         views: [] as string[],
-        zakatFlowView: "Sheikh Joe Bradford and AMJA deduct only currently due obligations (this month's mortgage, rent/living expenses, and student loan installment, plus credit cards and unpaid bills due now). Maliki, Al-Qaradawi, Hanafi, Hanbali and NZF deduct 12 months of mortgage and student loan payments. Maliki, Hanafi and Al-Qaradawi also deduct one month of living expenses; Imam Tahir Anwar deducts what is due this month; Shafi'i applies no deduction. In the Maliki school, set other property beyond your needs against your debts first, and deduct only what is left."
+        zakatFlowView: "Sheikh Joe Bradford and AMJA deduct only currently due obligations (this month's mortgage, rent/living expenses, and student loan installment, plus credit cards and unpaid bills due now). Maliki, Al-Qaradawi, Hanafi, Hanbali and NZF deduct 12 months of mortgage and student loan payments and do not deduct future living expenses; Imam Tahir Anwar deducts what is due this month; Shafi'i applies no deduction. In the Maliki school, set other property beyond your needs against your debts first, and deduct only what is left."
     },
     deductible: {
         title: "Deductible",

@@ -17,7 +17,7 @@ const AHMED = {
 
 test.describe('Report links', () => {
     for (const [name, data, zakatDue] of [
-        ['Ahmed, Hanafi', { ...AHMED, madhab: 'hanafi' }, '$7,888'],
+        ['Ahmed, Hanafi', { ...AHMED, madhab: 'hanafi' }, '$7,963'],
         ['Ahmed, Shafi\'i', { ...AHMED, madhab: 'shafii' }, '$11,250'],
         ['Ahmed, Bradford', { ...AHMED, madhab: 'bradford', isOver59Half: false }, '$3,625'],
         ['Ahmed, Bradford over 59½', { ...AHMED, madhab: 'bradford', isOver59Half: true }, '$5,125'],
@@ -45,7 +45,7 @@ test.describe('Report links', () => {
 
     test('a link never mixes in amounts from the report opened before it', async ({ page }) => {
         await page.goto(reportLink({ ...AHMED, madhab: 'hanafi' }));
-        await expectZakatDue(page, '$7,888');
+        await expectZakatDue(page, '$7,963');
         await page.goto(reportLink({ checkingAccounts: 20000, madhab: 'hanafi' }));
         await expectZakatDue(page, '$500');
     });
@@ -53,10 +53,11 @@ test.describe('Report links', () => {
     test('the report leaves the address before any other script runs, and is never sent', async ({ page }) => {
         const link = reportLink({ checkingAccounts: 20000, madhab: 'hanafi' });
         const encrypted = link.split('.').at(-1)!;
-        // The first script after the ones in the page itself
-        await page.route(/link-initialize\.js/, route => route.fulfill({
-            contentType: 'text/javascript', body: 'window.firstAddress = location.href;',
-        }));
+        // The address that the first script sees, after the ones in the page itself
+        await page.route(/\/assets\/[^/]+\.js$/, async route => {
+            const response = await route.fetch();
+            await route.fulfill({ response, body: `window.firstAddress ??= location.href;\n${await response.text()}` });
+        });
         const sent: string[] = [];
         page.on('request', request => sent.push(request.url() + (request.postData() ?? '')));
 

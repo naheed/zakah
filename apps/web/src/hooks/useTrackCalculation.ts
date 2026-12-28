@@ -36,12 +36,16 @@ export function wasCountedInChat(search: string): boolean {
 interface TrackCalculationParams {
   totalAssets: number;
   zakatDue: number;
+  /** Counted apart from the amounts, as totals for the month. See docs/analytics/METRIC_DICTIONARY.md. */
+  methodology?: string;
+  country?: string;
+  isAboveNisab?: boolean;
 }
 
 export function useTrackCalculation() {
   const hasTrackedRef = useRef(false);
 
-  const trackCalculation = useCallback(async ({ totalAssets, zakatDue }: TrackCalculationParams) => {
+  const trackCalculation = useCallback(async ({ totalAssets, zakatDue, methodology, country, isAboveNisab }: TrackCalculationParams) => {
     // Only track once per session
     if (hasTrackedRef.current) {
       return;
@@ -71,6 +75,9 @@ export function useTrackCalculation() {
           sessionHash,
           totalAssets: roundedAssets,
           zakatDue: roundedZakat,
+          methodology,
+          country,
+          isAboveNisab,
           referredBy: invite,
           inviteVisitor: invite && await getInviteVisitor(invite),
         },

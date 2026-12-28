@@ -63,6 +63,7 @@ const FORMS: ZakatFormData[] = [
     { ...FULL, age: 65, irrevocableTrustAccessible: false, nisabStandard: '' as never },
     { ...defaultFormData, hasRealEstate: true, rentalPropertyIncome: 40_000, unpaidBills: 5_000 },
     { ...defaultFormData, cashOnHand: 1_000, activeInvestments: 90_000, unpaidBills: 5_000 },
+    { ...defaultFormData, hasPreciousMetals: true, goldInvestmentValue: 5_000 },
 ];
 /** Some rules only matter next to another choice, such as a flat tax rate. */
 const CONFIGS = [ZAKAT_PRESETS.bradford, ZAKAT_PRESETS.hanafi, ZAKAT_PRESETS.uk_nzf, ZAKAT_PRESETS.qaradawi].flatMap(config => [

@@ -45,7 +45,7 @@ interface PlaidLinkExitError {
     display_message?: string;
 }
 
-/** Plaid Link global - loaded via script tag */
+/** Plaid Link global, from the script that loadPlaid adds */
 interface PlaidLinkCreator {
     create: (config: {
         token: string;
@@ -59,6 +59,24 @@ declare global {
     interface Window {
         Plaid?: PlaidLinkCreator;
     }
+}
+
+/** Loaded only for a person who links a bank, so that Plaid doesn't see everyone else. */
+async function loadPlaid(): Promise<PlaidLinkCreator> {
+    if (!window.Plaid) {
+        await new Promise<void>((resolve) => {
+            const script = document.createElement('script');
+            script.src = 'https://cdn.plaid.com/link/v2/stable/link-initialize.js';
+            script.onload = () => resolve();
+            script.onerror = () => {
+                script.remove();
+                resolve();
+            };
+            document.head.append(script);
+        });
+    }
+    if (!window.Plaid) throw new Error('Plaid could not be opened. Check whether something blocks cdn.plaid.com, such as an ad blocker.');
+    return window.Plaid;
 }
 
 export function usePlaidLink() {
@@ -113,9 +131,7 @@ export function usePlaidLink() {
                 await getAccountKey(user.id);
             }
             setStatus('loading_token');
-            const { link_token: token } = await invoke('plaid-link-token', { kind });
-            const plaid = window.Plaid;
-            if (!plaid) throw new Error('Plaid could not be opened. Check whether something blocks cdn.plaid.com, such as an ad blocker.');
+            const [{ link_token: token }, plaid] = await Promise.all([invoke('plaid-link-token', { kind }), loadPlaid()]);
 
             setStatus('open');
             const chosen = await new Promise<{ publicToken: string; metadata: PlaidLinkMetadata } | null>((resolve, reject) => {

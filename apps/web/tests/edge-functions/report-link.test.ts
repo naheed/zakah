@@ -9,7 +9,7 @@ import { loadFunction, type EdgeFunction } from "./harness";
 const invoke = vi.hoisted(() => vi.fn());
 vi.mock("@/integrations/supabase/runtimeClient", () => ({ supabase: { functions: { invoke } } }));
 
-const REPORT = { checkingAccounts: 43210, madhab: "hanafi", note: "é ₤" };
+const REPORT = { checkingAccounts: 43210, madhab: "hanafi", email: "é ₤" };
 const MADE_ON = "2026-12-26T12:00:00Z";
 
 let fn: EdgeFunction;
@@ -37,6 +37,10 @@ async function openPage(link: string) {
 }
 
 describe("an encrypted link", () => {
+  it.each([[{ checkingAccounts: -5 }], [{ checkingAccounts: "5" }], [{ madhab: "unknown" }], [["list"]]])("does not open %j, which is not a report", async (report) => {
+    expect((await openPage(await makeLink(report))).result).toEqual({ problem: "damaged" });
+  });
+
   it("opens the report on the website, and says until when", async () => {
     const link = await makeLink();
     const { result, takeOpenedLink } = await openPage(link);
@@ -146,5 +150,41 @@ describe("the function", () => {
   it("does not list links for days that have no key", async () => {
     await ask({ action: "turn-off", day: "2030-01-01", point: "A".repeat(43) });
     expect(fn.db.rows("report_links_off")).toEqual([]);
+  });
+});
+
+describe("the usage counts", () => {
+  const counted = () => fn.db.counted.map(({ dim_1, dim_2, error_count }) => [dim_1, dim_2, error_count]);
+
+  it("say what was asked and how it went, and never which link it was", async () => {
+    const [, point] = (await makeLink()).split(".");
+    const link = { day: "2026-12-26", point };
+    await ask({ action: "open", ...link });
+    await ask({ action: "turn-off", ...link });
+    await ask({ action: "open", ...link });
+    await ask({ action: "open", ...link, day: "2026-01-01" });
+    await ask({ action: "open", ...link, day: "2026-12-25" });
+    await ask({ action: point });
+    await vi.waitFor(() => expect(counted()).toEqual([
+      ["today", "ok", 0], ["open", "open", 0], ["turn_off", "off", 0], ["open", "off", 0], ["open", "expired", 0], ["open", "damaged", 0]]));
+    expect(JSON.stringify(fn.db.counted)).not.toContain(point);
+    expect(fn.logs()).not.toContain(point);
+    expect(fn.db.counted[1]).toEqual({ event_date: "2026-12-26", surface: "web", metric_name: "report_link", dim_1: "open", dim_2: "open", error_count: 0 });
+  });
+
+  it("have the failures of our server", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    fn.db.failing.add("select report_link_keys");
+    await ask({ action: "today" });
+    await vi.waitFor(() => expect(counted()).toEqual([["today", "error", 1]]));
+  });
+
+  it("never keep a link from opening", async () => {
+    const link = await makeLink();
+    fn.db.failing.add("rpc increment_counters");
+    expect((await openPage(link)).result).toMatchObject({ report: REPORT });
+    fn.db.rpcs.increment_counters = () => { throw new Error("down"); };
+    fn.db.failing.clear();
+    expect((await openPage(link)).result).toMatchObject({ report: REPORT });
   });
 });

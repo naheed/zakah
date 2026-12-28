@@ -74,6 +74,25 @@ it('fills in the calculator for a person who keeps data on this device only', as
     expect((await connect()).statements).toHaveLength(1);
 });
 
+it("loads Plaid's script only when a person links a bank, and says so if it is blocked", async () => {
+    const plaid = window.Plaid;
+    delete window.Plaid;
+    let works = false;
+    const append = vi.spyOn(document.head, 'append').mockImplementation((script) => {
+        const { src, onload, onerror } = script as HTMLScriptElement;
+        expect(src).toBe('https://cdn.plaid.com/link/v2/stable/link-initialize.js');
+        if (works) window.Plaid = plaid;
+        ((works ? onload : onerror) as () => void)();
+    });
+    renderHook(() => usePlaidLink());
+    expect(append).not.toHaveBeenCalled();
+    expect(await connect()).toMatchObject({ statements: null, error: expect.stringContaining('cdn.plaid.com') });
+    works = true;
+    expect((await connect()).statements).toHaveLength(1);
+    expect((await connect()).statements).toHaveLength(1);
+    expect(append).toHaveBeenCalledTimes(2);
+});
+
 it('shows no error when the person closes the window', async () => {
     window.Plaid = { create: ({ onExit }) => ({ open: () => onExit(null) }) };
     expect(await connect()).toEqual({ statements: null, error: null, status: 'idle' });

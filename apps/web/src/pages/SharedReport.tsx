@@ -132,7 +132,7 @@ function Report({ share, report }: { share: ReceivedShare; report: SharedCopy })
         </div>
         <div className="space-y-4">
           <WorkedOut data={data} result={result} format={format} />
-          <p className="text-sm text-muted-foreground">{getPricesText(data, result.nisab, metalPrices)}</p>
+          <p className="text-sm text-muted-foreground">{getPricesText(data, result, metalPrices)}</p>
         </div>
       </main>
       <Footer />

@@ -25,6 +25,13 @@ describe('website calculations in the usage totals', () => {
         expect(invoke).toHaveBeenCalledWith('track-zakat-calculation', { body: expect.objectContaining({ totalAssets: 12_000, zakatDue: 300 }) });
     });
 
+    it('sends the method, the country and whether the nisab was reached, for the totals of the month', async () => {
+        const { result } = renderHook(() => useTrackCalculation());
+        const choices = { methodology: 'hanafi', country: 'gb', isAboveNisab: true };
+        await result.current.trackCalculation({ totalAssets: 12_345, zakatDue: 308, ...choices });
+        await waitFor(() => expect(invoke).toHaveBeenCalledWith('track-zakat-calculation', { body: expect.objectContaining(choices) }));
+    });
+
     it.each(['chatgpt', 'claude', 'mcp'])('leaves out a report from %s, which the connector has counted', async source => {
         window.history.replaceState(null, '', `/?utm_source=${source}&utm_medium=widget`);
         const { result } = renderHook(() => useTrackCalculation());

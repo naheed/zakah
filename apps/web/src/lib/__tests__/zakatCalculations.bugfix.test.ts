@@ -18,8 +18,8 @@
 /**
  * How many months of living expenses and mortgage each method deducts.
  *
- * Hanafi deducts one month of living expenses, because later months are not yet
- * owed, and 12 months of mortgage payments, because that debt already exists.
+ * Hanafi does not deduct future living expenses (only already-due debts), and
+ * deducts 12 months of mortgage payments. Bradford deducts 1 month of each.
  * No preset deducts more than one month of living expenses.
  */
 
@@ -28,7 +28,7 @@ import { calculateZakat, defaultFormData, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER
 
 describe('Months of living expenses and mortgage deducted', () => {
 
-    it('Hanafi deducts one month of living expenses', () => {
+    it('Hanafi does not deduct future living expenses', () => {
         const result = calculateZakat({
             ...defaultFormData,
             madhab: 'hanafi',
@@ -36,9 +36,9 @@ describe('Months of living expenses and mortgage deducted', () => {
             monthlyLivingExpenses: 1000,
         }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
 
-        expect(result.totalLiabilities).toBe(1000);
-        expect(result.netZakatableWealth).toBe(14000);
-        expect(result.zakatDue).toBe(350);
+        expect(result.totalLiabilities).toBe(0);
+        expect(result.netZakatableWealth).toBe(15000);
+        expect(result.zakatDue).toBe(375);
     });
 
     it('Bradford deducts only 1 month of living expenses and 1 month of mortgage (Simple Zakat Guide pp. 96-99)', () => {
@@ -69,7 +69,7 @@ describe('Months of living expenses and mortgage deducted', () => {
         expect(result.zakatDue).toBe(150);
     });
 
-    it('Hanafi combines one month of living expenses with 12 months of mortgage', () => {
+    it('Hanafi deducts 12 months of mortgage without deducting future living expenses', () => {
         const result = calculateZakat({
             ...defaultFormData,
             madhab: 'hanafi',
@@ -78,9 +78,9 @@ describe('Months of living expenses and mortgage deducted', () => {
             monthlyMortgage: 2000,
         }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
 
-        expect(result.totalLiabilities).toBe(25000);
-        expect(result.enhancedBreakdown.liabilities.total).toBe(25000);
-        expect(result.netZakatableWealth).toBe(25000);
-        expect(result.zakatDue).toBe(625);
+        expect(result.totalLiabilities).toBe(24000);
+        expect(result.enhancedBreakdown.liabilities.total).toBe(24000);
+        expect(result.netZakatableWealth).toBe(26000);
+        expect(result.zakatDue).toBe(650);
     });
 });

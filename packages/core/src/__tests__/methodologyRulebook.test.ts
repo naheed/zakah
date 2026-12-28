@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { calculateAllMethodologies, calculateZakat, defaultFormData } from '../zakatCalculations';
+import { calculateZakat, defaultFormData } from '../zakatCalculations';
 import { FUND_TYPES, ZAKAT_PRESETS } from '../config';
 import type { EnhancedAssetBreakdown, Madhab, ZakatCalculationResult, ZakatFormData } from '../zakatTypes';
 import {
     ALL_CATEGORIES_ON, ASSET_FIELDS, ASSET_SHARES, CATEGORY_FLAGS, DEFAULT_NISAB, FUND_SHARES, LIABILITY_FIELDS,
-    LIABILITY_MULTIPLIERS, MADHABS, NEVER_COUNTED, NISAB_GRAMS, NOT_MONEY, expectedZakat,
+    LIABILITY_MULTIPLIERS, MADHABS, NEVER_COUNTED, NISAB_GRAMS, NOT_MONEY, GOLD_ALONE_USES_GOLD, expectedZakat,
 } from './methodologyRulebook';
 
 const SILVER = 40;
@@ -84,6 +84,28 @@ describe.each(MADHABS)('%s', (madhab) => {
         // The user's own choice wins over the methodology's default
         expect(run({ madhab, nisabStandard: 'gold' }).nisab).toBeCloseTo(goldNisab, 6);
         expect(run({ madhab, nisabStandard: 'silver' }).nisab).toBeCloseTo(silverNisab, 6);
+    });
+
+    it('measures gold on its own by its own rule, and a mix by the default standard', () => {
+        const standard = DEFAULT_NISAB[madhab];
+        const alone = GOLD_ALONE_USES_GOLD.includes(madhab) ? 'gold' : standard;
+        const at = (data: Partial<ZakatFormData>) => run({ madhab, nisabStandard: standard, ...data });
+        const nisabOf = { gold: goldNisab, silver: silverNisab };
+
+        const gold = at({ goldInvestmentValue: 5_000 });
+        expect(gold).toMatchObject({ nisabStandard: alone, isAboveNisab: alone === 'silver' });
+        expect(gold.nisab).toBeCloseTo(nisabOf[alone], 6);
+        expect(at({ goldInvestmentValue: goldNisab }).zakatDue).toBeCloseTo(goldNisab * 0.025, 4);
+        // Debts and assets that don't count leave gold on its own
+        expect(at({ goldInvestmentValue: 5_000, creditCardBalance: 100 }).nisabStandard).toBe(alone);
+        // Anything else that counts makes it a mix
+        for (const other of ['cashOnHand', 'silverInvestmentValue', 'cryptoCurrency'] as const) {
+            expect(at({ goldInvestmentValue: 5_000, [other]: 1 }).nisabStandard).toBe(standard);
+        }
+        // Someone who chose the other standard keeps it
+        const other = standard === 'gold' ? 'silver' : 'gold';
+        expect(at({ goldInvestmentValue: 5_000, nisabStandard: other }).nisabStandard).toBe(other);
+        expect(at({}).nisabStandard).toBe(standard);
     });
 
     it('uses the solar rate, except on income with its own rate', () => {
@@ -169,13 +191,6 @@ describe('a bad debt that is repaid after five years', () => {
         expect(run({ madhab: 'shafii', ...repaid, hasDebtOwedToYou: false }).zakatDue).toBeCloseTo(2_500, 6);
         expect(run({ madhab: 'shafii', badDebtRecovered: 100, badDebtYears: 5 }).zakatDue).toBe(0);
     });
-});
-
-it('calculates every methodology at once the same way as one at a time', () => {
-    const data = { ...defaultFormData, ...ALL_CATEGORIES_ON, cashOnHand: 50_000, goldJewelryValue: 8_000, passiveInvestmentsValue: 90_000, monthlyMortgage: 1_500 };
-    const { results, methodologies } = calculateAllMethodologies(data, SILVER, GOLD);
-    expect(methodologies).toEqual(Object.keys(ZAKAT_PRESETS));
-    for (const madhab of MADHABS) expect(results[madhab]).toEqual(calculateZakat({ ...data, madhab }, SILVER, GOLD));
 });
 
 /** The same portfolios on every run, so a failure can be reproduced. */

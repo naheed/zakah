@@ -19,7 +19,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { z } from "zod";
 import { calculateZakat, getOurReadings, ZAKAT_PRESETS } from "@zakatflow/core";
-import { nisabDetails, nisabDetailsSchema } from './nisab_details.js';
+import { describeNisabStandard, nisabDetails, nisabDetailsSchema } from './nisab_details.js';
 import { describePrices, getMetalPrices } from "../prices.js";
 import { breakdownSchema, differenceSchema, explainDifferences, explainResult, pastYearsNote } from './explanation.js';
 import { describeAdjustments, describeInputs, reviewInputs, reviewSchema } from './review.js';
@@ -31,7 +31,7 @@ import { financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toForm
 // This tool has always called the combined balance `retirement`, and callers cache tool schemas.
 const { retirement_total: retirement, ...sharedFields } = financialFields;
 
-export function registerCompareMadhabs(server: McpServer, options: { clientSource?: McpClientSource } = {}) {
+export function registerCompareMadhabs(server: McpServer, options: { clientSource?: McpClientSource; isTest?: boolean } = {}) {
     registerAppTool(
         server,
         "compare_madhabs",
@@ -131,14 +131,14 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
                     totalLiabilities: result.totalLiabilities,
                     netZakatableWealth: result.netZakatableWealth,
                     nisab: result.nisab,
-                    nisabDetails: nisabDetails(preset, result.nisab, prices),
+                    nisabDetails: nisabDetails(preset, result.nisab, prices, undefined, result.nisabStandard),
                     isAboveNisab: result.isAboveNisab,
                     breakdown: explainResult(input, formData, result),
                     ourReadings: getOurReadings(preset),
                     keyRules: {
                         passiveInvestmentRate: preset.assets?.investments?.passive_investments?.rate ?? 1.0,
                         liabilityMethod: preset.liabilities?.method ?? 'unknown',
-                        nisabStandard: preset.thresholds?.nisab?.default_standard ?? 'silver',
+                        nisabStandard: result.nisabStandard,
                     },
                 };
             });
@@ -154,7 +154,7 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
   Counted differently: ${c.breakdown ? describeAdjustments(review, c.breakdown) : 'unavailable'}
   Total deducted: $${c.totalLiabilities?.toLocaleString()}
   Net Zakatable: $${c.netZakatableWealth?.toLocaleString()}
-  Nisab: $${c.nisab?.toLocaleString()} (${c.keyRules?.nisabStandard}, method default)
+  Nisab: $${c.nisab?.toLocaleString()} (${c.keyRules ? describeNisabStandard(c.keyRules, ZAKAT_PRESETS[c.methodologyId]) : ''})
   Investment Rate: ${((c.keyRules?.passiveInvestmentRate ?? 1) * 100)}%
   Liability Method: ${c.keyRules?.liabilityMethod}`;
             });
@@ -166,15 +166,17 @@ export function registerCompareMadhabs(server: McpServer, options: { clientSourc
                 ...pastYears,
             ];
 
-            // A comparison counts as one estimate, with the totals of its first method
+            // A comparison counts as one estimate, with the totals of its first method. Nobody chose that method.
             const firstValid = comparisons.find(c => !('error' in c && c.error) && c.totalAssets !== undefined);
             if (firstValid && firstValid.totalAssets !== undefined && firstValid.zakatDue !== undefined) {
                 await countEstimate({
                     source: options.clientSource ?? 'mcp',
                     meta: extra._meta,
                     input,
+                    isTest: options.isTest,
                     totalAssets: firstValid.totalAssets,
                     zakatDue: firstValid.zakatDue,
+                    isAboveNisab: firstValid.isAboveNisab ?? false,
                 });
             }
 

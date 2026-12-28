@@ -19,8 +19,10 @@ const everyone = (value: number) => row(value, value, value, value, value, value
 
 //                          bradford hanafi shafii maliki hanbali amja tahir qaradawi uk_nzf nzf_au
 const JEWELRY = row(1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 1.0);
-// Hanafi: an estimate of the companies' zakatable assets. Maliki: once, when sold
-const LONG_TERM_STOCK = row(0.3, 0.25, 1.0, 0.0, 1.0, 0.0, 1.0, 0.3, 0.25, 0.0);
+// Hanafi & NZF: 25% estimate. Bradford, Hanbali & Al-Qaradawi: 30% estimate. Maliki: once, when sold
+const LONG_TERM_STOCK = row(0.3, 0.25, 1.0, 0.0, 0.3, 0.0, 1.0, 0.3, 0.25, 0.0);
+// Hanafi & Hanbali: rental Equity REITs and property funds are exempt on building principal (dividends count as cash). NZF: 15% direct property fund proxy
+const RENTAL_REITS = row(0.3, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.3, 0.15, 0.0);
 // Maliki: one year's Zakat, once the loan is repaid
 const LOANS_OWED_TO_YOU = row(1.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0);
 // Bradford and Maliki: zakat once, when the land is sold
@@ -49,7 +51,7 @@ export const ASSET_SHARES = {
     liquidityPoolValue: [LIQUIDITY_POOL, LIQUIDITY_POOL],
     activeInvestments: [everyone(1), everyone(1)],
     passiveInvestmentsValue: [LONG_TERM_STOCK, LONG_TERM_STOCK],
-    reitsValue: [LONG_TERM_STOCK, LONG_TERM_STOCK],
+    reitsValue: [RENTAL_REITS, RENTAL_REITS],
     dividends: [everyone(1), everyone(1)],
     rothIRAContributions: [row(0.3, 1, 1, 1, 1, 1, 1, 1, 0.27, 1), row(0.3, 1, 1, 1, 1, 1, 1, 1, 0.27, 1)],
     // No income tax is due on them from 59½: 26 U.S.C. § 408A(d)
@@ -77,7 +79,7 @@ export const ASSET_SHARES = {
 export const FUND_SHARES: Record<FundType, PerMadhab> = {
     equity: LONG_TERM_STOCK,
     shariah: LONG_TERM_STOCK,
-    property: LONG_TERM_STOCK,
+    property: RENTAL_REITS,
     mixed: LONG_TERM_STOCK,
     fixed_income: everyone(1),
     gold: everyone(1),
@@ -87,8 +89,8 @@ export const FUND_SHARES: Record<FundType, PerMadhab> = {
 const DEDUCTED_ONCE = row(1, 1, 0, 1, 1, 1, 1, 1, 1, 1);
 export const LIABILITY_MULTIPLIERS = {
     //                     bradford hanafi shafii maliki hanbali amja tahir qaradawi uk_nzf nzf_au
-    // Hanbali: only debts already owed when Zakat falls due
-    monthlyLivingExpenses: row(1, 1, 0, 1, 0, 1, 1, 1, 0, 0),
+    // Hanafi, Maliki, Hanbali, Al-Qaradawi, NZF: only debts already owed, not future living expenses
+    monthlyLivingExpenses: row(1, 0, 0, 0, 0, 1, 1, 0, 0, 0),
     monthlyMortgage: row(1, 12, 0, 12, 12, 1, 1, 12, 12, 1),
     studentLoansDue: row(1, 12, 0, 12, 12, 1, 1, 12, 12, 0),
     insuranceExpenses: DEDUCTED_ONCE,
@@ -140,6 +142,9 @@ export const ALL_CATEGORIES_ON: Partial<ZakatFormData> = {
     ...Object.fromEntries(Object.keys(CATEGORY_FLAGS).map((flag) => [flag, true])),
     irrevocableTrustAccessible: true,
 };
+
+/** Methods where someone with only gold uses the gold nisab, although the default is silver. */
+export const GOLD_ALONE_USES_GOLD: readonly Madhab[] = ['hanafi', 'uk_nzf'];
 
 /** Works out the answer from the rulebook, without the engine. */
 export function expectedZakat(

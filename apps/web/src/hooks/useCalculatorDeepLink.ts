@@ -77,7 +77,7 @@ export function useCalculatorDeepLink() {
             console.log(`[DeepLink] Applying methodology: ${methodology}`);
             updateFormData({ madhab: methodology as Madhab });
 
-            trackEvent('DeepLink', AnalyticsEvents.WIZARD.DEEP_LINK, methodology!);
+            trackEvent('DeepLink', AnalyticsEvents.WIZARD.DEEP_LINK);
 
             // SEO Update: Dynamically update document title for shareable links
             const presetName = ZAKAT_PRESETS[methodology!].meta.name;

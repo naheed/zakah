@@ -2,14 +2,14 @@
   "meta": {
     "id": "shafii-standard",
     "name": "Shafi'i",
-    "version": "1.2.1",
+    "version": "1.3.0",
     "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official",
-    "description": "The Shafi'i school, with our own readings for modern assets. Jewelry in ordinary use is left out and debts are not taken off. Counting shares in full, and the full vested retirement balance every year, are ZakatFlow's readings.",
+    "description": "The Shafi'i school, with published rulings of contemporary Shafi'i state fatwa bodies and our own readings where they are silent. Jewelry in ordinary use is left out, debts are not taken off, shares count in full (Southeast Asian Shafi'i fatwas), and entered retirement balances count every year in full (leave out locked mandatory pensions you cannot access or direct).",
     "ui_label": "Shafi'i",
     "ui_summary": "Debts are not taken off. Jewelry is left out.",
     "tier": "official",
-    "tooltip": "Shafi'i: jewelry left out and no debts taken off. Shares and retirement accounts follow ZakatFlow's readings.",
+    "tooltip": "Shafi'i: jewelry left out, no debts taken off, and entered retirement balances counted every year in full.",
     "reference": {
       "authority": "Al-Nawawi (Al-Majmu' Sharh al-Muhadhdhab), Al-Shirazi (Al-Muhadhdhab fi Fiqh al-Imam al-Shafi'i)"
     },
@@ -23,11 +23,29 @@
       "gold_grams": 85,
       "silver_grams": 595,
       "year_rule": "continuous",
-      "description": "85g of gold by default, or 595g of silver. The school sets both. Using gold for cash is ZakatFlow's reading.",
+      "description": "85g of gold by default (or 595g of silver). Contemporary Shafi'i state fatwa authorities in Malaysia, Indonesia, Jordan, Egypt, and Singapore (86g) use the gold standard for cash.",
       "tooltip": "85g of gold by default. 595g of silver is accepted too.",
       "guidance": {
-        "why": "The school sets one threshold for gold and one for silver, and classical books have none for paper money. We start with gold. You can switch to silver in Settings.",
-        "basis": "our_reading"
+        "why": "Contemporary Shafi'i state fatwa councils use the gold standard for cash and investments because gold retained stable value relative to silver. You can switch to silver in Settings.",
+        "sources": [
+          {
+            "title": "Malaysia Pejabat Mufti Wilayah Persekutuan, Al-Kafi 1733 (85g Gold Nisab)",
+            "url": "https://www.muftiwp.gov.my/en/artikel/al-kafi-li-al-fatawi/4534-al-kafi-1733-should-a-gold-bar-be-combined-with-cash-money-to-suffice-the-nisab-for-zakat"
+          },
+          {
+            "title": "Jordan General Iftaa' Department, Fatwa 4327 (85g Gold Nisab, 2026)",
+            "url": "https://www.aliftaa.jo/Question.aspx?QuestionId=4327"
+          },
+          {
+            "title": "Egypt Dar al-Ifta, Fatwa 8817 (Gold Nisab, 2025)",
+            "url": "https://www.dar-alifta.org/ar/fatwa/details/22360"
+          },
+          {
+            "title": "Indonesia BAZNAS / PMA No. 31/2019 (85g Gold Nisab)",
+            "url": "https://baznas.go.id/zakatsaham"
+          }
+        ],
+        "basis": "published"
       }
     },
     "zakat_rate": {
@@ -64,7 +82,7 @@
           "personal_use"
         ],
         "description": "Personal-use jewelry is EXEMPT from Zakat. Only gold/silver kept for trading or hoarding is zakatable.",
-        "scholarly_basis": "No Zakat is due on permitted jewelry that is worn, in the more accepted view of the school: Al-Majmu' 6/35 and Al-Hawi 3/272, as cited at dorar.net/feqhia/2134. Al-Majmu' 6/32 also reports a view of Al-Shafi'i that it is due. Reports say that Aisha did not pay it on the jewelry of the girls in her care. If the jewelry is more than is customary, Zakat is due on all of it (https://seekersguidance.org/answers/shafii-fiqh/must-women-pay-zakat-on-their-gold-jewelry/)."
+        "scholarly_basis": "No Zakat is due on permitted jewelry that is worn, in the relied-upon view of the school: Al-Nawawi, Al-Majmu' 6/35 (6/32 also reports a view of Al-Shafi'i that it is due), Al-Mawardi, Al-Hawi 3/273-274, and Al-Nawawi, Minhaj al-Talibin p. 68 (cited by Egypt Dar al-Ifta fatwa 8848, https://www.dar-alifta.org/ar/fatwa/details/22484). See also Singapore MUIS Fatwa on Gold Jewellery (https://www.muis.gov.sg/resources/khutbah-and-religious-advice/fatwa/zakat-on-gold-jewellery--english/) and SeekersGuidance (https://seekersguidance.org/answers/shafii-fiqh/must-women-pay-zakat-on-their-gold-jewelry/)."
       },
       "description": "Investment metals zakatable. Personal jewelry exempt (permissible use).",
       "tooltip": "Personal-use jewelry is EXEMPT from Zakat. Investment metals zakatable.",
@@ -72,8 +90,12 @@
         "why": "Jewelry that you wear is a personal belonging, like clothes. Companions of the Prophet did not pay Zakat on it. More than is customary, or jewelry kept as savings, does count.",
         "sources": [
           {
-            "title": "Al-Nawawi, Al-Majmu' 6/35, as cited by Dorar",
-            "url": "https://dorar.net/feqhia/2134"
+            "title": "Egypt Dar al-Ifta, Fatwa 8848 (citing Al-Nawawi, Minhaj al-Talibin)",
+            "url": "https://www.dar-alifta.org/ar/fatwa/details/22484"
+          },
+          {
+            "title": "Singapore MUIS Fatwa Committee, Zakat on Gold Jewellery",
+            "url": "https://www.muis.gov.sg/resources/khutbah-and-religious-advice/fatwa/zakat-on-gold-jewellery--english/"
           },
           {
             "title": "SeekersGuidance, Must Women Pay Zakat on Their Gold Jewelry?",
@@ -92,11 +114,22 @@
         "vested_only": true
       },
       "description": "Crypto fully zakatable as a store of value analogous to currency or trade goods.",
-      "scholarly_basis": "We found no published ruling of the school on the Zakat of cryptocurrency. Counting it at market value, as currency or as trade goods, is ZakatFlow's reading.",
+      "scholarly_basis": "Contemporary Shafi'i state fatwa committees — Malaysia's Federal Territories (WP) Fatwa Committee (134th Meeting, 2021, gazetted 2022, via PPZ-MAIWP, https://www.zakat.com.my/info-zakat/jenis-jenis-zakat/zakat-aset-digital/) and the Selangor State Fatwa Committee (Aug 2021, via LZS, https://www.zakatselangor.com.my/zakat-kripto/) — rule that Shariah-compliant traded digital assets are subject to 2.5% Zakat on full market value at hawl. (Indonesia's MUI Ijtima' Ulama VII, Nov 2021, https://fatwamui.com/storage/540/HUKUM-CRYPTOCURRENCY.pdf, restricts permissibility to digital assets backed by an underlying asset.) Staking and liquidity-pool treatment is ZakatFlow's reading.",
       "tooltip": "Crypto fully zakatable as currency equivalent or trade goods.",
       "guidance": {
-        "why": "People accept it in payment and trade it, so it counts like money or like goods for sale. Either way it counts at today's value.",
-        "basis": "our_reading"
+        "why": "Contemporary Shafi'i state fatwa councils assess Shariah-compliant traded digital assets at full market value at the end of the Zakat year.",
+        "sources": [
+          {
+            "title": "Malaysia WP Fatwa Committee (134th Meeting, via PPZ-MAIWP), Zakat on Digital Assets",
+            "url": "https://www.zakat.com.my/info-zakat/jenis-jenis-zakat/zakat-aset-digital/"
+          },
+          {
+            "title": "Malaysia Selangor State Fatwa Committee (via LZS), Zakat Kripto (2021)",
+            "url": "https://www.zakatselangor.com.my/zakat-kripto/"
+          }
+        ],
+        "basis": "published",
+        "our_reading": "The cited Shafi'i state fatwas cover spot and traded digital assets; counting staked principal, vested rewards, and liquidity pools at 100% is ZakatFlow's reading."
       }
     },
     "investments": {
@@ -105,7 +138,7 @@
         "rate": 1,
         "treatment": "market_value",
         "description": "100% of market value is zakatable. Stocks are viewed as trade goods.",
-        "scholarly_basis": "Trade goods are zakatable at 2.5% of their value (Al-Majmu' 6/68, as cited at dorar.net/feqhia/2200). Classical books don't mention shares. Some modern scholars, such as Abu Zahra and Khallaf, count them as trade goods (https://ejournal.uin-malang.ac.id/index.php/jurisdictie/article/download/1734/pdf, p. 76). Applying that to the Shafi'i school is ZakatFlow's reading."
+        "scholarly_basis": "Trade goods are zakatable at 2.5% of market value (Al-Nawawi, Al-Majmu' 6/68). Southeast Asian Shafi'i state fatwa bodies — Malaysia's Federal Territories Fatwa Committee (94th Meeting, via PPZ-MAIWP, https://www.zakat.com.my/info-zakat/jenis-jenis-zakat/zakat-saham/), Selangor LZS (https://www.zakatselangor.com.my/zakat-pelaburan/), and Singapore MUIS (https://www.zakat.sg/types-of-zakat/zakat-on-shares/) — rule 2.5% on full market value for shares. MUIS names ETFs, unit trusts and REITs too. Note a major regional divergence: Middle Eastern Shafi'i and collective authorities — Jordan General Iftaa' Department (fatwas 663 and 3279, https://www.aliftaa.jo/research-fatwas/3279), Egypt Dar al-Ifta (fatwa 8767, https://www.dar-alifta.org/ar/fatwa/details/22181), and OIC IIFA Resolution No. 28 (3/4) (https://iifa-aifi.org/en/32294.html) — assess long-term shares on the underlying zakatable assets and the profits (Jordan), or on the dividends only for companies that do not trade (Egypt, and Resolution No. 28 when the figures are not known)."
       },
       "reits_rate": 1,
       "dividends": {
@@ -114,11 +147,29 @@
         "description": "Dividends zakatable."
       },
       "description": "All investments at full market value.",
-      "scholarly_basis": "Trade goods are valued at their market price when Zakat is due, not at what they cost (Al-Mawsu'a al-Fiqhiyya 23/275, as cited at dorar.net/feqhia/2194).",
+      "scholarly_basis": "Trade goods are valued at their market price on the Zakat date (Al-Majmu' 6/68; Al-Mawsu'a al-Fiqhiyya 23/274-276). Full market value for shares and REITs follows Southeast Asian Shafi'i state fatwas (Malaysia WP/Selangor and Singapore MUIS).",
       "tooltip": "100% of market value is zakatable. Stocks are viewed as trade goods.",
       "guidance": {
-        "why": "Shares are trade goods, so they count at their market price on your Zakat date, not at what you paid.",
-        "basis": "our_reading"
+        "why": "Contemporary Southeast Asian Shafi'i state fatwa bodies assess shares, ETFs, and REITs at their full market value on your Zakat date. Middle Eastern Shafi'i councils instead assess long-term non-trading shares only on the company's underlying zakatable assets or dividends.",
+        "sources": [
+          {
+            "title": "Malaysia WP Fatwa Committee (94th Meeting, via PPZ-MAIWP), Zakat on Shares",
+            "url": "https://www.zakat.com.my/info-zakat/jenis-jenis-zakat/zakat-saham/"
+          },
+          {
+            "title": "Malaysia Selangor LZS, Zakat Pelaburan (Shares, ETFs & REITs)",
+            "url": "https://www.zakatselangor.com.my/zakat-pelaburan/"
+          },
+          {
+            "title": "Singapore MUIS, Zakat on Shares (Stocks, ETFs & REITs)",
+            "url": "https://www.zakat.sg/types-of-zakat/zakat-on-shares/"
+          },
+          {
+            "title": "Jordan General Iftaa' Department, Fatwa 3279 (Underlying-Assets Divergence)",
+            "url": "https://www.aliftaa.jo/research-fatwas/3279"
+          }
+        ],
+        "basis": "published"
       }
     },
     "retirement": {
@@ -127,25 +178,40 @@
       "roth_contributions_rate": 1,
       "roth_earnings_follow_traditional": true,
       "distributions_always_zakatable": true,
-      "description": "The full vested balance is zakatable at any age. Taxes and early withdrawal penalties are not deducted.",
-      "scholarly_basis": "A SeekersGuidance answer (Shaykh Irshaad Sedick) says that Zakat on a 401(k) falls due when you have full access to it, for each past year, and advises paying every year on the plan's value. Penalties or taxes may be deducted for an early withdrawal or cancellation (https://seekersguidance.org/answers/zakat/should-i-pay-zakat-on-a-401k-retirement-plan/). ZakatFlow counts the balance every year, as the answer advises.",
-      "tooltip": "The full vested balance is zakatable at any age. Taxes and penalties are not deducted.",
+      "description": "This calculator counts 100% of every vested retirement balance you enter, at any age, without deducting unincurred taxes or penalties, and does not filter by withdrawal restrictions. This follows contemporary Shafi'i and OIC rulings for self-directed or accessible accounts (such as a vested 401(k) or IRA). If you hold a locked mandatory pension that you cannot access or direct, leave it out when entering your balances; contemporary Shafi'i bodies rule those wait until receipt.",
+      "scholarly_basis": "OIC International Islamic Fiqh Academy Resolution No. 143 (1/16) (https://iifa-aifi.org/en/32897.html), Jordan's General Iftaa' Department (fatwas 3253, https://www.aliftaa.jo/research-fatwas/3253, and 3320, https://www.aliftaa.jo/research-fatwa-english/3320/Zakah-on-Severance-Pay-Retirement-and-Savings-Compensation-), and Malaysia's Federal Territories Mufti Office (Pejabat Mufti Wilayah Persekutuan, Al-Kafi 2030, May 2025, https://muftiwp.gov.my/ms/artikel/al-kafi-li-al-fatawi/6243) rule that dedicated retirement accounts the employee can access or direct (like KWSP Account 3 or a vested self-directed 401(k)) have complete ownership (milk tamm) and are zakatable every year. SeekersGuidance (Shaykh Irshaad Sedick, https://seekersguidance.org/answers/zakat/should-i-pay-zakat-on-a-401k-retirement-plan/) likewise advises paying every year on a 401(k). For locked mandatory pensions (such as CPF or KWSP Accounts 1-2), contemporary Shafi'i state bodies — Singapore MUIS (2014 fatwa overturning its 1986 past-years arrears fatwa, https://www.muis.gov.sg/resources/khutbah-and-religious-advice/fatwa/fatwa-on-cpf-savings--english/), Malaysia JAKIM/Mufti WP, Jordan Iftaa', Egypt Dar al-Ifta (fatwa 9025, on end-of-service pay, citing Al-Nawawi's Al-Majmu' 5/365, https://www.dar-alifta.org/ar/fatwa/details/24319), and Indonesia BAZNAS — rule no Zakat while locked and no back-Zakat for prior years.",
+      "tooltip": "Counts 100% of every entered retirement balance every year. Leave out locked mandatory pensions you cannot access or direct.",
       "guidance": {
-        "why": "The money is legally yours even while it is hard to reach. Taxes and penalties are due only if you take it out early, so they don't lower what you own today.",
+        "why": "When you own a retirement account and can direct its investments or withdraw from it, it meets complete ownership and counts every year in full, without deducting unincurred taxes or penalties. Because this calculator counts the full balance of any retirement account you enter and does not ask whether withdrawals are restricted, leave out locked mandatory pensions that you cannot access or direct; contemporary Shafi'i bodies rule they wait until receipt, with no back-Zakat for past years.",
         "sources": [
+          {
+            "title": "OIC International Islamic Fiqh Academy, Resolution No. 143 (1/16) (Dubai, 2005)",
+            "url": "https://iifa-aifi.org/en/32897.html"
+          },
+          {
+            "title": "Jordan General Iftaa' Department, Fatwa 3253 & Fatwa 3320 (Retirement and Savings Funds)",
+            "url": "https://www.aliftaa.jo/research-fatwa-english/3320/Zakah-on-Severance-Pay-Retirement-and-Savings-Compensation-"
+          },
+          {
+            "title": "Malaysia Pejabat Mufti Wilayah Persekutuan, Al-Kafi 2030 (KWSP Accounts, 2025)",
+            "url": "https://muftiwp.gov.my/ms/artikel/al-kafi-li-al-fatawi/6243"
+          },
+          {
+            "title": "Singapore MUIS Fatwa Committee, Fatwa on CPF Savings (2014, updated 2025)",
+            "url": "https://www.muis.gov.sg/resources/khutbah-and-religious-advice/fatwa/fatwa-on-cpf-savings--english/"
+          },
           {
             "title": "SeekersGuidance, Should I pay Zakat on a 401(k) retirement plan?",
             "url": "https://seekersguidance.org/answers/zakat/should-i-pay-zakat-on-a-401k-retirement-plan/"
           }
         ],
-        "basis": "published",
-        "our_reading": "The source says that Zakat falls due when you have full access to the money, and then covers every past year. It advises paying every year instead, and we calculate it that way."
+        "basis": "published"
       }
     },
     "education_savings": {
       "zakatability": "net_accessible",
-      "description": "Count what you could withdraw from a 529 plan today, after penalties, taxes and fees.",
-      "scholarly_basis": "ZakatFlow's reading. We found no Shafi'i ruling on 529 plans, so this follows AMJA fatwa 82415.",
+      "description": "Count what you could withdraw from a 529 plan today, after penalties, taxes, and fees. Custodial accounts legally owned by a minor child are also zakatable annually by the guardian under the school's rule for minors' wealth.",
+      "scholarly_basis": "ZakatFlow's reading for US 529 penalty/tax deductions, following AMJA fatwa 82415. On minor children's savings generally, Shafi'i fiqh obligates Zakat on a minor's wealth (Malaysia Mufti WP, Al-Kafi 1564, https://www.muftiwp.gov.my/en/artikel/al-kafi-li-al-fatawi/4066-al-kafi-1564-adakah-wajib-zakat-ke-atas-harta-orang-gila-dan-kanak-kanak, citing Al-Hawi al-Kabir 3/329 and Al-Iqna' 1/212-213).",
       "reference": {
         "authority": "AMJA fatwa 82415",
         "url": "https://www.amjaonline.org/fatwa/en/82415/college-savings-plan-and-zakat"
@@ -174,8 +240,22 @@
       "description": "Personal property exempt. Rental income zakatable at 2.5%. Trade property at full value.",
       "tooltip": "Personal property exempt. Rental income zakatable. Trade property at full value.",
       "guidance": {
-        "why": "A rental property is there to earn, not to be sold, so its rent counts and its value doesn't. Property bought to sell is trade goods.",
-        "basis": "our_reading"
+        "why": "A personal home is exempt, and a rental property is held to earn income rather than to be sold, so only its saved rent counts. Property bought to resell is trade goods.",
+        "sources": [
+          {
+            "title": "OIC International Islamic Fiqh Academy, Resolution No. 2 (2/2) (Leased Real Estate)",
+            "url": "https://iifa-aifi.org/en/32196.html"
+          },
+          {
+            "title": "Jordan General Iftaa' Department, Fatwa 3712 (Real Estate & Trade Goods)",
+            "url": "https://www.aliftaa.jo/research-fatwas/3712"
+          },
+          {
+            "title": "Malaysia Mufti WP, Irsyad Hukum Ramadhan 71 (Zakat on Houses and Property)",
+            "url": "https://www.muftiwp.gov.my/ms/artikel/irsyad-hukum/edisi-ramadhan/1942-zakat-rumah-atau-tempat-tinggal"
+          }
+        ],
+        "basis": "published"
       }
     },
     "business": {
@@ -183,14 +263,18 @@
       "inventory_rate": 1,
       "fixed_assets_rate": 0,
       "description": "Cash, receivables, inventory zakatable. Fixed assets exempt.",
-      "scholarly_basis": "Zakat is due on goods for sale, cash and debts that can be collected (dorar.net/feqhia/2200, citing Al-Majmu' 6/68). Equipment that is used and not sold is not trade goods.",
+      "scholarly_basis": "Zakat is due on goods for sale, cash, and collectible receivables at 2.5% of market value (Al-Nawawi, Al-Majmu' 6/68; Al-Ramli, Nihayat al-Muhtaj 3/103, cited by Egypt Dar al-Ifta fatwa 8817, https://www.dar-alifta.org/ar/fatwa/details/22360; Jordan General Iftaa' Department fatwa 3712, https://www.aliftaa.jo/research-fatwas/3712). Equipment used in production is not trade goods.",
       "tooltip": "Cash, receivables, inventory zakatable. Fixed assets exempt.",
       "guidance": {
         "why": "Zakat is due on wealth that grows, such as goods for sale. Equipment is not for sale, so it is left out.",
         "sources": [
           {
-            "title": "Al-Nawawi, Al-Majmu' 6/68, as cited by Dorar",
-            "url": "https://dorar.net/feqhia/2200"
+            "title": "Egypt Dar al-Ifta, Fatwa 8817 (citing Nihayat al-Muhtaj 3/103 & Mughni al-Muhtaj 2/107)",
+            "url": "https://www.dar-alifta.org/ar/fatwa/details/22360"
+          },
+          {
+            "title": "Jordan General Iftaa' Department, Fatwa 3712 (Business Trade Goods & Equipment)",
+            "url": "https://www.aliftaa.jo/research-fatwas/3712"
           }
         ],
         "basis": "published"
@@ -202,18 +286,17 @@
       "bad_debt_on_recovery": true,
       "bad_debt_past_years": true,
       "description": "Good debts (dayn on a solvent, acknowledging debtor) are fully zakatable. Bad debts (doubtful recovery) are not zakatable until actually recovered. Zakat is then due for every year the debt was owed.",
-      "scholarly_basis": "A debt owed by someone who is able and willing to pay is zakatable every year (Tuhfat al-Muhtaj 3/335 and Nihayat al-Muhtaj 3/131, as cited at dorar.net/feqhia/2111). For one that is not expected back, Zakat waits until it is repaid and is then due for every past year, in the stronger view of the school (https://seekersguidance.org/answers/shafii-fiqh/is-zakat-obligatory-on-debts-that-are-not-expected-to-be-repaid/). Each year counts what is left after the Zakat of the year before.",
+      "scholarly_basis": "A debt owed by someone who is able and willing to pay is zakatable every year (Ibn Hajar al-Haytami, Tuhfat al-Muhtaj 3/335-336; Al-Ramli, Nihayat al-Muhtaj 3/131). For a doubtful debt that is not expected back, Zakat waits until it is repaid and is then due for every past year, in the stronger view of the school (SeekersGuidance, Shaykh Dr. Muhammad Abu Bakr Ba-Dhib, 2025, https://seekersguidance.org/answers/shafii-fiqh/is-zakat-obligatory-on-debts-that-are-not-expected-to-be-repaid/). Each year counts what is left after the Zakat of the year before.",
       "tooltip": "Good debts zakatable. Bad debts upon recovery, for every year they were owed.",
       "guidance": {
         "why": "A loan that will be repaid is as good as money you hold. A doubtful one waits until it is repaid. The stronger view in the school is that Zakat is then due for every year it was owed, each year on what is left after the Zakat of the year before.",
         "sources": [
           {
-            "title": "SeekersGuidance, Zakat on Debts Not Expected to Be Repaid",
+            "title": "SeekersGuidance (Dr. Muhammad Ba-Dhib), Zakat on Debts Not Expected to Be Repaid",
             "url": "https://seekersguidance.org/answers/shafii-fiqh/is-zakat-obligatory-on-debts-that-are-not-expected-to-be-repaid/"
           },
           {
-            "title": "Ibn Hajar al-Haytami, Tuhfat al-Muhtaj 3/335, as cited by Dorar",
-            "url": "https://dorar.net/feqhia/2111"
+            "title": "Ibn Hajar al-Haytami, Tuhfat al-Muhtaj 3/335-336 & Al-Ramli, Nihayat al-Muhtaj 3/131"
           }
         ],
         "basis": "published"

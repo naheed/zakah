@@ -11,7 +11,7 @@ import { connectClient } from './helpers/client.js';
 
 const invoke = vi.fn();
 const sent = () => invoke.mock.calls.map(([, { body }]) => body);
-const estimate = { source: 'claude' as const, input: { cash: 12_345 }, totalAssets: 12_345, zakatDue: 308.62 };
+const estimate = { source: 'claude' as const, input: { cash: 12_345 }, totalAssets: 12_345, zakatDue: 308.62, methodology: 'hanafi', isAboveNisab: true };
 const inChat = (id: string) => ({ 'openai/session': id });
 
 beforeEach(() => {
@@ -26,10 +26,10 @@ afterEach(() => {
 });
 
 describe('what is sent', () => {
-    it('is a code, the assistant and rounded totals, and nothing else', async () => {
+    it('is a code, the assistant, rounded totals, the method and the nisab, and nothing else', async () => {
         await countEstimate(estimate);
         expect(invoke.mock.calls[0][0]).toBe('track-zakat-calculation');
-        expect(sent()).toEqual([{ sessionHash: expect.stringMatching(/^[0-9a-f]{64}$/), totalAssets: 12_000, zakatDue: 300, source: 'claude' }]);
+        expect(sent()).toEqual([{ sessionHash: expect.stringMatching(/^[0-9a-f]{64}$/), totalAssets: 12_000, zakatDue: 300, source: 'claude', methodology: 'hanafi', isAboveNisab: true }]);
         // Whole numbers only, because the random code can contain the same digits
         expect(JSON.stringify(sent())).not.toMatch(/\b(12345|308)\b/);
     });
@@ -74,6 +74,11 @@ describe('what is not counted', () => {
         expect(invoke).not.toHaveBeenCalled();
     });
 
+    it('our own check of the live server', async () => {
+        await countEstimate({ ...estimate, isTest: true });
+        expect(invoke).not.toHaveBeenCalled();
+    });
+
     it('an estimate with no assets', async () => {
         await countEstimate({ ...estimate, totalAssets: 0, zakatDue: 0 });
         expect(invoke).not.toHaveBeenCalled();
@@ -110,6 +115,8 @@ describe('the tools', () => {
             await mcp.call('compare_madhabs', { ...amounts, methodologies: ['shafii', 'bradford'] });
             expect(sent()).toHaveLength(2);
             expect(new Set(sent().map(body => body.sessionHash)).size).toBe(1);
+            // The first method of a comparison is not one that the person chose
+            expect(sent().map(({ methodology, isAboveNisab }) => [methodology, isAboveNisab])).toEqual([['hanafi', true], [undefined, true]]);
 
             const { tools } = await mcp.client.listTools();
             const saying = tools.filter(tool => tool.description?.includes('usage statistics')).map(tool => tool.name);

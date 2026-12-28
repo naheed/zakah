@@ -16,6 +16,7 @@
  */
 
 import { createApp } from "./app.js";
+import { sendCounts } from "./tool_use.js";
 
 const PORT = Number(process.env.PORT) || 3001;
 
@@ -25,5 +26,5 @@ const server = createApp().listen(PORT, "0.0.0.0", () => {
 
 // Cloud Run sends SIGTERM before stopping an instance; let open requests finish.
 process.on("SIGTERM", () => {
-    server.close(() => process.exit(0));
+    server.close(() => void sendCounts({ now: true }).then(() => process.exit(0)));
 });

@@ -224,6 +224,7 @@ export interface ZakatCalculationResult {
     totalLiabilities: number;
     netZakatableWealth: number;
     nisab: number;
+    nisabStandard: NisabStandard; // The metal behind `nisab`. It can differ from the form's when gold is all the person has
     isAboveNisab: boolean;
     zakatDue: number;
     zakatRate: number;
@@ -233,6 +234,7 @@ export interface ZakatCalculationResult {
     enhancedBreakdown: EnhancedAssetBreakdown;
     pastYears?: { years: number; zakat: number }; // Zakat on a recovered bad debt for earlier years, already in zakatDue
     unassessedAssets?: AssetItem[]; // Present when the methodology has no rule for an amount, so the result is a subtotal
+    invalidFields?: (keyof ZakatFormData)[]; // Present when a number couldn't be right, such as a negative amount. It counted as its default
 }
 
 export interface ZakatReport {

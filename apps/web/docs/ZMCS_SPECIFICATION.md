@@ -120,6 +120,7 @@ Defines the baseline numbers for Zakat liability.
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `nisab.default_standard` | `"gold"` \| `"silver"` | Yes | Default metal standard. Silver has the lower threshold (about $800 at December 2026 prices), so more people give. Gold (about $10,000) exempts more people. |
+| `nisab.gold_only_standard` | `"gold"` \| `"silver"` | No | **v1.4.0**: Standard for someone whose only counted wealth is gold. Any other counted wealth, even a little cash, brings back `default_standard`. It applies while the person keeps the default standard. When omitted, `default_standard` applies to everyone. |
 | `nisab.gold_grams` | number | Yes | Nisab in grams of gold. Classical: 85g (20 Mithqal). Hanafi: 87.48g. |
 | `nisab.silver_grams` | number | Yes | Nisab in grams of silver. Classical: 595g (200 Dirhams). Hanafi: 612.36g. |
 | `nisab.year_rule` | `"start_and_end"` \| `"continuous"` | No | **v1.3.0**: What a drop below the Nisab during the year does: nothing, or it ends the year. The calculator explains this rule, because it can't see earlier balances. Omit it if the methodology has no published position. |
@@ -171,19 +172,19 @@ Defines zakatability for every supported asset class.
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `active_trading_rate` | number (0-1) | Yes | Rate on day-traded investments. Always `1.0`. |
-| `passive_investments.rate` | number (0-1) | Yes | **Key divergence**: `1.0` (Shafi'i, Hanbali), `0.30` (Bradford proxy), `0.25` (Hanafi proxy), `0.0` (AMJA income-only, Maliki upon sale). |
+| `passive_investments.rate` | number (0-1) | Yes | **Key divergence**: `1.0` (Shafi'i, Imam Tahir Anwar), `0.30` (Bradford, Hanbali, Al-Qaradawi proxy), `0.25` (Hanafi, NZF proxy), `0.0` (AMJA income-only, Maliki upon sale). |
 | `passive_investments.treatment` | `"market_value"` \| `"underlying_assets"` \| `"income_only"` \| `"upon_sale"` | Yes | Treatment philosophy. See below. |
 | `passive_investments.description` | string | No | Detailed explanation. |
 | `passive_investments.scholarly_basis` | string | No | Scholarly evidence (e.g., AAOIFI Standard 35). |
 | `fund_rates` | object | No | **v1.2.0**: Zakatable share of long-term holdings by [fund type](#fund-types-v120). A type left out follows `passive_investments`. |
-| `reits_rate` | number (0-1) | Yes | Rate on Equity REITs. |
+| `reits_rate` | number (0-1) | Yes | Rate on Equity REITs (`0.0` for Hanafi, Hanbali, Maliki, AMJA; `0.15` for UK NZF; `0.30` for Bradford, Al-Qaradawi; `1.0` for Shafi'i, Imam Tahir Anwar). |
 | `dividends.zakatable` | boolean | Yes | Whether dividends are zakatable. |
 | `dividends.rate` | number (0-1) | No | **v1.3.0**: Share of dividends that counts, after purification. Defaults to `1.0`. |
 | `dividends.deduct_purification` | boolean | Yes | Whether to deduct haram purification %. |
 
 **Passive Investment Treatment:**
-- `"market_value"` — Rate applies to full market value (Shafi'i, Hanbali, Imam Tahir Anwar).
-- `"underlying_assets"` — Rate is a proxy for zakatable company assets (Sheikh Joe Bradford and Al-Qaradawi presets: 30%. Hanafi and NZF: 25%).
+- `"market_value"` — Rate applies to full market value (Shafi'i Southeast Asian state fatwas, Imam Tahir Anwar).
+- `"underlying_assets"` — Rate is a proxy for zakatable company assets (Sheikh Joe Bradford, Hanbali Saudi/ZATCA consensus, and Al-Qaradawi presets: 30%. Hanafi and NZF: 25%).
 - `"income_only"` — Only dividends/income zakatable, not principal market value (AMJA).
 - `"upon_sale"` — **v1.4.0**: Nothing is due while the holding is kept. What it is sold for counts as cash (Maliki, for goods held until their price rises).
 
@@ -302,7 +303,7 @@ Defines how debts are deducted from wealth.
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `method` | enum | Yes | Global deduction philosophy. See below. |
-| `commercial_debt` | enum | Yes | `"fully_deductible"` / `"deductible_from_business_assets"` / `"none"`. |
+| `commercial_debt` | enum | Yes | `"fully_deductible"` / `"deductible_from_business_assets"` / `"none"`. It describes the rule only: the calculators don't ask for business debts, so it changes no amount yet. |
 | `personal_debt.deductible` | boolean | Yes | Master switch for personal debt deduction. |
 | `personal_debt.cap` | `"none"` \| `"total_assets"` \| `"total_cash"` | No | Cap on total deduction. Every debt shrinks by the same share. |
 | `personal_debt.surplus_assets_first` | boolean | No | **v1.3.0**: Whether debts are first set against belongings beyond the owner's needs (Maliki). The calculator asks for this before the amounts. Defaults to `false`. |
@@ -450,13 +451,15 @@ Defines how debts are deducted from wealth.
 ### Passive Investment Treatment
 | Methodology | Rate | Treatment | Basis |
 |-------------|------|-----------|-------|
-| **Hanafi** | 25% | Underlying assets | A part owner pays on the company's zakatable assets. 25% is an estimate |
-| **Shafi'i/Hanbali** | 100% | Market value | Stocks = trade goods, ZakatFlow's reading |
-| **Maliki** | 0% while held | Upon sale | Goods held until their price rises (muhtakir) |
+| **Hanafi** | 25% (0% rental REITs) | Underlying assets | Part owner pays on company's zakatable assets (25% estimate); rental REIT building principal exempt |
+| **UK NZF** | 25% (15% property funds/REITs) | Underlying assets | NZF FTSE 100 proxy (25%). 15% is its figure for property funds in a pension. Using it for REITs is ZakatFlow's reading |
+| **Hanbali** | 30% (0% rental REITs) | Underlying assets | Saudi/Hanbali consensus (ZATCA Individual Guide §3.6/§3.8, Ibn ʿUthaymīn, al-Ghufailī, OIC IIFA Res. 28); 30% when the balance sheet is unavailable is ZakatFlow's reading |
+| **Shafi'i** | 100% | Market value | Southeast Asian Shafi'i state fatwas (Malaysia WP 94th Meeting, Selangor LZS, Singapore MUIS); Middle Eastern Shafi'i authorities (Jordan #3279, Egypt Dar al-Ifta) use underlying assets |
+| **Maliki** | 0% while held | Upon sale | Goods held until their price rises (*muḥtakir*) |
 | **Imam Tahir Anwar** | 100% | Market value | Strong ownership |
 | **Sheikh Joe Bradford** | 30% | Underlying assets | His estimate, from a market survey |
-| **Al-Qaradawi** | 30% | Underlying assets | ZakatFlow's reading. We found no source in which he gives 30%. He prefers 10% of the net profit for factories |
-| **AMJA** | 0% (dividends only) | Income only | Exploited asset analogy |
+| **Al-Qaradawi** | 30% | Underlying assets | ZakatFlow's proxy reading; *Fiqh al-Zakāh* Vol. 1 prefers 10% of net profits for industrial shares and underlying zakatable assets for commercial shares |
+| **AMJA** | 0% (dividends only) | Income only | Exploited asset analogy (2010–2011 fatwas) |
 
 ### Retirement (401k/IRA, Age 35)
 | Methodology | Method | Zakatable Amount (on $100k) |
@@ -477,12 +480,12 @@ Defines how debts are deducted from wealth.
 ### Debt Deduction
 | Methodology | Method | Mortgage Treatment | Credit Card | Living Expenses |
 |-------------|--------|--------------------|-------------|-----------------|
-| **Hanafi** | Debts deducted | 12 months | Full balance | One month |
+| **Hanafi** | Debts deducted | 12 months | Full balance | None |
 | **Hanbali** | Debts deducted | 12 months | Full balance | None |
 | **Imam Tahir Anwar** | Debts due now | This month only | Full balance | One month |
 | **Bradford** | Current due only | This month only | Full balance | One month |
-| **Al-Qaradawi** | 12-month rule | 12 months | Full balance | One month |
-| **Maliki** | 12-month rule | 12 months | Full balance | One month |
+| **Al-Qaradawi** | 12-month rule | 12 months | Full balance | None |
+| **Maliki** | 12-month rule | 12 months | Full balance | None |
 | **AMJA** | Current due only | This month only | Full balance | One month |
 | **Shafi'i** | No deduction | None | None | None |
 
@@ -573,7 +576,7 @@ ZMCS follows Semantic Versioning (`MAJOR.MINOR.PATCH`). All `1.x` configs (`1.0.
 
 | Version | Date | Changes | Impact on Existing Configs |
 |---------|------|---------|----------------------------|
-| **v1.4.0** | December 27, 2026 | Added the `upon_sale` treatment for long-term shares, the `full` rule for education savings, and optional `guidance.our_reading`. | **None** from the schema. These built-in presets now follow confirmed sources and calculate different amounts: `hanafi` 1.4.0 (long-term shares and REITs at 25%), `maliki` 1.3.0 (long-term shares, REITs and land count when sold), `hanbali` 1.3.0 (no living expenses deducted), `amja` 1.3.0 (gold Nisab, solar rate 2.575%), `bradford` 1.3.2 (solar rate 2.578%). |
+| **v1.4.0** | December 27, 2026 | Added the `upon_sale` treatment for long-term shares, the `full` rule for education savings, optional `guidance.our_reading`, and optional `nisab.gold_only_standard`. | **None** from the schema. These built-in presets now follow confirmed contemporary and classical sources and calculate different amounts: `hanafi` 1.5.0 (long-term shares at 25%, rental REITs and property funds exempt on principal, parent-owned 529 plans `full`, gold Nisab for gold alone, no future living expenses deducted), `uk_nzf` 1.2.0 (rental REITs and property funds at NZF's 15% Direct Property Fund proxy, gold Nisab for gold alone), `maliki` 1.4.0 (long-term shares, REITs and land count when sold, no future living expenses deducted), `hanbali` 1.4.0 (long-term shares at 30% underlying-assets proxy and rental REITs/property funds exempt on principal per Saudi ZATCA & Hanbali consensus, no living expenses deducted), `qaradawi` 1.3.1 (no future living expenses deducted from year-end savings), `amja` 1.3.1 (gold Nisab, solar rate 2.575%), `bradford` 1.3.3 (solar rate 2.578%, continuous `year_rule`). |
 | **v1.3.0** | December 26, 2026 | Added optional fields for every rule the calculators used to hold themselves, and for the reason behind a rule. Each one is marked **v1.3.0** in the schema reference. `personal_debt.cap` is now enforced. | **None** for built-in presets. A config that sets `cap`, or leaves out `personal_debt.types`, now follows its own rule: the cap applies, and student loans follow `method`. |
 | **v1.2.0** | December 25, 2026 | Added the `underlying_assets` retirement method with `fund_rates` and `unspecified_fund_rate`, and optional `assets.investments.fund_rates` and `assets.business.service_receivables_rate`. | **None** — every new field is optional, and existing presets calculate the same amounts. |
 | **v1.1.0** | December 24, 2026 | Added optional `assets.retirement.first_access_method` (`"net_of_tax"`) and optional `assets.crypto.liquidity_pool_rate` (defaults to `trading_rate`). Aligned `bradford` preset (`v1.1.0`) with *Simple Zakat Guide* (3rd Ed.). | **None** — both fields are optional with safe defaults; all `1.0.0` presets remain untouched and valid. |

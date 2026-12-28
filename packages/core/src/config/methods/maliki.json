@@ -2,7 +2,7 @@
   "meta": {
     "id": "maliki-standard",
     "name": "Maliki",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official",
     "description": "The Maliki school, with our own readings for modern assets and debts. Jewelry in ordinary use is left out. Shares and land that you keep for their price to rise count when you sell them. Taking off only 12 months of a long loan is ZakatFlow's reading.",
@@ -14,11 +14,12 @@
       "authority": "Imam Malik (Al-Mudawwana), Khalil ibn Ishaq (Mukhtasar Khalil), Al-Dardir (Al-Sharh al-Kabir)"
     },
     "notes": [
+      "thresholds.nisab: UAE Awqaf, Bahrain Zakat Fund, and Egypt Dar al-Ifta use 85g gold; Morocco Supreme Council of Ulema (Oct 2025) proposed 595g silver while permitting 85g gold.",
       "thresholds.nisab.year_rule: see ZAKAT_JURISPRUDENCE.md, section 2.3.",
       "assets.investments and real_estate.land_banking: the rule for goods held until their price rises (muhtakir).",
-      "assets.debts_owed_to_user: al-Mawsu'a al-Fiqhiyya 23/238-239, quoted at https://islamqa.info/ar/125854",
-      "liabilities.personal_debt.surplus_assets_first: Al-Muwatta', book 17, and Islamweb fatwa 493495.",
-      "liabilities: the 12-month limit is ours. The school counts a deferred debt too, and whether that covers a modern mortgage needs a Maliki scholar."
+      "assets.debts_owed_to_user: al-Mawsu'a al-Fiqhiyya 23/238-239, quoted at https://islamqa.info/en/answers/125854",
+      "liabilities.personal_debt.surplus_assets_first: Al-Muwatta', book 17, and Islamweb fatwa 493495 (https://www.islamweb.net/en/fatwa/493495/How-to-calculate-Zakat-on-trade-goods-taking-into-account-debts-and-high-profit-items).",
+      "liabilities: classical Maliki counts deferred debt too; the 12-month installment limit aligns with contemporary symposia (Kuwait Zakat House, Dr. al-Ghufaili) and whether a modern mortgage follows full deduction or 12 months needs a Maliki scholar."
     ]
   },
   "thresholds": {
@@ -27,11 +28,25 @@
       "gold_grams": 85,
       "silver_grams": 595,
       "year_rule": "continuous",
-      "description": "85g of gold by default, or 595g of silver. The school sets both. Using gold for cash is ZakatFlow's reading.",
+      "description": "85g of gold by default, or 595g of silver. Contemporary Gulf and North African authorities in Maliki jurisdictions (UAE Awqaf, Bahrain Zakat Fund, Egypt Dar al-Ifta) use 85g of gold; Morocco's Supreme Council of Ulema (Oct 2025) proposed 595g of silver while expressly permitting gold.",
       "tooltip": "85g of gold by default. You can switch to silver.",
       "guidance": {
-        "why": "The school sets one threshold for gold and one for silver, and classical books have none for paper money. We start with gold. You can switch to silver in Settings.",
-        "basis": "our_reading"
+        "why": "Contemporary Gulf and North African fatwa bodies use gold for cash because gold kept its purchasing power. Some North African councils also permit silver; you can switch to silver in Settings.",
+        "sources": [
+          {
+            "title": "UAE General Authority of Islamic Affairs, Endowments & Zakat (Awqaf), 85g Gold Nisab",
+            "url": "https://www.awqaf.gov.ae/zakatcalculator"
+          },
+          {
+            "title": "Bahrain Zakat and Charity Fund, Official Shar'i Q&A (85g 24k Gold Nisab)",
+            "url": "https://zakafund.bh/?page_id=313"
+          },
+          {
+            "title": "Egypt Dar al-Ifta, Fatwa 8848 (85g Gold Nisab)",
+            "url": "https://www.dar-alifta.org/ar/fatwa/details/22484"
+          }
+        ],
+        "basis": "published"
       }
     },
     "zakat_rate": {
@@ -68,7 +83,7 @@
           "personal_use"
         ],
         "description": "Personal-use jewelry EXEMPT. Jewelry for trading or hoarding is zakatable.",
-        "scholarly_basis": "No Zakat is due on jewelry that is kept to be worn: Al-Muwatta', book 17, no. 11 (sunnah.com/malik/17), and Al-Mudawwana 1/305, as cited at dorar.net/feqhia/2134. Bullion, and jewelry kept for any other purpose, is zakatable."
+        "scholarly_basis": "No Zakat is due on jewelry that is kept to be worn: Al-Muwatta', book 17, no. 11 (https://sunnah.com/malik/17), and Imam Malik, Al-Mudawwana 1/305 (https://shamela.ws/book/587/193). Bullion, and jewelry kept for any other purpose, is zakatable."
       },
       "description": "Investment metals zakatable. Personal jewelry exempt.",
       "tooltip": "Personal-use jewelry EXEMPT. Jewelry for trading or hoarding is zakatable.",
@@ -80,8 +95,8 @@
             "url": "https://sunnah.com/malik/17"
           },
           {
-            "title": "Al-Mudawwana 1/305, as cited by Dorar",
-            "url": "https://dorar.net/feqhia/2134"
+            "title": "Imam Malik, Al-Mudawwana 1/305 (Shamela)",
+            "url": "https://shamela.ws/book/587/193"
           }
         ],
         "basis": "published"
@@ -96,7 +111,7 @@
         "vested_only": true
       },
       "description": "Cryptocurrency is fully zakatable as a store of value with monetary characteristics (thamaniyya).",
-      "scholarly_basis": "We found no published ruling of the school on the Zakat of cryptocurrency. Counting it at market value, as currency or as trade goods, is ZakatFlow's reading.",
+      "scholarly_basis": "OIC International Islamic Fiqh Academy Resolution No. 237 (8/24) (https://iifa-aifi.org/en/5980.html) postponed a final collective ruling on cryptocurrencies pending further study, and there is no classical Maliki consensus yet. Counting held crypto annually at market value (treating it like currency rather than a speculative muhtakir commodity) is ZakatFlow's reading.",
       "tooltip": "Crypto fully zakatable as a store of value.",
       "guidance": {
         "why": "People accept it in payment, so it counts like money, every year. You don't wait for a sale.",
@@ -109,7 +124,7 @@
         "rate": 0,
         "treatment": "upon_sale",
         "description": "Shares that you keep for their price to rise do not count while you hold them. When you sell them, Zakat is due once, for one year, on what you sold them for.",
-        "scholarly_basis": "The school separates a trader who sells all the time (mudir) from one who holds goods until the price rises (muhtakir). The second pays for one year, when he sells (Bidayat al-Mujtahid 1/269, as cited at dorar.net/feqhia/2180). Egypt's Dar al-Ifta applies this to shares held until their price rises, citing Al-Kharashi 2/196 (fatwa 6851, https://www.dar-alifta.org/ar/fatwa/details/17585)."
+        "scholarly_basis": "The school separates a trader who sells continuously (mudir) from one who holds goods waiting for the price to rise (muhtakir). The second pays once, for one year, when he sells: Imam Malik, Al-Muwatta', book 17, no. 20 (https://sunnah.com/malik/17), and Ibn Rushd, Bidayat al-Mujtahid 1/269 (https://www.islamweb.net/ar/library/content/97/259/%D8%A7%D9%84%D9%81%D8%B5%D9%84-%D8%A7%D9%84%D8%B3%D8%A7%D8%AF%D8%B3-%D9%81%D9%8A-%D9%86%D8%B5%D8%A7%D8%A8-%D8%A7%D9%84%D8%B9%D8%B1%D9%88%D8%B6). Egypt's Dar al-Ifta applies this to shares held awaiting price appreciation, citing Al-Kharashi 2/196 (fatwa 6851, https://www.dar-alifta.org/ar/fatwa/details/17585/%D9%88%D9%82%D8%AA-%D8%A5%D8%AE%D8%B1%D8%A7%D8%AC-%D8%B2%D9%83%D8%A7%D8%A9-%D8%B9%D8%B1%D9%88%D8%B6-%D8%A7%D9%84%D8%AA%D8%AC%D8%A7%D8%B1%D8%A9-%D9%84%D9%85%D9%86-%D9%8A%D9%86%D8%AA%D8%B8%D8%B1-%D8%B2%D9%8A%D8%A7%D8%AF%D8%A9-%D8%A7%D9%84%D8%B1%D8%A8%D8%AD-%D8%B9%D9%86%D8%AF-%D8%A7%D9%84%D8%A8%D9%8A%D8%B9). (Note: OIC IIFA Res. 28 (3/4) and Bahrain Zakat Fund assess long-term dividend-seeking shares on underlying zakatable assets.)"
       },
       "reits_rate": 0,
       "dividends": {
@@ -117,19 +132,23 @@
         "deduct_purification": true,
         "description": "Dividends zakatable."
       },
-      "description": "Shares you trade count in full every year. Shares you keep for the long term count once, when you sell them. Bonds and gold funds count in full. Treating REITs like long-term shares is ZakatFlow's reading.",
-      "scholarly_basis": "The school's rule for trade goods: yearly for a trader who sells all the time, and once, at the sale, for one who waits for the price to rise (dorar.net/feqhia/2180).",
+      "description": "Shares you trade count in full every year. Shares you keep for the long term count once, when you sell them (muhtakir). Rental Equity REITs are exempt on their real estate principal (dividends count as cash). Bonds and gold funds count in full.",
+      "scholarly_basis": "Trade goods in the Maliki school are valued yearly for an active trader (mudir) and once upon sale for one awaiting price rise (muhtakir) (Al-Muwatta' 17/20; Bidayat al-Mujtahid 1/269). Rental REIT property principal is exempt as exploited real estate (OIC IIFA Resolution No. 2 (2/2), https://iifa-aifi.org/en/32196.html).",
       "tooltip": "Shares you trade: 100%. Long-term shares: once, when you sell them.",
       "guidance": {
         "why": "Someone who buys and sells all the time values their goods every year. Someone who waits for the price to rise pays once, when they sell. So count what you received for shares you sold, with your cash.",
         "sources": [
           {
-            "title": "Egypt's Dar al-Ifta, on shares held until their price rises",
-            "url": "https://www.dar-alifta.org/ar/fatwa/details/17585"
+            "title": "Egypt's Dar al-Ifta, Fatwa 6851 (citing Al-Kharashi 2/196 on muhtakir shares)",
+            "url": "https://www.dar-alifta.org/ar/fatwa/details/17585/%D9%88%D9%82%D8%AA-%D8%A5%D8%AE%D8%B1%D8%A7%D8%AC-%D8%B2%D9%83%D8%A7%D8%A9-%D8%B9%D8%B1%D9%88%D8%B6-%D8%A7%D9%84%D8%AA%D8%AC%D8%A7%D8%B1%D8%A9-%D9%84%D9%85%D9%86-%D9%8A%D9%86%D8%AA%D8%B8%D8%B1-%D8%B2%D9%8A%D8%A7%D8%AF%D8%A9-%D8%A7%D9%84%D8%B1%D8%A8%D8%AD-%D8%B9%D9%86%D8%AF-%D8%A7%D9%84%D8%A8%D9%8A%D8%B9"
           },
           {
-            "title": "Dorar, on trade goods in the Maliki school",
-            "url": "https://dorar.net/feqhia/2180"
+            "title": "Ibn Rushd, Bidayat al-Mujtahid 1/269 (IslamWeb Library)",
+            "url": "https://www.islamweb.net/ar/library/content/97/259/%D8%A7%D9%84%D9%81%D8%B5%D9%84-%D8%A7%D9%84%D8%B3%D8%A7%D8%AF%D8%B3-%D9%81%D9%8A-%D9%86%D8%B5%D8%A7%D8%A8-%D8%A7%D9%84%D8%B9%D8%B1%D9%88%D8%B6"
+          },
+          {
+            "title": "OIC International Islamic Fiqh Academy, Resolution No. 2 (2/2) (Rental Real Estate / REITs)",
+            "url": "https://iifa-aifi.org/en/32196.html"
           }
         ],
         "basis": "published"
@@ -146,12 +165,27 @@
       "roth_contributions_rate": 1,
       "roth_earnings_follow_traditional": true,
       "distributions_always_zakatable": true,
-      "description": "Net accessible amount: balance minus taxes and penalties.",
-      "scholarly_basis": "ZakatFlow's reading. We found no published ruling of the school on retirement accounts. The reading compares them to wealth out of reach, which is not counted until it is back in hand.",
+      "description": "Net accessible amount: balance minus taxes and penalties for self-directed accounts you can withdraw from. Locked pensions you cannot access or direct are exempt until received.",
+      "scholarly_basis": "OIC International Islamic Fiqh Academy Resolution No. 143 (1/16) (Dubai, 2005, https://iifa-aifi.org/en/32897.html) rules that a dedicated employee savings account where the employee directs investments is added to zakatable assets every year (see also Bahrain Zakat Fund, https://zakafund.bh/?page_id=313), whereas a restricted fund without employee control owes no Zakat until receipt — explicitly adopting the Maliki one-year-on-receipt rule (noted in IslamWeb fatwa 115971, https://www.islamweb.net/ar/fatwa/115971). Dr. 'Arif al-Shaykh (Al-Khaleej, https://www.alkhaleej.ae/%D9%85%D9%84%D8%AD%D9%82/%D9%87%D9%84-%D8%AA%D8%AC%D8%A8-%D8%A7%D9%84%D8%B2%D9%83%D8%A7%D8%A9-%D9%81%D9%8A-%D9%85%D9%83%D8%A7%D9%81%D8%A3%D8%A9-%D9%86%D9%87%D8%A7%D9%8A%D8%A9-%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A9%D8%9F) likewise quotes Al-Dardir (Al-Sharh al-Kabir 1/475) and the UAE Awqaf Abu Dhabi Fatwa Committee (citing Imam Malik's Al-Mudawwanah) that locked end-of-service and mandatory retirement entitlements owe no Zakat until received. Deducting today's hypothetical tax and early-withdrawal penalty on an annual US 401(k)/IRA calculation is ZakatFlow's reading (following AMJA/FCNA).",
       "tooltip": "Net accessible amount: balance minus taxes and penalties.",
       "guidance": {
-        "why": "Wealth that you can't reach isn't counted until it is back in your hands. For a retirement account, what you could take out today is within your reach.",
-        "basis": "our_reading"
+        "why": "Wealth you cannot access or control is not counted until you receive it (paying once for one year, or after a new year, on receipt). A self-directed retirement account you can draw from counts annually, after taxes and early-withdrawal penalties.",
+        "sources": [
+          {
+            "title": "OIC International Islamic Fiqh Academy, Resolution No. 143 (1/16) (Dubai, 2005)",
+            "url": "https://iifa-aifi.org/en/32897.html"
+          },
+          {
+            "title": "Qatar Awqaf / IslamWeb, Fatwa 115971 (Maliki ruling on locked retirement funds)",
+            "url": "https://www.islamweb.net/ar/fatwa/115971"
+          },
+          {
+            "title": "UAE Awqaf Abu Dhabi Fatwa Committee (citing Al-Mudawwanah), via Al-Khaleej",
+            "url": "https://www.alkhaleej.ae/%D9%85%D9%84%D8%AD%D9%82/%D9%87%D9%84-%D8%AA%D8%AC%D8%A8-%D8%A7%D9%84%D8%B2%D9%83%D8%A7%D8%A9-%D9%81%D9%8A-%D9%85%D9%83%D8%A7%D9%81%D8%A3%D8%A9-%D9%86%D9%87%D8%A7%D9%8A%D8%A9-%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A9%D8%9F"
+          }
+        ],
+        "basis": "published",
+        "our_reading": "Published Maliki and OIC IIFA rulings assess self-directed accounts annually and exempt locked funds until receipt. Combining annual assessment with deducting today's hypothetical tax and early-withdrawal penalty is ZakatFlow's reading for US 401(k) and IRA accounts."
       }
     },
     "education_savings": {
@@ -186,8 +220,22 @@
       "description": "Personal property exempt. Rental income zakatable. Property you trade at full value. Land kept for its price to rise counts once, when sold.",
       "tooltip": "Personal property exempt. Rental income zakatable. Property you trade at full value. Land kept for its price to rise counts when sold.",
       "guidance": {
-        "why": "A rental property is there to earn, not to be sold, so its rent counts and its value doesn't. Property bought to sell is trade goods.",
-        "basis": "our_reading"
+        "why": "A personal home is exempt, and a rental property is there to earn rent, so only its saved rent counts. Property you trade actively counts yearly, while land held waiting for its price to rise counts once, for one year, when sold.",
+        "sources": [
+          {
+            "title": "OIC International Islamic Fiqh Academy, Resolution No. 2 (2/2) (Leased Real Estate)",
+            "url": "https://iifa-aifi.org/en/32196.html"
+          },
+          {
+            "title": "Egypt's Dar al-Ifta, Fatwa 3221 (citing Ibn Rushd on muhtakir land)",
+            "url": "https://www.dar-alifta.org/ar/fatwa/details/12697"
+          },
+          {
+            "title": "Bahrain Zakat and Charity Fund, Official Shar'i Q&A (Land Held for Appreciation)",
+            "url": "https://zakafund.bh/?page_id=313"
+          }
+        ],
+        "basis": "published"
       }
     },
     "business": {
@@ -195,14 +243,18 @@
       "inventory_rate": 1,
       "fixed_assets_rate": 0,
       "description": "Cash, receivables, inventory zakatable. Fixed assets exempt.",
-      "scholarly_basis": "Zakat is due on the goods of a trader at 2.5% of their value (Al-Kafi 1/298, as cited at dorar.net/feqhia/2200). We found no source for keeping business debts apart from personal wealth, so that part is ZakatFlow's reading.",
+      "scholarly_basis": "An active trader (mudir) values inventory, cash, and collectible trade receivables every year at 2.5%, while fixed tools and equipment are exempt: Imam Malik, Al-Muwatta', book 17, no. 20 (https://sunnah.com/malik/17), Al-Kharashi 'ala Khalil 2/196 (cited in Egypt's Dar al-Ifta fatwa 6851, https://www.dar-alifta.org/ar/fatwa/details/17585/%D9%88%D9%82%D8%AA-%D8%A5%D8%AE%D8%B1%D8%A7%D8%AC-%D8%B2%D9%83%D8%A7%D8%A9-%D8%B9%D8%B1%D9%88%D8%B6-%D8%A7%D9%84%D8%AA%D8%AC%D8%A7%D8%B1%D8%A9-%D9%84%D9%85%D9%86-%D9%8A%D9%86%D8%AA%D8%B8%D8%B1-%D8%B2%D9%8A%D8%A7%D8%AF%D8%A9-%D8%A7%D9%84%D8%B1%D8%A8%D8%AD-%D8%B9%D9%86%D8%AF-%D8%A7%D9%84%D8%A8%D9%8A%D8%B9), and IslamWeb fatwa 493495 (https://www.islamweb.net/en/fatwa/493495/How-to-calculate-Zakat-on-trade-goods-taking-into-account-debts-and-high-profit-items). Keeping business debts separate from personal wealth is ZakatFlow's reading.",
       "tooltip": "Cash, receivables, inventory zakatable. Fixed assets exempt.",
       "guidance": {
         "why": "The goods of an active trader count every year, at the price they would sell for. Money that customers owe you is part of the trade, so it counts too.",
         "sources": [
           {
-            "title": "Ibn 'Abd al-Barr, Al-Kafi 1/298, as cited by Dorar",
-            "url": "https://dorar.net/feqhia/2200"
+            "title": "Imam Malik, Al-Muwatta', book 17, no. 20",
+            "url": "https://sunnah.com/malik/17"
+          },
+          {
+            "title": "IslamWeb, Fatwa 493495 (Maliki Trade Goods Valuation & Debts)",
+            "url": "https://www.islamweb.net/en/fatwa/493495/How-to-calculate-Zakat-on-trade-goods-taking-into-account-debts-and-high-profit-items"
           }
         ],
         "basis": "published"
@@ -213,17 +265,22 @@
       "bad_debt_rate": 0,
       "bad_debt_on_recovery": true,
       "description": "Personal loans are not zakatable while they are owed to you, even when you expect to be repaid. Zakat is due once, for one year, when the money comes back. Money that customers owe a trading business is counted every year, under business assets.",
-      "scholarly_basis": "Al-Mawsu'a al-Fiqhiyya 23/238-239: in the Maliki school a trader's receivables are assessed every year, but money that was lent is assessed for one year, when it is received. Al-Muwatta', book 17, no. 19 (sunnah.com/malik/17): the lender pays when he collects the debt, and pays once, even if it was owed for years. See also Minah al-Jalil 2/61, as cited at dorar.net/feqhia/2111.",
+      "scholarly_basis": "Al-Mawsu'a al-Fiqhiyya 23/238-239 (quoted at https://islamqa.info/en/answers/125854): in the Maliki school a trader's receivables are assessed every year, but personal loans are assessed once, for one year, upon collection. Imam Malik, Al-Muwatta', book 17, no. 19 (https://sunnah.com/malik/17): the lender pays once when he collects the debt, even if owed for years. See also 'Illish, Minah al-Jalil 2/61 (https://www.islamweb.net/ar/library/content/24/1436/%D8%A8%D8%A7%D8%A8-%D9%81%D9%8A-%D8%A3%D8%AD%D9%83%D8%A7%D9%85-%D8%A7%D9%84%D8%B2%D9%83%D8%A7%D8%A9).",
       "tooltip": "Personal loans count once, when they are repaid.",
       "guidance": {
         "why": "Money that you lent is out of your hands, so it doesn't count while it is owed to you. When it is repaid, Zakat is due once, for one year. What customers owe your business counts every year, so enter it under business.",
         "sources": [
           {
-            "title": "Al-Mawsu'a al-Fiqhiyya 23/238-239"
-          },
-          {
             "title": "Imam Malik, Al-Muwatta', book 17, no. 19",
             "url": "https://sunnah.com/malik/17"
+          },
+          {
+            "title": "'Illish, Minah al-Jalil 2/61 (IslamWeb Library)",
+            "url": "https://www.islamweb.net/ar/library/content/24/1436/%D8%A8%D8%A7%D8%A8-%D9%81%D9%8A-%D8%A3%D8%AD%D9%83%D8%A7%D9%85-%D8%A7%D9%84%D8%B2%D9%83%D8%A7%D8%A9"
+          },
+          {
+            "title": "IslamQA, Fatwa 125854 (quoting Al-Mawsu'a al-Fiqhiyya 23/238-239)",
+            "url": "https://islamqa.info/en/answers/125854"
           }
         ],
         "basis": "published"
@@ -250,18 +307,18 @@
         "housing": "12_months",
         "student_loans": "12_months",
         "credit_cards": "full",
-        "living_expenses": "current_due",
+        "living_expenses": "none",
         "insurance": "current_due",
         "unpaid_bills": "full",
         "taxes": "current_due"
       },
-      "description": "Debts reduce zakatable wealth, after what you own beyond your needs is set against them. Of a long-term loan, only the next 12 monthly payments are deducted. That limit, and keeping business debts apart from personal wealth, are ZakatFlow's readings.",
-      "scholarly_basis": "Al-Muwatta', book 17, no. 19 (sunnah.com/malik/17): goods that a debtor owns are set against the debt first. If they cover it, Zakat is due on all the cash. If not, Zakat is due on the cash that is left after the rest of the debt, if it reaches the nisab. The school counts a debt whether it is due now or later (Minah al-Jalil 2/45, as cited by Egypt's Dar al-Ifta, https://www.dar-alifta.org/ar/fatwa/details/15928). It has no 12-month limit. ZakatFlow applies one to long-term loans, and keeps business debts apart from personal wealth."
+      "description": "Debts reduce zakatable wealth, after what you own beyond your needs is set against them. Of a long-term loan, only the next 12 monthly payments are deducted. Future living expenses are not a debt and are not deducted. The 12-month limit and keeping business debts apart from personal wealth are ZakatFlow's readings.",
+      "scholarly_basis": "Al-Muwatta', book 17, no. 19 (https://sunnah.com/malik/17): surplus goods that a debtor owns beyond basic needs are set against the debt first (see also IslamWeb fatwa 493495). The classical school counts both immediate and deferred debts (Minah al-Jalil 2/45, cited by Egypt's Dar al-Ifta fatwa 5341, https://www.dar-alifta.org/ar/fatwa/details/15928). For living expenses (nafaqah), Hashiyat al-Dasuqi 'ala al-Sharh al-Kabir (Vol. 1, p. 482, https://ablibrary.net/book_content/b/2159/482) restricts deduction strictly to past accrued maintenance arrears (and for children, only if court-decreed), never future household expenses. Limiting long-term loans to the coming 12 months of installments follows contemporary Zakat symposia (Kuwait Zakat House; Dr. 'Abdullah al-Ghufaili, Nawazil al-Zakah pp. 72-75) rather than classical Maliki manuals."
     },
-    "description": "Maliki: debts are taken off, after what you own beyond your needs. Of a long-term loan, only the next 12 monthly payments are. That limit is ZakatFlow's reading.",
-    "tooltip": "Debts are taken off. Of a long-term loan, the next 12 monthly payments are, which is ZakatFlow's reading.",
+    "description": "Maliki: debts are taken off, after what you own beyond your needs. Of a long-term loan, only the next 12 monthly payments are (ZakatFlow's reading). Future living expenses are not taken off.",
+    "tooltip": "Debts are taken off. Of a long-term loan, the next 12 monthly payments are (ZakatFlow's reading). Future living expenses are not.",
     "guidance": {
-      "why": "If you own things beyond your needs, they could pay your debts, so the debts don't lower your Zakat. Only what those things can't cover does.",
+      "why": "If you own things beyond your needs, they could pay your debts, so the debts don't lower your Zakat. Only what those things can't cover does. Future living expenses are not an owed debt, so only already-due bills are taken off.",
       "sources": [
         {
           "title": "Imam Malik, Al-Muwatta', book 17, no. 19",
@@ -270,6 +327,10 @@
         {
           "title": "Minah al-Jalil 2/45, as cited by Dar al-Ifta",
           "url": "https://www.dar-alifta.org/ar/fatwa/details/15928"
+        },
+        {
+          "title": "Al-Dasuqi, Hashiyat al-Dasuqi 'ala al-Sharh al-Kabir, Vol. 1, p. 482",
+          "url": "https://ablibrary.net/book_content/b/2159/482"
         }
       ],
       "basis": "published",

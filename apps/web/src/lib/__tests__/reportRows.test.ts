@@ -34,7 +34,7 @@ vi.mock('@react-pdf/renderer', () => {
 
 import { ZakatPDFDocumentV2 } from '@/components/zakat/ZakatPDFDocumentV2';
 import { generateCSV, type MetalPricesForExport } from '../csvExport';
-import { getDebtConditions, getDebtRows, getGiveAway, getLiabilityRows, getNothingDueText, getReportAssets, getReportRows, getReportSum, getWealthReason, getZakatFormula } from '../reportRows';
+import { getDebtConditions, getDebtRows, getGiveAway, getLiabilityRows, getNothingDueText, getPricesText, getReportAssets, getReportRows, getReportSum, getWealthReason, getZakatFormula } from '../reportRows';
 
 const format = (amount: number) => formatCurrency(amount, 'USD', 0);
 const total = (values: number[]) => values.reduce((sum, value) => sum + value, 0);
@@ -247,4 +247,14 @@ describe.each(MADHABS)('%s, when debts are more than what counts', (madhab) => {
         const richer = calculateZakat({ ...data, checkingAccounts: 50_000 });
         expect(getWealthReason(richer, format)).toBe(richer.totalLiabilities > 0 ? `$50,000 less ${format(richer.totalLiabilities)}.` : null);
     });
+});
+
+it('says which nisab was used, and why it is gold for someone with only gold', () => {
+    const prices = { goldPrice: 3600, silverPrice: 40, lastUpdated: null };
+    const text = (data: Partial<ZakatFormData>) => {
+        const form = { ...defaultFormData, madhab: 'hanafi' as const, nisabStandard: 'silver' as const, hasPreciousMetals: true, ...data };
+        return getPricesText(form, calculateZakat(form, 40, 3600), prices);
+    };
+    expect(text({ goldInvestmentValue: 5000 })).toContain('by gold, because gold is the only wealth that counts.');
+    expect(text({ goldInvestmentValue: 5000, cashOnHand: 1 })).toContain('by silver. ');
 });
