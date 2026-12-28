@@ -70,6 +70,7 @@ export function ZakatPersistenceProvider({ children }: { children: ReactNode }) 
                     setFormData(reportData);
                     setStepIndex(getResultsStepIndex(reportData));
                     setReportReady(true);
+                    setPriceSource(linked.prices);
                     setReportLink(linked.ref);
                     setIsLoaded(true);
                     setHasExistingSession(false); // Disable welcome back

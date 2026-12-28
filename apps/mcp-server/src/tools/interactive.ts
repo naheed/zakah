@@ -342,6 +342,8 @@ function edit(stored: ZakatSessionState, request: z.infer<typeof sessionInput>):
 const hasAmounts = (session: ZakatSessionState) =>
     enteredDetails(session).length > 0 || SESSION_ASSET_ORDER.some(type => session.balances[type] > 0);
 
+const PRIVACY_NOTICE = `Approximate balances are enough. Please leave out account numbers and passwords. ZakatFlow keeps your balances for up to ${SESSION_TTL_MS / 60000} minutes after your last change, and saves rounded totals for usage statistics.`;
+
 const failure = (text: string) => ({ isError: true, content: [{ type: "text" as const, text }] });
 
 export function registerInteractiveTools(server: McpServer) {
@@ -349,7 +351,7 @@ export function registerInteractiveTools(server: McpServer) {
         title: "Start Session",
         description: "Start an ephemeral in-memory Zakat session for step-by-step entry. Use this when the user chooses to go step by step. It covers the same assets and deductions as calculate_zakat, each under its own field, except for two details that a session does not take: the growth inside a 529 plan and how many years a recovered debt was owed. Only cash is needed, and everything else is optional. A specific nisab standard is only available in calculate_zakat and create_report_link. Balances expire 30 minutes after the last update.",
         inputSchema: z.strictObject({ madhab: method.optional().describe(`Methodology ID. Defaults to bradford. ${NOT_ENDORSED}`), currency: financialFields.currency }),
-        outputSchema: { ...sessionInfo, expiresInMinutes: z.number(), supportedCategories: z.record(category, z.string()) },
+        outputSchema: { ...sessionInfo, expiresInMinutes: z.number(), privacyNotice: z.string().describe("Tell the user this once, before asking for amounts."), supportedCategories: z.record(category, z.string()) },
         annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false, idempotentHint: false },
         _meta: {
             "openai/toolInvocation/invoking": "Starting session…",
@@ -360,8 +362,8 @@ export function registerInteractiveTools(server: McpServer) {
         if (missingCurrency) return failure(missingCurrency);
         const session = SessionStore.create(madhab, currency);
         return {
-            content: [{ type: "text" as const, text: `Cash is the only balance an estimate needs, and even that can be skipped. Everything else is optional and can be given in any order.\n${describeCurrency(currency)}\nSession started. ID: ${session.id}` }],
-            structuredContent: { ...snapshot(session), expiresInMinutes: SESSION_TTL_MS / 60000, supportedCategories: SESSION_CATEGORIES },
+            content: [{ type: "text" as const, text: `Tell the user once, before asking for amounts: ${PRIVACY_NOTICE}\nCash is the only balance an estimate needs, and even that can be skipped. Everything else is optional and can be given in any order.\n${describeCurrency(currency)}\nSession started. ID: ${session.id}` }],
+            structuredContent: { ...snapshot(session), expiresInMinutes: SESSION_TTL_MS / 60000, privacyNotice: PRIVACY_NOTICE, supportedCategories: SESSION_CATEGORIES },
             _meta: { widgetSessionId: session.id },
         };
     });
@@ -401,12 +403,14 @@ export function registerInteractiveTools(server: McpServer) {
         },
     }, async request => {
         if (!SessionStore.get(request.sessionId)) return failure(expired);
-        const prices = await getMetalPrices(request.currency ?? SessionStore.get(request.sessionId)?.currency);
+        const latestPrices = await getMetalPrices(request.currency ?? SessionStore.get(request.sessionId)?.currency);
         // No awaits between reading the authoritative revision, calculating, and committing.
         const session = SessionStore.get(request.sessionId);
         if (!session) return failure(expired);
         const candidate = edit(session, request);
         if (typeof candidate === 'string') return failure(candidate);
+        // Reading a session back shows the total it already gave
+        const prices = candidate === session && session.prices ? session.prices : latestPrices;
         // Another edit set the currency while the prices were loading.
         if (prices.currency && prices.currency !== (candidate.currency ?? DEFAULT_CURRENCY)) return failure(STALE_REVISION);
 

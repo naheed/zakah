@@ -8,7 +8,9 @@
  */
 
 import { ZakatFormData } from "@zakatflow/core";
+import { DEFAULT_CURRENCY } from "../currency.js";
 import { encryptForLink, getDayKey, LINK_DAYS } from "../link_keys.js";
+import type { MetalPrices } from "../prices.js";
 
 /** The website opens a link for everyone who has it. */
 export const REPORT_LINK_PRIVACY_NOTE =
@@ -27,11 +29,15 @@ const getWebsite = () =>
  * The report is after the #, which browsers do not send to a server, and encrypted for the key of the day. See
  * link_keys.ts. `data=1` tells the website and the cards that this is a report link.
  *
+ * It carries the prices of the estimate, so that the report shows the same nisab and total on any later day.
+ * Without the day's prices it carries none, and the website uses its own.
+ *
  * Strips zero, empty, false, and default fields to keep URLs short while
  * preserving explicit non-default selections such as `nisabStandard: 'gold'`.
  */
 export async function buildReportLink(
     formData: ZakatFormData,
+    prices: MetalPrices,
     utm?: { source: string; medium: string }
 ): Promise<string | null> {
     const compactData: Record<string, unknown> = {};
@@ -49,6 +55,10 @@ export async function buildReportLink(
         if (key === "retirementWithdrawalLimit" && value === 1) continue;
         if (key === "householdMembers") continue;
         compactData[key] = value;
+    }
+    if (prices.asOf) {
+        const { gold, silver, asOf, currency = DEFAULT_CURRENCY } = prices;
+        compactData.prices = { gold, silver, asOf, currency };
     }
 
     const dayKey = await getDayKey();

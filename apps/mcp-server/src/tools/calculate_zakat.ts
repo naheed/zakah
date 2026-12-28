@@ -93,7 +93,7 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
 
             const result = calculateZakat(formData, prices.silver, prices.gold);
 
-            const reportLink = await buildReportLink(formData, {
+            const reportLink = await buildReportLink(formData, prices, {
                 source: options.utmSource ?? 'mcp',
                 medium: 'widget',
             });

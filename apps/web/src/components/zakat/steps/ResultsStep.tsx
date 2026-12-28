@@ -118,7 +118,10 @@ export function ResultsStep({ data, updateData, calculations, calculationName, s
     : null;
 
   const handleUseTodaysPrices = async (prices: ReportPrices) => {
-    if (!activeSavedId) return;
+    if (!activeSavedId) {
+      setPriceSource(prices);
+      return;
+    }
     // If it can't be saved, the report keeps its own prices and the person can try again
     if (await updateCalculation(activeSavedId, data, calculationName, prices)) setPriceSource(prices);
   };
@@ -233,11 +236,11 @@ export function ResultsStep({ data, updateData, calculations, calculationName, s
     <div className="max-w-xl space-y-12">
       <div className="space-y-6">
         <BackupPricesNotice />
-        {savedReport && priceSource && canSave && (
+        {priceSource && (asksToSave || (savedReport && canSave)) && (
           <SavedPricesNotice
             prices={shownPrices}
             todaysPrices={todaysPrices}
-            savedZakatDue={isUnchanged && Math.abs(savedReport.zakat_due - zakatDue) >= 0.005 ? savedReport.zakat_due : undefined}
+            savedZakatDue={savedReport && isUnchanged && Math.abs(savedReport.zakat_due - zakatDue) >= 0.005 ? savedReport.zakat_due : undefined}
             onUseTodaysPrices={handleUseTodaysPrices}
           />
         )}

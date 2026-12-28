@@ -22,7 +22,7 @@ const PRIVACY_SUMMARY = `# ZakatFlow Privacy Policy Summary
 - **Uploaded Documents** (website only): Read by Google Gemini. We do not keep the file. Google keeps it for 55 days to detect misuse
 - **Usage Analytics**: Anonymized records with rounded totals, from the website and from AI assistants
 
-## AI Assistants (§4a)
+## AI Assistants (§5)
 When you use ZakatFlow through ChatGPT, Claude or another AI assistant:
 - **Single calculations**: Processed in memory and discarded as soon as the response is sent
 - **Step-by-step sessions**: Amounts are held temporarily in server memory. A session expires 30 minutes after its last change and can no longer be opened
@@ -73,7 +73,7 @@ We recommend you:
 ## AI Assistant Integration (§8)
 - **Financial Disclaimer**: The AI may help organize your financial information, but calculations use scholarly methodologies — not AI judgment
 - **Multi-Methodology**: Supporting several methodologies does not constitute endorsement of any one approach
-- **Data Handling**: Our server processes inputs in memory and does not save the exact amounts to a database. It saves an anonymized usage record with rounded totals. Single calculations are discarded after the response, and step-by-step sessions expire 30 minutes after the last change. Anyone who has a report link can read the amounts in it, for 90 days or until it is turned off. A report opened on zakatflow.org is saved to the ZakatFlow account, encrypted, only if the person saves it (see Privacy Policy §4a)
+- **Data Handling**: Our server processes inputs in memory and does not save the exact amounts to a database. It saves an anonymized usage record with rounded totals. Single calculations are discarded after the response, and step-by-step sessions expire 30 minutes after the last change. Anyone who has a report link can read the amounts in it, for 90 days or until it is turned off. A report opened on zakatflow.org is saved to the ZakatFlow account, encrypted, only if the person saves it (see Privacy Policy §5)
 - **Age Restriction**: 13+, or your AI assistant's minimum age if higher. Under 18 requires parental supervision
 - **Open Source**: AGPL v3 — inspect the code at github.com/naheed/zakah
 - **Third-Party**: Also subject to your AI assistant provider's terms, such as OpenAI's or Anthropic's

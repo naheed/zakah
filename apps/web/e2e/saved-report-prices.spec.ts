@@ -42,25 +42,48 @@ async function openList(page: Page) {
     await close.click({ timeout: 5000 }).catch(() => {}); // The storage question, the first time only
 }
 
+test('a report from a link shows the prices of the chat, and can change to today\'s', async ({ page }) => {
+    await setPrices(page, dearSilver());
+    // Zakat is due at $30 an ounce, and not at today's $40
+    await page.goto(reportLink({ ...answers, prices: { gold: 4000, silver: 30, asOf: '2026-12-26', currency: 'USD' } }));
+    await expectZakatDue(page, '$15');
+    await expect(page.getByText(/This report uses gold and silver prices from Dec 26, 2026/)).toBeVisible();
+
+    await page.getByRole('button', { name: "Update to today's prices" }).click();
+    await expectZakatDue(page, '$0');
+});
+
+test('a saved report from a link keeps the prices of the chat', async ({ page }) => {
+    await setPrices(page, dearSilver());
+    await page.goto(reportLink({ ...answers, prices: { gold: 4000, silver: 30, asOf: '2026-12-26', currency: 'USD' } }));
+    await expectZakatDue(page, '$15');
+    await saveReport(page);
+    await page.waitForFunction(() => localStorage.getItem('zakat-guest-history'));
+    await openList(page);
+    await page.getByText('$15', { exact: true }).click();
+    await expect(page.getByText(/This report uses gold and silver prices from Dec 26, 2026/)).toBeVisible({ timeout: 20000 });
+    await expectZakatDue(page, '$15');
+});
+
 test('opening a saved report after prices changed shows and keeps its amount', async ({ page }) => {
     await saveThenRaisePrices(page);
     const stored = await page.evaluate(() => localStorage.getItem('zakat-guest-history'));
     await page.getByText('$15', { exact: true }).click();
-    await expect(page.getByText(/This saved report uses gold and silver prices from/)).toBeVisible({ timeout: 20000 });
+    await expect(page.getByText(/This report uses gold and silver prices from/)).toBeVisible({ timeout: 20000 });
     await expectZakatDue(page, '$15');
     await expect(page.getByText(/It was saved with/)).toHaveCount(0);
     await page.waitForTimeout(1000);
     expect(await page.evaluate(() => localStorage.getItem('zakat-guest-history'))).toBe(stored);
 
     await page.reload();
-    await expect(page.getByText(/This saved report uses gold and silver prices from/)).toBeVisible({ timeout: 20000 });
+    await expect(page.getByText(/This report uses gold and silver prices from/)).toBeVisible({ timeout: 20000 });
     await expectZakatDue(page, '$15');
 });
 
 test('correcting an amount in a saved report keeps its prices', async ({ page }) => {
     await saveThenRaisePrices(page);
     await page.getByText('$15', { exact: true }).click();
-    await expect(page.getByText(/This saved report uses/)).toBeVisible({ timeout: 20000 });
+    await expect(page.getByText(/This report uses/)).toBeVisible({ timeout: 20000 });
     await page.waitForTimeout(500);
     await page.goto('/?step=liquid-assets');
     await page.getByTestId('checking-accounts-input').fill('680');
@@ -79,7 +102,7 @@ test("a saved report changes to today's prices only when asked", async ({ page }
     await page.getByText('$15', { exact: true }).click();
     await page.getByRole('button', { name: "Update to today's prices" }).click({ timeout: 20000 });
     await expectZakatDue(page, '$0');
-    await expect(page.getByText(/This saved report uses/)).toHaveCount(0);
+    await expect(page.getByText(/This report uses/)).toHaveCount(0);
     await page.waitForTimeout(500);
     await openList(page);
     await expect(page.getByText('No Zakat Due')).toBeVisible();

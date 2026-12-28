@@ -1,5 +1,5 @@
 {
- "version": "1.6.1",
+ "version": "1.7.0",
  "resources": [
   "ui://zakatflow/calculator-widget.html"
  ],
@@ -1874,6 +1874,9 @@
          "null"
         ]
        },
+       "updatedAt": {
+        "type": "string"
+       },
        "currency": {
         "type": "string"
        }
@@ -2567,6 +2570,9 @@
          "null"
         ]
        },
+       "updatedAt": {
+        "type": "string"
+       },
        "currency": {
         "type": "string"
        }
@@ -3047,6 +3053,9 @@
        "null"
       ]
      },
+     "updatedAt": {
+      "type": "string"
+     },
      "currency": {
       "type": "string"
      }
@@ -3176,6 +3185,9 @@
          "string",
          "null"
         ]
+       },
+       "updatedAt": {
+        "type": "string"
        },
        "currency": {
         "type": "string"
@@ -3874,6 +3886,9 @@
      "expiresInMinutes": {
       "type": "number"
      },
+     "privacyNotice": {
+      "type": "string"
+     },
      "supportedCategories": {
       "type": "object",
       "propertyNames": {
@@ -3909,6 +3924,7 @@
      "revision",
      "expiresAt",
      "expiresInMinutes",
+     "privacyNotice",
      "supportedCategories"
     ],
     "additionalProperties": false

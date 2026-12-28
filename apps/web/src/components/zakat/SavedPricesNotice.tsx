@@ -31,7 +31,7 @@ interface SavedPricesNoticeProps {
   onUseTodaysPrices: (prices: ReportPrices) => void;
 }
 
-/** On a saved report: which day's prices it uses, and a way to change to today's. Shows nothing when they are the same. */
+/** On a report with its own prices, saved or from a link: which day's prices it uses, and a way to change to today's. Shows nothing when they are the same. */
 export function SavedPricesNotice({ prices, todaysPrices, savedZakatDue, onUseTodaysPrices }: SavedPricesNoticeProps) {
   const isToday = todaysPrices?.gold === prices.gold && todaysPrices.silver === prices.silver;
   if (isToday && savedZakatDue === undefined) return null;
@@ -42,8 +42,8 @@ export function SavedPricesNotice({ prices, todaysPrices, savedZakatDue, onUseTo
       <AlertDescription className="space-y-2">
         <p>
           {prices.asOf
-            ? `This saved report uses gold and silver prices from ${parseDay(prices.asOf).toLocaleDateString("en-US", { dateStyle: "medium" })}.`
-            : "This saved report uses approximate gold and silver prices, because the day's prices could not be loaded."}
+            ? `This report uses gold and silver prices from ${parseDay(prices.asOf).toLocaleDateString("en-US", { dateStyle: "medium" })}.`
+            : "This report uses approximate gold and silver prices, because the day's prices could not be loaded."}
           {savedZakatDue !== undefined &&
             ` It was saved with ${formatCurrency(savedZakatDue, prices.currency)} of Zakat due. The amount below is different because the prices or our calculation rules changed since then. We have not changed your saved amount.`}
         </p>

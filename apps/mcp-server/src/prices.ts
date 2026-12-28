@@ -18,15 +18,20 @@ export interface MetalPrices {
     silver: number;
     /** UTC date the prices are from (YYYY-MM-DD), or null for the built-in fallback. */
     asOf: string | null;
+    /** When these prices were read (ISO 8601), because they can change within a day. */
+    updatedAt?: string;
     /** ISO 4217 code. Left out means US dollars. */
     currency?: string;
 }
+
+export const updatedAtSchema = z.string().optional().describe('The exact time these prices were read (UTC). Prices can change within a day.');
 
 /** The prices as the tools return them. */
 export const metalPricesSchema = z.object({
     gold: z.number(),
     silver: z.number(),
     asOf: z.string().nullable(),
+    updatedAt: updatedAtSchema,
     currency: z.string().optional(),
 });
 
@@ -40,7 +45,7 @@ interface PriceRow {
     date: string;
     gold_price: number | string;
     silver_price: number | string;
-    /** The same prices in other currencies, by lowercase code. */
+    /** When the prices were read, and the same prices in other currencies by lowercase code. */
     meta?: Record<string, unknown> | null;
 }
 
@@ -52,11 +57,14 @@ const fallback = (currency: string): MetalPrices => {
 let current = new Map<string, MetalPrices>();
 let refreshAt = 0;
 
-function read(prices: unknown, date: string, currency: string): MetalPrices | undefined {
+function read(prices: unknown, { date, meta }: PriceRow, currency: string): MetalPrices | undefined {
     const { gold_price, silver_price } = (prices ?? {}) as Partial<PriceRow>;
     const gold = Number(gold_price);
     const silver = Number(silver_price);
-    return gold > 0 && silver > 0 ? { gold, silver, asOf: String(date), currency } : undefined;
+    const readAt = new Date(String(meta?.fetched_at ?? ''));
+    return gold > 0 && silver > 0
+        ? { gold, silver, asOf: String(date), ...(!Number.isNaN(readAt.getTime()) && { updatedAt: readAt.toISOString() }), currency }
+        : undefined;
 }
 
 /**
@@ -77,10 +85,10 @@ async function fetchLatest(): Promise<Map<string, MetalPrices>> {
     if (error) throw new Error(error.message);
     const [row] = (data ?? []) as PriceRow[];
     if (!row) return new Map();
-    if (!read(row, row.date, 'USD')) throw new Error('Invalid price row');
+    if (!read(row, row, 'USD')) throw new Error('Invalid price row');
 
     return new Map(CURRENCIES.flatMap(currency => {
-        const prices = read(currency === 'USD' ? row : row.meta?.[currency.toLowerCase()], row.date, currency);
+        const prices = read(currency === 'USD' ? row : row.meta?.[currency.toLowerCase()], row, currency);
         return prices ? [[currency, prices] as const] : [];
     }));
 }
@@ -118,7 +126,7 @@ export function priceFreshness(asOf: string | null): 'current' | 'stale' | 'fall
 }
 
 /** One line telling the reader which prices were used and how current they are. */
-export function describePrices({ gold, silver, asOf, currency }: MetalPrices): string {
+export function describePrices({ gold, silver, asOf, updatedAt, currency }: MetalPrices): string {
     const show = (price: number) => formatMoney(price, currency, { fixed: true });
     const prices = `Gold ${show(gold)}/oz, Silver ${show(silver)}/oz`;
     const freshness = priceFreshness(asOf);
@@ -126,7 +134,8 @@ export function describePrices({ gold, silver, asOf, currency }: MetalPrices): s
     if (freshness === 'stale') {
         return `${prices} (OUT OF DATE: from ${asOf} UTC. Today's prices and Nisab may differ a lot; tell the user to check current prices)`;
     }
-    return `${prices} (as of ${asOf} UTC, updated daily)`;
+    const readAt = updatedAt && `, read at ${updatedAt.slice(0, 16).replace('T', ' ')} UTC`;
+    return `${prices} (as of ${asOf} UTC${readAt || ', updated daily'})`;
 }
 
 /** Reset the cache (used for testing). */

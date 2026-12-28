@@ -258,7 +258,7 @@ describe('delete_my_data', () => {
         const { tools } = await mcp.client.listTools();
         expect(tools.map(tool => tool.name)).not.toContain('delete_my_data');
         const policy = readFileSync(new URL('../../../web/src/content/privacy.ts', import.meta.url), 'utf8');
-        expect(policy).toContain('4a.4 Session Data Deletion');
+        expect(policy).toContain('5.4 Session Data Deletion');
         expect(policy).not.toContain('delete_my_data');
     });
 
