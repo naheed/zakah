@@ -15,7 +15,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { CaretRight } from "@phosphor-icons/react";
 import { type Madhab, DEFAULT_METHOD } from "@zakatflow/core";
 import { isMethod } from "@/lib/methods";
 import { ArticleLayout } from "@/components/layout/ArticleLayout";
@@ -23,15 +24,15 @@ import { Bullets, Facts, Part, Section, TextLink } from "@/components/layout/Art
 import { HistoricalNisabLookup } from "@/components/tools/HistoricalNisabLookup";
 import { CaseStudy } from "@/components/zakat/CaseStudy";
 import { MethodGroups, OurReadings } from "@/components/zakat/MethodGroups";
+import { getMethodName, getMethodSummary, MethodKinds } from "@/components/zakat/MethodPicker";
 import { MethodRules } from "@/components/zakat/MethodRules";
 import { EDUCATION_SAVINGS_LABEL } from "@/content/methodComparison";
 import {
-  business, crypto, debts, hawl, header, liquid, metals, nisab, principles, realEstate, references, retirement, stocks, trusts,
+  business, crypto, debts, explorer, hawl, header, liquid, metals, methods, nisab, principles, realEstate, references, retirement, stocks, trusts,
 } from "@/content/methodology";
 
 const SECTIONS = [
-  { id: "explorer", title: "What each method does" },
-  ...[principles, nisab, hawl, liquid, metals, stocks, retirement, crypto, realEstate, business, debts, trusts].map(({ id, title }) => ({ id, title })),
+  ...[methods, explorer, principles, nisab, hawl, liquid, metals, stocks, retirement, crypto, realEstate, business, debts, trusts].map(({ id, title }) => ({ id, title })),
   { id: "case-study", title: "Example: The Ahmed Family" },
   { id: references.id, title: references.title },
 ];
@@ -54,12 +55,32 @@ export default function Methodology() {
     <ArticleLayout
       title="Methodology"
       heading={header.title}
-      description="What each Zakat method counts, how the methods differ, and the sources behind every rule."
+      description="What each Zakat method counts, how the methods differ, and which rules are published or our own reading."
       urlPath="/methodology"
       summary={<><p>{header.intro}</p><p>{header.boundary}</p></>}
       sections={SECTIONS}
     >
-      <Section id="explorer" title="What each method does" intro="Where no published source settles a rule, we had to decide. Those rules, or parts of them, are marked as our reading.">
+      <Section id={methods.id} title={methods.title} intro={methods.intro}>
+        <div className="space-y-4">
+          <MethodKinds>{(name) => (
+            <Link
+              key={name}
+              to={{ search: `?methodology=${name}`, hash: explorer.id }}
+              // The address may already end in the same section, and then nothing would scroll
+              onClick={() => document.getElementById(explorer.id)?.scrollIntoView()}
+              className="group flex min-h-14 items-center justify-between gap-4 border-b border-border py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span>
+                <span className="block text-primary underline underline-offset-4 group-hover:no-underline">{getMethodName(name)}</span>
+                <span className="block text-sm text-muted-foreground">{getMethodSummary(name)}</span>
+              </span>
+              <CaretRight aria-hidden className="h-4 w-4 shrink-0 text-muted-foreground" />
+            </Link>
+          )}</MethodKinds>
+        </div>
+      </Section>
+
+      <Section id={explorer.id} title={explorer.title} intro={explorer.intro}>
         <MethodRules method={method} other={other} onChange={change} />
       </Section>
 

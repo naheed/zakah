@@ -14,7 +14,7 @@ Execute these steps sequentially in an unbroken agentic loop. You should create 
    `npx tsx .agents/telemetry/cli.ts --run_id="$(cat .agents/.current_run)" --agent="/orchestrate" --action="START" --reason="Initiating orchestration run"`
 2. **Branch Creation**: Check out a new feature branch corresponding to the issue (e.g., `git checkout -b feat/issue-9-evals`).
 3. **Worker Implementation (Durable Handoff)**: 
-   - Consult the **Routing Registry** (below) to adopt the appropriate worker persona (e.g., `/backend-ai-engineer`, `/ui-eng-designer`, or `/developer-relations`). 
+   - Consult the **Routing Registry** (below) to adopt the appropriate worker persona (e.g., `/backend-engineer`, `/ui-eng-designer`, or `/developer-relations`). 
    - Write the task payload to `.agents/active_handoff.md`.
    - Invoke the worker, explicitly commanding them to read `.agents/active_handoff.md` and implement the solution strictly within their defined sandbox.
    - **Crucial Rule:** Worker personas must verify that their code and tests pass locally *before* they hand off the task. Under no circumstances should a worker push a branch with broken or fundamentally flawed unit tests.

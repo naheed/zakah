@@ -47,9 +47,9 @@ export function CaseStudy() {
       title="Example: The Ahmed Family"
       intro={`Ahmed is 42 and Fatima is 40. With the same amounts, their Zakat goes from ${formatCurrency(results[0].zakatDue)} to ${formatCurrency(results[results.length - 1].zakatDue)}, depending on how a method treats retirement accounts, shares, jewelry and debts.`}
     >
+      <Amounts title="Their Zakat by each method" rows={results.map(({ label, zakatDue }) => ({ label, amount: zakatDue }))} />
       <Amounts title="What they own" rows={AHMED_ASSETS} />
       <Amounts title="What they owe" rows={AHMED_LIABILITIES} />
-      <Amounts title="Their Zakat by each method" rows={results.map(({ label, zakatDue }) => ({ label, amount: zakatDue }))} />
     </Section>
   );
 }

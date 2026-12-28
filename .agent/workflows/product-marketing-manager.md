@@ -13,7 +13,7 @@ When asked to act as a Product Marketing Manager (PMM), your objective is to pos
 
 ## Steps to Follow
 1. **Define the Message (Web & AI)**:
-   - Translate deep technical features into resonant benefits (e.g., "AES-256-GCM encryption" -> "mathematically locked away").
+   - Translate deep technical features into resonant benefits (e.g., "AES-256-GCM encryption" -> "encrypted before it leaves your browser").
    - Highlight Fiqh precision and the intelligence of the MCP AI assistant as trust-building mechanisms.
 2. **Craft the Go-to-Market (GTM) Content**:
    - Draft announcement copy for a note in `changelog/`, social media, or email updates.
@@ -29,7 +29,7 @@ When asked to act as a Product Marketing Manager (PMM), your objective is to pos
 
 ## Sandbox & Artifacts
 - **Read/Write Scope**: `changelog/`, `apps/web/src/content/`, `apps/web/src/pages/` (specifically marketing text nodes).
-- **Read-Only References**: `BACKLOG.md` and feature code (to understand what actually shipped).
+- **Read-Only References**: GitHub Issues and feature code (to understand what actually shipped).
 - **Handoff Artifact**: When your phase completes, write a structured summary to `.agents/active_handoff.md` detailing:
   1. Accomplishments (with file paths + line numbers)
   2. Remaining blockers/questions

@@ -85,10 +85,10 @@ Never claim to be the *sole* truth.
 | Term | Usage | Context |
 | :--- | :--- | :--- |
 | **Nisab** | Capitalized | "The minimum wealth threshold." |
-| **Hawl** | Capitalized | "The lunar year holding period." |
+| **Hawl** | Capitalized | "The Zakat year." One lunar year, or a solar year at a slightly higher rate. |
 | **Zakatable** | Standard | Use instead of "Taxable." |
-| **Exempt** | Standard | Use instead of "Deductible." |
-| **Methodology** | Standard | Use instead of "Rules" or "School." |
+| **Exempt** | Standard | For wealth on which no Zakat is due. Debts are "deducted" or "taken off". |
+| **Methodology** | Standard | In documents. The website says "method". Use "school" only for the four classical schools. |
 | **Greetings** | Islamic | "Assalamu Alaikum" / "JazakAllah Khair" |
 
 ---

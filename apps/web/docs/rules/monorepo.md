@@ -1,6 +1,6 @@
 # Monorepo Build Contract
 
-ZakatFlow builds entirely inside Lovable's single-package environment. To prevent deployment failures and local configuration drift, **all AI Agents and Human Contributors must strictly obey the following 6 Rules**:
+ZakatFlow builds entirely inside Lovable's single-package environment. To prevent deployment failures and local configuration drift, **all AI Agents and Human Contributors must follow these 7 rules**:
 
 1. **Root Source of Truth:** 
    The root `package.json` solves dependencies for the Lovable build. Lovable *does not* read `apps/web/package.json`.

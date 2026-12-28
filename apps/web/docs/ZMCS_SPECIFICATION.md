@@ -2,7 +2,7 @@
 
 ## Overview
 
-The **Zakat Methodology Configuration Standard (ZMCS)** is a JSON-based schema designed to encapsulate the diverse juristic opinions (Madhahib) and modern scholarly methodologies regarding Zakat calculation. It allows the ZakatFlow engine to completely change its calculation logic — definitions of wealth, zakatability thresholds, rates, and deductions — simply by loading a different configuration object.
+The **Zakat Methodology Configuration Standard (ZMCS)** is a JSON-based schema designed to encapsulate the diverse juristic opinions (Madhahib) and modern scholarly methodologies regarding Zakat calculation. The calculator holds no ruling itself. It reads what counts, at what rate, and which debts are deducted from the configuration that it loads.
 
 Any institution, scholar, or community can author a ZMCS configuration to fully describe their approach to Zakat.
 
@@ -27,19 +27,19 @@ The [Methodology page](https://zakatflow.org/methodology) shows the reason and t
 | `shafii` | Shafi'i | Gold Nisab, jewelry exempt, no debt deduction, 100% investments, full vested retirement balance |
 | `maliki` | Maliki | Gold Nisab, jewelry exempt, long-term shares, REITs and land count once when sold, personal loans count once repaid, 12 months of loan payments after surplus property, commercial debt ring-fenced |
 | `hanbali` | Hanbali | Jewelry exempt, 30% proxy, REITs 0%, net-accessible retirement, 12 months of loan payments |
-| `uk_nzf` | UK, based on NZF's published guidance (website only, not reviewed by NZF) | Jewelry zakatable, 25% proxy, REITs 15%, pensions by fund type, 12 months of loan payments only in hardship, gold Nisab for gold on its own |
+| `uk_nzf` | UK, based on NZF's published guidance (not reviewed by NZF) | Jewelry zakatable, 25% proxy, REITs 15%, pensions by fund type, 12 months of loan payments only in hardship, gold Nisab for gold on its own |
 
 ---
 
 ### Tooltip Fields (UI Content)
 
-ZMCS configurations serve a dual purpose: they define the calculation rules **and** the user-facing content displayed in the calculator interface. Every major section supports a `tooltip` field — a human-readable string rendered in the UI to explain that section's ruling to end-users.
+Every major section can hold a `tooltip`: a short text that explains the ruling to the people who use a calculator. The ZakatFlow calculator doesn't show it. It shows [`guidance`](#guidance-why-a-rule-is-what-it-is-v130) instead, which also holds the sources.
 
 | Field Pattern | Type | Required | Description |
 |---------------|------|----------|-------------|
-| `*.tooltip` | string | No | User-facing guidance text displayed in the calculator UI for the relevant section. Config authors should write clear, concise summaries that help end-users understand the ruling without requiring fiqh expertise. |
+| `*.tooltip` | string | No | A short summary of the ruling for people without training in fiqh. |
 
-**Where tooltips appear:**
+**Sections that support it:**
 
 | Section | Tooltip Field |
 |---------|---------------|
@@ -59,7 +59,7 @@ ZMCS configurations serve a dual purpose: they define the calculation rules **an
 
 **Authoring guidelines:**
 1. Write for a general Muslim audience — assume no fiqh training.
-2. Keep tooltips under 200 characters for clean UI rendering.
+2. Keep it under 200 characters.
 3. Explain the *practical effect* of the ruling, not the juristic derivation.
 4. Use the `description` and `scholarly_basis` fields for detailed scholarly evidence.
 
@@ -107,7 +107,7 @@ Describes the configuration file itself. Required for versioning, attribution, a
 | `zmcs_version` | string | Yes | ZMCS schema version targeted (e.g., `1.4.0`; earlier `1.x` configs remain fully compatible). |
 | `author` | string | Yes | Scholar, organization, or author name. |
 | `description` | string | Yes | Brief summary of the methodology's approach. |
-| `follows` | `"scholar"` \| `"organization"` \| `"school"` | No | **v1.4.0**: Whose rulings the methodology follows: one named scholar, an organization that publishes rulings or guidance, or the general position of a classical school. Products group the methodologies by it. It changes no amount. |
+| `follows` | `"scholar"` \| `"organization"` \| `"school"` | For built-in methods | **v1.4.0**: Whose rulings the methodology follows: one named scholar, an organization that publishes rulings or guidance, or the general position of a classical school. Products group the methodologies by it. It changes no amount. |
 | `ui_label` | string | No | Short label for UI dropdowns. |
 | `ui_summary` | string | No | **v1.3.0**: One line for the list of methodologies: what sets this one apart. Falls back to `description`. |
 | `notes` | string[] | No | **v1.3.0**: For the people who maintain the config: further sources, limits and open questions. No product shows them. |
@@ -152,7 +152,7 @@ Defines zakatability for every supported asset class.
 |-------|------|----------|-------------|
 | `investment_gold_rate` | number (0-1) | Yes | Rate on investment gold. Always `1.0`. |
 | `investment_silver_rate` | number (0-1) | Yes | Rate on investment silver. Always `1.0`. |
-| `jewelry.zakatable` | boolean | Yes | **Key divergence**: Hanafi/Bradford = `true`; Majority = `false`. |
+| `jewelry.zakatable` | boolean | Yes | **Key divergence**: `true` for Sheikh Joe Bradford, Imam Tahir Anwar, Hanafi and UK NZF. `false` for AMJA, Al-Qaradawi, Shafi'i, Maliki and Hanbali. |
 | `jewelry.rate` | number (0-1) | Yes | Rate if zakatable. Typically `1.0`. |
 | `jewelry.conditions` | string[] | No | Conditions (e.g., `personal_use`, `excessive_amount`). |
 | `jewelry.description` | string | No | Ruling explanation. |
@@ -258,8 +258,8 @@ Optional. It covers the balance of plans that the person owns, such as a US 529 
 | `primary_residence.zakatable` | boolean | Yes | Always `false`. |
 | `rental_property.zakatable` | boolean | Yes | Property value zakatable? Usually `false`. |
 | `rental_property.income_zakatable` | boolean | Yes | Rental income zakatable? Usually `true`. |
-| `rental_property.income_rate` | number (0-1) | No | **v1.0.1**: Override Zakat rate for rental income. If set, rental income is taxed at this rate instead of the global 2.5%. Al-Qaradawi: `0.10` (10%, agricultural analogy). Omit for standard rate. |
-| `rental_property.income_rate_after_debts` | boolean | No | **v1.3.0**: Whether debts larger than the person's other wealth also reduce the rent taxed at `income_rate`. Defaults to `false`. |
+| `rental_property.income_rate` | number (0-1) | No | **v1.0.1**: Override Zakat rate for rental income. If set, this rate applies to rental income instead of the global 2.5%. Al-Qaradawi: `0.10` (10%, agricultural analogy). Omit for standard rate. |
+| `rental_property.income_rate_after_debts` | boolean | No | **v1.3.0**: Whether debts larger than the person's other wealth also reduce the rent that `income_rate` applies to. Defaults to `false`. |
 | `for_sale.zakatable` | boolean | Yes | Property for sale. Usually `true` (trade goods). |
 | `for_sale.rate` | number (0-1) | Yes | Rate on for-sale property. |
 | `land_banking.zakatable` | boolean | Yes | Inactive/undeveloped land held for appreciation. Usually `true` (Bradford, Maliki: `false` — counts once, upon sale). |
@@ -340,24 +340,29 @@ Defines how debts are deducted from wealth.
 
 ---
 
-## Example: Complete Hanafi Configuration
+## Example: The Rules of the Hanafi Preset
+
+These are the rules of the built-in Hanafi method, without its citations, reasons and texts. The complete file is [`hanafi.json`](../../../packages/core/src/config/methods/hanafi.json).
 
 ```json
 {
-  "$schema": "https://zakatflow.org/schemas/zmcs/v1",
   "meta": {
     "id": "hanafi-standard",
     "name": "Hanafi",
-    "version": "1.1.0",
-    "zmcs_version": "1.0.0",
+    "version": "1.5.1",
+    "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official",
-    "description": "An example based on the Hanafi school: jewelry counts, and debts are taken off."
+    "follows": "school",
+    "tier": "official",
+    "description": "The Hanafi school, with answers of today's Hanafi scholars and our own readings for modern assets. Jewelry counts, long-term shares count at 25%, rental REITs count only on their dividends, the full vested retirement balance counts, and debts are taken off, with 12 months of payments for a long loan."
   },
   "thresholds": {
     "nisab": {
       "default_standard": "silver",
+      "gold_only_standard": "gold",
       "gold_grams": 87.48,
-      "silver_grams": 612.36
+      "silver_grams": 612.36,
+      "year_rule": "start_and_end"
     },
     "zakat_rate": {
       "lunar": 0.025,
@@ -365,55 +370,89 @@ Defines how debts are deducted from wealth.
     }
   },
   "assets": {
-    "cash": { "zakatable": true, "rate": 1.0 },
+    "cash": {
+      "zakatable": true,
+      "rate": 1
+    },
     "precious_metals": {
-      "investment_gold_rate": 1.0,
-      "investment_silver_rate": 1.0,
+      "investment_gold_rate": 1,
+      "investment_silver_rate": 1,
       "jewelry": {
         "zakatable": true,
-        "rate": 1.0,
-        "description": "Gold and silver jewelry is zakatable regardless of personal use.",
-        "scholarly_basis": "Abu Hanifa: gold and silver are inherently monetary (thaman)."
+        "rate": 1,
+        "conditions": []
       }
     },
     "crypto": {
-      "currency_rate": 1.0,
-      "trading_rate": 1.0,
-      "staking": { "principal_rate": 1.0, "rewards_rate": 1.0, "vested_only": true }
+      "currency_rate": 1,
+      "trading_rate": 1,
+      "staking": {
+        "principal_rate": 1,
+        "rewards_rate": 1,
+        "vested_only": true
+      }
     },
     "investments": {
-      "active_trading_rate": 1.0,
+      "active_trading_rate": 1,
       "passive_investments": {
-        "rate": 1.0,
-        "treatment": "market_value",
-        "description": "100% of market value is zakatable."
+        "rate": 0.25,
+        "treatment": "underlying_assets"
       },
-      "reits_rate": 1.0,
-      "dividends": { "zakatable": true, "deduct_purification": true }
+      "reits_rate": 0,
+      "dividends": {
+        "zakatable": true,
+        "deduct_purification": true
+      },
+      "fund_rates": {
+        "property": 0,
+        "fixed_income": 1,
+        "gold": 1
+      }
     },
     "retirement": {
       "zakatability": "full",
-      "pension_vested_rate": 1.0,
-      "roth_contributions_rate": 1.0,
+      "pension_vested_rate": 1,
+      "roth_contributions_rate": 1,
       "roth_earnings_follow_traditional": true,
-      "distributions_always_zakatable": true,
-      "description": "The full vested balance. Taxes and penalties are not deducted."
+      "distributions_always_zakatable": true
+    },
+    "education_savings": {
+      "zakatability": "full",
+      "reference": {
+        "authority": "Darul Iftaa Chicago, Fatwa 1452 (March 2026)",
+        "url": "https://daruliftaa.us/fatwa/1452/"
+      }
     },
     "real_estate": {
-      "primary_residence": { "zakatable": false },
-      "rental_property": { "zakatable": false, "income_zakatable": true },
-      "for_sale": { "zakatable": true, "rate": 1.0 },
-      "land_banking": { "zakatable": true, "rate": 1.0 }
+      "primary_residence": {
+        "zakatable": false
+      },
+      "rental_property": {
+        "zakatable": false,
+        "income_zakatable": true
+      },
+      "for_sale": {
+        "zakatable": true,
+        "rate": 1
+      },
+      "land_banking": {
+        "zakatable": true,
+        "rate": 1
+      }
     },
     "business": {
-      "cash_receivables_rate": 1.0,
-      "inventory_rate": 1.0,
-      "fixed_assets_rate": 0.0
+      "cash_receivables_rate": 1,
+      "inventory_rate": 1,
+      "fixed_assets_rate": 0
     },
     "debts_owed_to_user": {
-      "good_debt_rate": 1.0,
-      "bad_debt_rate": 0.0,
+      "good_debt_rate": 1,
+      "bad_debt_rate": 0,
       "bad_debt_on_recovery": true
+    },
+    "trusts": {
+      "revocable_rate": 1,
+      "irrevocable_rate": 1
     }
   },
   "liabilities": {
@@ -423,15 +462,13 @@ Defines how debts are deducted from wealth.
       "deductible": true,
       "types": {
         "housing": "12_months",
-        "student_loans": "full",
+        "student_loans": "12_months",
         "credit_cards": "full",
-        "living_expenses": "current_due",
+        "living_expenses": "none",
         "insurance": "full",
         "unpaid_bills": "full",
         "taxes": "full"
-      },
-      "description": "Full deduction: all debts reduce zakatable wealth.",
-      "scholarly_basis": "Al-Kasani: debts to humans weaken ownership strength."
+      }
     }
   }
 }
@@ -505,8 +542,10 @@ ZMCS configurations are validated at runtime using Zod schemas (`packages/core/s
 
 ### Validation Workflow
 ```
-User JSON → ZakatMethodologySchema.safeParse() → Valid Config | Fallback to Default
+Your JSON → loadMethodologyConfig() → { config, errors, isFallback }
 ```
+
+If a config is invalid, `isFallback` is `true`, `errors` says what is wrong, and `config` is the default method. Check `isFallback` before you calculate. Otherwise the result follows another methodology than the one you gave.
 
 ### Compliance Testing
 All registered presets are validated by `apps/web/src/lib/__tests__/zmcs_compliance.test.ts`:
