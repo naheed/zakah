@@ -11,9 +11,9 @@ It supports nine methodologies, and US and UK accounts in dollars and pounds. Yo
 
 > ZakatFlow gives you calculations based on published scholarship, not fatwas, and not tax or legal advice. Please ask a qualified scholar about your own situation.
 
-<img src="docs/images/web-report.png" alt="Web report showing $1,050 due, a flow chart from gross assets to Zakat due, and a table of what counted in each asset class" width="640">
+<img src="docs/images/web-report.png" alt="Report on the website: $3,225 of Zakat is due by Sheikh Joe Bradford's method, followed by a list of how much of each amount counts" width="640">
 
-*A report for an example portfolio, by Sheikh Joe Bradford's method.*
+*The report of an example family. [Open the sample report (PDF)](apps/web/public/samples/sample-zakat-report.pdf).*
 
 ## Contents
 
@@ -29,7 +29,13 @@ It supports nine methodologies, and US and UK accounts in dollars and pounds. Yo
 
 Open [zakatflow.org](https://zakatflow.org). You don't need an account.
 
-- **Enter your amounts your way.** Answer one page of questions at a time, enter a few totals for a quick estimate, upload a statement, or link a bank through Plaid.
+| 1. Tick what you have | 2. Enter your amounts | 3. See what is due, and why |
+| :--- | :--- | :--- |
+| ![A list of what people own, with cash, investments, retirement accounts, and gold and silver ticked](docs/images/web-choose.png) | ![The page for investments. Of $150,000 in long-term shares, $45,000 counts](docs/images/web-amounts.png) | ![The report on a phone: $3,225 of Zakat is due, with how each amount was counted](docs/images/web-report-phone.png) |
+
+You can also:
+
+- **Save time.** Enter a few totals for a quick estimate, upload a statement, or link a bank through Plaid.
 - **Include what you own.** Cash, shares and funds, retirement accounts and pensions, 529 plans, gold and silver, crypto, property, business assets, trusts, and money owed to you.
 - **See the reasons.** "Why?" explains each rule and links to its sources. If no published source settles a rule, it says that the rule is our reading.
 - **Keep a record.** Download the report as a PDF or a CSV file, compare it with other methodologies, and track what you have given.
@@ -68,7 +74,7 @@ Three methodologies follow one scholar, two follow an organization, and four fol
 | Methodology | Preset ID | Default Nisab | Personal Jewelry | Passive Stocks | Traditional Retirement | Debt Approach | Follows |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Sheikh Joe Bradford** *(Default)* | `bradford` | Silver (595g) | Zakatable | 30% proxy | Exempt <59½; 1st-year net-of-tax; 30% thereafter | Current due only | Scholar |
-| **AMJA** *(from separate fatwas)* | `amja` | Gold (85g) | Exempt | Dividends only (`0%`) † | Net accessible | Current due only | Organization |
+| **AMJA** *(from its fatwas and [2019 recommendations](https://www.amjaonline.org/declaration-articles/recommendations-of-the-16-th-annual-imams-conference-on-contemporary-financial-issues-real-estate-and-retirement-accounts))* | `amja` | Gold (85g) | Exempt | Dividends only (`0%`) † | Net accessible | Current due only | Organization |
 | **Imam Tahir Anwar** | `tahir_anwar` | Silver (612.36g) † | Zakatable | 100% market † | Full vested balance † | This month's payments † | Scholar |
 | **Dr. Yusuf Al-Qaradawi** | `qaradawi` | Gold (85g) | Exempt *(paying recommended)* | 30% proxy † *(10% on net rental income)* | Net accessible † | 12 months of loan payments † | Scholar |
 | **Hanafi** | `hanafi` | Silver (612.36g) ‡ | Zakatable | 25% proxy † | Full vested balance | 12 months of loan payments | School |

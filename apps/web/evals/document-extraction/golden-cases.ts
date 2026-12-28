@@ -347,7 +347,7 @@ What you might get at age 67
     extractionType: "financial_statement",
     documentType: "CSV financial report",
     mimeType: "text/csv",
-    filePath: "public/samples/sample-zakat-report.csv",
+    filePath: "evals/document-extraction/fixtures/sample-zakat-report.csv",
     expected: {
       documentDate: "2026-01-20",
       exactLineItems: true,

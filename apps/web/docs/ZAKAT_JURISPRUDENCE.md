@@ -276,7 +276,7 @@ The argument rests on two classical principles:
 
 **ZMCS Config**: `zakatability: 'net_accessible'`. The 10% penalty is US law, from `countries/us.json`
 
-**Scholarly Basis (AMJA fatwas [82475](https://www.amjaonline.org/fatwa/en/82475/zakat-on-401k-shares) and [82216](https://www.amjaonline.org/fatwa/en/82216/zakat-details))**:
+**Scholarly Basis (AMJA fatwas [82475](https://www.amjaonline.org/fatwa/en/82475/zakat-on-401k-shares) and [82216](https://www.amjaonline.org/fatwa/en/82216/zakat-details), and item 34 of its [2019 recommendations](https://www.amjaonline.org/declaration-articles/recommendations-of-the-16-th-annual-imams-conference-on-contemporary-financial-issues-real-estate-and-retirement-accounts))**:
 
 1. **Ownership is Established**: The assets are legally owned once vested
 2. **Penalty is Merely a Cost**: The 10% penalty is a cost of liquidation, not a Shariah barrier to ownership
@@ -506,7 +506,7 @@ The estimate applies only to the methodologies that count a company's Zakatable 
 - **Maliki**: Shares held until their price rises count once, when sold ([Dar al-Ifta](https://www.dar-alifta.org/ar/fatwa/details/17585)).
 - **Shafi'i**: Southeast Asian Shafi'i state fatwa councils assess market value of shares at 100% ([Pejabat Mufti Wilayah Persekutuan 94th Meeting](https://www.zakat.com.my/info-zakat/jenis-jenis-zakat/zakat-saham/), [Lembaga Zakat Selangor](https://www.zakatselangor.com.my/zakat-pelaburan/), [Singapore MUIS](https://www.zakat.sg/types-of-zakat/zakat-on-shares/)). Middle Eastern Shafi'i authorities ([Jordan General Iftaa' Department #3279](https://www.aliftaa.jo/research-fatwas/3279), [Egypt Dar al-Ifta](https://www.dar-alifta.org/ar/fatwa/details/22181)) count the underlying zakatable assets and the profits (Jordan), or only the dividends of companies that do not trade (Egypt). ZakatFlow's Shafi'i preset follows the published Southeast Asian 100% view.
 
-**AMJA**: Its scholars have given more than one answer on shares that are kept. ZakatFlow follows the one that counts only the dividends. Which answer AMJA stands by is an open question ([#365](https://github.com/naheed/zakah/issues/365)).
+**AMJA**: Its scholars have given more than one answer on shares that are kept. ZakatFlow follows [fatwa 82475](https://www.amjaonline.org/fatwa/en/82475/zakat-on-401k-shares), which counts only the dividends. The [2019 recommendations](https://www.amjaonline.org/declaration-articles/recommendations-of-the-16-th-annual-imams-conference-on-contemporary-financial-issues-real-estate-and-retirement-accounts) (items 36 and 37) count the owner's part of the company's Zakatable assets, and only the dividends if it has none. Which answer AMJA stands by is an open question ([#365](https://github.com/naheed/zakah/issues/365)).
 
 ---
 
@@ -775,7 +775,7 @@ Modern scholars build on these foundations to address contemporary instruments:
 
 - **Dr. Yusuf Al-Qaradawi**: The most comprehensive modern treatise (*Fiqh al-Zakah*), comparing the schools and applying them to modern wealth
 - **Sheikh Joe Bradford**: Rulings for Muslims in the United States, with caution on jewelry and Nisab
-- **AMJA**: Separate fatwas for Muslims in North America, which count what a person can reach today
+- **AMJA**: Fatwas for Muslims in North America, and the [recommendations of its 16th Imams' Conference](https://www.amjaonline.org/declaration-articles/recommendations-of-the-16-th-annual-imams-conference-on-contemporary-financial-issues-real-estate-and-retirement-accounts) (2019, items 34 to 38), which count what a person can reach today. AMJA says that the recommendations are not its final resolutions
 - **Imam Tahir Anwar**: A Hanafi approach that counts everything a person owns
 - **NZF**: Published guidance for Muslims in the UK. NZF has not reviewed ZakatFlow's preset
 
