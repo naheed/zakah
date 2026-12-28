@@ -69,7 +69,7 @@ The server has 11 tools. The [MCP server guide](apps/mcp-server/README.md) descr
 
 ## The nine methodologies
 
-Three methodologies follow one scholar, two follow an organization, and four follow the general position of a classical school. The [Methodology page](https://zakatflow.org/methodology) compares them, with the reason and the sources of each rule.
+Three methodologies follow one scholar, two follow an organization, and four follow the general position of a classical school. The [Methodology page](https://zakatflow.org/methodology) shows the rules of each one, with their reasons and sources, and the four questions on which they differ most.
 
 | Methodology | Preset ID | Default Nisab | Personal Jewelry | Passive Stocks | Traditional Retirement | Debt Approach | Follows |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |

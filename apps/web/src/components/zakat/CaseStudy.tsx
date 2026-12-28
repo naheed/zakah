@@ -48,8 +48,13 @@ export function CaseStudy() {
       intro={`Ahmed is 42 and Fatima is 40. With the same amounts, their Zakat goes from ${formatCurrency(results[0].zakatDue)} to ${formatCurrency(results[results.length - 1].zakatDue)}, depending on how a method treats retirement accounts, shares, jewelry and debts.`}
     >
       <Amounts title="Their Zakat by each method" rows={results.map(({ label, zakatDue }) => ({ label, amount: zakatDue }))} />
-      <Amounts title="What they own" rows={AHMED_ASSETS} />
-      <Amounts title="What they owe" rows={AHMED_LIABILITIES} />
+      <details>
+        <summary className="min-h-11 cursor-pointer py-2 text-primary">What they own and owe</summary>
+        <div className="mt-4 space-y-6">
+          <Amounts title="What they own" rows={AHMED_ASSETS} />
+          <Amounts title="What they owe" rows={AHMED_LIABILITIES} />
+        </div>
+      </details>
     </Section>
   );
 }

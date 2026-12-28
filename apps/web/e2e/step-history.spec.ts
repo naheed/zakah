@@ -35,7 +35,7 @@ test('reloading stays on the step, and Back from another page returns to it', as
     await expectStep(page, 'Cash and bank accounts');
 
     await page.getByRole('button', { name: 'Why? Cash and bank accounts' }).click();
-    await page.getByRole('link', { name: 'Compare what each method says' }).click();
+    await page.getByRole('link', { name: 'All rules of this method' }).click();
     await expect(page).toHaveURL(/\/methodology\?methodology=bradford#liquid$/);
     await page.goBack();
     await expectStep(page, 'Cash and bank accounts');

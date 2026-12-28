@@ -32,7 +32,7 @@ It also serves **scholars and community leaders** who want to inspect, compare, 
 
 ### R2. Transparent Multi-Methodology Calculation & Exploration
 - **Nine Built-in Methodologies:** Sheikh Joe Bradford (default), AMJA, Imam Tahir Anwar, Dr. Yusuf Al-Qaradawi, Hanafi, Shafi'i, Maliki, Hanbali, and one for the UK based on NZF's published guidance — switchable at any time via a persistent indicator.
-- **Methodology page (`/methodology`):** Compare any two methodologies side by side, with the reason and the sources of each rule, and see the result of every methodology for the same example family.
+- **Methodology page (`/methodology`):** Choose a methodology and read only its rules, with their reasons and sources. One section shows the four questions on which methodologies differ most, and an example family shows the result of every methodology.
 - **Live Daily Nisab:** Applies the Nisab standard (`gold` or `silver`) of the selected methodology using daily metal prices, with an option to override in Settings.
 
 ### R3. "Show Your Work" Reports, Exports & Hawl Tracking
