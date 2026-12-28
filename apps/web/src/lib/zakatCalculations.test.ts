@@ -115,7 +115,8 @@ describe('Zakat Calculation Engine', () => {
         it('Calculates correctly for hanbali', () => {
             const data: ZakatFormData = { ...superAhmed, madhab: 'hanbali' };
             const result = calculateZakat(data);
-            expect(result.netZakatableWealth).toBe(265000);
+            // 100k cash + 65k net 401k + 30k (30% proxy on 100k passive stocks) = 195k
+            expect(result.netZakatableWealth).toBe(195000);
         });
     });
 

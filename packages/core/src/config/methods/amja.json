@@ -2,7 +2,7 @@
   "meta": {
     "id": "amja-standard",
     "name": "AMJA (Assembly of Muslim Jurists of America)",
-    "version": "1.3.0",
+    "version": "1.3.1",
     "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official (based on AMJA fatwas)",
     "description": "Based on separate fatwas of AMJA's scholars, whose answers differ on some points: what you could withdraw from a retirement account, only the dividends of long-term shares, no jewelry in ordinary use, and only debts that are due now. Where they have not answered, we use our own readings.",
@@ -19,7 +19,7 @@
       "Other AMJA sources: fatwas 1699 (stocks), 87102 (IRA), 3171 (jewelry) and 23235 (gold), at https://www.amjaonline.org/fatwa/en/. The Fiqh Council of North America also ruled on retirement accounts in February 2024.",
       "Dr. Hatem al-Haj has given an estimate of about 20% for mixed stock and restricted accounts. This config does not use it.",
       "thresholds.nisab.year_rule: see ZAKAT_JURISPRUDENCE.md, section 2.3.",
-      "assets.investments.fund_rates.fixed_income: https://www.amjaonline.org/fatwa/en/77687/",
+      "assets.investments.fund_rates.fixed_income: https://www.amjaonline.org/fatwa/en/77687/are-treasury-bonds-halal-how-do-you-pay-zakat-on-them",
       "assets.investments.fund_rates.gold: our reading of the full rate on investment gold.",
       "Nisab: fatwa 80593 also names 595g of silver, for someone who chooses to pay Zakat on jewelry.",
       "Conference: https://www.amjaonline.org/declaration-articles/recommendations-of-the-16-th-annual-imams-conference-on-contemporary-financial-issues-real-estate-and-retirement-accounts"
@@ -110,11 +110,18 @@
         "vested_only": true
       },
       "description": "Cryptocurrency treated as zakatable asset based on thamaniyya (monetary value) principle.",
-      "scholarly_basis": "While AMJA has not issued a specific crypto fatwa, the general scholarly consensus treats crypto as possessing monetary value and desirability, making it zakatable like currency.",
+      "scholarly_basis": "AMJA's 18th Annual Imams' Conference (Sept 2022, https://www.amjaonline.org/declaration-articles/amja-18th-annual-imams-conference-2022-shareeah-rulings-for-contemporary-issues-related-to-technological-advancements) classified compliant cryptocurrencies as currency (thamaniyyah) and addressed proof-of-work and proof-of-stake mining. Zakat at 2.5% of market value follows from currency classification; staking and liquidity-pool Zakat mechanics are ZakatFlow's reading.",
       "tooltip": "Cryptocurrency treated as zakatable asset based on thamaniyya (monetary value) principle.",
       "guidance": {
-        "why": "AMJA has not ruled on crypto itself, so this method follows the general view: it has value that people accept and trade, so it counts like money. That includes what you hold in a liquidity pool. Staking rewards count once you can use them.",
-        "basis": "our_reading"
+        "why": "AMJA's Annual Imams' Conference classifies compliant cryptocurrencies as currency, so holdings count at their market value on your Zakat date.",
+        "sources": [
+          {
+            "title": "AMJA 18th Annual Imams' Conference (Sept 2022), Dealing with & Mining Cryptocurrency",
+            "url": "https://www.amjaonline.org/declaration-articles/amja-18th-annual-imams-conference-2022-shareeah-rulings-for-contemporary-issues-related-to-technological-advancements"
+          }
+        ],
+        "basis": "published",
+        "our_reading": "AMJA's 2022 declaration classifies compliant crypto as currency without detailing Zakat formulas for staking or liquidity pools; counting staked principal, vested rewards, and LP tokens at 100% is ZakatFlow's reading."
       }
     },
     "investments": {
@@ -144,6 +151,10 @@
           {
             "title": "AMJA fatwa 82475, Zakat on 401K & Shares",
             "url": "https://www.amjaonline.org/fatwa/en/82475/zakat-on-401k-shares"
+          },
+          {
+            "title": "AMJA 16th Annual Imams' Conference (2019), Items 36-38 (Stocks & Bonds)",
+            "url": "https://www.amjaonline.org/declaration-articles/recommendations-of-the-16-th-annual-imams-conference-on-contemporary-financial-issues-real-estate-and-retirement-accounts"
           }
         ],
         "basis": "published",
@@ -170,6 +181,10 @@
           {
             "title": "AMJA fatwa 82216, Zakat Details",
             "url": "https://www.amjaonline.org/fatwa/en/82216/zakat-details"
+          },
+          {
+            "title": "AMJA 16th Annual Imams' Conference (2019), Item 34 (Retirement Accounts)",
+            "url": "https://www.amjaonline.org/declaration-articles/recommendations-of-the-16-th-annual-imams-conference-on-contemporary-financial-issues-real-estate-and-retirement-accounts"
           }
         ],
         "basis": "published"
@@ -217,8 +232,12 @@
         "why": "A rental property is there to earn, so Zakat is due on its rent and not on its value. Property bought to sell is trade goods.",
         "sources": [
           {
-            "title": "AMJA fatwa 82475, Zakat on 401K & Shares",
+            "title": "AMJA fatwa 82475, Zakat on 401K & Shares (Rental Property)",
             "url": "https://www.amjaonline.org/fatwa/en/82475/zakat-on-401k-shares"
+          },
+          {
+            "title": "AMJA fatwa 2061 & 22168 (Zakat on Investment Land at Market Value)",
+            "url": "https://www.amjaonline.org/fatwa/en/2061/zakat-on-land"
           }
         ],
         "basis": "published"
@@ -229,11 +248,21 @@
       "inventory_rate": 1,
       "fixed_assets_rate": 0,
       "description": "Business cash, receivables, and inventory are zakatable. Fixed assets exempt.",
-      "scholarly_basis": "Classical consensus across all schools: trade goods ('urūḍ al-tijāra) — cash, receivables, inventory — are zakatable at market value. Fixed assets used in production (machinery, equipment) are exempt as tools of the trade, not items intended for sale.",
+      "scholarly_basis": "AMJA fatwa 79182 (Dr. Salah Al-Sawy, https://www.amjaonline.org/fatwa/en/79182/traders-zakat) rules that a trader evaluates merchandise at current market value plus liquid cash and expected receivables minus debts at 2.5%. AMJA fatwa 21663 (Dr. Main Al-Qudah, https://www.amjaonline.org/fatwa/en/21663/zakat-paid-on-yearly-profit) confirms fixed assets used in service businesses are exempt, with Zakat due on net revenue.",
       "tooltip": "Business cash, receivables, and inventory are zakatable. Fixed assets exempt.",
       "guidance": {
-        "why": "Goods for sale are there to grow in value, so they count with the cash of the business. Equipment is a tool of the work, not something to sell.",
-        "basis": "our_reading"
+        "why": "Merchandise for sale counts at its current value together with business cash and collectible receivables. Equipment and fixed assets are tools of the trade, not goods for sale.",
+        "sources": [
+          {
+            "title": "AMJA fatwa 79182, Trader's Zakat (Dr. Salah Al-Sawy)",
+            "url": "https://www.amjaonline.org/fatwa/en/79182/traders-zakat"
+          },
+          {
+            "title": "AMJA fatwa 21663, Zakat Paid on Yearly Profit (Dr. Main Al-Qudah)",
+            "url": "https://www.amjaonline.org/fatwa/en/21663/zakat-paid-on-yearly-profit"
+          }
+        ],
+        "basis": "published"
       }
     },
     "debts_owed_to_user": {
@@ -241,11 +270,17 @@
       "bad_debt_rate": 0,
       "bad_debt_on_recovery": true,
       "description": "Good debts zakatable. Bad debts only upon recovery.",
-      "scholarly_basis": "Standard majority scholarly position: debts owed by a solvent, acknowledging debtor are zakatable. Debts owed by an insolvent or denying debtor are not zakatable until recovered.",
+      "scholarly_basis": "AMJA fatwa 79335 (Dr. Salah Al-Sawy, https://www.amjaonline.org/fatwa/en/79335/the-zakat-obligatory-alms-giving): Zakat on collectible debts owed by a solvent, admitting debtor is paid yearly; if insolvent or denying, Zakat is due only upon collection for one year. (Note: Dr. Main Al-Qudah in fatwas 81891 and 76499 held lent money is not strictly obligatory until recovered, though paying yearly on guaranteed loans is preferred.)",
       "tooltip": "Good debts zakatable. Bad debts only upon recovery.",
       "guidance": {
-        "why": "A loan that will be repaid is as good as money you hold. Money you may never see isn't in your control until it is back.",
-        "basis": "our_reading"
+        "why": "A loan owed by someone able and willing to repay counts every year like cash you hold. A doubtful loan waits until you collect it, and then counts for one year.",
+        "sources": [
+          {
+            "title": "AMJA fatwa 79335, The Zakat Obligatory Alms-Giving (Dr. Salah Al-Sawy)",
+            "url": "https://www.amjaonline.org/fatwa/en/79335/the-zakat-obligatory-alms-giving"
+          }
+        ],
+        "basis": "published"
       }
     },
     "trusts": {
@@ -254,8 +289,18 @@
       "description": "Trusts are look-through entities. Zakat is due on the underlying assets if the beneficiary has ownership and access. AMJA applies the principle of milk tām (complete ownership).",
       "tooltip": "Trusts are look-through entities. Zakat on underlying assets if ownership/access exists.",
       "guidance": {
-        "why": "Zakat follows ownership. Money in a trust is yours to count if you can still take it out, and not if you have given up control of it.",
-        "basis": "our_reading"
+        "why": "Zakat requires full possession and control (tamam al-mulk). Money in a trust counts if you can freely access and dispose of it, and does not count while your access is legally restricted.",
+        "sources": [
+          {
+            "title": "AMJA fatwa 22149, Is It Obligatory to Pay Zakat on Money Held in Trust?",
+            "url": "https://www.amjaonline.org/fatwa/en/22149/is-it-obligatory-to-pay-zakat-on-money-held-in-trust"
+          },
+          {
+            "title": "AMJA fatwa 3374, Paying Zakat on Trust Funds",
+            "url": "https://www.amjaonline.org/fatwa/en/3374/paying-zakat-on-trust-funds"
+          }
+        ],
+        "basis": "published"
       }
     }
   },

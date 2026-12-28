@@ -270,7 +270,7 @@ export const stocks = {
         formula: "Market Value × 30% Proxy × 2.5% Rate = 0.75% effective rate",
         effectiveRate: "Effective rate: 0.75% of the value of your shares",
         alternativeProxy: "NZF UK uses a 25% proxy (0.625% effective rate). Both are scholarly approximations.",
-        note: "The Hanafi method uses 25% for long-term shares. The Shafi'i and Hanbali methods count them in full, and the Maliki method counts them when you sell them. The proxy covers shares only: every methodology counts bonds, bond funds and funds that hold gold in full."
+        note: "The Hanafi and NZF UK methods use 25% for long-term shares, and the Bradford, Hanbali, and Al-Qaradawi methods use 30%. The Shafi'i (Southeast Asian state fatwas) and Imam Tahir Anwar methods count them in full, while the Maliki method counts them once when sold and AMJA counts dividends only. The proxy covers shares only: every methodology counts bonds, bond funds and funds that hold gold in full."
     },
     employeeCompensation: {
         title: "Employee Compensation Plans",
@@ -555,7 +555,7 @@ export const realEstate = {
         title: "REITs (Real Estate Investment Trusts)",
         intro: "REIT shares are treated like stock shares, not direct property ownership:",
         types: [
-            { label: "Equity REITs", text: "Zakatable by your methodology's rule for shares. Ensure the REIT is Shariah-compliant (avoids interest-based income)." },
+            { label: "Equity REITs", text: "Treatment varies by methodology: Hanafi and Hanbali exempt rental property principal (0%, dividends count as cash); NZF UK uses a 15% direct property fund proxy; Bradford and Al-Qaradawi use 30%; Shafi'i (SEA) and Imam Tahir Anwar count 100%; Maliki counts upon sale; AMJA counts dividends only." },
             { label: "Mortgage REITs", text: "Generally impermissible (invest in interest-bearing loans). Avoid these entirely." },
             { label: "Dividends", text: "Add accumulated REIT dividends to your cash holdings for Zakat calculation." }
         ],

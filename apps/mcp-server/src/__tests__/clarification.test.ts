@@ -92,11 +92,12 @@ describe('assumptions stated in results', () => {
 
 it.each([
     ['bradford', '30% (underlying zakatable company assets (an estimate)). Your $40,000 in stocks counts as $12,000'],
+    ['hanbali', '30% (underlying zakatable company assets (an estimate)). Your $40,000 in stocks counts as $12,000'],
     ['qaradawi', '30% (underlying zakatable company assets (an estimate)). Your $40,000 in stocks counts as $12,000'],
     ['amja', '0% (income/dividends only). Your $40,000 in stocks counts as $0'],
     ['hanafi', '25% (underlying zakatable company assets (an estimate)). Your $40,000 in stocks counts as $10,000'],
     ['maliki', '0% (nothing is due until they are sold, then the proceeds count once). Your $40,000 in stocks counts as $0'],
-    ...['shafii', 'hanbali', 'tahir_anwar'].map(madhab => [madhab, null] as const),
+    ...['shafii', 'tahir_anwar'].map(madhab => [madhab, null] as const),
 ] as const)('explains how %s counts stocks held long term', async (madhab, sentence) => {
     const { text } = await call('calculate_zakat', { cash: 25000, stocks: 40000, madhab });
     if (sentence) expect(text).toContain(`values passive stock investments at ${sentence} for Zakat purposes.`);

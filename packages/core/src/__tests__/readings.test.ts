@@ -30,7 +30,7 @@ describe('rules that are our own reading', () => {
             assets: { ...assets, crypto: { ...assets.crypto, guidance: { why: 'A reason.', sources: [{ title: 'A source' }], basis: 'published', our_reading: 'The share is our estimate.' } } },
         };
         expect(getOurReadings(changed)).toContainEqual({ rule: 'assets.crypto', note: 'The share is our estimate.' });
-        expect(getOurReadings(changed)).toContainEqual({ rule: 'assets.trusts' });
+        expect(getOurReadings(changed)).toContainEqual(expect.objectContaining({ rule: 'assets.trusts' }));
         expect(getOurReadings(changed)).not.toContainEqual(expect.objectContaining({ rule: 'liabilities' }));
     });
 });

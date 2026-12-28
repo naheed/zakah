@@ -19,10 +19,10 @@ const everyone = (value: number) => row(value, value, value, value, value, value
 
 //                          bradford hanafi shafii maliki hanbali amja tahir qaradawi uk_nzf
 const JEWELRY = row(1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0);
-// Hanafi: an estimate of the companies' zakatable assets. Maliki: once, when sold
-const LONG_TERM_STOCK = row(0.3, 0.25, 1.0, 0.0, 1.0, 0.0, 1.0, 0.3, 0.25);
-// Hanafi: rental Equity REITs and property funds are exempt on building principal (dividends count as cash)
-const RENTAL_REITS = row(0.3, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.3, 0.25);
+// Hanafi & NZF: 25% estimate. Bradford, Hanbali & Al-Qaradawi: 30% estimate. Maliki: once, when sold
+const LONG_TERM_STOCK = row(0.3, 0.25, 1.0, 0.0, 0.3, 0.0, 1.0, 0.3, 0.25);
+// Hanafi & Hanbali: rental Equity REITs and property funds are exempt on building principal (dividends count as cash). NZF: 15% direct property fund proxy
+const RENTAL_REITS = row(0.3, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.3, 0.15);
 // Maliki: one year's Zakat, once the loan is repaid
 const LOANS_OWED_TO_YOU = row(1.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0);
 // Bradford and Maliki: zakat once, when the land is sold

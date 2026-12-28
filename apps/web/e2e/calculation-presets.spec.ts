@@ -12,7 +12,7 @@ const ZAKAT_DUE = {
     hanafi: '$638',      // 25% of the stocks: $637.50
     shafii: '$875',      // debts are not deducted
     maliki: '$575',      // stocks count once, when sold
-    hanbali: '$825',
+    hanbali: '$650',     // 30% of the stocks
     amja: '$575',        // stocks are not counted
     tahir_anwar: '$825',
     qaradawi: '$650',    // 30% of the stocks

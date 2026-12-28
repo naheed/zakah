@@ -105,12 +105,12 @@ describe('Zakat Calculations - Super Ahmed Benchmark', () => {
         },
         {
             madhab: 'hanbali',
-            // Assets: Cash(10k) + 401k after tax and penalty(65k) + Stock(50k) = 125k
+            // Assets: Cash(10k) + 401k after tax and penalty(65k) + Stock(50k * 0.30 = 15k) = 90k
             // Liabil: CC(2k) + 12mo Mortgage(24k) = 26k. Coming living costs are not deducted
-            expectedAssets: 125000,
+            expectedAssets: 90000,
             expectedLiabilities: 26000,
-            expectedNet: 99000,
-            breakdown: { jewelry: 0, retirement: 65000, investments: 50000 }
+            expectedNet: 64000,
+            breakdown: { jewelry: 0, retirement: 65000, investments: 15000 }
         }
     ] as const;
 

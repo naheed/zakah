@@ -2,14 +2,14 @@
   "meta": {
     "id": "hanbali-standard",
     "name": "Hanbali",
-    "version": "1.3.1",
+    "version": "1.4.0",
     "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official",
-    "description": "The Hanbali school, with our own readings for modern assets. Jewelry in ordinary use is left out. Debts are taken off, with 12 months of payments for a long loan, which is a contemporary limit. Counting shares in full, and what you could withdraw from a retirement account, are ZakatFlow's readings.",
+    "description": "The Hanbali school, aligned with contemporary Hanbali and Saudi scholarly consensus and our own readings where modern details require an estimate. Jewelry in ordinary use is left out, long-term shares count at a 30% estimate of underlying zakatable assets, rental REITs count only on their dividends, and debts are taken off with 12 months of payments for a long loan.",
     "ui_label": "Hanbali",
-    "ui_summary": "12 months of mortgage and student loan payments are taken off. Jewelry is left out.",
+    "ui_summary": "Worn jewelry is left out. 30% of long-term shares count, retirement counts after tax and penalties, and 12 months of mortgage and student loan payments are deducted.",
     "tier": "official",
-    "tooltip": "Hanbali: jewelry left out, and debts taken off with 12 months of payments for a long loan. Shares and retirement accounts follow ZakatFlow's readings.",
+    "tooltip": "Hanbali: jewelry left out, long-term shares at 30% underlying-assets estimate, rental REITs on dividends only, and 12 months of loan payments taken off.",
     "reference": {
       "authority": "Ibn Qudama (Al-Mughni), Al-Mardawi (Al-Insaf), Ibn Taymiyyah (Majmu' al-Fatawa)"
     },
@@ -23,11 +23,25 @@
       "gold_grams": 85,
       "silver_grams": 595,
       "year_rule": "continuous",
-      "description": "595g of silver by default, or 85g of gold. The school sets both. Using silver for cash is ZakatFlow's reading.",
+      "description": "595g of silver by default (lower of gold or silver — ahwat lil-fuqara'), or 85g of gold. Published consensus of contemporary Hanbali and Saudi institutional authorities.",
       "tooltip": "595g of silver by default. You can switch to 85g of gold.",
       "guidance": {
-        "why": "The silver standard is lower, so it is the safer choice for making sure that Zakat is paid.",
-        "basis": "our_reading"
+        "why": "Contemporary Hanbali and Saudi scholarly bodies rule that paper currency follows the lower of gold or silver, as the safer threshold for the poor.",
+        "sources": [
+          {
+            "title": "Saudi ZATCA, Individual Zakat Guide (§2.2.4 & §3.2.1, Permanent Committee Fatwa 5225)",
+            "url": "https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Zakat_Individual.pdf"
+          },
+          {
+            "title": "IslamQA, Fatwa 370380 (citing Al-Rawd al-Murbi', MWL Fiqh Academy & Fatawa al-Lajnah 9/257)",
+            "url": "https://islamqa.info/en/answers/370380"
+          },
+          {
+            "title": "Dr. Saad al-Khathlan, Fatwa 5647 (595g Silver Nisab)",
+            "url": "https://saadalkhathlan.com/fatwas/5647"
+          }
+        ],
+        "basis": "published"
       }
     },
     "zakat_rate": {
@@ -64,7 +78,7 @@
           "personal_use"
         ],
         "description": "Personal-use jewelry EXEMPT. Follows the majority scholarly view.",
-        "scholarly_basis": "No Zakat is due on jewelry that is kept for permitted use: Al-Mughni 3/41-42 and Al-Iqna' 1/273, as cited at dorar.net/feqhia/2134. Al-Mughni 3/41 also reports a view of Imam Ahmad that it is due. Jewelry kept as savings or to sell is zakatable."
+        "scholarly_basis": "No Zakat is due on jewelry that is kept for permitted use in the relied-upon Hanbali madhhab: Ibn Qudama, Al-Mughni 3/41-42; Al-Hajjawi, Al-Iqna' 1/273 (https://shamela.ws/book/7360/388); and Saudi ZATCA Individual Zakat Guide §3.1.2 (https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Zakat_Individual.pdf). (Al-Mughni 3/41 also reports a narration from Imam Ahmad that it is due, adopted by Sheikh Ibn Baz and Sheikh Ibn 'Uthaymin.) Jewelry kept as savings or to sell is zakatable."
       },
       "description": "Investment metals zakatable. Personal jewelry exempt (majority Hanbali view).",
       "tooltip": "Personal-use jewelry EXEMPT (majority view). Investment metals zakatable.",
@@ -72,8 +86,12 @@
         "why": "Jewelry for permitted use is a personal belonging, and some Companions, such as Aisha, did not pay Zakat on it. Jewelry kept as savings or to sell does count.",
         "sources": [
           {
-            "title": "Ibn Qudama, Al-Mughni 3/41-42, as cited by Dorar",
-            "url": "https://dorar.net/feqhia/2134"
+            "title": "Al-Hajjawi, Al-Iqna' 1/273 (Shamela)",
+            "url": "https://shamela.ws/book/7360/388"
+          },
+          {
+            "title": "Saudi ZATCA, Individual Zakat Guide (§3.1.2, Personal Jewelry Exempt)",
+            "url": "https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Zakat_Individual.pdf"
           }
         ],
         "basis": "published"
@@ -88,33 +106,68 @@
         "vested_only": true
       },
       "description": "Cryptocurrency is fully zakatable at market value, classified as either currency or trade goods.",
-      "scholarly_basis": "We found no published ruling of the school on the Zakat of cryptocurrency. Counting it at market value, as currency or as trade goods, is ZakatFlow's reading.",
+      "scholarly_basis": "Contemporary Hanbali-oriented rulings treat held and traded cryptocurrencies like currency, zakatable annually at 2.5% of market value on the Zakat date (against the 595g silver nisab): IslamQA fatwa 505892 (May 2024, https://islamqa.info/ar/answers/505892, citing Sharh Muntaha al-Iradat 1/430) and fatwa 563461 (April 2025, https://islamqa.info/ar/answers/563461, citing Dr. Saad al-Khathlan). (Note that some Saudi scholars question permissibility, and OIC IIFA Res. 237 postponed a collective ruling.) Staking and liquidity-pool mechanics are ZakatFlow's reading.",
       "tooltip": "Crypto fully zakatable.",
       "guidance": {
-        "why": "People accept it in payment and trade it, so it counts like money or like goods for sale. Either way it counts at today's value.",
-        "basis": "our_reading"
+        "why": "Contemporary Hanbali fatwas assess held and traded cryptocurrencies like currency at their market value on your Zakat date.",
+        "sources": [
+          {
+            "title": "IslamQA, Fatwa 505892 (Zakat on Cryptocurrency, citing Sharh Muntaha al-Iradat 1/430, 2024)",
+            "url": "https://islamqa.info/ar/answers/505892"
+          },
+          {
+            "title": "IslamQA, Fatwa 563461 (Traded Cryptocurrency Zakat, citing Dr. Saad al-Khathlan, 2025)",
+            "url": "https://islamqa.info/ar/answers/563461"
+          }
+        ],
+        "basis": "published",
+        "our_reading": "The cited rulings cover spot and traded crypto holdings; counting staked principal, vested staking rewards, and liquidity pools at 100% is ZakatFlow's reading."
       }
     },
     "investments": {
       "active_trading_rate": 1,
       "passive_investments": {
-        "rate": 1,
-        "treatment": "market_value",
-        "description": "100% of market value is zakatable.",
-        "scholarly_basis": "Trade goods are zakatable (Al-Mughni 3/58-61, as cited at dorar.net/feqhia/2178 and 2180). Classical books don't mention shares. Some modern scholars, such as Abu Zahra and Khallaf, count them as trade goods (https://ejournal.uin-malang.ac.id/index.php/jurisdictie/article/download/1734/pdf, p. 76). Applying that to the Hanbali school is ZakatFlow's reading."
+        "rate": 0.3,
+        "treatment": "underlying_assets",
+        "description": "Long-term investment shares count on the company's underlying zakatable assets (30% proxy when balance-sheet data is unavailable); rental Equity REITs are exempt on building principal, with dividends counted as cash.",
+        "scholarly_basis": "Contemporary Hanbali and Saudi consensus rejects taxing long-term investment shares at 100% market value and assesses them only on the company's underlying zakatable assets (cash, receivables, inventory), excluding fixed assets: Saudi ZATCA Individual Zakat Guide §3.6 (https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Zakat_Individual.pdf), IslamQA fatwa 69912 (https://islamqa.info/en/answers/69912, quoting Sheikh Ibn 'Uthaymin, Majmu' Fatawa 18/199, and the Saudi Permanent Committee, Fatawa al-Lajnah 9/341), Dr. 'Abdullah al-Ghufaili (Nawazil al-Zakah pp. 175-184, https://saaid.org/twitter/205.htm), and OIC IIFA Resolution No. 28 (3/4) (https://iifa-aifi.org/en/32294.html). When company balance sheets are unavailable, 30% is used as a conservative empirical estimate."
       },
-      "reits_rate": 1,
+      "fund_rates": {
+        "property": 0,
+        "fixed_income": 1,
+        "gold": 1
+      },
+      "reits_rate": 0,
       "dividends": {
         "zakatable": true,
         "deduct_purification": true,
         "description": "Dividends zakatable."
       },
-      "description": "All investments at full market value.",
-      "scholarly_basis": "Trade goods are valued at their market price when Zakat is due, not at what they cost (Al-Mawsu'a al-Fiqhiyya 23/275, as cited at dorar.net/feqhia/2194).",
-      "tooltip": "100% of market value is zakatable.",
+      "description": "Shares bought to resell count in full. Long-term shares count at a 30% estimate of underlying zakatable assets. Rental Equity REITs and property funds are exempt on their real estate principal (dividends count as cash). Bonds and gold funds count in full.",
+      "scholarly_basis": "Trading shares are trade goods valued at market price (Al-Mughni 3/58; ZATCA §3.6). Rental REITs and rental real estate funds are exempt on building principal (exploited assets); Zakat applies only to rental distributions/dividends: Dr. Saad al-Khathlan fatwa 5744 (https://saadalkhathlan.com/fatwas/5744), IslamQA fatwa 338679 (https://islamqa.info/ar/answers/338679, citing Ibn 'Uthaymin 18/226 and Dr. Yusuf al-Shubayli), Dr. al-Ghufaili (Nawazil al-Zakah pp. 126-135), and OIC IIFA Res. 2 (2/2) (https://iifa-aifi.org/en/32196.html).",
+      "tooltip": "Shares bought to resell: 100%. Long-term shares: 30% underlying-assets estimate. Rental REITs: dividends only.",
       "guidance": {
-        "why": "Shares are trade goods, so they count at their market price on the day your Zakat year ends.",
-        "basis": "our_reading"
+        "why": "For long-term shares, contemporary Hanbali and Saudi scholars count only your share of the company's zakatable assets (cash, receivables, and inventory), not its buildings or machinery. For rental REITs, the real estate principal is exempt and only the dividends you hold count. Shares you actively trade count in full.",
+        "sources": [
+          {
+            "title": "Saudi ZATCA, Individual Zakat Guide (§3.6 Investment vs. Trading Shares)",
+            "url": "https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Zakat_Individual.pdf"
+          },
+          {
+            "title": "IslamQA, Fatwa 69912 (quoting Ibn 'Uthaymin 18/199 & Permanent Committee 9/341)",
+            "url": "https://islamqa.info/en/answers/69912"
+          },
+          {
+            "title": "Dr. Saad al-Khathlan, Fatwa 5744 & IslamQA Fatwa 338679 (Rental REITs Exempt on Principal)",
+            "url": "https://saadalkhathlan.com/fatwas/5744"
+          },
+          {
+            "title": "OIC International Islamic Fiqh Academy, Resolution No. 28 (3/4) (Company Shares)",
+            "url": "https://iifa-aifi.org/en/32294.html"
+          }
+        ],
+        "basis": "published",
+        "our_reading": "Published Hanbali and Saudi rulings require looking through to a company's underlying zakatable assets (or dividends when none exist). Using 30% as a fallback proxy when exact balance-sheet figures are unavailable is ZakatFlow's reading. Rental REITs are set to 0% on property principal (add any significant liquid cash or property-trading REITs separately)."
       }
     },
     "retirement": {
@@ -125,7 +178,7 @@
       "roth_earnings_follow_traditional": true,
       "distributions_always_zakatable": true,
       "description": "Net accessible: balance minus taxes and penalties for self-directed accounts you can withdraw from. Locked mandatory pensions owe no Zakat until received.",
-      "scholarly_basis": "Saudi Hanbali authorities — Sheikh Ibn Baz (fatwa 9129, https://binbaz.org.sa/fatwas/9129/%D8%AD%D9%83%D9%85-%D8%B2%D9%83%D8%A7%D8%A9-%D9%85%D8%A7-%D8%A7%D8%B3%D8%AA%D9%82%D8%B7%D8%B9-%D9%85%D9%86-%D8%B1%D8%A7%D8%AA%D8%A8-%D8%A7%D9%84%D9%85%D9%88%D8%B8%D9%81-%D9%88%D8%A7%D8%B3%D8%AA%D9%84%D8%A7%D9%85%D9%87-%D8%B9%D9%86%D8%AF-%D8%A7%D9%84%D8%AA%D9%82%D8%A7%D8%B9%D8%AF), Sheikh Ibn 'Uthaymin (IslamWeb 364411), Dr. 'Abdullah al-Ghufaili (Nawazil al-Zakah, ch. 11, pp. 271-285, https://shamela.ws/book/17354/251), and IslamQA (fatwas 480, https://islamqa.info/en/answers/480, and 252545, https://islamqa.info/ar/answers/252545, citing Kuwait Zakat House's 5th Symposium) — rule that mandatory or locked pension deductions owe no Zakat until received, after which Zakat applies to the net amount left after taxes. For self-directed dedicated savings accounts, OIC IIFA Resolution No. 143 (1/16) (https://iifa-aifi.org/en/32897.html) and Bahrain's Zakat and Charity Fund (https://zakafund.bh/?page_id=313) rule annual Zakat on employee contributions; IslamWeb fatwa 362746 (https://www.islamweb.net/ar/fatwa/362746, specifically on a US 401(k)/IRA) deducts imposed taxes and penalties but defers payment until receipt. Combining annual assessment with deducting today's hypothetical tax and early-withdrawal penalty is ZakatFlow's reading for US 401(k)/IRA accounts (following AMJA/FCNA).",
+      "scholarly_basis": "Saudi Hanbali authorities — Sheikh Ibn Baz (fatwa 9129, https://binbaz.org.sa/fatwas/9129/%D8%AD%D9%83%D9%85-%D8%B2%D9%83%D8%A7%D8%A9-%D9%85%D8%A7-%D8%A7%D8%B3%D8%AA%D9%82%D8%B7%D8%B9-%D9%85%D9%86-%D8%B1%D8%A7%D8%AA%D8%A8-%D8%A7%D9%84%D9%85%D9%88%D8%B8%D9%81-%D9%88%D8%A7%D8%B3%D8%AA%D9%84%D8%A7%D9%85%D9%87-%D8%B9%D9%86%D8%AF-%D8%A7%D9%84%D8%AA%D9%82%D8%A7%D8%B9%D8%AF), Sheikh Ibn 'Uthaymin (IslamWeb 364411), Dr. 'Abdullah al-Ghufaili (Nawazil al-Zakah, ch. 2, mabhath 11, pp. 269-285; p. 281 at https://shamela.ws/book/17354/251), and IslamQA (fatwas 480, https://islamqa.info/en/answers/480, and 252545, https://islamqa.info/ar/answers/252545, citing Kuwait Zakat House's 5th Symposium) — rule that mandatory or locked pension deductions owe no Zakat until received, after which Zakat applies to the net amount left after taxes. For self-directed dedicated savings accounts, OIC IIFA Resolution No. 143 (1/16) (https://iifa-aifi.org/en/32897.html) and Bahrain's Zakat and Charity Fund (https://zakafund.bh/?page_id=313) rule annual Zakat on employee contributions; IslamWeb fatwa 362746 (https://www.islamweb.net/ar/fatwa/362746, specifically on a US 401(k)/IRA) deducts imposed taxes and penalties but defers payment until receipt. Combining annual assessment with deducting today's hypothetical tax and early-withdrawal penalty is ZakatFlow's reading for US 401(k)/IRA accounts (following AMJA/FCNA).",
       "tooltip": "Net accessible: balance minus taxes and penalties.",
       "guidance": {
         "why": "Zakat requires complete ownership and authority over wealth. Locked pensions wait until receipt, while self-directed retirement accounts you can withdraw from count annually after taxes and penalties.",
@@ -135,7 +188,7 @@
             "url": "https://iifa-aifi.org/en/32897.html"
           },
           {
-            "title": "Dr. 'Abdullah al-Ghufaili, Nawazil al-Zakah, ch. 11 (pp. 271-285)",
+            "title": "Dr. 'Abdullah al-Ghufaili, Nawazil al-Zakah, ch. 2, mabhath 11 (p. 281)",
             "url": "https://shamela.ws/book/17354/251"
           },
           {
@@ -183,8 +236,21 @@
       "description": "Personal property exempt. Rental income zakatable. Trade property at full value.",
       "tooltip": "Personal property exempt. Rental income zakatable. Trade property at full value.",
       "guidance": {
-        "why": "A rental property is there to earn, not to be sold, so its rent counts and its value doesn't. Property bought to sell is trade goods.",
-        "basis": "our_reading"
+        "why": "A personal home is exempt, and a rental property is held for income rather than sale, so only its saved rent counts. Property or land bought with the intention to resell (including land banking) is trade goods and counts annually at market value.",
+        "sources": [
+          {
+            "title": "Saudi ZATCA, Individual Zakat Guide (§3.8 Real Estate Zakat)",
+            "url": "https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Zakat_Individual.pdf"
+          },
+          {
+            "title": "OIC International Islamic Fiqh Academy, Resolution No. 2 (2/2) (Leased Real Estate)",
+            "url": "https://iifa-aifi.org/en/32196.html"
+          },
+          {
+            "title": "Saudi Permanent Committee, Fatawa al-Lajnah 9/324-325 & Ibn 'Uthaymin, Majmu' Fatawa 18/226-227"
+          }
+        ],
+        "basis": "published"
       }
     },
     "business": {
@@ -192,14 +258,18 @@
       "inventory_rate": 1,
       "fixed_assets_rate": 0,
       "description": "Cash, receivables, inventory zakatable. Fixed assets exempt.",
-      "scholarly_basis": "Zakat is due on goods for sale, cash and debts that can be collected (dorar.net/feqhia/2200, citing Al-Furu' 4/193 and Al-Mughni 3/58). Equipment that is used and not sold is not trade goods.",
+      "scholarly_basis": "Zakat is due on trade inventory at current market value, business cash, and collectible customer receivables, while fixed equipment and tools are exempt: Ibn Qudama, Al-Mughni 3/58; Ibn Muflih, Al-Furu' 4/205 (https://shamela.ws/book/96466/195); Saudi ZATCA Individual Zakat Guide §3.5.1-3.5.2 (https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Zakat_Individual.pdf); and IslamWeb fatwa 118272 (https://www.islamweb.net/ar/fatwa/118272/).",
       "tooltip": "Cash, receivables, inventory zakatable. Fixed assets exempt.",
       "guidance": {
         "why": "Goods for sale count at their market price. Equipment is a tool of the trade, not something to sell.",
         "sources": [
           {
-            "title": "Ibn Muflih, Al-Furu' 4/193, as cited by Dorar",
-            "url": "https://dorar.net/feqhia/2200"
+            "title": "Saudi ZATCA, Individual Zakat Guide (§3.5 Trade Goods & Business Assets)",
+            "url": "https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Zakat_Individual.pdf"
+          },
+          {
+            "title": "Ibn Muflih, Al-Furu' 4/205 (Shamela) & Ibn Qudama, Al-Mughni 3/58",
+            "url": "https://shamela.ws/book/96466/195"
           }
         ],
         "basis": "published"
@@ -211,18 +281,22 @@
       "bad_debt_on_recovery": true,
       "bad_debt_past_years": true,
       "description": "Good debts (on a solvent, acknowledging debtor) are fully zakatable. Bad debts are not zakatable until actually recovered. Zakat is then due for every year the debt was owed.",
-      "scholarly_basis": "A debt owed by someone who is able and willing to pay is zakatable every year (Al-Mughni 3/70-71 and Al-Furu' 3/450, as cited at dorar.net/feqhia/2111). A debt on an insolvent or denying debtor: two narrations from Imam Ahmad. Al-Mardawi in Al-Insaf calls Zakat for the past years the correct view of the school (quoted in Al-Zawa'id 'ala Zad al-Mustaqni', p. 209, https://shamela.ws/book/808/213). The other is that nothing is due, which Ibn Taymiyyah chose. Some modern scholars, such as Ibn 'Uthaymin, hold that one year is due (https://islamqa.info/en/answers/125854).",
+      "scholarly_basis": "A debt owed by someone who is able and willing to pay is zakatable every year (Ibn Qudama, Al-Mughni 3/71; Saudi ZATCA Individual Zakat Guide §3.4, https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Zakat_Individual.pdf). For a debt on an insolvent or denying debtor, two narrations exist from Imam Ahmad: Al-Mardawi in Al-Insaf calls Zakat for all past years the relied-upon view of the classical school (quoted in Al-Zawa'id 'ala Zad al-Mustaqni', p. 209, https://shamela.ws/book/808/213). The other view is no past-years Zakat (Ibn Taymiyyah, Sheikh Ibn Baz fatwa 18679, and ZATCA §3.4), while Sheikh Ibn 'Uthaymin holds one year is due upon recovery (https://islamqa.info/en/answers/125854).",
       "tooltip": "Good debts zakatable. Bad debts upon recovery, for every year they were owed.",
       "guidance": {
         "why": "A loan that will be repaid is as good as money you hold. For a doubtful one that is repaid, two views are reported from Imam Ahmad: nothing for the past years, or Zakat for all of them. This calculator follows the second, the correct view of the school in Al-Insaf. Each year counts what is left after the Zakat of the year before.",
         "sources": [
           {
-            "title": "Al-Mardawi, Al-Insaf, as quoted in Al-Zawa'id, p. 209",
+            "title": "Al-Mardawi, Al-Insaf, as quoted in Al-Zawa'id, p. 209 (Shamela)",
             "url": "https://shamela.ws/book/808/213"
           },
           {
-            "title": "Ibn Qudama, Al-Mughni 3/70-71, as cited by Dorar",
-            "url": "https://dorar.net/feqhia/2111"
+            "title": "IslamQA, Fatwa 125854 (Good & Bad Debts Across Madhabs)",
+            "url": "https://islamqa.info/en/answers/125854"
+          },
+          {
+            "title": "Saudi ZATCA, Individual Zakat Guide (§3.4 Debts Owed to You)",
+            "url": "https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Zakat_Individual.pdf"
           }
         ],
         "basis": "published"
@@ -246,7 +320,7 @@
       "deductible": true,
       "types": {
         "housing": "12_months",
-        "student_loans": "full",
+        "student_loans": "12_months",
         "credit_cards": "full",
         "living_expenses": "none",
         "insurance": "full",
@@ -254,7 +328,7 @@
         "taxes": "full"
       },
       "description": "Debts offset zakatable wealth. Of a long-term loan, the next 12 monthly payments are deducted, not the balance. Future living expenses are not deducted, because money kept for later needs is still zakatable.",
-      "scholarly_basis": "Debt prevents Zakat in the school (Al-Insaf 3/24, as cited at https://journals.ekb.eg/article_295999_6af7f40aaecdc4009939df77908d183e.pdf). The school itself does not separate deferred debt from debt due now (Al-Samarri, Al-Mustaw'ib 3/197, as cited at alukah.net/sharia/0/70375). Deducting only the coming year of a long-term loan is a contemporary limit: Al-Ghufaili, Nawazil al-Zakat, pp. 72-75, deducts the yearly installment and not the later ones (summary at saaid.org/twitter/205.htm). Future living costs are not a debt: Ibn Baz holds that wealth saved to marry, build a home or for other purposes is subject to Zakat (Majmu' al-Fatawa 14/130, islamqa.info/en/answers/93251)."
+      "scholarly_basis": "Debt prevents Zakat in the classical Hanbali school (Al-Insaf 3/24, cited in IslamQA fatwa 120371, https://islamqa.info/ar/answers/120371). The classical school does not separate deferred debt from debt due now (Al-Samarri, Al-Mustaw'ib 3/197, cited at https://www.alukah.net/sharia/0/70375/). Deducting only the coming 12 months of installments on a long-term loan follows contemporary Hanbali scholar Dr. 'Abdullah al-Ghufaili (Nawazil al-Zakah, pp. 72-75, summary at https://saaid.org/twitter/205.htm). (Note: contemporary Saudi authorities including ZATCA §3.4, Ibn Baz, and Ibn 'Uthaymin hold that debts generally do not reduce Zakat except already-due obligations.) Future living costs are not a debt: Sheikh Ibn Baz holds that wealth saved for future needs remains zakatable (Majmu' al-Fatawa 14/130, https://islamqa.info/en/answers/93251)."
     },
     "description": "Hanbali: debts are taken off zakatable wealth. Of a long-term loan, only the next 12 monthly payments are, which is a contemporary limit. Living expenses are not a debt, so they are not taken off.",
     "tooltip": "Debts are taken off. Of a long-term loan, the next 12 monthly payments are.",
@@ -262,8 +336,16 @@
       "why": "What you owe belongs to someone else, so it isn't fully your wealth.",
       "sources": [
         {
-          "title": "Al-Mardawi, Al-Insaf 3/24, as cited in a journal article",
-          "url": "https://journals.ekb.eg/article_295999_6af7f40aaecdc4009939df77908d183e.pdf"
+          "title": "IslamQA, Fatwa 120371 (citing Al-Mardawi, Al-Insaf 3/24 & Ibn 'Uthaymin)",
+          "url": "https://islamqa.info/ar/answers/120371"
+        },
+        {
+          "title": "Al-Samarri, Al-Mustaw'ib 3/197, via Alukah (Deferred vs. Immediate Debt)",
+          "url": "https://www.alukah.net/sharia/0/70375/"
+        },
+        {
+          "title": "Dr. 'Abdullah al-Ghufaili, Nawazil al-Zakah, pp. 72-75 (Annual Installment Summary)",
+          "url": "https://saaid.org/twitter/205.htm"
         }
       ],
       "basis": "published",

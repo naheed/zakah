@@ -2,10 +2,10 @@
   "meta": {
     "id": "bradford",
     "name": "Sheikh Joe Bradford",
-    "version": "1.3.2",
+    "version": "1.3.3",
     "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official",
-    "description": "Contemporary rulings optimized for modern assets (401k, Crypto) where classical texts are silent. The rule for trusts is our own reading. This is the default setting for ZakatFlow.",
+    "description": "Contemporary rulings optimized for modern assets (401k, Crypto) where classical texts are silent. Mapping his trust-control principle to specific US trust structures is our own reading. This is the default setting for ZakatFlow.",
     "ui_label": "Sheikh Joe Bradford",
     "ui_summary": "30% of long-term shares. Retirement accounts from age 59½. Jewelry counts.",
     "tier": "official",
@@ -16,7 +16,7 @@
       "url": "https://simplezakatguide.com/"
     },
     "notes": [
-      "assets.investments.fund_rates.fixed_income: https://joebradford.net/how-to-calculate-your-zakat-a-complete-step-by-step-guide/",
+      "assets.investments.fund_rates.fixed_income: https://joebradford.substack.com/p/how-to-calculate-your-zakat",
       "assets.investments.fund_rates.gold: our reading of the full rate on investment gold."
     ]
   },
@@ -36,12 +36,13 @@
           }
         ],
         "basis": "published"
-      }
+      },
+      "year_rule": "continuous"
     },
     "zakat_rate": {
       "lunar": 0.025,
       "solar": 0.02578,
-      "description": "Standard 2.5% lunar rate. For a Gregorian year, Sheikh Joe Bradford gives 2.578% (Simple Zakat Guide, 10th anniversary edition, p. 23, cited at https://joebradford.substack.com/p/hawl-passing-of-one-year-for-zakat).",
+      "description": "Standard 2.5% lunar rate. For a Gregorian year, Sheikh Joe Bradford gives 2.578% (Simple Zakat Guide, 10th anniversary edition, p. 23; confirmed in his March 12, 2026 explanation https://www.youtube.com/watch?v=suIJCgtwWzw; see also https://joebradford.net/the-zakat-year-how-hawl-works-and-when-your-zakat-is-due).",
       "tooltip": "Standard 2.5% lunar rate. 2.578% for a Gregorian year."
     }
   },
@@ -129,7 +130,7 @@
         "tooltip": "Dividend income is zakatable. Haram purification percentage is deducted before Zakat calculation."
       },
       "description": "Active trading: full market value (trade goods). Passive/long-term: 30% proxy. Bonds, bond funds and funds that hold gold: full value. REITs treated same as passive.",
-      "scholarly_basis": "Bradford distinguishes between day-trader (full value) and long-term buy-and-hold (30% proxy for underlying assets). He treats the principal of a bond as a receivable, which is zakatable in full, and says to give the interest away.",
+      "scholarly_basis": "Bradford distinguishes between day-trader (full value) and long-term buy-and-hold (30% proxy for underlying assets). For REITs, he explains that rental properties are productive capital and dividends are zakatable, while Simple Zakat Guide uses the 30% proxy as a conservative portfolio default (https://joebradford.substack.com/p/how-we-calculate-zakat-on-stocks). He treats the principal of a bond as a receivable, which is zakatable in full, and says to give the interest away.",
       "tooltip": "Active trading: full market value. Passive/long-term: 30% proxy rule applies to stocks. Bonds and gold funds: full value.",
       "guidance": {
         "why": "A shareholder owns part of what the company has. Only its cash, stock and money owed to it are Zakatable, not its buildings and machines, so long-term shares count at an estimate of that part. Shares you trade are goods for sale.",
@@ -137,6 +138,10 @@
           {
             "title": "Sheikh Joe Bradford, How to Calculate Your Zakat",
             "url": "https://joebradford.substack.com/p/how-to-calculate-your-zakat"
+          },
+          {
+            "title": "Sheikh Joe Bradford, How We Calculate Zakat on Stocks (incl. REITs)",
+            "url": "https://joebradford.substack.com/p/how-we-calculate-zakat-on-stocks"
           }
         ],
         "basis": "published"
@@ -231,11 +236,15 @@
       "bad_debt_rate": 0,
       "bad_debt_on_recovery": true,
       "description": "Good debts (collectible) are fully zakatable annually. Bad debts are exempt while uncollectible; upon recovery, pay Zakat for one year on receipt (precautionary view) or hold for one lunar year before paying.",
-      "scholarly_basis": "Simple Zakat Guide (3rd ed., pp. 63, 79–82): Collectible loans are treated like cash in hand. For bad debts once actually recovered, no retroactive multi-year Zakat is due—pay for one year upon receipt (precautionary/Maliki option) or wait one lunar year (Hanafi option).",
+      "scholarly_basis": "Simple Zakat Guide (3rd ed., pp. 63, 79–82) & \"20 Questions on Zakat\" (Q6 & Q7, https://joebradford.net/20-questions-on-zakat-a-quick-and-easy-guide-to-understanding-zakat/): Collectible loans are treated like cash in hand. For bad debts once actually recovered, no retroactive multi-year Zakat is due—pay for one year upon receipt (precautionary/Maliki option) or wait one lunar year (Hanafi option).",
       "tooltip": "Good debts (collectible) are fully zakatable. Bad debts are exempt until actually recovered.",
       "guidance": {
         "why": "A loan that will be repaid is like cash in your hand. Money you may never see isn't in your control, so it counts for one year once it is repaid, not for the years before.",
         "sources": [
+          {
+            "title": "Sheikh Joe Bradford, 20 Questions on Zakat (Q6 & Q7: Good & Bad Debts)",
+            "url": "https://joebradford.net/20-questions-on-zakat-a-quick-and-easy-guide-to-understanding-zakat/"
+          },
           {
             "title": "Simple Zakat Guide, 3rd ed., pp. 63, 79–82",
             "url": "https://simplezakatguide.com/"
@@ -250,8 +259,15 @@
       "description": "Trusts are look-through entities. Zakat is due on the underlying assets if the beneficiary has ownership/access. Bradford applies the principle of milk tām: if the grantor or beneficiary retains actual control, Zakat is due.",
       "tooltip": "Trusts are look-through entities. Zakat is due on the underlying assets if the beneficiary has ownership.",
       "guidance": {
-        "why": "Zakat follows ownership. Money in a trust is yours to count if you can still take it out, and not if you have given up control of it.",
-        "basis": "our_reading"
+        "why": "You only pay Zakat on wealth you freely control. Money in a trust that you cannot access until a condition or age is met is not subject to Zakat until it becomes fully accessible to you.",
+        "sources": [
+          {
+            "title": "Sheikh Joe Bradford, Zakat on Retirement Accounts (Principle #1: Trusts & Control, 2024)",
+            "url": "https://joebradford.net/newsletter/zakat-on-retirement-accounts/"
+          }
+        ],
+        "basis": "published",
+        "our_reading": "Sheikh Joe Bradford states the access-and-control principle for trusts; applying it across US revocable, accessible irrevocable, and charitable lead trusts is ZakatFlow's mapping."
       }
     }
   },
@@ -267,10 +283,10 @@
         "living_expenses": "current_due",
         "insurance": "current_due",
         "unpaid_bills": "full",
-        "taxes": "full"
+        "taxes": "current_due"
       },
       "description": "Immediately due rule: Deduct only debts and expenses due right now (1 month of mortgage/rent and living expenses, current installment of student/car loans, due insurance/taxes, and full credit card / unpaid bill balances). Future installments are not deductible.",
-      "scholarly_basis": "Simple Zakat Guide (3rd ed., pp. 96–99) & \"Deducting Debt from Your Zakat Calculation\" (Feb 2026): Only debts a creditor can presently demand reduce zakatable wealth. For monthly mortgages, student loans, and living expenses, deduct only the single payment immediately due—do not project 12 months forward. His step-by-step guides of March 2026 mention twelve months of payments. Asked about it on March 8, 2026, he answered that he will correct the wording: \"The idea is you only deduct the current due payment of a scheduled debt\" (https://joebradford.substack.com/p/how-to-calculate-your-zakat/comments)."
+      "scholarly_basis": "Simple Zakat Guide (3rd ed., pp. 96–99) & \"Deducting Debt from Your Zakat Calculation\" (https://joebradford.net/deducting-debt-from-your-zakat-calculation-what-counts-and-what-doesnt/, March 2026): Only debts and tax payments currently due and demandable reduce zakatable wealth. For monthly mortgages, student loans, and living expenses, deduct only the single payment immediately due—do not project 12 months forward. Asked on March 8, 2026 about a twelve-month wording in his March 4 Substack guide, he confirmed: \"The idea is you only deduct the current due payment of a scheduled debt\" (https://joebradford.substack.com/p/how-to-calculate-your-zakat/comments)."
     },
     "description": "Only immediately due debts and expenses reduce zakatable wealth. Future installments and long-term loan balances are not deductible.",
     "tooltip": "Immediately due only: Deduct current month's mortgage, living expenses, and loan installment, plus credit cards and unpaid bills due now.",
@@ -279,7 +295,7 @@
       "sources": [
         {
           "title": "Sheikh Joe Bradford, Deducting Debt from Your Zakat Calculation",
-          "url": "https://joebradford.substack.com/p/deducting-debt-from-your-zakat-calculation"
+          "url": "https://joebradford.net/deducting-debt-from-your-zakat-calculation-what-counts-and-what-doesnt/"
         },
         {
           "title": "Sheikh Joe Bradford, answer of March 8, 2026",
