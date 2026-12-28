@@ -7,6 +7,8 @@ import type { Inputs, Method, RecordedEstimate, ToolStep } from './types.js';
 // The server reads these settings when it is first imported, so clear them before importing it.
 for (const name of ['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'MCP_GATEWAY_URL', 'MCP_GATEWAY_SECRET']) delete process.env[name];
 const { createMcpServer } = await import('../../src/app.js');
+// Without Supabase there is no key for report links, so use the one of the tests. The links don't open.
+await import('../../src/__tests__/helpers/setup.js');
 const { SessionStore } = await import('../../src/session/store.js');
 
 export interface ToolResult {

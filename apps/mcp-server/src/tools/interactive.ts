@@ -347,7 +347,7 @@ const failure = (text: string) => ({ isError: true, content: [{ type: "text" as 
 export function registerInteractiveTools(server: McpServer) {
     server.registerTool("start_session", {
         title: "Start Session",
-        description: "Start an ephemeral in-memory Zakat session for step-by-step entry. Use this when the user chooses to go step by step. It covers the same assets and deductions as calculate_zakat, each under its own field. Only cash is needed, and everything else is optional. A specific nisab standard is only available in calculate_zakat. Balances expire 30 minutes after the last update.",
+        description: "Start an ephemeral in-memory Zakat session for step-by-step entry. Use this when the user chooses to go step by step. It covers the same assets and deductions as calculate_zakat, each under its own field, except for two details that a session does not take: the growth inside a 529 plan and how many years a recovered debt was owed. Only cash is needed, and everything else is optional. A specific nisab standard is only available in calculate_zakat and create_report_link. Balances expire 30 minutes after the last update.",
         inputSchema: z.strictObject({ madhab: method.optional().describe(`Methodology ID. Defaults to bradford. ${NOT_ENDORSED}`), currency: financialFields.currency }),
         outputSchema: { ...sessionInfo, expiresInMinutes: z.number(), supportedCategories: z.record(category, z.string()) },
         annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false, idempotentHint: false },
@@ -368,7 +368,7 @@ export function registerInteractiveTools(server: McpServer) {
 
     registerAppTool(server, "add_asset", {
         title: "Update guided estimate",
-        description: "Make one change to a temporary Zakat session from start_session, or read it back. operation chooses what happens: add to, set, remove or skip an asset or a debt, reclassify money between categories, change the method, review the balances or finish. Each call returns the balances and a Zakat subtotal. It takes the same assets and debts as calculate_zakat, except for two details that only calculate_zakat accepts: the growth inside a 529 plan and how many years a recovered debt was owed. An amount that may already be part of another balance is returned in handoff and left out of the subtotal until that is settled. finish returns the input for calculate_zakat, or says what is still needed first. Repeating an add adds the amount again.",
+        description: "Make one change to a temporary Zakat session from start_session, or read it back. operation chooses what happens: add to, set, remove or skip an asset or a debt, reclassify money between categories, change the method, review the balances or finish. Each call returns the balances and a Zakat subtotal. It takes the same assets and debts as calculate_zakat, except for two details that a session does not take: the growth inside a 529 plan and how many years a recovered debt was owed. An amount that may already be part of another balance is returned in handoff and left out of the subtotal until that is settled. finish returns the input for calculate_zakat, or says what is still needed first. Repeating an add adds the amount again.",
         inputSchema: sessionInput,
         outputSchema: {
             type: z.literal('session_progress'),

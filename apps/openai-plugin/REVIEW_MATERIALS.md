@@ -93,8 +93,8 @@ The server also counts calls to every tool as daily totals: by tool and assistan
 
 Initial public directory release of the **ZakatFlow** ChatGPT Plugin:
 - Supports 9 Islamic jurisprudence methodologies (`bradford`, `hanafi`, `shafii`, `maliki`, `hanbali`, `amja`, `qaradawi`, `tahir_anwar`, `uk_nzf`).
-- Takes amounts in US dollars or pounds. One calculation uses one currency, and nothing is converted.
-- The UK method (`uk_nzf`) was written by ZakatFlow from guidance that NZF published. NZF has not reviewed or endorsed it.
+- Takes amounts in US dollars or pounds. An estimate uses one currency and converts nothing.
+- The UK method (`uk_nzf`) was written by ZakatFlow from guidance that the National Zakat Foundation (NZF) published. NZF has not reviewed or endorsed it.
 - Exposes 11 well-typed, annotated MCP tools with strict `outputSchema` validation and concise server `instructions`.
 - Bundles the self-contained React `apps/chatgpt-widget` MCP Apps UI (`ZakatResultCard`, `MethodologyComparisonCard`, `SessionProgressCard`, `NisabCard`) with host-aware light/dark theming and least-privilege CSP (`connectDomains: []`, `resourceDomains: []`, `redirect_domains: ["https://zakatflow.org"]`).
 - Guided sessions use bounded server memory and expire 30 minutes after the last edit. Report links hold the balances, encrypted. Anyone with a link can open it for 90 days, so treat links as private.

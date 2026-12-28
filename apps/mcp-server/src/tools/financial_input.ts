@@ -163,6 +163,13 @@ export const INPUT_RULES =
     "Fields for anything the user did not mention, including debts, are optional. Leaving out an amount they did mention makes the result a subtotal. " +
     "Each call stands alone: a follow-up needs every confirmed amount again, with the currency, the method, any nisab choice and the retirement answers. A rejected call leaves the previous estimate valid.";
 
+/** Says that a combined pension was counted like a fund of shares. Other types of fund count at other rates. */
+export function pensionFundNote({ retirement_total, currency }: FinancialInput): string | null {
+    const country = countryOf(currency);
+    if (!retirement_total || !combinedPension(country)) return null;
+    return `The ${formatMoney(retirement_total, currency, { digits: 3 })} in ${country.retirement.name} was treated as a fund of shares, because the type of fund was not given. The pension fields take other types of fund.`;
+}
+
 /** States what an amount was taken to be, in case nobody asked. */
 export function treatmentNotes(input: FinancialInput, passiveRates: number[]): string[] {
     const show = (n: number) => formatMoney(n, input.currency, { digits: 3 });
@@ -175,8 +182,7 @@ export function treatmentNotes(input: FinancialInput, passiveRates: number[]): s
             ? [`The ${show(input.dividends)} in dividends was added to the ${show(input.cash)} in cash. Any part that is also in the cash balance is counted twice until it is taken out of cash.`] : []),
         ...(input.rental_income && input.cash
             ? [`The ${show(input.rental_income)} in rental income was added to the ${show(input.cash)} in cash. Any part that is also in the cash balance is counted twice until it is taken out of cash.`] : []),
-        ...(input.retirement_total && combinedPension(countryOf(input.currency))
-            ? [`The ${show(input.retirement_total)} in ${countryOf(input.currency).retirement.name} was treated as a fund of shares, because the type of fund was not given. The pension fields take other types of fund.`] : []),
+        ...[pensionFundNote(input)].filter((note) => note !== null),
         ...(input.loans ? [`The ${show(input.loans)} in loans was treated as due now. A long-term balance does not belong there.`] : []),
     ];
 }

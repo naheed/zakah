@@ -132,6 +132,15 @@ describe('create_report_link', () => {
         expect(hanafi.text).toContain('It leaves out Pension in share funds (£50,000)');
     });
 
+    it('says when a UK pension was counted like a fund of shares', async () => {
+        const note = 'The £30,000 in UK pensions was treated as a fund of shares';
+        const uk = { madhab: 'uk_nzf', currency: 'GBP' };
+        expect((await ok('create_report_link', { ...uk, retirement: 30000 })).text).toContain(note);
+        const { sessionId } = await session('uk_nzf', { retirement: 30000 }, undefined, 'GBP');
+        expect((await ok('create_report_link', { sessionId })).text).toContain(note);
+        expect((await ok('create_report_link', { ...uk, pension_mixed: 30000 })).text).not.toContain('was treated as');
+    });
+
     it('never guesses the currency or reports a session in another one', async () => {
         expect(await failed({ cash: 20000, madhab: 'uk_nzf' })).toContain('currency is missing');
         expect((await ok('create_report_link', { cash: 20000 })).text).toContain('dollars (USD), assumed');

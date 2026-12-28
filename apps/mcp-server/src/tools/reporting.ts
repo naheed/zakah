@@ -23,7 +23,7 @@ import { DEFAULT_CURRENCY, describeCurrency, findMissingCurrency, formatMoney } 
 import { getMetalPrices } from "../prices.js";
 import { SESSION_ASSET_ORDER, SessionStore, type ZakatSessionState } from "../session/store.js";
 import { breakdownSchema, findUnassessed, unassessedNote } from "./explanation.js";
-import { type FinancialInput, financialFields, findConflict, MADHAB_IDS, retirementAccessNote, toFormData } from "./financial_input.js";
+import { type FinancialInput, financialFields, findConflict, MADHAB_IDS, pensionFundNote, retirementAccessNote, toFormData } from "./financial_input.js";
 import { confirmedInput, progress } from "./interactive.js";
 import { buildReportLink, NO_REPORT_LINK_NOTE, REPORT_LINK_PRIVACY_NOTE } from "./report_link.js";
 import { formatEntry, reviewInputs, reviewSchema } from "./review.js";
@@ -137,6 +137,7 @@ export function registerReportingTools(server: McpServer) {
                 ...(unanswered.length ? [`Not asked: ${unanswered.join(", ")}.`] : []),
                 describeCurrency(input.currency),
                 unassessedNote(name, { unassessed }, input.currency),
+                pensionFundNote(input),
                 retirementAccessNote(input, [selectedMadhab]),
             ].filter((line) => line !== null);
 
