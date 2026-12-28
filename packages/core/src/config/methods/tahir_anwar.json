@@ -2,7 +2,7 @@
   "meta": {
     "id": "tahir-anwar-hanafi",
     "name": "Imam Tahir Anwar (Hanafi)",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official (based on Imam Tahir Anwar teachings)",
     "description": "From talks by Imam Tahir Anwar, with Hanafi sources and our own readings where he has not spoken. The full retirement balance counts at any age, jewelry counts, shares count at market value, and only debts due this month are taken off.",
@@ -16,7 +16,7 @@
       "url": "https://www.youtube.com/watch?v=gORKh7C5_Y0"
     },
     "notes": [
-      "Sources: \"All Things Zakat: From Stocks to Livestock\" (https://www.youtube.com/watch?v=ZNBkJzQ9MPs, loans at about 43:00 to 46:00) and \"Hanafi Fiqh of Zakat\", talks by Imam Tahir Anwar at Zaytuna College.",
+      "Sources: \"All Things Zakat: From Stocks to Livestock\" (2015, https://www.youtube.com/watch?v=ZNBkJzQ9MPs, loans at ~43:00-46:00), \"Hanafi Fiqh of Zakat\" (2021, https://www.youtube.com/watch?v=gORKh7C5_Y0), and \"Give and Grow! Understanding Zakat Today\" (2022, https://www.youtube.com/watch?v=U5Op1Mzi3IQ), talks by Imam Tahir Anwar at Zaytuna College.",
       "thresholds.nisab: our reading. We found no weight published by Imam Tahir Anwar, so this uses the sourced weights of the Hanafi config.",
       "thresholds.nisab.year_rule: see ZAKAT_JURISPRUDENCE.md, section 2.3.",
       "Difference from the Hanafi config: long-term loans take off this month's payment only, not the coming year of payments."
@@ -67,7 +67,7 @@
         "rate": 1,
         "conditions": [],
         "description": "ALL gold and silver jewelry is zakatable in Hanafi fiqh, including jewelry worn for personal adornment. No exemption for worn jewelry.",
-        "scholarly_basis": "The Hanafi school counts jewelry that is worn: Tabyin al-Haqa'iq 1/277 and Fath al-Qadir 2/215, as cited at dorar.net/feqhia/2134. See also Sunan Abu Dawud 1563, on two gold bangles."
+        "scholarly_basis": "The Hanafi school counts jewelry that is worn: Ibn al-Humam, Fath al-Qadir 2/215-216 (https://www.islamweb.net/ar/library/content/23/916/%D9%81%D8%B5%D9%84-%D9%81%D9%8A-%D8%A7%D9%84%D8%B0%D9%87%D8%A8) and Al-Zayla'i, Tabyin al-Haqa'iq 1/277. See also Sunan Abu Dawud 1563 (https://sunnah.com/abudawud:1563), on two gold bangles."
       },
       "description": "All gold and silver — investment or jewelry — is zakatable. Hanafi foundational principle.",
       "tooltip": "ALL gold and silver jewelry is zakatable, including worn jewelry. Hanafi position.",
@@ -75,8 +75,12 @@
         "why": "Gold and silver are money by nature, and making jewelry from them doesn't change that.",
         "sources": [
           {
-            "title": "Al-Zayla'i, Tabyin al-Haqa'iq 1/277, and Ibn al-Humam, Fath al-Qadir 2/215, as cited by Dorar",
-            "url": "https://dorar.net/feqhia/2134"
+            "title": "Ibn al-Humam, Fath al-Qadir 2/215-216 (IslamWeb Library)",
+            "url": "https://www.islamweb.net/ar/library/content/23/916/%D9%81%D8%B5%D9%84-%D9%81%D9%8A-%D8%A7%D9%84%D8%B0%D9%87%D8%A8"
+          },
+          {
+            "title": "Sunan Abu Dawud 1563",
+            "url": "https://sunnah.com/abudawud:1563"
           }
         ],
         "basis": "published"
@@ -91,7 +95,7 @@
         "vested_only": true
       },
       "description": "Cryptocurrency treated as trade goods ('urūḍ al-tijāra) — full market value zakatable.",
-      "scholarly_basis": "Contemporary Hanafi scholars apply the principle of analogical reasoning (qiyās) to classify crypto as either currency or trade goods, both of which are zakatable at full value.",
+      "scholarly_basis": "We found no standalone crypto fatwa published by Imam Tahir Anwar. Contemporary Hanafi authorities — Mufti Faraz Adam (https://darulfiqh.com/research/research-paper-zakat-on-cryptocurrencies/) and AskImam fatwa 39399 (https://askimam.org/public/question_detail/39399) — assess held/traded crypto at full market value.",
       "tooltip": "Crypto treated as trade goods — full market value zakatable.",
       "guidance": {
         "why": "By our reading, crypto has value that people accept and trade, so it counts like money. That includes what you hold in a liquidity pool. Staking rewards count once you can use them.",
@@ -104,7 +108,7 @@
         "rate": 1,
         "treatment": "market_value",
         "description": "100% of market value is zakatable. No proxy reduction — full ownership = full zakatability.",
-        "scholarly_basis": "Classical Hanafi position: stocks represent ownership in company assets. The market value reflects your share of zakatable and non-zakatable assets. Some Hanafi scholars argue for the company's zakatable assets proportion, but the practical implementation uses full market value as it represents what you could sell for today."
+        "scholarly_basis": "Hanafi scholars who do not use a balance-sheet proxy count full market value when company figures are unavailable (e.g., Mufti Muhammad ibn Adam al-Kawthari, https://islamqa.org/hanafi/daruliftaa/8498/zakat-on-shares/). Applying 100% market value to shares and REITs in this preset is ZakatFlow's reading where Imam Tahir Anwar has not published a proxy rate."
       },
       "reits_rate": 1,
       "dividends": {
@@ -143,8 +147,8 @@
     },
     "education_savings": {
       "zakatability": "full",
-      "description": "Count the full balance of a 529 plan. Imam Tahir Anwar names it among the savings plans that Zakat is due on.",
-      "scholarly_basis": "\"All Things Zakat: From Stocks to Livestock\", at about 38:00: Zakat is due on all retirement and savings plans, and his list includes the 529 college savings plan. Taken from automatic captions.",
+      "description": "Count the full balance of a parent-owned 529 plan. Imam Tahir Anwar names 529 plans among zakatable savings plans, while noting that wealth legally belonging to minor children is not subject to Zakat.",
+      "scholarly_basis": "\"All Things Zakat: From Stocks to Livestock\" (https://www.youtube.com/watch?v=ZNBkJzQ9MPs, ~38:00): lists 529 college savings plans as zakatable, while also clarifying that money belonging to minor children has no Zakat obligated on it — matching Hanafi fiqh (Darul Iftaa Chicago fatwa 1452, https://daruliftaa.us/fatwa/1452/).",
       "reference": {
         "authority": "Imam Tahir Anwar, All Things Zakat: From Stocks to Livestock",
         "url": "https://www.youtube.com/watch?v=ZNBkJzQ9MPs"
@@ -182,11 +186,17 @@
       "inventory_rate": 1,
       "fixed_assets_rate": 0,
       "description": "Business Zakat on cash, receivables, and inventory. Fixed assets exempt.",
-      "scholarly_basis": "Classical Hanafi: 'urūḍ al-tijāra (trade goods) are zakatable at market value. Fixed assets (āt al-hirfa) used in production are exempt.",
+      "scholarly_basis": "Classical Hanafi: 'urūḍ al-tijāra (trade goods) are zakatable at market value, while fixed assets (ālāt al-ḥirfa) used in production are exempt. Imam Tahir Anwar teaches business inventory Zakat directly in \"All Things Zakat: From Stocks to Livestock\" (https://www.youtube.com/watch?v=ZNBkJzQ9MPs).",
       "tooltip": "Business Zakat on cash, receivables, and inventory. Fixed assets exempt.",
       "guidance": {
-        "why": "Goods for sale are there to grow in value, so they count with the cash of the business. Equipment is a tool of the work, not something to sell.",
-        "basis": "our_reading"
+        "why": "Goods for sale are there to grow in value, so they count with business cash and receivables. Equipment is a tool of the trade, not something to sell.",
+        "sources": [
+          {
+            "title": "Imam Tahir Anwar, All Things Zakat: From Stocks to Livestock (Business Inventory)",
+            "url": "https://www.youtube.com/watch?v=ZNBkJzQ9MPs"
+          }
+        ],
+        "basis": "published"
       }
     },
     "debts_owed_to_user": {
@@ -194,11 +204,17 @@
       "bad_debt_rate": 0,
       "bad_debt_on_recovery": true,
       "description": "Good debts are zakatable. Bad debts only upon actual recovery.",
-      "scholarly_basis": "Hanafi: Receivable debts (dayn) owed by a solvent debtor are zakatable. Debts owed by an insolvent debtor are not zakatable until recovered.",
+      "scholarly_basis": "Imam Tahir Anwar (\"All Things Zakat: From Stocks to Livestock\", https://www.youtube.com/watch?v=ZNBkJzQ9MPs) teaches that the lender pays Zakat on collectible loans owed to them, while bad debts not expected to be repaid are exempt until recovered (matching Hanafi fiqh: Al-Bahr al-Ra'iq 2/223).",
       "tooltip": "Good debts are zakatable. Bad debts only upon actual recovery.",
       "guidance": {
-        "why": "A loan that will be repaid is as good as money you hold. Money you may never see isn't in your control, so nothing is due for the past years. Once it is repaid, it counts with your other wealth.",
-        "basis": "our_reading"
+        "why": "A loan that will be repaid is as good as money you hold. A bad debt you do not expect back is left out until it is actually repaid.",
+        "sources": [
+          {
+            "title": "Imam Tahir Anwar, All Things Zakat: From Stocks to Livestock (Good & Bad Debts)",
+            "url": "https://www.youtube.com/watch?v=ZNBkJzQ9MPs"
+          }
+        ],
+        "basis": "published"
       }
     },
     "trusts": {

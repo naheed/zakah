@@ -115,7 +115,8 @@ describe('Zakat Calculation Engine', () => {
         it('Calculates correctly for hanbali', () => {
             const data: ZakatFormData = { ...superAhmed, madhab: 'hanbali' };
             const result = calculateZakat(data);
-            expect(result.netZakatableWealth).toBe(265000);
+            // 100k cash + 65k net 401k + 30k (30% proxy on 100k passive stocks) = 195k
+            expect(result.netZakatableWealth).toBe(195000);
         });
     });
 
@@ -176,10 +177,10 @@ describe('Zakat Calculation Engine', () => {
             expect(liabilities).toBe(6000);
         });
 
-        it('should deduct 1 month of living expenses and 12 months of mortgage for Hanafi', () => {
+        it('should deduct 12 months of mortgage and credit cards (but not future living expenses) for Hanafi', () => {
             const liabilities = calculateTotalLiabilities({ ...liabData, madhab: 'hanafi' }, ZAKAT_PRESETS.hanafi);
-            // 2000 (living) + 1000 (CC) + (3000 * 12) (Mortgage) = 39000
-            expect(liabilities).toBe(39000);
+            // 1000 (CC) + (3000 * 12) (Mortgage) = 37000
+            expect(liabilities).toBe(37000);
         });
     });
 });

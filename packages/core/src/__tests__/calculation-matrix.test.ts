@@ -29,6 +29,7 @@ type Madhab = keyof typeof ZAKAT_PRESETS;
 // ---------------------------------------------------------------------------
 const STOCK_RATES: Partial<Record<Madhab, number>> = {
     bradford: 0.30,    // underlying_assets proxy
+    hanbali: 0.30,     // underlying_assets proxy (Saudi/ZATCA & contemporary Hanbali consensus)
     qaradawi: 0.30,    // underlying_assets proxy
     amja: 0.0,         // income_only — passive investments NOT zakatable
     hanafi: 0.25,      // underlying_assets proxy
@@ -234,8 +235,23 @@ describe('Maliki Passive Investment Rate = 0% until sale (upon_sale)', () => {
     });
 });
 
-describe('The other classical methods use 100% market value for passive investments', () => {
-    for (const madhab of ['shafii', 'hanbali', 'tahir_anwar'] as Madhab[]) {
+describe('Hanbali Passive Investment Rate = 30% (underlying_assets) and 0% Rental REITs', () => {
+    it('Hanbali applies 30% proxy to passive stocks and exempts rental REIT property principal', () => {
+        const config = ZAKAT_PRESETS['hanbali'];
+        const data: ZakatFormData = {
+            ...defaultFormData,
+            cashOnHand: 5000,
+            passiveInvestmentsValue: 100000,
+            reitsValue: 40000,
+        };
+        const result = calculateZakat(data, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE, config);
+        // Cash 5000 + Passive 100000*0.30=30000 + Rental REITs 0 = 35000 * 0.025 = 875
+        expect(result.zakatDue).toBe(875);
+    });
+});
+
+describe('The remaining market-value methods use 100% for passive investments', () => {
+    for (const madhab of ['shafii', 'tahir_anwar'] as Madhab[]) {
         it(`${madhab} uses 100% passive investment rate`, () => {
             const config = ZAKAT_PRESETS[madhab];
             const data: ZakatFormData = {

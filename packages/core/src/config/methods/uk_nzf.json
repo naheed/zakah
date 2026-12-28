@@ -2,10 +2,10 @@
   "meta": {
     "id": "uk-nzf-guidance-v1",
     "name": "UK (based on NZF's published guidance)",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "zmcs_version": "1.4.0",
     "author": "ZakatFlow (based on the National Zakat Foundation's published guidance, not reviewed or endorsed by NZF)",
-    "description": "For Zakat in the UK, based on guidance published by the National Zakat Foundation (NZF). Jewelry is counted, long-term shares count at 25%, pensions count by fund type, and up to 12 months of debt repayments are deducted. The rule for trusts is our own reading. NZF has not reviewed or endorsed this version.",
+    "description": "For Zakat in the UK, based on guidance published by the National Zakat Foundation (NZF). Jewelry is counted, long-term shares count at 25%, pensions count by fund type, and up to 12 months of debt repayments are deducted. Staking and liquidity pools follow our own reading. NZF has not reviewed or endorsed this version.",
     "ui_label": "UK (NZF guidance)",
     "ui_summary": "Based on NZF's published guidance. 25% of long-term shares, pensions by type of fund. Jewelry counts.",
     "tier": "official",
@@ -17,10 +17,10 @@
     },
     "notes": [
       "Not an NZF product: ZakatFlow wrote this from guidance that NZF publishes. NZF has not reviewed or endorsed it. Keep that wording wherever the method is described.",
-      "Sources: the NZF guides \"Calculating your Zakat\", \"Calculating missed Zakat\" and \"Business Zakat\" (from https://nzf.org.uk/zakat-calculator/), https://nzf.org.uk/zakat-on-student-loans/, the pages named in each section, and NZF's online calculator, checked with made-up amounts on 25 December 2026.",
-      "Our reading, where NZF gives no rule: US accounts and pensions with no fund type count like an equity fund. Equity REITs count like other long-term shares. Bonds and gold funds outside a pension count in full, like bond pensions and gold. Trusts, staking, liquidity pools and the solar rate follow ZakatFlow's usual treatment.",
-      "assets.investments.fund_rates: NZF counts gold in any form, and its calculator counts all of a bond pension.",
-      "Open question: the Business Zakat guide leaves out money owed for services, but NZF's calculator has one box for money owed and counts all of it. This config follows the guide, so it leaves out only what is entered as owed for services.",
+      "Sources: NZF \"Calculating your Zakat\" (https://nzf.org.uk/wp-content/uploads/2021/03/NZF_Calculating-your-Zakat_A5_P_2021_V1.1.pdf), \"Business Zakat Guide 2025\" (https://nzf.org.uk/wp-content/uploads/2025/02/2025_NZF_Business-Zakat-Guide.pdf), https://nzf.org.uk/zakat-on-student-loans/, the NZF Knowledge Bank pages cited in each section, and NZF's online calculator.",
+      "Our reading, where NZF gives no rule: US accounts and pensions with no fund type count like an equity fund. REITs and property funds outside a pension count at 15%, like property funds in a pension. Bonds and gold funds outside a pension count in full, like bond pensions and gold. Staking, liquidity pools, and the solar rate follow ZakatFlow's usual treatment.",
+      "assets.investments.fund_rates: NZF counts gold in any form, counts all of a bond pension, and uses 15% for Direct Property Funds (while noting pure rental property funds may owe 0%).",
+      "Open question: the 2025 Business Zakat Guide (p. 3) leaves out service receivables and (p. 6) limits long-term business debt deduction to 12 months' non-interest instalments.",
       "liabilities.personal_debt.loans_only_in_hardship and exclude_loan_interest: https://nzf.org.uk/knowledge/payment-of-zakat-deductible-liabilities/"
     ]
   },
@@ -61,7 +61,8 @@
         "why": "Cash counts in full, like the gold and silver coins it replaced.",
         "sources": [
           {
-            "title": "NZF, Calculating your Zakat"
+            "title": "NZF, Calculating your Zakat",
+            "url": "https://nzf.org.uk/wp-content/uploads/2021/03/NZF_Calculating-your-Zakat_A5_P_2021_V1.1.pdf"
           }
         ],
         "basis": "published"
@@ -82,7 +83,8 @@
         "why": "Gold and silver count in any form, so jewelry you wear counts too.",
         "sources": [
           {
-            "title": "NZF, Calculating your Zakat"
+            "title": "NZF, Calculating your Zakat",
+            "url": "https://nzf.org.uk/wp-content/uploads/2021/03/NZF_Calculating-your-Zakat_A5_P_2021_V1.1.pdf"
           }
         ],
         "basis": "published"
@@ -97,16 +99,22 @@
         "vested_only": true
       },
       "description": "Crypto counts at its full market value. NZF does not address staking or liquidity pools, so they follow ZakatFlow's usual treatment.",
-      "scholarly_basis": "NZF, Calculating your Zakat, p. 5.",
+      "scholarly_basis": "NZF, Zakat on Cryptocurrencies (https://nzf.org.uk/knowledge/zakat-on-cryptocurrencies/) and Calculating your Zakat, p. 5: crypto bought to resell and coin currencies (such as Bitcoin) count at full market value. Staking and liquidity pools are not addressed by NZF and follow ZakatFlow's reading.",
       "tooltip": "Crypto counts at its full market value.",
       "guidance": {
         "why": "Crypto is wealth that you own and can sell, so it counts at its value on your Zakat date.",
         "sources": [
           {
-            "title": "NZF, Calculating your Zakat"
+            "title": "NZF, Zakat on Cryptocurrencies",
+            "url": "https://nzf.org.uk/knowledge/zakat-on-cryptocurrencies/"
+          },
+          {
+            "title": "NZF, Calculating your Zakat",
+            "url": "https://nzf.org.uk/wp-content/uploads/2021/03/NZF_Calculating-your-Zakat_A5_P_2021_V1.1.pdf"
           }
         ],
-        "basis": "published"
+        "basis": "published",
+        "our_reading": "NZF's crypto guidance covers spot and traded coins; staking and liquidity-pool treatment follows ZakatFlow's reading."
       }
     },
     "investments": {
@@ -118,16 +126,17 @@
         "scholarly_basis": "NZF, Calculating your Zakat, p. 4, and its page on stocks and shares."
       },
       "fund_rates": {
+        "property": 0.15,
         "fixed_income": 1,
         "gold": 1
       },
-      "reits_rate": 0.25,
+      "reits_rate": 0.15,
       "dividends": {
         "zakatable": true,
         "deduct_purification": true,
         "description": "Dividends you still hold count as cash, after any impermissible part is given away."
       },
-      "description": "Shares bought to resell count in full. Long-term shares count at 25%. NZF gives no rule for bonds outside a pension or for gold funds, so they count in full, like bond pensions and gold. It gives no separate rule for REITs, so they are treated like long-term shares.",
+      "description": "Shares bought to resell count in full. Long-term shares count at 25%. Property funds and REITs count at 15%, NZF's figure for property funds in a pension. Using it outside a pension is ZakatFlow's reading. Bonds and gold funds count in full.",
       "scholarly_basis": "NZF, Zakat on Stocks and Shares.",
       "tooltip": "Shares bought to resell: 100%. Long-term shares: 25%.",
       "guidance": {
@@ -136,9 +145,14 @@
           {
             "title": "NZF, Zakat on Stocks and Shares",
             "url": "https://nzf.org.uk/knowledge/zakat-on-stocks-and-shares/"
+          },
+          {
+            "title": "NZF, Zakat on Pensions (15% Direct Property Fund proxy)",
+            "url": "https://nzf.org.uk/knowledge/pensions/"
           }
         ],
-        "basis": "published"
+        "basis": "published",
+        "our_reading": "NZF gives 15% for property funds inside a pension, and says that a fund with only rental property may owe nothing. Using 15% for REITs and property funds outside a pension is ZakatFlow's reading. So is counting bonds and gold funds outside a pension in full."
       }
     },
     "retirement": {
@@ -194,7 +208,8 @@
         "why": "Property and land bought to sell, or for their price to rise, are trade goods. A rental property is there to earn, so only the rent you still have counts.",
         "sources": [
           {
-            "title": "NZF, Calculating your Zakat"
+            "title": "NZF, Calculating your Zakat",
+            "url": "https://nzf.org.uk/wp-content/uploads/2021/03/NZF_Calculating-your-Zakat_A5_P_2021_V1.1.pdf"
           }
         ],
         "basis": "published"
@@ -206,13 +221,14 @@
       "inventory_rate": 1,
       "fixed_assets_rate": 0,
       "description": "Business cash, stock, raw materials, cash loans and unpaid invoices for goods count in full. Money owed for services does not count until it is paid. Fixed assets do not count.",
-      "scholarly_basis": "NZF, Business Zakat guide.",
+      "scholarly_basis": "NZF, Business Zakat Guide (2025, p. 3, https://nzf.org.uk/wp-content/uploads/2025/02/2025_NZF_Business-Zakat-Guide.pdf): cash, stock, raw materials, and trade receivables for goods count; service receivables and fixed assets do not.",
       "tooltip": "Cash, stock and unpaid invoices for goods count. Fixed assets do not.",
       "guidance": {
         "why": "Cash, goods for sale, raw materials and unpaid invoices for goods are the trading wealth of the business. Money owed for services doesn't count until it is paid, so leave it out.",
         "sources": [
           {
-            "title": "NZF, Business Zakat guide"
+            "title": "NZF, Business Zakat Guide (2025)",
+            "url": "https://nzf.org.uk/wp-content/uploads/2025/02/2025_NZF_Business-Zakat-Guide.pdf"
           }
         ],
         "basis": "published"
@@ -229,7 +245,12 @@
         "why": "A loan that you expect back is as good as money you hold. Unpaid wages, dowry and inheritance aren't in your hands yet, so they count once you receive them.",
         "sources": [
           {
-            "title": "NZF, Calculating your Zakat"
+            "title": "NZF, Debts Owed to You",
+            "url": "https://nzf.org.uk/knowledge/debts-owed-to-you/"
+          },
+          {
+            "title": "NZF, Calculating your Zakat",
+            "url": "https://nzf.org.uk/wp-content/uploads/2021/03/NZF_Calculating-your-Zakat_A5_P_2021_V1.1.pdf"
           }
         ],
         "basis": "published"
@@ -238,11 +259,31 @@
     "trusts": {
       "revocable_rate": 1,
       "irrevocable_rate": 1,
-      "description": "NZF's guides do not address trusts for adults. ZakatFlow's usual treatment applies: a trust you own and can use counts in full.",
-      "tooltip": "A trust you own and can use counts in full.",
+      "description": "NZF distinguishes bare trusts (where the beneficiary has a right to the assets and income, which are zakatable) from non-bare/discretionary trusts (excluded until actually received).",
+      "tooltip": "Bare trusts (where you have full right to the assets) count; other trusts wait until received.",
       "guidance": {
-        "why": "NZF's guides don't cover trusts for adults. We follow the general rule that Zakat follows ownership: a trust counts if you can take the money out.",
-        "basis": "our_reading"
+        "why": "NZF counts assets held under a bare trust (where you have the right to the assets and income) and excludes other trusts until you actually receive the money.",
+        "sources": [
+          {
+            "title": "NZF, Debts Owed to You (Bare Trusts vs. Other Trusts)",
+            "url": "https://nzf.org.uk/knowledge/debts-owed-to-you/"
+          },
+          {
+            "title": "NZF, Deductible Liabilities",
+            "url": "https://nzf.org.uk/knowledge/payment-of-zakat-deductible-liabilities/"
+          }
+        ],
+        "basis": "published",
+        "our_reading": "NZF's published guidance covers UK Bare Trusts; applying that principle to US revocable, accessible irrevocable, and charitable lead trusts is ZakatFlow's mapping."
+      }
+    },
+    "education_savings": {
+      "zakatability": "deferred_upon_access",
+      "description": "UK Child Trust Funds and Junior ISAs legally owned by a minor child are exempt until the child reaches puberty (bulugh), in one of the views that NZF gives. In the other view, a child's wealth counts too.",
+      "scholarly_basis": "NZF UK, Is Zakat due on a Child Trust Fund? (https://nzf.org.uk/knowledge/is-zakat-due-on-a-child-trust-fund/) and Calculating your Zakat (pp. 4-5).",
+      "reference": {
+        "authority": "NZF UK, Is Zakat due on a Child Trust Fund?",
+        "url": "https://nzf.org.uk/knowledge/is-zakat-due-on-a-child-trust-fund/"
       }
     }
   },

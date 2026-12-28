@@ -29,6 +29,15 @@ export function InvestmentsStep(props: AssetStepProps) {
   const config = ZAKAT_PRESETS[data.madhab] ?? DEFAULT_CONFIG;
   const why = getFiqhExplanations(config);
   const { rate } = config.assets.investments.passive_investments;
+  const reitsRate = config.assets.investments.reits_rate;
+  const reitsWhy = {
+    title: "REITs",
+    explanation: reitsRate === 0
+      ? "Under this methodology, rental property funds (Equity REITs) are exempt on their property principal—only the dividends you still hold count. Avoid Mortgage REITs (interest-based)."
+      : reitsRate === 1
+        ? "Under this methodology, 100% of Equity REIT market value is zakatable. Avoid Mortgage REITs (interest-based)."
+        : `Under this methodology, ${Math.round(reitsRate * 100)}% of Equity REIT market value is zakatable as an estimate of underlying zakatable assets. Avoid Mortgage REITs (interest-based).`,
+  };
   // The first explanation is about 30%. Methods that count all or none explain it under the title.
   const sharesWhy = rate === 0.3
     ? { title: why.passiveInvestments.title, explanation: `${why.passiveInvestments.explanation} ${why.thirtyPercentRule.explanation}` }
@@ -76,7 +85,8 @@ export function InvestmentsStep(props: AssetStepProps) {
             field: "reitsValue",
             label: "Property funds (REITs)",
             help: "Only funds that own property. Funds that lend money for mortgages (mortgage REITs) earn interest and should be avoided.",
-            why: { title: "REITs", explanation: "Equity REITs are zakatable like stocks. Avoid Mortgage REITs (interest-based)." },
+            why: reitsWhy,
+            testId: "reits-value-input",
           },
           {
             field: "dividends",

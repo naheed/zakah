@@ -28,12 +28,12 @@ afterAll(() => mcp.close());
 
 describe('Ahmed example through calculate_zakat', () => {
     it.each([
-        ['hanafi', {}, 347500, 32000, 7887.5],
+        ['hanafi', {}, 347500, 29000, 7962.5],
         ['shafii', {}, 450000, 0, 11250],
         ['bradford', {}, 155000, 10000, 3625],
         ['bradford', { over_59_half: true }, 215000, 10000, 5125],
         ['amja', {}, 230000, 10000, 5500],
-        ['qaradawi', { rental_income: 24000 }, 299000, 32000, 8475],
+        ['qaradawi', { rental_income: 24000 }, 299000, 29000, 8550],
     ])('%s %o', async (madhab, changes, totalAssets, totalLiabilities, zakatDue) => {
         const { structuredContent } = await mcp.call('calculate_zakat', { ...AHMED, madhab, ...changes });
         expect(structuredContent).toMatchObject({ methodologyId: madhab, totalAssets, totalLiabilities });

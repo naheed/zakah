@@ -285,7 +285,7 @@ describe('3. Cryptocurrency - All Types', () => {
 
 describe('4. Investments - Madhab Differences ⭐', () => {
 
-    it('Passive stocks: Bradford 30%, Hanafi 25%, Maliki 0% until sale, others 100%', () => {
+    it('Passive stocks: Bradford & Hanbali 30%, Hanafi 25%, Maliki 0% until sale, Shafi\'i 100%', () => {
         const baseData = {
             ...defaultFormData,
             passiveInvestmentsValue: 20000,
@@ -295,9 +295,9 @@ describe('4. Investments - Madhab Differences ⭐', () => {
         const bradfordResult = calculateZakat({ ...baseData, madhab: 'bradford' }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
         expect(bradfordResult.zakatDue).toBe(150); // $6K * 2.5%
 
-        for (const [madhab, due] of [['hanafi', 125], ['shafii', 500], ['maliki', 0], ['hanbali', 500]] as [Madhab, number][]) {
+        for (const [madhab, due] of [['hanafi', 125], ['shafii', 500], ['maliki', 0], ['hanbali', 150]] as [Madhab, number][]) {
             const result = calculateZakat({ ...baseData, madhab }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
-            expect(result.zakatDue).toBe(due); // $5K, $20K, $0 and $20K * 2.5%
+            expect(result.zakatDue).toBe(due); // $5K, $20K, $0 and $6K * 2.5%
         }
     });
 
@@ -319,7 +319,7 @@ describe('4. Investments - Madhab Differences ⭐', () => {
         expect(result.zakatDue).toBe(75);
     });
 
-    it('REITs: same share as passive stocks', () => {
+    it('REITs: Hanafi, Hanbali & Maliki 0% on rental property principal; Bradford 30%; Shafi\'i 100%', () => {
         const baseData = {
             ...defaultFormData,
             reitsValue: 10000,
@@ -328,9 +328,9 @@ describe('4. Investments - Madhab Differences ⭐', () => {
         const bradfordResult = calculateZakat({ ...baseData, madhab: 'bradford' }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
         expect(bradfordResult.zakatDue).toBe(75); // $3K * 2.5%
 
-        for (const [madhab, due] of [['hanafi', 62.5], ['shafii', 250], ['maliki', 0], ['hanbali', 250]] as [Madhab, number][]) {
+        for (const [madhab, due] of [['hanafi', 0], ['shafii', 250], ['maliki', 0], ['hanbali', 0]] as [Madhab, number][]) {
             const result = calculateZakat({ ...baseData, madhab }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
-            expect(result.zakatDue).toBe(due); // $2.5K, $10K, $0 and $10K * 2.5%
+            expect(result.zakatDue).toBe(due); // $0, $10K, $0 and $0 * 2.5%
         }
     });
 
@@ -754,7 +754,7 @@ describe('11. Liabilities - Madhab Differences ⭐', () => {
         expect(shafiiResult.zakatDue).toBe(750); // $30K * 2.5%
     });
 
-    it('Living expenses: current month for Bradford, Hanafi and Al-Qaradawi', () => {
+    it('Living expenses: current month for Bradford, none for Hanafi, Maliki and Al-Qaradawi', () => {
         const bradfordResult = calculateZakat({
             ...defaultFormData,
             madhab: 'bradford',
@@ -772,8 +772,18 @@ describe('11. Liabilities - Madhab Differences ⭐', () => {
             monthlyLivingExpenses: 1000,
         }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
 
-        // Hanafi: ($15K - $1K) * 2.5% = $350
-        expect(hanafiResult.zakatDue).toBe(350);
+        // Hanafi: future living expenses not deducted ($15K * 2.5% = $375)
+        expect(hanafiResult.zakatDue).toBe(375);
+
+        const malikiResult = calculateZakat({
+            ...defaultFormData,
+            madhab: 'maliki',
+            cashOnHand: 50000,
+            monthlyLivingExpenses: 1000,
+        }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
+
+        // Maliki: future living expenses not deducted ($50K * 2.5% = $1,250)
+        expect(malikiResult.zakatDue).toBe(1250);
 
         const qaradawiResult = calculateZakat({
             ...defaultFormData,
@@ -782,8 +792,8 @@ describe('11. Liabilities - Madhab Differences ⭐', () => {
             monthlyLivingExpenses: 1000,
         }, SILVER_PRICE_PER_OUNCE, GOLD_PRICE_PER_OUNCE);
 
-        // Al-Qaradawi: ($50K - $1K) * 2.5% = $1,225
-        expect(qaradawiResult.zakatDue).toBe(1225);
+        // Al-Qaradawi: future living expenses not deducted from year-end savings ($50K * 2.5% = $1,250)
+        expect(qaradawiResult.zakatDue).toBe(1250);
     });
 
     it('Unpaid bills: Immediate debt', () => {

@@ -66,10 +66,10 @@ export const MASTER_MATRIX: AhmedMatrixCase[] = [
         expected: {
             // Assets: Cash(100k) + Jewelry(10k) + Retirement(200k) + Stocks(150k * 0.25 = 37.5k) = 347,500
             totalAssets: 347500,
-            // Liabilities: CC(5k) + 12mo Mort(24k) + 1mo Living(3k) = 32,000
-            totalLiabilities: 32000,
-            netZakatableWealth: 315500,
-            zakatDue: 315500 * 0.025, // 7887.50
+            // Liabilities: CC(5k) + 12mo Mort(24k) = 29,000 (future living expenses not deducted)
+            totalLiabilities: 29000,
+            netZakatableWealth: 318500,
+            zakatDue: 318500 * 0.025, // 7962.50
             breakdown: { jewelry: 10000, retirement: 200000, investments: 37500 }
         }
     },
@@ -153,9 +153,11 @@ export const MASTER_MATRIX: AhmedMatrixCase[] = [
         },
         expected: {
             totalAssets: 299000,
-            totalLiabilities: 32000,
-            netZakatableWealth: 267000,
-            zakatDue: 8475
+            // Liabilities: CC(5k) + 12mo Mort(24k) = 29,000 (future living expenses not deducted)
+            totalLiabilities: 29000,
+            netZakatableWealth: 270000,
+            // Standard pool: (270,000 - 24,000) * 0.025 = 6,150; Rental pool: 24,000 * 0.10 = 2,400 -> 8,550
+            zakatDue: 8550
         }
     }
 ];

@@ -62,7 +62,7 @@ export const financialFields = {
     stocks: z.number().nonnegative().optional().describe(`Value of stocks, index funds, ETFs, mutual funds, or other equity investments HELD LONG TERM. Bonds and bond funds belong in bonds, and funds that hold gold in gold_value. Unspecified stocks or investments may belong here, in active_trading or partly in each. Only the user knows which. This is the most common investment type. Subject to methodology-specific rates (e.g., Bradford ${percent(getPassiveRate(ZAKAT_PRESETS.bradford))}, Hanafi ${percent(getPassiveRate(ZAKAT_PRESETS.hanafi))}).`),
     bonds: z.number().nonnegative().optional().describe("Principal of bonds, Treasuries and bond funds, without the interest. 100% zakatable, unlike stocks. An amount counted here is not also in stocks."),
     active_trading: z.number().nonnegative().optional().describe("Value of day-trading portfolios or short-term speculative investments. 100% zakatable. An amount counted here is not also in stocks."),
-    reits: z.number().nonnegative().optional().describe("Value of equity REIT investments (avoid mortgage REITs). Treated like passive stock investments."),
+    reits: z.number().nonnegative().optional().describe("Value of equity REIT investments (avoid mortgage REITs). Each methodology has its own share for REITs."),
     dividends: z.number().nonnegative().optional().describe("Dividends received and still held. They are added to cash, so cash must exclude any amount entered here. May require purification if from non-halal sources."),
 
     // ─── Retirement ──────────────────────────────────────────
