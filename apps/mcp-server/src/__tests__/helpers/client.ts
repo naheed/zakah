@@ -12,6 +12,8 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { defaultFormData, type ZakatFormData } from '@zakatflow/core';
 import { createMcpServer } from '../../app.js';
+import { currencyOfMethod } from '../../currency.js';
+import { MADHAB_IDS } from '../../tools/financial_input.js';
 import { linkKey } from './link_key.js';
 
 export type ToolArgs = Record<string, unknown>;
@@ -43,3 +45,12 @@ export function readReportLink(link: string) {
 
 /** The form the website fills in from a report link. */
 export const openReportLink = (link: string): ZakatFormData => ({ ...defaultFormData, ...readReportLink(link) });
+
+/** The currency a person with this method or this account would use. Pounds have to be named, and dollars are assumed. */
+export const currencyArgs = (method: string, field = ''): { currency?: string } => {
+    const currency = field.startsWith('pension_') ? 'GBP' : currencyOfMethod(method);
+    return currency === 'USD' ? {} : { currency };
+};
+
+/** Every method, in groups that compare_madhabs takes. */
+export const METHOD_GROUPS = [MADHAB_IDS.slice(0, 3), MADHAB_IDS.slice(3, 6), MADHAB_IDS.slice(6)];

@@ -21,7 +21,8 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { ZAKAT_PRESETS, calculateNisab, DEFAULT_METHOD, getOurReadings } from "@zakatflow/core";
 import { nisabDetails, nisabDetailsSchema } from './nisab_details.js';
-import { describePrices, getMetalPrices } from "../prices.js";
+import { CURRENCIES, CURRENCY_LIST, currencyOfMethod, formatMoney } from "../currency.js";
+import { describePrices, getMetalPrices, metalPricesSchema } from "../prices.js";
 import { MADHAB_IDS } from "./financial_input.js";
 
 
@@ -104,9 +105,10 @@ export function registerDiscoveryTools(server: McpServer) {
         "get_nisab_info",
         {
             title: "Get Nisab Info",
-            description: "Get the default Nisab threshold in USD for a specific Zakat methodology, including the gold or silver standard and gram requirement.",
+            description: "Get the default Nisab threshold, in the currency asked for, for a specific Zakat methodology, including the gold or silver standard and gram requirement.",
             inputSchema: z.strictObject({
                 methodology_id: z.string().optional().describe("ID of the methodology to check. Defaults to 'bradford'."),
+                currency: z.enum(CURRENCIES).optional().describe(`Currency of the threshold: ${CURRENCY_LIST}. When omitted, a method made for one country uses that country's currency, and the others use USD.`),
             }),
             outputSchema: {
                 type: z.literal("nisab_info"),
@@ -116,11 +118,8 @@ export function registerDiscoveryTools(server: McpServer) {
                 standard: z.enum(["silver", "gold"]),
                 nisabValue: z.number(),
                 gramsRequired: z.number(),
-                metalPrices: z.object({
-                    gold: z.number(),
-                    silver: z.number(),
-                    asOf: z.string().nullable(),
-                }),
+                metalPrices: metalPricesSchema,
+                currency: z.string().describe('ISO 4217 code of every amount in this result.'),
             },
             annotations: {
                 readOnlyHint: true,
@@ -134,11 +133,11 @@ export function registerDiscoveryTools(server: McpServer) {
                 "openai/toolInvocation/invoked": "Nisab threshold retrieved",
             },
         },
-        async ({ methodology_id }) => {
+        async ({ methodology_id, currency: requestedCurrency }) => {
             const requestedId = methodology_id ? methodology_id.trim().toLowerCase() : DEFAULT_METHOD;
             const methodologyId = MADHAB_IDS.find((id) => id === requestedId);
             const preset = methodologyId && ZAKAT_PRESETS[methodologyId];
-            if (!preset) {
+            if (!methodologyId || !preset) {
                 return {
                     isError: true,
                     content: [{
@@ -150,7 +149,8 @@ export function registerDiscoveryTools(server: McpServer) {
 
             const { default_standard: standard, gold_only_standard: goldOnly } = preset.thresholds.nisab;
 
-            const prices = await getMetalPrices();
+            const currency = requestedCurrency ?? currencyOfMethod(methodologyId);
+            const prices = await getMetalPrices(currency);
             const nisabValue = calculateNisab(
                 prices.silver,
                 prices.gold,
@@ -165,7 +165,7 @@ export function registerDiscoveryTools(server: McpServer) {
                     type: "text" as const,
                     text: `Nisab Information for ${preset.meta.name}:
 - Standard: ${standard.toUpperCase()}
-- Threshold: $${nisabValue.toFixed(2)} USD
+- Threshold: ${formatMoney(nisabValue, currency, { fixed: true })} ${currency}
 - Grams Required: ${details.gramsRequired}g${goldOnly && goldOnly !== standard ? `\n- When gold is the only wealth that counts: the ${goldOnly} standard, ${preset.thresholds.nisab[`${goldOnly}_grams`]}g` : ''}
 - Market Data: ${describePrices(prices)}`,
                 }],
@@ -178,6 +178,7 @@ export function registerDiscoveryTools(server: McpServer) {
                     nisabValue,
                     gramsRequired: details.gramsRequired,
                     metalPrices: prices,
+                    currency,
                 },
             };
         }

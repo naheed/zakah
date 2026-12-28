@@ -18,6 +18,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { GRAMS_PER_OUNCE } from "@zakatflow/core";
+import { CURRENCIES, CURRENCY_LIST, DEFAULT_CURRENCY, formatMoney } from "../currency.js";
 import { describePrices, getMetalPrices, perGram } from "../prices.js";
 
 export function registerMarketTools(server: McpServer) {
@@ -25,9 +26,9 @@ export function registerMarketTools(server: McpServer) {
         "get_market_prices",
         {
             title: "Get Market Prices",
-            description: "Get the current gold and silver spot prices in USD used for ZakatFlow Nisab threshold calculations.",
+            description: `Get the current gold and silver spot prices used for ZakatFlow Nisab threshold calculations, in ${CURRENCY_LIST}.`,
             inputSchema: z.strictObject({
-                currency: z.string().default("USD").describe("Currency to return prices in (currently only USD is supported)."),
+                currency: z.string().default(DEFAULT_CURRENCY).describe(`Currency to return prices in: ${CURRENCY_LIST}. Any other currency returns USD prices, and the result says so.`),
             }),
             outputSchema: {
                 goldPerOunce: z.number(),
@@ -50,21 +51,21 @@ export function registerMarketTools(server: McpServer) {
             },
         },
         async ({ currency }) => {
-            const prices = await getMetalPrices();
+            const requested = (currency || DEFAULT_CURRENCY).trim().toUpperCase();
+            const supported = CURRENCIES.includes(requested);
+            const used = supported ? requested : DEFAULT_CURRENCY;
+            const prices = await getMetalPrices(used);
             const goldPerGram = perGram(prices.gold);
             const silverPerGram = perGram(prices.silver);
-            const normalizedCurrency = (currency || "USD").trim().toUpperCase();
-            const currencyNote = normalizedCurrency !== "USD"
-                ? `\nNote: ${normalizedCurrency} conversion is not yet supported; returning USD prices.`
-                : "";
+            const currencyNote = supported ? "" : `\nNote: ZakatFlow has no prices in ${requested}. These are in ${used}, not converted.`;
 
             return {
                 content: [
                     {
                         type: "text" as const,
                         text: `Metal prices used for Nisab: ${describePrices(prices)}
-Gold: $${goldPerGram.toFixed(2)}/gram
-Silver: $${silverPerGram.toFixed(2)}/gram
+Gold: ${formatMoney(goldPerGram, used, { fixed: true })}/gram
+Silver: ${formatMoney(silverPerGram, used, { fixed: true })}/gram
 Grams per Ounce: ${GRAMS_PER_OUNCE}${currencyNote}`,
                     },
                 ],
@@ -75,7 +76,7 @@ Grams per Ounce: ${GRAMS_PER_OUNCE}${currencyNote}`,
                     silverPerGram,
                     gramsPerOunce: GRAMS_PER_OUNCE,
                     asOf: prices.asOf,
-                    currency: "USD",
+                    currency: used,
                 },
             };
         }

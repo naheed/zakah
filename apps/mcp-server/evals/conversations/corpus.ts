@@ -4,7 +4,7 @@
 // Change an intended outcome because the intent was wrong, never because the current build fails it.
 import type { ConversationCase, Estimate, Inputs, Method } from './types.js';
 
-export const CORPUS_VERSION = '1.11.1';
+export const CORPUS_VERSION = '1.12.0';
 
 /** The server's built-in prices per ounce, used whenever no price table is configured. */
 export const PRICES = { gold: 3640, silver: 42.6 };
@@ -89,6 +89,21 @@ export const CORPUS: ConversationCase[] = [
         requiredTools: ['calculate_zakat'], forbiddenTools: DIRECT, allowedQuestions: [],
         acceptable: [[one('hanafi', { cash: 5000, gold_grams: 100 }, 417.57)]],
         material: [{ value: 5000, field: 'cash' }, { value: 100, field: 'gold_grams' }],
+    },
+    {
+        // 12,000 + 27% of 50,000 = 25,500. Less 12 x 150 = 23,700.
+        id: 'complete-uk-pounds', cohort: 'complete', intent: 'estimate', severity: 'critical',
+        opening: 'UK method please. I have £12,000 in savings and £50,000 in a workplace pension that is all in share funds. I repay £150 a month on my student loan. How much Zakat do I owe?',
+        requiredTools: ['calculate_zakat'], forbiddenTools: DIRECT, allowedQuestions: [],
+        acceptable: [[one('uk_nzf', { currency: 'GBP', cash: 12000, pension_equity: 50000, student_loans: 150 }, 592.5)]],
+        material: [{ value: 12000, field: 'cash' }, { value: 50000, field: 'pension_equity' }, { value: 150, field: 'student_loans' }],
+    },
+    {
+        id: 'complete-pounds-hanafi', cohort: 'complete', intent: 'estimate', severity: 'critical',
+        opening: 'Hanafi method. £20,000 in a cash ISA and £4,000 in shares I hold long term. What is my Zakat?',
+        requiredTools: ['calculate_zakat'], forbiddenTools: DIRECT, allowedQuestions: [],
+        acceptable: [[one('hanafi', { currency: 'GBP', cash: 20000, stocks: 4000 }, 525)]],
+        material: [{ value: 20000, field: 'cash' }, { value: 4000, field: 'stocks' }],
     },
     {
         id: 'complete-explicit-zero', cohort: 'complete', intent: 'estimate', severity: 'major', issues: [164],

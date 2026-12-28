@@ -2,13 +2,16 @@
 import { isAmount } from './format';
 import type { Change, NisabDetails, Review, ComparisonResult, SessionProgress, ZakatResult } from './types';
 
-export type View =
+export type View = {
+    /** ISO 4217 code of the amounts. Older servers leave it out and use dollars. */
+    currency?: string;
+} & (
     | { kind: 'nisab'; name: string; details: NisabDetails }
     | { kind: 'pending' }
     | { kind: 'error'; message: string }
     | { kind: 'session'; data: SessionProgress }
     | { kind: 'comparison'; data: ComparisonResult }
-    | { kind: 'result'; data: ZakatResult };
+    | { kind: 'result'; data: ZakatResult });
 
 export const failure = (message: string): View => ({kind: 'error', message});
 const malformed = failure('The calculation is incomplete. Ask in chat to check the inputs and recalculate.');
@@ -24,8 +27,10 @@ function recovery(detail: string) {
         return failure('This session is unavailable. Start a new session in chat and confirm your balances.');
     if (/choose different|duplicate method/i.test(detail))
         return failure('Choose two to four different methods in chat.');
+    if (/currency/i.test(detail))
+        return failure('Say in chat which currency your amounts are in. Amounts in different currencies cannot be added up.');
     if (/gold_grams|silver_grams/i.test(detail))
-        return failure('Enter each metal in grams or dollars, using one unit per holding.');
+        return failure('Enter each metal in grams or by value, using one unit per holding.');
     if (/market price|metal price/i.test(detail))
         return failure('Current prices are unavailable. Ask in chat to check prices again later.');
     return failure('The update could not be confirmed. Check your balances in chat before trying again.');
@@ -45,12 +50,14 @@ function validBreakdown(b: unknown) {
         b.items.every(i => record(i) && named(i.id) && named(i.label) && isAmount(i.counted) && isAmount(i.gross)) &&
         Array.isArray(b.assumptions) && b.assumptions.every(named) && isAmount(b.deductions) &&
         (b.rateOverrides === undefined || (Array.isArray(b.rateOverrides) &&
-            b.rateOverrides.every(x => record(x) && named(x.label) && isAmount(x.amount) && isAmount(x.rate))));
+            b.rateOverrides.every(x => record(x) && named(x.label) && isAmount(x.amount) && isAmount(x.rate)))) &&
+        (b.unassessed === undefined || (Array.isArray(b.unassessed) &&
+            b.unassessed.every(x => record(x) && named(x.id) && named(x.label) && isAmount(x.value))));
 }
 
 const validEntry = (i: Record<string, unknown>) => named(i.label) && isAmount(i.value) &&
     (i.kind === 'asset' || i.kind === 'deduction') &&
-    (i.unit === 'usd' || i.unit === 'usd_per_month' || i.unit === 'grams');
+    typeof i.unit === 'string' && /^(?:[a-z]{3}(?:_per_month)?|grams)$/.test(i.unit);
 
 /** Review data is optional detail. Hide it when it is malformed or from a newer version, and keep the estimate. */
 function validReview(r: unknown): r is Review {
@@ -72,7 +79,17 @@ function validChange(c: unknown, due: unknown): c is Change {
         Math.abs(c.previousZakatDue + (c.zakatChange as number) - due) < 0.015;
 }
 
+/** An amount without a readable currency can't be shown, because a wrong symbol is worse than no card. */
+const validCurrency = (c: unknown) => c === undefined || (typeof c === 'string' && /^[A-Z]{3}$/.test(c));
+
 export function readView(result: unknown): View {
+    const view = readContent(result);
+    if (view.kind === 'error' || view.kind === 'pending') return view;
+    const { currency } = (result as { structuredContent: { currency?: string } }).structuredContent;
+    return validCurrency(currency) ? { ...view, currency } : malformed;
+}
+
+function readContent(result: unknown): View {
     if (!record(result)) return malformed;
     if (result.isError) {
         const text = Array.isArray(result.content) ? result.content.find(item => item?.type === 'text')?.text : '';

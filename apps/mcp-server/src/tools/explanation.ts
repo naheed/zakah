@@ -1,8 +1,9 @@
 /* Copyright (C) 2026 ZakatFlow · AGPL-3.0-or-later */
 import { z } from 'zod';
+import { countryOf, formatMoney } from '../currency.js';
 import {
-    calculateRateOverrides, getEducationCountry, getIncomeTaxRate, getRetirementAge, isFirstAccessAssessment, ZAKAT_PRESETS,
-    type AssetItem, type ZakatCalculationResult, type ZakatFormData,
+    calculateRateOverrides, getAccounts, getEducationCountry, getIncomeTaxRate, getRetirementAge, isFirstAccessAssessment, ZAKAT_PRESETS,
+    type AssetItem, type Country, type ZakatCalculationResult, type ZakatFormData,
 } from '@zakatflow/core';
 import { retirementAccessNote, type FinancialInput } from './financial_input.js';
 
@@ -17,6 +18,8 @@ export const breakdownSchema = z.object({
         label: z.string(), amount: z.number(), rate: z.number(),
     })).optional(),
     assumptions: z.array(z.string()),
+    unassessed: z.array(z.object({ id: z.string(), label: z.string(), value: z.number() })).optional()
+        .describe("Amounts this method has no rule for. They are left out of every total, so the estimate is a subtotal."),
 });
 
 export const differenceSchema = z.object({
@@ -48,16 +51,25 @@ const ASSET_IDS = new Map<string, keyof FinancialInput>([
     ['Irrevocable Trust (Accessible)', 'irrevocable_trust'], ['Irrevocable Trust', 'irrevocable_trust'],
     ['Property for Sale (Flipping)', 'real_estate_for_sale'], ['Land Banking / Appreciation', 'land_banking'],
     ['Rental Income', 'rental_income'], ['Cash & Receivables', 'business_cash'],
-    ['Inventory', 'business_inventory'], ['Collectible Loans', 'good_debt_owed'],
+    ['Inventory', 'business_inventory'], ['Service Receivables', 'business_service_receivables'],
+    ['Equity Pension', 'pension_equity'], ['Shariah Pension', 'pension_shariah'], ['Property Pension', 'pension_property'],
+    ['Mixed Assets Pension', 'pension_mixed'], ['Bond Pension', 'pension_fixed_income'], ['Collectible Loans', 'good_debt_owed'],
     ['Recovered Bad Debt', 'bad_debt_recovered'], ['Illiquid Assets', 'illiquid_assets'],
     ['Livestock', 'livestock'],
 ]);
 const LABELS: Partial<Record<keyof FinancialInput, string>> = {
     cash: 'Cash', stocks: 'Passive stocks', gold_jewelry: 'Gold jewelry', silver_jewelry: 'Silver jewelry',
     crypto: 'Cryptocurrency', retirement_total: 'Retirement balance', active_trading: 'Active trading', bonds: 'Bonds and bond funds',
+    pension_equity: 'Pension in share funds', pension_shariah: 'Pension in Shariah funds', pension_property: 'Pension in property funds',
+    pension_mixed: 'Pension in mixed funds', pension_fixed_income: 'Pension in bond funds', business_service_receivables: 'Business receivables for services',
     loans: 'Debts due now', unpaid_bills: 'Unpaid bills', monthly_mortgage: 'Mortgage payment',
     student_loans: 'Student loan payments', plan_529_balance: '529 plan', property_tax: 'Property tax', living_expenses: 'Living expenses',
 };
+/** The name in results of the account that retirement_total stands for. */
+function findCombinedName(country: Country): string | undefined {
+    const [account] = getAccounts(country, 'locked', 'fund_pension');
+    return account?.kind === 'fund_pension' ? 'Equity Pension' : account?.name;
+}
 const ASSET_NAMES = new Map([...ASSET_IDS].map(([name, id]) => [id, name]));
 /** One name per category, so entered and counted amounts always read the same. */
 export const categoryLabel = (id: keyof FinancialInput) => LABELS[id] ?? ASSET_NAMES.get(id) ?? id;
@@ -71,8 +83,8 @@ export function pastYearsNote(input: FinancialInput, data: ZakatFormData, { past
     const earlierYears = (input.bad_debt_years ?? 1) - 1;
     if (pastYears) {
         const { years, zakat } = pastYears;
-        const amount = (cents(zakat) / 100).toLocaleString('en-US', { minimumFractionDigits: 2 });
-        return `${meta.name}: Zakat due includes $${amount} for ${years === 1 ? '1 earlier year' : `${years} earlier years`} that the repaid debt was owed.${years < earlierYears ? BELOW_NISAB : ''}`;
+        const amount = formatMoney(cents(zakat) / 100, input.currency, { fixed: true });
+        return `${meta.name}: Zakat due includes ${amount} for ${years === 1 ? '1 earlier year' : `${years} earlier years`} that the repaid debt was owed.${years < earlierYears ? BELOW_NISAB : ''}`;
     }
     if (isAboveNisab && input.bad_debt_recovered && earlierYears > 0 && assets.debts_owed_to_user.bad_debt_past_years) {
         return `${meta.name}: The repaid debt was counted for one year.${BELOW_NISAB}`;
@@ -104,9 +116,11 @@ export function explainResult(
 ): Breakdown {
     const items: Breakdown['items'] = [];
     let complete = true;
+    // One combined balance is in the country's main account, under that account's name.
+    const combined = input.retirement_total ? findCombinedName(countryOf(input.currency)) : undefined;
+    const nameToId = (name: string) => name === combined ? 'retirement_total' : ASSET_IDS.get(name);
     const append = (asset: AssetItem, exempt = false) => {
-        const key = ASSET_IDS.get(asset.name);
-        const id = key === 'four_oh_one_k' && input.retirement_total ? 'retirement_total' : key;
+        const id = nameToId(asset.name);
         const counted = exempt ? 0 : asset.zakatableAmount;
         if (!id || counted === undefined || items.some(item => item.id === id)) {
             complete = false;
@@ -123,9 +137,15 @@ export function explainResult(
     const counted = items.reduce((sum, item) => sum + item.counted, 0);
     const reconciled = complete && cents(counted) === cents(result.totalAssets)
         && cents(Math.max(0, counted - result.totalLiabilities)) === cents(result.netZakatableWealth);
+    const unassessed = (result.unassessedAssets ?? []).map(({ name, value }) => {
+        const id = nameToId(name);
+        return { id: id ?? name, label: id ? categoryLabel(id) : name, value };
+    });
     const preset = ZAKAT_PRESETS[data.madhab];
     const overrides = calculateRateOverrides(data, preset);
     const assumptions: string[] = [];
+    const leftOut = unassessedNote(preset.meta.name, { unassessed } as Breakdown, input.currency);
+    if (leftOut) assumptions.push(leftOut);
     if (retirementAccessNote(input, [data.madhab])) assumptions.push('Retirement calculation assumes you are under 59½.');
     if (input.gold_grams && input.gold_karat === undefined) assumptions.push('Gold by weight is valued as pure (24 karat).');
     const isFirstAccess = isFirstAccessAssessment(data, preset);
@@ -147,7 +167,15 @@ export function explainResult(
         rate: overrides.length ? null : result.zakatRate,
         ...(overrides.length ? { rateOverrides: overrides } : {}),
         assumptions,
+        ...(unassessed.length ? { unassessed } : {}),
     };
+}
+
+/** Says that an estimate is only a subtotal, and what it leaves out. */
+export function unassessedNote(name: string, { unassessed }: Breakdown, currency?: string): string | null {
+    if (!unassessed?.length) return null;
+    const list = unassessed.map(({ label, value }) => `${label} (${formatMoney(value, currency)})`).join(', ');
+    return `${name}: This is a subtotal, not the full Zakat. It leaves out ${list}, because this method has no rule for it.`;
 }
 
 type Row = { methodologyId: string } & Partial<Pick<ZakatCalculationResult,

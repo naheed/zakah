@@ -1,5 +1,5 @@
 // AGPL-3.0-or-later
-import { money } from '../format';
+import { useMoney } from '../format';
 import type { NisabDetails } from '../types';
 
 export function PriceDate({ details }: { details?: NisabDetails }) {
@@ -18,6 +18,7 @@ export function Basis({ details }: { details?: NisabDetails }) {
 }
 
 export function NisabCard({ name, details }: {name: string; details: NisabDetails}) {
+    const { money } = useMoney();
     return <section className="zf-card">
         <h2>{name} nisab</h2>
         <p className="text-3xl font-semibold my-2">{money(details.nisabValue)}</p>

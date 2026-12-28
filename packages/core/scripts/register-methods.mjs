@@ -51,13 +51,15 @@ ${Object.entries(products).map(([product, methods]) => `    ${product}: ${list(m
 }
 
 export function generateCountries(files = listFiles('countries/'), { countries } = readJson('releases.json')) {
-    const { default: defaultCountry, website } = countries;
+    const { default: defaultCountry, website, chat_apps: chatApps = [] } = countries;
     if (new Set(website).size !== website.length) throw new Error('releases.json lists a country twice');
     if (!website.includes(defaultCountry)) throw new Error(`releases.json has the default country "${defaultCountry}", but does not offer it`);
     for (const id of website) {
         if (!/^[a-z]{2}$/.test(id)) throw new Error(`"${id}" can't be a country's id. Use its two-letter ISO 3166 code in lowercase`);
         if (!files.includes(id)) throw new Error(`releases.json lists "${id}", but there is no countries/${id}.json`);
     }
+    // The engine only knows the website's countries, and a report from a chat app opens there
+    for (const id of chatApps) if (!website.includes(id)) throw new Error(`releases.json offers "${id}" in the chat apps, but not on the website`);
     // Some codes, such as "in" and "do", are reserved words
     return `// Written by scripts/register-methods.mjs from countries/*.json and releases.json. ${NOTE}
 ${website.map(id => `import country_${id} from './countries/${id}.json';`).join('\n')}
@@ -67,6 +69,9 @@ export const COUNTRY_FILES: unknown[] = [${website.map(id => `country_${id}`).jo
 
 /** The country for people who have not chosen one */
 export const DEFAULT_COUNTRY_FILE: unknown = country_${defaultCountry};
+
+/** The countries whose currency and accounts the chat apps take, by ISO 3166 code */
+export const CHAT_APP_COUNTRIES: string[] = ${list(chatApps.map(id => id.toUpperCase()))};
 `;
 }
 

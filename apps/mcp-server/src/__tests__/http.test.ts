@@ -34,7 +34,7 @@ beforeAll(async () => {
         execFileSync('npm', ['run', 'build'], { cwd: WIDGET_DIR, stdio: 'pipe' });
         resetWidgetHtmlCache();
     }
-    server = createApp().listen(0);
+    server = createApp({ rateLimitPerMinute: 1000 }).listen(0);
     await new Promise((resolve) => server.once('listening', resolve));
     baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 }, 30_000);
@@ -471,7 +471,7 @@ describe('Streamable HTTP server', () => {
             methodologies: { id: string }[];
         };
         const ids = listed.methodologies.map((m) => m.id);
-        expect(ids).toHaveLength(8);
+        expect(ids).toHaveLength(9);
 
         for (const id of ids) {
             const res = await client.callTool({ name: 'get_agent_protocol', arguments: { methodology_id: id } });
@@ -482,7 +482,7 @@ describe('Streamable HTTP server', () => {
             expect(text(res)).not.toMatch(/agent_persona|You are a/i);
 
             // Every listed ID must work in the calculator
-            const calc = await client.callTool({ name: 'calculate_zakat', arguments: { cash: 50000, madhab: id } });
+            const calc = await client.callTool({ name: 'calculate_zakat', arguments: { cash: 50000, currency: 'USD', madhab: id } });
             expect(calc.isError, id).toBeFalsy();
         }
 

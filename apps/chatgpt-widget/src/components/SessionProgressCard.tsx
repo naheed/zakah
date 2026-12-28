@@ -1,7 +1,8 @@
 // AGPL-3.0-or-later
 import { Actions, type FollowUp } from './Actions';
 import { ChangeSummary } from './ChangeSummary';
-import { isAmount, money } from '../format';
+import { isAmount, useMoney } from '../format';
+import { isMonthly } from '../types';
 import type { SessionProgress, SessionAsset } from '../types';
 
 type Category = SessionAsset['type'];
@@ -12,7 +13,9 @@ const categories = {
 
 // Names for amounts that are not counted yet, where a plain reading of the calculate_zakat field would be wrong.
 const outsideLabels: Record<string,string> = {
-    four_oh_one_k: '401(k)', traditional_ira: 'Traditional IRA', hsa_balance: 'HSA', plan_529_balance: '529 plan', reits: 'REITs',
+    four_oh_one_k: '401(k)', traditional_ira: 'Traditional IRA', hsa_balance: 'HSA', plan_529_balance: '529 plan',
+    pension_equity: 'Pension in shares', pension_shariah: 'Shariah pension', pension_property: 'Property pension', pension_mixed: 'Mixed pension', pension_fixed_income: 'Bond pension',
+    reits: 'REITs',
     roth_ira_contributions: 'Roth IRA contributions', roth_ira_earnings: 'Roth IRA earnings',
     gold_grams: 'Gold by weight', silver_grams: 'Silver by weight',
 };
@@ -22,6 +25,7 @@ const outsideLabel = (field: string) =>
 const grams = (weight: number) => `${weight.toLocaleString()} g`;
 
 export function SessionProgressCard({ session, send }: {session: SessionProgress; send?: FollowUp}) {
+    const { money } = useMoney();
     const totals = {cash:0, gold:0, silver:0, stocks:0, retirement:0, loans:0};
     if (session.balances) Object.assign(totals, session.balances);
     else for (const { type, amount } of session.assets) totals[type] += amount;
@@ -45,7 +49,7 @@ export function SessionProgressCard({ session, send }: {session: SessionProgress
                 ))}
                 {details.map(({ field, label, kind, value, unit }) => (
                     <div className="zf-pair" key={field}>
-                        <dt>{label}{unit === 'usd_per_month' && ', per month'}</dt>
+                        <dt>{label}{isMonthly(unit) && ', per month'}</dt>
                         <dd>{kind === 'deduction' && '−'}{unit === 'grams' ? grams(value) : money(value)}</dd>
                     </div>
                 ))}
