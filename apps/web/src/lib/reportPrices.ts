@@ -38,6 +38,16 @@ interface SavedReport {
 export const priceSourceOf = ({ prices, updated_at }: Pick<SavedReport, 'prices' | 'updated_at'>): PriceSource | undefined =>
     prices ?? (updated_at ? { day: new Date(updated_at).toISOString().slice(0, 10) } : undefined); // Prices are stored under the UTC day
 
+const isPrice = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value > 0;
+
+/** The prices in a report link, or undefined to use today's. Older links have none. */
+export function readReportPrices(input: unknown): ReportPrices | undefined {
+    const { gold, silver, currency, asOf } = (input ?? {}) as Partial<Record<keyof ReportPrices, unknown>>;
+    if (!isPrice(gold) || !isPrice(silver) || typeof currency !== 'string') return undefined;
+    if (typeof asOf !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(asOf) || Number.isNaN(Date.parse(asOf))) return undefined;
+    return { gold, silver, currency, asOf };
+}
+
 /** Whether two calculations have the same amounts and choices. A missing field counts as its default. */
 export function hasSameAnswers(a: ZakatFormData, b: ZakatFormData) {
     const normalize = (value: unknown): unknown => value && typeof value === 'object' && !Array.isArray(value)

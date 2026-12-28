@@ -16,7 +16,7 @@ export function registerDeleteData(server: McpServer) {
         "delete_my_data",
         {
             title: "Delete My Data",
-            description: "Permanently delete all your ZakatFlow data associated with your ChatGPT account. This removes your user record and all saved calculation sessions. Anonymized analytics (rounded totals with no identifying information) are retained as disclosed in our Privacy Policy §4a.3. This action is IRREVERSIBLE.",
+            description: "Permanently delete all your ZakatFlow data associated with your ChatGPT account. This removes your user record and all saved calculation sessions. Anonymized analytics (rounded totals with no identifying information) are retained as disclosed in our Privacy Policy §5.3. This action is IRREVERSIBLE.",
             inputSchema: z.strictObject({
                 chatgpt_user_id: z.string().describe("Your ChatGPT user ID (provided by OpenAI). Ask the user to confirm their identity before proceeding."),
                 confirm: z.boolean().describe("Must be true to execute deletion. Set to false to preview what would be deleted without actually deleting."),
@@ -51,7 +51,7 @@ export function registerDeleteData(server: McpServer) {
                     return {
                         content: [{
                             type: "text" as const,
-                            text: `📋 **Data Deletion Preview** (no data was deleted)\n\nConfirming deletion for ChatGPT user ID "${chatgpt_user_id}" will permanently remove:\n- **1 user record** (if present)\n- **All saved calculation sessions** associated with that account\n\nTo proceed with permanent deletion, call this tool again with \`confirm: true\`.\n\n⚠️ This action is irreversible. Anonymized analytics (rounded totals) will be retained per our Privacy Policy §4a.3 as they contain no personally identifiable information.`,
+                            text: `📋 **Data Deletion Preview** (no data was deleted)\n\nConfirming deletion for ChatGPT user ID "${chatgpt_user_id}" will permanently remove:\n- **1 user record** (if present)\n- **All saved calculation sessions** associated with that account\n\nTo proceed with permanent deletion, call this tool again with \`confirm: true\`.\n\n⚠️ This action is irreversible. Anonymized analytics (rounded totals) will be retained per our Privacy Policy §5.3 as they contain no personally identifiable information.`,
                         }],
                     };
                 }
@@ -64,7 +64,7 @@ export function registerDeleteData(server: McpServer) {
                     return {
                         content: [{
                             type: "text" as const,
-                            text: `✅ **Data Deletion Complete**\n\nThe following data has been permanently deleted:\n- **1 user record** for ChatGPT user "${chatgpt_user_id}"\n\nAnonymized aggregate analytics (rounded asset/Zakat totals with no identifying information) are retained per our Privacy Policy §4a.3.\n\nIf you use ZakatFlow again through ChatGPT, a new user record will be created automatically.`,
+                            text: `✅ **Data Deletion Complete**\n\nThe following data has been permanently deleted:\n- **1 user record** for ChatGPT user "${chatgpt_user_id}"\n\nAnonymized aggregate analytics (rounded asset/Zakat totals with no identifying information) are retained per our Privacy Policy §5.3.\n\nIf you use ZakatFlow again through ChatGPT, a new user record will be created automatically.`,
                         }],
                     };
                 }

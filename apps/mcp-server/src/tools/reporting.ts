@@ -119,12 +119,13 @@ export function registerReportingTools(server: McpServer) {
             const problem = findConflict(input, "retirement") ?? findMissingCurrency(input, madhab || session ? [selectedMadhab] : []);
             if (problem) return failure(problem);
 
-            const prices = await getMetalPrices(input.currency);
+            // The prices behind the total that the session last returned
+            const prices = session?.prices ?? await getMetalPrices(input.currency);
             const formData = toFormData(input, prices, selectedMadhab, nisab_standard);
             const result = calculateZakat(formData, prices.silver, prices.gold);
             if (!Number.isFinite(result.zakatDue)) return failure("Check the amounts before making a link.");
 
-            const link = await buildReportLink(formData);
+            const link = await buildReportLink(formData, prices);
             if (!link) return failure(NO_REPORT_LINK_NOTE);
 
             const { name } = ZAKAT_PRESETS[selectedMadhab].meta;
