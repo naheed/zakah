@@ -39,7 +39,7 @@ When required, produce strategic documents in one of two formats:
 2. **Author Strategic Artifacts**:
    - Depending on the scope, update the canonical Master PRD ([`docs/PRDs/ZAKATFLOW_PRD.md`](../../docs/PRDs/ZAKATFLOW_PRD.md)) or author/update a linked sub-PRD under `docs/PRDs/`.
 3. **Scope the Requirement & Bug Triaging**:
-   - Break down the approved strategy into actionable chunks in `task.md`.
+   - Break down the approved strategy into actionable GitHub Issues.
    - Define exact Google Analytics events and custom backend DB metrics to track KPI impact for the new feature launch.
    - **Bug Reporting:** Always file actionable bug reports directly as **GitHub Issues**. Do *not* create `.md` bug report files in the repository to avoid codebase bloat.
      - **CRITICAL:** When using the `gh issue create` command, **DO NOT** pass multiline strings directly to the `--body` flag (this causes Bash parsing errors). You MUST write the issue body to a temporary file (e.g., `cat << 'EOF' > /tmp/issue.md`) and use the `--body-file` flag.
@@ -55,7 +55,7 @@ When required, produce strategic documents in one of two formats:
 ---
 
 ## Sandbox & Artifacts
-- **Read/Write Scope**: `BACKLOG.md`, `changelog/`, `task.md`, `docs/PRDs/` (for strategy docs only, NOT bug reports), standalone Markdown vision docs, GitHub Issues.
+- **Read/Write Scope**: `changelog/`, `docs/PRDs/` (for strategy docs only, NOT bug reports), standalone Markdown vision docs, GitHub Issues.
 - **Read-Only References**: All `apps/` and `packages/` source (to understand architecture but never modify).
 - **Handoff Artifact**: When your phase completes, write a structured summary to `.agents/active_handoff.md` detailing:
   1. Accomplishments (with file paths + line numbers)

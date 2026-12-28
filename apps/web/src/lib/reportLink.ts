@@ -12,6 +12,7 @@
 import { readFormData, type ZakatFormData } from '@zakatflow/core';
 import { supabase } from '@/integrations/supabase/runtimeClient';
 import { importSymmetricKey } from '@/lib/encryption';
+import { readReportPrices, type ReportPrices } from '@/lib/reportPrices';
 
 declare global {
     interface Window {
@@ -29,7 +30,7 @@ export interface LinkRef {
 }
 
 export type LinkProblem = 'damaged' | 'expired' | 'off' | 'unreachable';
-export type OpenedLink = { report: Partial<ZakatFormData>; ref: LinkRef } | { problem: LinkProblem };
+export type OpenedLink = { report: Partial<ZakatFormData>; prices?: ReportPrices; ref: LinkRef } | { problem: LinkProblem };
 
 const DAMAGED: OpenedLink = { problem: 'damaged' };
 const TIMEOUT_MS = 15_000;
@@ -54,7 +55,8 @@ async function open(link: string): Promise<OpenedLink> {
         const key = await importSymmetricKey(data.key);
         // Every link has its own key, used once, so the IV is always zero
         const json = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(12) }, key, toBytes(encrypted));
-        return { report: readFormData(JSON.parse(new TextDecoder().decode(json))), ref: { day, point, lastDay: data.lastDay } };
+        const contents = JSON.parse(new TextDecoder().decode(json));
+        return { report: readFormData(contents), prices: readReportPrices(contents.prices), ref: { day, point, lastDay: data.lastDay } };
     } catch {
         return DAMAGED;
     }

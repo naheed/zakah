@@ -1,8 +1,6 @@
 # Contributing to ZakatFlow
 
-Thank you for considering a contribution to ZakatFlow. Every improvement — whether a UI fix, a new MCP tool, or a scholarly methodology preset — helps Muslims calculate their Zakat with greater precision and confidence.
-
-*Last updated: December 24, 2026 (v0.33.0)*
+Thank you for helping. A clear bug report, a corrected source, a better sentence and a new feature all help Muslims to calculate their Zakat correctly.
 
 ---
 
@@ -12,6 +10,7 @@ Thank you for considering a contribution to ZakatFlow. Every improvement — whe
 - [Getting Started](#getting-started)
 - [Rules & Standards Index](#rules--standards-index)
 - [Contributing a Methodology Preset (ZMCS)](#contributing-a-methodology-preset-zmcs)
+- [Pictures and the Sample Report](#pictures-and-the-sample-report)
 - [Pull Request Process & Local Testing Principle](#pull-request-process--local-testing-principle)
 - [Community](#community)
 
@@ -19,7 +18,7 @@ Thank you for considering a contribution to ZakatFlow. Every improvement — whe
 
 ## Three Ways to Contribute
 
-ZakatFlow is organized as a monorepo with three primary contribution tracks (`apps/web`, `apps/mcp-server`, and `packages/core`, alongside `apps/chatgpt-widget` and `apps/openai-plugin` for AI integrations).
+Most work is in one of three parts of the repository. The chat cards (`apps/chatgpt-widget`) and the ChatGPT plugin package (`apps/openai-plugin`) belong to Track 2.
 
 ### Track 1: Web Application (`apps/web`)
 Build features that users interact with directly on [zakatflow.org](https://zakatflow.org).
@@ -61,13 +60,13 @@ You need Node.js 22.12 or later.
    npm install
    ```
 
-2. **Configure environment:**
+2. **Set up the environment.** You need this only for signing in, reading statements and linking banks. The calculator works without it.
    ```bash
    cp apps/web/.env.example .env
    # Edit with Supabase credentials
    ```
 
-3. **Apply database migrations:**
+3. **Create the database** in your own Supabase project, if you did step 2:
    ```bash
    cd apps/web
    supabase link --project-ref YOUR_PROJECT_ID
@@ -84,7 +83,7 @@ You need Node.js 22.12 or later.
 
 ## Rules & Standards Index
 
-To prevent documentation bloat and ensure precise AI Agent orchestration, all technical rules are modularized. **You must review the relevant rules before submitting a PR:**
+Read the rules for the part that you change:
 
 - **Build Constraints:** [Monorepo Contract](apps/web/docs/rules/monorepo.md) (Read before adding `package.json` dependencies)
 - **UI & Accessibility:** [React Style Guide](apps/web/docs/rules/react-style.md)
@@ -96,21 +95,38 @@ To prevent documentation bloat and ensure precise AI Agent orchestration, all te
 
 ## Contributing a Methodology Preset (ZMCS)
 
-1. **Copy an existing method** from `packages/core/src/config/methods/`. It is a JSON file.
-2. **Customize all fields** citing authoritative sources (e.g. fatwas, institutions).
-3. **Add it to the release list** in `packages/core/src/config/releases.json` and rebuild `@zakatflow/core` (`npm --workspace=packages/core run build`).
-4. **Run the compliance test suite:** `npm --workspace=apps/web run test -- src/lib/__tests__/zmcs_compliance.test.ts`
-5. **Submit a pull request** with the tag `fiqh: add [methodology-name] preset`.
+A methodology is a JSON file, so you don't change the calculator. In short:
+
+1. **Copy an existing method** in `packages/core/src/config/methods/`.
+2. **Set every rule** from the scholar's or the organization's own sources, and cite them. Say in `meta.follows` whose rulings it follows, and in `our_reading` what no source settles.
+3. **Add it to the release list**, `packages/core/src/config/releases.json`. Build the core package, and commit `methods.generated.ts`, which the build writes.
+4. **Add the expected amounts** to `packages/core/src/__tests__/methodologyRulebook.ts`, from the rulings and not from your config.
+5. **Run the tests** with `npm test`.
+6. **Open a pull request** with a title such as `fiqh: add [name] methodology`.
+
+[Contributing a methodology](apps/web/docs/CONTRIBUTING_METHODOLOGY.md) explains each step.
+
+---
+
+## Pictures and the Sample Report
+
+The pictures in [`docs/images`](docs/images) come from the running product, so don't edit them by hand. If you change a page or a card that they show, make them again:
+
+1. **Website and sample PDF:** Run `npm run build`, and then `npm run preview -- --port 4173`. In another terminal, run `npm --workspace=apps/web run capture:docs`.
+2. **Chat cards:** Run `node apps/mcp-server/scripts/capture-listing-screenshots.mjs docs/images <mcp-url> --docs`. If you use the live server, these estimates are added to its usage totals.
+3. **Look at each picture**, and check that its description in the document is still true.
+
+Use only the example amounts in the scripts, never real balances.
 
 ---
 
 ## Pull Request Process & Local Testing Principle
 
-Before opening a pull request, you **MUST** mathematically guarantee that the Lovable cloud build will succeed by running verification in your local environment. 
+Lovable builds the website from the root of the repository. Run these checks on your computer before you open a pull request, so that the build does not fail there.
 
 1. **Create a feature branch** from `main` (`git checkout -b feature/your-feature-name`).
 2. Make changes following the relevant indices linked above.
-3. **Execute the Local Testing Verifications:**
+3. **Run the checks:**
    ```bash
    # 1. Verify the unit tests of every package (build the calculator first: the ChatGPT connector uses the built copy)
    npm run build --workspace=packages/core
@@ -119,14 +135,14 @@ Before opening a pull request, you **MUST** mathematically guarantee that the Lo
    # 2. Verify the browser and accessibility tests
    (cd apps/web && npx playwright test --project=chromium)
    
-   # 3. Verify Lovable Cloud Build (MUST be run from the repository root)
+   # 3. Build the website, from the root of the repository
    npm run build
    ```
-   *Never push your branch if the root `npm run build` fails.*
+   Don't push if `npm run build` fails.
    The `Tests` workflow repeats these checks on every pull request.
 4. **Describe the change** in a new file in [`changelog/`](changelog/README.md). Don't edit `CHANGELOG.md`.
 5. Push and open a pull request on GitHub using Conventional Commits (`feat:`, `fix:`, `docs:`, `fiqh:`).
-6. Ensure a Senior Tech Lead stringently reviews the AES-256-GCM architecture implications and test coverage.
+6. If you changed encryption, sign-in or bank connections, say so in the description. The maintainer reviews those parts closely.
 
 ---
 

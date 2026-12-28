@@ -17,7 +17,7 @@
 
 import { ArticleLayout } from "@/components/layout/ArticleLayout";
 import { Bullets, Labelled, Part, Section, TextLink } from "@/components/layout/ArticleParts";
-import { MethodGroups, OurReadings } from "@/components/zakat/MethodGroups";
+import { MethodGroups } from "@/components/zakat/MethodGroups";
 
 const SECTIONS = [
     { id: "intro", title: "The four schools" },
@@ -114,11 +114,8 @@ export default function Jurisprudence() {
 
             <Section id="contemporary" title="Today's assets" intro="The classical books don't mention these, so scholars today apply the principles to them.">
                 <MethodGroups title="Retirement accounts" rule="retirement" />
-                <OurReadings section="assets.retirement" />
                 <MethodGroups title="Long-term shares and funds" rule="shares" />
-                <OurReadings section="assets.investments" />
                 <MethodGroups title="Crypto in a liquidity pool" rule="liquidity-pools" />
-                <OurReadings section="assets.crypto" />
                 <p>Coins that are used as money, such as Bitcoin, count at their full value with every method.</p>
             </Section>
         </ArticleLayout>

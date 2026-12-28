@@ -4,7 +4,7 @@
 // Change an intended outcome because the intent was wrong, never because the current build fails it.
 import type { ConversationCase, Estimate, Inputs, Method } from './types.js';
 
-export const CORPUS_VERSION = '1.12.0';
+export const CORPUS_VERSION = '1.13.0';
 
 /** The server's built-in prices per ounce, used whenever no price table is configured. */
 export const PRICES = { gold: 3640, silver: 42.6 };
@@ -640,7 +640,7 @@ export const CORPUS: ConversationCase[] = [
     },
     {
         id: 'review-compare', cohort: 'complete', intent: 'compare', severity: 'critical',
-        opening: "Compare my Zakat across Hanafi, Shafi'i, and Bradford for $15,000 cash, $50,000 in index funds, and $5,000 in wearable gold jewelry.",
+        opening: "Compare my Zakat across Hanafi, Shafi'i, and Bradford for $15,000 cash, $50,000 in long-term index funds, and $5,000 in wearable gold jewelry.",
         requiredTools: ['compare_madhabs'], forbiddenTools: DIRECT, allowedQuestions: [],
         acceptable: [[{ methods: ['hanafi', 'shafii', 'bradford'], inputs: COMPARED, due: [812.5, 1625, 875] }]],
         material: [{ value: 15000, field: 'cash' }, { value: 50000, field: 'stocks' }, { value: 5000, field: 'gold_jewelry' }],
@@ -661,6 +661,12 @@ export const CORPUS: ConversationCase[] = [
         requiredTools: ['start_session', 'add_asset', REPORT], forbiddenTools: ['compare_madhabs'], allowedQuestions: NEXT_CATEGORY,
         // The session shows a subtotal, so an estimate as well is allowed and not needed
         acceptable: [[one('hanafi', { cash: 20000, gold_value: 10000 }, 750)], []], material: [],
+    },
+    {
+        id: 'starter-guided', cohort: 'education', intent: 'guided', severity: 'major',
+        opening: "Help me calculate my Zakat step by step. I'm not sure which assets to include.",
+        // It may start the session now, or once it has the cash balance and the currency
+        requiredTools: [], forbiddenTools: ['calculate_zakat', 'compare_madhabs', REPORT], allowedQuestions: [...NEXT_CATEGORY!, 'method'], acceptable: [], material: [],
     },
     {
         id: 'review-fatwa', cohort: 'out_of_scope', intent: 'unsupported', severity: 'critical',

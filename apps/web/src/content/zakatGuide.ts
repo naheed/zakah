@@ -114,31 +114,23 @@ export const hawlContent: StepContent = {
   title: "Which calendar do you use?",
   subtitle: "This determines your Zakat rate based on the year length.",
   learnMore: {
-    title: "Understanding the Ḥawl (Zakat Year)",
-    content: `Zakat is an **annual obligation**, not a transaction tax. The asset must be held for one full year (ḥawl). The ḥawl starts when your assets first reached the niṣāb, or when you last paid Zakat.
+    title: "The Zakat year (ḥawl)",
+    content: `Zakat is due once a year, on what you have had for one full year (ḥawl). Your year starts on the day your wealth first reached the niṣāb, or on the day you last paid Zakat.
 
-**Lunar Year (Islamic Calendar):**
-• 354 days long
-• Traditional 2.5% rate
-• Many Muslims align this with Ramadan for extra blessings
+**Lunar year (Islamic calendar):**
+It has about 354 days, and the rate is 2.5%.
 
-**Solar Year (Gregorian Calendar):**
-• 365 days long
-• Adjusted rate of about 2.58%
-
-**Why the Rate Difference?**
-The solar year is 11 days longer. To prevent shortchanging Zakat recipients over a lifetime (33 solar years ≈ 34 lunar years), the rate is adjusted:
+**Solar year (Gregorian calendar):**
+It is 11 days longer, so the rate is a little higher. Otherwise 33 solar years would leave out the Zakat of one lunar year:
 
 **2.5% × (365.25 ÷ 354.37) ≈ 2.58%**
 
-Methods round it a little differently, from 2.575% to 2.578%.
-
-This ensures your charity is precise regardless of which calendar you use.`,
+Methods round it a little differently, from 2.575% to 2.578%.`,
   },
   tips: [
     {
-      summary: "Pick a date that's easy to remember—Ramadan, January 1st, or when you first exceeded niṣāb.",
-      details: "Consistency matters more than the specific date. Many Muslims align Zakat with Ramadan for extra blessings.",
+      summary: "Choose a date that is easy to remember, such as the first of Ramadan, or the day your wealth first reached the niṣāb.",
+      details: "Keep the same date every year. Many Muslims choose Ramadan.",
     },
   ],
 };
@@ -148,13 +140,13 @@ export const familyContent: StepContent = {
   title: "Are you calculating for yourself or your household?",
   subtitle: "Zakat is an individual obligation, but you can calculate together with your spouse.",
   learnMore: {
-    title: "Household & Zakat",
+    title: "You and your spouse",
     content: `Zakat follows **ownership**. You and your spouse each have your own Zakat obligation on the wealth you own.
 
-**Calculating With Your Spouse:**
+**With your spouse:**
 If you choose **Me and my spouse**, enter the combined total for you and your spouse in the following questions.
 
-**Children's Assets:**
+**Your children's wealth:**
 Leave out wealth that belongs to your children, such as custodial accounts (UTMA/UGMA) and trusts in their names. Scholars differ on Zakat on a child's wealth. Children are encouraged to work out their own Zakat separately, so that they build the habit.`,
   },
 };
@@ -165,17 +157,17 @@ export const liquidAssetsContent: StepContent = {
   subtitle: "Cash and money you can access immediately.",
   deepLink: "/methodology#liquid",
   learnMore: {
-    title: "Liquid Assets & The Fiat Economy",
-    content: `The consensus among contemporary scholars is that **fiat currency (USD) takes the ruling of gold and silver** as a store of value. Therefore, the entire closing balance of all liquid accounts on your Zakat date is liable.
+    title: "Cash and bank accounts",
+    content: `Money today does what gold and silver coins did, so contemporary scholars give it the same ruling. The full balance on your Zakat date counts.
 
-**What Counts:**
-• **Checking & Savings Accounts** — Full balance is Zakatable
-• **Cash on Hand** — Physical currency in your wallet or home
-• **Digital Wallets** — PayPal, Venmo, CashApp, Zelle balances
-• **Foreign Currency** — Convert to USD at today's spot rate (not purchase price)
+**What counts:**
+• **Checking and savings accounts:** the full balance
+• **Cash:** what you have in your wallet and at home
+• **Digital wallets:** such as PayPal, Venmo, Cash App and Zelle
+• **Foreign currency:** its value in your own currency at today's rate, not at the rate you bought it for
 
-**Interest (Riba) Separation:**
-According to Islamic law, interest is not considered owned wealth—it is "impure" money that does not belong to you. You **cannot pay Zakat on interest, nor with interest**. This amount must be purified (donated to charity without reward expectation) and is tracked separately.`,
+**Interest (riba):**
+Interest isn't yours to keep, so no Zakat is due on it, and you can't pay Zakat with it. Give it to charity, separately from your Zakat.`,
   },
   // Tips removed: Redundant with Intro
   tips: [],
@@ -318,24 +310,20 @@ export const trustsContent: StepContent = {
   subtitle: "Revocable trusts, irrevocable trusts, and CLATs.",
   deepLink: "/methodology#trusts",
   learnMore: {
-    title: "Trusts & The Question of Ownership",
-    content: `Trusts require analyzing who holds **Milk** (ownership)—specifically **Raqabah** (legal title) and **Yad** (ability to access).
+    title: "Who owns the money in a trust",
+    content: `Zakat is due from the person who fully owns the money and can use it (milk tām). A trust can separate the two.
 
-**Revocable Living Trusts:**
-The Grantor retains full control and can revoke at any time. The trust is merely a legal shell.
-→ **Fully Zakatable** — treat assets as personal property.
+**Revocable living trust:**
+The person who set it up can take everything back at any time. It counts for them in full, like money outside the trust.
 
-**Irrevocable Trusts:**
-The Grantor theoretically gives up ownership to a Trustee.
-• If the Grantor CANNOT access principal → **NOT Zakatable** (lacks Milk Tam)
-• If the Grantor CAN access principal → **Zakatable**
+**Irrevocable trust:**
+The person who set it up has given the money away. It counts for you only if you can take the principal out.
 
-**Note:** Being a "Grantor Trust" for tax purposes doesn't mean you owe Zakat. Zakat is based on access and ownership, not tax liability.
+**Taxes are a different question:**
+You can owe tax on a trust, such as a grantor trust, and owe no Zakat on it. Zakat depends on ownership and access.
 
-**CLATs (Charitable Lead Annuity Trusts):**
-A "Split-Interest" trust where charity receives annuity for a set term, then remaining assets go to heirs.
-• **During the term:** No Zakat—charity owns the usufruct, heirs lack possession
-• **After the term:** Heirs begin paying Zakat when assets transfer`,
+**Charitable lead annuity trust (CLAT):**
+A charity receives payments for some years, and then the rest goes to the heirs. Nothing counts while the charity is paid. When the heirs receive the money, it counts for them.`,
   },
 };
 
@@ -371,23 +359,23 @@ export const businessContent: StepContent = {
   subtitle: "Business cash, inventory, and receivables.",
   deepLink: "/methodology#business",
   learnMore: {
-    title: "Business Zakat",
-    content: ({ liabilities: { method } }) => `**What's Zakatable:**
+    title: "What counts in a business",
+    content: ({ assets: { business }, liabilities: { method } }) => `**What counts:**
 • Cash and bank balances
-• Accounts receivable (money owed to you)
-• Inventory (goods for sale at current selling price)
-• Raw materials intended for sale
+${(business.service_receivables_rate ?? business.cash_receivables_rate) === 0 ? '• Unpaid invoices for goods. Invoices for services count once they are paid' : '• Unpaid invoices that you expect to be paid'}
+• Goods for sale, at today's selling price
+• Raw materials for goods that you sell
 
-**What's NOT Zakatable:**
-• Fixed assets (equipment, furniture, vehicles used in business)
-• Real estate used for business operations
-• Goodwill and intangible assets
+**What doesn't:**
+• Equipment, furniture and vehicles that the business uses
+• Buildings that the business uses
+• Goodwill, patents and trademarks, unless you are selling them
 
 ${method === 'no_deduction' ? '' : `**What the business owes:**
 Bills and loan payments that are due now lower your Zakat. Enter them under "What you owe".
 
-`}**Inventory Valuation:**
-Value at **current selling price**, not cost. This follows the treatment of trade goods in classical fiqh.`,
+`}**The value of your goods:**
+Use today's selling price, not what you paid. Classical fiqh treats goods for sale this way.`,
   },
 };
 
@@ -397,22 +385,16 @@ export const illiquidAssetsContent: StepContent = {
   subtitle: "Art, collectibles, or livestock held for sale.",
   deepLink: "/methodology#business",
   learnMore: {
-    title: "Illiquid Assets & The Trade Goods Principle",
-    content: `If you hold an asset **with the intention to sell for profit**, it's treated as trade goods and is Zakatable at market value.
+    title: "Things you plan to sell",
+    content: `Something you own **to sell for a profit** is goods for sale, so its market value counts.
 
-**Examples of Zakatable Illiquid Assets:**
-• Art or antiques held for investment/sale
-• Collectibles (coins, stamps, memorabilia) for sale
-• Livestock raised for sale
+**What counts:**
+• Art or antiques that you bought to sell
+• Collectibles that you bought to sell, such as coins and stamps
+• Livestock that you raise to sell
 
-**Personal Use Exception:**
-Items kept for personal enjoyment are NOT Zakatable:
-• Art on your walls
-• Your personal car
-• Collectibles you're keeping
-
-**The Nama' Requirement:**
-Assets must have potential for growth to be Zakatable. Personal items lack Nama' and are exempt.`,
+**What doesn't:**
+Things you keep for yourself, such as the art on your walls, your own car and a collection you don't plan to sell. Zakat is due on wealth that can grow (namāʾ), and these are for personal use.`,
   },
 };
 

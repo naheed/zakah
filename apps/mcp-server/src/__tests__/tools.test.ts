@@ -239,8 +239,8 @@ describe('view_legal', () => {
         expect(content[0].text).toMatch(/30 minutes after (its|the) last change/);
         expect(content[0].text).toMatch(/anyone who has (the|a report) link can read/i);
         expect(content[0].text).not.toMatch(/inputs[^\n]*immediately discarded/i);
-        // The website saves an opened report to the account: see autosave-signed-in.spec.ts
-        expect(content[0].text).toMatch(/saved to (your|the) ZakatFlow account, encrypted/);
+        // The website saves an opened report only when asked: see autosave-signed-in.spec.ts
+        expect(content[0].text).toMatch(/ZakatFlow account.* only if (you|the person) saves? it/);
         expect(content[0].text).toMatch(/anonymized usage record/i);
     });
 });
@@ -258,7 +258,7 @@ describe('delete_my_data', () => {
         const { tools } = await mcp.client.listTools();
         expect(tools.map(tool => tool.name)).not.toContain('delete_my_data');
         const policy = readFileSync(new URL('../../../web/src/content/privacy.ts', import.meta.url), 'utf8');
-        expect(policy).toContain('4a.4 Session Data Deletion');
+        expect(policy).toContain('5.4 Session Data Deletion');
         expect(policy).not.toContain('delete_my_data');
     });
 

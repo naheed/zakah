@@ -54,7 +54,7 @@ export default function About() {
 
       <Section id="privacy" title="Who can read your data">
         <p>
-          The calculation happens in your browser. What you save is encrypted there first. If you have an account, we keep the key for you, unless you choose in Settings to hold it yourself.
+          The calculation happens in your browser. What you save is encrypted there first. If you have an account, we keep the key for you, so that your data opens on every device, unless you choose in Settings to hold it yourself.
         </p>
         <p>If you link a bank through Plaid, we get your balances and holdings, never your password. The <TextLink href="/privacy">Privacy Policy</TextLink> has the details.</p>
       </Section>

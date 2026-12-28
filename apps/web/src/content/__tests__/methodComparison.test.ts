@@ -1,14 +1,14 @@
 /* Copyright (C) 2026 ZakatFlow · AGPL-3.0-or-later */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ZAKAT_PRESETS, getOurReadings } from '@zakatflow/core';
+import { ZAKAT_PRESETS } from '@zakatflow/core';
 import { ASSET_SHARES, LIABILITY_MULTIPLIERS, MADHABS, NISAB_GRAMS } from '../../../../../packages/core/src/__tests__/methodologyRulebook';
 import { METHODS } from '@/lib/methods';
-import { type RuleId, getMethodRule, getSectionReadings, groupMethods } from '../methodComparison';
+import { type RuleId, getMethodRule, groupMethods, groupWithMost } from '../methodComparison';
 
 const RULES: RuleId[] = [
     'nisab', 'year', 'solar-rate', 'jewelry', 'shares', 'reits', 'retirement', 'education-savings', 'liquidity-pools',
-    'rent', 'land', 'undecided', 'service-invoices', 'good-debt', 'bad-debt', 'debts',
+    'land', 'undecided', 'debts',
 ];
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -30,7 +30,6 @@ describe.each(MADHABS)('the comparison says for %s what the calculator does', (m
         expect(rule('jewelry').startsWith('It counts')).toBe(ASSET_SHARES.goldJewelryValue[0][method] > 0);
         expect(rule('land').includes('every year')).toBe(ASSET_SHARES.landBankingValue[0][method] > 0);
         expect(rule('liquidity-pools').startsWith("What you put in doesn't")).toBe(ASSET_SHARES.liquidityPoolValue[0][method] === 0);
-        expect(rule('good-debt').includes('every year')).toBe(ASSET_SHARES.goodDebtOwedToYou[0][method] > 0);
     });
 
     it('what is taken off', () => {
@@ -49,13 +48,6 @@ it.each(RULES)('every method has one answer about %s', (id) => {
     const groups = groupMethods(id);
     expect(groups.flatMap(({ methods }) => methods).sort()).toEqual([...METHODS].sort());
     for (const { text } of groups) expect(text).toMatch(/^[A-Z0-9].*\.$/);
-});
-
-it('the Methodology page shows every section of the configs that has our reading', () => {
-    const shown = [...read('../../pages/Methodology.tsx').matchAll(/<OurReadings section="([^"]+)"/g)].map(([, section]) => section);
-    const held = new Set(METHODS.flatMap((method) => getOurReadings(ZAKAT_PRESETS[method]).map(({ rule }) => rule)));
-    expect([...held].filter((section) => !shown.includes(section))).toEqual([]);
-    expect(getSectionReadings('liabilities').some(({ methods }) => methods.includes('maliki'))).toBe(true);
 });
 
 /** Rulings on these pages come from the configs. A sentence that lists methods by hand goes out of date. */
@@ -87,4 +79,13 @@ describe('the documents on GitHub', () => {
         expect(guide[3].includes('Zakatable')).toBe(precious_metals.jewelry.zakatable);
         expect(guide[4]).toMatch(shares);
     });
+});
+
+it('an answer shown for "all other methods" is the one of every method not named', () => {
+    for (const id of RULES) {
+        const { exceptions, most } = groupWithMost(id);
+        const named = exceptions.flatMap(({ methods }) => methods);
+        expect([...named, ...(most?.methods ?? [])].sort(), id).toEqual([...METHODS].sort());
+        if (most) for (const method of most.methods) expect(getMethodRule(id, method), `${id} ${method}`).toBe(most.text);
+    }
 });

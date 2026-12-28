@@ -40,6 +40,14 @@ describe('getMetalPrices', () => {
         expect(fetchMock).toHaveBeenCalledTimes(2);
     });
 
+    it('says exactly when the prices were read', async () => {
+        fetchMock.mockImplementation(async () => reply([{ ...row, meta: { fetched_at: '2026-12-22T06:00:05.123+00:00' } }]));
+        const { getMetalPrices, describePrices } = await load();
+        const prices = await getMetalPrices();
+        expect(prices.updatedAt).toBe('2026-12-22T06:00:05.123Z');
+        expect(describePrices(prices)).toContain('as of 2026-12-22 UTC, read at 2026-12-22 06:00 UTC');
+    });
+
     it('reads pounds from the newest row only, as the website does', async () => {
         const pounds = { ...row, meta: { gbp: { gold_price: 3000, silver_price: 40 } } };
         fetchMock.mockImplementation(async () => reply([pounds]));

@@ -1,4 +1,4 @@
-# The Jurisprudence of Zakat: A Diachronic and Synchronic Analysis
+# The Jurisprudence of Zakat
 
 > **Background to the rules**
 > This document explains the scholarship behind ZakatFlow's methodologies. The rules themselves are in the [preset files](../../../packages/core/src/config/methods/), and the [Methodology page](https://zakatflow.org/methodology) shows them with their reasons and sources. If this document and a preset differ, the preset is what the calculator uses.
@@ -7,13 +7,13 @@
 
 ---
 
-## 1. Introduction: The Epistemological and Historical Framework
+## 1. Introduction
 
-The study of Zakat (obligatory almsgiving) within Islamic jurisprudence (Fiqh) represents a sophisticated intersection of theology, law, sociology, and economics. Unlike voluntary charity (Sadaqah), Zakat is a defined obligation characterized by:
+Zakat is an act of worship with fixed rules. Voluntary charity (Sadaqah) has no set amount or time. Zakat has:
 
-- **Nisab**: Precise thresholds
-- **Hawl**: Defined cycles (lunar year)
-- **Asnaf**: Strictly delineated categories of beneficiaries
+- **A minimum (Nisab)**: Below it, no Zakat is due
+- **A year (Hawl)**: Zakat is due once in each lunar year
+- **Recipients (Asnaf)**: Eight categories of people who can receive it
 
 This document compares the rulings of the four Sunni schools, starting from their classical texts:
 
@@ -238,10 +238,7 @@ Heavy emphasis on **Niyyah (Intention)**. An asset is only zakatable as trade go
 
 ### 7.4 Forgiving Debt as Zakat
 
-| Position | Ruling | Reasoning |
-|----------|--------|-----------|
-| **Majority** (Hanafi/Hanbali/Maliki) | **No** | Zakat requires transfer of ownership (*Tamlik*); forgiving debt destroys liability, doesn't transfer asset |
-| **Minority** (Shafi'i/Hasan al-Basri) | **Yes** | Relieving debtor is financial support (Al-Gharimin category) |
+See [section 8.2](#82-forgiving-debt-as-zakat).
 
 ---
 
@@ -249,7 +246,7 @@ Heavy emphasis on **Niyyah (Intention)**. An asset is only zakatable as trade go
 
 ### The Scholarly Debate
 
-Retirement accounts present a novel challenge: they represent wealth that is technically owned but practically inaccessible without significant legal and financial barriers. The nine methodologies use four rules for them, set in the ZMCS `retirement.zakatability` field: the net accessible value, the full balance, an exemption by age, and a share by type of fund.
+Retirement accounts present a novel challenge: they represent wealth that is technically owned but practically inaccessible without significant legal and financial barriers. The methodologies use four rules for them, set in the ZMCS `retirement.zakatability` field: the net accessible value, the full balance, an exemption by age, and a share by type of fund.
 
 ### 7.5.1 Sheikh Joe Bradford — Conditional Age Exemption
 
@@ -279,7 +276,7 @@ The argument rests on two classical principles:
 
 **ZMCS Config**: `zakatability: 'net_accessible'`. The 10% penalty is US law, from `countries/us.json`
 
-**Scholarly Basis (AMJA fatwas [82475](https://www.amjaonline.org/fatwa/en/82475/zakat-on-401k-shares) and [82216](https://www.amjaonline.org/fatwa/en/82216/zakat-details))**:
+**Scholarly Basis (AMJA fatwas [82475](https://www.amjaonline.org/fatwa/en/82475/zakat-on-401k-shares) and [82216](https://www.amjaonline.org/fatwa/en/82216/zakat-details), and item 34 of its [2019 recommendations](https://www.amjaonline.org/declaration-articles/recommendations-of-the-16-th-annual-imams-conference-on-contemporary-financial-issues-real-estate-and-retirement-accounts))**:
 
 1. **Ownership is Established**: The assets are legally owned once vested
 2. **Penalty is Merely a Cost**: The 10% penalty is a cost of liquidation, not a Shariah barrier to ownership
@@ -362,7 +359,6 @@ Counting the account every year and also deducting today's tax and penalty is Za
 | **Imam Tahir Anwar** | `full` | 100% of vested balance | 100% of vested balance | 100% |
 | **Hanafi and Shafi'i** | `full` | 100% of vested balance | 100% of vested balance | 100% |
 | **Maliki and Hanbali** | `net_accessible` | Net accessible | Net accessible | 100% (accessible) |
-
 | **UK NZF** | `underlying_assets` | Share by fund type | Share by fund type | Not a UK account |
 
 ### 529 College Savings Plans
@@ -510,7 +506,7 @@ The estimate applies only to the methodologies that count a company's Zakatable 
 - **Maliki**: Shares held until their price rises count once, when sold ([Dar al-Ifta](https://www.dar-alifta.org/ar/fatwa/details/17585)).
 - **Shafi'i**: Southeast Asian Shafi'i state fatwa councils assess market value of shares at 100% ([Pejabat Mufti Wilayah Persekutuan 94th Meeting](https://www.zakat.com.my/info-zakat/jenis-jenis-zakat/zakat-saham/), [Lembaga Zakat Selangor](https://www.zakatselangor.com.my/zakat-pelaburan/), [Singapore MUIS](https://www.zakat.sg/types-of-zakat/zakat-on-shares/)). Middle Eastern Shafi'i authorities ([Jordan General Iftaa' Department #3279](https://www.aliftaa.jo/research-fatwas/3279), [Egypt Dar al-Ifta](https://www.dar-alifta.org/ar/fatwa/details/22181)) count the underlying zakatable assets and the profits (Jordan), or only the dividends of companies that do not trade (Egypt). ZakatFlow's Shafi'i preset follows the published Southeast Asian 100% view.
 
-**AMJA**: Its scholars have given more than one answer on shares that are kept. ZakatFlow follows the one that counts only the dividends. Which answer AMJA stands by is an open question ([#365](https://github.com/naheed/zakah/issues/365)).
+**AMJA**: Its scholars have given more than one answer on shares that are kept. ZakatFlow follows [fatwa 82475](https://www.amjaonline.org/fatwa/en/82475/zakat-on-401k-shares), which counts only the dividends. The [2019 recommendations](https://www.amjaonline.org/declaration-articles/recommendations-of-the-16-th-annual-imams-conference-on-contemporary-financial-issues-real-estate-and-retirement-accounts) (items 36 and 37) count the owner's part of the company's Zakatable assets, and only the dividends if it has none. Which answer AMJA stands by is an open question ([#365](https://github.com/naheed/zakah/issues/365)).
 
 ---
 
@@ -779,7 +775,7 @@ Modern scholars build on these foundations to address contemporary instruments:
 
 - **Dr. Yusuf Al-Qaradawi**: The most comprehensive modern treatise (*Fiqh al-Zakah*), comparing the schools and applying them to modern wealth
 - **Sheikh Joe Bradford**: Rulings for Muslims in the United States, with caution on jewelry and Nisab
-- **AMJA**: Separate fatwas for Muslims in North America, which count what a person can reach today
+- **AMJA**: Fatwas for Muslims in North America, and the [recommendations of its 16th Imams' Conference](https://www.amjaonline.org/declaration-articles/recommendations-of-the-16-th-annual-imams-conference-on-contemporary-financial-issues-real-estate-and-retirement-accounts) (2019, items 34 to 38), which count what a person can reach today. AMJA says that the recommendations are not its final resolutions
 - **Imam Tahir Anwar**: A Hanafi approach that counts everything a person owns
 - **NZF**: Published guidance for Muslims in the UK. NZF has not reviewed ZakatFlow's preset
 

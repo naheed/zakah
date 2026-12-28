@@ -41,23 +41,24 @@ const INK = "#1C1917";
 const MUTED = "#57534E";
 const LINE = "#D6D3D1";
 
+// A phone shows an A4 page at about two thirds of its size, so the text is larger than on other paper
 const styles = StyleSheet.create({
-    page: { padding: 48, paddingBottom: 64, fontFamily: "Work Sans", fontSize: 10, lineHeight: 1.4, color: INK },
+    page: { padding: 40, paddingBottom: 64, fontFamily: "Work Sans", fontSize: 13.5, lineHeight: 1.4, color: INK },
     bismillah: { fontFamily: "Noto Naskh Arabic", fontSize: 14, textAlign: "center", marginBottom: 24 },
     header: { flexDirection: "row", justifyContent: "space-between", marginBottom: 24 },
-    logo: { width: 90, height: 24, objectFit: "contain", objectPosition: "right top" },
-    title: { fontSize: 14, fontWeight: 600, marginBottom: 2 },
-    amount: { fontSize: 34, fontWeight: 600, lineHeight: 1.2 },
-    heading: { fontSize: 14, fontWeight: 600, marginTop: 24, marginBottom: 4 },
+    logo: { width: 112, height: 30, objectFit: "contain", objectPosition: "right top" },
+    title: { fontSize: 17, fontWeight: 600, marginBottom: 2 },
+    amount: { fontSize: 40, fontWeight: 600, lineHeight: 1.2 },
+    heading: { fontSize: 17, fontWeight: 600, marginTop: 24, marginBottom: 4 },
     muted: { color: MUTED },
     row: { flexDirection: "row", justifyContent: "space-between", gap: 16, paddingVertical: 6, borderBottomWidth: 0.5, borderBottomColor: LINE },
     rowText: { flex: 1 },
-    reason: { fontSize: 9, color: MUTED },
+    reason: { fontSize: 12, color: MUTED },
     group: { fontWeight: 600, marginTop: 4 },
     subtotal: { flexDirection: "row", justifyContent: "space-between", paddingTop: 6, fontWeight: 600 },
     total: { flexDirection: "row", justifyContent: "space-between", paddingTop: 8, borderTopWidth: 1, borderTopColor: INK, marginTop: -0.5, fontWeight: 600 },
     closing: { marginTop: 32, textAlign: "center", fontFamily: "Noto Naskh Arabic", fontSize: 12 },
-    footer: { position: "absolute", top: 794, left: 48, right: 48, flexDirection: "row", justifyContent: "space-between", fontSize: 9, color: MUTED },
+    footer: { position: "absolute", top: 794, left: 40, right: 40, flexDirection: "row", justifyContent: "space-between", fontSize: 11, color: MUTED },
 });
 
 function Row({ label, reason, amount }: { label: string; reason: string; amount: string }) {

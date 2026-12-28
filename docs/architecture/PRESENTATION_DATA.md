@@ -14,15 +14,19 @@ Technical reference for how `apps/web` renders calculation results, persists enc
 2. **PDF Report** (`ZakatPDFDocumentV2`)
 3. **CSV Worksheet Export**
 
+<img src="../images/web-worked-out.png" alt="The list of what counts and what is taken off: $137,000 counts, $8,000 of debts is taken off, and $129,000 is Zakatable" width="480">
+
+*The same rows are in the report, the PDF and the CSV file. This is the Ahmed family of the Methodology page, by Sheikh Joe Bradford's method.*
+
 ---
 
 ## 2. The Sankey Chart (Flow Conservation)
 
 `ZakatSankeyChart` renders a visual conservation proof so users can audit where every gross asset dollar goes.
 
-<img src="../images/web-report.png" alt="Web report with a flow chart from four asset classes to Zakat due, retained wealth, liabilities and exempt assets" width="560">
+<img src="../images/web-flow-chart.png" alt="Flow chart from five kinds of assets, $700,000 in all, to $3.2K of Zakat, $125.8K retained, $8K of liabilities and $563K that is not Zakatable" width="560">
 
-*Example portfolio under Sheikh Joe Bradford: $135,000 of gross assets, of which $1,050 is due.*
+*The same family. $3,225 + $125,775 + $8,000 + $563,000 = $700,000.*
 
 ### Conservation Invariant
 ```text
@@ -44,12 +48,12 @@ Gross Assets = Zakat Due + Retained Wealth + Deducted Liabilities + Exempt Asset
 
 - **Wizard & Guest Vault:** Active form state is managed in React and stored in a session-encrypted browser vault (AES-256-GCM via Web Crypto `SubtleCrypto`) so users can calculate without creating an account.
 - **Saved report prices:** A report is stored with the gold and silver prices it was calculated with. Opening it uses those prices and saves nothing. It is saved again only when an answer changes or the person selects **Update to today's prices**. Reports saved without prices use the prices of the day they were last saved.
-- **Signed-In Cloud Persistence (Two-Tier Encryption):** All saved calculations, portfolios, and Plaid account metadata are encrypted in the browser with AES-256-GCM before being written to Postgres:
+- **Signed-In Cloud Persistence (Two-Tier Encryption):** Reports, accounts, bank data and donations are encrypted in the browser with AES-256-GCM before they are written to Postgres. Reports have a key of their own, which stays in the browser that made it (`useEncryptionKeys.ts`). They open only there, whichever mode the account uses. For everything else:
   - **Managed Mode (Default):** User's symmetric key is stored in `user_profiles` under Postgres Row Level Security so account recovery works across devices.
   - **Sovereign Mode (Opt-in):** User's symmetric key is wrapped with a 12-word BIP-39 recovery phrase (`@scure/bip39` with the English wordlist — no Node `Buffer` polyfill required).
 - **Plaid Tokens:** Encrypted with per-user derived AES-256-GCM keys and revoked via Edge Function cascade on disconnect or account deletion. See [Plaid User-Key Encryption](../../apps/web/docs/PLAID_USER_KEY_ENCRYPTION.md).
 
-*(Note: The MCP server follows a separate stateless model for AI assistants — see [MCP Server Architecture](MCP_SERVER.md).)*
+The MCP server handles data in its own way. See [MCP Server Architecture](MCP_SERVER.md).
 
 ---
 

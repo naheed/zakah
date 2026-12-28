@@ -15,10 +15,11 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
-import { ZAKAT_PRESETS } from '@zakatflow/core';
+import { ZAKAT_PRESETS, getOurReadings } from '@zakatflow/core';
+import { METHODS } from '@/lib/methods';
 import { getRuleText } from '@/content/methodGuidance';
 import { MethodRules } from './MethodRules';
 
@@ -29,19 +30,30 @@ const show = (props: Partial<Parameters<typeof MethodRules>[0]> = {}) => {
 };
 
 describe('MethodRules', () => {
-  it('gives the reason and the source from the config of the method', () => {
+  const openAll = () => screen.getAllByRole('button', { name: /^Why\?/ }).forEach((button) => fireEvent.click(button));
+
+  it('gives the reason and the source from the config of the method, and then the full evidence', () => {
     show();
     fireEvent.click(screen.getByRole('button', { name: /What you owe, Hanafi/ }));
     const { guidance, personal_debt } = ZAKAT_PRESETS.hanafi.liabilities;
-    for (const text of [guidance!.why, personal_debt.description!, personal_debt.scholarly_basis!])
-      expect(screen.getByText((_, node) => node?.tagName === 'P' && node.textContent!.endsWith(text))).toBeTruthy();
+    expect(screen.getByText(guidance!.why)).toBeTruthy();
+    expect(screen.getByText(personal_debt.description!).closest('details')?.open).toBe(false);
   });
 
-  it('shows a rule for each of two methods, under their names', () => {
-    show({ other: 'shafii' });
-    const row = screen.getByText('What you owe').closest('div')!;
-    expect(within(row).getByText(ZAKAT_PRESETS.hanafi.meta.ui_label!)).toBeTruthy();
-    expect(within(row).getByText(ZAKAT_PRESETS.shafii.meta.ui_label!)).toBeTruthy();
+  it('shows a web address in the evidence as a short link', () => {
+    show();
+    openAll();
+    expect(document.body.textContent).not.toMatch(/https?:/);
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('details a')) {
+      expect(link.getAttribute('href')).toMatch(/^https?:\/\/[^\s]+[^\s.:]$/);
+      expect(link.getAttribute('href')!.split('(').length, link.href).toBe(link.getAttribute('href')!.split(')').length);
+    }
+  });
+
+  it.each(METHODS)('%s says everything that is our reading', (method) => {
+    show({ method });
+    openAll();
+    for (const { note, rule } of getOurReadings(ZAKAT_PRESETS[method])) expect(document.body.textContent, rule).toContain(note ?? 'This reason is our reading');
   });
 
   it.each(Object.entries(ZAKAT_PRESETS))('%s explains what counts and what is deducted', (_, config) => {

@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [The same prices in the chat and in its report] - 2026-12-28
+
+### Changed
+- **Reports from ChatGPT and Claude**: A report opened from a link uses the gold and silver prices of the chat, so it shows the same nisab and Zakat on a later day. You can change it to today's prices.
+- **MCP server 1.7.0**: Results give the exact time that the prices were read. `start_session` returns a short privacy notice to show before the first question.
+
+### Fixed
+- **Privacy policy**: The summary now says that a report from a link is saved only when you choose to. Section numbers and references match.
+
+## [You choose whether to save a report from a link] - 2026-12-28
+
+### Changed
+- **Reports from ChatGPT and Claude**: A report opened from a link is no longer saved to your account or to Reports by itself, because the link can be someone else's. Choose **Save report** to keep it.
+
 ## [Ranges in pounds] - 2026-12-28
 
 ### Fixed

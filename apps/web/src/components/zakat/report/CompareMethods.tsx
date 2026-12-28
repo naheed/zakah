@@ -50,12 +50,15 @@ export function CompareMethods({ data, onChange, format }: CompareMethodsProps) 
         <MethodKinds>{(method) => (
           <label key={method} htmlFor={`compare-${method}`} className="flex min-h-14 cursor-pointer items-start gap-4 border-b border-border py-3">
             <RadioGroupItem value={method} id={`compare-${method}`} className="mt-1 shrink-0" aria-labelledby={`compare-${method}-name compare-${method}-due`} aria-describedby={`compare-${method}-summary`} />
-            <span className="flex-1">
+            <span className="grid flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-4">
               <span id={`compare-${method}-name`} className="block text-foreground">{getMethodName(method)}</span>
-              <span id={`compare-${method}-summary`} className="block text-sm text-muted-foreground">{getMethodSummary(method)}</span>
-              {getDebtConditions(data, ZAKAT_PRESETS[method]).map((text) => <span key={text} className="mt-1 block text-sm text-foreground">{text}</span>)}
+              {/* On a phone the text gets the full width, below the name and the amount */}
+              <span className="col-span-2 col-start-1 row-start-2 sm:col-span-1">
+                <span id={`compare-${method}-summary`} className="block text-sm text-muted-foreground">{getMethodSummary(method)}</span>
+                {getDebtConditions(data, ZAKAT_PRESETS[method]).map((text) => <span key={text} className="mt-1 block text-sm text-foreground">{text}</span>)}
+              </span>
+              <span id={`compare-${method}-due`} className="col-start-2 row-start-1 tabular-nums text-foreground">{format(due.get(method)!)}</span>
             </span>
-            <span id={`compare-${method}-due`} className="tabular-nums text-foreground">{format(due.get(method)!)}</span>
           </label>
         )}</MethodKinds>
       </RadioGroup>

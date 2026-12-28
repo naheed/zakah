@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to ZakatFlow are documented in this file.
+> **Older history.** This file covers the website up to version 0.33.0. Newer changes are in the [changelog of the repository](../../CHANGELOG.md).
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).

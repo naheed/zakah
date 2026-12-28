@@ -4,7 +4,7 @@ import type { Browser, Page } from '@playwright/test';
 import { expect, isolate, test } from './fixtures';
 import { checkA11y } from './utils/a11y-helper';
 import { signIn, USER_ID } from './helpers/sign-in';
-import { reportLink } from './helpers/wizard-helpers';
+import { reportLink, saveReport } from './helpers/wizard-helpers';
 
 const REPORT = reportLink({ checkingAccounts: 50000, madhab: 'bradford' }, '');
 const SPOUSE = { id: '00000000-0000-4000-8000-000000000002', email: 'spouse@example.com' };
@@ -27,8 +27,9 @@ async function connect(page: Page, server: Server) {
         const isMine = (row: Row) => table === 'user_profiles' ? row.id === me
             : [row.user_id, row.owner_id].includes(me) || (me === SPOUSE.id && row.shared_with_email === SPOUSE.email);
         const filters = [...url.searchParams].filter(([, value]) => value.startsWith('eq.'));
+        const before = url.searchParams.get('encryption_version')?.replace('lt.', '');
         const rows = server.tables[table] ??= [];
-        const found = rows.filter(row => isMine(row) && filters.every(([column, value]) => String(row[column]) === value.slice(3)));
+        const found = rows.filter(row => isMine(row) && filters.every(([column, value]) => String(row[column]) === value.slice(3)) && (!before || Number(row.encryption_version) < Number(before)));
         const one = request.headers().accept?.includes('pgrst.object');
         const answer = (result: Row[]) => one && result.length !== 1
             ? route.fulfill({ status: 406, headers, json: { code: 'PGRST116', message: 'No rows', details: 'The result contains 0 rows' } })
@@ -51,6 +52,7 @@ async function openReport(page: Page, server: Server) {
     await page.goto('/about');
     await signIn(page);
     await page.goto(REPORT);
+    await saveReport(page);
     await expect(page.getByTestId('zakat-due-amount')).toHaveText('$1,250', { timeout: 20000 });
 }
 

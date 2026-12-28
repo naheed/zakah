@@ -53,31 +53,26 @@ const CHUNKS = Array.from({ length: CHUNK_COUNT }, (_, i) =>
     PAGES.filter((_, idx) => idx % CHUNK_COUNT === i)
 );
 
-/** Wait for finite CSS/WAAPI animations and framer-motion opacity fades to settle before axe contrast checks. */
+/**
+ * Waits until nothing has faded or moved for 200 ms, because text that is still fading in has too little contrast.
+ * One look is not enough: a dialog can open, and start its fade, just after the page shows its text.
+ */
 async function waitForFades(page: Page) {
     await page.evaluate(async () => {
-        const running = document.getAnimations().filter(a => {
-            if (a.playState !== 'running') return false;
-            const timing = a.effect?.getComputedTiming();
-            return typeof timing?.endTime === 'number' && Number.isFinite(timing.endTime);
+        const isMoving = () => document.getAnimations().some(a =>
+            a.playState === 'running' && Number.isFinite(Number(a.effect?.getComputedTiming().endTime))
+        ) || [...document.querySelectorAll<HTMLElement>('[style*="opacity"]')].some(el => {
+            const opacity = parseFloat(getComputedStyle(el).opacity);
+            return opacity > 0 && opacity < 1;
         });
-        if (running.length > 0) {
-            await Promise.race([
-                Promise.all(running.map(a => a.finished.catch(() => {}))),
-                new Promise(resolve => setTimeout(resolve, 1200)),
-            ]);
+        const giveUp = performance.now() + 5000;
+        let stillSince = performance.now();
+        while (performance.now() - stillSince < 200) {
+            await new Promise(requestAnimationFrame);
+            if (isMoving()) stillSince = performance.now();
+            if (performance.now() > giveUp) throw new Error('The page did not stop moving');
         }
     });
-    await expect.poll(
-        () => page.evaluate(() => {
-            for (const el of document.querySelectorAll<HTMLElement>('[style*="opacity"]')) {
-                const op = parseFloat(getComputedStyle(el).opacity);
-                if (op > 0 && op < 1) return false;
-            }
-            return true;
-        }),
-        { timeout: 1500, intervals: [50] }
-    ).toBe(true);
 }
 
 for (const theme of ['light', 'dark'] as const) {

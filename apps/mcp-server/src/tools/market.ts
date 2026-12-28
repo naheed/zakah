@@ -19,7 +19,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { GRAMS_PER_OUNCE } from "@zakatflow/core";
 import { CURRENCIES, CURRENCY_LIST, DEFAULT_CURRENCY, formatMoney } from "../currency.js";
-import { describePrices, getMetalPrices, perGram } from "../prices.js";
+import { describePrices, getMetalPrices, perGram, updatedAtSchema } from "../prices.js";
 
 export function registerMarketTools(server: McpServer) {
     server.registerTool(
@@ -37,6 +37,7 @@ export function registerMarketTools(server: McpServer) {
                 silverPerGram: z.number(),
                 gramsPerOunce: z.number(),
                 asOf: z.string().nullable(),
+                updatedAt: updatedAtSchema,
                 currency: z.string(),
             },
             annotations: {
@@ -76,6 +77,7 @@ Grams per Ounce: ${GRAMS_PER_OUNCE}${currencyNote}`,
                     silverPerGram,
                     gramsPerOunce: GRAMS_PER_OUNCE,
                     asOf: prices.asOf,
+                    ...(prices.updatedAt && { updatedAt: prices.updatedAt }),
                     currency: used,
                 },
             };

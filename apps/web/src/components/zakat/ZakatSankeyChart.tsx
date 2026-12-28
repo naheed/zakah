@@ -261,7 +261,7 @@ export function ZakatSankeyChart({
       text: {
         fill: isDark ? "#e2e8f0" : "#334155",
         fontFamily: "inherit", // The site's font, so labels have the same width in every browser
-        fontSize: 11,
+        fontSize: 12,
         fontWeight: 600,
       },
       tooltip: {

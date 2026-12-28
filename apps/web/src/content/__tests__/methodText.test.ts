@@ -42,6 +42,9 @@ describe.each(MADHABS)('short texts for %s match what the calculator does', (mad
     });
 
     it('the rule on each page', () => {
+        const { assets: { business, debts_owed_to_user } } = ZAKAT_PRESETS[madhab];
+        expect(rule('business').includes('Invoices for services')).toBe((business.service_receivables_rate ?? business.cash_receivables_rate) === 0);
+        expect(rule('debt-owed-to-you').includes('for every year it was owed')).toBe(debts_owed_to_user.bad_debt_past_years === true);
         expect(rule('investments')).toMatch(shares === 1 ? /All shares count at their full value/ : shares === 0 ? /long term don't count/ : new RegExp(`count at ${shares * 100}%`));
         expect(rule('precious-metals').includes("jewelry you wear doesn't")).toBe(!jewelryCounts);
         expect(rule('crypto').includes('except what you hold in a liquidity pool')).toBe(ASSET_SHARES.liquidityPoolValue[0][madhab] === 0);

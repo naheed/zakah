@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { type ZakatCalculationResult, type ZakatFormData, createZakatReport, formatCurrency, getCountry, toDay } from "@zakatflow/core";
 import { useAuth } from "@/hooks/useAuth";
@@ -73,6 +73,7 @@ export function ResultsStep({ data, updateData, calculations, calculationName, s
   const isMobile = useIsMobile();
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   const [isComparing, setIsComparing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const { trackCalculation } = useTrackCalculation();
   const { calculations: savedCalculations, refreshCalculations, saveCalculation, updateCalculation, canSave, shownPrices } = useSavedCalculations();
   const { data: priceRow, isLoading: pricesLoading } = useNisab();
@@ -105,6 +106,8 @@ export function ResultsStep({ data, updateData, calculations, calculationName, s
 
   // Use prop if available (legacy/prop-drilling), otherwise context
   const activeSavedId = savedCalculationId || contextSavedCalculationId;
+  // A report from a link can be someone else's, so it is saved only when the person asks
+  const asksToSave = !!reportLink && !activeSavedId;
   const savedReport = savedCalculations.find(calc => calc.id === activeSavedId);
   // A report that stays on this device can't be read anywhere else
   const canShare = !!user && !!savedReport && !['loading', 'unavailable'].includes(vaultStatus) && persistenceMode !== 'local';
@@ -115,7 +118,10 @@ export function ResultsStep({ data, updateData, calculations, calculationName, s
     : null;
 
   const handleUseTodaysPrices = async (prices: ReportPrices) => {
-    if (!activeSavedId) return;
+    if (!activeSavedId) {
+      setPriceSource(prices);
+      return;
+    }
     // If it can't be saved, the report keeps its own prices and the person can try again
     if (await updateCalculation(activeSavedId, data, calculationName, prices)) setPriceSource(prices);
   };
@@ -123,6 +129,23 @@ export function ResultsStep({ data, updateData, calculations, calculationName, s
   const handleMethodChange = (madhab: ZakatFormData["madhab"]) => {
     saveAttempted.current = false; // Choosing a method is a change to the report, so it is saved again
     updateData({ madhab });
+  };
+
+  const saveNew = useCallback(async () => {
+    const defaultName = `Calculation ${new Date().toLocaleDateString()}`;
+    const result = await saveCalculation(calculationName || defaultName, 'gregorian', new Date().getFullYear(), data);
+    if (!result?.id) return;
+    setSavedCalculationId(result.id);
+    if (shownPrices.asOf) setPriceSource(shownPrices);
+  }, [saveCalculation, calculationName, data, setSavedCalculationId, shownPrices, setPriceSource]);
+
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      await saveNew();
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   // Mark report as ready and Auto-Save when viewing results
@@ -134,7 +157,7 @@ export function ResultsStep({ data, updateData, calculations, calculationName, s
 
     // 2. Auto-Save Logic (Unified for Guest & User)
     const performAutoSave = async () => {
-      if (!canSave || saveAttempted.current) return;
+      if (!canSave || asksToSave || saveAttempted.current) return;
       // A report that was open before a reload also keeps its own prices. Ones saved at backup prices get the real ones.
       if (savedReport && !priceSource && savedReport.prices?.asOf !== null) {
         setPriceSource(priceSourceOf(savedReport));
@@ -143,10 +166,6 @@ export function ResultsStep({ data, updateData, calculations, calculationName, s
       saveAttempted.current = true;
       // Viewing a report must not change it
       if (isUnchanged && (priceSource || shownPrices.asOf === null)) return;
-
-      const yearValue = new Date().getFullYear();
-      const yearType = 'gregorian';
-      const defaultName = `Calculation ${new Date().toLocaleDateString()}`;
 
       try {
         if (activeSavedId) {
@@ -157,11 +176,7 @@ export function ResultsStep({ data, updateData, calculations, calculationName, s
         } else {
           // Create new
           console.debug('[AutoSave] Creating new calculation');
-          const result = await saveCalculation(calculationName || defaultName, yearType, yearValue, data);
-          if (result?.id) {
-            setSavedCalculationId(result.id);
-            if (shownPrices.asOf) setPriceSource(shownPrices);
-          }
+          await saveNew();
         }
       } catch (e) {
         console.error('[AutoSave] Failed:', e);
@@ -170,7 +185,7 @@ export function ResultsStep({ data, updateData, calculations, calculationName, s
 
     performAutoSave();
 
-  }, [markReportReady, canSave, activeSavedId, setSavedCalculationId, saveCalculation, updateCalculation, data, calculationName, savedReport, isUnchanged, priceSource, setPriceSource, shownPrices]);
+  }, [markReportReady, canSave, asksToSave, activeSavedId, saveNew, updateCalculation, data, calculationName, savedReport, isUnchanged, priceSource, setPriceSource, shownPrices]);
 
   const handleDownload = async () => {
     setIsGeneratingPDF(true);
@@ -221,11 +236,11 @@ export function ResultsStep({ data, updateData, calculations, calculationName, s
     <div className="max-w-xl space-y-12">
       <div className="space-y-6">
         <BackupPricesNotice />
-        {savedReport && priceSource && canSave && (
+        {priceSource && (asksToSave || (savedReport && canSave)) && (
           <SavedPricesNotice
             prices={shownPrices}
             todaysPrices={todaysPrices}
-            savedZakatDue={isUnchanged && Math.abs(savedReport.zakat_due - zakatDue) >= 0.005 ? savedReport.zakat_due : undefined}
+            savedZakatDue={savedReport && isUnchanged && Math.abs(savedReport.zakat_due - zakatDue) >= 0.005 ? savedReport.zakat_due : undefined}
             onUseTodaysPrices={handleUseTodaysPrices}
           />
         )}
@@ -257,8 +272,12 @@ export function ResultsStep({ data, updateData, calculations, calculationName, s
 
         <div className="flex flex-wrap items-center gap-2">
           <Button size="lg" onClick={handleDownload} disabled={isGeneratingPDF}>{isGeneratingPDF ? "Preparing report" : "Download report"}</Button>
+          {asksToSave && (
+            <Button size="lg" variant="outline" onClick={handleSave} disabled={!canSave || isSaving}>{isSaving ? "Saving" : "Save report"}</Button>
+          )}
           <Button size="lg" variant="ghost" className="px-4" onClick={onEditCalculation}>Edit amounts</Button>
         </div>
+        {asksToSave && <p className="text-muted-foreground">This report came from a link, so it isn't in your Reports yet.</p>}
       </div>
 
       <div className="space-y-4">
@@ -268,7 +287,7 @@ export function ResultsStep({ data, updateData, calculations, calculationName, s
         </p>
       </div>
 
-      <NextSteps data={data} result={calculations} format={format} isSignedIn={!!user}
+      <NextSteps data={data} result={calculations} format={format} isSignedIn={!!user} isSaved={!asksToSave}
         link={reportLink && <LinkNotice link={reportLink} />}
         share={canShare && (
           <ShareReport

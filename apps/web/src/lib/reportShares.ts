@@ -2,7 +2,7 @@
 /**
  * Sharing a report with one other person, such as a spouse.
  *
- * The share holds an encrypted copy of the report. Its key is only in the link that the owner sends, after the #,
+ * The share holds an encrypted copy of the report. Its key is in the link that the owner sends, after the #,
  * which browsers do not send to a server. The recipient needs the link and a sign-in with the email address that
  * the owner entered. The owner keeps the key too, locked with their own, to show the link again and update the copy.
  */
