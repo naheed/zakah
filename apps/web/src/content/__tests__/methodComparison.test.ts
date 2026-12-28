@@ -40,6 +40,11 @@ describe.each(MADHABS)('the comparison says for %s what the calculator does', (m
     });
 });
 
+it('says when a plan counts before 59½, for the method that waits until then', () => {
+    expect(getMethodRule('retirement', 'bradford')).toContain('If you left an employer at 55 or later, the 401(k) or 403(b) from that job counts from then.');
+    expect(getMethodRule('retirement', 'hanafi')).not.toContain('left an employer');
+});
+
 it.each(RULES)('every method has one answer about %s', (id) => {
     const groups = groupMethods(id);
     expect(groups.flatMap(({ methods }) => methods).sort()).toEqual([...METHODS].sort());

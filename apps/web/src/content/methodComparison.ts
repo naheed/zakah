@@ -66,7 +66,12 @@ const RULES = {
     retirement: {
         text: ({ assets: { retirement } }, madhab) => {
             const rule = (isOver59Half: boolean) => getPageRule('retirement', { ...defaultFormData, madhab, isOver59Half });
-            if (retirement.zakatability === 'conditional_age') return `${rule(false)} ${rule(true)}`;
+            if (retirement.zakatability === 'conditional_age') {
+                const { law, accounts } = DEFAULT_COUNTRY.retirement;
+                const plan = accounts.find(({ employer_plan }) => employer_plan)?.label;
+                const early = law?.separation_age && plan && `If you left an employer at ${law.separation_age} or later, the ${plan} from that job counts from then.`;
+                return [rule(false), early, rule(true)].filter(Boolean).join(' ');
+            }
             if (retirement.zakatability === 'underlying_assets') {
                 return `The part of a fund that is in Zakatable assets counts, at any age. The type of fund decides how much. If the type isn't known, ${percent(retirement.unspecified_fund_rate ?? 1)} counts.`;
             }
