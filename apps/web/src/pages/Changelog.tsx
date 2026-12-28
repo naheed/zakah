@@ -61,7 +61,7 @@ const RELEASES: Release[] = [
         ],
         changed: [
             "Lists of methods: They are in three groups: scholars, organizations and classical schools",
-            "Methodology page: It starts with every method and its main rules, and shows on each question how the methods differ",
+            "Methodology page: Choose your method and read only its rules, with the reason and sources of each. One section shows where the methods differ most",
             "Reports from ChatGPT and Claude: A report from a link uses the prices of the chat, and is saved only if you choose \"Save report\"",
             "Google Analytics: It no longer gets your method, your nisab or a range for your Zakat"
         ],

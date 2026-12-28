@@ -49,12 +49,13 @@ const PHONE = { width: 390, height: 780 };
 const COMPUTER = { width: 1100, height: 760 };
 const REPORT = reportLink({ ...AHMED_PROFILE, madhab: 'bradford' });
 
-/** One part of a page, with some space around it */
-async function capture(part: Locator, name: string) {
+/** One part of a page, with some space around it. A row of a list has its own space above and below. */
+async function capture(part: Locator, name: string, space = 24) {
+    await part.page().mouse.move(0, 0);
     await part.scrollIntoViewIfNeeded();
     const { x, y, width, height } = (await part.boundingBox())!;
     const scrolled = await part.page().evaluate(() => window.scrollY);
-    await part.page().screenshot({ ...image(name), fullPage: true, clip: { x: x - 24, y: y + scrolled - 24, width: width + 48, height: height + 48 } });
+    await part.page().screenshot({ ...image(name), fullPage: true, clip: { x: x - 24, y: y + scrolled - space, width: width + 48, height: height + 2 * space } });
 }
 
 /** The report as someone sees it who entered the amounts: once it is saved, it no longer says that it came from a link. */
@@ -84,7 +85,7 @@ try {
     const computer = await openPage(browser, prices, COMPUTER);
     await openReport(computer);
     await computer.screenshot(image('web-report'));
-    await capture(computer.getByTestId('worked-out'), 'web-worked-out');
+    await capture(computer.getByTestId('worked-out'), 'web-worked-out', 6);
     await capture(computer.locator('section').filter({ has: computer.getByRole('heading', { name: 'The same as a chart' }) }).last(), 'web-flow-chart');
     const downloading = computer.waitForEvent('download');
     await computer.getByRole('button', { name: 'Download report' }).click();
@@ -94,7 +95,7 @@ try {
     await capture(computer.getByRole('table', { name: 'Their Zakat by each method' }), 'web-methodology-comparison');
     await computer.goto('/methodology?methodology=hanafi');
     await computer.getByRole('button', { name: 'Why? What you owe, Hanafi' }).click();
-    await capture(computer.locator('#explorer dl > div').filter({ hasText: /^What you owe/ }), 'web-why');
+    await capture(computer.locator('#explorer dl > div').filter({ hasText: /^What you owe/ }), 'web-why', 0);
 } finally {
     await browser.close();
 }
