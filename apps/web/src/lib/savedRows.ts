@@ -3,6 +3,7 @@
 import { supabase } from '@/integrations/supabase/runtimeClient';
 import type { Database } from '@/integrations/supabase/types';
 import { LockedError, getAccountKey, loadAccountKey } from '@/lib/accountKey';
+import { moveReports } from '@/lib/savedReports';
 import { isSealed, openRow, type SavedTable } from '../../supabase/functions/_shared/savedData';
 import { encryptOldRows, rowsOf, type SavedDatabase } from '../../supabase/functions/_shared/encryptOldRows';
 
@@ -55,6 +56,7 @@ export async function encryptEarlierData(userId: string): Promise<void> {
     try {
         const db = supabase as unknown as SavedDatabase;
         const { failed } = await encryptOldRows(db, await rowsOf(db, userId), () => getAccountKey(userId));
+        await moveReports(userId);
         if (failed === 0) return;
         console.error(`${failed} saved rows could not be encrypted`);
     } catch (error) {

@@ -30,7 +30,7 @@ interface PersistenceChoiceModalProps {
 }
 
 const PLACES = [
-    { mode: 'cloud', name: 'In my account', text: 'Your accounts and donations open on any device. We keep their key for you, unless you choose in Settings to hold it yourself. A Zakat report opens only in the browser that saved it.' },
+    { mode: 'cloud', name: 'In my account', text: 'You can open it on any device. We keep the key for you, unless you choose in Settings to hold it yourself.' },
     { mode: 'local', name: 'On this device only', text: "If you clear this browser's data, it is lost." },
 ] as const;
 

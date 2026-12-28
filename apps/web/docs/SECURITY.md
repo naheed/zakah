@@ -120,7 +120,10 @@ Plaid `access_tokens` allow withdrawal of data and are treated as critical secre
 
 ### 6.5 Saved Data (Client-Side)
 
-**Zakat reports:** The browser encrypts them with a key of their own, which it makes and keeps (`src/hooks/useEncryptionKeys.ts`). We never receive the key. The reports open only in that browser, and are lost if its data is cleared.
+**Zakat reports:** The browser encrypts them with the account's key too, so they open on every device (`src/lib/savedReports.ts`, `encryption_version` 4).
+
+- **Earlier reports (version 3 and below):** Their key was made by one browser and never left it. After sign-in, that browser encrypts them again with the account's key. Until then they open only there. Someone who chose "On this device only" keeps them as they are
+- **Locked with a recovery phrase:** If a report is saved before the phrase is entered, the browser uses its own key, and changes the report later in the same way
 
 **Assets, bank data and donations:** The browser encrypts these rows with the account's key before it saves them. In Managed Mode, the key is in `user_profiles.managed_key` under Row Level Security, so someone with full access to the database could read the data. In Sovereign Mode, they could not. See [Encryption of Saved Assets, Bank Data and Donations](PLAID_USER_KEY_ENCRYPTION.md).
 

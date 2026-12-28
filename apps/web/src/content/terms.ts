@@ -87,7 +87,7 @@ export const termsSections: TermSection[] = [
         id: "encryption",
         number: 6,
         title: "Encryption and Data Loss",
-        content: "What you save is encrypted. The key to your Zakat reports stays in the browser that saved them. If you have an account, we keep the key to everything else, such as accounts and donations, unless you choose to hold it yourself. For your Zakat reports, and for everything else if you have no account or hold the key yourself, you acknowledge that:",
+        content: "What you save is encrypted. If you have an account, we keep the key for you, unless you choose to hold it yourself. If you have no account, keep your data on one device only, or hold the key yourself, you acknowledge that:",
         listItems: [
             "Encryption keys are device-specific and not backed up by us",
             "Clearing browser data, reinstalling your browser, or using a different device will result in loss of access to that data",

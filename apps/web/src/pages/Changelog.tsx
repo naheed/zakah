@@ -66,7 +66,7 @@ const RELEASES: Release[] = [
             "Google Analytics: It no longer gets your method, your nisab or a range for your Zakat"
         ],
         fixed: [
-            "Where reports open: Some pages said that a saved report opens on any device. It opens only in the browser that saved it, so download the reports you need",
+            "Saved reports: They opened only in the browser that saved them. If you have an account, they now open on every device where you sign in. We keep their key for you, unless you use a recovery phrase",
             "Donations and accounts: They keep the currency they were saved in. Dollars and pounds are never added together"
         ]
     },

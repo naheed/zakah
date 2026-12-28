@@ -21,7 +21,7 @@ These stay readable: ids, owner, the times when a row was saved, currency, calen
 
 The Plaid `access_token` is separate. The server encrypts it with `PLAID_ENCRYPTION_KEY`, because the server must use it to end the connection.
 
-Saved calculations have their own key, which stays in the browser (`useEncryptionKeys`).
+Saved reports use the same key, in their own format (`src/lib/savedReports.ts`). See [Security](SECURITY.md).
 
 ## The key
 

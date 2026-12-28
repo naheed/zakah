@@ -18,7 +18,6 @@
 import { getMetalPrices } from '@/lib/region';
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/runtimeClient';
-import type { Json } from '@/integrations/supabase/types';
 import { useAuth } from './useAuth';
 import { useEncryptionKeys } from './useEncryptionKeys';
 import { ZakatFormData, Madhab, defaultFormData, calculateZakat } from '@zakatflow/core';
@@ -27,6 +26,7 @@ import { useCurrency } from './useCurrency';
 import { useMetalPrices } from './useMetalPrices';
 import type { ReportPrices } from '@/lib/reportPrices';
 import { updateShares } from '@/lib/reportShares';
+import { isInOtherBrowser, openReport, sealReport, type ReportContent } from '@/lib/savedReports';
 import { useToast } from './use-toast';
 import { encryptData as encryptHistory, decryptData as decryptHistory } from '@/lib/unifiedEncryption';
 import { getPersistenceMode, vault } from '@/lib/CryptoService';
@@ -50,17 +50,6 @@ export interface SavedCalculation {
   prices?: ReportPrices;
 }
 
-// Encrypted payload structure
-interface EncryptedPayload {
-  formData: ZakatFormData;
-  name: string;
-  zakatDue: number;
-  isAboveNisab: boolean;
-  yearType: 'lunar' | 'gregorian';
-  yearValue: number;
-  prices?: ReportPrices;
-}
-
 // Local storage decrypted item shape (session-encrypted)
 interface LocalHistoryItem {
   id: string;
@@ -78,12 +67,10 @@ interface LocalHistoryItem {
 /** Whether a signed-in person chose "On this device only". Asked each time, because the choice can change on another page. */
 const keepsOnDevice = async () => await getPersistenceMode() === 'local';
 
-const ENCRYPTION_VERSION = 3; // Bumped to indicate full metadata encryption including year
-
 export function useSavedCalculations() {
   const { user, loading: authLoading } = useAuth();
   const { toast } = useToast();
-  const { isReady, encrypt, decrypt } = useEncryptionKeys();
+  const { isReady, hasFailed, getSavingKey, encrypt, decrypt } = useEncryptionKeys();
   const { data: nisabData } = useNisab();
   const calculate = useCallback((formData: ZakatFormData) => {
     const { silver, gold } = getMetalPrices(nisabData, formData.currency);
@@ -94,6 +81,8 @@ export function useSavedCalculations() {
   const currency = useCurrency();
   const shownPrices: ReportPrices = { gold: goldPrice, silver: silverPrice, currency, asOf: lastUpdated };
   const [calculations, setCalculations] = useState<SavedCalculation[]>([]);
+  // Reports in the account that only another browser has the key to
+  const [unopened, setUnopened] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   // Whose calculations have loaded: a user ID, or 'guest'
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
@@ -217,90 +206,36 @@ export function useSavedCalculations() {
       return;
     }
 
-    // Decrypt form_data for each calculation
+    const inOtherBrowser: string[] = [];
     const decryptedData = await Promise.all(
       (data || []).map(async (calc) => {
-        let formData: ZakatFormData;
-        let name: string;
-        let zakatDue: number;
-        let isAboveNisab: boolean;
-        let yearType: 'lunar' | 'gregorian';
-        let yearValue: number;
-        let prices: ReportPrices | undefined;
-
-        // Check encryption version to determine decryption strategy
-        if (calc.encryption_version && calc.encryption_version >= 3) {
-          // V3: Everything is encrypted, also the year
-          try {
-            const decrypted = await decrypt(calc.form_data as unknown as string) as EncryptedPayload;
-            formData = decrypted.formData;
-            name = decrypted.name;
-            zakatDue = decrypted.zakatDue;
-            isAboveNisab = decrypted.isAboveNisab;
-            yearType = decrypted.yearType;
-            yearValue = decrypted.yearValue;
-            prices = decrypted.prices;
-          } catch (err) {
-            console.error('Failed to decrypt calculation:', calc.id, err);
-            return null;
-          }
-        } else if (calc.encryption_version === 2) {
-          // V2: Everything is encrypted except the year
-          try {
-            const decrypted = await decrypt(calc.form_data as unknown as string) as Omit<EncryptedPayload, 'yearType' | 'yearValue'>;
-            formData = decrypted.formData;
-            name = decrypted.name;
-            zakatDue = decrypted.zakatDue;
-            isAboveNisab = decrypted.isAboveNisab;
-            yearType = calc.year_type as 'lunar' | 'gregorian';
-            yearValue = calc.year_value;
-          } catch (err) {
-            console.error('Failed to decrypt calculation:', calc.id, err);
-            return null;
-          }
-        } else if (calc.encryption_version === 1) {
-          // V1: Only form_data encrypted, metadata in plaintext
-          try {
-            const decrypted = await decrypt(calc.form_data as unknown as string);
-            formData = decrypted as ZakatFormData;
-            name = calc.name;
-            zakatDue = calc.zakat_due ?? 0;
-            isAboveNisab = calc.is_above_nisab ?? false;
-            yearType = calc.year_type as 'lunar' | 'gregorian';
-            yearValue = calc.year_value;
-          } catch (err) {
-            console.error('Failed to decrypt calculation:', calc.id, err);
-            return null;
-          }
-        } else {
-          // V0: Legacy unencrypted data
-          formData = calc.form_data as unknown as ZakatFormData;
-          name = calc.name;
-          zakatDue = calc.zakat_due ?? 0;
-          isAboveNisab = calc.is_above_nisab ?? false;
-          yearType = calc.year_type as 'lunar' | 'gregorian';
-          yearValue = calc.year_value;
+        const content = await openReport(calc, decrypt).catch(() => null);
+        if (!content) {
+          console.error('Failed to decrypt calculation:', calc.id);
+          if (isInOtherBrowser(calc)) inOtherBrowser.push(calc.id);
+          return null;
         }
-
         return {
           id: calc.id,
-          name,
-          year_type: yearType,
-          year_value: yearValue,
-          form_data: formData,
-          zakat_due: zakatDue,
-          is_above_nisab: isAboveNisab,
+          name: content.name,
+          year_type: content.yearType,
+          year_value: content.yearValue,
+          form_data: content.formData,
+          zakat_due: content.zakatDue,
+          is_above_nisab: content.isAboveNisab,
           created_at: calc.created_at,
-          updated_at: calc.updated_at,
+          updated_at: content.savedAt ?? calc.updated_at,
           version: calc.version ?? 1,
           encryption_version: calc.encryption_version,
-          prices,
+          prices: content.prices,
         } as SavedCalculation;
       })
     );
 
     // Filter out null values (failed decryptions)
-    const inAccount = decryptedData.filter((c): c is SavedCalculation => c !== null);
+    const inAccount = decryptedData.filter((c): c is SavedCalculation => c !== null)
+      .sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at));
+    setUnopened(inOtherBrowser);
     // A report that was in the account before the person chose this device stays listed, unless a newer copy is here
     setCalculations([...onDevice, ...inAccount.filter(({ id }) => !onDevice.some(report => report.id === id))]);
     setLoadedFor(user.id);
@@ -308,6 +243,10 @@ export function useSavedCalculations() {
     isFetchingRef.current = false;
     hasFetchedRef.current = true;
   }, [user, toast, isReady, decrypt, readDeviceReports]);
+
+  useEffect(() => {
+    if (hasFailed) toast({ title: 'Error', description: 'Could not load saved calculations.', variant: 'destructive' });
+  }, [hasFailed, toast]);
 
   // Trigger initial fetch when user state is resolved or guest mode
   // This ensures the calculations list is populated on mount
@@ -429,7 +368,7 @@ export function useSavedCalculations() {
     }
 
     // Encrypt everything, also the year
-    const payload: EncryptedPayload = {
+    const content: ReportContent = {
       formData,
       name,
       zakatDue: result.zakatDue,
@@ -439,9 +378,8 @@ export function useSavedCalculations() {
       prices,
     };
 
-    // Encrypt the entire payload
-    const encryptedPayload = await encrypt(payload);
-    if (!encryptedPayload) {
+    const saving = await getSavingKey();
+    if (!saving) {
       toast({
         title: 'Encryption failed',
         description: 'Could not encrypt your data.',
@@ -450,20 +388,13 @@ export function useSavedCalculations() {
       return null;
     }
 
-    // Store with placeholder values in the readable columns
     // Upsert, because an ID can come from a report made as a guest, which the account doesn't have yet
     const { data, error } = await supabase
       .from('zakat_calculations')
       .upsert({
         ...(existingId ? { id: existingId } : {}),
         user_id: user.id,
-        name: '🔒', // Placeholder - real name is encrypted
-        year_type: 'gregorian', // Placeholder - real value is encrypted
-        year_value: 0, // Placeholder - real value is encrypted
-        form_data: encryptedPayload as unknown as Json,
-        zakat_due: 0, // Placeholder - real value is encrypted
-        is_above_nisab: false, // Placeholder - real value is encrypted
-        encryption_version: ENCRYPTION_VERSION,
+        ...await sealReport(content, saving.key, saving.version),
       })
       .select()
       .single();
@@ -583,7 +514,9 @@ export function useSavedCalculations() {
 
   return {
     calculations,
+    unopened,
     loading,
+    hasFailed,
     // Saving earlier than this can miss the account or its encryption keys, lose a calculation's name and year,
     // or store a total at backup prices
     canSave: !authLoading && !pricesLoading && loadedFor === (user?.id ?? 'guest'),

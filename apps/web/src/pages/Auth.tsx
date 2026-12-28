@@ -49,7 +49,7 @@ export default function Auth() {
     <main className="mx-auto max-w-2xl px-6 py-12">
       <Helmet>
         <title>Sign in | ZakatFlow</title>
-        <meta name="description" content="Sign in to keep your Zakat reports, donations and accounts in one place." />
+        <meta name="description" content="Sign in to keep your Zakat reports, donations and accounts, and open them on any device." />
         <link rel="canonical" href={getPrimaryUrl("/auth")} />
         <meta property="og:url" content={getPrimaryUrl("/auth")} />
       </Helmet>
@@ -59,7 +59,7 @@ export default function Auth() {
       ) : (
         <>
           <p className="mt-4 text-muted-foreground">
-            Keep your reports, donations and accounts. They are encrypted in your browser before they are saved. Donations and accounts open on any device, and a report only in the browser that saved it.
+            Keep your reports, donations and accounts, and open them on any device. They are encrypted in your browser before they are saved.
           </p>
           <Button onClick={signIn} className="mt-8 h-12 w-full sm:w-auto">Continue with Google</Button>
           <p className="mt-6">

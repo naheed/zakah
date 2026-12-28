@@ -41,8 +41,7 @@ When you use ZakatFlow through ChatGPT, Claude or another AI assistant:
 
 ## Encryption
 - Session data: AES-256-GCM (key in browser sessionStorage)
-- Saved Zakat reports: AES-256-GCM. The key stays in the browser that saved them
-- Saved accounts, bank connections and donations: AES-256-GCM. We keep the key for you, unless you choose to hold it yourself
+- Saved Zakat reports, accounts, bank connections and donations: AES-256-GCM. We keep the key for you, unless you choose to hold it yourself
 - Everything is sent over HTTPS
 
 ## Children's Privacy

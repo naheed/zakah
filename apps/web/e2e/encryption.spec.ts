@@ -1,8 +1,9 @@
 /** Saved assets and donations, from the page to the stored row and back. The server here is a small stand-in for the database's API. */
 
 import type { Browser, BrowserContextOptions, Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, isolate, test } from './fixtures';
 import { signIn, USER_ID } from './helpers/sign-in';
+import { expectZakatDue, reportLink, saveReport } from './helpers/wizard-helpers';
 import { checkA11y } from './utils/a11y-helper';
 
 type Row = Record<string, unknown>;
@@ -15,6 +16,7 @@ async function serve(page: Page, tables: Tables, state = { down: false }) {
         const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
         const url = new URL(request.url());
         const table = url.pathname.match(/\/rest\/v1\/(\w+)$/)?.[1];
+        if (url.pathname.endsWith('/report-link')) return route.fallback();
         if (request.method() === 'OPTIONS' || !table) return route.fulfill({ status: 200, headers, json: [] });
         if (state.down) return route.fulfill({ status: 500, headers, json: { message: 'down' } });
 
@@ -25,6 +27,7 @@ async function serve(page: Page, tables: Tables, state = { down: false }) {
             if (name === 'or' && filter === '(encrypted_payload.is.null,encrypted_payload.not.like."v1:%")') return !String(row.encrypted_payload ?? '').startsWith('v1:');
             if (filter === 'is.null') return value === null;
             if (filter.startsWith('eq.')) return String(value) === filter.slice(3);
+            if (filter.startsWith('lt.')) return Number(value) < Number(filter.slice(3));
             if (filter.startsWith('gt.')) return String(value) > filter.slice(3);
             if (filter.startsWith('in.(')) return filter.slice(4, -1).split(',').includes(String(value));
             throw new Error(`Unknown filter ${name}=${filter}`);
@@ -54,6 +57,7 @@ async function serve(page: Page, tables: Tables, state = { down: false }) {
 /** A browser that has never been here. */
 async function newDevice(browser: Browser, options: BrowserContextOptions, tables: Tables) {
     const context = await browser.newContext(options);
+    await isolate(context);
     const page = await context.newPage();
     const server = await serve(page, tables);
     await page.goto('/about');
@@ -100,6 +104,44 @@ test('an account is stored unreadable, and opens on a second device', async ({ b
     await expect(second.page.getByRole('dialog')).toHaveCount(0);
     expect(tables.user_profiles).toEqual([expect.objectContaining({ managed_key: key })]);
     await second.close();
+});
+
+test('a report is stored unreadable, and opens on a phone', async ({ browser, contextOptions, baseURL }) => {
+    const tables: Tables = {};
+    const first = await newDevice(browser, { ...contextOptions, baseURL }, tables);
+    await first.page.goto(reportLink({ checkingAccounts: 50432, madhab: 'bradford' }, ''));
+    await saveReport(first.page);
+    await expect.poll(() => tables.zakat_calculations?.length).toBe(1);
+    expect(JSON.stringify(tables)).not.toMatch(/50432|1260|1,26|bradford/);
+    await first.close();
+
+    const phone = await newDevice(browser, { ...contextOptions, baseURL, viewport: { width: 360, height: 740 } }, tables);
+    await phone.page.goto('/calculations');
+    // Saving a report did not decide where their accounts are kept
+    await phone.page.getByRole('radio', { name: 'In my account' }).click();
+    await phone.page.getByRole('dialog').getByRole('button', { name: /continue/i }).click();
+    await phone.page.getByRole('button', { name: /^Calculation/ }).click();
+    await expectZakatDue(phone.page, '$1,261');
+    await phone.page.waitForTimeout(1000);
+    expect(tables.zakat_calculations).toHaveLength(1);
+    await phone.close();
+});
+
+test('a report that only another browser can open is counted, and can be deleted', async ({ browser, contextOptions, baseURL }) => {
+    // Encrypted with a key that only one browser had
+    const earlier = Buffer.from('not for this browser, and long enough to look like a report').toString('base64');
+    const tables: Tables = { zakat_calculations: [{ id: 'old', user_id: USER_ID, name: '🔒', encryption_version: 3, form_data: earlier, created_at: '2026-01-01', updated_at: '2026-01-01' }] };
+    const { page, close } = await newDevice(browser, { ...contextOptions, baseURL }, tables);
+    await page.goto('/calculations');
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+    await expect(page.getByText('1 report opens only in the browser you saved it with.')).toBeVisible();
+    await expect(page.getByText('No reports yet')).toHaveCount(0);
+    await checkA11y(page, 'Reports saved in another browser');
+    await page.getByRole('button', { name: "I can't use that browser any more" }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByText('No reports yet')).toBeVisible();
+    expect(tables.zakat_calculations).toEqual([]);
+    await close();
 });
 
 test('a recovery phrase takes effect when it is confirmed, and then opens a new device', async ({ browser, contextOptions, baseURL }) => {

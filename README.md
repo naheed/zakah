@@ -92,8 +92,7 @@ Each methodology is one JSON file in [`packages/core/src/config/methods/`](packa
 ## Privacy
 
 - **On the website:** The calculation happens in your browser. What you save is encrypted there first, with AES-256-GCM.
-- **Zakat reports:** The key stays in the browser that saved the report. We can't read your reports, and they don't open in another browser.
-- **Accounts, bank data and donations:** We keep the key for you, so they open on any device. In Settings, you can choose to hold the key yourself, with a 12-word recovery phrase.
+- **In your account:** This is for reports, accounts, bank data and donations. We keep the key for you, so they open on any device. In Settings, you can choose to hold the key yourself, with a 12-word recovery phrase.
 - **Uploaded statements:** Google Gemini reads the file. We don't keep it. Google keeps it for 55 days to detect misuse.
 - **In an AI assistant:** The server calculates in memory and doesn't save your exact amounts. For each estimate or comparison, it saves an anonymized usage record with rounded totals. A step-by-step session ends 30 minutes after the last change.
 - **Report links from an assistant:** The link holds your amounts, encrypted. Anyone who has it can open the report for 90 days, or until someone turns it off.

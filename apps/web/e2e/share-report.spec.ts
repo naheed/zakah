@@ -27,8 +27,9 @@ async function connect(page: Page, server: Server) {
         const isMine = (row: Row) => table === 'user_profiles' ? row.id === me
             : [row.user_id, row.owner_id].includes(me) || (me === SPOUSE.id && row.shared_with_email === SPOUSE.email);
         const filters = [...url.searchParams].filter(([, value]) => value.startsWith('eq.'));
+        const before = url.searchParams.get('encryption_version')?.replace('lt.', '');
         const rows = server.tables[table] ??= [];
-        const found = rows.filter(row => isMine(row) && filters.every(([column, value]) => String(row[column]) === value.slice(3)));
+        const found = rows.filter(row => isMine(row) && filters.every(([column, value]) => String(row[column]) === value.slice(3)) && (!before || Number(row.encryption_version) < Number(before)));
         const one = request.headers().accept?.includes('pgrst.object');
         const answer = (result: Row[]) => one && result.length !== 1
             ? route.fulfill({ status: 406, headers, json: { code: 'PGRST116', message: 'No rows', details: 'The result contains 0 rows' } })

@@ -6,7 +6,7 @@ const deviceKey = vi.hoisted(() => ({ type: 'secret', name: 'device' }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: state.user, loading: state.loading }) }));
 vi.mock('@/lib/accountKey', () => ({
     useAccountKeyVersion: () => 0,
-    loadAccountKey: vi.fn(), getAccountKey: vi.fn(), unlockAccountKey: vi.fn(), startRecoveryPhrase: vi.fn(), deleteAccountKey: vi.fn(),
+    loadAccountKey: vi.fn(), getAccountKey: vi.fn(), chooseAccount: vi.fn(), unlockAccountKey: vi.fn(), startRecoveryPhrase: vi.fn(), deleteAccountKey: vi.fn(),
 }));
 vi.mock('@/integrations/supabase/runtimeClient', () => ({ supabase: {} }));
 vi.mock('@/lib/CryptoService', () => ({
@@ -24,7 +24,7 @@ vi.mock('@/lib/CryptoService', () => ({
 
 import { usePrivacyVault } from '../usePrivacyVault';
 import { vault, wrapDEK, setPersistenceMode, storeLocalWrappedDEK, getLocalWrappedDEK, getPersistenceMode, type PersistenceMode } from '@/lib/CryptoService';
-import { deleteAccountKey, getAccountKey, loadAccountKey, startRecoveryPhrase, unlockAccountKey } from '@/lib/accountKey';
+import { chooseAccount, deleteAccountKey, getAccountKey, loadAccountKey, startRecoveryPhrase, unlockAccountKey } from '@/lib/accountKey';
 
 describe('privacy vault setup', () => {
     beforeEach(() => { vi.clearAllMocks(); state.user = null; });
@@ -89,13 +89,22 @@ describe('the vault of a signed-in person', () => {
     }
 
     it('opens on a second device without asking for a new setup', async () => {
-        vi.mocked(loadAccountKey).mockResolvedValue({ state: 'ready', key, mode: 'managed' });
+        vi.mocked(loadAccountKey).mockResolvedValue({ state: 'ready', key, mode: 'managed', isChosen: true });
         expect((await open('unlocked')).current.persistenceMode).toBe('managed');
         expect(getAccountKey).not.toHaveBeenCalled();
     });
 
+    it('still asks where to keep data when the key was only made to save a report', async () => {
+        vi.mocked(loadAccountKey).mockResolvedValue({ state: 'ready', key, mode: 'managed', isChosen: false });
+        await open('needs_setup');
+        expect(setPersistenceMode).not.toHaveBeenCalled();
+        // Not again in a browser where they chose
+        vi.mocked(getPersistenceMode).mockResolvedValue('managed');
+        await open('unlocked');
+    });
+
     it('waits until it is known who is here before it offers setup', async () => {
-        vi.mocked(loadAccountKey).mockResolvedValue({ state: 'ready', key, mode: 'managed' });
+        vi.mocked(loadAccountKey).mockResolvedValue({ state: 'ready', key, mode: 'managed', isChosen: true });
         Object.assign(state, { user: null, loading: true });
         const seen: string[] = [];
         const { rerender } = renderHook(() => { seen.push(usePrivacyVault().status); });
@@ -107,7 +116,7 @@ describe('the vault of a signed-in person', () => {
     });
 
     it('stays open when the session is refreshed', async () => {
-        vi.mocked(loadAccountKey).mockResolvedValue({ state: 'ready', key, mode: 'managed' });
+        vi.mocked(loadAccountKey).mockResolvedValue({ state: 'ready', key, mode: 'managed', isChosen: true });
         const seen: string[] = [];
         const { rerender } = renderHook(() => { seen.push(usePrivacyVault().status); });
         await waitFor(() => expect(seen.at(-1)).toBe('unlocked'));
@@ -119,7 +128,7 @@ describe('the vault of a signed-in person', () => {
     });
 
     it('never keeps the account key among this browser\'s own data, where it would stay after sign-out', async () => {
-        vi.mocked(loadAccountKey).mockResolvedValue({ state: 'ready', key, mode: 'managed' });
+        vi.mocked(loadAccountKey).mockResolvedValue({ state: 'ready', key, mode: 'managed', isChosen: true });
         await open('unlocked');
         expect(vault.openForDevice).toHaveBeenCalled();
         expect(vault.setRawKey).not.toHaveBeenCalled();
@@ -147,7 +156,7 @@ describe('the vault of a signed-in person', () => {
         let setup: { phrase?: string } = {};
         await act(async () => { setup = await result.current.initializeVault('cloud'); });
         expect(setup.phrase).toBeUndefined();
-        expect(getAccountKey).toHaveBeenCalledWith('me');
+        expect(chooseAccount).toHaveBeenCalledWith('me');
         expect(result.current).toMatchObject({ status: 'unlocked', persistenceMode: 'managed' });
     });
 
@@ -162,7 +171,7 @@ describe('the vault of a signed-in person', () => {
     });
 
     it('stays managed until a new phrase is confirmed', async () => {
-        vi.mocked(loadAccountKey).mockResolvedValue({ state: 'ready', key, mode: 'managed' });
+        vi.mocked(loadAccountKey).mockResolvedValue({ state: 'ready', key, mode: 'managed', isChosen: true });
         const saved = vi.fn(async () => {});
         vi.mocked(startRecoveryPhrase).mockResolvedValue({ phrase: 'twelve words', finish: saved });
         const result = await open('unlocked');
@@ -183,7 +192,7 @@ describe('the vault of a signed-in person', () => {
     });
 
     it('is reset together with the account key', async () => {
-        vi.mocked(loadAccountKey).mockResolvedValue({ state: 'ready', key, mode: 'managed' });
+        vi.mocked(loadAccountKey).mockResolvedValue({ state: 'ready', key, mode: 'managed', isChosen: true });
         const result = await open('unlocked');
         await act(() => result.current.resetVault());
         expect(deleteAccountKey).toHaveBeenCalledWith('me');

@@ -6,7 +6,7 @@
 
 ## Principles
 
-1. **Accurate:** We encrypt data in the browser before storage; we only store ciphertext. We do not read or use decrypted data. In Managed mode we store the user's key; in Sovereign mode only the user has the key. Zakat reports are different: their key stays in the browser that saved them, in both modes.
+1. **Accurate:** We encrypt data in the browser before storage; we only store ciphertext. We do not read or use decrypted data. In Managed mode we store the user's key; in Sovereign mode only the user has the key. This includes Zakat reports.
 2. **Consistent:** Use the same framing everywhere rather than mixing "not even our team" with "we never see" and "only you can access."
 3. **Tier-aware:** Where relevant, distinguish Managed (we can assist recovery; key in our DB under RLS) vs Sovereign (only you with recovery phrase). Don't overclaim "no one else" while we store the key in Managed mode.
 
@@ -17,8 +17,8 @@
 | Claim | Use | Avoid |
 |-------|-----|--------|
 | **Encryption** | "Encrypted in your browser before storage" / "We only store encrypted data" | "Full encryption" (vague); "end-to-end encrypted" for assets, bank data or donations, because Managed mode stores the key |
-| **Access** | "In Managed Mode we also store the key" / "In Sovereign Mode we cannot read it" | "Our servers cannot read it" or "only you can decrypt it", unless it is about Sovereign mode or saved calculations |
-| **Other devices** | "Your accounts and donations open on any device. A Zakat report opens only in the browser that saved it" | "Open your reports on any device" |
+| **Access** | "In Managed Mode we also store the key" / "In Sovereign Mode we cannot read it" | "Our servers cannot read it" or "only you can decrypt it", unless it is about Sovereign mode |
+| **Other devices** | "Your reports, accounts and donations open on any device where you sign in" | "We can't read your reports", unless it is about Sovereign mode |
 | **Scope** | "Saved calculations, assets, donations and bank connection details" when listing what's encrypted | "Your financial data" alone (fine but less specific) |
 | **Sign-in (Google)** | "Continue with Google" (primary CTA). Use `aria-label="Continue with Google"` on the button. | — |
 | **Footer (Auth)** | "By signing in, you agree to our Privacy Policy. Your data is encrypted in your browser before it is stored." (link to /privacy) | "privacy-first approach" without linking to policy |

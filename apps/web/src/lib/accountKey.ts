@@ -18,7 +18,8 @@ import { exportKey, importKey } from '../../supabase/functions/_shared/savedData
 const DEVICE_KEY = 'zakat-account-key';
 
 export type AccountKeyState =
-    | { state: 'ready'; key: CryptoKey; mode: PersistenceMode }
+    /** `isChosen`: the person decided to keep their data in the account. The key can exist before that, for a report. */
+    | { state: 'ready'; key: CryptoKey; mode: PersistenceMode; isChosen: boolean }
     | { state: 'locked'; wrapped: string; mode: PersistenceMode }
     | { state: 'none' };
 
@@ -52,12 +53,12 @@ export async function loadAccountKey(userId: string): Promise<AccountKeyState> {
     const usesPhrase = profile?.encrypted_master_key && !(profile.managed_key && profile.persistence_mode === 'managed');
 
     if (profile?.managed_key && !usesPhrase) {
-        return { state: 'ready', key: await importKey(profile.managed_key), mode: 'managed' };
+        return { state: 'ready', key: await importKey(profile.managed_key), mode: 'managed', isChosen: !!profile.persistence_mode };
     }
     if (usesPhrase) {
         const device = await get<{ userId: string; key: string; wrapped: string }>(DEVICE_KEY);
         if (device?.userId === userId && device.wrapped === profile.encrypted_master_key) {
-            return { state: 'ready', key: await importKey(device.key), mode: 'sovereign' };
+            return { state: 'ready', key: await importKey(device.key), mode: 'sovereign', isChosen: true };
         }
         return { state: 'locked', wrapped: profile.encrypted_master_key!, mode: 'sovereign' };
     }
@@ -65,10 +66,10 @@ export async function loadAccountKey(userId: string): Promise<AccountKeyState> {
 }
 
 /** The key to save with. Makes one if the account has none. Two devices that do so at once end up with the same key. */
-export async function getAccountKey(userId: string): Promise<CryptoKey> {
+export async function getAccountKey(userId: string, { isChoice = true } = {}): Promise<CryptoKey> {
     let found = await loadAccountKey(userId);
     if (found.state === 'none') {
-        const created = { managed_key: await exportKey(await generateDEK()), persistence_mode: 'managed' };
+        const created = { managed_key: await exportKey(await generateDEK()), ...(isChoice && { persistence_mode: 'managed' }) };
         check(await profiles().upsert({ id: userId, ...created }, { onConflict: 'id', ignoreDuplicates: true }));
         // The profile can exist without a key
         check(await profiles().update(created).eq('id', userId).is('managed_key', null).is('encrypted_master_key', null));
@@ -77,6 +78,12 @@ export async function getAccountKey(userId: string): Promise<CryptoKey> {
     if (found.state === 'locked') throw new LockedError();
     if (found.state === 'none') throw new Error('Your encryption key could not be saved.');
     return found.key;
+}
+
+/** The person chose to keep their data in the account. Makes the key if there is none. */
+export async function chooseAccount(userId: string): Promise<void> {
+    await getAccountKey(userId);
+    check(await profiles().update({ persistence_mode: 'managed' }).eq('id', userId).is('persistence_mode', null));
 }
 
 export async function unlockAccountKey(userId: string, phrase: string): Promise<CryptoKey> {

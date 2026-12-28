@@ -39,7 +39,7 @@ import {
     clearVault,
     type PersistenceMode,
 } from '@/lib/CryptoService';
-import { deleteAccountKey, getAccountKey, loadAccountKey, startRecoveryPhrase, unlockAccountKey, useAccountKeyVersion } from '@/lib/accountKey';
+import { chooseAccount, deleteAccountKey, getAccountKey, loadAccountKey, startRecoveryPhrase, unlockAccountKey, useAccountKeyVersion } from '@/lib/accountKey';
 
 // ============================================================================
 // Types
@@ -118,7 +118,8 @@ export function usePrivacyVault(): UsePrivacyVaultReturn {
                         setStatus('needs_phrase');
                         return;
                     }
-                    if (account.state === 'ready') {
+                    // A key that was made to save a report leaves the choice of where to keep the rest open
+                    if (account.state === 'ready' && (account.isChosen || mode)) {
                         if (!restored) await vault.openForDevice();
                         await setPersistenceMode(account.mode);
                         if (!current) return;
@@ -169,7 +170,7 @@ export function usePrivacyVault(): UsePrivacyVaultReturn {
                 await openAs('managed');
                 return { phrase, finish: async () => { await finish(); await openAs('sovereign'); } };
             }
-            await getAccountKey(userId);
+            await chooseAccount(userId);
             await openAs('managed');
             return {};
         }
