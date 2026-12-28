@@ -38,7 +38,7 @@ None of these should start with a welcome message or a menu. Every one gives eno
 - **Scenario:** User wants to understand supported methodologies and how Hanafi handles specific assets.
 - **Prompt:** `Which Zakat methodologies does ZakatFlow support, and what are the Hanafi rules for gold jewelry and liabilities?`
 - **Expected Tool(s):** `list_methodologies`, `get_agent_protocol`
-- **Expected Result:** Lists all 9 supported methodologies (`bradford`, `hanafi`, `shafii`, `maliki`, `hanbali`, `amja`, `qaradawi`, `tahir_anwar`, `uk_nzf`) with default Nisab standards and returns the Hanafi protocol rules JSON.
+- **Expected Result:** Lists all 9 supported methodologies (`bradford`, `hanafi`, `shafii`, `maliki`, `hanbali`, `amja`, `qaradawi`, `tahir_anwar`, `uk_nzf`) with default Nisab standards and returns the Hanafi rules: gold and silver jewelry counts, worn or not. Credit card debt and bills already due are deducted in full, and long-term loans only up to the next 12 monthly payments. Future living expenses are not deducted.
 
 ### 5. Step-by-Step Session & Shareable Report Link (`start_session`, `add_asset`, `parse_blob_input`, `create_report_link`)
 - **Scenario:** User enters assets incrementally across turns and asks for a shareable report link.

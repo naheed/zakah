@@ -73,7 +73,7 @@
               "description": "Methodology rules lookup",
               "prompt": "Which Zakat methodologies does ZakatFlow support, and what are the Hanafi rules for gold jewelry and liabilities?",
               "tools_triggered": "list_methodologies, get_agent_protocol",
-              "expected_behavior": "Lists the 9 supported methodologies, then explains that the Hanafi methodology counts gold and silver jewelry as zakatable and deducts debts in full."
+              "expected_behavior": "Lists the 9 supported methodologies, then explains that the Hanafi methodology counts gold and silver jewelry, worn or not. Credit card debt and bills already due are deducted in full, and long-term loans only up to the next 12 monthly payments. Future living expenses are not deducted. The answer may be shorter or give more detail."
             },
             {
               "description": "Step-by-step session and report link",
