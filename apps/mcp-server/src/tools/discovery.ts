@@ -36,13 +36,14 @@ export function registerDiscoveryTools(server: McpServer) {
         "list_methodologies",
         {
             title: "List Methodologies",
-            description: "List the eight Zakat methods ZakatFlow supports: four schools and four contemporary opinions. Gives each one's rule for worn jewelry, long-term investments, retirement accounts and debts, its default Nisab standard and its source. Use this when the user asks which methods exist, whether one is supported, or how several differ. Takes no amounts.",
+            description: "List every Zakat method ZakatFlow supports here, and whether it follows one named scholar, an organization or the general position of a classical school. Gives each one's rule for worn jewelry, long-term investments, retirement accounts and debts, its default Nisab standard and its source. Use this when the user asks which methods exist, wants to follow a scholar rather than a school, whether one is supported, or how several differ. Takes no amounts.",
             outputSchema: {
                 methodologies: z.array(
                     z.object({
                         id: z.string(),
                         name: z.string(),
                         description: z.string(),
+                        follows: z.enum(["scholar", "organization", "school"]).optional().describe("Whose rulings it follows: one named scholar, an organization, or the general position of a classical school."),
                         default_nisab: z.enum(["silver", "gold"]),
                         rules: z.object({
                             worn_jewelry: z.string(),
@@ -72,6 +73,7 @@ export function registerDiscoveryTools(server: McpServer) {
                 id,
                 name: p.meta.name,
                 description: p.meta.description,
+                follows: p.meta.follows,
                 default_nisab: p.thresholds.nisab.default_standard,
                 rules: {
                     worn_jewelry: p.assets.precious_metals.jewelry.description,

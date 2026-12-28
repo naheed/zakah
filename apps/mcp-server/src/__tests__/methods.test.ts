@@ -56,7 +56,7 @@ describe('list_methodologies', () => {
     it('gives every method the rules people compare, and its source', async () => {
         const { data, text } = await call('list_methodologies');
         expect(data.methodologies.map((m: { id: string }) => m.id).sort()).toEqual([...MADHAB_IDS].sort());
-        for (const { id, rules, source } of data.methodologies) {
+        for (const { id, rules, source, follows } of data.methodologies) {
             const { assets, liabilities, meta } = ZAKAT_PRESETS[id];
             expect(rules).toEqual({
                 worn_jewelry: assets.precious_metals.jewelry.description,
@@ -64,6 +64,7 @@ describe('list_methodologies', () => {
                 retirement_accounts: assets.retirement.description,
                 debts: liabilities.description,
             });
+            expect(follows).toBe(meta.follows);
             expect(source).toEqual(meta.reference);
             // Clients that ignore structured results need the same facts.
             expect(text).toContain(JSON.stringify(rules));
