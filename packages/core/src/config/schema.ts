@@ -49,7 +49,7 @@ import { z } from 'zod';
 //   (ages, flat tax rate, and rates for withdrawals, HSAs, dividends, recovered debts,
 //   unvested matches and trusts), and `guidance` with the reason for a rule.
 //   v1.4.0 adds the 'upon_sale' passive investment treatment, the 'full' rule for education
-//   savings, optional `guidance.our_reading` for the part of a rule no source settles, and
+//   savings (whose balance is now calculated), optional `guidance.our_reading` for the part of a rule no source settles, and
 //   optional `thresholds.nisab.gold_only_standard`.
 //   Every v1.x config stays valid and calculates the same amounts. What a field means
 //   when it is left out is in RULE_DEFAULTS (config/defaults.ts).
@@ -516,23 +516,25 @@ export const AssetsSchema = z.object({
     }),
 
     // ── Education Savings (529 plans, Coverdell ESAs) ─────────────────────
-    /** The calculator has no box for these balances, so it explains this rule. Withdrawals follow retirement.distributions_rate. */
+    /** Left out: the methodology has no rule, so a balance is left out of the total and returned in `unassessedAssets`. Withdrawals follow retirement.distributions_rate. */
     education_savings: z.object({
         /**
          * - 'full': Count the whole balance (v1.4.0).
-         * - 'net_accessible': Count what could be withdrawn today, after taxes, fees and penalties.
+         * - 'net_accessible': Count what could be withdrawn today. Income tax (retirement.tax_rate_source) and the
+         *   penalty in the country file come off the growth only. With no growth given, the whole balance counts.
          * - 'deferred_upon_access': Nothing is due until money is withdrawn.
          */
         zakatability: z.enum(['full', 'net_accessible', 'deferred_upon_access'])
-            .describe("'full' = count the whole balance (v1.4.0). 'net_accessible' = count what could be withdrawn today, after taxes, fees and penalties. 'deferred_upon_access' = nothing is due until money is withdrawn."),
+            .describe("'full' = count the whole balance (v1.4.0). 'net_accessible' = count what could be withdrawn today: tax and the country's penalty come off the growth, and the whole balance counts if the growth isn't given. 'deferred_upon_access' = nothing is due until money is withdrawn."),
         description: z.string().optional().describe("Notes on education savings, with any published view that differs."),
         scholarly_basis: z.string().optional().describe("Scholarly evidence for the rule."),
         reference: z.object({
             authority: z.string().describe("Name of the ruling."),
             url: z.string().url().describe("URL of the ruling."),
         }).describe("Source of the ruling."),
+        guidance: GuidanceSchema,
     }).optional()
-        .describe("Optional rule for education savings plans, such as a US 529 plan (v1.3.0). Omit if the methodology has no published ruling."),
+        .describe("Optional rule for the balance of education savings plans, such as a US 529 plan (v1.3.0, calculated since v1.4.0). Omit if the methodology has no published ruling. A balance is then left out, and the result is a subtotal."),
 
     // ── Real Estate ────────────────────────────────────────────────────────
     real_estate: z.object({

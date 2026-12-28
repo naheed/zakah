@@ -19,7 +19,7 @@ import type { FinancialInput } from "./financial_input.js";
 
 type Field = keyof FinancialInput;
 type Category =
-    | 'cash' | 'gold' | 'silver' | 'stocks' | 'bonds' | 'crypto' | 'retirement' | 'loans'
+    | 'cash' | 'gold' | 'silver' | 'stocks' | 'bonds' | 'crypto' | 'retirement' | 'education' | 'loans'
     | 'jewelry' | 'mortgage' | 'rent' | 'income' | 'expenses' | 'bills';
 
 export const UNITS = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'NZD', 'SGD', 'HKD', 'INR', 'PKR', 'SAR', 'AED', 'JPY', 'MYR', 'other_currency', 'grams', 'count'] as const;
@@ -88,6 +88,7 @@ const KEYWORDS: [category: Category, pattern: string][] = [
     ['income', 'salary'],
     ['expenses', 'expenses'],
     ['bills', 'bills'],
+    ['education', String.raw`(?<!\$\s*)529(?:s|\s+(?:(?:college|education|savings)\s+)*(?:plans?|accounts?)|(?=\s+(?:with|worth|has|balance)(?!\w)))|college\s+savings\s+(?:plans?|accounts?)`],
     ['retirement', String.raw`(?:401|403|457)\s*\(?[kb]\)?|(?:roth\s+|traditional\s+)?ira|retirement(?:\s+savings)?`],
     ['loans', String.raw`(?:student\s+)?loans?|debts?|credit\s+cards?`],
     ['bonds', String.raw`(?:(?:savings?|treasury|corporate|government|municipal)\s+)?bonds?(?:\s+(?:index\s+)?(?:funds?|etfs?))?|treasur(?:y\s+(?:bills?|notes?)|ies)|t-bills?`],
@@ -391,6 +392,8 @@ function classify({ amount, category, word, context }: Item): Outcome {
             if (word.startsWith('roth')) return ask('roth_contributions_or_earnings', 'roth_ira_contributions', 'roth_ira_earnings');
             if (word === 'ira') return ask('ira_type', 'traditional_ira', 'roth_ira_contributions', 'roth_ira_earnings');
             return to(word.startsWith('retirement') ? 'retirement_total' : word.startsWith('traditional') ? 'traditional_ira' : 'four_oh_one_k');
+        case 'education':
+            return to('plan_529_balance');
         case 'loans': {
             const field = /\bstudent\b/.test(context) ? 'student_loans' : 'loans';
             if (OWED_TO_USER.test(context)) return ask('owed_by_or_to_user', 'good_debt_owed', field);

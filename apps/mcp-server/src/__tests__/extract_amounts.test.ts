@@ -33,6 +33,14 @@ const CORPUS: Record<string, [blob: string, expected: Record<string, unknown>][]
         ['$30k passive and $10k active stocks', { status: 'complete', mapped: ['30000 stocks', '10000 active_trading'] }],
         ['Stocks\nActive trading\n$10k\nCash\n$5,000', { status: 'complete', mapped: ['10000 active_trading', '5000 cash'] }],
     ],
+    '529 plans': [
+        ['$10k cash and $40,000 in a 529 plan', { status: 'complete', mapped: ['10000 cash', '40000 plan_529_balance'] }],
+        ['My 529 has $40k, checking $5k', { status: 'complete', mapped: ['40000 plan_529_balance', '5000 cash'] }],
+        ['529 college savings plan: $40,000', { status: 'complete', mapped: ['40000 plan_529_balance'] }],
+        ['college savings plan $40,000', { status: 'complete', mapped: ['40000 plan_529_balance'] }],
+        ['$529 in cash', { status: 'complete', mapped: ['529 cash'] }],
+        ['$529 savings account', { status: 'complete', mapped: ['529 cash'] }],
+    ],
     'totals and their parts': [
         ['$40k stocks, of which $15k is actively traded, $5k cash', { status: 'complete', mapped: ['25000 stocks', '15000 active_trading', '5000 cash'] }],
         ['$60k in investments ($20k actively traded)', { status: 'complete', mapped: ['40000 stocks', '20000 active_trading'] }],

@@ -2,7 +2,7 @@
   "meta": {
     "id": "maliki-standard",
     "name": "Maliki",
-    "version": "1.4.0",
+    "version": "1.4.1",
     "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official",
     "description": "The Maliki school, with our own readings for modern assets and debts. Jewelry in ordinary use is left out. Shares and land that you keep for their price to rise count when you sell them. Taking off only 12 months of a long loan is ZakatFlow's reading.",
@@ -190,11 +190,15 @@
     },
     "education_savings": {
       "zakatability": "net_accessible",
-      "description": "Count what you could withdraw from a 529 plan today, after penalties, taxes and fees.",
+      "description": "Count what you could withdraw from a 529 plan today, after penalties, taxes and fees. Tax and the penalty come off the growth only. If you don't enter the growth, the full balance counts.",
       "scholarly_basis": "ZakatFlow's reading. We found no Maliki ruling on 529 plans, so this follows AMJA fatwa 82415.",
       "reference": {
         "authority": "AMJA fatwa 82415",
         "url": "https://www.amjaonline.org/fatwa/en/82415/college-savings-plan-and-zakat"
+      },
+      "guidance": {
+        "why": "We found no Maliki ruling on 529 plans. What you could withdraw today is the part that you can use, so that is what we count.",
+        "basis": "our_reading"
       }
     },
     "real_estate": {

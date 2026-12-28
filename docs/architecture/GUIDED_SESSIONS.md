@@ -56,6 +56,8 @@ How each amount that `calculate_zakat` accepts is entered in a guided session (`
 | `traditional_ira` | Detail | Either this or `retirement` |
 | `four_oh_one_k` | Detail | Either this or `retirement` |
 | `hsa_balance` | Detail | |
+| `plan_529_balance` | Detail | |
+| `plan_529_growth` | Not in a session. Send it to `calculate_zakat` with the finished amounts | |
 | `over_59_half` | Answer, sent with `add`, `set` or `reclassify` | |
 | `first_retirement_access_year` | Answer, sent with `add`, `set` or `reclassify` | |
 | `revocable_trust` | Detail | |

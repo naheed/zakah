@@ -9,7 +9,7 @@ type Field = keyof ZakatFormData;
 /** The highest value of the numbers that are a share and not an amount. */
 const HIGHEST: Partial<Record<Field, number>> = { estimatedTaxRate: 1, retirementWithdrawalLimit: 1, dividendPurificationPercent: 100 };
 /** Numbers that `defaultFormData` leaves out. */
-const OPTIONAL_NUMBERS: Field[] = ['businessServiceReceivables', 'badDebtYears', 'employerSeparationAge', 'separatedPlanBalance'];
+const OPTIONAL_NUMBERS: Field[] = ['businessServiceReceivables', 'badDebtYears', 'employerSeparationAge', 'separatedPlanBalance', 'educationSavingsGrowth'];
 /** Amounts by name, such as the amount in each type of fund. */
 const LISTS: Partial<Record<Field, readonly string[] | undefined>> = { investmentFunds: FUND_TYPES, pensionFunds: FUND_TYPES, countryAccounts: undefined };
 const TEXT_CHOICES: Partial<Record<Field, readonly string[]>> = {

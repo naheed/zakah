@@ -2,7 +2,7 @@
   "meta": {
     "id": "hanbali-standard",
     "name": "Hanbali",
-    "version": "1.4.0",
+    "version": "1.4.1",
     "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official",
     "description": "The Hanbali school, aligned with contemporary Hanbali and Saudi scholarly consensus and our own readings where modern details require an estimate. Jewelry in ordinary use is left out, long-term shares count at a 30% estimate of underlying zakatable assets, rental REITs count only on their dividends, and debts are taken off with 12 months of payments for a long loan.",
@@ -206,11 +206,15 @@
     },
     "education_savings": {
       "zakatability": "net_accessible",
-      "description": "Count what you could withdraw from a 529 plan today, after penalties, taxes and fees.",
+      "description": "Count what you could withdraw from a 529 plan today, after penalties, taxes and fees. Tax and the penalty come off the growth only. If you don't enter the growth, the full balance counts.",
       "scholarly_basis": "ZakatFlow's reading. We found no Hanbali ruling on 529 plans, so this follows AMJA fatwa 82415.",
       "reference": {
         "authority": "AMJA fatwa 82415",
         "url": "https://www.amjaonline.org/fatwa/en/82415/college-savings-plan-and-zakat"
+      },
+      "guidance": {
+        "why": "We found no Hanbali ruling on 529 plans. What you could withdraw today is the part that you can use, so that is what we count.",
+        "basis": "our_reading"
       }
     },
     "real_estate": {

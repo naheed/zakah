@@ -3,7 +3,7 @@ import { calculateRetirementAccessible, calculateZakat, defaultFormData } from '
 import { calculateLiabilityDeductions } from '../calculators/liabilities';
 import { DEFAULT_CONFIG } from '../config';
 import type { ZakatMethodologyConfig } from '../config/types';
-import type { EnhancedAssetBreakdown, ZakatFormData } from '../zakatTypes';
+import type { AssetItem, EnhancedAssetBreakdown, ZakatFormData } from '../zakatTypes';
 import { ALL_CATEGORIES_ON, ASSET_FIELDS, ASSET_SHARES, MADHABS, type AssetField } from './methodologyRulebook';
 
 /** The itemized report: which line each form field appears on, written out by hand. */
@@ -27,7 +27,7 @@ const LINES: Record<Exclude<keyof EnhancedAssetBreakdown, 'liabilities' | 'exemp
     retirement: {
         rothIRAContributions: 'Roth IRA Contributions', rothIRAEarnings: 'Roth IRA Earnings', fourOhOneKVestedBalance: '401(k) Vested',
         traditionalIRABalance: 'Traditional IRA', iraWithdrawals: 'IRA Withdrawals', esaWithdrawals: 'ESA Withdrawals',
-        fiveTwentyNineWithdrawals: '529 Withdrawals', hsaBalance: 'HSA Balance',
+        fiveTwentyNineWithdrawals: '529 Withdrawals', hsaBalance: 'HSA Balance', educationSavings: '529 Plan',
     },
     trusts: { revocableTrustValue: 'Revocable Trust', irrevocableTrustValue: 'Irrevocable Trust (Accessible)' },
     realEstate: {
@@ -43,9 +43,9 @@ const GROUPS = Object.keys(LINES) as (keyof typeof LINES)[];
 const AMOUNTS = Object.fromEntries(ASSET_FIELDS.map((field, i) => [field, 1_000 + i * 137])) as Record<AssetField, number>;
 const FULL: ZakatFormData = { ...defaultFormData, ...ALL_CATEGORIES_ON, ...AMOUNTS };
 
-function expectLines(breakdown: EnhancedAssetBreakdown, net: number, shareOf: (field: AssetField) => number) {
+function expectLines(breakdown: EnhancedAssetBreakdown, net: number, shareOf: (field: AssetField) => number, unassessed: AssetItem[] = []) {
     for (const group of GROUPS) {
-        const lines = Object.entries(LINES[group]) as [AssetField, string][];
+        const lines = (Object.entries(LINES[group]) as [AssetField, string][]).filter(([, name]) => !unassessed.some(item => item.name === name));
         const { items, total, zakatableAmount, zakatablePercent, percentOfNetZakatable } = breakdown[group];
         expect(items.map(item => item.name), group).toEqual(lines.map(([, name]) => name));
         let gross = 0, counted = 0;
@@ -71,7 +71,8 @@ it('has a line for every asset on the form', () => {
 describe.each(MADHABS)('the itemized report for %s', (madhab) => {
     it.each([false, true])('shows every asset at its own share, over 59½: %s', (over59Half) => {
         const result = calculateZakat({ ...FULL, madhab, isOver59Half: over59Half });
-        expectLines(result.enhancedBreakdown, result.netZakatableWealth, field => ASSET_SHARES[field][over59Half ? 1 : 0][madhab]);
+        expectLines(result.enhancedBreakdown, result.netZakatableWealth, field => ASSET_SHARES[field][over59Half ? 1 : 0][madhab], result.unassessedAssets);
+        expect(result.unassessedAssets?.map(({ name }) => name)).toEqual(madhab === 'uk_nzf' ? ['529 Plan'] : undefined);
         expect(result.enhancedBreakdown.exempt.items).toEqual([]);
     });
 
@@ -109,6 +110,7 @@ describe('a methodology with a different rate for everything', () => {
             crypto: { ...assets.crypto, currency_rate: 0.71, trading_rate: 0.72, liquidity_pool_rate: 0.73, staking: { ...assets.crypto.staking, principal_rate: 0.74, rewards_rate: 0.75 } },
             investments: { ...assets.investments, active_trading_rate: 0.61, passive_investments: { ...assets.investments.passive_investments, rate: 0.62 }, reits_rate: 0.63 },
             retirement: { ...assets.retirement, zakatability: 'net_accessible', pension_vested_rate: 0.5, roth_contributions_rate: 0.52 },
+            education_savings: { ...assets.education_savings!, zakatability: 'full' },
             trusts: { ...assets.trusts, revocable_rate: 0.41, irrevocable_rate: 0.42 },
             real_estate: { ...assets.real_estate, for_sale: { ...assets.real_estate.for_sale, rate: 0.43 }, land_banking: { ...assets.real_estate.land_banking, zakatable: true, rate: 0.44 } },
             business: { ...assets.business, cash_receivables_rate: 0.31, inventory_rate: 0.32 },
@@ -123,7 +125,7 @@ describe('a methodology with a different rate for everything', () => {
         cryptoCurrency: 0.71, cryptoTrading: 0.72, liquidityPoolValue: 0.73, stakedAssets: 0.74, stakedRewardsVested: 0.75,
         activeInvestments: 0.61, passiveInvestmentsValue: 0.62, reitsValue: 0.63, dividends: 1,
         rothIRAContributions: 0.52, rothIRAEarnings: retirement, traditionalIRABalance: retirement, fourOhOneKVestedBalance: retirement,
-        iraWithdrawals: 1, esaWithdrawals: 1, fiveTwentyNineWithdrawals: 1, hsaBalance: 1,
+        iraWithdrawals: 1, esaWithdrawals: 1, fiveTwentyNineWithdrawals: 1, hsaBalance: 1, educationSavings: 1,
         revocableTrustValue: 0.41, irrevocableTrustValue: 0.42, realEstateForSale: 0.43, landBankingValue: 0.44, rentalPropertyIncome: 1,
         businessCashAndReceivables: 0.31, businessInventory: 0.32, goodDebtOwedToYou: 0.33, badDebtRecovered: 0.34,
         illiquidAssetsValue: 0.35, livestockValue: 0.35,
