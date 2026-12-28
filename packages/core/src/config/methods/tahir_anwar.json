@@ -2,7 +2,7 @@
   "meta": {
     "id": "tahir-anwar-hanafi",
     "name": "Imam Tahir Anwar (Hanafi)",
-    "version": "1.2.1",
+    "version": "1.2.2",
     "zmcs_version": "1.4.0",
     "author": "ZakatFlow Official (based on Imam Tahir Anwar teachings)",
     "description": "From talks by Imam Tahir Anwar, with Hanafi sources and our own readings where he has not spoken. The full retirement balance counts at any age, jewelry counts, shares count at market value, and only debts due this month are taken off.",
@@ -152,6 +152,17 @@
       "reference": {
         "authority": "Imam Tahir Anwar, All Things Zakat: From Stocks to Livestock",
         "url": "https://www.youtube.com/watch?v=ZNBkJzQ9MPs"
+      },
+      "guidance": {
+        "why": "Imam Tahir Anwar names 529 plans among the savings plans that Zakat is due on.",
+        "sources": [
+          {
+            "title": "Imam Tahir Anwar, All Things Zakat: From Stocks to Livestock (at about 38:00)",
+            "url": "https://www.youtube.com/watch?v=ZNBkJzQ9MPs"
+          }
+        ],
+        "basis": "published",
+        "our_reading": "Counting the full balance, with no tax or penalty taken off, is ZakatFlow's reading of the talk."
       }
     },
     "real_estate": {

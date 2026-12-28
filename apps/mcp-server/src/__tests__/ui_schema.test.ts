@@ -45,6 +45,8 @@ const CalculateZakatSchema = z.object({
     traditional_ira: z.number().optional(),
     four_oh_one_k: z.number().optional(),
     hsa_balance: z.number().optional(),
+    plan_529_balance: z.number().optional(),
+    plan_529_growth: z.number().optional(),
     over_59_half: z.boolean().optional(),
     revocable_trust: z.number().optional(),
     irrevocable_trust: z.number().optional(),

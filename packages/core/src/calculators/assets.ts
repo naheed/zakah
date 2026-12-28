@@ -29,7 +29,7 @@ import { ASSET_COLORS, RETIREMENT_QUESTION_AGE, defaultFormData } from './utils'
 import { calculateLiabilityDeductions, calculateTotalLiabilities } from './liabilities';
 import { DEFAULT_CONFIG, RULE_DEFAULTS } from '../config/defaults';
 import { FUND_TYPES } from '../config/schema';
-import { type AccountKind, type Country, type CountryAccount, COUNTRIES, applyLaw, getAccountAmount, getAccounts, getCountry } from '../config/countries';
+import { type AccountKind, type Country, type CountryAccount, COUNTRIES, applyLaw, getAccountAmount, getAccounts, getCountry, getEducationCountry } from '../config/countries';
 
 const DEFAULTS = RULE_DEFAULTS.retirement;
 
@@ -141,8 +141,13 @@ export function calculateRetirementAccessible(
 }
 
 /** Income tax rate to deduct: none on Roth earnings once the methodology treats them as tax-free. */
-function getRetirementTaxRate(age: number, taxRate: number, { assets: { retirement: rules } }: ZakatMethodologyConfig, isRothEarnings: boolean): number {
-    if (isRothEarnings && age >= (rules.roth_earnings_tax_free_age ?? DEFAULTS.roth_earnings_tax_free_age)) return 0;
+function getRetirementTaxRate(age: number, taxRate: number, config: ZakatMethodologyConfig, isRothEarnings: boolean): number {
+    if (isRothEarnings && age >= (config.assets.retirement.roth_earnings_tax_free_age ?? DEFAULTS.roth_earnings_tax_free_age)) return 0;
+    return getIncomeTaxRate(taxRate, config);
+}
+
+/** The person's own income tax rate, or the methodology's flat one. */
+export function getIncomeTaxRate(taxRate: number, { assets: { retirement: rules } }: ZakatMethodologyConfig): number {
     return rules.tax_rate_source === 'flat_rate' ? rules.flat_tax_rate ?? DEFAULTS.flat_tax_rate : taxRate;
 }
 
@@ -255,8 +260,33 @@ function pensionFundItems(data: ZakatFormData, config: ZakatMethodologyConfig): 
 
 /** Amounts the methodology has no rule for. They are left out of the total, which makes it a subtotal. */
 export function calculateUnassessedAssets(data: ZakatFormData, config: ZakatMethodologyConfig = DEFAULT_CONFIG): AssetItem[] {
-    if (config.assets.retirement.zakatability === 'underlying_assets') return [];
-    return fundItems(data.pensionFunds, 'Pension', () => 0).map(({ name, value }) => ({ name, value }));
+    const pensions = config.assets.retirement.zakatability === 'underlying_assets' ? [] : fundItems(data.pensionFunds, 'Pension', () => 0);
+    const education = config.assets.education_savings ? [] : educationItems(data, () => 0);
+    return [...pensions, ...education].map(({ name, value }) => ({ name, value }));
+}
+
+/** What the methodology counts of an education savings plan. 0 if it has no rule, see calculateUnassessedAssets. */
+export function calculateEducationZakatable(data: ZakatFormData, config: ZakatMethodologyConfig = DEFAULT_CONFIG): number {
+    const { educationSavings: balance, educationSavingsGrowth = 0 } = data;
+    switch (config.assets.education_savings?.zakatability) {
+        case 'full':
+            return balance;
+        case 'net_accessible': {
+            // What was put in comes back untaxed, so tax and the penalty only come off the growth
+            const growth = Math.min(balance, educationSavingsGrowth);
+            const penalty = getEducationCountry(data)?.education_savings?.law.growth_penalty_rate ?? 0;
+            return balance - growth * Math.min(1, getIncomeTaxRate(data.estimatedTaxRate, config) + penalty);
+        }
+        default:
+            return 0;
+    }
+}
+
+function educationItems(data: ZakatFormData, count: (balance: number) => number): AssetItem[] {
+    const { educationSavings: value } = data;
+    if (!(value > 0)) return [];
+    const zakatableAmount = count(value);
+    return [{ name: getEducationCountry(data)?.education_savings?.name ?? 'Education Savings', value, zakatableAmount, zakatablePercent: zakatableAmount / value }];
 }
 
 /** The country whose pensions are counted by fund type: the person's own if it has them. */
@@ -459,6 +489,7 @@ function calculateAssetCategories(
     if (data.esaWithdrawals > 0) retirementItems.push({ name: 'ESA Withdrawals', value: data.esaWithdrawals, zakatablePercent: distributionsRate, zakatableAmount: data.esaWithdrawals * distributionsRate });
     if (data.fiveTwentyNineWithdrawals > 0) retirementItems.push({ name: '529 Withdrawals', value: data.fiveTwentyNineWithdrawals, zakatablePercent: distributionsRate, zakatableAmount: data.fiveTwentyNineWithdrawals * distributionsRate });
     retirementItems.push(...accountItems(data, config, 'open'));
+    if (config.assets.education_savings) retirementItems.push(...educationItems(data, () => calculateEducationZakatable(data, config)));
 
     const retirementGross = retirementItems.reduce((s, i) => s + i.value, 0);
     const retirementZakatable = retirementItems.reduce((s, i) => s + (i.zakatableAmount || 0), 0);

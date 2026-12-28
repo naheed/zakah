@@ -764,14 +764,21 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.education_savings.zakatability",
                 type: "enum",
-                description: "Rule for education savings such as a US 529 plan (v1.3.0). The calculator doesn't ask for their balance, so it only explains the rule. Omit the section if the methodology has no published ruling.",
+                description: "Rule for the balance of education savings such as a US 529 plan (v1.3.0, calculated since v1.4.0). Omit the section if the methodology has no published ruling. A balance is then left out, and the result is a subtotal.",
                 options: [
                     { value: "full", label: "Full — Count the whole balance (v1.4.0)." },
-                    { value: "net_accessible", label: "Net Accessible — Count what could be withdrawn today, after taxes, fees and penalties." },
+                    { value: "net_accessible", label: "Net Accessible — Count what could be withdrawn today. Tax and the country's penalty come off the growth." },
                     { value: "deferred_upon_access", label: "Deferred — Nothing is due until money is withdrawn." },
                 ],
                 required: false,
                 group: "Retirement",
+            },
+            {
+                path: "assets.education_savings.guidance",
+                type: "object",
+                description: GUIDANCE_DESCRIPTION,
+                required: false,
+                category: "content",
             },
 
             // ── Real Estate ──

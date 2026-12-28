@@ -155,3 +155,49 @@ describe('RetirementStep for someone who left their job at 55 or later', () => {
     expect(!!screen.queryByRole('switch', { name: /leave an employer/i })).toBe(asked);
   });
 });
+
+describe('a 529 plan', () => {
+  const balance = () => screen.getByTestId('education-savings-input');
+  const growth = () => screen.queryByTestId('education-savings-growth-input');
+
+  it('counts in full with a method that says so, without asking about growth', () => {
+    render(<Harness initial={{ madhab: 'hanafi' }} />);
+    fireEvent.change(balance(), { target: { value: '40000' } });
+    expect(growth()).not.toBeInTheDocument();
+    expect(calculateZakat(latest).zakatDue).toBeCloseTo(1000);
+  });
+
+  it('asks for the growth where it matters, and only once there is a balance', () => {
+    render(<Harness initial={{ madhab: 'amja' }} />);
+    expect(growth()).not.toBeInTheDocument();
+    fireEvent.change(balance(), { target: { value: '40000' } });
+    expect(calculateZakat(latest).totalAssets).toBe(40000);
+    fireEvent.change(growth()!, { target: { value: '10000' } });
+    expect(calculateZakat(latest).totalAssets).toBeCloseTo(36500);
+    expect(screen.getByText('$36,500 of $40,000 counts, after tax and the penalty on the growth')).toBeInTheDocument();
+    fireEvent.change(growth()!, { target: { value: '50000' } });
+    expect(screen.getByText('This is more than the balance of the plan.')).toBeInTheDocument();
+  });
+
+  it('is not asked for by a method that waits for the withdrawal', () => {
+    render(<Harness initial={{ madhab: 'bradford' }} />);
+    expect(screen.queryByTestId('education-savings-input')).not.toBeInTheDocument();
+    expect(screen.getByText(/Your method doesn't count:.*529 college savings plan/)).toBeInTheDocument();
+  });
+
+  it('is left out by a method with no rule for it, which the page says', () => {
+    render(<Harness initial={{ madhab: 'uk_nzf' }} />);
+    expect(screen.queryByText(/We found no ruling/)).not.toBeInTheDocument();
+    fireEvent.change(balance(), { target: { value: '40000' } });
+    expect(screen.getByText(/We found no ruling on this for your method/)).toBeInTheDocument();
+    expect(calculateZakat(latest)).toMatchObject({ totalAssets: 0, unassessedAssets: [{ value: 40000 }] });
+  });
+
+  it('stays in sight after a move, and is not asked for in a country without it', () => {
+    const { unmount } = render(<Harness initial={{ currency: 'GBP', madhab: 'hanafi', educationSavings: 500 }} />);
+    expect(balance()).toHaveValue('500');
+    unmount();
+    render(<Harness initial={{ currency: 'GBP', madhab: 'hanafi' }} />);
+    expect(screen.queryByTestId('education-savings-input')).not.toBeInTheDocument();
+  });
+});

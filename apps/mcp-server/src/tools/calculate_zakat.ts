@@ -21,7 +21,7 @@ import { z } from "zod";
 import { calculateZakat, ZAKAT_PRESETS, DEFAULT_METHOD } from "@zakatflow/core";
 import { describeNisabStandard, nisabDetails, nisabDetailsSchema } from './nisab_details.js';
 import { describePrices, getMetalPrices } from "../prices.js";
-import { breakdownSchema, explainResult, pastYearsNote } from './explanation.js';
+import { breakdownSchema, educationNote, explainResult, pastYearsNote } from './explanation.js';
 import { describeInputs, reviewInputs, reviewSchema } from './review.js';
 import { changeSchema, describeChange, estimateRef, explainChange, readEstimateRef, UNVERIFIED } from './change.js';
 import { WIDGET_URI } from "../widget/template.js";
@@ -171,6 +171,8 @@ export function registerCalculateZakat(server: McpServer, options: { utmSource?:
             if (accessNote) notes.push(accessNote);
             const pastYears = pastYearsNote(input, formData, result);
             if (pastYears) notes.push(pastYears);
+            const education = educationNote(input, formData);
+            if (education) notes.push(education);
 
             const methodologyNote = notes.length > 0
                 ? `\nMethodology Notes:\n${notes.map(n => `• ${n}`).join('\n')}\n`
