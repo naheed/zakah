@@ -58,7 +58,7 @@ curl https://api.anthropic.com/v1/messages \
 ## Try it
 
 - Calculate my zakat on $25,000 cash, $40,000 in long-term stocks and $3,000 in credit card debt due now using the Bradford methodology.
-- Compare my zakat across Hanafi, Shafi'i and Bradford for $15,000 cash, $50,000 in index funds and $5,000 in gold jewelry I wear.
+- Compare my zakat across Hanafi, Shafi'i and Bradford for $15,000 cash, $50,000 in long-term index funds and $5,000 in gold jewelry I wear.
 - What is the nisab today for Hanafi and Shafi'i?
 - How does the Maliki school treat jewelry and debts?
 - Start a step-by-step zakat session. I have $20,000 in cash and $10,000 in gold coins.
