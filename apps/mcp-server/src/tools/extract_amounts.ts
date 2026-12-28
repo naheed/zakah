@@ -88,7 +88,8 @@ const KEYWORDS: [category: Category, pattern: string][] = [
     ['income', 'salary'],
     ['expenses', 'expenses'],
     ['bills', 'bills'],
-    ['education', String.raw`(?<!\$\s*)529(?:s|\s+(?:(?:college|education|savings)\s+)*(?:plans?|accounts?)|(?=\s+(?:with|worth|has|balance)(?!\w)))|college\s+savings\s+(?:plans?|accounts?)`],
+    // Only when it is named as a 529: other money saved for college is ordinary savings
+    ['education', String.raw`(?<!\$\s*|\bnot\s+(?:an?|in\s+an?)\s+)529(?:s|\s+(?:(?:college|education|savings)\s+)*(?:plans?|accounts?)|(?=\s+(?:with|worth|has|balance)(?!\w))|(?<=\b(?:a|my|our|the)\s+529)(?!\s*(?:dollars?|usd|shares?)))`],
     ['retirement', String.raw`(?:401|403|457)\s*\(?[kb]\)?|(?:roth\s+|traditional\s+)?ira|retirement(?:\s+savings)?`],
     ['loans', String.raw`(?:student\s+)?loans?|debts?|credit\s+cards?`],
     ['bonds', String.raw`(?:(?:savings?|treasury|corporate|government|municipal)\s+)?bonds?(?:\s+(?:index\s+)?(?:funds?|etfs?))?|treasur(?:y\s+(?:bills?|notes?)|ies)|t-bills?`],
