@@ -56,7 +56,20 @@ export interface ZMCSSection {
     fields: ZMCSField[];
 }
 
-const GUIDANCE_DESCRIPTION = "Why the rule is what it is (v1.3.0): `why` in plain words, `sources` as a list of `{ title, url }`, `basis`, and `our_reading` for a part that no source settles (v1.4.0). The basis 'published' needs a source. The basis 'our_reading' tells readers that the author explains the rule. The calculator shows it under 'Why?'.";
+const GUIDANCE = {
+    type: "object",
+    description: "The reason for the rule and its sources, in plain words (v1.3.0). The calculator shows it under 'Why?'.",
+    detail: "`why` holds the reason, and `sources` a list of `{ title, url }`. `basis` is 'published', which needs a source, or 'our_reading', which tells readers that the author of the config decided the rule. `our_reading` names a part of a published rule that no source settles (v1.4.0).",
+    required: false,
+    category: "content",
+} as const;
+
+const TOOLTIP = {
+    type: "string",
+    description: "A short text about this section, for products that show one. The ZakatFlow calculator shows `guidance` instead.",
+    required: false,
+    category: "content",
+} as const;
 
 export const ZMCS_DOCS: ZMCSSection[] = [
     // ─────────────────────────────────────────────────────────────────────
@@ -140,8 +153,8 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 type: "enum",
                 description: "Maintenance tier of this preset.",
                 options: [
-                    { value: "official", label: "Official — Maintained and tested by ZakatFlow based on published scholarly sources." },
-                    { value: "community", label: "Community — Contributed by external scholars or institutions." },
+                    { value: "official", label: "Official: Maintained and tested by ZakatFlow based on published scholarly sources." },
+                    { value: "community", label: "Community: Contributed by external scholars or institutions." },
                 ],
                 default: "community",
                 required: false,
@@ -176,10 +189,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             },
             {
                 path: "meta.tooltip",
-                type: "string",
-                description: "User-facing guidance text displayed in the calculator UI for this section. Config authors should write clear, concise summaries that help end-users understand the ruling.",
-                required: false,
-                category: "content",
+                ...TOOLTIP,
             },
         ],
     },
@@ -216,29 +226,23 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             },
             {
                 path: "thresholds.nisab.tooltip",
-                type: "string",
-                description: "User-facing guidance text displayed in the calculator UI for the Nisab section. Config authors should write clear, concise summaries that help end-users understand the ruling.",
-                required: false,
-                category: "content",
+                ...TOOLTIP,
             },
             {
                 path: "thresholds.nisab.guidance",
-                type: "object",
-                description: GUIDANCE_DESCRIPTION,
-                required: false,
-                category: "content",
+                ...GUIDANCE,
             },
             {
                 path: "thresholds.nisab.gold_grams",
                 type: "number",
-                description: "Nisab threshold in grams of gold. Classical consensus: 85g (20 Mithqal/Dinars). Some scholars use 87.48g.",
+                description: "Nisab threshold in grams of gold. The nisab is 20 mithqals. Most methods here use 85 g. The Hanafi methods and the UK method use 87.48 g.",
                 default: "85.0",
                 required: true,
             },
             {
                 path: "thresholds.nisab.silver_grams",
                 type: "number",
-                description: "Nisab threshold in grams of silver. Classical consensus: 595g (200 Dirhams). Some scholars use 612.36g.",
+                description: "Nisab threshold in grams of silver. The nisab is 200 dirhams. Most methods here use 595 g. The Hanafi methods and the UK method use 612.36 g.",
                 default: "595.0",
                 required: true,
             },
@@ -280,10 +284,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             },
             {
                 path: "thresholds.zakat_rate.tooltip",
-                type: "string",
-                description: "User-facing guidance text displayed in the calculator UI for the Zakat Rate section. Config authors should write clear, concise summaries that help end-users understand the ruling.",
-                required: false,
-                category: "content",
+                ...TOOLTIP,
             },
         ],
     },
@@ -301,7 +302,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.cash.zakatable",
                 type: "boolean",
-                description: "Whether cash on hand, checking, savings, and digital wallets are zakatable. Universally true.",
+                description: "Whether cash on hand, checking, savings, and digital wallets are zakatable. True in every method here.",
                 default: "true",
                 required: true,
                 group: "Cash",
@@ -311,25 +312,20 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.cash.rate",
                 type: "number (0-1)",
-                description: "Rate applied to cash holdings. Universally 1.0 (100% of cash is zakatable).",
+                description: "Rate applied to cash holdings. 1.0 in every method here.",
                 default: "1.0",
                 required: true,
                 group: "Cash",
             },
             {
                 path: "assets.cash.tooltip",
-                type: "string",
-                description: "User-facing guidance text displayed in the calculator UI for the Cash section. Config authors should write clear, concise summaries that help end-users understand the ruling.",
-                required: false,
+                ...TOOLTIP,
                 group: "Cash",
-                category: "content",
             },
             {
                 path: "assets.cash.guidance",
-                type: "object",
-                description: GUIDANCE_DESCRIPTION,
-                required: false,
-                category: "content",
+                ...GUIDANCE,
+                group: "Cash",
             },
 
 
@@ -337,7 +333,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.precious_metals.investment_gold_rate",
                 type: "number (0-1)",
-                description: "Zakat rate on gold held as investment (bullion, coins, bars). Always 1.0 — investment gold is universally zakatable.",
+                description: "Share that counts, for gold held as investment (bullion, coins, bars). Always 1.0: investment gold is universally zakatable.",
                 default: "1.0",
                 required: true,
                 group: "Precious Metals",
@@ -346,7 +342,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.precious_metals.investment_silver_rate",
                 type: "number (0-1)",
-                description: "Zakat rate on silver held as investment. Always 1.0 — investment silver is universally zakatable.",
+                description: "Share that counts, for silver held as investment. Always 1.0: investment silver is universally zakatable.",
                 default: "1.0",
                 required: true,
                 group: "Precious Metals",
@@ -355,7 +351,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 path: "assets.precious_metals.jewelry.zakatable",
                 type: "boolean",
                 description: "Whether personal-use gold and silver jewelry is subject to Zakat.",
-                detail: "Hanafi and Bradford methodologies hold all gold and silver as monetary by nature (thaman) and therefore zakatable. The majority view (Shafi'i, Maliki, Hanbali, AMJA) exempts jewelry worn for permissible personal adornment.",
+                detail: "The Hanafi school and Sheikh Joe Bradford count all gold and silver, because it is money by nature (thaman). The Shafi'i, Maliki and Hanbali schools exempt permissible jewelry that is worn.",
                 required: true,
                 group: "Precious Metals",
                 helpText: "jewelryExemption",
@@ -391,18 +387,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             },
             {
                 path: "assets.precious_metals.tooltip",
-                type: "string",
-                description: "User-facing guidance text displayed in the calculator UI for the Precious Metals section. Config authors should write clear, concise summaries that help end-users understand the ruling.",
-                required: false,
+                ...TOOLTIP,
                 group: "Precious Metals",
-                category: "content",
             },
             {
                 path: "assets.precious_metals.guidance",
-                type: "object",
-                description: GUIDANCE_DESCRIPTION,
-                required: false,
-                category: "content",
+                ...GUIDANCE,
+                group: "Precious Metals",
             },
 
 
@@ -410,7 +401,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.crypto.currency_rate",
                 type: "number (0-1)",
-                description: "Zakat rate on cryptocurrency held as currency/store of value (BTC, ETH, stablecoins).",
+                description: "Share that counts, for cryptocurrency held as currency/store of value (BTC, ETH, stablecoins).",
                 default: "1.0",
                 required: true,
                 group: "Cryptocurrency",
@@ -420,7 +411,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.crypto.trading_rate",
                 type: "number (0-1)",
-                description: "Zakat rate on actively traded crypto assets and NFTs. Treated as trade goods (ʿurūḍ al-tijārah).",
+                description: "Share that counts, for actively traded crypto assets and NFTs. Treated as trade goods (ʿurūḍ al-tijārah).",
                 default: "1.0",
                 required: true,
                 group: "Cryptocurrency",
@@ -428,7 +419,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.crypto.staking.principal_rate",
                 type: "number (0-1)",
-                description: "Zakat rate on the principal amount locked in staking/yield farming.",
+                description: "Share that counts, for the principal amount locked in staking/yield farming.",
                 default: "1.0",
                 required: true,
                 group: "Cryptocurrency",
@@ -436,7 +427,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.crypto.staking.rewards_rate",
                 type: "number (0-1)",
-                description: "Zakat rate on staking/yield rewards. May differ from principal if rewards are considered separate income.",
+                description: "Share that counts, for staking/yield rewards. May differ from principal if rewards are considered separate income.",
                 default: "1.0",
                 required: true,
                 group: "Cryptocurrency",
@@ -453,7 +444,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.crypto.liquidity_pool_rate",
                 type: "number (0-1)",
-                description: "Optional Zakat rate on DeFi liquidity pool (LP) token principal (v1.1.0). Omit to inherit trading_rate (1.0). Bradford sets 0.0 (only yield/dividends received or gross proceeds upon sale are zakatable).",
+                description: "Share that counts, for DeFi liquidity pool (LP) token principal (v1.1.0). Omit to inherit trading_rate (1.0). Bradford sets 0.0 (only yield/dividends received or gross proceeds upon sale are zakatable).",
                 default: "trading_rate",
                 required: false,
                 group: "Cryptocurrency",
@@ -475,18 +466,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             },
             {
                 path: "assets.crypto.tooltip",
-                type: "string",
-                description: "User-facing guidance text displayed in the calculator UI for the Crypto section. Config authors should write clear, concise summaries that help end-users understand the ruling.",
-                required: false,
+                ...TOOLTIP,
                 group: "Cryptocurrency",
-                category: "content",
             },
             {
                 path: "assets.crypto.guidance",
-                type: "object",
-                description: GUIDANCE_DESCRIPTION,
-                required: false,
-                category: "content",
+                ...GUIDANCE,
+                group: "Cryptocurrency",
             },
 
 
@@ -494,7 +480,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.investments.active_trading_rate",
                 type: "number (0-1)",
-                description: "Zakat rate on actively traded investments (day/swing trading). Treated as trade goods.",
+                description: "Share that counts, for actively traded investments (day/swing trading). Treated as trade goods.",
                 default: "1.0",
                 required: true,
                 group: "Investments",
@@ -515,10 +501,10 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 type: "enum",
                 description: "Treatment philosophy for passive (long-term, buy-and-hold) investments.",
                 options: [
-                    { value: "market_value", label: "Market Value — Full market value is zakatable (Shafi'i, Imam Tahir Anwar)." },
-                    { value: "underlying_assets", label: "Underlying Assets — Proxy % represents zakatable company assets (Bradford, Hanbali and Al-Qaradawi 30%, Hanafi and NZF 25%)." },
-                    { value: "income_only", label: "Income Only — Only dividends/distributions are zakatable, NOT principal (AMJA exploited-asset view)." },
-                    { value: "upon_sale", label: "Upon Sale — Nothing is due while held. What it is sold for counts as cash (Maliki, v1.4.0)." },
+                    { value: "market_value", label: "Market Value: Full market value is zakatable (Shafi'i, Imam Tahir Anwar)." },
+                    { value: "underlying_assets", label: "Underlying Assets: Proxy % represents zakatable company assets (Bradford, Hanbali and Al-Qaradawi 30%, Hanafi and NZF 25%)." },
+                    { value: "income_only", label: "Income Only: Only dividends/distributions are zakatable, NOT principal (AMJA exploited-asset view)." },
+                    { value: "upon_sale", label: "Upon Sale: Nothing is due while held. What it is sold for counts as cash (Maliki, v1.4.0)." },
                 ],
                 required: true,
                 group: "Investments",
@@ -526,7 +512,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.investments.dividends.zakatable",
                 type: "boolean",
-                description: "Whether dividend income is zakatable. Universally true across all methodologies.",
+                description: "Whether dividend income is zakatable. True in every method here.",
                 default: "true",
                 required: true,
                 group: "Investments",
@@ -556,24 +542,19 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.investments.reits_rate",
                 type: "number (0-1)",
-                description: "Zakat rate on Equity REITs. Usually follows passive investment rate. Avoid Mortgage REITs (Shariah compliance concern).",
+                description: "Share that counts, for Equity REITs. Usually follows passive investment rate. Avoid Mortgage REITs (Shariah compliance concern).",
                 required: true,
                 group: "Investments",
             },
             {
                 path: "assets.investments.tooltip",
-                type: "string",
-                description: "User-facing guidance text displayed in the calculator UI for the Investments section. Config authors should write clear, concise summaries that help end-users understand the ruling.",
-                required: false,
+                ...TOOLTIP,
                 group: "Investments",
-                category: "content",
             },
             {
                 path: "assets.investments.guidance",
-                type: "object",
-                description: GUIDANCE_DESCRIPTION,
-                required: false,
-                category: "content",
+                ...GUIDANCE,
+                group: "Investments",
             },
 
             // ── Retirement ──
@@ -583,12 +564,12 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 description: "Primary method for calculating the zakatable amount of retirement accounts (401k, IRA).",
                 detail: "This is the most divergent parameter across methodologies. Options range from full balance (strong ownership) to complete exemption, with net-accessible and conditional-age approaches in between.",
                 options: [
-                    { value: "full", label: "Full Balance — 100% of vested balance (Imam Tahir Anwar, Hanafi, Shafi'i)." },
-                    { value: "net_accessible", label: "Net Accessible — Balance minus taxes and penalties (AMJA, Al-Qaradawi, Maliki, Hanbali)." },
-                    { value: "conditional_age", label: "Conditional Age — Exempt below threshold (e.g., 59.5), then post_threshold_method applies (Bradford)." },
-                    { value: "deferred_upon_access", label: "Deferred — Zakat due only when funds are actually withdrawn (Māl ḍimār strict view)." },
-                    { value: "underlying_assets", label: "Underlying Assets — Zakatable share of what the fund holds, at any age, with no tax or penalty deducted (v1.2.0)." },
-                    { value: "exempt", label: "Exempt — Fully exempt from Zakat." },
+                    { value: "full", label: "Full Balance: 100% of vested balance (Imam Tahir Anwar, Hanafi, Shafi'i)." },
+                    { value: "net_accessible", label: "Net Accessible: Balance minus taxes and penalties (AMJA, Al-Qaradawi, Maliki, Hanbali)." },
+                    { value: "conditional_age", label: "Conditional Age: Exempt below threshold (e.g., 59.5), then post_threshold_method applies (Bradford)." },
+                    { value: "deferred_upon_access", label: "Deferred: Zakat due only when funds are actually withdrawn (Māl ḍimār strict view)." },
+                    { value: "underlying_assets", label: "Underlying Assets: Zakatable share of what the fund holds, at any age, with no tax or penalty deducted (v1.2.0)." },
+                    { value: "exempt", label: "Exempt: Fully exempt from Zakat." },
                 ],
                 required: true,
                 group: "Retirement",
@@ -621,9 +602,9 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 type: "enum",
                 description: "Calculation method once the age threshold is reached (for 'conditional_age' only).",
                 options: [
-                    { value: "net_accessible", label: "Net Accessible — Deduct taxes and penalties from balance." },
-                    { value: "proxy_rate", label: "Proxy Rate — Apply flat percentage to market value (Bradford: 30%)." },
-                    { value: "full", label: "Full — Entire balance becomes zakatable." },
+                    { value: "net_accessible", label: "Net Accessible: Deduct taxes and penalties from balance." },
+                    { value: "proxy_rate", label: "Proxy Rate: Apply flat percentage to market value (Bradford: 30%)." },
+                    { value: "full", label: "Full: Entire balance becomes zakatable." },
                 ],
                 required: false,
                 group: "Retirement",
@@ -641,7 +622,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 type: "enum",
                 description: "One-time method for the year 'conditional_age' funds first become accessible (v1.1.0). It replaces post_threshold_method for that year only. Omit it for no one-time assessment.",
                 options: [
-                    { value: "net_of_tax", label: "Net of Tax — Full balance minus income tax, once (Bradford)." },
+                    { value: "net_of_tax", label: "Net of Tax: Full balance minus income tax, once (Bradford)." },
                 ],
                 required: false,
                 group: "Retirement",
@@ -649,7 +630,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.retirement.pension_vested_rate",
                 type: "number (0-1)",
-                description: "Zakat rate on the vested balance of pension/defined-benefit plans.",
+                description: "Share that counts, for the vested balance of pension/defined-benefit plans.",
                 default: "1.0",
                 required: false,
                 group: "Retirement",
@@ -680,8 +661,8 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 type: "enum",
                 description: "How the tax rate for net-accessible calculation is determined.",
                 options: [
-                    { value: "user_input", label: "User Input — User enters their marginal tax rate." },
-                    { value: "flat_rate", label: "Flat Rate — Config specifies a fixed tax rate." },
+                    { value: "user_input", label: "User Input: User enters their marginal tax rate." },
+                    { value: "flat_rate", label: "Flat Rate: Config specifies a fixed tax rate." },
                 ],
                 required: false,
                 group: "Retirement",
@@ -697,7 +678,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.retirement.roth_contributions_rate",
                 type: "number (0-1)",
-                description: "Zakat rate on Roth IRA contributions (always accessible tax-free). Bradford: 0.30 (proxy). Most others: 1.0 (fully zakatable).",
+                description: "Share that counts, for Roth IRA contributions (always accessible tax-free). Bradford: 0.30 (proxy). Most others: 1.0 (fully zakatable).",
                 required: true,
                 group: "Retirement",
                 helpText: "rothContributions",
@@ -728,7 +709,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.retirement.distributions_always_zakatable",
                 type: "boolean",
-                description: "Whether retirement distributions already taken (cash in hand) are always zakatable. Universally true.",
+                description: "Whether retirement distributions already taken (cash in hand) are always zakatable. True in every method here.",
                 default: "true",
                 required: true,
                 group: "Retirement",
@@ -758,18 +739,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             },
             {
                 path: "assets.retirement.tooltip",
-                type: "string",
-                description: "User-facing guidance text displayed in the calculator UI for the Retirement section. Config authors should write clear, concise summaries that help end-users understand the ruling.",
-                required: false,
+                ...TOOLTIP,
                 group: "Retirement",
-                category: "content",
             },
             {
                 path: "assets.retirement.guidance",
-                type: "object",
-                description: GUIDANCE_DESCRIPTION,
-                required: false,
-                category: "content",
+                ...GUIDANCE,
+                group: "Retirement",
             },
 
             // ── Education Savings ──
@@ -778,26 +754,24 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 type: "enum",
                 description: "Rule for the balance of education savings such as a US 529 plan (v1.3.0, calculated since v1.4.0). Omit the section if the methodology has no published ruling. A balance is then left out, and the result is a subtotal.",
                 options: [
-                    { value: "full", label: "Full — Count the whole balance (v1.4.0)." },
-                    { value: "net_accessible", label: "Net Accessible — Count what could be withdrawn today. Tax and the country's penalty come off the growth." },
-                    { value: "deferred_upon_access", label: "Deferred — Nothing is due until money is withdrawn." },
+                    { value: "full", label: "Full: Count the whole balance (v1.4.0)." },
+                    { value: "net_accessible", label: "Net Accessible: Count what could be withdrawn today. Tax and the country's penalty come off the growth." },
+                    { value: "deferred_upon_access", label: "Deferred: Nothing is due until money is withdrawn." },
                 ],
                 required: false,
-                group: "Retirement",
+                group: "Education Savings",
             },
             {
                 path: "assets.education_savings.guidance",
-                type: "object",
-                description: GUIDANCE_DESCRIPTION,
-                required: false,
-                category: "content",
+                ...GUIDANCE,
+                group: "Education Savings",
             },
 
             // ── Real Estate ──
             {
                 path: "assets.real_estate.primary_residence.zakatable",
                 type: "boolean",
-                description: "Whether the primary residence is zakatable. Always false — personal dwelling is universally exempt.",
+                description: "Whether the primary residence is zakatable. Always false: personal dwelling is universally exempt.",
                 default: "false",
                 required: true,
                 group: "Real Estate",
@@ -806,7 +780,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.real_estate.rental_property.zakatable",
                 type: "boolean",
-                description: "Whether rental property market value itself is zakatable. Usually false (exploited asset — only income is zakatable).",
+                description: "Whether rental property market value itself is zakatable. Usually false (exploited asset: only income is zakatable).",
                 required: true,
                 group: "Real Estate",
             },
@@ -821,14 +795,14 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 path: "assets.real_estate.rental_property.income_rate",
                 type: "number (0-1)",
                 description: "Override Zakat rate for rental income (v1.0.1). If set, rental income uses this rate instead of the global 2.5%. Al-Qaradawi uses 0.10 (10%) based on the agricultural analogy (ʿushr rate). Omit to use the standard global rate.",
-                detail: "Al-Qaradawi argues that rental buildings are analogous to land watered by rain — the income produced requires minimal ongoing effort, justifying the higher ʿushr (10%) rate. This is implemented via the ZMCS v1.0.1 multi-rate calculation, which separates override pools from the standard pool.",
+                detail: "Al-Qaradawi argues that rental buildings are analogous to land watered by rain: the income produced requires minimal ongoing effort, justifying the higher ʿushr (10%) rate. This is implemented via the ZMCS v1.0.1 multi-rate calculation, which separates override pools from the standard pool.",
                 required: false,
                 group: "Real Estate",
             },
             {
                 path: "assets.real_estate.rental_property.income_rate_after_debts",
                 type: "boolean",
-                description: "If true, debts larger than the person's other wealth also reduce the rent taxed at income_rate (v1.3.0).",
+                description: "If true, debts larger than the person's other wealth also reduce the rent that income_rate applies to (v1.3.0).",
                 default: "false",
                 required: false,
                 group: "Real Estate",
@@ -843,7 +817,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.real_estate.for_sale.rate",
                 type: "number (0-1)",
-                description: "Zakat rate on property listed for sale. Typically 1.0 (full market value as trade goods).",
+                description: "Share that counts, for property listed for sale. Typically 1.0 (full market value as trade goods).",
                 default: "1.0",
                 required: true,
                 group: "Real Estate",
@@ -858,7 +832,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.real_estate.land_banking.rate",
                 type: "number (0-1)",
-                description: "Zakat rate on land held for appreciation. Typically 1.0 (full market value) when it counts every year; 0.0 in Bradford and Maliki.",
+                description: "Share that counts, for land held for appreciation. Typically 1.0 (full market value) when it counts every year; 0.0 in Bradford and Maliki.",
                 default: "1.0",
                 required: true,
                 group: "Real Estate",
@@ -872,25 +846,20 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             },
             {
                 path: "assets.real_estate.tooltip",
-                type: "string",
-                description: "User-facing guidance text displayed in the calculator UI for the Real Estate section. Config authors should write clear, concise summaries that help end-users understand the ruling.",
-                required: false,
+                ...TOOLTIP,
                 group: "Real Estate",
-                category: "content",
             },
             {
                 path: "assets.real_estate.guidance",
-                type: "object",
-                description: GUIDANCE_DESCRIPTION,
-                required: false,
-                category: "content",
+                ...GUIDANCE,
+                group: "Real Estate",
             },
 
             // ── Business ──
             {
                 path: "assets.business.cash_receivables_rate",
                 type: "number (0-1)",
-                description: "Zakat rate on business cash and accounts receivable. Usually 1.0 (fully zakatable as liquid assets).",
+                description: "Share that counts, for business cash and accounts receivable. Usually 1.0 (fully zakatable as liquid assets).",
                 default: "1.0",
                 required: true,
                 group: "Business",
@@ -899,7 +868,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.business.service_receivables_rate",
                 type: "number (0-1)",
-                description: "Optional Zakat rate on money owed to the business for services (v1.2.0). Omit to inherit cash_receivables_rate.",
+                description: "Share that counts, for money owed to the business for services (v1.2.0). Omit to inherit cash_receivables_rate.",
                 default: "cash_receivables_rate",
                 required: false,
                 group: "Business",
@@ -907,7 +876,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.business.inventory_rate",
                 type: "number (0-1)",
-                description: "Zakat rate on business inventory (raw materials, finished goods for sale).",
+                description: "Share that counts, for business inventory (raw materials, finished goods for sale).",
                 default: "1.0",
                 required: true,
                 group: "Business",
@@ -915,25 +884,20 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.business.fixed_assets_rate",
                 type: "number (0-1)",
-                description: "Zakat rate on fixed business assets (equipment, machinery, vehicles). Usually 0.0 (not zakatable).",
+                description: "Share that counts, for fixed business assets (equipment, machinery, vehicles). Usually 0.0 (not zakatable).",
                 default: "0.0",
                 required: true,
                 group: "Business",
             },
             {
                 path: "assets.business.tooltip",
-                type: "string",
-                description: "User-facing guidance text displayed in the calculator UI for the Business section. Config authors should write clear, concise summaries that help end-users understand the ruling.",
-                required: false,
+                ...TOOLTIP,
                 group: "Business",
-                category: "content",
             },
             {
                 path: "assets.business.guidance",
-                type: "object",
-                description: GUIDANCE_DESCRIPTION,
-                required: false,
-                category: "content",
+                ...GUIDANCE,
+                group: "Business",
             },
 
 
@@ -950,7 +914,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.debts_owed_to_user.bad_debt_rate",
                 type: "number (0-1)",
-                description: "Zakat rate on doubtful/bad debts (borrower unable or unwilling to repay). Usually 0.0.",
+                description: "Share that counts, for doubtful/bad debts (borrower unable or unwilling to repay). Usually 0.0.",
                 default: "0.0",
                 required: true,
                 group: "Debts Owed",
@@ -980,25 +944,20 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             },
             {
                 path: "assets.debts_owed_to_user.tooltip",
-                type: "string",
-                description: "User-facing guidance text displayed in the calculator UI for the Debts Owed section. Config authors should write clear, concise summaries that help end-users understand the ruling.",
-                required: false,
+                ...TOOLTIP,
                 group: "Debts Owed",
-                category: "content",
             },
             {
                 path: "assets.debts_owed_to_user.guidance",
-                type: "object",
-                description: GUIDANCE_DESCRIPTION,
-                required: false,
-                category: "content",
+                ...GUIDANCE,
+                group: "Debts Owed",
             },
 
             // ── Optional: Illiquid Assets ──
             {
                 path: "assets.illiquid_assets.rate",
                 type: "number (0-1)",
-                description: "Zakat rate on illiquid assets (e.g., livestock, collectibles) not covered by other categories. Default 1.0.",
+                description: "Share that counts, for illiquid assets (e.g., livestock, collectibles) not covered by other categories. Default 1.0.",
                 default: "1.0",
                 required: false,
                 group: "Illiquid Assets",
@@ -1009,7 +968,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.trusts.revocable_rate",
                 type: "number (0-1)",
-                description: "Zakat rate on revocable trusts (grantor retains control and ownership).",
+                description: "Share that counts, for revocable trusts (grantor retains control and ownership).",
                 default: "1.0",
                 required: false,
                 group: "Trusts",
@@ -1019,7 +978,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             {
                 path: "assets.trusts.irrevocable_rate",
                 type: "number (0-1)",
-                description: "Zakat rate on accessible irrevocable trusts.",
+                description: "Share that counts, for accessible irrevocable trusts.",
                 default: "1.0",
                 required: false,
                 group: "Trusts",
@@ -1043,18 +1002,13 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             },
             {
                 path: "assets.trusts.tooltip",
-                type: "string",
-                description: "User-facing guidance text displayed in the calculator UI for the Trusts section. Config authors should write clear, concise summaries that help end-users understand the ruling.",
-                required: false,
+                ...TOOLTIP,
                 group: "Trusts",
-                category: "content",
             },
             {
                 path: "assets.trusts.guidance",
-                type: "object",
-                description: GUIDANCE_DESCRIPTION,
-                required: false,
-                category: "content",
+                ...GUIDANCE,
+                group: "Trusts",
             },
         ],
     },
@@ -1074,10 +1028,10 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 description: "Global philosophy on how debts reduce zakatable wealth.",
                 detail: "Ranges from debts that lower the wealth (Hanafi, Hanbali) to debts that have no effect (Shafi'i). How much of a long loan is deducted is set in personal_debt.types.",
                 options: [
-                    { value: "full_deduction", label: "Full Deduction — Debts lower the wealth that counts (Hanafi, Hanbali, Imam Tahir Anwar)." },
-                    { value: "no_deduction", label: "No Deduction — Debts do NOT reduce Zakat liability (Shafi'i)." },
-                    { value: "12_month_rule", label: "12-Month Rule — Debts due within the coming year (Maliki, Al-Qaradawi, NZF)." },
-                    { value: "current_due_only", label: "Current Due Only — Only currently due payments are deductible (Bradford/AMJA)." },
+                    { value: "full_deduction", label: "Full Deduction: Debts lower the wealth that counts (Hanafi, Hanbali, Imam Tahir Anwar)." },
+                    { value: "no_deduction", label: "No Deduction: Debts do NOT reduce Zakat liability (Shafi'i)." },
+                    { value: "12_month_rule", label: "12-Month Rule: Debts due within the coming year (Maliki, Al-Qaradawi, NZF)." },
+                    { value: "current_due_only", label: "Current Due Only: Only currently due payments are deductible (Bradford/AMJA)." },
                 ],
                 required: true,
                 group: "Deduction Method",
@@ -1090,7 +1044,7 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 description: "How business debts are handled.",
                 options: [
                     { value: "fully_deductible", label: "Deductible against all wealth (Hanafi/Hanbali/Bradford)." },
-                    { value: "deductible_from_business_assets", label: "Ring-fenced — Only deductible against business assets (Maliki)." },
+                    { value: "deductible_from_business_assets", label: "Ring-fenced: Only deductible against business assets (Maliki)." },
                     { value: "none", label: "Not deductible (Shafi'i)." },
                 ],
                 required: true,
@@ -1134,9 +1088,9 @@ export const ZMCS_DOCS: ZMCSSection[] = [
                 type: "enum",
                 description: "Maximum cap on total personal debt deduction.",
                 options: [
-                    { value: "none", label: "No cap — deduct full qualifying debt amount." },
-                    { value: "total_assets", label: "Capped at total assets — debt deduction cannot exceed total asset value." },
-                    { value: "total_cash", label: "Capped at total cash — debt deduction cannot exceed liquid cash holdings." },
+                    { value: "none", label: "No cap: deduct full qualifying debt amount." },
+                    { value: "total_assets", label: "Capped at total assets: debt deduction cannot exceed total asset value." },
+                    { value: "total_cash", label: "Capped at total cash: debt deduction cannot exceed liquid cash holdings." },
                 ],
                 required: false,
                 group: "Personal Debt",
@@ -1231,18 +1185,12 @@ export const ZMCS_DOCS: ZMCSSection[] = [
             },
             {
                 path: "liabilities.tooltip",
-                type: "string",
-                description: "User-facing guidance text displayed in the calculator UI for the Liabilities section. Config authors should write clear, concise summaries that help end-users understand the ruling.",
-                required: false,
+                ...TOOLTIP,
                 group: "Liabilities",
-                category: "content",
             },
             {
                 path: "liabilities.guidance",
-                type: "object",
-                description: GUIDANCE_DESCRIPTION,
-                required: false,
-                category: "content",
+                ...GUIDANCE,
             },
         ],
     },

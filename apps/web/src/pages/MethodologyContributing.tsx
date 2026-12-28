@@ -21,7 +21,7 @@ import { DEFAULT_CONFIG } from "@zakatflow/core";
 
 const SECTIONS = [
     { id: "define", title: "1. Define the configuration" },
-    { id: "register", title: "2. Register the preset" },
+    { id: "register", title: "2. Put it on a release list" },
     { id: "verify", title: "3. Verify it" },
     { id: "canonical", title: "4. The \"Super Ahmed\" test profile" },
     { id: "helptext", title: "5. Write the help text" },
@@ -43,7 +43,8 @@ export function MethodologyContributing() {
                 <p>Create a JSON file in <Code>packages/core/src/config/methods/</Code>. Its name is the identifier of the method, such as <Code>my_method.json</Code>.</p>
                 <Bullets items={[
                     <>Start from a copy of an existing method, such as <Code>hanafi.json</Code>.</>,
-                    <>In <Code>meta</Code>, give it a unique ID, a name, the <Code>zmcs_version</Code> (<Code>{DEFAULT_CONFIG.meta.zmcs_version}</Code>) and the source in <Code>reference</Code>.</>,
+                    <>In <Code>meta</Code>, give it a unique ID, a name, the <Code>zmcs_version</Code> (<Code>{DEFAULT_CONFIG.meta.zmcs_version}</Code>) and the source in <Code>reference</Code>. In <Code>follows</Code>, say whether it follows a <Code>scholar</Code>, an <Code>organization</Code> or a <Code>school</Code>.</>,
+                    <>Also in <Code>meta</Code>, write the short name (<Code>ui_label</Code>) and the line (<Code>ui_summary</Code>) that people see in the lists of methods.</>,
                     <>Set the rules in <Code>assets</Code>, <Code>liabilities</Code> and <Code>thresholds</Code>.</>,
                     <>In the <Code>guidance</Code> of each section, give the reason in plain words and its sources. If no source settles a rule or a part of it, say so with <Code>our_reading</Code>. The Methodology page then marks it for readers.</>,
                 ]} />
@@ -51,7 +52,7 @@ export function MethodologyContributing() {
 
             <Section {...register}>
                 <p>Add the identifier to the products that offer the method in <Code>packages/core/src/config/releases.json</Code>. A method that no product lists is tested, but nobody can choose it.</p>
-                <p>Then build the core package. No code changes.</p>
+                <p>Then build the core package, and commit <Code>methods.generated.ts</Code>, which the build writes. You don&apos;t change any other code.</p>
             </Section>
 
             <Section {...verify}>
@@ -71,7 +72,7 @@ npm --workspace=apps/web run test -- src/lib/__tests__/zmcs_compliance.test.ts`}
                     { label: "Investments, long-term", text: "$100,000" },
                     { label: "Gold jewelry", text: "$5,000" },
                 ]} />
-                <p>The Zakat must be more than $0 at the 2.5% rate, so that conflicting rules can&apos;t exempt someone who is clearly wealthy.</p>
+                <p>The Zakat must be more than $0 at the 2.5% rate, so that conflicting rules can&apos;t leave out someone who is clearly wealthy.</p>
             </Section>
 
             <Section {...helptext}>
@@ -87,10 +88,10 @@ npm --workspace=apps/web run test -- src/lib/__tests__/zmcs_compliance.test.ts`}
             <Section {...submit}>
                 <Bullets ordered items={[
                     <>Fork the repository and create a branch, such as <Code>feat/add-my-methodology</Code>.</>,
-                    <>Commit the config file, the registry update and the proof that it was verified.</>,
+                    <>Commit the config file, the release list, the generated file and the expected amounts.</>,
                     <>Open a pull request <TextLink href="https://www.github.com/naheed/zakah">on GitHub</TextLink>.</>,
                 ]} />
-                <p>Scholars and developers review the fiqh, check the tests and merge your contribution.</p>
+                <p>The maintainer checks the rules, their sources and the tests before merging.</p>
             </Section>
         </ArticleLayout>
     );

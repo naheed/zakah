@@ -31,6 +31,10 @@ When building features, refer to these strict guidelines:
 - [Interactive Chat Widgets Architecture](docs/architecture/CHATGPT_APPS_SDK.md) — MCP Apps SDK bridge, 4 widget cards, CSP, and E2E verification.
 - [Metrics Plan](docs/METRICS_PLAN.md) and [Metric Dictionary](docs/analytics/METRIC_DICTIONARY.md) — What is counted, the privacy rules for it, and the SQL views for dashboards and agents.
 - [Guided Session Coverage](docs/architecture/GUIDED_SESSIONS.md) — How each amount is entered and counted in `start_session` and `add_asset`.
+- [Platform Principles](docs/architecture/PLATFORM_PRINCIPLES.md) — How to add a methodology, a country or a language without changing code.
+- [ZMCS Architecture](docs/architecture/ZMCS.md) — How the calculator reads a methodology, and why no rule is in the code.
+- [Comparing Methods](docs/architecture/COMPUTE_PIPELINE.md) and [Presentation & Export](docs/architecture/PRESENTATION_DATA.md) — Results of several methodologies, reports, PDF, CSV and saved data.
+- [Releasing the MCP Server](docs/architecture/MCP_RELEASES.md) — How production is deployed, and how tools and versions change.
 - [ZMCS Specification](apps/web/docs/ZMCS_SPECIFICATION.md) — The core methodology configuration schema rules (`v1.4.0`).
 - [Zakat Jurisprudence](apps/web/docs/ZAKAT_JURISPRUDENCE.md) — Scholarly basis and fiqh foundations for calculations.
 

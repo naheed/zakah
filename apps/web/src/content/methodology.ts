@@ -26,8 +26,20 @@ interface Item { label: string; text: string }
 
 export const header = {
     title: "Methodology and sources",
-    intro: "What each method counts, why, and the sources behind it. Some methods follow one modern scholar or an organization. Others follow the general position of a classical school (madhhab).",
-    boundary: "ZakatFlow calculates by published scholarly methods. It doesn't give fatwas. Ask a qualified scholar about your own situation.",
+    intro: "Scholars agree that Zakat is due, and differ on what counts. This page shows what each method in ZakatFlow counts, why, and where the methods differ.",
+    boundary: "ZakatFlow gives you calculations, not fatwas. Ask a qualified scholar about your own situation.",
+};
+
+export const methods = {
+    id: "methods",
+    title: "The methods",
+    intro: "ZakatFlow doesn't rank the methods or recommend one. Use the scholar, organization or school that you follow. Select a method to see all of its rules.",
+};
+
+export const explorer = {
+    id: "explorer",
+    title: "The rules of one method",
+    intro: "\"Why?\" opens the reason and the sources. Where no published source settles a rule, we had to decide. Those rules, or parts of them, are marked as our reading.",
 };
 
 export const principles = {
@@ -58,7 +70,7 @@ export const principles = {
     ],
     malDimar: {
         title: "Wealth out of your reach (Māl Ḍimār)",
-        description: "Wealth that you own but can't get, or may never see again, such as a loan that may not be repaid, a frozen account or money in a court case. Classical scholars leave it out until you have it back.",
+        description: "Wealth that you own but can't get, or may never see again, such as a loan that may not be repaid, a frozen account or money in a court case. It doesn't count until you have it back. Scholars differ on whether Zakat is then due for the years before.",
     },
 };
 
@@ -161,7 +173,7 @@ export const business = {
     intro: "Zakat is due on what the business trades with, not on what it works with.",
     zakatable: {
         title: "What counts",
-        list: ["Cash and bank balances", "Goods for sale, at today's selling price", "Raw materials and unfinished goods", "Unpaid invoices that you expect to be paid"],
+        list: ["Cash and bank balances", "Goods for sale, at today's selling price", "Raw materials and unfinished goods", "Unpaid invoices for goods, if you expect to be paid"],
     },
     notZakatable: {
         title: "What doesn't",
@@ -193,7 +205,7 @@ export const trusts = {
 export const references = {
     id: "references",
     title: "Books and standards",
-    intro: "Every rule has its own sources, under \"Why?\" in the list of what each method does. These are the works that many of them draw on.",
+    intro: "The sources of each rule are under \"Why?\" in the rules of each method. Many of them draw on these works.",
     list: [
         { name: "Al-Hidayah and Radd al-Muhtar", text: "Al-Marghinani and Ibn Abidin, on the Hanafi school." },
         { name: "Al-Muwatta and Al-Mudawwana", text: "Imam Malik, on the Maliki school." },

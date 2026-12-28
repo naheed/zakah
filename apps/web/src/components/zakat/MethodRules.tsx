@@ -43,7 +43,7 @@ const getRules = (...rules: RuleId[]) => (method: Madhab) => rules.map((rule) =>
 const TEXTS: Record<string, Subject["getText"]> = {
   investments: (method) => `${getCalculatorRule("investments", method)} ${getMethodRule("reits", method)}`,
   retirement: getRules("retirement"),
-  "real-estate": (method) => `${getCalculatorRule("real-estate", method)} ${getMethodRule("land", method, "Land you keep for its price to rise")}`,
+  "real-estate": (method) => `${getCalculatorRule("real-estate", method)} ${getMethodRule("land", method, "Land you keep for its price to rise")} ${getMethodRule("undecided", method, "Property you haven't decided about")}`,
 };
 
 const TOPIC_SUBJECTS: Subject[] = TOPICS.map((topic) => ({ id: topic.id, label: getTopicText(topic, defaultFormData).label, getText: TEXTS[topic.id] }));

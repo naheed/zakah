@@ -24,6 +24,13 @@ test.describe('Methodology page', () => {
         await expect(page.locator('#stocks')).toBeInViewport({ timeout: 10000 });
     });
 
+    test('lists the methods, and opens the rules of the one you choose', async ({ page }) => {
+        await page.goto('/methodology');
+        await page.locator('#methods').getByRole('link', { name: /^Maliki/ }).click();
+        await expect(page).toHaveURL(/\?methodology=maliki#explorer$/);
+        await expect(page.locator('#explorer')).toBeInViewport({ timeout: 10000 });
+    });
+
     test('compares two methods, and keeps them in the address', async ({ page }) => {
         await page.goto('/methodology?methodology=hanafi&compare=shafii');
         const rules = page.locator('#explorer');

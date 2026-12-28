@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { ZAKAT_PRESETS, getOurReadings } from '@zakatflow/core';
 import { ASSET_SHARES, LIABILITY_MULTIPLIERS, MADHABS, NISAB_GRAMS } from '../../../../../packages/core/src/__tests__/methodologyRulebook';
 import { METHODS } from '@/lib/methods';
-import { type RuleId, getMethodRule, getSectionReadings, groupMethods } from '../methodComparison';
+import { type RuleId, getMethodRule, getSectionReadings, groupMethods, groupWithMost } from '../methodComparison';
 
 const RULES: RuleId[] = [
     'nisab', 'year', 'solar-rate', 'jewelry', 'shares', 'reits', 'retirement', 'education-savings', 'liquidity-pools',
@@ -87,4 +87,13 @@ describe('the documents on GitHub', () => {
         expect(guide[3].includes('Zakatable')).toBe(precious_metals.jewelry.zakatable);
         expect(guide[4]).toMatch(shares);
     });
+});
+
+it('an answer shown for "all other methods" is the one of every method not named', () => {
+    for (const id of RULES) {
+        const { exceptions, most } = groupWithMost(id);
+        const named = exceptions.flatMap(({ methods }) => methods);
+        expect([...named, ...(most?.methods ?? [])].sort(), id).toEqual([...METHODS].sort());
+        if (most) for (const method of most.methods) expect(getMethodRule(id, method), `${id} ${method}`).toBe(most.text);
+    }
 });

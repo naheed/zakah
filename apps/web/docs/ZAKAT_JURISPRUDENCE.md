@@ -1,4 +1,4 @@
-# The Jurisprudence of Zakat: A Diachronic and Synchronic Analysis
+# The Jurisprudence of Zakat
 
 > **Background to the rules**
 > This document explains the scholarship behind ZakatFlow's methodologies. The rules themselves are in the [preset files](../../../packages/core/src/config/methods/), and the [Methodology page](https://zakatflow.org/methodology) shows them with their reasons and sources. If this document and a preset differ, the preset is what the calculator uses.
@@ -7,13 +7,13 @@
 
 ---
 
-## 1. Introduction: The Epistemological and Historical Framework
+## 1. Introduction
 
-The study of Zakat (obligatory almsgiving) within Islamic jurisprudence (Fiqh) represents a sophisticated intersection of theology, law, sociology, and economics. Unlike voluntary charity (Sadaqah), Zakat is a defined obligation characterized by:
+Zakat is an act of worship with fixed rules. Voluntary charity (Sadaqah) has no set amount or time. Zakat has:
 
-- **Nisab**: Precise thresholds
-- **Hawl**: Defined cycles (lunar year)
-- **Asnaf**: Strictly delineated categories of beneficiaries
+- **A minimum (Nisab)**: Below it, no Zakat is due
+- **A year (Hawl)**: Zakat is due once in each lunar year
+- **Recipients (Asnaf)**: Eight categories of people who can receive it
 
 This document compares the rulings of the four Sunni schools, starting from their classical texts:
 
@@ -238,10 +238,7 @@ Heavy emphasis on **Niyyah (Intention)**. An asset is only zakatable as trade go
 
 ### 7.4 Forgiving Debt as Zakat
 
-| Position | Ruling | Reasoning |
-|----------|--------|-----------|
-| **Majority** (Hanafi/Hanbali/Maliki) | **No** | Zakat requires transfer of ownership (*Tamlik*); forgiving debt destroys liability, doesn't transfer asset |
-| **Minority** (Shafi'i/Hasan al-Basri) | **Yes** | Relieving debtor is financial support (Al-Gharimin category) |
+See [section 8.2](#82-forgiving-debt-as-zakat).
 
 ---
 
@@ -362,7 +359,6 @@ Counting the account every year and also deducting today's tax and penalty is Za
 | **Imam Tahir Anwar** | `full` | 100% of vested balance | 100% of vested balance | 100% |
 | **Hanafi and Shafi'i** | `full` | 100% of vested balance | 100% of vested balance | 100% |
 | **Maliki and Hanbali** | `net_accessible` | Net accessible | Net accessible | 100% (accessible) |
-
 | **UK NZF** | `underlying_assets` | Share by fund type | Share by fund type | Not a UK account |
 
 ### 529 College Savings Plans

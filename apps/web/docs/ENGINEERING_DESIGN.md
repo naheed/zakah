@@ -3,7 +3,7 @@
 | **Author** | ZakatFlow Engineering Team |
 | :--- | :--- |
 | **Status** | Living Document |
-| **Last Updated** | December 24, 2026 (v0.33.0 — ZMCS v1.1.0 & Bradford Alignment) |
+| **Last Updated** | December 28, 2026 |
 | **Audience** | Engineering, Product, Security, Open-Source Contributors |
 
 ## 1. Overview
@@ -14,8 +14,8 @@ ZakatFlow is an open-source, privacy-first Zakat calculation platform. It transf
 
 ### 1.2 High-Level Goals
 
-- **Precision Compliance**: Calculate Zakat according to granular Fiqh rules using ZMCS configurations — not hardcoded logic
-- **Privacy-First Architecture**: Zero-knowledge where possible; user financial data encrypted client-side for guests
+- **Rules from configs**: Calculate Zakat by the rules in a ZMCS configuration, never by rules in the code
+- **Privacy**: Calculate in the browser, and encrypt what people save before it leaves the browser
 - **Transparency & Traceability**: "Show your work" — every calculation is traceable to a specific ZMCS config field and scholarly ruling
 - **Platform Agnostic**: Decoupled core engine to support future React Native implementation
 
@@ -73,7 +73,8 @@ Data privacy is the paramount requirement for a financial application. ZakatFlow
 
 - **Managed Mode** (Default): User's symmetric key stored in database under RLS. Frictionless — no recovery phrase needed. We store the key but do not access decrypted data.
 - **Sovereign Mode** (Opt-in): Key wrapped with a 12-word recovery phrase known only to the user. True zero-knowledge — server never sees the unencrypted key.
-- **Both modes**: AES-256-GCM via `SubtleCrypto` (Web Crypto API). All saved calculations, assets, Plaid account data, donations, and metadata blobs are encrypted client-side before storage.
+- **Both modes**: AES-256-GCM via `SubtleCrypto` (Web Crypto API). Assets, Plaid account data and donations are encrypted in the browser before storage.
+- **Saved calculations**: They are encrypted in the same way, with a key of their own that stays in the browser that made it (`useEncryptionKeys.ts`). The mode does not change this. They open only in that browser.
 
 ### 3.3 Guest Vault Encryption
 
@@ -96,7 +97,7 @@ The heart of the application. Designed as a **deterministic, config-driven pipel
 
 ### 4.1 ZMCS: Zakat Methodology Configuration Standard
 
-The calculation engine is powered by ZMCS `v1.1.0` (backward-compatible with `1.0.x` configs) — a JSON-based standard that encapsulates diverse juristic opinions into a structured configuration. Each methodology is a `ZakatMethodologyConfig` object validated against a Zod schema.
+The calculation engine is powered by ZMCS `v1.4.0` (earlier `1.x` configs keep working) — a JSON-based standard that encapsulates diverse juristic opinions into a structured configuration. Each methodology is a `ZakatMethodologyConfig` object validated against a Zod schema.
 
 > Full specification: [ZMCS_SPECIFICATION.md](ZMCS_SPECIFICATION.md)
 
@@ -124,7 +125,7 @@ flowchart LR
 2. **Normalization**: Ensure all fields exist; convert strings to numbers
 3. **Asset Calculation** (`calculators/assets.ts`):
    - Applies per-class config rules (jewelry zakatability, passive investment treatment, retirement method)
-   - Retirement logic supports 5 modes: `exempt`, `deferred_upon_access`, `conditional_age`, `full`, `net_accessible`
+   - Retirement logic supports 6 modes: `exempt`, `deferred_upon_access`, `conditional_age`, `full`, `net_accessible`, `underlying_assets`
    - Roth IRA uses `roth_contributions_rate` and `roth_earnings_follow_traditional` from config
 4. **Liability Deduction** (`calculators/liabilities.ts`):
    - Uses global `method` (`full_deduction`, `no_deduction`, `12_month_rule`, `current_due_only`)
@@ -190,7 +191,7 @@ All 9 presets are validated against a comprehensive compliance suite (`zmcs_comp
 
 - Schema validation (all presets pass Zod)
 - Metadata completeness
-- Jewelry rules per methodology
+- Jewelry rules for each methodology
 - Debt deduction behavior
 - Retirement rules (Bradford exemption, Tahir Anwar, Hanafi and Shafi'i full, AMJA net-accessible)
 - Passive investment rates
@@ -227,15 +228,15 @@ We adopted Material 3's "Container" logic to solve the "Dark Mode Contrast" prob
 - **Implementation**: Defined in `index.css`
   - Light Mode: Light Yellow / Dark Yellow Text
   - Dark Mode: Dark Gold / Light Gold Text
-- **Result**: Mathematically guaranteed contrast ratios in all themes
+- **Result**: Text keeps enough contrast in every theme
 
 ### 7.3 Typography
 
 | Font | Usage |
 | :--- | :--- |
-| **Inter / Work Sans** | UI text (legibility) |
-| **Lora** | Content/Hadith (solemnity) |
-| **Inconsolata** | Numbers (tabular figures for alignment) |
+| **Work Sans** | All text. Amounts use its tabular figures |
+| **System monospace** | Recovery phrases, code and IDs only |
+| **Amiri** | Arabic text |
 
 ### 7.4 Deliberate Exceptions
 

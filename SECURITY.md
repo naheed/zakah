@@ -1,15 +1,10 @@
 # Security Policy
 
-At ZakatFlow, we take the security and privacy of our users' financial and religious data very seriously. We appreciate your help in keeping our platform safe.
+ZakatFlow handles financial and religious data, so we want to hear about any security problem that you find. This page says how to report one.
 
 ## Supported Versions
 
-Currently, we provide security updates for the following versions of ZakatFlow:
-
-| Version | Supported          |
-| ------- | ------------------ |
-| v0.33.x | :white_check_mark: |
-| < 0.33.x| :x:                |
+We fix security problems in the live website, the live MCP server and the `main` branch. We don't update older versions, so if you run your own copy, keep it up to date with `main`.
 
 ## Reporting a Vulnerability
 
@@ -19,10 +14,10 @@ If you believe you have found a security vulnerability in ZakatFlow, please repo
 
 ### How to Report
 
-Please email your findings directly to the lead maintainer:
-📩 **[naheed@vora.dev](mailto:naheed@vora.dev)**
+Use either of these:
 
-Alternatively, if you prefer to communicate via GitHub, please send a direct message to [@naheed](https://github.com/naheed) or use GitHub's private vulnerability reporting feature if enabled on the repository.
+- **GitHub:** [Report a vulnerability privately](https://github.com/naheed/zakah/security/advisories/new). Only the maintainers can see it.
+- **Email:** Write to [naheed@vora.dev](mailto:naheed@vora.dev).
 
 ### What to Include
 
@@ -39,4 +34,4 @@ When reporting a vulnerability, please provide as much context as possible to he
 3. **Resolution:** If the vulnerability is confirmed, we will work on a patch and coordinate a release.
 4. **Disclosure:** Once the vulnerability is patched and deployed, we may publicly acknowledge your contribution (with your permission) in our release notes or a security advisory.
 
-Thank you for helping to protect the ZakatFlow community!
+For how ZakatFlow protects data, see [Security and data privacy](apps/web/docs/SECURITY.md).

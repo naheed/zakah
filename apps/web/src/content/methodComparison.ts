@@ -103,9 +103,9 @@ const RULES = {
             `${subject} counts ${land_banking.zakatable ? 'every year, at its full value' : 'once, when you sell it'}.`,
     },
     undecided: {
-        text: ({ assets: { real_estate: { undecided } } }) => undecided?.zakatable
-            ? 'It counts every year, unless you bought it to live in.'
-            : 'We leave it out until you firmly intend to sell it.',
+        text: ({ assets: { real_estate: { undecided } } }, _, subject) => undecided?.zakatable
+            ? `${subject} counts every year, unless you bought it to live in.`
+            : `${subject} doesn't count until you firmly intend to sell it.`,
     },
     'service-invoices': {
         text: ({ assets: { business } }) => (business.service_receivables_rate ?? business.cash_receivables_rate) === 0
@@ -164,6 +164,16 @@ function groupByText(getText: (method: Madhab) => string | undefined): MethodGro
 
 /** Each rule that the methods have for one question, and the methods that share it */
 export const groupMethods = (id: RuleId): MethodGroup[] => groupByText((method) => getMethodRule(id, method));
+
+/** From how many methods an answer is shown as the one of "all other methods", after the exceptions */
+const isMost = (count: number) => count > METHODS.length / 2 + 1;
+
+/** The same groups, with the answer that most methods share at the end. Its methods needn't be listed, because every other one is named above it. */
+export function groupWithMost(id: RuleId): { exceptions: MethodGroup[]; most?: MethodGroup } {
+    const groups = groupMethods(id);
+    const most = groups.length > 1 ? groups.find(({ methods }) => isMost(methods.length)) : undefined;
+    return { exceptions: groups.filter((group) => group !== most), most };
+}
 
 /** What is our reading in one section of the configs, such as "assets.crypto", and in which methods */
 export const getSectionReadings = (section: string): MethodGroup[] => groupByText((method) => {

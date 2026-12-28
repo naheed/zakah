@@ -16,7 +16,7 @@
  */
 
 import { Facts, Part } from "@/components/layout/ArticleParts";
-import { type RuleId, getSectionReadings, groupMethods } from "@/content/methodComparison";
+import { type RuleId, type groupMethods, getSectionReadings, groupWithMost } from "@/content/methodComparison";
 import { getMethodName } from "./MethodPicker";
 
 const toFacts = (groups: ReturnType<typeof groupMethods>) =>
@@ -24,7 +24,19 @@ const toFacts = (groups: ReturnType<typeof groupMethods>) =>
 
 /** What the methods say about one question, grouped by their answer. All of it comes from their configs. */
 export function MethodGroups({ title, rule }: { title: string; rule: RuleId }) {
-  return <Part title={title}><Facts items={toFacts(groupMethods(rule))} /></Part>;
+  const { exceptions, most } = groupWithMost(rule);
+  return (
+    <Part title={title}>
+      <dl>
+        {[...toFacts(exceptions), ...(most ? [{ label: "All other methods", text: most.text }] : [])].map(({ label, text }) => (
+          <div key={label} className="border-b border-border py-3 sm:grid sm:grid-cols-[14rem_1fr] sm:gap-x-6">
+            <dt className="text-sm text-muted-foreground sm:pt-0.5">{label}</dt>
+            <dd className="text-foreground">{text}</dd>
+          </div>
+        ))}
+      </dl>
+    </Part>
+  );
 }
 
 /** Which parts of these rules no published source settles. Nothing if every method has a source for all of it. */
